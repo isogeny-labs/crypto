@@ -22,7 +22,8 @@ Previous pinned goal: Develop and independently validate a Rust index-calculus m
 Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrough for the DLP in Jacobians of genus g >= 2 hyperelliptic curves over prime fields: a measured, fully charged improvement in exponent or constant over the lab's best index calculus, and over matched rho where IC already wins. Targets: genus 3 prime-order Jacobians (exponent 1 via a transfer to a plane quartic and Diem's index calculus, against 4/3 for double large prime and 3/2 for rho), genus 2 (no known IC beats rho's exponent, so constants and structure), and the genus-g exponent ladder. (Owner, 2026-11-20. Previous goal, kept for reference: subexponential IC for ordinary elliptic curves over prime fields.)
 
 ## Active items
-- [ ] Prove that an explicit normalized parameter inequality makes the actual machine round's three-event failure set strictly smaller than its sample space, and extract a successful round for the checked correctness theorem (Codex, started 2026-11-29, branch codex/ecdlp-machine-positive-success-20261129). [pcc:unverified]
+- [ ] Substitute `ECDLP.L116.genBound_primePow` into the actual machine-round success theorem and prove explicit sufficient arithmetic conditions on `s`, `ν₀`, `I`, and the prime powers for positive success (Codex, started 2026-11-29, branch codex/ecdlp-machine-parameter-schedule-20261129). [pcc:unverified]
+- [x] Prove that an explicit normalized parameter inequality makes the actual machine round's three-event failure set strictly smaller than its sample space, and extract a successful round for the checked correctness theorem (Codex, completed 2026-11-29, branch codex/ecdlp-machine-positive-success-20261129, tracking PR #5665, result PR #5674; targeted build 9,676 jobs, staged proof gate `PASS 606 thm 0 trusted`). [pcc:unverified]
 - [ ] Execute the frozen 2x-abscissa P-192 quartic factor-base expansion and complete incremental line closure, with exact Jacobian/P-192 replay, rank/yield/recovery accounting, complete costs, and nonlinear-section prior-art control (Codex, started 2026-11-29, tracking PR #5662 merged, branch codex/p192-quartic-base-expansion-result-20261129, draft PR #5663). [pcc:unverified]
 - [ ] Qualify the native short-Weierstrass Fp5 degree-311 evaluator for public P-192: source/report merged in PR #5666 and three toy tests pass; P-192 execution blocked by checkpoint admission (Codex, started 2026-11-29; tracking PR #5658; research/p192_fp5_velu_20261129/HANDOFF.md). [pcc:unverified]
 - [x] Combine the actual machine round's exponential acceptance cap with the pinned planted-block and lattice-generation terms into one explicit total round-failure bound (Codex, completed 2026-11-29, branch codex/ecdlp-machine-total-failure-bound-20261129, tracking PR #5655, result PR #5664; targeted build 9,675 jobs, staged proof gate `PASS 602 thm 0 trusted`). [pcc:unverified]
@@ -86,7 +87,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 - [x] Package the durable P-192 degree-311, E4 carrier, and later marked-response lineage into a source-linked assessment, while recording the replaced transient matrix/CM/toy evidence as unavailable rather than promoting it (Codex, completed 2026-11-28, tracking PR #5436, result PR #5445). [pcc:unverified]
 
 - [x] Screen a target-dependent genus-two cover trace for the P-192 ray sign (Codex, completed 2026-11-28, branch codex/p192-genus2-trace-20261128, PR #5438; complete 97/997 controls and P-192 `d=2` mismatch). [pcc:unverified]
-- [ ] Implement and independently validate the total projective Edwards transfer runtime, composed quadratic cover, CLI/sweeper integration, and proof-gated catalog classification (Codex, started 2026-11-28, branch codex/projective-edwards-runtime-20261128, draft PR #5435)
+- [x] Implement and independently validate the branch-complete projective Edwards transfer runtime, composed quadratic cover, CLI/sweeper integration, proof-gated catalog classification, and exact/adapted cryptanalysis mirror (Codex, started 2026-11-28, result branch codex/projective-edwards-runtime-result-20261128; tracking PR #5435 merged metadata-only; cryptanalysis PR #2151 merged; crypto result draft PR #5673). [pcc:unverified]
 - [x] Prove and replay the P-192 Lattès cycle jet degree and sign screen (Codex, completed 2026-11-28, branch codex/p192-lattes-jet-20261128, PR #5432; second-jet counterexample and fixed-order degree bound). [pcc:unverified]
 - [x] Scale the P-192 plane-quartic transfer to relation-matrix coverage, recover sparse dependencies, independently reconstruct/audit the maps including exceptional cases, and compare complete costs (Codex, completed 2026-11-28, branch codex/p192-quartic-transfer-scale-result-20261128, tracking PR #5430, result PR #5451)
 - [x] Screen symmetric midpoint EDS sign products and the disjoint P-192 holdout (Codex, completed 2026-11-28, branch codex/p192-midpoint-eds-20261128, tracking PR #5427, result PR #5428; complete 97/997 controls and 8,192-point holdout). [pcc:unverified]
@@ -664,9 +665,11 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   but merge/shipping remain blocked on artifact-store recovery or an approved
   replacement, classification of broad repository CI hydration failures,
   human/PCC review and signed standing, and an independently downloadable
-  package replay. Fully hydrated browser freshness, unsupported transfer
-  backends, the projective exceptional-point-safe Edwards adapter, and the
-  separate full Jacobian index-calculus solver remain open deliverables.
+  package replay. The projective exceptional-point-safe Edwards adapter is now
+  implemented only for its bounded admitted-prime scope; fully hydrated browser
+  freshness, unsupported transfer backends, an independent family-wide
+  divisor-map proof, live named-subgroup gates, and the separate full Jacobian
+  index-calculus solver remain open deliverables.
 
 - Conductor crossing continuation (#4690): local worker packaging and supplied 47-bit input are recorded. Registry publication/launcher integration, live budget/reservation/capacity checks, full 80-bit construction feasibility and matched endpoint measurements remain open. No large-case job was launched; the minimum 80-bit goal is unchanged.
 
