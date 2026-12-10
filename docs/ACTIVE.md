@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Add the guarded projective S3-chain arm for prime-field split PDP, with identity-chart exactness controls and measured degree/cost against the affine chain (OpenCode, started 2026-12-10, branch research/split-projective-20261210)
+- [ ] Add the guarded projective S3-chain arm for prime-field split PDP, with identity-chart exactness controls and measured degree/cost against the affine chain (OpenCode, started 2026-12-10, branch research/split-projective-20261210, PR #7704)
 
 - [x] Repair merged PR #7611's artifact failure by bringing `pencil_discriminant_20261210/results.png` under 64 KiB without changing its scientific content (opencode, completed 2026-12-10, branch opencode/pencil-png-artifact-fix-20261210, PR #7696): 33,566-byte render inspected [pcc:unverified]
 - [x] Test a blocked evaluator for weighted Ulmer marking products (Codex, completed 2026-12-10, tracking PR #7477, branch lane/elliptic-surface-weighted-blocks-results)
