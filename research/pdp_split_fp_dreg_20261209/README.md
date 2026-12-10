@@ -367,6 +367,29 @@ and `20261210T1849Z-split-pdp-m4-l0.json`, both closed `censored`; raw sessions
 are under `sessions/m3-l0` and `sessions/m4-l0`.  The initial invalid launch
 (`max_trials` encoded as a number) is preserved as a separate invalid record.
 
+## 3m. Pair-lift variable order and matrix budget
+
+Session `ECBS1hc4171b1e4e6c`, same `m = 4` instance and target as §3l; all
+seven records verified scalar 280.
+
+| arm | solver `F_p` ops | `sd_max` | `S(w=0.1)` | `budget_exceeded` |
+|---|---:|---:|---:|---:|
+| affine chain | 1 582 029 575 | 6 | 5 773 335.523 | 0 |
+| balanced tree | **270 711 814** | 6 | **988 230.902** | 0 |
+| pair-lift `uuqq` | 1 091 450 657 | 5 | 3 984 063.177 | 1 |
+| pair-lift `qquu` | **824 772 828** | 5 | **3 010 585.858** | 1 |
+| pair-lift `uquq` | 1 167 304 677 | 5 | 4 260 846.681 | 1 |
+| pair-lift `uuqq`, high `max_nnz` | 1 152 986 565 | 5 | 4 207 709.728 | **0** |
+
+`qquu` is the best pair-lift order (24.4 % fewer solver operations than
+`uuqq`), and the enlarged matrix budget removes the overflow.  Neither makes
+pair-lift cheaper than the balanced tree.  Every arm again ties at `w = 0`,
+so there is no band-resolved ranking or total-cost claim.
+
+The bit-op comparison is also only diagnostic: its ratio is 1.0000 because it
+prices the instrumented group operations, not the solver's unpriced native
+work.  This is not evidence of equal complete cost.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
