@@ -111,6 +111,7 @@ jobs:
           ref: ${{ env.SOURCE_REVISION }}
           path: checkpoint-source
           persist-credentials: false
+          fetch-depth: 0
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.benchrec.json
@@ -180,6 +181,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_REVISION"
+          git merge-base --is-ancestor "$SOURCE_REVISION" origin/main
           receipts="$RUNNER_TEMP/protocol019-receipts"; build="$RUNNER_TEMP/protocol019-build"
           sha256sum -c "$build/source.sha256" > "$receipts/source-readback.txt"
           paths=(); while IFS= read -r line; do paths+=(--path "${line:66}"); done < "$build/source.sha256"

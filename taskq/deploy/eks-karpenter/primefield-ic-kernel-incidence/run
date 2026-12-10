@@ -63,7 +63,8 @@ export LD_LIBRARY_PATH="$bundle/lib"
 cp "$bundle/build-info.json" "$bundle/PROTOCOL.md" "$bundle/FROZEN_INPUTS.json" \
   "$bundle/SEEDS.json" "$bundle/SOURCE_REFREEZE_3.json" "$bundle/SOURCE_REFREEZE_4.json" \
   "$bundle/SOURCE_REFREEZE_5.json" "$bundle/SOURCE_REFREEZE_6.json" \
-  "$bundle/SOURCE_REFREEZE_7.json" "$bundle/source.sha256" "$output/"
+  "$bundle/SOURCE_REFREEZE_7.json" "$bundle/SOURCE_REFREEZE_8.json" \
+  "$bundle/source.sha256" "$output/"
 [[ -f "$bundle/runtime-packages.txt" ]] && cp "$bundle/runtime-packages.txt" "$output/"
 "$verifier" audit-custody "$bundle/FROZEN_INPUTS.json" "$output/custody-audit.json" \
   > "$output/custody-audit.stdout"
