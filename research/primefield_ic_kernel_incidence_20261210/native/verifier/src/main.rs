@@ -1,6 +1,9 @@
+mod msolve;
+
 use hmac::{Hmac, Mac};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs;
 use std::path::Path;
@@ -471,19 +474,188 @@ fn replay_ids(ids: &[usize]) -> Point {
         .fold(None, |sum, &index| add_points(sum, Some(points[index])))
 }
 
-fn census(arm: &str) -> Value {
-    let (p, raw, expected) = match arm {
-        "candidate" => {
-            let pencil = pencil_from_evaluator(31, curve_matrix);
-            (31, pencil, CURVE_DIGEST)
-        }
+fn arm_data(arm: &str) -> Result<(u32, Pencil, &'static str), String> {
+    match arm {
+        "candidate" => Ok((31, pencil_from_evaluator(31, curve_matrix), CURVE_DIGEST)),
         "random" => {
             let curve = pencil_from_evaluator(31, curve_matrix);
-            (31, randomize_support(&curve), RANDOM_DIGEST)
+            Ok((31, randomize_support(&curve), RANDOM_DIGEST))
         }
-        "toy" => (7, toy_pencil(), TOY_DIGEST),
-        _ => reject("arm must be candidate, random, or toy"),
+        "toy" => Ok((7, toy_pencil(), TOY_DIGEST)),
+        _ => Err("arm must be candidate, random, or toy".to_owned()),
+    }
+}
+
+fn canonical_names(dimension: usize) -> BTreeSet<String> {
+    let rank = dimension - 4;
+    let mut names = BTreeSet::new();
+    for row in 0..rank {
+        for column in 0..4 {
+            names.insert(format!("z{row}_{column}"));
+        }
+    }
+    names.extend(["a1".to_owned(), "a2".to_owned(), "b0".to_owned()]);
+    names
+}
+
+fn assigned(assignment: &BTreeMap<String, u32>, name: &str) -> Result<u32, String> {
+    assignment
+        .get(name)
+        .copied()
+        .ok_or_else(|| format!("assignment omits {name}"))
+}
+
+fn replay_solver_assignment(
+    arm: &str,
+    source: &Pencil,
+    transformed: &Pencil,
+    p: u32,
+    assignment: &BTreeMap<String, u32>,
+) -> Result<Value, String> {
+    let dimension = source[0].len();
+    let target_rank = dimension - 4;
+    let parameters = [
+        assigned(assignment, "a1")?,
+        assigned(assignment, "a2")?,
+        assigned(assignment, "b0")?,
+    ];
+    if parameters
+        .iter()
+        .any(|&value| value >= p || power(value, p, p) != value)
+    {
+        return Err("assignment violates a parameter field equation".to_owned());
+    }
+    let matrix = evaluate(transformed, parameters, p);
+    let mut failed_equations = Vec::new();
+    for (row, matrix_row) in matrix.iter().enumerate() {
+        for graph_column in 0..4 {
+            let mut residual = matrix_row[target_rank + graph_column];
+            for (source_column, coefficient) in matrix_row.iter().take(target_rank).enumerate() {
+                let z = assigned(assignment, &format!("z{source_column}_{graph_column}"))?;
+                residual = ((u64::from(residual) + u64::from(*coefficient) * u64::from(z))
+                    % u64::from(p)) as u32;
+            }
+            if residual != 0 {
+                failed_equations.push([row, graph_column, residual as usize]);
+            }
+        }
+    }
+    if !failed_equations.is_empty() {
+        return Err(format!(
+            "assignment fails {} kernel-incidence equations",
+            failed_equations.len()
+        ));
+    }
+    let original = evaluate(source, parameters, p);
+    let original_rank = rank(&original, p);
+    let transformed_rank = rank(&matrix, p);
+    if original_rank != target_rank || transformed_rank != target_rank {
+        return Err(format!(
+            "assignment has ranks {original_rank}/{transformed_rank}, expected {target_rank}"
+        ));
+    }
+    if !graph_system_has_solution(&matrix, target_rank, p) {
+        return Err("assignment is not in the frozen graph chart".to_owned());
+    }
+    let mut ids = Vec::new();
+    let mut group_sum = Value::Null;
+    if arm == "candidate" {
+        ids = section_zero_ids(parameters);
+        if ids.len() != 4 || replay_ids(&ids) != Some((5, 6)) {
+            return Err("candidate assignment fails factor-base/group replay".to_owned());
+        }
+        group_sum = json!([5, 6]);
+    }
+    Ok(json!({
+        "parameters": parameters,
+        "kernel_equations_checked": 4 * dimension,
+        "field_equations_checked": 3,
+        "failed_equations": failed_equations,
+        "original_rank": original_rank,
+        "transformed_rank": transformed_rank,
+        "graph_member": true,
+        "factor_base_ids": ids,
+        "group_sum": group_sum
+    }))
+}
+
+fn parse_solver_report(arm: &str, output: &str) -> Result<Value, String> {
+    let (p, source, expected_digest) = arm_data(arm)?;
+    let digest = canonical_digest(&source);
+    if digest != expected_digest {
+        return Err(format!(
+            "pencil digest mismatch: expected {expected_digest}, got {digest}"
+        ));
+    }
+    let dimension = source[0].len();
+    let transformed = transform(&source, p);
+    let names = canonical_names(dimension);
+    let extraction = msolve::extract_models(output, p, &names)?;
+    let mut projected = BTreeSet::<[u32; 3]>::new();
+    let mut duplicate_projected_triples = 0_usize;
+    let mut replays = Vec::new();
+    let mut validation_errors = Vec::new();
+    for assignment in &extraction.assignments {
+        let parameters = [
+            assigned(assignment, "a1")?,
+            assigned(assignment, "a2")?,
+            assigned(assignment, "b0")?,
+        ];
+        if !projected.insert(parameters) {
+            duplicate_projected_triples += 1;
+        }
+        match replay_solver_assignment(arm, &source, &transformed, p, assignment) {
+            Ok(replay) => replays.push(replay),
+            Err(error) => validation_errors.push(format!("{parameters:?}: {error}")),
+        }
+    }
+    let projected = projected.into_iter().collect::<Vec<_>>();
+    let expected = match arm {
+        "candidate" => Some(vec![[13, 18, 5], [20, 13, 28], [21, 29, 0]]),
+        "toy" => Some(vec![[6, 0, 3]]),
+        "random" => None,
+        _ => unreachable!(),
     };
+    if let Some(expected) = &expected {
+        if &projected != expected {
+            validation_errors.push("projected triples differ from the frozen oracle".to_owned());
+        }
+    }
+    if duplicate_projected_triples != 0 {
+        validation_errors.push("multiple full assignments project to one triple".to_owned());
+    }
+    let decision = if validation_errors.is_empty() {
+        "COMPLETE"
+    } else {
+        "SEMANTIC_MISMATCH"
+    };
+    Ok(json!({
+        "schema": "primefield-ic-kernel-incidence-extraction/v1",
+        "protocol_id": PROTOCOL,
+        "arm": arm,
+        "p": p,
+        "dimension": dimension,
+        "target_rank": dimension - 4,
+        "pencil_sha256": digest,
+        "algebraic_closure_empty": extraction.algebraic_closure_empty,
+        "quotient_dimension": extraction.quotient_dimension,
+        "elimination_degree": extraction.elimination_degree,
+        "base_field_parameter_roots": extraction.base_field_parameter_roots,
+        "full_assignments": extraction.assignments.len(),
+        "variable_order": extraction.variable_order,
+        "linear_form": extraction.linear_form,
+        "extra_solver_variables": extraction.extra_solver_variables,
+        "projected_triples": projected,
+        "expected_projected_triples": expected,
+        "duplicate_projected_triples": duplicate_projected_triples,
+        "replays": replays,
+        "validation_errors": validation_errors,
+        "decision": decision
+    }))
+}
+
+fn census(arm: &str) -> Value {
+    let (p, raw, expected) = arm_data(arm).unwrap_or_else(|error| reject(&error));
     let digest = canonical_digest(&raw);
     if digest != expected {
         reject(&format!(
@@ -578,8 +750,35 @@ fn census(arm: &str) -> Value {
 
 fn main() {
     let arguments: Vec<String> = env::args().collect();
+    if arguments.len() == 5 && arguments[1] == "parse" {
+        let input = fs::read_to_string(&arguments[3]);
+        let report = match input {
+            Ok(output) => parse_solver_report(&arguments[2], &output),
+            Err(error) => Err(format!("read msolve output: {error}")),
+        }
+        .unwrap_or_else(|error| {
+            json!({
+                "schema": "primefield-ic-kernel-incidence-extraction/v1",
+                "protocol_id": PROTOCOL,
+                "arm": arguments[2],
+                "validation_errors": [error],
+                "decision": "INCOMPLETE"
+            })
+        });
+        let passed = report["decision"] == "COMPLETE";
+        let bytes = serde_json::to_vec_pretty(&report).expect("report JSON");
+        fs::write(Path::new(&arguments[4]), &bytes)
+            .unwrap_or_else(|error| reject(&error.to_string()));
+        println!("{}", String::from_utf8(bytes).expect("UTF-8 JSON"));
+        if !passed {
+            std::process::exit(1);
+        }
+        return;
+    }
     if arguments.len() != 3 {
-        reject("usage: kernel-incidence-verifier <candidate|random|toy> <output.json>");
+        reject(
+            "usage: kernel-incidence-verifier <candidate|random|toy> <output.json> | parse <arm> <msolve.out> <output.json>",
+        );
     }
     let report = census(&arguments[1]);
     let passed = report["decision"] == "CENSUS_PASS";
