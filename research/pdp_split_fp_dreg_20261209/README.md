@@ -274,6 +274,28 @@ Tower cells, `p = 1009`, `t = 3`, `|V| = 8`, `max_degree = 12`:
   fall degree" is not satisfied here — and it is now measured at the degrees
   that matter rather than censored.
 
+## 3j. Guarded projective chain: completeness controls pass, predicted degree falls
+
+`build_projective_s3_chain_system` represents every intermediate as `(U:Z)`
+with `Z² = Z` and `(1 − Z)(U − 1) = 0`; `(1:0)` is the identity chart.  The
+bihomogeneous link reduces to `(N₃ − xD₃)²` at an identity input, the required
+neighbour equality.
+
+Exactness controls on `p = 1009`: a generic finite chain, a cancelling first
+pair, identity propagation at `m = 4`, and rejection of `(0:0)` all pass.
+
+Matched sliced `m = 3` comparison, with the null control:
+
+| arm | vars | equation degrees | predicted `d_reg` | F4 `sd_max` | `field_ops` | widest matrix | first fall |
+|---|---:|---|---:|---:|---:|---:|---|
+| affine `[2,1]` | 4 | `[4,4,1,1]` | 7 | 6 | 864 | 46 | none |
+| guarded projective | 5 | `[6,4,2,2,1,1]` | **6** | 6 | 1 658 | 78 | none |
+
+The projective encoding lowers the predicted degree of regularity by one and
+ties the measured solving degree, at 1.92× the field operations.  This is a
+correctness repair plus a predicted-degree improvement, not a cost win.  No
+first fall occurs in either arm or in the null.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
