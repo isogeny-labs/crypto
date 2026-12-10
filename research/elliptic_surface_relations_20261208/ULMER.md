@@ -1262,3 +1262,68 @@ product gives a nonconstant character. All 28 minimum
 controls match the formula. The replay enumerates the
 finite-field log labels for grading and checks the Frobenius
 label equality at all 21,076 orbit inputs.
+
+### Low-ramification norm-one readouts
+
+Let u be any fixed rational map from the target curve to
+the same norm-one torus. Suppose u is defined throughout
+the rational subgroup H. As above, let v=u₁^p/u₀ and let s
+count the geometric points at which the Kummer cover z^r=v
+ramifies. If s>0, extend the rank-one sheaf across every
+unramified point before applying the character-sum argument.
+Twists by characters of the rational curve group have the
+same ramification. The bound on each correlation on H is
+s√p, so an exact target character requires s≥r/√p in this case.
+
+The same argument bounds partial agreement. For any fixed
+phase in μ_r and any character of H, expand the agreement
+indicator into the r powers of their label ratio. The
+zeroth power contributes one point after division by r.
+Each nonzero power has the same s branch points, since r
+is prime. Hence there are at most 1+(1−1/r)s√p agreements
+with a given affine character. At bounded cofactor,
+agreement on a constant fraction of H therefore needs
+Ω(√r) branch points in the ramified case.
+
+When s=0, write div(v)=rD over K=F_(p⁴). The degree-zero
+divisor D is rational over K. Its class Z in E(K) is killed
+by r. The difference D−[Z]+[O] is a principal K-rational
+divisor, so v is a constant times a Miller function f_(r,Z)
+times an r-th power over K. For any rational offset R for
+which both evaluations are defined and nonzero, reduction
+on the divisor [R+Q]−[R] therefore gives
+
+```text
+(v(R+Q)/v(R))^((p⁴−1)/r) = Tate_K(Z,Q).
+```
+
+Here Q is rational and the second pairing argument is the
+class of that degree-zero divisor. At a rational point,
+u₁=u₀^p and u₀^(p²)=u₀^(-1), so v=u₀^(-2). If
+χ(u)=u₀^((p²+1)/r), then
+
+```text
+(χ(u(R+Q))/χ(u(R)))^4 = Tate_K(Z,Q).
+```
+
+The factor four follows from −2(p²−1)≡4 modulo r, since
+p²≡−1 modulo r. Four is invertible modulo r. The rational
+Frobenius component of Z pairs trivially with rational Q,
+by choosing a rational degree-zero evaluation divisor.
+Only the complementary component can contribute to the
+normalized value. This identifies the value of an unramified
+readout. Computing its class from a description of u may
+require separate work.
+
+For a control, start with the Miller function f_(r,B) and
+form u from its π² coefficient conjugate divided by itself.
+Then the class from the Kummer formula is
+p(π³B−πB)−(π²B−B). It is O when B is rational and [4]B when
+B is on the complementary p-eigenspace. The native companion
+to the existing transfer fixture checks both cases on all 72
+synthetic fibers. It uses offsets T and T+G, and moves each
+by the same nonzero target. All 288 normalized label ratios
+match the Tate comparison. The complementary arm has
+nonidentity values on every fiber, and the rational arm has
+the identity. The replay checks equality of the readouts
+without solving for the target scalar.
