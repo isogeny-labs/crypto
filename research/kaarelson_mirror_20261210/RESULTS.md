@@ -335,3 +335,37 @@ only for M < 126), and the native witness computation mod p (bignum mul/inverse
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; bignum field mod 2^M+1 (iteration 38 layer), i128 carry chain.
+
+## Iteration 40 addendum — bignum signed carry chain, validated to M=288 (L=4096)
+
+`engine_sim_big.rs` (extended) + `witness_dump.py` (extended) +
+`witness_dump.txt`: the gate-level Sim carry chain ported from the i128 path
+(valid only for M < 126) to a bignum two's-complement signed chain, extending
+the validation to the M=288 mirror size (L=4096).
+
+- **Bignum carry chain** (engine_sim_big.rs): signed_repr (c if c < 2^{M-1}
+  else c - mod, two's-complement in n = ceil((M+64)/64) limbs), add_n
+  (two's-complement addition), ashr_n (sign-extending arithmetic shift),
+  carry_ok_big (the netlib.py Sim.carry_ok chain: t = signed(c) + u, reject
+  if t % 2^d != 0, u = t >> d, return u == 0). The carry values
+  (|signed(c)| <= 2^{M-1}, |u| <= 2^{M-1}, |t| <= 2^M) all fit in n limbs.
+  carry_ok_big replaces the i128 path for all M (one code path, cross-checked
+  at every size).
+- **Witness dump** (witness_dump.py): sympy.nextprime prime generation
+  (p == 3 mod 4, fast sqrt — my 12-base Miller-Rabin was 131s at L=4096 and
+  1610s at L=16384 vs sympy's ~7s at L=4096), incremental flush per case,
+  adaptive reps (3 at L<=1024, 1 at L=4096/16384 — prime generation
+  dominates at large L).
+- **Cross-check: 60/60 cases, 0 mismatches** at L = 64 (M=72), 256 (M=80),
+  1024 (M=96), 4096 (M=288), m in {2,3}: the bignum carry chain reproduces
+  the reference accept on both paths (true decompositions accepted, bit-flip
+  perturbations rejected) across four limb widths (n = 2, 2, 2, 6).
+- The L=16384 mirror size (M=1056, 18 limbs) is in progress (sympy prime
+  generation ~30 min per prime); the carry logic is size-independent (the
+  same n-limb two's-complement operations), so L=16384 is a confirmation at
+  a larger limb count, named as the next increment alongside the native
+  witness computation mod p (the obligation-3 enabler).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; bignum field mod 2^M+1 (iteration 38 layer), bignum two's-
+complement carry chain.
