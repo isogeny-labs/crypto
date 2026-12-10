@@ -50,12 +50,24 @@ cmp "$build_dir/center_descent.out" center_descent.expected
 cmp "$build_dir/adaptive_calibration.out" adaptive_calibration.expected
 "$build_dir/cofactor_pencil" forced-joins < cofactor_pencil.tsv > "$build_dir/forced_joins.out"
 cmp "$build_dir/forced_joins.out" forced_joins.expected
+"$build_dir/cofactor_pencil" branch-conditioned < cofactor_pencil.tsv > "$build_dir/branch_conditioned.out"
+cmp "$build_dir/branch_conditioned.out" branch_conditioned.expected
+"$build_dir/cofactor_pencil" recursive < cofactor_pencil.tsv > "$build_dir/recursive_pencils.out"
+cmp "$build_dir/recursive_pencils.out" recursive_pencils.expected
+c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
+"$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
+cmp "$build_dir/sparse_markings.out" sparse_markings.expected
+c++ -std=c++17 -O3 -Wall -Wextra -Werror lift_selectors.cpp -o "$build_dir/lift_selectors"
+"$build_dir/lift_selectors" < cofactor_pencil.tsv > "$build_dir/lift_selectors.out"
+cmp "$build_dir/lift_selectors.out" lift_selectors.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sampler_cost.cpp -o "$build_dir/sampler_cost"
 "$build_dir/sampler_cost" < compatible.tsv > "$build_dir/cost.out"
 cmp "$build_dir/cost.out" cost.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror pairing_transfer.cpp -o "$build_dir/pairing_transfer"
 "$build_dir/pairing_transfer" < compatible.tsv > "$build_dir/transfer.out"
 cmp "$build_dir/transfer.out" transfer.expected
+"$build_dir/pairing_transfer" torus-control < compatible.tsv > "$build_dir/torus_control.out"
+cmp "$build_dir/torus_control.out" torus_control.expected
 ```
 
 The lift mode enumerates toy targets and their group orders for validation.
@@ -309,3 +321,79 @@ additions, then the baseline's multiplications, reductions and group
 additions. The summary on standard error gives the panel totals and the
 transfer-to-baseline ratio on multiplications alone and with reductions
 priced at 0.1 and at 1 multiplication each.
+
+The weighted-block replay is an optional companion requiring GMP with
+64-bit limbs. From this directory, run
+
+```sh
+build_dir=$(mktemp -d)
+c++ -std=c++17 -O3 -Wall -Wextra -Werror weighted_blocks.cpp -lgmp -o "$build_dir/weighted_blocks"
+"$build_dir/weighted_blocks" < cofactor_pencil.tsv > "$build_dir/weighted_blocks.out"
+cmp "$build_dir/weighted_blocks.out" weighted_blocks.expected
+```
+
+It uses marking seed 20261208 and shifts 0, 1 and floor(r/2) on each
+cofactor fiber. Each row contains prime, parameter, subgroup order,
+block width, shift, and marking draws. Next come four reusable setup
+counts (group additions, extension multiplications, packed products
+and their combined input limbs), two direct query counts (additions
+and extension multiplications), and four corresponding blocked query
+counts. The final four fields give the exact weighted product in the
+quartic field basis. Setup is repeated across the three receipt rows
+for each fiber. The replay checks each unreduced result against a
+direct suffix product. It also verifies the weighted generator law
+and prints the nonidentity multiplier count.
+
+The sparse marking replay uses two calibrations per cofactor fiber,
+marking seed 20261208 and finite-field label seed 20261223. Each row
+gives the prime, parameter, subgroup order, calibration index, and
+arm (0 for a sparse product, 1 for the full index weights, and 2 for
+a minimum-support product). Remaining fields are exponent support,
+geometric branch count, maximum character correlation times 1,000
+rounded to an integer, exact character flag, the reduced label at
+the first shift, valuation at τ=1, and minimum support for a
+nonconstant character. The verifier enumerates the μ_r labels and
+checks every shift. For the two exact-character controls the
+maximum correlation is the subgroup order.
+
+The torus-control mode uses the same seeds and 72 synthetic fibers
+as the transfer replay. It forms a norm-one marking from a Miller
+function on each Frobenius eigenspace. Each row gives prime,
+parameter, subgroup order, arm (0 for the rational line and 1 for
+the complementary line), whether the divided divisor class is
+the identity, and the number of offsets checked. The final four
+fields give the reduced Tate value for the target, in the
+quartic field basis. Both offset ratios agree with that value
+after raising the torus label ratio to the fourth power.
+
+The lift selector replay uses marking and label seeds 20261208 and
+20261223. Each row gives prime, parameter, subgroup order, calibration
+index, marking draws, source genus, the shift c in w²=x−c, and geometric
+Kummer branch count. The remaining columns are targets with a lift,
+rational lifts over H, targets with distinct sheet labels, finite targets
+with a norm comparison, the best affine agreement using the smaller
+square root, the best agreement allowing either sheet, and whether
+the proved bound is strictly below r.
+
+The branch-conditioned mode uses marking seed 20261208 and
+the cofactor panel. After prime, parameter, subgroup order and
+cofactor, each row gives the arm (0 for residual-conditioned
+centers and 1 for fixed shifts), target count, split seed count,
+seed-only recoveries, marking draws, and common additions and
+root checks. The remaining fields are secondary pencils, line
+attempts, split lines, distinct new projected rows, fresh signed
+columns, total recoveries, recoveries beyond the seed system,
+and secondary additions and root checks. All targets and seeds
+match between the two arms.
+
+The recursive mode uses marking seed 20261208 and the cofactor panel.
+After prime, parameter, subgroup order and cofactor, each row gives
+arm (0 for fixed shifts, 1 for recursive centers and 2 for recentering),
+pencil-attempt budget, target count, split seeds, seed-only recoveries,
+marking draws, and shared setup, seed-query additions and seed root
+checks. The following two counts are baseline setup and query additions.
+Remaining fields give distinct centers, fallbacks, maximum dependency
+depth, line attempts, new rows, fresh signed columns, recoveries,
+recoveries after the seed, secondary additions, secondary root checks,
+and attempts and recoveries within the cold baseline addition cap.
+Shared setup and baseline counts repeat across arms and budgets.
