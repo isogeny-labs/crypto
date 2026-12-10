@@ -323,6 +323,50 @@ is preserved separately.
   Neither degree improvement is a speedup claim.
 - No first fall and no extinction occurs in any arm or in the null.
 
+## 3l. Matched end-to-end pipeline cells
+
+Both frozen `ecbench.spec/v2` cells completed locally at L0 with one public
+target per arm.  Every record reports `status = verified` and the same
+recovered scalar: 424 at `m = 3`, 280 at `m = 4`.  These are diagnostic
+measurements, not validated performance results.
+
+**`m = 3`, `p = 2393`, `prime-kummer:t=2`, 339 solver calls per arm.**
+
+| arm | solver `F_p` ops | `sd_max` | `S(w=0.1)` | relative to full S4 |
+|---|---:|---:|---:|---:|
+| **full S4** | **75 985 400** | 7 | **156 065.111** | 1.000 |
+| affine chain | 133 355 681 | 5 | 273 569.598 | 1.753 |
+| projective chain | 138 435 924 | 5 | 284 012.977 | 1.819 |
+
+Full S4 is cheapest; the projective chain costs 1.038× the affine chain in
+solver operations.  No split encoding improves this E2E cell.
+
+**`m = 4`, `p = 769`, `prime-kummer:t=2`, 32 solver calls per arm.**
+
+| arm | solver `F_p` ops | `sd_max` | `S(w=0.1)` | relative to affine |
+|---|---:|---:|---:|---:|
+| affine chain | 1 582 029 575 | 6 | 5 773 335.523 | 1.000 |
+| projective-left | 1 624 000 710 | 6 | 5 926 769.034 | 1.027 |
+| **balanced tree** | **270 711 814** | 6 | **988 230.902** | **0.1712** |
+| pair-lift | 1 091 450 657 | **5** | 3 984 063.177 | 0.6902 |
+
+At `w = 0.1`, the balanced tree costs 0.1712× the affine arm's priced cost
+(5.84× less), and pair-lift 0.6902× (1.45× less).  Pair-lift again has the
+lowest solving degree.  **All arms tie at `w = 0`, so the band verdict is
+unresolved.** Pair-lift also has one `budget_exceeded` call.
+
+Every arm's record carries `cost.lower_bound = true` and unpriced native work
+(solver elimination, square roots, row operations, Legendre symbols, target
+guard probes, PKM base/V-list/grid/system multiplications).  Therefore these
+cells do **not** support a total-cost or matched-rho speedup claim.  They show
+a real, scoped E2E measurement in which full S4 wins at `m = 3`, while balanced
+and pair-lift improve only the priced `w = 0.1` reading at `m = 4`.
+
+Benchmark records: `benchmarks/records/20261210T1850Z-split-pdp-m3-l0-v2.json`
+and `20261210T1849Z-split-pdp-m4-l0.json`, both closed `censored`; raw sessions
+are under `sessions/m3-l0` and `sessions/m4-l0`.  The initial invalid launch
+(`max_trials` encoded as a number) is preserved as a separate invalid record.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
