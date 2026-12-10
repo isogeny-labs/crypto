@@ -296,6 +296,33 @@ ties the measured solving degree, at 1.92× the field operations.  This is a
 correctness repair plus a predicted-degree improvement, not a cost win.  No
 first fall occurs in either arm or in the null.
 
+## 3k. Divide and conquer: balanced tree and pair-lift
+
+Exactness controls pass for both arms: generic finite witnesses, a cancelling
+first pair with the correct second-pair target, pair-lift equation degrees at
+most four, and rejection of a wrong product witness.  The comparison then runs
+F4 only; the earlier full `measure_arm` attempt timed out at 3000 seconds and
+is preserved separately.
+
+`p = 1009`, matched slices, `max_degree = 12`, null control in every cell:
+
+| arm | vars | equation degrees | predicted `d_reg` | F4 `sd_max` | `field_ops` | widest matrix |
+|---|---:|---|---:|---:|---:|---:|
+| affine-left | 6 | `[4,4,4,1,1,1]` | 10 | 7 | 37 757 | 101 |
+| projective-left | 8 | `[6,6,4,2,2,2,2,1,1,1]` | 7 | 7 | 88 878 | 347 |
+| balanced tree | 8 | same | 7 | 7 | **55 805** | 272 |
+| **pair-lift** | 10 | `[4,4,4,2,2,2,2,2,2,1,1,1]` | **6** | **5** | 80 430 | **227** |
+
+- **Pair-lift is the best split encoding on both degree measures**, consistent
+  with the `[2,1,1]` result at the system level, and it has the narrowest
+  matrix of the projective variants.  Its product unknowns lower every pair
+  link to degree four.
+- The balanced tree does not change the predicted `d_reg` or solving degree,
+  but cuts the projective-left operation count by 37.2 %.
+- Pair-lift still costs 2.13× the affine-left operations on this instance.
+  Neither degree improvement is a speedup claim.
+- No first fall and no extinction occurs in any arm or in the null.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
