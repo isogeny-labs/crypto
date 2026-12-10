@@ -60,6 +60,64 @@ pub fn load_f8191_seed0_fixture(path: &Path) -> Result<ReportTSpec, String> {
     Ok(spec)
 }
 
+pub fn toy_control_spec(p: u64, size: usize) -> Result<ReportTSpec, String> {
+    let (b, degree) = match p {
+        31 => (9, 4),
+        127 => (40, 8),
+        _ => return Err("toy control field must be F31 or F127".into()),
+    };
+    if !(4..=8).contains(&size) || !size.is_power_of_two() {
+        return Err("toy control size must be 4 or 8".into());
+    }
+    let curve = Curve {
+        p,
+        a: p - 3,
+        b,
+        order: None,
+    };
+    curve.validate()?;
+    let mut points = Vec::new();
+    for x in 0..p {
+        for y in 0..p {
+            let point = AffinePoint { x, y };
+            if curve.on_curve(point) {
+                points.push(point);
+            }
+        }
+    }
+    if points.len() < size * 2 {
+        return Err("toy curve has too few affine points".into());
+    }
+    let left = points
+        .iter()
+        .take(size)
+        .enumerate()
+        .map(|(index, point)| PublicPoint {
+            label: format!("L{index}"),
+            point: *point,
+        })
+        .collect::<Vec<_>>();
+    let mut right_points = vec![curve.point_neg(Some(left[0].point)).unwrap(), left[1].point];
+    right_points.extend(points.into_iter().skip(size).take(size - 2));
+    let right = right_points
+        .into_iter()
+        .enumerate()
+        .map(|(index, point)| PublicPoint {
+            label: format!("R{index}"),
+            point,
+        })
+        .collect::<Vec<_>>();
+    let spec = ReportTSpec {
+        id: format!("toy-f{p}-n{size}-k{degree}"),
+        curve,
+        dickson_degree: degree,
+        left,
+        right,
+    };
+    spec.validate()?;
+    Ok(spec)
+}
+
 fn pair_entries(
     curve: &Curve,
     base: &[AffinePoint],

@@ -1,5 +1,6 @@
 use prime_report_t_selector_sat::{
-    emit_query, load_f8191_seed0_fixture, ArithmeticStyle, Backend, MuxStyle, Rewrite,
+    emit_query, enumerate_models, load_f8191_seed0_fixture, toy_control_spec, ArithmeticStyle,
+    Backend, MuxStyle, Rewrite,
 };
 use serde_json::json;
 use std::path::Path;
@@ -8,42 +9,29 @@ fn main() -> Result<(), String> {
     let mut arguments = std::env::args().skip(1);
     let command = arguments
         .next()
-        .ok_or("usage: emit <census.gz> <size> <arm>")?;
-    if command != "emit" {
-        return Err(format!("unknown command {command:?}"));
+        .ok_or("usage: emit <census.gz> <size> <arm> | control <cvc5> <p> <size> <arm>")?;
+    match command.as_str() {
+        "emit" => emit_command(arguments.collect()),
+        "control" => control_command(arguments.collect()),
+        _ => Err(format!("unknown command {command:?}")),
     }
-    let path = arguments.next().ok_or("missing census path")?;
-    let size = arguments
-        .next()
-        .ok_or("missing prefix size")?
+}
+
+fn emit_command(arguments: Vec<String>) -> Result<(), String> {
+    let [path, size, arm] = arguments.as_slice() else {
+        return Err("usage: emit <census.gz> <size> <arm>".into());
+    };
+    let size = size
         .parse::<usize>()
         .map_err(|error| format!("invalid prefix size: {error}"))?;
-    let arm = arguments.next().ok_or("missing arm")?;
-    if arguments.next().is_some() {
-        return Err("unexpected trailing argument".into());
-    }
-    let backend = match arm.as_str() {
-        "qfff-gb" => Backend::QfffGb,
-        "qfff-split" => Backend::QfffSplit,
-        "qfbv-mersenne-cadical" => Backend::QfbvMersenneCadical,
-        _ => return Err(format!("unknown arm {arm:?}")),
-    };
-    let mut spec = load_f8191_seed0_fixture(Path::new(&path))?;
+    let backend = parse_backend(arm)?;
+    let mut spec = load_f8191_seed0_fixture(Path::new(path))?;
     if ![4, 8, 12, 16, 24].contains(&size) {
         return Err("size is outside the frozen ladder".into());
     }
     spec.left.truncate(size);
     spec.right.truncate(size);
-    let query = emit_query(
-        &spec,
-        Rewrite {
-            mux: MuxStyle::Balanced,
-            arithmetic: ArithmeticStyle::Ssa,
-            share_dickson_denominator_square: true,
-            backend,
-        },
-        &[],
-    )?;
+    let query = emit_query(&spec, frozen_rewrite(backend), &[])?;
     eprintln!(
         "{}",
         serde_json::to_string(&json!({
@@ -58,4 +46,42 @@ fn main() -> Result<(), String> {
     );
     print!("{}", query.text);
     Ok(())
+}
+
+fn control_command(arguments: Vec<String>) -> Result<(), String> {
+    let [cvc5, field, size, arm] = arguments.as_slice() else {
+        return Err("usage: control <cvc5> <p> <size> <arm>".into());
+    };
+    let field = field
+        .parse::<u64>()
+        .map_err(|error| format!("invalid toy field: {error}"))?;
+    let size = size
+        .parse::<usize>()
+        .map_err(|error| format!("invalid toy size: {error}"))?;
+    let backend = parse_backend(arm)?;
+    let spec = toy_control_spec(field, size)?;
+    let result = enumerate_models(&spec, frozen_rewrite(backend), Path::new(cvc5))?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&result).map_err(|error| error.to_string())?
+    );
+    Ok(())
+}
+
+fn parse_backend(arm: &str) -> Result<Backend, String> {
+    match arm {
+        "qfff-gb" => Ok(Backend::QfffGb),
+        "qfff-split" => Ok(Backend::QfffSplit),
+        "qfbv-mersenne-cadical" => Ok(Backend::QfbvMersenneCadical),
+        _ => Err(format!("unknown arm {arm:?}")),
+    }
+}
+
+fn frozen_rewrite(backend: Backend) -> Rewrite {
+    Rewrite {
+        mux: MuxStyle::Balanced,
+        arithmetic: ArithmeticStyle::Ssa,
+        share_dickson_denominator_square: true,
+        backend,
+    }
 }

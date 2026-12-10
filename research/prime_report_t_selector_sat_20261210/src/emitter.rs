@@ -70,6 +70,7 @@ pub struct QueryStatistics {
 pub struct EmittedQuery {
     pub text: String,
     pub statistics: QueryStatistics,
+    pub model_names: Vec<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -212,6 +213,19 @@ pub fn emit_query(
     rewrite: Rewrite,
     blocked_pairs: &[(usize, usize)],
 ) -> Result<EmittedQuery, String> {
+    emit_query_mode(spec, rewrite, blocked_pairs, true)
+}
+
+pub fn emit_incremental_base(spec: &ReportTSpec, rewrite: Rewrite) -> Result<EmittedQuery, String> {
+    emit_query_mode(spec, rewrite, &[], false)
+}
+
+fn emit_query_mode(
+    spec: &ReportTSpec,
+    rewrite: Rewrite,
+    blocked_pairs: &[(usize, usize)],
+    include_commands: bool,
+) -> Result<EmittedQuery, String> {
     spec.validate()?;
     for &(left, right) in blocked_pairs {
         if left >= spec.left.len() || right >= spec.right.len() {
@@ -346,13 +360,14 @@ pub fn emit_query(
         )
         .unwrap();
     }
-    writeln!(output, "(check-sat)").unwrap();
-    let names = bit_names("li", left_bits)
+    let model_names = bit_names("li", left_bits)
         .into_iter()
         .chain(bit_names("ri", right_bits))
-        .collect::<Vec<_>>()
-        .join(" ");
-    writeln!(output, "(get-value ({names}))").unwrap();
+        .collect::<Vec<_>>();
+    if include_commands {
+        writeln!(output, "(check-sat)").unwrap();
+        writeln!(output, "(get-value ({}))", model_names.join(" ")).unwrap();
+    }
 
     let formula_sha256 = format!("{:x}", Sha256::digest(output.as_bytes()));
     let maximum_multiplication_depth = dag
@@ -397,7 +412,19 @@ pub fn emit_query(
             formula_sha256,
             forbidden: ForbiddenCounters::default(),
         },
+        model_names,
     })
+}
+
+pub fn blocking_assertion(spec: &ReportTSpec, left: usize, right: usize) -> Result<String, String> {
+    if left >= spec.left.len() || right >= spec.right.len() {
+        return Err("blocked pair is outside a public list".into());
+    }
+    Ok(format!(
+        "(assert (not (and {} {})))",
+        index_pattern("li", index_bits(spec.left.len()), left),
+        index_pattern("ri", index_bits(spec.right.len()), right)
+    ))
 }
 
 fn emit_prelude(output: &mut String, dialect: Dialect, backend: Backend) -> Result<(), String> {

@@ -25,10 +25,12 @@ addition before source execution because the F8191 fixture has rational
 The Rust crate now supplies the typed IR, immutable F8191 seed-0 fixture,
 independent affine truth scan, homogeneous candidate replay, exact Mersenne
 word arithmetic, shared arithmetic DAG, native `QF_FF` emitter and exact
-`QF_BV` emitter. Six source tests pass, including exhaustive F31/F127 pair
-semantics, exhaustive 3/5/7-bit Mersenne arithmetic and all 576 frozen F8191
-cells with the expected 50 hits. Candidate solver invocations remain zero at
-this checkpoint. `[pcc:unverified]`
+`QF_BV` emitter. An incremental cvc5 runner enumerates models, independently
+replays every decoded pair, blocks only the two public indices and requires a
+final `unsat` before declaring the output complete. Seven source tests pass,
+including exhaustive F31/F127 pair semantics, exhaustive 3/5/7-bit Mersenne
+arithmetic and all 576 frozen F8191 cells with the expected 50 hits. Candidate
+solver invocations remain zero at this checkpoint. `[pcc:unverified]`
 
 Compact Git artifacts will land in later commits. S3 is intentionally unused.
 
