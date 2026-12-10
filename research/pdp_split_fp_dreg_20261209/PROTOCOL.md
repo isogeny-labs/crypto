@@ -189,3 +189,23 @@ linear algebra, descent and final scalar recovery.
 baseline's, the recorded result is no end-to-end gain at that instance, with
 per-phase costs retained.  A degree improvement without a lower `S` is not an
 E2E improvement.
+
+## 11. Balanced tree and pair-lift arms (added 2026-12-10, before their runs)
+
+**Balanced `m = 4`.** Replace the left-associated chain by two independent pair
+links followed by one join: `S_3(x_1,x_2,U_1)`, `S_3(x_3,x_4,U_2)`,
+`S_3(U_1,U_2,x_R)`, with the same identity selectors.  Controls: a generic
+witness; a cancelling first pair `(U_1:Z_1) = (1:0)` with a finite second pair;
+and rejection of `(0:0)`.  This is the divide-and-conquer arm.
+
+**Pair-lift `m = 4`.** Add one product unknown per leaf pair, `q_i = x_{2i−1}
+x_{2i}`, and write the pair-link coefficients as `s² − 4q`, `−2(s(q+a)+2b)`
+and `(q−a)² − 4bs`, where `s = x_{2i−1}+x_{2i}`.  This is the existing PKM
+construction that lowers the pair-link input degree from six to four; it is not
+a new identity.  Every product equation is charged as a separate equation.
+
+**Comparison.** Same slices, target and seed as the left chain.  Report
+predicted `d_reg`, measured solving degree, field operations and verified
+decompositions independently.  A lower generator degree alone is not a win;
+the pair-lift arm must not be reported as faster unless its complete measured
+cost falls.  The end-to-end acceptance rule of §10 governs any pipeline claim.
