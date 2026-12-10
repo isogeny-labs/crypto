@@ -1376,7 +1376,7 @@ class SeedCostReplay {
 
 public:
     static void replay(const Curve& reference, const Point& G, const Point& T,
-            int u, int r, int h, std::mt19937_64& rng) {
+            int u, int r, int h, std::mt19937_64& rng, bool descend_center) {
         Curve curve = reference;
         FieldCost field_setup, tower_setup, anchor_setup, baseline_setup;
         {
@@ -1453,10 +1453,10 @@ public:
                 division = count.cost();
             }
             assert(P == multiple);
-            const auto exact = search(curve,T,markings.points[1],P,expected,h,bank);
+            const auto exact = search(curve,T,markings.points[1],P,expected,h,bank,descend_center);
             const std::array<Trial,4> paths{exact, exact,
-                search(curve,T,markings.points[2],P,expected,h,bank),
-                search(curve,T,markings.points[3],P,expected,h,bank)};
+                search(curve,T,markings.points[2],P,expected,h,bank,descend_center),
+                search(curve,T,markings.points[3],P,expected,h,bank,descend_center)};
             for (std::size_t i = 0; i < paths.size(); ++i) {
                 const auto& query = paths[i];
                 const FieldCost cost = tower_setup+anchor_setup+markings.costs[i]+query.cost;
@@ -1583,11 +1583,30 @@ private:
         }
     }
 
+    static Line subfield_center(const Field& f, const Point& X) {
+        assert(!X.infinity);
+        const Quad x0{X.x[0],X.x[1]},x1{X.x[2],X.x[3]};
+        const Quad y0{X.y[0],X.y[1]},y1{X.y[2],X.y[3]};
+        const Quad constant = f.qp(f.qm(x1,y0),f.qn(f.qm(x0,y1)));
+        const Line a{constant[0],y1[0],f.m(-x1[0])};
+        const Line b{constant[1],y1[1],f.m(-x1[1])};
+        Projective result{};
+        for (int i = 0; i < 3; ++i) {
+            const int j = (i+1)%3, k = (i+2)%3;
+            result[i] = f.of(f.pm(b[j],a[k])-f.pm(b[k],a[j]));
+        }
+        return rational_projective(f,result);
+    }
+
     static Trial search(const Curve& curve, const Point& T, const Point& A, const Point& P,
-            int expected, int h, const PointBankClosure& bank) {
+            int expected, int h, const PointBankClosure& bank, bool descend_center) {
         const CountFieldCost count;
         const Point S = curve.neg(P), X = curve.neg(curve.add(A,P));
-        const auto center = pencil_center(curve.f,X,curve.add(X,T));
+        const auto center = descend_center ? subfield_center(curve.f,X) : pencil_center(curve.f,X,curve.add(X,T));
+        if (descend_center) {
+            const PauseFieldCount check;
+            assert(center == pencil_center(curve.f,X,curve.add(X,T)));
+        }
         const Projective coords{curve.f.of(center[0]),curve.f.of(center[1]),curve.f.of(center[2])};
         const auto line = rational_projective(curve.f,cross(curve.f,coords,coordinates(curve.f,S)));
         Work work;
@@ -2506,7 +2525,8 @@ int main(int argc, char** argv) {
     const bool bank_closure = embedding_closure || (argc == 2 && std::string(argv[1]) == "bank-closure");
     const bool embedding_growth = argc == 2 && std::string(argv[1]) == "embedding-bank-growth";
     const bool bank_growth = embedding_growth || (argc == 2 && std::string(argv[1]) == "bank-growth");
-    const bool seed_cost = argc == 2 && std::string(argv[1]) == "embedding-seed-cost";
+    const bool active_center = argc == 2 && std::string(argv[1]) == "embedding-active-center";
+    const bool seed_cost = active_center || (argc == 2 && std::string(argv[1]) == "embedding-seed-cost");
     const bool embedding_recursive = rank_null || rank_witnesses || embedding_audit || embedding_closure || embedding_growth || seed_cost
         || (argc == 2 && std::string(argv[1]) == "embedding-recursive");
     const bool recursive = embedding_recursive || recentered_audit || bank_closure || bank_growth
@@ -2516,7 +2536,7 @@ int main(int argc, char** argv) {
     const bool collision_profile = argc == 2 && std::string(argv[1]) == "collision-profile";
     const bool select_overlaps = collision_profile || (argc == 2 && std::string(argv[1]) == "overlap-rank");
     if (argc != 1 && !select_overlaps && !shared_covers && !split_schedule && !adaptive_calibration && !forced_joins && !branch_conditioned && !recursive && !kummer_lifts) {
-        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|recentered-audit|embedding-recentered-audit|bank-closure|embedding-bank-closure|bank-growth|embedding-bank-growth|embedding-seed-cost|kummer-lifts]\n";
+        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|recentered-audit|embedding-recentered-audit|bank-closure|embedding-bank-closure|bank-growth|embedding-bank-growth|embedding-seed-cost|embedding-active-center|kummer-lifts]\n";
         return 2;
     }
     std::mt19937_64 setup_rng(20261212), marking_rng(20261208),
@@ -2542,7 +2562,7 @@ int main(int argc, char** argv) {
             assert((arm == 0 && degree == 4) || (arm == 1 && degree >= 64));
             std::mt19937_64 paired_marking(20261208+pair);
             if (seed_cost) {
-                SeedCostReplay::replay(curve,G,T,u,r,h,paired_marking);
+                SeedCostReplay::replay(curve,G,T,u,r,h,paired_marking,active_center);
                 continue;
             }
             RankReplay replay = RankReplay::surface_only;
