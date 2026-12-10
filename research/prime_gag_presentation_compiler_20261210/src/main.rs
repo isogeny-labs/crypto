@@ -9,6 +9,7 @@ use std::env;
 use std::fs;
 use std::path::Path;
 
+mod analyzer;
 mod runner;
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -451,7 +452,7 @@ fn inspect(
 }
 
 fn usage() -> String {
-    "usage:\n  prime-gag-presentation-compiler inspect ROLE PROTOCOL FIXTURE_ROOT FRESH_OUTPUT\n  prime-gag-presentation-compiler develop REPO_ROOT PROTOCOL AMENDMENT FIXTURE_ROOT MSOLVE FRESH_OUTPUT".into()
+    "usage:\n  prime-gag-presentation-compiler inspect ROLE PROTOCOL FIXTURE_ROOT FRESH_OUTPUT\n  prime-gag-presentation-compiler develop REPO_ROOT PROTOCOL AMENDMENT FIXTURE_ROOT MSOLVE FRESH_OUTPUT\n  prime-gag-presentation-compiler plan REPO_ROOT PROTOCOL AMENDMENT DEVELOPMENT_ROOT FRESH_PLAN\n  prime-gag-presentation-compiler holdout REPO_ROOT PROTOCOL AMENDMENT COMMITTED_PLAN FIXTURE_ROOT MSOLVE FRESH_OUTPUT".into()
 }
 
 fn main() {
@@ -470,6 +471,30 @@ fn main() {
                 Path::new(repo_root),
                 Path::new(protocol),
                 Path::new(amendment),
+                Path::new(fixture_root),
+                Path::new(msolve),
+                Path::new(output),
+            )
+        }
+        [_, command, repo_root, protocol, amendment, development_root, output]
+            if command == "plan" =>
+        {
+            analyzer::freeze_plan(
+                Path::new(repo_root),
+                Path::new(protocol),
+                Path::new(amendment),
+                Path::new(development_root),
+                Path::new(output),
+            )
+        }
+        [_, command, repo_root, protocol, amendment, plan, fixture_root, msolve, output]
+            if command == "holdout" =>
+        {
+            runner::run_holdout(
+                Path::new(repo_root),
+                Path::new(protocol),
+                Path::new(amendment),
+                Path::new(plan),
                 Path::new(fixture_root),
                 Path::new(msolve),
                 Path::new(output),

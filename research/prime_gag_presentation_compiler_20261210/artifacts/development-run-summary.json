@@ -1,0 +1,59 @@
+{
+  "schema": "prime-gag-development-run-summary/v1",
+  "claim_status": "[pcc:unverified]",
+  "protocol_id": "prime-gag-presentation-compiler-20261210-v1",
+  "protocol_sha256": "2255fb75b127941387b087de44d541c1e79788102044e18bc33d2c3bc922a7a1",
+  "amendment_sha256": "265118824eb5deb377feba9b60b94600e2d97e87368d16f3c111751d7647b3c2",
+  "source_commit": "272894fec9f9bbf3730ae3c41cfd768944770abf",
+  "msolve_sha256": "c8720062a75b83333b79b679fa7acab6d26b77153180a8a0ab786847f4291b92",
+  "run_start_sha256": "61857533ac6777665311678dc0b3df2de4dab3c66d90eb200450700ef8ba8566",
+  "rows_sha256": "d363f9bf4be66928cb47e27c341c7bc1ec88242a1df0dce2cb416c2e6017e9b3",
+  "result_sha256": "83b061a8fdd6d7d616330d866dd6091429e2dd0c1b3fabbe750a035a4c6c36c0",
+  "manifest_sha256": "e7c6baeb4945b01b4d1fa627147c886494ebed914c588648cb7a9887b807a9e2",
+  "elapsed_millis": 62049,
+  "workers": 5,
+  "fixture_systems": 6390,
+  "target_groups": 1278,
+  "planned_solver_tasks": 33228,
+  "completed_solver_tasks": 33228,
+  "incomplete_solver_tasks": 0,
+  "status_counts": {
+    "solved": 14612,
+    "no_solution": 18616
+  },
+  "attempt_count_distribution": {
+    "one": 31143,
+    "two": 2085
+  },
+  "charged_attempts": 35313,
+  "total_f4_cells": 368969752,
+  "total_f4_rounds": 257654,
+  "peak_observed_process_rss_bytes": 144424960,
+  "qualification_cases": 7,
+  "qualification_failures": 0,
+  "order_quotient_failures": 0,
+  "family_quotient_failures": 0,
+  "development_d5_heavy_tail": {
+    "cell": "icv1-fp7-t5-de12415d-d5",
+    "selected_contracted_order": ["x", "z"],
+    "selected_retained_order": ["m", "z", "x"],
+    "contracted_median_f4_cells": 8501,
+    "retained_median_f4_cells": 54495,
+    "contracted_complete_f4_cells": 13793055,
+    "retained_complete_f4_cells": 12608561,
+    "contracted_to_retained_complete_ratio": 1.0939436308393955,
+    "contracted_groups_with_recovery": 95,
+    "retained_groups_with_any_recovery": 14,
+    "target_groups": 234
+  },
+  "raw_custody": {
+    "location": "local",
+    "complete_output_logical_bytes": 77530000,
+    "raw_attempt_logical_bytes": 10531226,
+    "raw_attempt_directories": 2475,
+    "s3_used": false,
+    "git_summary_only": true
+  },
+  "holdout_opened": false,
+  "outcome": "DEVELOPMENT_COMPLETE_PLAN_NOT_FROZEN"
+}

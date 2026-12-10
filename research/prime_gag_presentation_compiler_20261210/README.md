@@ -56,5 +56,24 @@ It first requalifies the exact msolve/FLINT bundle on synthetic F17 controls,
 then evaluates every legal family/order plan under Amendment 1. It refuses a
 tracked-dirty tree or existing output directory, never reads a holdout path,
 prints progress every 500 tasks, and retains all failed attempts plus the
-frozen target-zero raw sample. Development selection and holdout execution
-remain separate post-run checkpoints.
+frozen target-zero raw sample.
+
+The source-closed development run at commit `272894fec9` completed all 33,228
+planned solves in 62.049 seconds: 31,143 rows used one attempt, 2,085 used the
+single charged genericity recovery, and all rows ended solved or exactly
+no-solution. The run charged 35,313 attempts and 368,969,752 F4 matrix cells;
+peak sampled process RSS was 144,424,960 bytes. Its row SHA-256 is
+`d363f9bf4be66928cb47e27c341c7bc1ec88242a1df0dce2cb416c2e6017e9b3`.
+Across all 1,278 targets, every variable order preserved quotient dimension
+and the four retained branches summed exactly to the contracted dimension.
+No holdout path was opened. [pcc:unverified]
+
+Development exposes a real heavy-tail boundary. Contraction is the unique
+F4 winner at cold, 64-target, projected-1,024-target and complete accounting
+for `d=3,4`. At F83/`d=5`, however, 95 of 234 contracted target groups require
+genericity recovery: contracted median cost is only 8,501 cells, but its
+13,793,055-cell complete total is 1.094 times the best retained total. The
+plan analyzer therefore selects contraction only at `d=3,4` and retains the
+slope wire at `d=5`; it records every non-F4 metric for the final componentwise
+gate. The holdout runner evaluates all legal orders diagnostically but refuses
+to start until that generated `plan.json` is committed and hash-bound.

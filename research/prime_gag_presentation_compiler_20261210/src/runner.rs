@@ -5,7 +5,7 @@ use prime_gag_presentation_compiler::{
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::fs::{self, File};
 use std::io::{BufWriter, Write};
 use std::path::Path;
@@ -22,6 +22,26 @@ struct Amendment {
     parent_protocol_sha256: String,
     execution: ExecutionLimits,
     holdout_opened: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct FrozenPlan {
+    schema: String,
+    state: String,
+    protocol_sha256: String,
+    amendment_sha256: String,
+    msolve_sha256: String,
+    analyzer_source_commit: String,
+    source_manifest_sha256: String,
+    selected_plan_by_degree: Vec<FrozenDegreePlan>,
+    holdout_opened: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct FrozenDegreePlan {
+    d: usize,
+    family: String,
+    variable_order: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -115,8 +135,9 @@ struct QualificationRecord {
 }
 
 #[derive(Clone, Debug, Serialize)]
-struct DevelopmentResult {
-    schema: &'static str,
+struct MatrixResult {
+    schema: String,
+    role: String,
     protocol_id: String,
     protocol_sha256: String,
     amendment_sha256: String,
@@ -126,7 +147,7 @@ struct DevelopmentResult {
     elapsed_millis: u128,
     workers: usize,
     qualification: Vec<QualificationRecord>,
-    development_cells: Vec<String>,
+    cells: Vec<String>,
     fixture_systems: usize,
     planned_solver_tasks: usize,
     completed_solver_tasks: usize,
@@ -136,6 +157,7 @@ struct DevelopmentResult {
     total_f4_rounds: usize,
     peak_observed_process_rss_bytes: u64,
     rows_sha256: String,
+    plan_sha256: Option<String>,
     outcome: String,
     holdout_opened: bool,
 }
@@ -193,6 +215,123 @@ fn git_output(root: &Path, arguments: &[&str]) -> Result<String, String> {
         ));
     }
     Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+fn git_success(root: &Path, arguments: &[&str]) -> Result<bool, String> {
+    Command::new("git")
+        .current_dir(root)
+        .args(arguments)
+        .status()
+        .map(|status| status.success())
+        .map_err(|error| format!("cannot run git: {error}"))
+}
+
+fn verify_source_manifest(path: &Path) -> Result<(), String> {
+    let root = path.parent().ok_or("source manifest has no parent")?;
+    let text = fs::read_to_string(path)
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    for (index, line) in text.lines().enumerate() {
+        let (expected, relative) = line
+            .split_once("  ")
+            .ok_or_else(|| format!("malformed source-manifest line {}", index + 1))?;
+        let candidate = root.join(relative);
+        if file_sha256(&candidate)? != expected {
+            return Err(format!(
+                "source-manifest mismatch for {}",
+                candidate.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn validate_committed_plan(
+    repo_root: &Path,
+    protocol_path: &Path,
+    amendment_path: &Path,
+    plan_path: &Path,
+    msolve: &Path,
+) -> Result<String, String> {
+    let relative = plan_path
+        .strip_prefix(repo_root)
+        .map_err(|_| "plan is outside the repository")?;
+    let relative = relative.to_str().ok_or("plan path is not UTF-8")?;
+    if !git_output(
+        repo_root,
+        &[
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            relative,
+        ],
+    )?
+    .is_empty()
+    {
+        return Err("holdout plan is uncommitted or dirty".into());
+    }
+    git_output(repo_root, &["ls-files", "--error-unmatch", "--", relative])?;
+    let plan_commit = git_output(repo_root, &["log", "-1", "--format=%H", "--", relative])?;
+    if plan_commit.is_empty()
+        || !git_success(
+            repo_root,
+            &["merge-base", "--is-ancestor", &plan_commit, "HEAD"],
+        )?
+    {
+        return Err("holdout plan commit is not ancestral to HEAD".into());
+    }
+    let bytes = read_bytes(plan_path)?;
+    let plan_sha256 = digest(&bytes);
+    let plan: FrozenPlan = serde_json::from_slice(&bytes)
+        .map_err(|error| format!("cannot parse frozen plan: {error}"))?;
+    if plan.schema != "prime-gag-frozen-plan/v1"
+        || plan.state != "frozen-before-holdout"
+        || plan.holdout_opened
+    {
+        return Err("plan is not frozen before holdout".into());
+    }
+    if !git_success(
+        repo_root,
+        &[
+            "merge-base",
+            "--is-ancestor",
+            &plan.analyzer_source_commit,
+            "HEAD",
+        ],
+    )? {
+        return Err("plan analyzer source is not ancestral to HEAD".into());
+    }
+    if digest(&read_bytes(protocol_path)?) != plan.protocol_sha256
+        || digest(&read_bytes(amendment_path)?) != plan.amendment_sha256
+        || file_sha256(msolve)? != plan.msolve_sha256
+    {
+        return Err("plan protocol/amendment/solver binding failed".into());
+    }
+    let study_root = protocol_path.parent().ok_or("protocol has no parent")?;
+    let source_manifest = study_root.join("SOURCE-MANIFEST.sha256");
+    if file_sha256(&source_manifest)? != plan.source_manifest_sha256 {
+        return Err("plan source-manifest hash changed".into());
+    }
+    verify_source_manifest(&source_manifest)?;
+    let degrees: BTreeMap<_, _> = plan
+        .selected_plan_by_degree
+        .iter()
+        .map(|entry| (entry.d, entry))
+        .collect();
+    if degrees.keys().copied().collect::<Vec<_>>() != vec![3, 4, 5] {
+        return Err("plan does not select exactly d=3,4,5".into());
+    }
+    for entry in degrees.values() {
+        let family = match entry.family.as_str() {
+            "contracted-wire" => Family::ContractedWire,
+            "retained-wire" => Family::RetainedWire,
+            _ => return Err("plan contains an unknown family".into()),
+        };
+        if !legal_orders(family).contains(&entry.variable_order) {
+            return Err(format!("plan has an illegal d={} order", entry.d));
+        }
+    }
+    Ok(plan_sha256)
 }
 
 fn retain_attempt(attempt_dir: &Path, raw_root: &Path, label: &str) -> Result<String, String> {
@@ -624,6 +763,7 @@ fn qualify(
 fn build_tasks(
     protocol: &Protocol,
     fixture_root: &Path,
+    role: &str,
 ) -> Result<(Vec<Task>, Vec<String>, usize), String> {
     let mut tasks = Vec::new();
     let mut cells = Vec::new();
@@ -632,7 +772,7 @@ fn build_tasks(
         .inputs
         .cells
         .iter()
-        .filter(|cell| cell.role == "development")
+        .filter(|cell| cell.role == role)
     {
         let path = fixture_root.join(&cell.directory).join("systems.json");
         let bytes = read_bytes(&path)?;
@@ -714,6 +854,7 @@ fn execute_tasks(
     output_root: &Path,
     limits: &ExecutionLimits,
     overall_started: Instant,
+    role: &str,
 ) -> Result<Vec<SolverRow>, String> {
     let task_count = tasks.len();
     let queue = Arc::new(Mutex::new(VecDeque::from(tasks)));
@@ -762,7 +903,7 @@ fn execute_tasks(
         rows.push(row);
         if rows.len() % 500 == 0 || rows.len() == task_count {
             eprintln!(
-                "development progress: {}/{} solver tasks ({:.1}%)",
+                "{role} progress: {}/{} solver tasks ({:.1}%)",
                 rows.len(),
                 task_count,
                 100.0 * rows.len() as f64 / task_count as f64
@@ -786,14 +927,31 @@ fn file_sha256(path: &Path) -> Result<String, String> {
     read_bytes(path).map(|bytes| digest(&bytes))
 }
 
-pub fn run_development(
-    repo_root: &Path,
-    protocol_path: &Path,
-    amendment_path: &Path,
-    fixture_root: &Path,
-    msolve: &Path,
-    output_root: &Path,
-) -> Result<(), String> {
+struct MatrixRun<'a> {
+    repo_root: &'a Path,
+    protocol_path: &'a Path,
+    amendment_path: &'a Path,
+    fixture_root: &'a Path,
+    msolve: &'a Path,
+    output_root: &'a Path,
+    role: &'a str,
+    plan_sha256: Option<String>,
+}
+
+fn run_matrix(run: MatrixRun<'_>) -> Result<(), String> {
+    let MatrixRun {
+        repo_root,
+        protocol_path,
+        amendment_path,
+        fixture_root,
+        msolve,
+        output_root,
+        role,
+        plan_sha256,
+    } = run;
+    if !matches!(role, "development" | "holdout") {
+        return Err("matrix role must be development or holdout".into());
+    }
     if output_root.exists() {
         return Err(format!(
             "refusing existing output {}",
@@ -805,7 +963,7 @@ pub fn run_development(
         &["status", "--porcelain", "--untracked-files=no"],
     )?;
     if !dirty.is_empty() {
-        return Err("refusing development run from a tracked-dirty tree".into());
+        return Err(format!("refusing {role} run from a tracked-dirty tree"));
     }
     let source_commit = git_output(repo_root, &["rev-parse", "HEAD"])?;
     let protocol_bytes = read_bytes(protocol_path)?;
@@ -857,21 +1015,36 @@ pub fn run_development(
         .as_secs();
     let overall_started = Instant::now();
     let running = serde_json::json!({
-        "schema": "prime-gag-development-running/v1",
+        "schema": format!("prime-gag-{role}-running/v1"),
+        "role": role,
         "source_commit": source_commit,
         "protocol_sha256": protocol_sha256,
         "amendment_sha256": amendment_sha256,
         "msolve_sha256": msolve_sha256,
-        "holdout_opened": false,
+        "plan_sha256": plan_sha256.clone(),
+        "holdout_opened": role == "holdout",
     });
     write_new(
         &output_root.join("run-start.json"),
         &serde_json::to_vec_pretty(&running).map_err(|error| error.to_string())?,
     )?;
     let qualification = qualify(msolve, output_root, limits)?;
-    let (tasks, development_cells, fixture_systems) = build_tasks(&protocol, fixture_root)?;
+    let (tasks, cells, fixture_systems) = build_tasks(&protocol, fixture_root, role)?;
+    let expected_cells = if role == "development" { 5 } else { 4 };
+    let expected_tasks = if role == "development" {
+        33_228
+    } else {
+        39_780
+    };
+    if cells.len() != expected_cells || tasks.len() != expected_tasks {
+        return Err(format!(
+            "{role} matrix has {} cells/{} tasks, expected {expected_cells}/{expected_tasks}",
+            cells.len(),
+            tasks.len()
+        ));
+    }
     let planned_solver_tasks = tasks.len();
-    let rows = execute_tasks(tasks, msolve, output_root, limits, overall_started)?;
+    let rows = execute_tasks(tasks, msolve, output_root, limits, overall_started, role)?;
     let rows_path = output_root.join("rows.jsonl");
     let rows_file = File::create(&rows_path)
         .map_err(|error| format!("cannot create {}: {error}", rows_path.display()))?;
@@ -897,12 +1070,17 @@ pub fn run_development(
         .unwrap_or(0);
     let outcome = if incomplete_solver_tasks == 0 && completed_solver_tasks == planned_solver_tasks
     {
-        "DEVELOPMENT_COMPLETE_PLAN_NOT_FROZEN"
+        if role == "development" {
+            "DEVELOPMENT_COMPLETE_PLAN_NOT_FROZEN"
+        } else {
+            "HOLDOUT_COMPLETE_ANALYSIS_PENDING"
+        }
     } else {
         "INCOMPLETE"
     };
-    let result = DevelopmentResult {
-        schema: "prime-gag-development-result/v1",
+    let result = MatrixResult {
+        schema: format!("prime-gag-{role}-result/v1"),
+        role: role.into(),
         protocol_id: protocol.protocol_id,
         protocol_sha256,
         amendment_sha256,
@@ -912,7 +1090,7 @@ pub fn run_development(
         elapsed_millis: overall_started.elapsed().as_millis(),
         workers: limits.workers,
         qualification,
-        development_cells,
+        cells,
         fixture_systems,
         planned_solver_tasks,
         completed_solver_tasks,
@@ -922,8 +1100,9 @@ pub fn run_development(
         total_f4_rounds,
         peak_observed_process_rss_bytes,
         rows_sha256,
+        plan_sha256: plan_sha256.clone(),
         outcome: outcome.into(),
-        holdout_opened: false,
+        holdout_opened: role == "holdout",
     };
     let result_path = output_root.join("result.json");
     write_new(
@@ -931,14 +1110,16 @@ pub fn run_development(
         &serde_json::to_vec_pretty(&result).map_err(|error| error.to_string())?,
     )?;
     let manifest = serde_json::json!({
-        "schema": "prime-gag-development-manifest/v1",
+        "schema": format!("prime-gag-{role}-manifest/v1"),
+        "role": role,
         "result_sha256": file_sha256(&result_path)?,
         "rows_sha256": file_sha256(&rows_path)?,
         "source_commit": result.source_commit,
         "protocol_sha256": result.protocol_sha256,
         "amendment_sha256": result.amendment_sha256,
+        "plan_sha256": plan_sha256,
         "outcome": result.outcome,
-        "holdout_opened": false,
+        "holdout_opened": role == "holdout",
     });
     write_new(
         &output_root.join("manifest.json"),
@@ -949,4 +1130,47 @@ pub fn run_development(
             .map_err(|error| format!("cannot remove scoped scratch: {error}"))?;
     }
     Ok(())
+}
+
+pub fn run_development(
+    repo_root: &Path,
+    protocol_path: &Path,
+    amendment_path: &Path,
+    fixture_root: &Path,
+    msolve: &Path,
+    output_root: &Path,
+) -> Result<(), String> {
+    run_matrix(MatrixRun {
+        repo_root,
+        protocol_path,
+        amendment_path,
+        fixture_root,
+        msolve,
+        output_root,
+        role: "development",
+        plan_sha256: None,
+    })
+}
+
+pub fn run_holdout(
+    repo_root: &Path,
+    protocol_path: &Path,
+    amendment_path: &Path,
+    plan_path: &Path,
+    fixture_root: &Path,
+    msolve: &Path,
+    output_root: &Path,
+) -> Result<(), String> {
+    let plan_sha256 =
+        validate_committed_plan(repo_root, protocol_path, amendment_path, plan_path, msolve)?;
+    run_matrix(MatrixRun {
+        repo_root,
+        protocol_path,
+        amendment_path,
+        fixture_root,
+        msolve,
+        output_root,
+        role: "holdout",
+        plan_sha256: Some(plan_sha256),
+    })
 }
