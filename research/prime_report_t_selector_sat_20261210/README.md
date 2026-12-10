@@ -36,7 +36,9 @@ has an explicit balance regression. All three backends subsequently produced
 complete exact output on F31/4 and F127/8. A deterministic scorer covers all
 24 frozen rewrite combinations and consumes no solver feedback. Because toy
 solver output preceded structural scoring, `DEVIATIONS.md` marks later
-performance evidence exploratory. No F8191 solver row has run.
+performance evidence exploratory. Full-list scoring retains exactly the six
+balanced/shared combinations: inline and SSA for each of the three backends.
+No F8191 solver row has run.
 `[pcc:unverified]`
 
 Compact Git artifacts will land in later commits. S3 is intentionally unused.

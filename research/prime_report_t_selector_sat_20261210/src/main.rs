@@ -1,6 +1,6 @@
 use prime_report_t_selector_sat::{
-    emit_query, enumerate_models, load_f8191_seed0_fixture, score_rewrite_product,
-    toy_control_spec, ArithmeticStyle, Backend, MuxStyle, Rewrite,
+    emit_query, enumerate_models, load_f8191_seed0_fixture, run_mutation_controls,
+    score_rewrite_product, toy_control_spec, ArithmeticStyle, Backend, MuxStyle, Rewrite,
 };
 use serde_json::json;
 use std::path::Path;
@@ -10,13 +10,30 @@ fn main() -> Result<(), String> {
     let command = arguments
         .next()
         .ok_or(
-            "usage: emit <census.gz> <size> <arm> | control <cvc5> <p> <size> <arm> | score <census.gz> <size>",
+            "usage: emit <census.gz> <size> <arm> | control <cvc5> <p> <size> <arm> | score <census.gz> <size> | mutations",
         )?;
     match command.as_str() {
         "emit" => emit_command(arguments.collect()),
         "control" => control_command(arguments.collect()),
         "score" => score_command(arguments.collect()),
+        "mutations" => mutation_command(arguments.collect()),
         _ => Err(format!("unknown command {command:?}")),
+    }
+}
+
+fn mutation_command(arguments: Vec<String>) -> Result<(), String> {
+    if !arguments.is_empty() {
+        return Err("usage: mutations".into());
+    }
+    let report = run_mutation_controls()?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&report).map_err(|error| error.to_string())?
+    );
+    if report.all_rejected {
+        Ok(())
+    } else {
+        Err("one or more mutation controls survived".into())
     }
 }
 
