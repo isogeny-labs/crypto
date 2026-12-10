@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <iterator>
 #include <map>
 #include <numeric>
 #include <optional>
@@ -1005,7 +1006,7 @@ void replay_branch_conditioned(const Curve& curve, const Point& G, const Point& 
     }
 }
 
-enum class RankReplay { surface_only, matched_null, witnesses, correction_audit };
+enum class RankReplay { surface_only, matched_null, witnesses, correction_audit, bank_closure };
 
 class RecenteredAudit {
 public:
@@ -1064,6 +1065,225 @@ private:
     U transcripts_ = 0, all_rows_ = 0, wide_rows_ = 0, core_rows_ = 0, core_wide_ = 0, empty_core_ = 0;
     std::size_t largest_component_ = 0, largest_solving_component_ = 0;
     U full_ = 0, narrow_ = 0, known_ = 0, isolated_ = 0;
+};
+
+class PointBankClosure {
+public:
+    using Triple = std::array<Point,3>;
+    using Rows = std::map<Triple,Point>;
+
+    PointBankClosure(const Curve& curve, const Anchors& anchors, const Point& projected_G,
+            const Point& spread, int r)
+        : curve_(curve), anchors_(anchors), generator_(projected_G), primary_{Point{},projected_G,spread},
+          r_(r), selected_(r,false), random_banks_(20261229+65536ULL*curve.f.p+curve.a4[0]) {
+        std::set<int> known;
+        for (const auto& entry : anchors_) known.insert(entry.second);
+        std::vector<int> targets;
+        for (int k = 1; k < r_; ++k)
+            if (!known.count(mod(3LL*k,r_))) targets.push_back(k);
+        std::mt19937_64 select_targets(20261228+65536ULL*curve.f.p+curve.a4[0]);
+        std::shuffle(targets.begin(),targets.end(),select_targets);
+        targets.resize(std::min<std::size_t>(128,targets.size()));
+        for (const int k : targets) selected_[k] = true;
+
+        Point point;
+        for (int k = 0; k < r_; ++k) {
+            subgroup_.push_back(point);
+            assert(indices_.emplace(point,k).second);
+            point = curve_.add(point,generator_);
+        }
+        assert(point.infinity);
+        for (const auto& [anchor,scalar] : anchors_) assert(indices_.at(anchor) == scalar);
+    }
+
+    bool selected(int k) const { return selected_[k]; }
+
+    void observe_two_centers(const Point& target, int expected, const Rows& rows,
+            bool solved, U prefix_adds, U baseline) {
+        const auto offsets = offsets_in(rows);
+        const auto bank = points_in(rows,offsets);
+        two_centers_.observe(close(rows,bank,offsets,target,expected,solved),prefix_adds,baseline);
+    }
+
+    void observe(const Point& target, int expected, const Triple& seed, const Rows& rows,
+            bool seed_solved, bool surface_solved, U seed_adds, U surface_adds, U baseline) {
+        const auto offsets = offsets_in(rows);
+        const Rows seed_row{{seed,Point{}}};
+        const std::set<Point> seed_offsets(seed.begin(),seed.end());
+        const auto seed_bank = points_in(seed_row,seed_offsets);
+        const auto full_bank = points_in(rows,offsets);
+        const auto seed_closed = close(seed_row,seed_bank,seed_offsets,target,expected,seed_solved);
+        const auto closed = close(rows,full_bank,offsets,target,expected,surface_solved);
+        const auto zero_closed = close(seed_row,full_bank,{Point{}},target,expected,seed_solved);
+
+        seed_solves_ += seed_solved;
+        surface_solves_ += surface_solved;
+        seed_path_.observe(seed_closed,seed_adds,baseline);
+        full_path_.observe(closed,surface_adds,baseline);
+        zero_path_.observe(zero_closed,surface_adds,baseline);
+        assert(!zero_closed.first || closed.first);
+        surface_rows_ += rows.size();
+        closed_rows_ += closed.rows;
+        core_rows_ += closed.core.row_count;
+        largest_core_ = std::max(largest_core_,closed.core.largest_component);
+        baseline_adds_ += baseline;
+        compare_random_banks(expected,points_in(seed_row,offsets),offsets,full_bank.size());
+    }
+
+    void report(int h, U all_targets, U seeded) const {
+        assert(seeded == seed_path_.transcripts && seeded == full_path_.transcripts
+            && seeded == two_centers_.transcripts && seeded == zero_path_.transcripts);
+        assert(all_targets == U(std::count(selected_.begin(),selected_.end(),true)));
+        std::cout << curve_.f.p << ' ' << curve_.a4[0] << ' ' << r_ << ' ' << h
+                  << ' ' << all_targets << ' ' << seeded << ' ' << seed_solves_ << ' ' << surface_solves_
+                  << ' ' << seed_path_.solves << ' ' << full_path_.solves << ' ' << seed_path_.within << ' ' << full_path_.within
+                  << ' ' << surface_rows_ << ' ' << closed_rows_ << ' ' << core_rows_ << ' ' << largest_core_
+                  << ' ' << seed_path_.completion_adds << ' ' << full_path_.completion_adds
+                  << ' ' << seed_path_.prefix_adds << ' ' << full_path_.prefix_adds
+                  << ' ' << baseline_adds_ << ' ' << random_rows_;
+        for (const U count : random_solves_) std::cout << ' ' << count;
+        std::cout << ' ' << seed_path_.first_adds << ' ' << full_path_.first_adds;
+        for (const auto& path : {two_centers_,zero_path_})
+            std::cout << ' ' << path.solves << ' ' << path.within << ' ' << path.prefix_adds
+                      << ' ' << path.completion_adds << ' ' << path.first_adds;
+        std::cout << '\n';
+    }
+
+private:
+    struct Completion {
+        std::optional<U> first;
+        U additions = 0, rows = 0;
+        SignedRelations::Core core;
+    };
+
+    struct Path {
+        U transcripts = 0, solves = 0, within = 0, first_adds = 0, completion_adds = 0, prefix_adds = 0;
+
+        void observe(const Completion& result, U prefix, U baseline) {
+            ++transcripts;
+            solves += result.first.has_value();
+            within += result.first && prefix+*result.first <= baseline;
+            if (result.first) first_adds += prefix+*result.first;
+            completion_adds += result.additions;
+            prefix_adds += prefix;
+        }
+    };
+
+    static std::set<Point> offsets_in(const Rows& rows) {
+        std::set<Point> offsets;
+        for (const auto& entry : rows) offsets.insert(entry.second);
+        return offsets;
+    }
+
+    std::set<Point> points_in(const Rows& rows, const std::set<Point>& offsets) const {
+        std::set<Point> bank;
+        auto add = [&](const Point& point) {
+            bank.insert(point);
+            bank.insert(curve_.neg(point));
+        };
+        for (const auto& anchor : anchors_) add(anchor.first);
+        for (const auto& offset : offsets) add(offset);
+        for (const auto& entry : rows)
+            for (const auto& point : entry.first) add(point);
+        return bank;
+    }
+
+    Completion close(Rows rows, const std::set<Point>& bank, const std::set<Point>& offsets,
+            const Point& target, int expected, bool already_solved) const {
+        SignedRelations system(curve_,anchors_,r_);
+        for (const auto& [points,correction] : rows) system.add_recentered(points,correction);
+        Completion out;
+        if (already_solved) out.first = 0;
+        Work work;
+        for (const auto& offset : offsets) {
+            const Point corrected = offset.infinity ? target
+                : work.add(curve_,target,work.scale(curve_,offset,3));
+            for (const auto& anchor : primary_) {
+                const Point sum = anchor.infinity ? corrected : work.add(curve_,corrected,curve_.neg(anchor));
+                for (const auto& first : bank) {
+                    const Point last = first.infinity ? sum : work.add(curve_,sum,curve_.neg(first));
+                    if (last < first || !bank.count(last)) continue;
+                    assert(curve_.add(curve_.add(anchor,first),last) == corrected);
+                    Triple points{anchor,first,last};
+                    std::sort(points.begin(),points.end());
+                    const auto [it,inserted] = rows.emplace(points,offset);
+                    assert(it->second == offset);
+                    if (!inserted) continue;
+                    system.add_recentered(points,offset);
+                    if (!out.first && system.solve_by_elimination()) out.first = work.additions;
+                }
+            }
+        }
+        const auto answer = system.solve_by_elimination(true);
+        assert(bool(answer) == bool(out.first));
+        assert(!answer || (*answer == expected && curve_.mul(generator_,*answer) == target));
+        out.additions = work.additions;
+        out.rows = rows.size();
+        out.core = system.strip_private_columns();
+        assert(system.solve_by_elimination(false,&out.core.retained) == answer);
+        return out;
+    }
+
+    void compare_random_banks(int target, const std::set<Point>& required,
+            const std::set<Point>& offsets, std::size_t size) {
+        assert(size%2 == 1 && required.size()%2 == 1 && required.size() <= size);
+        std::vector<int> optional_labels;
+        for (int x = 1; x <= r_/2; ++x)
+            if (!required.count(subgroup_[x])) optional_labels.push_back(x);
+        for (auto& solves : random_solves_) {
+            std::vector<int> selected;
+            std::sample(optional_labels.begin(),optional_labels.end(),std::back_inserter(selected),
+                (size-required.size())/2,random_banks_);
+            std::vector<int> bank;
+            std::vector<bool> member(r_,false);
+            auto insert = [&](int x) {
+                assert(!member[x]);
+                member[x] = true;
+                bank.push_back(x);
+            };
+            for (const auto& point : required) insert(indices_.at(point));
+            for (const int x : selected) {
+                insert(x);
+                insert(r_-x);
+            }
+            assert(bank.size() == size);
+            SignedRelations system(curve_,anchors_,r_);
+            std::set<std::array<int,3>> seen;
+            for (const auto& correction : offsets)
+                for (const auto& anchor : primary_) {
+                    const int a = indices_.at(anchor);
+                    const int sum = mod(target+3LL*indices_.at(correction)-a,r_);
+                    for (const int x : bank) {
+                        const int y = mod(sum-x,r_);
+                        if (y < x || !member[y]) continue;
+                        std::array<int,3> row{a,x,y};
+                        std::sort(row.begin(),row.end());
+                        if (seen.insert(row).second)
+                            system.add_recentered({subgroup_[a],subgroup_[x],subgroup_[y]},correction);
+                    }
+                }
+            const auto answer = system.solve_by_elimination();
+            assert(answer == system.solve_by_elimination(true));
+            assert(!answer || (*answer == target && curve_.mul(generator_,*answer) == subgroup_[target]));
+            solves += answer.has_value();
+            random_rows_ += seen.size();
+        }
+    }
+
+    const Curve& curve_;
+    const Anchors& anchors_;
+    Point generator_;
+    std::array<Point,3> primary_;
+    int r_;
+    std::vector<bool> selected_;
+    std::vector<Point> subgroup_;
+    std::map<Point,int> indices_;
+    std::mt19937_64 random_banks_;
+    U seed_solves_ = 0, surface_solves_ = 0;
+    U surface_rows_ = 0, closed_rows_ = 0, core_rows_ = 0, largest_core_ = 0;
+    U baseline_adds_ = 0, random_rows_ = 0;
+    Path seed_path_, two_centers_, full_path_, zero_path_;
+    std::array<U,8> random_solves_{};
 };
 
 class MatchedRankNull {
@@ -1396,6 +1616,9 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
     if (compare_null) rank_null.emplace(curve,anchors,projected_G,r,replay);
     std::optional<RecenteredAudit> correction_audit;
     if (replay == RankReplay::correction_audit) correction_audit.emplace(curve,anchors,r);
+    std::optional<PointBankClosure> bank_closure;
+    if (replay == RankReplay::bank_closure)
+        bank_closure.emplace(curve,anchors,projected_G,projected_spread,r);
 
     Point A;
     U draws = 0;
@@ -1437,6 +1660,7 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
     Point multiple;
     for (int k = 1; k < r; ++k) {
         multiple = curve.add(multiple,G);
+        if (bank_closure && !bank_closure->selected(k)) continue;
         const int expected = mod(3LL*k,r);
         const Point Q = curve.mul(multiple,3);
         const Point projected_Q = curve.mul(Q,h);
@@ -1461,7 +1685,8 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
             common.add(curve,P,(*residual)[1])};
         std::array<Point,3> seed{O,common.scale(curve,seed_factors[0],h),
             common.scale(curve,seed_factors[1],h)};
-        assert(curve.add(seed[1],seed[2]) == projected_Q);
+        const Point completion_target = bank_closure ? common.add(curve,seed[1],seed[2]) : projected_Q;
+        assert((bank_closure ? completion_target : curve.add(seed[1],seed[2])) == projected_Q);
         const std::set<Point> seed_columns{std::min(seed[1],curve.neg(seed[1])),
             std::min(seed[2],curve.neg(seed[2]))};
         std::sort(seed.begin(),seed.end());
@@ -1471,7 +1696,7 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
         const U seed_cost = setup.additions+common.additions-common_before;
 
         const std::size_t arm_count = compare_null ? 2 : totals.size();
-        for (std::size_t arm = correction_audit ? 2 : 0; arm < arm_count; ++arm) {
+        for (std::size_t arm = correction_audit || bank_closure ? 2 : 0; arm < arm_count; ++arm) {
             const bool recentered = arm == 2;
             CandidateStats stats;
             Rows rows{{seed,O}};
@@ -1545,6 +1770,12 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
                     assert(!seed_answer || result);
                     assert(!result || (*result == expected && curve.mul(G,*result) == Q));
                     if (correction_audit && j == limit) correction_audit->observe(rows,result);
+                    if (bank_closure && j == 2)
+                        bank_closure->observe_two_centers(completion_target,expected,rows,result.has_value(),
+                            seed_cost+stats.work.additions,budget);
+                    if (bank_closure && j == limit)
+                        bank_closure->observe(completion_target,expected,seed,rows,seed_answer.has_value(),
+                            result.has_value(),seed_cost,seed_cost+stats.work.additions,budget);
                     if (rank_null && j == limit) {
                         assert(rows.size() == 1+shapes.size()-shapes.count(seed));
                         rank_null->observe(arm,seed,shapes,projected_Q,expected,result.has_value());
@@ -1569,6 +1800,10 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
 
     if (correction_audit) {
         correction_audit->report(h,targets,seeded,seed_solves,totals[2][1].within_budget);
+        return;
+    }
+    if (bank_closure) {
+        bank_closure->report(h,targets,seeded);
         return;
     }
     if (rank_null) {
@@ -1743,16 +1978,18 @@ int main(int argc, char** argv) {
     const bool rank_witnesses = argc == 2 && std::string(argv[1]) == "embedding-rank-witnesses";
     const bool embedding_audit = argc == 2 && std::string(argv[1]) == "embedding-recentered-audit";
     const bool recentered_audit = embedding_audit || (argc == 2 && std::string(argv[1]) == "recentered-audit");
-    const bool embedding_recursive = rank_null || rank_witnesses || embedding_audit
+    const bool embedding_closure = argc == 2 && std::string(argv[1]) == "embedding-bank-closure";
+    const bool bank_closure = embedding_closure || (argc == 2 && std::string(argv[1]) == "bank-closure");
+    const bool embedding_recursive = rank_null || rank_witnesses || embedding_audit || embedding_closure
         || (argc == 2 && std::string(argv[1]) == "embedding-recursive");
-    const bool recursive = embedding_recursive || recentered_audit
+    const bool recursive = embedding_recursive || recentered_audit || bank_closure
         || (argc == 2 && std::string(argv[1]) == "recursive");
     const bool kummer_lifts = argc == 2 && std::string(argv[1]) == "kummer-lifts";
     const bool shared_covers = argc == 2 && std::string(argv[1]) == "shared-covers";
     const bool collision_profile = argc == 2 && std::string(argv[1]) == "collision-profile";
     const bool select_overlaps = collision_profile || (argc == 2 && std::string(argv[1]) == "overlap-rank");
     if (argc != 1 && !select_overlaps && !shared_covers && !split_schedule && !adaptive_calibration && !forced_joins && !branch_conditioned && !recursive && !kummer_lifts) {
-        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|recentered-audit|embedding-recentered-audit|kummer-lifts]\n";
+        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|recentered-audit|embedding-recentered-audit|bank-closure|embedding-bank-closure|kummer-lifts]\n";
         return 2;
     }
     std::mt19937_64 setup_rng(20261212), marking_rng(20261208),
@@ -1778,6 +2015,7 @@ int main(int argc, char** argv) {
             assert((arm == 0 && degree == 4) || (arm == 1 && degree >= 64));
             std::mt19937_64 paired_marking(20261208+pair);
             RankReplay replay = RankReplay::surface_only;
+            if (embedding_closure) replay = RankReplay::bank_closure;
             if (embedding_audit) replay = RankReplay::correction_audit;
             if (rank_witnesses) replay = RankReplay::witnesses;
             if (rank_null) replay = RankReplay::matched_null;
@@ -1789,7 +2027,9 @@ int main(int argc, char** argv) {
             continue;
         }
         if (recursive) {
-            const auto replay = recentered_audit ? RankReplay::correction_audit : RankReplay::surface_only;
+            RankReplay replay = RankReplay::surface_only;
+            if (bank_closure) replay = RankReplay::bank_closure;
+            if (recentered_audit) replay = RankReplay::correction_audit;
             replay_recursive(curve,G,T,u,r,h,marking_rng,replay);
             continue;
         }

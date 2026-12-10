@@ -36,6 +36,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
+- [x] Compare direct completion of Ulmer point banks with a matched bank (Codex, started 2026-12-10, branch lane/elliptic-surface-point-bank, PR #7726)
+
 - [x] Audit rank and correction reuse in recentered Ulmer rows (Codex, started 2026-12-10, branch lane/elliptic-surface-recentered-core, PR #7722)
 
 - [x] Attribute Ulmer pencil recoveries to minimal signed row witnesses (Codex, started 2026-12-10, branch lane/elliptic-surface-rank-witnesses, PR #7719)

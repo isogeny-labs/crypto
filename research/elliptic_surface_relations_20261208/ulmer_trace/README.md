@@ -69,6 +69,10 @@ cmp "$build_dir/embedding_rank_witnesses.out" embedding_rank_witnesses.expected
 cmp "$build_dir/recentered_audit.out" recentered_audit.expected
 "$build_dir/cofactor_pencil" embedding-recentered-audit < embedding_panel.tsv > "$build_dir/embedding_recentered_audit.out"
 cmp "$build_dir/embedding_recentered_audit.out" embedding_recentered_audit.expected
+"$build_dir/cofactor_pencil" bank-closure < cofactor_pencil.tsv > "$build_dir/bank_closure.out"
+cmp "$build_dir/bank_closure.out" bank_closure.expected
+"$build_dir/cofactor_pencil" embedding-bank-closure < embedding_panel.tsv > "$build_dir/embedding_bank_closure.out"
+cmp "$build_dir/embedding_bank_closure.out" embedding_bank_closure.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -465,3 +469,21 @@ count on a successful transcript, full recoveries, recoveries using
 rows with at most two unknown columns, recoveries using known
 corrections only, recoveries with isolated correction columns, and
 recoveries within the cold generic group-addition cap.
+
+The bank-closure modes take up to 128 nonanchored targets per fiber
+with shuffle seed 20261228 keyed by the fiber. The receipt starts
+with prime, parameter, subgroup order, cofactor, targets, split
+seeds, original seed and full pencil recoveries, seed and full
+completion recoveries, and seed and full recoveries within the
+cold group-addition caps. Next come original rows, completed rows,
+retained rows after private-column removal, maximum component
+size, seed and full exhaustive completion additions, seed and full
+prefix additions, cold baseline additions on the seeded targets,
+total random-bank rows, and eight random-bank recovery counts
+from base seed 20261229. The last fields give summed additions
+through first recovery for seed and full completion, then two
+groups of five fields for the two-center and zero-correction paths.
+Each group gives recoveries, recoveries within the cold cap, prefix
+additions, exhaustive completion additions, and additions through
+first recovery. Sums through first recovery include the generation
+prefix and cover successful targets only.
