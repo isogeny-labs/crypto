@@ -53,12 +53,17 @@ cmp "$build_dir/forced_joins.out" forced_joins.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
+c++ -std=c++17 -O3 -Wall -Wextra -Werror lift_selectors.cpp -o "$build_dir/lift_selectors"
+"$build_dir/lift_selectors" < cofactor_pencil.tsv > "$build_dir/lift_selectors.out"
+cmp "$build_dir/lift_selectors.out" lift_selectors.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sampler_cost.cpp -o "$build_dir/sampler_cost"
 "$build_dir/sampler_cost" < compatible.tsv > "$build_dir/cost.out"
 cmp "$build_dir/cost.out" cost.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror pairing_transfer.cpp -o "$build_dir/pairing_transfer"
 "$build_dir/pairing_transfer" < compatible.tsv > "$build_dir/transfer.out"
 cmp "$build_dir/transfer.out" transfer.expected
+"$build_dir/pairing_transfer" torus-control < compatible.tsv > "$build_dir/torus_control.out"
+cmp "$build_dir/torus_control.out" torus_control.expected
 ```
 
 The lift mode enumerates toy targets and their group orders for validation.
@@ -346,3 +351,22 @@ the first shift, valuation at τ=1, and minimum support for a
 nonconstant character. The verifier enumerates the μ_r labels and
 checks every shift. For the two exact-character controls the
 maximum correlation is the subgroup order.
+
+The torus-control mode uses the same seeds and 72 synthetic fibers
+as the transfer replay. It forms a norm-one marking from a Miller
+function on each Frobenius eigenspace. Each row gives prime,
+parameter, subgroup order, arm (0 for the rational line and 1 for
+the complementary line), whether the divided divisor class is
+the identity, and the number of offsets checked. The final four
+fields give the reduced Tate value for the target, in the
+quartic field basis. Both offset ratios agree with that value
+after raising the torus label ratio to the fourth power.
+
+The lift selector replay uses marking and label seeds 20261208 and
+20261223. Each row gives prime, parameter, subgroup order, calibration
+index, marking draws, source genus, the shift c in w²=x−c, and geometric
+Kummer branch count. The remaining columns are targets with a lift,
+rational lifts over H, targets with distinct sheet labels, finite targets
+with a norm comparison, the best affine agreement using the smaller
+square root, the best agreement allowing either sheet, and whether
+the proved bound is strictly below r.
