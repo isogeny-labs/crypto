@@ -1,6 +1,6 @@
 # Prime-field GAG presentation compiler
 
-State: **protocol frozen; implementation and source checkpoint pending; no
+State: **protocol frozen; native IR/source checkpoint implemented; no
 frozen-fixture solver measurement has been run**. All claims are
 `[pcc:unverified]`.
 
@@ -32,3 +32,9 @@ independent review and are excluded from every gate here. See
 
 Artifacts and compact receipts will be retained in Git. This study does not
 use S3.
+
+The native checkpoint regenerates both lowerings, verifies fixture polynomial
+identity, enumerates coefficient-free structural features and checks the
+bidirectional witness/rank bridge. Its exhaustive F17 projection, variable
+permutation, parser and mutation controls pass under strict Clippy. The first
+development inspection remains gated on this source being committed.
