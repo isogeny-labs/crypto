@@ -142,14 +142,17 @@ pub struct F4Round {
     pub columns: u64,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct ParsedMsolve {
     pub rounds: Vec<F4Round>,
     pub f4_cells: u64,
     pub max_degree: Option<u32>,
     pub quotient_dimension: Option<u64>,
     pub no_solution: bool,
+    pub positive_dimensional: bool,
     pub genericity_failed: bool,
+    pub reported_elapsed_seconds: Option<f64>,
+    pub reported_cpu_seconds: Option<f64>,
 }
 
 fn digest(bytes: &[u8]) -> String {
@@ -656,14 +659,38 @@ pub fn parse_msolve(stdout: &str, stderr: &str, output: &str) -> ParsedMsolve {
         .map(|round| round.rows.saturating_mul(round.columns))
         .sum();
     let max_degree = rounds.iter().map(|round| round.degree).max();
+    let reported_times = stdout
+        .lines()
+        .chain(stderr.lines())
+        .find_map(|line| {
+            let fields: Vec<_> = line.split_whitespace().collect();
+            if fields.len() >= 10
+                && fields[0] == "msolve"
+                && fields[1] == "overall"
+                && fields[2] == "time"
+                && fields[5] == "(elapsed)"
+                && fields[6] == "/"
+                && fields[9] == "(cpu)"
+            {
+                Some((fields[3].parse().ok(), fields[7].parse().ok()))
+            } else {
+                None
+            }
+        })
+        .unwrap_or((None, None));
+    let compact_output = output.split_whitespace().collect::<String>();
     ParsedMsolve {
         rounds,
         f4_cells,
         max_degree,
         quotient_dimension,
-        no_solution: output.split_whitespace().collect::<String>() == "[-1]:",
+        no_solution: compact_output == "[-1]:",
+        positive_dimensional: compact_output.starts_with("[1,")
+            && compact_output.contains(",-1,[]]:"),
         genericity_failed: stdout.contains("Computation failed")
             || stderr.contains("Computation failed"),
+        reported_elapsed_seconds: reported_times.0,
+        reported_cpu_seconds: reported_times.1,
     }
 }
 
@@ -818,12 +845,23 @@ mod tests {
 
     #[test]
     fn parser_counts_only_round_rows() {
-        let stdout = "deg sel pairs mat density\n 2 3 4 5 x 7 50.0% 1 new\n 3 1 0 11 x 13 10.0% 2 new\nDimension of quotient: 4\n";
+        let stdout = "deg sel pairs mat density\n 2 3 4 5 x 7 50.0% 1 new\n 3 1 0 11 x 13 10.0% 2 new\nDimension of quotient: 4\nmsolve overall time 0.02 sec (elapsed) / 0.01 sec (cpu)\n";
         let parsed = parse_msolve(stdout, "", "[0,[]]:");
         assert_eq!(parsed.f4_cells, 5 * 7 + 11 * 13);
         assert_eq!(parsed.max_degree, Some(3));
         assert_eq!(parsed.quotient_dimension, Some(4));
+        assert_eq!(parsed.reported_elapsed_seconds, Some(0.02));
+        assert_eq!(parsed.reported_cpu_seconds, Some(0.01));
         assert!(!parsed.no_solution);
+        assert!(!parsed.positive_dimensional);
+    }
+
+    #[test]
+    fn parser_marks_positive_dimension_without_calling_it_unsatisfiable() {
+        let parsed = parse_msolve("", "", "[1, 2, -1,[]]:\n");
+        assert!(parsed.positive_dimensional);
+        assert!(!parsed.no_solution);
+        assert_eq!(parsed.quotient_dimension, None);
     }
 
     #[test]

@@ -50,3 +50,11 @@ No holdout path was opened and msolve has still not seen a bound fixture.
 [Amendment 1](AMENDMENT-1.md) freezes the numeric local resource envelope
 that the parent protocol omitted. It was committed while the solver-invocation
 counter was still zero and does not alter systems, arms, split or gates.
+
+The `develop` command is the only runner permitted to open development cells.
+It first requalifies the exact msolve/FLINT bundle on synthetic F17 controls,
+then evaluates every legal family/order plan under Amendment 1. It refuses a
+tracked-dirty tree or existing output directory, never reads a holdout path,
+prints progress every 500 tasks, and retains all failed attempts plus the
+frozen target-zero raw sample. Development selection and holdout execution
+remain separate post-run checkpoints.

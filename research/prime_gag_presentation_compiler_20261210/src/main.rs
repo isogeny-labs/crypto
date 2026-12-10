@@ -9,6 +9,8 @@ use std::env;
 use std::fs;
 use std::path::Path;
 
+mod runner;
+
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 struct RelationKey {
     x: u64,
@@ -449,7 +451,7 @@ fn inspect(
 }
 
 fn usage() -> String {
-    "usage: prime-gag-presentation-compiler inspect ROLE PROTOCOL FIXTURE_ROOT FRESH_OUTPUT".into()
+    "usage:\n  prime-gag-presentation-compiler inspect ROLE PROTOCOL FIXTURE_ROOT FRESH_OUTPUT\n  prime-gag-presentation-compiler develop REPO_ROOT PROTOCOL AMENDMENT FIXTURE_ROOT MSOLVE FRESH_OUTPUT".into()
 }
 
 fn main() {
@@ -461,6 +463,18 @@ fn main() {
             Path::new(output),
             role,
         ),
+        [_, command, repo_root, protocol, amendment, fixture_root, msolve, output]
+            if command == "develop" =>
+        {
+            runner::run_development(
+                Path::new(repo_root),
+                Path::new(protocol),
+                Path::new(amendment),
+                Path::new(fixture_root),
+                Path::new(msolve),
+                Path::new(output),
+            )
+        }
         _ => Err(usage()),
     };
     if let Err(error) = result {
