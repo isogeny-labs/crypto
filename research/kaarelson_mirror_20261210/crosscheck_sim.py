@@ -58,6 +58,24 @@ def rust_ops(sp, g, par):
     car = T
     return fa, mid, ib, car
 
+def point_add(p, a, P, Q):
+    x1, y1 = P; x2, y2 = Q
+    if x1 == x2:
+        if (y1 + y2) % p == 0: return None
+        lam = (3*x1*x1 + a) * pow(2*y1, -1, p) % p
+    else:
+        lam = (y2 - y1) * pow(x2 - x1, -1, p) % p
+    x3 = (lam*lam - x1 - x2) % p
+    y3 = (lam*(x1 - x3) - y1) % p
+    return (x3, y3)
+
+def tuple_sum(p, a, tup):
+    s = tup[0]
+    for q in tup[1:]:
+        s = point_add(p, a, s, q)
+        if s is None: return None
+    return s
+
 lines = []
 for (p, a, b, m, R) in CONFIGS:
     sp = nl.Spec(p, a, b, m, R, '')
@@ -73,6 +91,34 @@ for (p, a, b, m, R) in CONFIGS:
             acc = sim.gadget_accept(g, vals)
             fa, mid, ib, car = rust_ops(sp, g, par)
             lines.append(f"{p},{a},{b},{m},{R[0]},{R[1]},{list(tup)},{g.name},{str(bool(acc)).lower()},{fa},{mid},{ib},{car}")
+        full_acc = sim.accept(vals)
+        # reproduce the Rust accept_full op accounting: chains are cheap (no
+        # om-muls, not counted); sum gadget ops in order, short-circuit at the
+        # first failing gadget (inclusive).
+        tot = 0
+        for g in sp.G:
+            fa, mid, ib, car = rust_ops(sp, g, par)
+            tot += fa + mid + ib + car
+            if not sim.gadget_accept(g, vals):
+                break
+        lines.append(f"ACCEPT,{p},{a},{b},{m},{R[0]},{R[1]},{list(tup)},{str(bool(full_acc)).lower()},{tot}")
+
+# VALID accept case: R := the group-law sum of a valid generic decomposition,
+# so the accept=true path is exercised (the planted R above is off-curve).
+for (p, a, b, m, R) in CONFIGS:
+    sp = nl.Spec(p, a, b, m, R, '')
+    pts, B = points(p, a, b, m)
+    if len(pts) < m: continue
+    for cand in tuples(pts, m):
+        S = tuple_sum(p, a, list(cand))
+        if S is None: continue
+        sp2 = nl.Spec(p, a, b, m, S, '')
+        sim2 = nl.Sim(sp2)
+        vals = sp2.witness(list(cand))
+        if vals is None: continue
+        full_acc = sim2.accept(vals)
+        lines.append(f"VALIDACCEPT,{p},{a},{b},{m},{S[0]},{S[1]},{list(cand)},{str(bool(full_acc)).lower()}")
+        break
 
 print("\n".join(lines))
 print(f"# total {len(lines)} gadget evaluations", file=sys.stderr)
