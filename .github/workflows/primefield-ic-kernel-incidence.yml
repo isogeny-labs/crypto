@@ -267,6 +267,16 @@ jobs:
           printf '%s\n' "$launch_status" > "$receipts/launch-command.exit"
           mkdir -p "$receipts/launch"
           [[ ! -d "$ISOLAB_CLIENT_OUTPUT" ]] || cp -R "$ISOLAB_CLIENT_OUTPUT/." "$receipts/launch/"
+          if [[ -f "$receipts/launch/result.json" ]]; then
+            jq -e --arg job "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-ic-kernel-019" '
+              .schema=="isolab.eks.command-result/v1" and .job_name==$job
+              and (.job_uid|test("^[a-f0-9-]{36}$"))
+              and (.request_sha256|test("^[a-f0-9]{64}$"))' \
+              "$receipts/launch/result.json" >/dev/null
+            jq '{schema:"primefield-ic-kernel-incidence-submitted-identity/v1",
+              job_name,job_uid,request_sha256}' "$receipts/launch/result.json" \
+              > "$receipts/submitted-identity.json"
+          fi
       - name: Poll only the retained Job identity
         if: always()
         run: |
@@ -276,16 +286,22 @@ jobs:
           cp "$initial" "$receipts/final-result.json"
           state=$(jq -r .state "$initial")
           [[ "$state" == active || "$state" == submitted ]] || exit 0
-          job=$(jq -er .job_name "$initial")
-          for attempt in $(seq 1 30); do
+          identity="$receipts/submitted-identity.json"
+          job=$(jq -er .job_name "$identity"); job_uid=$(jq -er .job_uid "$identity")
+          poll_deadline=$(( $(date +%s) + 4800 ))
+          for attempt in $(seq 1 40); do
             request="$receipts/status-request-$attempt.json"; output="$receipts/status-$attempt"
             jq -n --arg job "$job" \
               '{schema:"isolab.eks.command-status/v1",job_name:$job,log_tail_lines:400}' > "$request"
             ISOLAB_CLIENT_OUTPUT="$output" \
               control/taskq/deploy/eks-karpenter/remote/launch-remote-command "$request"
+            jq -e --arg job "$job" --arg uid "$job_uid" '
+              .schema=="isolab.eks.command-status-result/v1"
+              and .job_name==$job and .job_uid==$uid' "$output/result.json" >/dev/null
             cp "$output/result.json" "$receipts/final-result.json"
             state=$(jq -r .state "$output/result.json")
             [[ "$state" == succeeded || "$state" == failed ]] && exit 0
+            (( $(date +%s) < poll_deadline )) || exit 1
             sleep 120
           done
           exit 1
@@ -296,13 +312,19 @@ jobs:
           receipts="$RUNNER_TEMP/protocol019-receipts"; final="$receipts/final-result.json"
           [[ -f "$final" ]] || final="$receipts/launch/result.json"
           [[ -f "$final" ]] || exit 0
-          job=$(jq -er .job_name "$final"); pod=$(jq -er '.pods[0].uid' "$final")
+          identity="$receipts/submitted-identity.json"
+          job=$(jq -er .job_name "$identity"); job_uid=$(jq -er .job_uid "$identity")
+          jq -e --arg job "$job" --arg uid "$job_uid" \
+            '.job_name==$job and .job_uid==$uid' "$final" >/dev/null
+          pod=$(jq -er '[.pods[]|select(.exit_code==0)] |
+            if length==1 then .[0].uid else error("expected exactly one zero-exit pod") end' "$final")
           artifacts="$RUNNER_TEMP/protocol019-artifacts"; verification="$RUNNER_TEMP/protocol019-verification"
           mkdir -p "$artifacts"
           aws s3 cp "s3://$ISOLAB_BUCKET/runs/$job/$pod/" "$artifacts/" --recursive --only-show-errors
           jq -e '.state=="succeeded" and ([.pods[]|select(.exit_code==0)]|length)==1' "$final" >/dev/null
           control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/verify-artifacts \
-            "$RUNNER_TEMP/protocol019-build" "$artifacts" "$SOURCE_REVISION" "$verification"
+            "$RUNNER_TEMP/protocol019-build" "$artifacts" "$SOURCE_REVISION" \
+            "$job" "$pod" "$verification"
       - name: Close and stage the run record
         if: always()
         run: |
@@ -326,8 +348,13 @@ jobs:
           fi
           if [[ -f "$RUNNER_TEMP/protocol019-artifacts/SHA256SUMS" && \
                 -f "$receipts/final-result.json" ]]; then
-            job=$(jq -er .job_name "$receipts/final-result.json")
-            pod=$(jq -er '.pods[0].uid' "$receipts/final-result.json")
+            identity="$receipts/submitted-identity.json"
+            job=$(jq -er .job_name "$identity"); job_uid=$(jq -er .job_uid "$identity")
+            jq -e --arg job "$job" --arg uid "$job_uid" \
+              '.job_name==$job and .job_uid==$uid' "$receipts/final-result.json" >/dev/null
+            pod=$(jq -er '[.pods[]|select(.exit_code==0)] |
+              if length==1 then .[0].uid else error("expected exactly one zero-exit pod") end' \
+              "$receipts/final-result.json")
             raw="$RUNNER_TEMP/protocol019-payload.tar.gz"
             tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 \
               --numeric-owner -C "$RUNNER_TEMP/protocol019-artifacts" -czf "$raw" .
@@ -367,8 +394,11 @@ jobs:
           receipts="$RUNNER_TEMP/protocol019-receipts"
           test "$(cat "$receipts/publish-image.exit")" = 0
           test "$(cat "$receipts/launch-command.exit")" = 0
-          jq -e '.state=="succeeded" and ([.pods[]|select(.exit_code==0)]|length)==1' \
-            "$receipts/final-result.json" >/dev/null
+          job=$(jq -er .job_name "$receipts/submitted-identity.json")
+          job_uid=$(jq -er .job_uid "$receipts/submitted-identity.json")
+          jq -e --arg job "$job" --arg uid "$job_uid" '
+            .state=="succeeded" and .job_name==$job and .job_uid==$uid
+            and ([.pods[]|select(.exit_code==0)]|length)==1' "$receipts/final-result.json" >/dev/null
           jq -e '.schema=="primefield-ic-kernel-incidence-result/v1"' \
             "$RUNNER_TEMP/protocol019-verification/result.json" >/dev/null
           jq -e '.schema=="primefield-ic-kernel-incidence-off-worker-verification/v1"

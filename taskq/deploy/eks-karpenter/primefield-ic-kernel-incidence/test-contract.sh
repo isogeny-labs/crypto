@@ -41,6 +41,16 @@ grep -Fq 'test -z "$(git status --porcelain --untracked-files=no)"' "$workflow"
 grep -Fq 'protocol019-build.transport.sha256' "$workflow"
 grep -Fq 'test -L "$RUNNER_TEMP/protocol019-build/lib/libflint.so.24"' "$workflow"
 grep -Fq 'Require a qualified off-worker verification' "$workflow"
+grep -Fq 'submitted-identity.json' "$workflow"
+grep -Fq '.job_name==$job and .job_uid==$uid' "$workflow"
+grep -Fq 'if length==1 then .[0].uid else error("expected exactly one zero-exit pod") end' "$workflow"
+grep -Fq 'poll_deadline=$(( $(date +%s) + 4800 ))' "$workflow"
+grep -Fq 'and .source_revision==$revision and .job_name==$job and .pod_uid==$pod' "$here/verify-artifacts"
+grep -Fq 'job_name:$job,pod_uid:$pod' "$here/run"
+fixture_uri=s3://isolab-results-104186811093-us-east-2/runs/gh-123-1-ic-kernel-019/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee/
+[[ "$fixture_uri" =~ ^s3://isolab-results-104186811093-us-east-2/runs/([a-z0-9]([-a-z0-9]*[a-z0-9])?)/([a-f0-9-]{36})/$ ]]
+[[ ${BASH_REMATCH[1]} == gh-123-1-ic-kernel-019 ]]
+[[ ${BASH_REMATCH[3]} == aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee ]]
 publish_line=$(grep -n -m1 'publish-image \\' "$workflow" | cut -d: -f1)
 record_line=$(grep -n -m1 'benchrec.py --root checkpoint-source run "$record"' "$workflow" | cut -d: -f1)
 (( record_line < publish_line ))

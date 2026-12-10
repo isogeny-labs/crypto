@@ -7,7 +7,9 @@ revision=$1 expected_build=$2
 bundle=${PROTOCOL019_BUNDLE_DIR:-/opt/isolab/primefield-ic-kernel-incidence}
 output=${PROTOCOL019_OUTPUT_DIR:-${ISOLAB_OUTPUT_DIR:?}}
 results_uri=${ISOLAB_RESULTS_URI:?}
-[[ "$results_uri" == s3://isolab-results-104186811093-us-east-2/runs/* ]]
+[[ "$results_uri" =~ ^s3://isolab-results-104186811093-us-east-2/runs/([a-z0-9]([-a-z0-9]*[a-z0-9])?)/([a-f0-9-]{36})/$ ]]
+job_name=${BASH_REMATCH[1]}
+pod_uid=${BASH_REMATCH[3]}
 [[ -d "$bundle" && ! -e "$output" ]]
 mkdir -p "$output/arms" "$output/mutations"
 child=''
@@ -18,9 +20,10 @@ finish() {
   trap - EXIT
   set +e
   jq -n --argjson status "$status" --arg revision "$revision" \
+    --arg job "$job_name" --arg pod "$pod_uid" \
     --argjson read "$scientific_inputs_read" --argjson completed "$scientific_arms_completed" \
     '{schema:"primefield-ic-kernel-incidence-job-exit/v1",exit_status:$status,
-      source_revision:$revision,scientific_inputs_read:$read,
+      source_revision:$revision,job_name:$job,pod_uid:$pod,scientific_inputs_read:$read,
       scientific_arms_completed:$completed,retries:0}' > "$output/job-exit.json" || status=92
   (
     cd "$output" || exit 1
@@ -60,7 +63,7 @@ export LD_LIBRARY_PATH="$bundle/lib"
 cp "$bundle/build-info.json" "$bundle/PROTOCOL.md" "$bundle/FROZEN_INPUTS.json" \
   "$bundle/SEEDS.json" "$bundle/SOURCE_REFREEZE_3.json" "$bundle/SOURCE_REFREEZE_4.json" \
   "$bundle/SOURCE_REFREEZE_5.json" "$bundle/SOURCE_REFREEZE_6.json" \
-  "$bundle/source.sha256" "$output/"
+  "$bundle/SOURCE_REFREEZE_7.json" "$bundle/source.sha256" "$output/"
 [[ -f "$bundle/runtime-packages.txt" ]] && cp "$bundle/runtime-packages.txt" "$output/"
 "$verifier" audit-custody "$bundle/FROZEN_INPUTS.json" "$output/custody-audit.json" \
   > "$output/custody-audit.stdout"
@@ -245,7 +248,8 @@ directory="$output/mutations/parametrization-coordinate"; cp -R "$base" "$direct
 printf '\n0\n' >> "$directory/msolve.out"
 audit_mutation_directory parametrization-coordinate candidate
 
-jq -n --arg revision "$revision" --arg allowed "$allowed" --argjson cpu "$selected_cpu" \
+jq -n --arg revision "$revision" --arg job "$job_name" --arg pod "$pod_uid" \
+  --arg allowed "$allowed" --argjson cpu "$selected_cpu" \
   --argjson toy_solver "$toy_solver_identical" --argjson toy_extraction "$toy_extraction_identical" \
   --argjson candidate_solver "$candidate_solver_identical" \
   --argjson candidate_extraction "$candidate_extraction_identical" \
@@ -254,6 +258,7 @@ jq -n --arg revision "$revision" --arg allowed "$allowed" --argjson cpu "$select
   --argjson random_extraction "$random_extraction_identical" \
   --argjson random_counters "$random_counters_identical" \
   '{schema:"primefield-ic-kernel-incidence-run/v1",source_revision:$revision,
+    job_name:$job,pod_uid:$pod,
     execution_order:["toy-A","toy-B","candidate-A","random-A","random-B","candidate-B","verifier-A","verifier-B","mutation-suite"],
     cpus_allowed_list:$allowed,selected_scientific_cpu:$cpu,kubernetes_requested_cpu:4,
     kubernetes_requested_memory:"8Gi",kubernetes_isolation_profile:"standard",
