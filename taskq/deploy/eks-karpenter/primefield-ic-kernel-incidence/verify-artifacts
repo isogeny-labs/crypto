@@ -60,8 +60,33 @@ mutations=(protocol-id curve target-sign affine-coefficient random-support chart
   predecessor-digest decision)
 for mutation in "${mutations[@]}"; do
   directory="$artifacts/mutations/$mutation"
-  [[ $(cat "$directory/mutation-audit.exit") -ne 0 ]]
+  replay="$output/mutation-$mutation.json"
+  set +e
+  case "$mutation" in
+    protocol-id|curve|target-sign|predecessor-digest)
+      "$verifier" audit-custody "$directory/FROZEN_INPUTS.json" "$replay" \
+        > "$output/mutation-$mutation.stdout" 2> "$output/mutation-$mutation.stderr"
+      ;;
+    random-support)
+      "$verifier" audit random "$directory/producer" "$directory/msolve.out" \
+        "$directory/msolve.log" "$directory/counters.json" "$directory/extraction.json" \
+        "$directory/census.json" "$replay" \
+        > "$output/mutation-$mutation.stdout" 2> "$output/mutation-$mutation.stderr"
+      ;;
+    *)
+      "$verifier" audit candidate "$directory/producer" "$directory/msolve.out" \
+        "$directory/msolve.log" "$directory/counters.json" "$directory/extraction.json" \
+        "$directory/census.json" "$replay" \
+        > "$output/mutation-$mutation.stdout" 2> "$output/mutation-$mutation.stderr"
+      ;;
+  esac
+  replay_status=$?
+  set -e
+  [[ $(cat "$directory/mutation-audit.exit") -eq "$replay_status" ]]
+  [[ "$replay_status" -ne 0 ]]
   jq -e '.decision=="AUDIT_REJECTED"' "$directory/mutation-audit.json" >/dev/null
+  jq -e '.decision=="AUDIT_REJECTED"' "$replay" >/dev/null
+  cmp "$directory/mutation-audit.json" "$replay"
 done
 
 all_complete=true
