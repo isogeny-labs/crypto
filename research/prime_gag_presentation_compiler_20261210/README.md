@@ -1,7 +1,7 @@
 # Prime-field GAG presentation compiler
 
-State: **protocol frozen; native IR/source checkpoint implemented; no
-frozen-fixture solver measurement has been run**. All claims are
+State: **holdout opened exactly once; formal run incomplete; fully observed
+primary presentation lead killed by frozen gates**. All claims are
 `[pcc:unverified]`.
 
 This study tests the next ranked prime-field index-calculus lead after the
@@ -80,3 +80,31 @@ plan therefore contracts only at `d=3` and retains the slope wire at `d=4,5`;
 it records every non-F4 metric for the final componentwise gate. The holdout
 runner evaluates all legal orders diagnostically but refuses to start until
 that generated `plan.json` is committed and hash-bound.
+
+The source-closed holdout at commit `1614880479` executed all 39,780 planned
+tasks in 75.274 seconds and charged 600,442,164 F4 matrix cells. One
+non-primary, non-reference F127/`d=5` diagnostic row reached quotient
+dimension 3 and then exited on a FLINT impossible-inverse exception. Because
+the frozen protocol forbids silently replacing that row, the normative
+whole-run outcome is `INCOMPLETE`. The exact input subsequently succeeded in
+240 diagnostic replays with one byte-identical output hash; this supports a
+transient backend failure but does not alter the normative row.
+
+The primary candidate/reference subset is complete. Independent regeneration
+of all 7,650 systems and 1,530 target groups passes exact projection/lift,
+curve-arithmetic replay, relation equality and rank equality with zero
+semantic failures. All four paired F4 bootstrap upper bounds are below 0.90,
+but every holdout cell fails at least one component of the prespecified cold,
+64-target, projected-1,024-target or complete gate. F127 complete-cost
+Theil–Sen slope is worse for the selected candidate (`1.402697`) than for the
+canonical retained reference (`1.177642`). The selected d3 contraction also
+incurs 1,188 failed sign lifts against zero for the reference. Therefore the
+fully observed primary disposition is `KILL_PRESENTATION_LEAD`.
+
+This result kills the frozen retain/contract-plus-variable-order planner as a
+universal componentwise improvement. It does not disprove all GAG
+presentations, Boolean support-selector encodings, SAT/XOR backends or
+prime-field index calculus. The compact run receipt is
+[holdout-run-summary.json](artifacts/holdout-run-summary.json), and the exact
+gate output is [holdout-analysis.json](artifacts/holdout-analysis.json). Raw
+rows remain local and hash-bound; this study does not use S3.
