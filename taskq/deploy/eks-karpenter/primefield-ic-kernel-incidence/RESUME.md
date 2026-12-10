@@ -51,7 +51,7 @@ USD 3 total Protocol 019 cloud ceiling. At most 4 vCPU and 8 GiB for the pod;
 one scientific thread, 900 seconds and 4 GiB process-tree RSS per candidate or
 random invocation. The original deadline is two hours after the first
 scientific input read. Scientific retries are zero. One infrastructure-only
-retry is permitted only if retained evidence proves no scientific input was
+retry is permitted only if retained evidence shows `[pcc:unverified]` no scientific input was
 read. Exact completion and incomplete outcomes are those frozen in
 `PROTOCOL.md`; no fitted replacement is permitted.
 
