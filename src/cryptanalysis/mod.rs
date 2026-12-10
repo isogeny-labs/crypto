@@ -239,6 +239,8 @@ pub mod trace_zero_linearized;
 pub mod trace_zero_point_chain;
 pub mod trace_zero_relations;
 pub mod trace_zero_subspace_relations;
+pub mod transfer_closure;
+pub mod transfer_frontier;
 mod trace_zero_word_field;
 /// Toy index calculus with tensor-contraction relation finding
 /// (`crates/ecdl-tensor-ic`, Rust port of the Go `ecdltensor` prototype).

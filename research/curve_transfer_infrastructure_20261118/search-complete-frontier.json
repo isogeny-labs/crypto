@@ -1,0 +1,15 @@
+{
+  "completed": [
+    {
+      "end": 2,
+      "start": 0
+    }
+  ],
+  "enumeration_state": "complete",
+  "parameter_count": 2,
+  "pending": [],
+  "plan_uid": "urn:curve-transfer-search-plan:1:sha256:938367f07ae4721a3a44cc6ca82f0ae7194f2b2c1fe00121d1e0377b3d844e69",
+  "schema_version": "curve-transfer-frontier/v1",
+  "scientific_state": "verified_candidates_found",
+  "unresolved": []
+}
