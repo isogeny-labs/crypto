@@ -60,18 +60,37 @@ pub fn legendre(pf: &PrimeField, a: &u64) -> i64 {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PrimeField {
     p: u64,
+    /// Barrett multiplier floor(2^64 / p), for red() (see below). p >= 2
+    /// makes mu <= 2^63, so it fits a u64.
+    mu: u64,
 }
 
 impl PrimeField {
     pub fn new(p: u64) -> Self {
         assert!(p >= 2 && p < 1u64 << 32, "p out of range");
-        Self { p }
+        // floor(2^64 / p): p >= 2 gives mu <= 2^63 < 2^64.
+        let mu = ((1u128 << 64) / p as u128) as u64;
+        Self { p, mu }
     }
     pub fn p(&self) -> u64 {
         self.p
     }
-    fn red(&self, x: u128) -> u64 {
-        (x % self.p as u128) as u64
+    /// Reduction mod p for x < 2^64 (Barrett): with mu = floor(2^64/p),
+    /// q = floor(x*mu / 2^64) is in {floor(x/p)-1, floor(x/p)} for every
+    /// x < 2^64 and p < 2^32 (standard Barrett analysis), so r = x - q*p
+    /// lies in [0, 2p) and one conditional subtraction finishes. Replaces
+    /// the u128 % u128 software division (__umodti3, ~40-80 cycles) that
+    /// ran on every add/sub/mul; the field ops of the round-2 searches
+    /// (Tower::mul: 784 pf.mul + 784 pf.add per multiply) are the hot path.
+    #[inline]
+    fn red(&self, x: u64) -> u64 {
+        let q = (((x as u128) * (self.mu as u128)) >> 64) as u64;
+        let r = (x as u128) - (q as u128) * (self.p as u128);
+        if r >= self.p as u128 {
+            (r - self.p as u128) as u64
+        } else {
+            r as u64
+        }
     }
 }
 
@@ -87,13 +106,29 @@ impl Field for PrimeField {
         n % self.p
     }
     fn add(&self, a: &Self::El, b: &Self::El) -> Self::El {
-        self.red(*a as u128 + *b as u128)
+        // Coefficients are reduced (a, b < p < 2^32): s = a + b < 2^33 and
+        // one conditional subtraction reduces. (The invariant "Field
+        // elements are stored reduced" is maintained by every constructor
+        // and operation in this crate.)
+        let s = *a + *b;
+        if s >= self.p {
+            s - self.p
+        } else {
+            s
+        }
     }
     fn sub(&self, a: &Self::El, b: &Self::El) -> Self::El {
-        self.red(*a as u128 + self.p as u128 - *b as u128)
+        // a, b < p: s = a + p - b in (a, a + p] subset [0, 2p).
+        let s = *a + self.p - *b;
+        if s >= self.p {
+            s - self.p
+        } else {
+            s
+        }
     }
     fn mul(&self, a: &Self::El, b: &Self::El) -> Self::El {
-        self.red(*a as u128 * *b as u128)
+        // a, b < p < 2^32: the product is < 2^64 (Barrett red applies).
+        self.red(*a * *b)
     }
     fn neg(&self, a: &Self::El) -> Self::El {
         self.sub(&0, a)
@@ -515,6 +550,40 @@ mod tests {
         for a in 1..47u64 {
             let expect = if squares.contains(&a) { 1 } else { -1 };
             assert_eq!(legendre(&f, &a), expect, "a = {a}");
+        }
+    }
+
+    /// Barrett/conditional-subtraction arithmetic must equal full mod on the
+    /// whole input domain (adopted 2026-12-10 with the red() replacement of
+    /// u128 % u128). Deterministic LCG streams; p = 2 (boundary), 47 (the
+    /// instance prime), 65537 (Fermat), 2^32 - 1 (max p < 2^32).
+    #[test]
+    fn prime_field_barrett_matches_mod() {
+        for &p in &[2u64, 3, 47, 65537, (1u64 << 32) - 1] {
+            let f = PrimeField::new(p);
+            let mut x = 0x12345678u64;
+            for i in 0..4096u64 {
+                x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                let a = (x >> 33) % p;
+                x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                let b = (x >> 33) % p;
+                assert_eq!(f.add(&a, &b), (a + b) % p, "add p={p} i={i}");
+                assert_eq!(f.sub(&a, &b), (p + a - b) % p, "sub p={p} i={i}");
+                assert_eq!(
+                    f.mul(&a, &b),
+                    ((a as u128 * b as u128) % p as u128) as u64,
+                    "mul p={p} i={i}"
+                );
+                assert_eq!(f.neg(&a), (p - a) % p, "neg p={p} i={i}");
+            }
+            // boundary values: 0, 1, p-1 and their pairwise products
+            for &a in &[0u64, 1, p - 1] {
+                for &b in &[0u64, 1, p - 1] {
+                    assert_eq!(f.mul(&a, &b), ((a as u128 * b as u128) % p as u128) as u64);
+                    assert_eq!(f.add(&a, &b), (a + b) % p);
+                    assert_eq!(f.sub(&a, &b), (p + a - b) % p);
+                }
+            }
         }
     }
 }

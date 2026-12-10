@@ -996,14 +996,15 @@ mod tests {
     /// 2*q(class) mod 8. The map (alpha,beta,gamma,delta) mod 8 -> that key
     /// determines (alpha,beta,gamma,delta) mod 4 bijectively (D, A+D, 2A+B+D,
     /// 3A+3B+C+D over Z/4), so there are exactly 256 distinct psi classes
-    /// with 16 lifts each (asserted below). The Zset table (2056 sqrt +
-    /// 65536 Hadamards per class) is built once per class and shared by its
-    /// 16 lifts. Check-loop ordering (adopted after the first stage-2 run:
-    /// ~1 ms per (lift, hz) pair projected >4.5 h): hz is the OUTER loop so
-    /// the Zset streams once per class and hz^2 is shared by all 16 lifts;
-    /// per (hz, lift) the work is u2 = dd2*hz^2 (8 mults, equal to (dd*hz)^2
-    /// exactly), one Hadamard, and 8 comparisons against the precomputed
-    /// +-den (hu2*invden = +-1 <=> hu2 = +-den, exact). 32 threads.
+    /// with 16 lifts each (asserted below). The Zset (2048 sqrt + 65536
+    /// Hadamards per class) is generated FUSED with the check -- no 117 MB
+    /// table is materialized (the materialized variant stalled 28 of 32
+    /// threads >12.9 min in the table phase under host contention while 4
+    /// threads ran the identical code in 17 s). Per (ys, zs): hz = H(z),
+    /// hz2 = hz^2 shared by all 16 lifts; per (hz, lift): u2 = dd2*hz^2
+    /// (8 mults, equal to (dd*hz)^2 exactly), one Hadamard, and 8
+    /// comparisons against the precomputed +-den (hu2*invden = +-1 <=>
+    /// hu2 = +-den, exact). 12 threads.
     #[test]
     #[ignore]
     fn sigma_mu8_symmetric_search() {
@@ -1063,6 +1064,10 @@ mod tests {
         }
         assert_eq!(groups.len(), 256, "expected 256 distinct psi classes");
         assert!(groups.values().all(|v| v.len() == 16), "expected 16 lifts per class");
+        // 12 threads: the materialized-table variant at 32 threads stalled
+        // under host contention (load 44-82); the fused loop has no per-thread
+        // table, so 12 threads keep the machine's shared load manageable.
+        let n_threads = 12usize;
         // calibration knob (diagnostic): MU8_MAX_CLASSES=N caps each thread
         // at N classes, for timing one class end-to-end (session log
         // 2026-12-10 ~21:00: the projected ~45 s/class did not match the
@@ -1072,12 +1077,11 @@ mod tests {
         let mut keys: Vec<[u8; 4]> = groups.keys().copied().collect();
         keys.sort();
         if let Some(n) = max_classes {
-            keys.truncate(32 * n);
+            keys.truncate(n_threads * n);
         }
         eprintln!("mu8 symmetric search: {} psi classes x 16 lifts", keys.len());
         let passes: Mutex<Vec<(usize, usize, usize, usize)>> = Mutex::new(Vec::new());
         let done: Mutex<usize> = Mutex::new(0);
-        let n_threads = 32usize;
         let start = std::time::Instant::now();
         let chunks: Vec<Vec<[u8; 4]>> = {
             let mut v: Vec<Vec<[u8; 4]>> = (0..n_threads).map(|_| Vec::new()).collect();
@@ -1130,41 +1134,6 @@ mod tests {
                             eprintln!("[{key:?}] yroots: {:.2}s", pt1.elapsed().as_secs_f64());
                         }
                         let pt2 = std::time::Instant::now();
-                        let mut hzs: Vec<Vec<El>> = Vec::with_capacity(65536);
-                        for ys in 0..256u32 {
-                            let y: Vec<El> = (0..8)
-                                .map(|c| {
-                                    if ys >> c & 1 == 1 {
-                                        t.neg(&yroots[c])
-                                    } else {
-                                        yroots[c].clone()
-                                    }
-                                })
-                                .collect();
-                            let hy = hadamard(t, &y);
-                            let z2: Vec<El> = hy.iter().map(|v| t.mul(v, eight_r)).collect();
-                            let zroots: Vec<El> =
-                                z2.iter().map(|v| t.sqrt(v).expect("z sqrt")).collect();
-                            for zs in 0..256u32 {
-                                let z: Vec<El> = (0..8)
-                                    .map(|c| {
-                                        if zs >> c & 1 == 1 {
-                                            t.neg(&zroots[c])
-                                        } else {
-                                            zroots[c].clone()
-                                        }
-                                    })
-                                    .collect();
-                                hzs.push(hadamard(t, &z));
-                            }
-                        }
-                        if *phase_r {
-                            eprintln!(
-                                "[{key:?}] hzs table (2048 sqrt + 65536 Hadamard): {:.2}s",
-                                pt2.elapsed().as_secs_f64()
-                            );
-                        }
-                        let pt3 = std::time::Instant::now();
                         // Per-lift data, precomputed once per class: lifts with a
                         // zero component of D = H(phi*ts0) are skipped (as in the
                         // per-lift formulation). den = u8*dd2; the +-1 check
@@ -1194,36 +1163,66 @@ mod tests {
                         if *phase_r {
                             eprintln!(
                                 "[{key:?}] lifts precompute: {:.2}s",
-                                pt3.elapsed().as_secs_f64()
+                                pt2.elapsed().as_secs_f64()
                             );
                         }
-                        let pt4 = std::time::Instant::now();
-                        // Reordered check: hz is the OUTER loop (the 117 MB Zset
-                        // streams once per class, not once per lift) and hz^2 is
-                        // shared by all 16 lifts; per (hz, lift) the work is
-                        // u2 = dd2*hz^2 (8 mults; equal to (dd*hz)^2 exactly),
-                        // one Hadamard, and 8 +-den comparisons.
-                        for hz in &hzs {
-                            let hz2 = sq_all(t, hz);
-                            for (a, b, g, d, dd2, den, negden) in &lifts {
-                                let u2: Vec<El> =
-                                    (0..8).map(|c| t.mul(&dd2[c], &hz2[c])).collect();
-                                let hu2 = hadamard(t, &u2);
-                                if (0..8).all(|c| {
-                                    hu2[c] == *den[c] || hu2[c] == *negden[c]
-                                }) {
-                                    passes_r.lock().unwrap().push((*a, *b, *g, *d));
-                                    println!(
-                                        "PASS alpha={a} beta={b} gamma={g} delta={d} key={key:?}"
-                                    );
+                        let pt3 = std::time::Instant::now();
+                        // Fused Zset+check: the 117 MB hzs table is NOT
+                        // materialized. The materialized variant stalled 28 of
+                        // 32 threads >12.9 min in the table phase under host
+                        // contention (4 threads ran it in 17 s); the fused loop
+                        // keeps zroots/hz hot in cache, streams no table, and
+                        // shares hz^2 across all 16 lifts -- the same exact
+                        // computation. Per (ys, zs): hz = H(z) (1 Hadamard),
+                        // hz2 = hz^2 (8 mults, shared by the lifts); per
+                        // (hz, lift): u2 = dd2*hz^2 (8 mults, equal to
+                        // (dd*hz)^2 exactly), one Hadamard, +-den comparisons.
+                        for ys in 0..256u32 {
+                            let y: Vec<El> = (0..8)
+                                .map(|c| {
+                                    if ys >> c & 1 == 1 {
+                                        t.neg(&yroots[c])
+                                    } else {
+                                        yroots[c].clone()
+                                    }
+                                })
+                                .collect();
+                            let hy = hadamard(t, &y);
+                            let z2: Vec<El> = hy.iter().map(|v| t.mul(v, eight_r)).collect();
+                            let zroots: Vec<El> =
+                                z2.iter().map(|v| t.sqrt(v).expect("z sqrt")).collect();
+                            for zs in 0..256u32 {
+                                let z: Vec<El> = (0..8)
+                                    .map(|c| {
+                                        if zs >> c & 1 == 1 {
+                                            t.neg(&zroots[c])
+                                        } else {
+                                            zroots[c].clone()
+                                        }
+                                    })
+                                    .collect();
+                                let hz = hadamard(t, &z);
+                                let hz2 = sq_all(t, &hz);
+                                for (a, b, g, d, dd2, den, negden) in &lifts {
+                                    let u2: Vec<El> =
+                                        (0..8).map(|c| t.mul(&dd2[c], &hz2[c])).collect();
+                                    let hu2 = hadamard(t, &u2);
+                                    if (0..8).all(|c| {
+                                        hu2[c] == *den[c] || hu2[c] == *negden[c]
+                                    }) {
+                                        passes_r.lock().unwrap().push((*a, *b, *g, *d));
+                                        println!(
+                                            "PASS alpha={a} beta={b} gamma={g} delta={d} key={key:?}"
+                                        );
+                                    }
                                 }
                             }
                         }
                         if *phase_r {
                             eprintln!(
-                                "[{key:?}] check loop (65536 hz x {} lifts): {:.2}s",
+                                "[{key:?}] fused Zset+check (2048 sqrt + 65536 x {} lifts): {:.2}s",
                                 lifts.len(),
-                                pt4.elapsed().as_secs_f64()
+                                pt3.elapsed().as_secs_f64()
                             );
                         }
                         let n = {
