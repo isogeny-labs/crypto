@@ -944,8 +944,12 @@ mod tests {
     /// 3A+3B+C+D over Z/4), so there are exactly 256 distinct psi classes
     /// with 16 lifts each (asserted below). The Zset table (2056 sqrt +
     /// 65536 Hadamards per class) is built once per class and shared by its
-    /// 16 lifts; the eps check per lift is exact (mu cancels mu^4/mu^4 as in
-    /// stage 1). Classes run in parallel (16 threads, ~131 MB of Zset each).
+    /// 16 lifts. Check-loop ordering (adopted after the first stage-2 run:
+    /// ~1 ms per (lift, hz) pair projected >4.5 h): hz is the OUTER loop so
+    /// the Zset streams once per class and hz^2 is shared by all 16 lifts;
+    /// per (hz, lift) the work is u2 = dd2*hz^2 (8 mults, equal to (dd*hz)^2
+    /// exactly), one Hadamard, and 8 comparisons against the precomputed
+    /// +-den (hu2*invden = +-1 <=> hu2 = +-den, exact). 32 threads.
     #[test]
     #[ignore]
     fn sigma_mu8_symmetric_search() {
@@ -971,7 +975,6 @@ mod tests {
             zp.push(t.mul(zp.last().unwrap(), &z8));
         }
         let eight_inv = t.inv(&t.from_u64(8));
-        let is_pm1 = |v: &El| *v == t.one() || *v == t.neg(&t.one());
         let kv = 0usize;
         let ts0: Vec<El> = (0..8)
             .map(|c| {
@@ -1011,7 +1014,7 @@ mod tests {
         eprintln!("mu8 symmetric search: {} psi classes x 16 lifts", keys.len());
         let passes: Mutex<Vec<(usize, usize, usize, usize)>> = Mutex::new(Vec::new());
         let done: Mutex<usize> = Mutex::new(0);
-        let n_threads = 16usize;
+        let n_threads = 32usize;
         let start = std::time::Instant::now();
         let chunks: Vec<Vec<[u8; 4]>> = {
             let mut v: Vec<Vec<[u8; 4]>> = (0..n_threads).map(|_| Vec::new()).collect();
@@ -1030,7 +1033,6 @@ mod tests {
         let passes_r = &passes;
         let done_r = &done;
         let start_r = &start;
-        let is_pm1_r = &is_pm1;
         let q_of_r = &q_of;
         let hamming_r = &hamming;
         thread::scope(|s| {
@@ -1082,7 +1084,12 @@ mod tests {
                                 hzs.push(hadamard(t, &z));
                             }
                         }
-                        // per-lift eps check against the shared Zset.
+                        // Per-lift data, precomputed once per class: lifts with a
+                        // zero component of D = H(phi*ts0) are skipped (as in the
+                        // per-lift formulation). den = u8*dd2; the +-1 check
+                        // hu2*invden = +-1 becomes hu2 = +-den (exact field
+                        // arithmetic, no inverse, no negation per hz).
+                        let mut lifts: Vec<(usize, usize, usize, usize, Vec<El>, Vec<El>, Vec<El>)> = Vec::new();
                         for &(a, b, g, d) in &groups_r[&key] {
                             let pe: Vec<usize> =
                                 (0..8).map(|c| q_of_r(hamming_r(c), a, b, g, d)).collect();
@@ -1098,18 +1105,26 @@ mod tests {
                                 .iter()
                                 .map(|v| t.mul(v, eight_r))
                                 .collect();
-                            let invden: Vec<El> =
-                                (0..8).map(|c| t.inv(&t.mul(&u8[c], &dd2[c]))).collect();
-                            for hz in &hzs {
-                                let u2: Vec<El> = (0..8)
-                                    .map(|c| {
-                                        let u = t.mul(&dd[c], &hz[c]);
-                                        t.mul(&u, &u)
-                                    })
-                                    .collect();
+                            let den: Vec<El> =
+                                (0..8).map(|c| t.mul(&u8[c], &dd2[c])).collect();
+                            let negden: Vec<El> = den.iter().map(|v| t.neg(v)).collect();
+                            lifts.push((a, b, g, d, dd2, den, negden));
+                        }
+                        // Reordered check: hz is the OUTER loop (the 117 MB Zset
+                        // streams once per class, not once per lift) and hz^2 is
+                        // shared by all 16 lifts; per (hz, lift) the work is
+                        // u2 = dd2*hz^2 (8 mults; equal to (dd*hz)^2 exactly),
+                        // one Hadamard, and 8 +-den comparisons.
+                        for hz in &hzs {
+                            let hz2 = sq_all(t, hz);
+                            for (a, b, g, d, dd2, den, negden) in &lifts {
+                                let u2: Vec<El> =
+                                    (0..8).map(|c| t.mul(&dd2[c], &hz2[c])).collect();
                                 let hu2 = hadamard(t, &u2);
-                                if (0..8).all(|c| is_pm1_r(&t.mul(&hu2[c], &invden[c]))) {
-                                    passes_r.lock().unwrap().push((a, b, g, d));
+                                if (0..8).all(|c| {
+                                    hu2[c] == *den[c] || hu2[c] == *negden[c]
+                                }) {
+                                    passes_r.lock().unwrap().push((*a, *b, *g, *d));
                                     println!(
                                         "PASS alpha={a} beta={b} gamma={g} delta={d} key={key:?}"
                                     );
