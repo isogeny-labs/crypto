@@ -41,7 +41,9 @@ balanced/shared combinations: inline and SSA for each of the three backends.
 All six frozen mutations are rejected by executable controls with committed
 witnesses. The retained-arm runner records the full rewrite, query statistics,
 solver hash, blocking and replay counts, truth work, and phase timings while
-cleaning up cvc5 on an interaction error. No F8191 solver row has run.
+cleaning up cvc5 on an interaction error. Linux `getrusage` charges separate
+runner and solver-child CPU/RSS plus a conservative combined RSS bound. No
+F8191 solver row has run.
 `[pcc:unverified]`
 
 Compact Git artifacts will land in later commits. S3 is intentionally unused.

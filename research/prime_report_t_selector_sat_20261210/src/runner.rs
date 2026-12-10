@@ -38,8 +38,21 @@ pub struct EnumerationResult {
     pub truth_scan_ns: u64,
     pub solver_process_wall_ns: u64,
     pub complete_runner_wall_ns: u64,
+    pub resources: ResourceUsage,
     pub candidate_pair_enumerations: u64,
     pub pcc: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResourceUsage {
+    pub runner_user_ns: u64,
+    pub runner_system_ns: u64,
+    pub solver_children_user_ns: u64,
+    pub solver_children_system_ns: u64,
+    pub runner_max_rss_kib: u64,
+    pub solver_children_max_rss_kib: u64,
+    pub charged_rss_upper_bound_kib: u64,
 }
 
 pub fn enumerate_models(
@@ -48,6 +61,8 @@ pub fn enumerate_models(
     cvc5: &Path,
 ) -> Result<EnumerationResult, String> {
     let complete_start = Instant::now();
+    let initial_self_usage = rusage(libc::RUSAGE_SELF)?;
+    let initial_children_usage = rusage(libc::RUSAGE_CHILDREN)?;
     spec.validate()?;
     let formula_start = Instant::now();
     let emitted = emit_incremental_base(spec, rewrite)?;
@@ -187,6 +202,27 @@ pub fn enumerate_models(
         .len()
         .checked_mul(spec.right.len())
         .ok_or("truth-cell count overflow")?;
+    let final_self_usage = rusage(libc::RUSAGE_SELF)?;
+    let final_children_usage = rusage(libc::RUSAGE_CHILDREN)?;
+    let runner_max_rss_kib = final_self_usage.maximum_rss_kib;
+    let solver_children_max_rss_kib = final_children_usage.maximum_rss_kib;
+    let resources = ResourceUsage {
+        runner_user_ns: final_self_usage
+            .user_ns
+            .saturating_sub(initial_self_usage.user_ns),
+        runner_system_ns: final_self_usage
+            .system_ns
+            .saturating_sub(initial_self_usage.system_ns),
+        solver_children_user_ns: final_children_usage
+            .user_ns
+            .saturating_sub(initial_children_usage.user_ns),
+        solver_children_system_ns: final_children_usage
+            .system_ns
+            .saturating_sub(initial_children_usage.system_ns),
+        runner_max_rss_kib,
+        solver_children_max_rss_kib,
+        charged_rss_upper_bound_kib: runner_max_rss_kib.saturating_add(solver_children_max_rss_kib),
+    };
     Ok(EnumerationResult {
         schema: "prime.report-t-selector-enumeration/v2".into(),
         spec_id: spec.id.clone(),
@@ -211,9 +247,55 @@ pub fn enumerate_models(
         truth_scan_ns,
         solver_process_wall_ns,
         complete_runner_wall_ns: elapsed_ns(complete_start.elapsed()),
+        resources,
         candidate_pair_enumerations: 0,
         pcc: "unverified".into(),
     })
+}
+
+#[derive(Clone, Copy)]
+struct ResourceSnapshot {
+    user_ns: u64,
+    system_ns: u64,
+    maximum_rss_kib: u64,
+}
+
+fn rusage(who: libc::c_int) -> Result<ResourceSnapshot, String> {
+    let mut usage = std::mem::MaybeUninit::<libc::rusage>::uninit();
+    // SAFETY: `getrusage` initializes the pointed-to `rusage` on a zero return,
+    // and `usage` is not read on the error path.
+    let status = unsafe { libc::getrusage(who, usage.as_mut_ptr()) };
+    if status != 0 {
+        return Err(format!(
+            "getrusage({who}) failed: {}",
+            std::io::Error::last_os_error()
+        ));
+    }
+    // SAFETY: the successful call above initialized every field of `usage`.
+    let usage = unsafe { usage.assume_init() };
+    Ok(ResourceSnapshot {
+        user_ns: timeval_ns(usage.ru_utime)?,
+        system_ns: timeval_ns(usage.ru_stime)?,
+        maximum_rss_kib: usage
+            .ru_maxrss
+            .try_into()
+            .map_err(|_| "getrusage returned a negative maximum RSS")?,
+    })
+}
+
+fn timeval_ns(value: libc::timeval) -> Result<u64, String> {
+    let seconds: u64 = value
+        .tv_sec
+        .try_into()
+        .map_err(|_| "getrusage returned negative seconds")?;
+    let microseconds: u64 = value
+        .tv_usec
+        .try_into()
+        .map_err(|_| "getrusage returned negative microseconds")?;
+    seconds
+        .checked_mul(1_000_000_000)
+        .and_then(|result| result.checked_add(microseconds.saturating_mul(1_000)))
+        .ok_or_else(|| "getrusage nanoseconds overflow".into())
 }
 
 fn hash_file(path: &Path) -> Result<String, String> {

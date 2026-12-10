@@ -115,6 +115,7 @@ name = "prime-report-t-selector-sat"
 version = "0.1.0"
 dependencies = [
  "flate2",
+ "libc",
  "prime31-selector-sat",
  "serde",
  "serde_json",
