@@ -171,6 +171,21 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       takes an explicit shift knob; series analysis of the S = s_11
       quasi-periodicity suggests [0,1,0], pending the 4b.3 Smith agreement
       (T1-T6) as the decider.
+
+      **4b.3 status (2026-12-10 ~09:40)**: theta_g machinery VALIDATED on
+      chain data (isogeny_algos/tests/theta_g.rs::theta_g_machinery_validation_on_chain_data:
+      relation at t8 points, x0 = D^2, relation at 4-torsion via eval_translates;
+      zero-coordinate recovery insight: with iso.zeros non-empty the naive
+      z_B = H(u*d^{-1})/8 is wrong at coordinates coupled to a zero d-coordinate).
+      eps exponents solved from the table's z8^k (unique up to the global sign
+      class; beta* = (1,0,1)). A-side monomial-at-tau hypothesis REJECTED
+      (0/64). Remaining bridge unknown: the section-vs-series phase
+      theta^B(0) = phi * theta_S0. Zset reformulation (sigma_zset_search,
+      background): the B-side doubling constraint is exact and its solution
+      set Zset (65536 signed-sqrt candidates) is A-side-independent; the global
+      scale mu cancels (mu^4/mu^4); the eps search collapses to a direct solve
+      eps = H(U*^2)/(u8_1*D1^2) in {+-1}^8 with U* = D1*H(z*), D1 = H(sigma*ts0).
+      Search: sigma in {+-1}^8 x Zset; fallback: structured mu_8 phase family.
    - **Gate runner (increment 5 mechanism)**: the parallel session's Smith
      reference map (SmithIso::image — genuine geometric (2,2,2) on divisor
      classes, validated T1-T8 in smith_isogeny_divisor_map_20261018) is the
