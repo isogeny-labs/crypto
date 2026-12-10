@@ -20,7 +20,7 @@ cmp "$bundle/PROTOCOL.md" "$artifacts/PROTOCOL.md"
 cmp "$bundle/FROZEN_INPUTS.json" "$artifacts/FROZEN_INPUTS.json"
 cmp "$bundle/SEEDS.json" "$artifacts/SEEDS.json"
 cmp "$bundle/source.sha256" "$artifacts/source.sha256"
-for refreeze in 3 4 5 6 7 8 9 10; do
+for refreeze in 3 4 5 6 7 8 9 10 11; do
   cmp "$bundle/SOURCE_REFREEZE_$refreeze.json" "$artifacts/SOURCE_REFREEZE_$refreeze.json"
 done
 jq -e --arg revision "$revision" --arg job "$job" --arg pod "$pod" '
