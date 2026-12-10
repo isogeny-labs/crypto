@@ -57,9 +57,14 @@ jobs:
       - name: Check shell contracts
         run: |
           set -euo pipefail
-          mode=control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence
-          bash -n "$mode/build-bundle" "$mode/publish-image" "$mode/run" "$mode/verify-artifacts" "$mode/test-contract.sh"
-          "$mode/test-contract.sh"
+          trusted=control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence
+          exact=source/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence
+          diff -qr "$trusted" "$exact"
+          cmp control/.github/workflows/primefield-ic-kernel-incidence.yml \
+            source/.github/workflows/primefield-ic-kernel-incidence.yml
+          bash -n "$trusted/build-bundle" "$trusted/publish-image" "$trusted/run" \
+            "$trusted/verify-artifacts" "$trusted/test-contract.sh"
+          "$exact/test-contract.sh"
       - name: Build exact native bundle and run zero-source controls
         run: control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/build-bundle source "$SOURCE_REVISION" "$RUNNER_TEMP/protocol019-build"
       - name: Preserve the exact bundle modes and symlinks for transport
