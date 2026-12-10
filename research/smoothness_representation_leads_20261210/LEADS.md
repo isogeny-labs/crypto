@@ -4,7 +4,8 @@
 > (`ERRATA.md`); the leads below are unaffected as *experiments*, but L1 and L7
 > are re-pointed at the Macaulay-rank model of
 > `RESEARCH_ALGEBRAIC_IC_LOWER_BOUND.md`, which is the correct cost model. L2
-> and L4 carry low-power first readings, not closures.
+> and L4 carry low-power first readings, not closures. Revision 2.1 adds
+> replication and a power analysis in `REPLICATION.md`.
 
 
 Fourth batch in the lane opened by `research/prime_field_smoothness_leads_20261209/`
@@ -66,8 +67,11 @@ then design a joint decoder and price it.
 stratum-preserving null `p99`, and that one pair is 11% above the band at 20
 tests, i.e. the false-positive rate. Raw plug-in values up to `0.058` bits are
 estimator bias (they scale with the hom label's alphabet, not with signal).
-Negative, `[pcc:unverified]`; `screen/conditional_results.json`. The second
-instance is still needed before the close condition is formally met.
+Negative, `[pcc:unverified]`; `screen/conditional_results.json`. Replicated at
+three instances (`REPLICATION.md` section 2): 3 exceedances in 60 correlated
+tests, one pair repeating on two instances with excess `<= 1e-4` bits. No signal
+above each pair's resolution; the close condition is not formally met, and the
+marginal pair needs a higher-permutation re-test.
 
 ## L3. Measured compression budget
 
@@ -107,7 +111,10 @@ instance).** `x_interval` 0.970,
 exponent-defined control `{[i]G}` gives 0.084 with `|V+V| = 91 = 2B - 1`.
 Every constructible family is Sidon-like; only the log-defined one is
 structured. Negative for the constructible families, `[pcc:unverified]`;
-`screen/doubling_results.json`. Replication at the second arity still needed.
+`screen/doubling_results.json`. Replicated at seven configurations
+(`REPLICATION.md` section 1): constructible families `kappa` in
+`[0.943, 0.984]`, exponent control `kappa` in `[0.067, 0.205]` with
+`|V+V| = 2|V|-1` exact every time. Not a hardness statement (ERRATA E1, E2).
 
 ## L5. Box transport by translation
 
@@ -159,6 +166,10 @@ the slope in the Macaulay-rank model, and it is the lead that decides the real
 open question.
 **Advance condition.** `d_reg` is bounded (e.g. `<= 4`) at `m = 4`; that is a
 genuine algebraic decoder and jumps the queue.
+**Instrument check (2026-12-10).** `screen/probe_semaev.sage` recovers planted
+decompositions and refutes random targets at `p <= 10007`, `m = 2, 3`, max GB
+degree `<= 3`; the direct presentation is already slower than enumeration there.
+Explicitly *not* a slope measurement (`REPLICATION.md` section 3).
 
 ## L8. Repetition-free smooth set
 
