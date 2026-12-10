@@ -1,0 +1,75 @@
+{
+  "schema": "prime-gag-msolve-toolchain/v1",
+  "status": "qualified-on-synthetic-controls-only",
+  "architecture": "x86_64-v4",
+  "msolve": {
+    "repository": "https://github.com/algebraic-solving/msolve.git",
+    "version": "0.6.5",
+    "commit": "5e72b9d99eaea55fe87eb8ac945ec9e914a69327",
+    "binary_sha256": "c8720062a75b83333b79b679fa7acab6d26b77153180a8a0ab786847f4291b92"
+  },
+  "compiler": {
+    "cc": "gcc",
+    "version": "gcc (Debian 14.2.0-19) 14.2.0",
+    "linker": "GNU ld (GNU Binutils for Debian) 2.44",
+    "flags": [
+      "-O2",
+      "-march=x86-64-v4",
+      "-fopenmp",
+      "-DHAVE_CONFIG_H=1"
+    ],
+    "rpath": "$ORIGIN/../lib"
+  },
+  "debian_snapshot": "https://snapshot.debian.org/archive/debian/20261117T190000Z/",
+  "packages": [
+    {
+      "name": "libflint-dev",
+      "version": "3.1.3-2",
+      "deb_sha256": "484b6507b41a1669c8d58562eb53afeeb3955dbdf8e47d3ba4ba63aa14109928"
+    },
+    {
+      "name": "libflint19",
+      "version": "3.1.3-2",
+      "deb_sha256": "81ac3b20d8a1f125100c84b10b3825a9344080575f88769b553dfe5b008b9e4a",
+      "shared_object_sha256": "755316507aa3e311d42b8ed441fc4b0e3321a135692962980e2504b22fe3aaa6"
+    },
+    {
+      "name": "libmpfr-dev",
+      "version": "4.2.2-1",
+      "deb_sha256": "43cbe73a48cce65232ad5d4219a67dfdd0974f45aa88d381ae051d64052b996a"
+    }
+  ],
+  "runtime_objects": [
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libmpfr.so.6.2.2",
+      "sha256": "4e3ccf5b442fc91054b0153140fe62939009f98ca1367f45de62376d5b18d28c"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libgmp.so.10",
+      "sha256": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libgomp.so.1",
+      "sha256": "6456b504ac347bd50c419667440b691f6966ad8aff5309d2f06c977fe2f9debe"
+    },
+    {
+      "path": "/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+    }
+  ],
+  "synthetic_controls": [
+    {
+      "name": "inconsistent-f17",
+      "arguments": ["-c", "0", "-P", "1", "-t", "1", "-v", "2"],
+      "expected": "[-1]",
+      "status": "pass"
+    },
+    {
+      "name": "four-roots-f17",
+      "arguments": ["-c", "2", "-P", "1", "-t", "1", "-v", "2"],
+      "expected_quotient_dimension": 4,
+      "status": "pass"
+    }
+  ],
+  "fixture_measurements_performed": 0
+}

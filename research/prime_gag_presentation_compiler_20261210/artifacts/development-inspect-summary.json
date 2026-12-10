@@ -1,0 +1,211 @@
+{
+  "schema": "prime-gag-development-inspect-summary/v1",
+  "source_result_sha256": "8cee566899bd8d87c6d97519a5ada012090211cd60d934f8522f0c351a0dd3be",
+  "protocol_id": "prime-gag-presentation-compiler-20261210-v1",
+  "protocol_sha256": "2255fb75b127941387b087de44d541c1e79788102044e18bc33d2c3bc922a7a1",
+  "role": "development",
+  "systems": 6390,
+  "target_groups": 1278,
+  "semantic_failures": 0,
+  "solver_invocations": 0,
+  "outcome": "EXACT_IR_REGENERATION_AND_BIDIRECTIONAL_BRIDGE_PASS",
+  "unique_feature_records": 290,
+  "holdout_paths_absent": true,
+  "cells": [
+    {
+      "directory": "icv1-fp7-t5-de12415d-d3",
+      "p": 83,
+      "d": 3,
+      "role": "development",
+      "systems": 1170,
+      "target_groups": 234,
+      "regenerated_systems": 1170,
+      "systems_sha256": "b3906b6581b2000e7f7821e66feef050df4ddf5d8d9ef0ed688e6ecd5cdf6318",
+      "controls": [
+        {
+          "control_name": "candidate",
+          "target_groups": 78,
+          "dense_roots": 132,
+          "retained_roots": 132,
+          "failed_lifts": 396,
+          "unique_relation_rows": 72,
+          "relation_rank": 6
+        },
+        {
+          "control_name": "hash-x",
+          "target_groups": 78,
+          "dense_roots": 132,
+          "retained_roots": 132,
+          "failed_lifts": 396,
+          "unique_relation_rows": 72,
+          "relation_rank": 6
+        },
+        {
+          "control_name": "low-x",
+          "target_groups": 78,
+          "dense_roots": 132,
+          "retained_roots": 132,
+          "failed_lifts": 396,
+          "unique_relation_rows": 72,
+          "relation_rank": 6
+        }
+      ]
+    },
+    {
+      "directory": "icv1-fp7-t5-de12415d-d4",
+      "p": 83,
+      "d": 4,
+      "role": "development",
+      "systems": 1170,
+      "target_groups": 234,
+      "regenerated_systems": 1170,
+      "systems_sha256": "1f2d85615004f1d40a69c851a1a5f528775d477ddb1b4cce76b2507aeccdcd08",
+      "controls": [
+        {
+          "control_name": "candidate",
+          "target_groups": 78,
+          "dense_roots": 240,
+          "retained_roots": 240,
+          "failed_lifts": 720,
+          "unique_relation_rows": 128,
+          "relation_rank": 8
+        },
+        {
+          "control_name": "hash-x",
+          "target_groups": 78,
+          "dense_roots": 240,
+          "retained_roots": 240,
+          "failed_lifts": 720,
+          "unique_relation_rows": 128,
+          "relation_rank": 8
+        },
+        {
+          "control_name": "low-x",
+          "target_groups": 78,
+          "dense_roots": 240,
+          "retained_roots": 240,
+          "failed_lifts": 720,
+          "unique_relation_rows": 128,
+          "relation_rank": 8
+        }
+      ]
+    },
+    {
+      "directory": "icv1-fp7-t5-de12415d-d5",
+      "p": 83,
+      "d": 5,
+      "role": "development",
+      "systems": 1170,
+      "target_groups": 234,
+      "regenerated_systems": 1170,
+      "systems_sha256": "181dde8ad754170898d8a5f1857cc396a1e8617077696ad4eb4460b21a0dfd0a",
+      "controls": [
+        {
+          "control_name": "candidate",
+          "target_groups": 78,
+          "dense_roots": 380,
+          "retained_roots": 380,
+          "failed_lifts": 1140,
+          "unique_relation_rows": 200,
+          "relation_rank": 10
+        },
+        {
+          "control_name": "hash-x",
+          "target_groups": 78,
+          "dense_roots": 380,
+          "retained_roots": 380,
+          "failed_lifts": 1140,
+          "unique_relation_rows": 200,
+          "relation_rank": 10
+        },
+        {
+          "control_name": "low-x",
+          "target_groups": 78,
+          "dense_roots": 380,
+          "retained_roots": 380,
+          "failed_lifts": 1140,
+          "unique_relation_rows": 200,
+          "relation_rank": 10
+        }
+      ]
+    },
+    {
+      "directory": "icv1-fp7-t5-b172aa85-d3",
+      "p": 101,
+      "d": 3,
+      "role": "development",
+      "systems": 1440,
+      "target_groups": 288,
+      "regenerated_systems": 1440,
+      "systems_sha256": "d1f7b7fadd7fbf654c9aeccbefaecbed81dcbc70a9100d9b18e8b9a8ad6c828f",
+      "controls": [
+        {
+          "control_name": "candidate",
+          "target_groups": 96,
+          "dense_roots": 132,
+          "retained_roots": 132,
+          "failed_lifts": 396,
+          "unique_relation_rows": 72,
+          "relation_rank": 6
+        },
+        {
+          "control_name": "hash-x",
+          "target_groups": 96,
+          "dense_roots": 132,
+          "retained_roots": 132,
+          "failed_lifts": 396,
+          "unique_relation_rows": 72,
+          "relation_rank": 6
+        },
+        {
+          "control_name": "low-x",
+          "target_groups": 96,
+          "dense_roots": 132,
+          "retained_roots": 132,
+          "failed_lifts": 396,
+          "unique_relation_rows": 72,
+          "relation_rank": 6
+        }
+      ]
+    },
+    {
+      "directory": "icv1-fp7-t5-b172aa85-d4",
+      "p": 101,
+      "d": 4,
+      "role": "development",
+      "systems": 1440,
+      "target_groups": 288,
+      "regenerated_systems": 1440,
+      "systems_sha256": "ab51d03fa9a368c60fdc8ad2983333afc58fe17a5c09411bc0ecd20d5559fe16",
+      "controls": [
+        {
+          "control_name": "candidate",
+          "target_groups": 96,
+          "dense_roots": 240,
+          "retained_roots": 240,
+          "failed_lifts": 720,
+          "unique_relation_rows": 128,
+          "relation_rank": 8
+        },
+        {
+          "control_name": "hash-x",
+          "target_groups": 96,
+          "dense_roots": 240,
+          "retained_roots": 240,
+          "failed_lifts": 720,
+          "unique_relation_rows": 128,
+          "relation_rank": 8
+        },
+        {
+          "control_name": "low-x",
+          "target_groups": 96,
+          "dense_roots": 240,
+          "retained_roots": 240,
+          "failed_lifts": 720,
+          "unique_relation_rows": 128,
+          "relation_rank": 8
+        }
+      ]
+    }
+  ]
+}

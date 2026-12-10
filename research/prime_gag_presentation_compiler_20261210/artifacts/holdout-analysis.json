@@ -1,0 +1,688 @@
+{
+  "analysis_source_commit": "df27d6223020f0b39c4f08ef8c604a0bf97f3a07",
+  "cells": [
+    {
+      "all_horizon_components_pass": false,
+      "cell": "icv1-fp7-t5-b172aa85-d5",
+      "cold": {
+        "candidate": {
+          "charged_attempts": 4,
+          "f4_cells": 20222,
+          "f4_rounds": 24,
+          "observed_wall_millis": 24,
+          "peak_rss_bytes": 4411392,
+          "represented_target_groups": 1
+        },
+        "ratios": {
+          "charged_attempts": 0.8,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 0.44131639823665486,
+          "f4_rounds": 0.631578947368421,
+          "observed_wall_millis": 0.8888888888888888,
+          "peak_rss_bytes": 0.928448275862069
+        },
+        "reference": {
+          "charged_attempts": 5,
+          "f4_cells": 45822,
+          "f4_rounds": 38,
+          "observed_wall_millis": 27,
+          "peak_rss_bytes": 4751360,
+          "represented_target_groups": 1
+        }
+      },
+      "complete": {
+        "candidate": {
+          "charged_attempts": 1162,
+          "f4_cells": 15312777,
+          "f4_rounds": 10538,
+          "observed_wall_millis": 8274,
+          "peak_rss_bytes": 8540160,
+          "represented_target_groups": 288
+        },
+        "ratios": {
+          "charged_attempts": 0.8371757925072046,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 0.24399330811559725,
+          "f4_rounds": 0.7733176781389888,
+          "observed_wall_millis": 0.7813031161473087,
+          "peak_rss_bytes": 1.0165772793759142
+        },
+        "reference": {
+          "charged_attempts": 1388,
+          "f4_cells": 62759004,
+          "f4_rounds": 13627,
+          "observed_wall_millis": 10590,
+          "peak_rss_bytes": 8400896,
+          "represented_target_groups": 288
+        }
+      },
+      "d": 5,
+      "p": 101,
+      "paired_f4_bootstrap": {
+        "confidence_level": 0.95,
+        "point_ratio": 0.24399330811559725,
+        "resamples": 20000,
+        "seed": 11800249481533925434,
+        "upper_at_most_0_90": true,
+        "upper_percentile_ratio": 0.2944830115811494
+      },
+      "primary_incomplete_branches": 0,
+      "selected_plan": {
+        "canonical_reference_family": "retained-wire",
+        "canonical_reference_order": [
+          "x",
+          "z",
+          "m"
+        ],
+        "d": 5,
+        "family": "retained-wire",
+        "selection_reason": "unique componentwise F4 winner across cold, 64, projected 1024 and complete accounting",
+        "variable_order": [
+          "m",
+          "z",
+          "x"
+        ]
+      },
+      "target_groups": 288,
+      "targets_1024_projected": {
+        "candidate": {
+          "charged_attempts": 4132,
+          "f4_cells": 54445430,
+          "f4_rounds": 37469,
+          "observed_wall_millis": 29419,
+          "peak_rss_bytes": 8540160,
+          "represented_target_groups": 1024
+        },
+        "ratios": {
+          "charged_attempts": 0.8371150729335495,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 0.24399331037425728,
+          "f4_rounds": 0.773322050689342,
+          "observed_wall_millis": 0.7812981356562384,
+          "peak_rss_bytes": 1.0165772793759142
+        },
+        "reference": {
+          "charged_attempts": 4936,
+          "f4_cells": 223143126,
+          "f4_rounds": 48452,
+          "observed_wall_millis": 37654,
+          "peak_rss_bytes": 8400896,
+          "represented_target_groups": 1024
+        }
+      },
+      "targets_64": {
+        "candidate": {
+          "charged_attempts": 257,
+          "f4_cells": 1329765,
+          "f4_rounds": 1819,
+          "observed_wall_millis": 1667,
+          "peak_rss_bytes": 5312512,
+          "represented_target_groups": 64
+        },
+        "ratios": {
+          "charged_attempts": 0.8481848184818482,
+          "componentwise_at_most_0_90": true,
+          "f4_cells": 0.5407456777432037,
+          "f4_rounds": 0.823822463768116,
+          "observed_wall_millis": 0.7191544434857636,
+          "peak_rss_bytes": 0.8466057441253264
+        },
+        "reference": {
+          "charged_attempts": 303,
+          "f4_cells": 2459132,
+          "f4_rounds": 2208,
+          "observed_wall_millis": 2318,
+          "peak_rss_bytes": 6275072,
+          "represented_target_groups": 64
+        }
+      }
+    },
+    {
+      "all_horizon_components_pass": false,
+      "cell": "icv1-fp7-tm11-1cabae54-d3",
+      "cold": {
+        "candidate": {
+          "charged_attempts": 2,
+          "f4_cells": 12028,
+          "f4_rounds": 21,
+          "observed_wall_millis": 15,
+          "peak_rss_bytes": 4935680,
+          "represented_target_groups": 1
+        },
+        "ratios": {
+          "charged_attempts": 0.4,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 1.451605117064929,
+          "f4_rounds": 0.875,
+          "observed_wall_millis": 0.5172413793103449,
+          "peak_rss_bytes": 1.0758928571428572
+        },
+        "reference": {
+          "charged_attempts": 5,
+          "f4_cells": 8286,
+          "f4_rounds": 24,
+          "observed_wall_millis": 29,
+          "peak_rss_bytes": 4587520,
+          "represented_target_groups": 1
+        }
+      },
+      "complete": {
+        "candidate": {
+          "charged_attempts": 427,
+          "f4_cells": 1126831,
+          "f4_rounds": 3063,
+          "observed_wall_millis": 2783,
+          "peak_rss_bytes": 5738496,
+          "represented_target_groups": 414
+        },
+        "ratios": {
+          "charged_attempts": 0.2448394495412844,
+          "componentwise_at_most_0_90": true,
+          "f4_cells": 0.17623509753346467,
+          "f4_rounds": 0.358959334348998,
+          "observed_wall_millis": 0.23888412017167382,
+          "peak_rss_bytes": 0.8998073217726397
+        },
+        "reference": {
+          "charged_attempts": 1744,
+          "f4_cells": 6393908,
+          "f4_rounds": 8533,
+          "observed_wall_millis": 11650,
+          "peak_rss_bytes": 6377472,
+          "represented_target_groups": 414
+        }
+      },
+      "d": 3,
+      "p": 127,
+      "paired_f4_bootstrap": {
+        "confidence_level": 0.95,
+        "point_ratio": 0.17623509753346467,
+        "resamples": 20000,
+        "seed": 17342712170383579977,
+        "upper_at_most_0_90": true,
+        "upper_percentile_ratio": 0.18744020561008665
+      },
+      "primary_incomplete_branches": 0,
+      "selected_plan": {
+        "canonical_reference_family": "retained-wire",
+        "canonical_reference_order": [
+          "x",
+          "z",
+          "m"
+        ],
+        "d": 3,
+        "family": "contracted-wire",
+        "selection_reason": "unique componentwise F4 winner across cold, 64, projected 1024 and complete accounting",
+        "variable_order": [
+          "x",
+          "z"
+        ]
+      },
+      "target_groups": 414,
+      "targets_1024_projected": {
+        "candidate": {
+          "charged_attempts": 1057,
+          "f4_cells": 2787138,
+          "f4_rounds": 7577,
+          "observed_wall_millis": 6884,
+          "peak_rss_bytes": 5738496,
+          "represented_target_groups": 1024
+        },
+        "ratios": {
+          "charged_attempts": 0.24501622624014835,
+          "componentwise_at_most_0_90": true,
+          "f4_cells": 0.17623512129459817,
+          "f4_rounds": 0.3589974414858334,
+          "observed_wall_millis": 0.23889505830094393,
+          "peak_rss_bytes": 0.8998073217726397
+        },
+        "reference": {
+          "charged_attempts": 4314,
+          "f4_cells": 15814884,
+          "f4_rounds": 21106,
+          "observed_wall_millis": 28816,
+          "peak_rss_bytes": 6377472,
+          "represented_target_groups": 1024
+        }
+      },
+      "targets_64": {
+        "candidate": {
+          "charged_attempts": 70,
+          "f4_cells": 214690,
+          "f4_rounds": 530,
+          "observed_wall_millis": 432,
+          "peak_rss_bytes": 5521408,
+          "represented_target_groups": 64
+        },
+        "ratios": {
+          "charged_attempts": 0.25925925925925924,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 0.425253341573372,
+          "f4_rounds": 0.4616724738675958,
+          "observed_wall_millis": 0.24489795918367346,
+          "peak_rss_bytes": 1.1177446102819237
+        },
+        "reference": {
+          "charged_attempts": 270,
+          "f4_cells": 504852,
+          "f4_rounds": 1148,
+          "observed_wall_millis": 1764,
+          "peak_rss_bytes": 4939776,
+          "represented_target_groups": 64
+        }
+      }
+    },
+    {
+      "all_horizon_components_pass": false,
+      "cell": "icv1-fp7-tm11-1cabae54-d4",
+      "cold": {
+        "candidate": {
+          "charged_attempts": 4,
+          "f4_cells": 11532,
+          "f4_rounds": 20,
+          "observed_wall_millis": 15,
+          "peak_rss_bytes": 4079616,
+          "represented_target_groups": 1
+        },
+        "ratios": {
+          "charged_attempts": 0.8,
+          "componentwise_at_most_0_90": true,
+          "f4_cells": 0.6678248783877693,
+          "f4_rounds": 0.6666666666666666,
+          "observed_wall_millis": 0.46875,
+          "peak_rss_bytes": 0.8498293515358362
+        },
+        "reference": {
+          "charged_attempts": 5,
+          "f4_cells": 17268,
+          "f4_rounds": 30,
+          "observed_wall_millis": 32,
+          "peak_rss_bytes": 4800512,
+          "represented_target_groups": 1
+        }
+      },
+      "complete": {
+        "candidate": {
+          "charged_attempts": 1661,
+          "f4_cells": 9418447,
+          "f4_rounds": 12008,
+          "observed_wall_millis": 11529,
+          "peak_rss_bytes": 5591040,
+          "represented_target_groups": 414
+        },
+        "ratios": {
+          "charged_attempts": 0.9141441937259218,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 0.5406409775849569,
+          "f4_rounds": 0.9435800722929436,
+          "observed_wall_millis": 0.8998595067124571,
+          "peak_rss_bytes": 0.8536585365853658
+        },
+        "reference": {
+          "charged_attempts": 1817,
+          "f4_cells": 17420890,
+          "f4_rounds": 12726,
+          "observed_wall_millis": 12812,
+          "peak_rss_bytes": 6549504,
+          "represented_target_groups": 414
+        }
+      },
+      "d": 4,
+      "p": 127,
+      "paired_f4_bootstrap": {
+        "confidence_level": 0.95,
+        "point_ratio": 0.5406409775849569,
+        "resamples": 20000,
+        "seed": 10686584385400386691,
+        "upper_at_most_0_90": true,
+        "upper_percentile_ratio": 0.5806930004708376
+      },
+      "primary_incomplete_branches": 0,
+      "selected_plan": {
+        "canonical_reference_family": "retained-wire",
+        "canonical_reference_order": [
+          "x",
+          "z",
+          "m"
+        ],
+        "d": 4,
+        "family": "retained-wire",
+        "selection_reason": "no componentwise F4 winner; conservative fallback to the canonical retained family",
+        "variable_order": [
+          "m",
+          "x",
+          "z"
+        ]
+      },
+      "target_groups": 414,
+      "targets_1024_projected": {
+        "candidate": {
+          "charged_attempts": 4109,
+          "f4_cells": 23295869,
+          "f4_rounds": 29701,
+          "observed_wall_millis": 28517,
+          "peak_rss_bytes": 5591040,
+          "represented_target_groups": 1024
+        },
+        "ratios": {
+          "charged_attempts": 0.9141268075639599,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 0.5406409685622564,
+          "f4_rounds": 0.9435778504940115,
+          "observed_wall_millis": 0.8998737772167876,
+          "peak_rss_bytes": 0.8536585365853658
+        },
+        "reference": {
+          "charged_attempts": 4495,
+          "f4_cells": 43089352,
+          "f4_rounds": 31477,
+          "observed_wall_millis": 31690,
+          "peak_rss_bytes": 6549504,
+          "represented_target_groups": 1024
+        }
+      },
+      "targets_64": {
+        "candidate": {
+          "charged_attempts": 256,
+          "f4_cells": 757204,
+          "f4_rounds": 1524,
+          "observed_wall_millis": 1659,
+          "peak_rss_bytes": 4530176,
+          "represented_target_groups": 64
+        },
+        "ratios": {
+          "charged_attempts": 0.9142857142857143,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 0.6654304887179722,
+          "f4_rounds": 0.9883268482490273,
+          "observed_wall_millis": 0.8645127670661803,
+          "peak_rss_bytes": 0.8378787878787879
+        },
+        "reference": {
+          "charged_attempts": 280,
+          "f4_cells": 1137916,
+          "f4_rounds": 1542,
+          "observed_wall_millis": 1919,
+          "peak_rss_bytes": 5406720,
+          "represented_target_groups": 64
+        }
+      }
+    },
+    {
+      "all_horizon_components_pass": false,
+      "cell": "icv1-fp7-tm11-1cabae54-d5",
+      "cold": {
+        "candidate": {
+          "charged_attempts": 4,
+          "f4_cells": 19212,
+          "f4_rounds": 24,
+          "observed_wall_millis": 26,
+          "peak_rss_bytes": 4067328,
+          "represented_target_groups": 1
+        },
+        "ratios": {
+          "charged_attempts": 1.0,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 1.0,
+          "f4_rounds": 1.0,
+          "observed_wall_millis": 1.2380952380952381,
+          "peak_rss_bytes": 1.006079027355623
+        },
+        "reference": {
+          "charged_attempts": 4,
+          "f4_cells": 19212,
+          "f4_rounds": 24,
+          "observed_wall_millis": 21,
+          "peak_rss_bytes": 4042752,
+          "represented_target_groups": 1
+        }
+      },
+      "complete": {
+        "candidate": {
+          "charged_attempts": 1664,
+          "f4_cells": 18630563,
+          "f4_rounds": 13929,
+          "observed_wall_millis": 12140,
+          "peak_rss_bytes": 119988224,
+          "represented_target_groups": 414
+        },
+        "ratios": {
+          "charged_attempts": 0.8781002638522427,
+          "componentwise_at_most_0_90": true,
+          "f4_cells": 0.27642197858950207,
+          "f4_rounds": 0.8356731461483081,
+          "observed_wall_millis": 0.8706253585771658,
+          "peak_rss_bytes": 0.7414137835033282
+        },
+        "reference": {
+          "charged_attempts": 1895,
+          "f4_cells": 67398993,
+          "f4_rounds": 16668,
+          "observed_wall_millis": 13944,
+          "peak_rss_bytes": 161837056,
+          "represented_target_groups": 414
+        }
+      },
+      "d": 5,
+      "p": 127,
+      "paired_f4_bootstrap": {
+        "confidence_level": 0.95,
+        "point_ratio": 0.27642197858950207,
+        "resamples": 20000,
+        "seed": 9813002906393698439,
+        "upper_at_most_0_90": true,
+        "upper_percentile_ratio": 0.3308628668308265
+      },
+      "primary_incomplete_branches": 0,
+      "selected_plan": {
+        "canonical_reference_family": "retained-wire",
+        "canonical_reference_order": [
+          "x",
+          "z",
+          "m"
+        ],
+        "d": 5,
+        "family": "retained-wire",
+        "selection_reason": "unique componentwise F4 winner across cold, 64, projected 1024 and complete accounting",
+        "variable_order": [
+          "m",
+          "z",
+          "x"
+        ]
+      },
+      "target_groups": 414,
+      "targets_1024_projected": {
+        "candidate": {
+          "charged_attempts": 4116,
+          "f4_cells": 46081393,
+          "f4_rounds": 34453,
+          "observed_wall_millis": 30028,
+          "peak_rss_bytes": 119988224,
+          "represented_target_groups": 1024
+        },
+        "ratios": {
+          "charged_attempts": 0.8779863481228669,
+          "componentwise_at_most_0_90": true,
+          "f4_cells": 0.2764219813424642,
+          "f4_rounds": 0.8356699330552052,
+          "observed_wall_millis": 0.8706291678747463,
+          "peak_rss_bytes": 0.7414137835033282
+        },
+        "reference": {
+          "charged_attempts": 4688,
+          "f4_cells": 166706688,
+          "f4_rounds": 41228,
+          "observed_wall_millis": 34490,
+          "peak_rss_bytes": 161837056,
+          "represented_target_groups": 1024
+        }
+      },
+      "targets_64": {
+        "candidate": {
+          "charged_attempts": 259,
+          "f4_cells": 1359025,
+          "f4_rounds": 1831,
+          "observed_wall_millis": 1743,
+          "peak_rss_bytes": 5537792,
+          "represented_target_groups": 64
+        },
+        "ratios": {
+          "charged_attempts": 0.886986301369863,
+          "componentwise_at_most_0_90": false,
+          "f4_cells": 0.6073159897683215,
+          "f4_rounds": 0.9109452736318407,
+          "observed_wall_millis": 0.8598914652195363,
+          "peak_rss_bytes": 0.898936170212766
+        },
+        "reference": {
+          "charged_attempts": 292,
+          "f4_cells": 2237756,
+          "f4_rounds": 2010,
+          "observed_wall_millis": 2027,
+          "peak_rss_bytes": 6160384,
+          "represented_target_groups": 64
+        }
+      }
+    }
+  ],
+  "claim_status": "[pcc:unverified]",
+  "f127_complete_f4_theil_sen": {
+    "candidate_median_slope": 1.402697068026642,
+    "candidate_no_worse": false,
+    "candidate_pair_slopes": [
+      2.123260944822544,
+      1.402697068026642,
+      0.68213319123074
+    ],
+    "log_base": "natural",
+    "reference_median_slope": 1.1776422075544515,
+    "reference_pair_slopes": [
+      1.0023243987746877,
+      1.1776422075544515,
+      1.3529600163342153
+    ]
+  },
+  "family_quotient_failures": 0,
+  "formal_outcome": "INCOMPLETE",
+  "fully_observed_primary_disposition": "KILL_PRESENTATION_LEAD",
+  "gates": {
+    "all_bootstrap_upper_ratios_at_most_0_90": true,
+    "all_horizon_components_at_most_0_90": false,
+    "f127_slope_no_worse": false,
+    "failed_lift_component_at_most_0_90": false,
+    "primary_gate_pass": false,
+    "random_control_or_contraction_attribution": false
+  },
+  "holdout_manifest_sha256": "10791f7eea71c4e9138bdb877f7b186061ceff2c65fa854bbbe364a24a6b205e",
+  "holdout_opened": true,
+  "holdout_result_sha256": "96f82d8f36524834cefcfd5a58614f6301b8b0f9e024b27de2dc2d8906ec7042",
+  "holdout_rows_sha256": "f08415555989814e3913c755206cb5effed49f67c34d5bd012f22fb5286364c9",
+  "incomplete_rows": [
+    {
+      "cell": "icv1-fp7-tm11-1cabae54-d5",
+      "d": 5,
+      "family": "retained-wire",
+      "quotient_dimension": 3,
+      "status": "nonzero-exit",
+      "system_id": "icv1-fp7-tm11-1cabae54-d5-candidate-t88-secant--1-1",
+      "task_id": "ce53c8cd94c56cabaa0a",
+      "variable_order": [
+        "x",
+        "m",
+        "z"
+      ]
+    }
+  ],
+  "interpretation": "The formal outcome remains INCOMPLETE when any all-order diagnostic row has a solver/tool failure. The primary candidate/reference subset is complete; its independently evaluated gates are reported without using the failed diagnostic row to repair or replace evidence.",
+  "order_quotient_failures": 0,
+  "plan_sha256": "2ddedb2a9456d14613f7f0f9eeed866afe1caf6770bd3186e322a3dc17bb3291",
+  "primary_incomplete_branches": 0,
+  "random_controls": [
+    {
+      "attribution": "within-family variable-order planning",
+      "attribution_gate_pass": true,
+      "cell": "icv1-fp7-t5-b172aa85-d5",
+      "d": 5,
+      "family": "retained-wire",
+      "random_f4_cells": 45192304,
+      "random_incomplete_rows": 0,
+      "selected_f4_cells": 15312777,
+      "selected_order": [
+        "m",
+        "z",
+        "x"
+      ],
+      "selected_to_random_ratio": 0.33883594427936226
+    },
+    {
+      "attribution": "family-contraction; order attribution not required",
+      "attribution_gate_pass": true,
+      "cell": "icv1-fp7-tm11-1cabae54-d3",
+      "d": 3,
+      "family": "contracted-wire",
+      "random_f4_cells": 1126831,
+      "random_incomplete_rows": 0,
+      "selected_f4_cells": 1126831,
+      "selected_order": [
+        "x",
+        "z"
+      ],
+      "selected_to_random_ratio": 1.0
+    },
+    {
+      "attribution": "within-family variable-order planning",
+      "attribution_gate_pass": true,
+      "cell": "icv1-fp7-tm11-1cabae54-d4",
+      "d": 4,
+      "family": "retained-wire",
+      "random_f4_cells": 14265917,
+      "random_incomplete_rows": 0,
+      "selected_f4_cells": 9418447,
+      "selected_order": [
+        "m",
+        "x",
+        "z"
+      ],
+      "selected_to_random_ratio": 0.6602062103683907
+    },
+    {
+      "attribution": "within-family variable-order planning",
+      "attribution_gate_pass": false,
+      "cell": "icv1-fp7-tm11-1cabae54-d5",
+      "d": 5,
+      "family": "retained-wire",
+      "random_f4_cells": 39129161,
+      "random_incomplete_rows": 1,
+      "selected_f4_cells": 18630563,
+      "selected_order": [
+        "m",
+        "z",
+        "x"
+      ],
+      "selected_to_random_ratio": 0.4761298868636616
+    }
+  ],
+  "schema": "prime-gag-holdout-analysis/v1",
+  "semantic_gate": {
+    "canonical_reference_failed_lifts_by_cell": {
+      "icv1-fp7-t5-b172aa85-d5": 0,
+      "icv1-fp7-tm11-1cabae54-d3": 0,
+      "icv1-fp7-tm11-1cabae54-d4": 0,
+      "icv1-fp7-tm11-1cabae54-d5": 0
+    },
+    "failed_lift_component_at_most_0_90": false,
+    "selected_candidate_failed_lifts_by_cell": {
+      "icv1-fp7-t5-b172aa85-d5": 0,
+      "icv1-fp7-tm11-1cabae54-d3": 1188,
+      "icv1-fp7-tm11-1cabae54-d4": 0,
+      "icv1-fp7-tm11-1cabae54-d5": 0
+    },
+    "semantic_failures": 0,
+    "solution_relation_rank_equality": true,
+    "systems": 7650,
+    "target_groups": 1530
+  },
+  "semantic_result_sha256": "b3751ecf854e88172955c08fb17707a6ddcaff92fb56f23f0711f69fa8b810db",
+  "solver_rows": 39780,
+  "target_groups": 1530
+}

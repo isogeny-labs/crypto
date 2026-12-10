@@ -1,0 +1,38 @@
+{
+  "schema": "prime-gag-presentation-compiler-amendment/v1",
+  "amendment_id": "prime-gag-presentation-compiler-20261210-a1",
+  "state": "frozen-before-bound-fixture-msolve",
+  "parent_protocol_sha256": "2255fb75b127941387b087de44d541c1e79788102044e18bc33d2c3bc922a7a1",
+  "pre_measurement_receipt": {
+    "source_checkpoint": "4287a039cd812776415e456d7abae60267bf5cfc",
+    "semantic_checkpoint": "eaa5e9f21f",
+    "development_systems_regenerated": 6390,
+    "semantic_failures": 0,
+    "solver_invocations": 0
+  },
+  "execution": {
+    "location": "local",
+    "workers": 5,
+    "solver_threads_per_process": 1,
+    "attempt_timeout_seconds": 120,
+    "maximum_attempts": 2,
+    "first_genericity_mode": 0,
+    "recovery_genericity_mode": 2,
+    "process_rss_limit_bytes": 2147483648,
+    "host_mem_available_floor_bytes": 2147483648,
+    "overall_development_timeout_seconds": 14400,
+    "automatic_task_retries": 0,
+    "resume_in_place": false
+  },
+  "raw_retention": {
+    "qualification": "all",
+    "failed_attempts": "all",
+    "successful_fixture_attempts": "target_index_zero_per_cell_control_family_order_sign",
+    "compact_row_for_every_attempt": true
+  },
+  "storage": {
+    "compact_artifacts": "git",
+    "s3": "forbidden-by-user-for-this-study"
+  },
+  "holdout_opened": false
+}
