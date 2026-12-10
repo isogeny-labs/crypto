@@ -932,6 +932,60 @@ mod tests {
         println!("mu8 weight-family passes: {}", passes.len());
     }
 
+    /// Microbenchmark (diagnostic, ignored): per-op costs of the round-2
+    /// field/transform primitives on this host, used to calibrate the mu_8
+    /// stage-2 class runtime projection (session log 2026-12-10 ~20:55).
+    #[test]
+    #[ignore]
+    fn mu8_op_microbenchmark() {
+        let (t, _tables, _es) = ctx();
+        use std::time::Instant;
+        let z8 = t.z8().clone();
+        let mut a = t.mul(&z8, &z8);
+        // field mul
+        let n1 = 10_000u32;
+        let s = Instant::now();
+        for _ in 0..n1 {
+            a = t.mul(&a, &z8);
+        }
+        let mul_us = s.elapsed().as_secs_f64() * 1e6 / n1 as f64;
+        // sqrt (cached-nonsquare TS)
+        let x = t.from_u64(3);
+        let mut acc = t.one();
+        let n2 = 200u32;
+        let s = Instant::now();
+        for i in 0..n2 {
+            let v = t.add(&a, &t.from_u64(i as u64 + 1));
+            acc = t.sqrt(&v).expect("sqrt");
+        }
+        let sqrt_ms = s.elapsed().as_secs_f64() * 1e3 / n2 as f64;
+        // hadamard (8-component)
+        let u: Vec<El> = (0..8).map(|c| t.mul(&x, &t.from_u64(c as u64 + 1))).collect();
+        let n3 = 10_000u32;
+        let s = Instant::now();
+        let mut hh = u.clone();
+        for _ in 0..n3 {
+            hh = hadamard(t, &hh);
+        }
+        let had_us = s.elapsed().as_secs_f64() * 1e6 / n3 as f64;
+        // one check pair: hz^2 (8 sq) + 8 muls + hadamard
+        let hz: Vec<El> = (0..8).map(|c| t.mul(&z8, &t.from_u64(c as u64 + 2))).collect();
+        let dd2 = sq_all(t, &hz);
+        let n4 = 10_000u32;
+        let s = Instant::now();
+        for _ in 0..n4 {
+            let hz2 = sq_all(t, &hz);
+            let u2: Vec<El> = (0..8).map(|c| t.mul(&dd2[c], &hz2[c])).collect();
+            let _hu = hadamard(t, &u2);
+        }
+        let pair_us = s.elapsed().as_secs_f64() * 1e6 / n4 as f64;
+        println!("field mul: {mul_us:.1} us");
+        println!("sqrt: {sqrt_ms:.2} ms");
+        println!("hadamard: {had_us:.1} us");
+        println!("check pair (hz^2 + 8 mul + hadamard): {pair_us:.1} us");
+        let _ = acc;
+    }
+
     /// Stage 2: the full symmetric mu_8 family theta^B(0) = phi * theta_S0
     /// with phi_c = z8^{(alpha*e1(c) + beta*e2(c) + gamma*e3(c) + delta) % 8},
     /// (alpha,beta,gamma,delta) in (Z/8)^4 — 4096 candidates. e1,e2,e3 are
@@ -1009,8 +1063,17 @@ mod tests {
         }
         assert_eq!(groups.len(), 256, "expected 256 distinct psi classes");
         assert!(groups.values().all(|v| v.len() == 16), "expected 16 lifts per class");
+        // calibration knob (diagnostic): MU8_MAX_CLASSES=N caps each thread
+        // at N classes, for timing one class end-to-end (session log
+        // 2026-12-10 ~21:00: the projected ~45 s/class did not match the
+        // observed >14 min zero-completion rate).
+        let max_classes: Option<usize> =
+            std::env::var("MU8_MAX_CLASSES").ok().and_then(|s| s.parse().ok());
         let mut keys: Vec<[u8; 4]> = groups.keys().copied().collect();
         keys.sort();
+        if let Some(n) = max_classes {
+            keys.truncate(32 * n);
+        }
         eprintln!("mu8 symmetric search: {} psi classes x 16 lifts", keys.len());
         let passes: Mutex<Vec<(usize, usize, usize, usize)>> = Mutex::new(Vec::new());
         let done: Mutex<usize> = Mutex::new(0);
@@ -1035,10 +1098,13 @@ mod tests {
         let start_r = &start;
         let q_of_r = &q_of;
         let hamming_r = &hamming;
+        let phase_timing = std::env::var("MU8_PHASE_TIMING").is_ok();
+        let phase_r = &phase_timing;
         thread::scope(|s| {
             for chunk in &chunks {
                 s.spawn(move || {
                     for &key in chunk {
+                        let pt0 = std::time::Instant::now();
                         // psi = phi^2 from the key: psi[c] = zp[2*q(class(c))].
                         let psi: Vec<El> =
                             (0..8).map(|c| zp_r[key[hamming_r(c)] as usize].clone()).collect();
@@ -1050,12 +1116,20 @@ mod tests {
                             .map(|c| t.mul(&t.mul(&ts0_r[c], &hpsi_ts0sq[c]), &ts0_r[c]))
                             .collect();
                         let target: Vec<El> = (0..8).map(|c| t.mul(&psi[c], &tgt0[c])).collect();
+                        if *phase_r {
+                            eprintln!("[{key:?}] target: {:.2}s", pt0.elapsed().as_secs_f64());
+                        }
+                        let pt1 = std::time::Instant::now();
                         // Zset from target: Y^2 = H(target)/8; z^2 = H(Y)/8;
                         // store H(z*) for all 256*256 sign combinations.
                         let ht = hadamard(t, &target);
                         let y2: Vec<El> = ht.iter().map(|v| t.mul(v, eight_r)).collect();
                         let yroots: Vec<El> =
                             y2.iter().map(|v| t.sqrt(v).expect("Y sqrt")).collect();
+                        if *phase_r {
+                            eprintln!("[{key:?}] yroots: {:.2}s", pt1.elapsed().as_secs_f64());
+                        }
+                        let pt2 = std::time::Instant::now();
                         let mut hzs: Vec<Vec<El>> = Vec::with_capacity(65536);
                         for ys in 0..256u32 {
                             let y: Vec<El> = (0..8)
@@ -1084,6 +1158,13 @@ mod tests {
                                 hzs.push(hadamard(t, &z));
                             }
                         }
+                        if *phase_r {
+                            eprintln!(
+                                "[{key:?}] hzs table (2048 sqrt + 65536 Hadamard): {:.2}s",
+                                pt2.elapsed().as_secs_f64()
+                            );
+                        }
+                        let pt3 = std::time::Instant::now();
                         // Per-lift data, precomputed once per class: lifts with a
                         // zero component of D = H(phi*ts0) are skipped (as in the
                         // per-lift formulation). den = u8*dd2; the +-1 check
@@ -1110,6 +1191,13 @@ mod tests {
                             let negden: Vec<El> = den.iter().map(|v| t.neg(v)).collect();
                             lifts.push((a, b, g, d, dd2, den, negden));
                         }
+                        if *phase_r {
+                            eprintln!(
+                                "[{key:?}] lifts precompute: {:.2}s",
+                                pt3.elapsed().as_secs_f64()
+                            );
+                        }
+                        let pt4 = std::time::Instant::now();
                         // Reordered check: hz is the OUTER loop (the 117 MB Zset
                         // streams once per class, not once per lift) and hz^2 is
                         // shared by all 16 lifts; per (hz, lift) the work is
@@ -1130,6 +1218,13 @@ mod tests {
                                     );
                                 }
                             }
+                        }
+                        if *phase_r {
+                            eprintln!(
+                                "[{key:?}] check loop (65536 hz x {} lifts): {:.2}s",
+                                lifts.len(),
+                                pt4.elapsed().as_secs_f64()
+                            );
                         }
                         let n = {
                             let mut dn = done_r.lock().unwrap();
