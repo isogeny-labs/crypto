@@ -520,3 +520,31 @@ implemented.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; the p=13 measurement is reference-based (netlib + brute_force).
+
+## Iteration 46 addendum — counting-mechanism finding: the reference's count is brute-force
+
+`ENGINE-SEARCH-SCOPE.md` §7 (refinement) + the p=37 measurement:
+
+- **Finding:** the reference's counting (check_network.py Part 1) is
+  **brute-force enumeration + witness verification** — `Z = Σ
+  sim.accept(witness(tup))` over the brute-force enumerated tuples
+  (`bf.distribution`), NOT an efficient network-value evaluation. Measured:
+  p=37, a=2, b=5, m=2, target R=(18,8), 4 generic decompositions —
+  **Z = 4 = want** (the brute-force prefix count).
+- **The efficient p^{o(1)} count is the Lean network value** (`edge_value`
+  L56_EdgeCount.lean:67, `forced_value` L35_Forced.lean:150 — the ETH
+  counting-engine construction), NOT natively implemented in the reference.
+- **Implication:** the mirror-size acceptance-rate test (obligation 3) needs
+  the ETH engine — the network value as a counting circuit (the free-variable
+  aggregation over the forced network), not the per-witness accept. The
+  building blocks are native (iteration-38 bignum field, iteration-36-40 gate
+  machinery, iteration-41-44 witness); the new piece is the value
+  aggregation. The brute-force contraction does NOT scale (~(2B)^m ~ p
+  tuples).
+
+This refines the iteration-45 scope: the counting oracle is scoped to the
+ETH engine (network value), with the brute-force contraction as the
+small-size baseline only.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; p=37 measurement reference-based.
