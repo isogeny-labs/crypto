@@ -986,6 +986,40 @@ mod tests {
         let _ = acc;
     }
 
+    /// Q-form identity check (pins the algebra behind the quadratic-form
+    /// check-loop variant): the Hadamard convolution identity
+    /// H(a⊙b)[m] = (1/8) Σ_r H(a)[r]·H(b)[m⊕r] and H(H(x)) = 8x. The
+    /// check relation H(dd2 ⊙ H(z)²)[m] = 8·Σ_{j,k} z[j]z[k]·C[m⊕j⊕k]
+    /// (C = ts0phi ⊛ ts0phi) follows from these two plus z[j]z[k] =
+    /// sz[j]sz[k]·zroots[j]zroots[k] (signs free). Adopted 2026-12-10 if
+    /// the slow-class check-loop optimization lands.
+    #[test]
+    fn hadamard_convolution_identities() {
+        let (t, _tables, _es) = ctx();
+        let z8 = t.z8().clone();
+        let a: Vec<El> = (0..8).map(|c| t.mul(&z8, &t.from_u64(c as u64 + 1))).collect();
+        let b: Vec<El> =
+            (0..8).map(|c| t.mul(&t.z8(), &t.from_u64(c as u64 + 7))).collect();
+        let ab: Vec<El> = (0..8).map(|c| t.mul(&a[c], &b[c])).collect();
+        let lhs = hadamard(t, &ab);
+        let ha = hadamard(t, &a);
+        let hb = hadamard(t, &b);
+        let eight_inv = t.inv(&t.from_u64(8));
+        for m in 0..8 {
+            let mut rhs = t.zero();
+            for r in 0..8 {
+                rhs = t.add(&rhs, &t.mul(&ha[r], &hb[m ^ r]));
+            }
+            rhs = t.mul(&rhs, &eight_inv);
+            assert_eq!(lhs[m], rhs, "convolution identity at m={m}");
+        }
+        let hh = hadamard(t, &hadamard(t, &a));
+        let eight = t.from_u64(8);
+        for c in 0..8 {
+            assert_eq!(hh[c], t.mul(&eight, &a[c]), "H^2 = 8I at c={c}");
+        }
+    }
+
     /// Stage 2: the full symmetric mu_8 family theta^B(0) = phi * theta_S0
     /// with phi_c = z8^{(alpha*e1(c) + beta*e2(c) + gamma*e3(c) + delta) % 8},
     /// (alpha,beta,gamma,delta) in (Z/8)^4 — 4096 candidates. e1,e2,e3 are
@@ -1064,10 +1098,10 @@ mod tests {
         }
         assert_eq!(groups.len(), 256, "expected 256 distinct psi classes");
         assert!(groups.values().all(|v| v.len() == 16), "expected 16 lifts per class");
-        // 12 threads: the materialized-table variant at 32 threads stalled
-        // under host contention (load 44-82); the fused loop has no per-thread
-        // table, so 12 threads keep the machine's shared load manageable.
-        let n_threads = 12usize;
+        // 32 threads: the fused loop has no per-thread table (the materialized
+        // variant's 32 x 117 MB tables stalled under host load); host load is
+        // ~17 on 64 cores, so 32 threads fit without contention.
+        let n_threads = 32usize;
         // calibration knob (diagnostic): MU8_MAX_CLASSES=N caps each thread
         // at N classes, for timing one class end-to-end (session log
         // 2026-12-10 ~21:00: the projected ~45 s/class did not match the
