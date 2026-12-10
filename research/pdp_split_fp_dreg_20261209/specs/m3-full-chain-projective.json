@@ -10,7 +10,9 @@
     {
       "name": "rho-neg",
       "role": "reference",
-      "method": { "id": "rho.negation" }
+      "method": {
+        "id": "rho.negation"
+      }
     },
     {
       "name": "full-s4",
@@ -22,7 +24,7 @@
           "oracle": "pkm-semaev:m=3,mode=full,engine=f4,degree=8,trace=0,descent=1,grid_crossover=0,max_nnz=1000000",
           "targets": "walk",
           "linalg": "incremental-gauss",
-          "max_trials": 200000
+          "max_trials": "200000"
         }
       }
     },
@@ -36,7 +38,7 @@
           "oracle": "pkm-semaev:m=3,mode=chain,engine=f4,degree=8,trace=0,descent=1,grid_crossover=0,max_nnz=1000000",
           "targets": "walk",
           "linalg": "incremental-gauss",
-          "max_trials": 200000
+          "max_trials": "200000"
         }
       }
     },
@@ -50,7 +52,7 @@
           "oracle": "pkm-semaev:m=3,mode=projective,engine=f4,degree=8,trace=0,descent=1,grid_crossover=0,max_nnz=1000000",
           "targets": "walk",
           "linalg": "incremental-gauss",
-          "max_trials": 200000
+          "max_trials": "200000"
         }
       }
     }
