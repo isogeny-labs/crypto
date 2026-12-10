@@ -294,11 +294,12 @@ mod tests {
         let mu4: Vec<El> = vec![t.one(), t.neg(&t.one()), i4.clone(), t.neg(&i4)];
         let is_mu4 = |v: &El| mu4.iter().any(|z| *z == *v);
         let mut passes: Vec<(usize, usize)> = Vec::new();
+        let m0 = level2_nulls(t, tables, &es, [0, 0, 0]);
         for kv in 0..8usize {
             let ts0: Vec<El> = (0..8)
                 .map(|c| {
                     let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
-                    t.mul(&level2_nulls(t, tables, &es, [0, 0, 0])[c], &e)
+                    t.mul(&m0[c], &e)
                 })
                 .collect();
             let hb = hadamard(t, &ts0);
@@ -324,17 +325,19 @@ mod tests {
         }
     }
 
-    /// Sigma (section-vs-series phase) search: theta^B(0) = sigma * theta_S0
-    /// with sigma in {+-1}^8 (theta_g's "sign choices ... searched until the
-    /// first step is consistent"). For each (sigma, epsilon): D = H(sigma*ts0);
-    /// u8 = H(D^2)/8 = null_A^2; R = epsilon * u8 * D^2; U^2 = H(R)/8 (the 8
-    /// sqrt are shared across the 256 U-sign patterns); z_B = H(s*Uroots*D^{-1})/8;
-    /// G_B = H(z_B^2); check H(G_B^2) ~ target = ts0 * H(ts0^2) * ts0
-    /// (sigma-invariant: sigma^2 = 1). k_van = 0 only (first pass).
-    /// Prints the passing (sigma, epsilon, usigns). Run with --ignored.
+    /// Sigma search, Zset formulation (cheap version of sigma_search_diagnostic).
+    /// B-side doubling at Psi(t) (2 Psi(t) = 0) gives the EXACT constraint
+    /// H(S(H(S(z_B)))) = target = theta^B(0) * H(S(theta^B(0))) * theta^B(0);
+    /// solving it backwards (Y = H(z_B^2), Y^2 = H(target)/8, z_B^2 = H(Y)/8)
+    /// yields the candidate set Zset of 256*256 signed-sqrt vectors. The
+    /// global section scale mu cancels exactly (mu^4/mu^4 in the eps check),
+    /// so Zset is built from the mu=1, sigma=1 target and the A-side check
+    /// runs at mu=1 with D1 = H(sigma*ts0). The eps search collapses to a
+    /// direct solve: U* = D1 * H(z*); eps = H(U*^2) / (u8_1 * D1^2) must lie
+    /// in {+-1}^8 (from 8U^2 = H(eps*u8*D^2)). Passes: (sigma, z*).
     #[test]
     #[ignore]
-    fn sigma_search_diagnostic() {
+    fn sigma_zset_search() {
         use crate::correspondence::level2_nulls;
         let (t, tables, es) = ctx();
         let sols = solve_eps(tables);
@@ -361,53 +364,64 @@ mod tests {
                 t.mul(&m[c], &e)
             })
             .collect();
+        let is_pm1 = |v: &El| *v == t.one() || *v == t.neg(&t.one());
+        // target (mu=1, sigma=1).
         let ts0_sq = sq_all(t, &ts0);
         let hts0_sq = hadamard(t, &ts0_sq);
         let target: Vec<El> = (0..8)
             .map(|c| t.mul(&t.mul(&ts0[c], &hts0_sq[c]), &ts0[c]))
             .collect();
-        let mut passes: Vec<(u32, u32, u32)> = Vec::new();
+        // Yset: Y^2 = H(target)/8 -> Y = +-sqrt(H(target)/8).
+        let htarget = hadamard(t, &target);
+        let y2: Vec<El> = htarget.iter().map(|v| t.mul(v, &eight_inv)).collect();
+        let yroots: Vec<El> = y2.iter().map(|v| t.sqrt(v).expect("Y sqrt")).collect();
+        // Zset: for each Y-sign pattern: z2 = H(Y)/8; z* = +-sqrt(z2).
+        // Store H(z*) precomputed (the inner Hadamard per pair would dominate).
+        let mut hzs: Vec<Vec<El>> = Vec::with_capacity(65536);
+        for ys in 0..256u32 {
+            let y: Vec<El> = (0..8)
+                .map(|c| if ys >> c & 1 == 1 { t.neg(&yroots[c]) } else { yroots[c].clone() })
+                .collect();
+            let hy = hadamard(t, &y);
+            let z2: Vec<El> = hy.iter().map(|v| t.mul(v, &eight_inv)).collect();
+            let zroots: Vec<El> = z2.iter().map(|v| t.sqrt(v).expect("z sqrt")).collect();
+            for zs in 0..256u32 {
+                let z: Vec<El> = (0..8)
+                    .map(|c| if zs >> c & 1 == 1 { t.neg(&zroots[c]) } else { zroots[c].clone() })
+                    .collect();
+                hzs.push(hadamard(t, &z));
+            }
+        }
+        println!("Zset built: {} candidates", hzs.len());
+        let mut passes: Vec<(u32, usize)> = Vec::new();
         for sigma in 0..256u32 {
             let ts0s: Vec<El> = (0..8)
                 .map(|c| if sigma >> c & 1 == 1 { t.neg(&ts0[c]) } else { ts0[c].clone() })
                 .collect();
-            let d = hadamard(t, &ts0s);
-            if d.iter().any(|v| t.is_zero(v)) {
+            let d1 = hadamard(t, &ts0s);
+            if d1.iter().any(|v| t.is_zero(v)) {
                 continue;
             }
-            let d2 = sq_all(t, &d);
-            let u8: Vec<El> = hadamard(t, &d2).iter().map(|v| t.mul(v, &eight_inv)).collect();
-            let d_inv: Vec<El> = d.iter().map(|v| t.inv(v)).collect();
-            for eps in 0..256u32 {
-                let r: Vec<El> = (0..8)
+            let d1_sq = sq_all(t, &d1);
+            let u8: Vec<El> = hadamard(t, &d1_sq).iter().map(|v| t.mul(v, &eight_inv)).collect();
+            let invden: Vec<El> = (0..8).map(|c| t.inv(&t.mul(&u8[c], &d1_sq[c]))).collect();
+            for (zi, hz) in hzs.iter().enumerate() {
+                // U* = D1 * Hz*; eps = H(U*^2) * invden in {+-1}^8.
+                let u2: Vec<El> = (0..8)
                     .map(|c| {
-                        let s = if eps >> c & 1 == 1 { t.neg(&u8[c]) } else { u8[c].clone() };
-                        // R = w * D^2 * null_A = eps * null_A^2 * D^2 = eps * u8 * D^2.
-                        t.mul(&s, &d2[c])
+                        let u = t.mul(&d1[c], &hz[c]);
+                        t.mul(&u, &u)
                     })
                     .collect();
-                let u2: Vec<El> = hadamard(t, &r).iter().map(|v| t.mul(v, &eight_inv)).collect();
-                let uroots: Vec<El> = match u2.iter().map(|v| t.sqrt(v)).collect::<Option<Vec<_>>>() {
-                    Some(u) => u,
-                    None => continue,
-                };
-                // w = Uroots * D^{-1}; z_B = H(s*w)/8 for each sign pattern s.
-                let w: Vec<El> = uroots.iter().zip(d_inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
-                for us in 0..256u32 {
-                    let sw: Vec<El> = (0..8)
-                        .map(|c| if us >> c & 1 == 1 { t.neg(&w[c]) } else { w[c].clone() })
-                        .collect();
-                    let zb: Vec<El> = hadamard(t, &sw).iter().map(|v| t.mul(v, &eight_inv)).collect();
-                    let gb = hadamard(t, &sq_all(t, &zb));
-                    let lhs = hadamard(t, &sq_all(t, &gb));
-                    if proj_eq(t, &lhs, &target) {
-                        passes.push((sigma, eps, us));
-                        println!("PASS sigma={sigma:08b} eps={eps:08b} us={us:08b}");
-                    }
+                let hu2 = hadamard(t, &u2);
+                let ok = (0..8).all(|c| is_pm1(&t.mul(&hu2[c], &invden[c])));
+                if ok {
+                    passes.push((sigma, zi));
+                    println!("PASS sigma={sigma:08b} z-index={zi}");
                 }
             }
         }
-        println!("sigma-search passes: {}", passes.len());
+        println!("sigma-Zset passes: {}", passes.len());
     }
 
     /// Kernel-sign validation at 4-torsion (non-vacuous). For s in the kernel
