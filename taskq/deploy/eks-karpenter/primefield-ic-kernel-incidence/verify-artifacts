@@ -20,7 +20,7 @@ cmp "$bundle/PROTOCOL.md" "$artifacts/PROTOCOL.md"
 cmp "$bundle/FROZEN_INPUTS.json" "$artifacts/FROZEN_INPUTS.json"
 cmp "$bundle/SEEDS.json" "$artifacts/SEEDS.json"
 cmp "$bundle/source.sha256" "$artifacts/source.sha256"
-for refreeze in 3 4 5 6 7 8 9 10 11; do
+for refreeze in 3 4 5 6 7 8 9 10 11 12; do
   cmp "$bundle/SOURCE_REFREEZE_$refreeze.json" "$artifacts/SOURCE_REFREEZE_$refreeze.json"
 done
 jq -e --arg revision "$revision" --arg job "$job" --arg pod "$pod" '
@@ -48,6 +48,9 @@ for label in toy-A toy-B candidate-A candidate-B random-A random-B; do
     "$directory/msolve.log" "$directory/counters.json" "$directory/extraction.json" \
     "$directory/census.json" "$output/$label-audit.json" > "$output/$label-audit.stdout"
   cmp "$directory/audit.json" "$output/$label-audit.json"
+  jq -e --slurpfile census "$directory/census.json" '
+    .decision!="COMPLETE" or .projected_triples==$census[0].graph_members' \
+    "$directory/extraction.json" >/dev/null
 done
 cmp "$artifacts/arms/toy-A/msolve.out" "$artifacts/arms/toy-B/msolve.out"
 cmp "$artifacts/arms/toy-A/extraction.json" "$artifacts/arms/toy-B/extraction.json"
@@ -127,14 +130,15 @@ jq -n --arg revision "$revision" --arg decision "$decision" --arg raw "$raw_sha"
     decision:$decision,exact_completion:$complete,deterministic_profiles_differ:$differential,
     candidate_extraction_sha256:$candidate,random_extraction_sha256:$random,
     payload_manifest_sha256:$raw,aa_replay:true,mutation_rejections:14,
-    native_audits_replayed:6,custody_audit_replayed:true,
+    native_audits_replayed:6,custody_audit_replayed:true,solver_census_sets_verified:true,
     timing_claim:false,subexponential_claim:false}' > "$output/result.json"
 jq -n --arg revision "$revision" --arg decision "$decision" --arg raw "$raw_sha" \
   '{schema:"primefield-ic-kernel-incidence-off-worker-verification/v1",
     source_revision:$revision,decision:$decision,payload_manifest_sha256:$raw,
     payload_hashes_verified:true,bundle_hashes_verified:true,
     run_identity_verified:true,aa_verified:true,mutations_verified:true,
-    independent_custody_verified:true,independent_science_replayed:true}' \
+    independent_custody_verified:true,independent_science_replayed:true,
+    solver_census_sets_verified:true}' \
   > "$output/verification.json"
 (
   cd "$output"

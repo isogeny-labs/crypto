@@ -419,5 +419,6 @@ jobs:
             and .payload_hashes_verified==true and .bundle_hashes_verified==true
             and .run_identity_verified==true and .aa_verified==true
             and .mutations_verified==true and .independent_custody_verified==true
-            and .independent_science_replayed==true' \
+            and .independent_science_replayed==true
+            and .solver_census_sets_verified==true' \
             "$RUNNER_TEMP/protocol019-verification/verification.json" >/dev/null

@@ -817,6 +817,12 @@ fn census(arm: &str) -> Value {
     })
 }
 
+fn completed_projection_matches_census(extraction: &Value, census: &Value) -> bool {
+    extraction["decision"] != "COMPLETE"
+        || (census["decision"] == "CENSUS_PASS"
+            && extraction["projected_triples"] == census["graph_members"])
+}
+
 fn extraction_from_path(arm: &str, path: &Path) -> Value {
     let report = fs::read_to_string(path)
         .map_err(|error| format!("read msolve output: {error}"))
@@ -993,6 +999,12 @@ fn audit_run(
         Err(error) => errors.push(error),
     }
     let expected_census = census(arm);
+    if !completed_projection_matches_census(&expected_extraction, &expected_census) {
+        errors.push(
+            "completed solver projection differs from independent exhaustive graph census"
+                .to_owned(),
+        );
+    }
     match read_json(census_path) {
         Ok(actual) if actual == expected_census => {}
         Ok(_) => errors.push("census differs from independent exhaustive recomputation".to_owned()),
@@ -1153,6 +1165,26 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn completed_solver_projection_must_equal_census() {
+        let census = json!({
+            "decision": "CENSUS_PASS",
+            "graph_members": [[1, 2, 3], [4, 5, 6]]
+        });
+        let exact = json!({
+            "decision": "COMPLETE",
+            "projected_triples": [[1, 2, 3], [4, 5, 6]]
+        });
+        let omitted = json!({
+            "decision": "COMPLETE",
+            "projected_triples": [[1, 2, 3]]
+        });
+        let incomplete = json!({"decision": "INCOMPLETE"});
+        assert!(completed_projection_matches_census(&exact, &census));
+        assert!(!completed_projection_matches_census(&omitted, &census));
+        assert!(completed_projection_matches_census(&incomplete, &census));
+    }
 
     #[test]
     fn rank_and_graph_predicate_on_synthetic_blocks() {
