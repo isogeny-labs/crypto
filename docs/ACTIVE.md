@@ -37,7 +37,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 ## Active items
 - [ ] Preregister and test Protocol 019's kernel-incidence solve for the frozen
   prime-field affine multiplication pencil (Codex, started 2026-12-10, branch
-  research/primefield-ic-kernel-incidence-019-20261210)
+  research/primefield-ic-kernel-incidence-019-20261210, PR #7727)
 - [x] Repair merged PR #7611's artifact failure by bringing `pencil_discriminant_20261210/results.png` under 64 KiB without changing its scientific content (opencode, completed 2026-12-10, branch opencode/pencil-png-artifact-fix-20261210, PR #7696): 33,566-byte render inspected [pcc:unverified]
 - [x] Test a blocked evaluator for weighted Ulmer marking products (Codex, completed 2026-12-10, tracking PR #7477, branch lane/elliptic-surface-weighted-blocks-results)
 - [x] Bound sparse shifted Ulmer marking products as target characters (Codex, completed 2026-12-10, branch lane/elliptic-surface-sparse-marking-bound, PR #7691)
