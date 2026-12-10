@@ -54,3 +54,10 @@ reconstructs every admitted relation in the checker, verifies the four public
 whole-run and scientific-stage cost summaries. `ACCEPTANCE.md` distinguishes
 that future scientific evidence from the retained measured conic baseline.
 [pcc:unverified]
+
+The first admitted run is now retained in `evidence/local-20261210-v1` and
+summarized by `REPORT.md` and `RESULTS.json`. It found 1,757 independently
+replayed bicontact relations versus 1,719 in the matched control, but zero
+nullity and an empty 2-core in both arms. The measured family therefore passes
+the arithmetic acceptance checks but is not useful under the frozen dependency
+rule. [pcc:unverified]

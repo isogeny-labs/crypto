@@ -33,5 +33,8 @@ containing at least four degree-two places. The output must contain:
 - arm and pooled yield, rank, nullity, dependency and coefficient-aware
   2-core measurements.
 
-Until such an output exists, the cubic yield, independence and cost remain
-unknown. [pcc:unverified]
+The retained `evidence/local-20261210-v1` output satisfies these arithmetic,
+replay, provenance and cost requirements. It records 1,757 admitted bicontact
+relations and 1,719 controls, but zero nullity and an empty 2-core in both
+arms. The arithmetic result is accepted; the bicontact arm is not useful under
+the frozen comparison rule. [pcc:unverified]
