@@ -63,6 +63,8 @@ cmp "$build_dir/embedding_panel.out" embedding_panel.tsv
 cmp "$build_dir/embedding_recursive.out" embedding_recursive.expected
 "$build_dir/cofactor_pencil" embedding-rank-null < embedding_panel.tsv > "$build_dir/embedding_rank_null.out"
 cmp "$build_dir/embedding_rank_null.out" embedding_rank_null.expected
+"$build_dir/cofactor_pencil" embedding-rank-witnesses < embedding_panel.tsv > "$build_dir/embedding_rank_witnesses.out"
+cmp "$build_dir/embedding_rank_witnesses.out" embedding_rank_witnesses.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -435,3 +437,15 @@ recoveries, total secondary rows shared with the surface across
 trials, transcript restarts, and 16 ordinary point-sum recovery
 counts. The random stream is keyed by the fiber using base seed
 20261226. The full subgroup lookup is used for the control only.
+
+The embedding-rank-witnesses mode preserves both matched-null random
+streams and audits recoveries from the surface and the stricter
+control. Each row gives prime, parameter, subgroup order, pencil arm,
+replication (-1 for the surface), recoveries, shortest witnesses of
+one fully known row, two rows on one undoubled column, two rows with
+a doubled column, two rows with two unknown columns, three rows,
+and four or more rows. The last fields give recoveries requiring the
+seed and the largest checked witness. Among equally short witnesses,
+the replay uses the first in lexicographic order of subgroup residues.
+Witnesses of up to three rows are shortest by exhaustive search.
+For larger ones, the replay checks an inclusion-minimal subset.

@@ -1790,3 +1790,130 @@ generic addition caps. A
 comparison for the recentered arm would also need to
 account for any unknown signed columns carried by the
 correction points.
+
+### Signed row witnesses with one spread anchor
+
+Let $r>3$ be prime and take signed logs relative to the
+projected generator. For the fixed-shift and recursive-center
+replays, use the fixed known scalar set
+$K=\{-a,\ldots,a\}\cup\{-b,b\}$ with $a=\lceil\log_2 r\rceil$
+and $b=\lceil\sqrt r\rceil$. The primary anchors have
+scalars in $A=\{0,1,b\}$. Here integers and group
+multiples are read modulo $r$.
+
+Each row has target log $k$ on the right and at most two
+unknown occurrences on the left. Suppose two rows with two
+distinct unknown signed columns determine $k$. Their
+unknown coefficient vectors must be proportional, because
+two independent vectors allow a solution for every $k$.
+The nonzero entries are ±1, so proportional vectors have
+ratio ±1. Ratio +1 cancels the target coefficient as well,
+so the ratio is −1. Their residual point pairs are negatives
+of each other and adding the rows gives $2k=a_1+a_2$
+with $a_1,a_2\in A$. Since the target is outside $K$,
+the primary anchors must differ. This witness therefore
+covers at most three target values per fiber in this
+replay. Two rows on one unknown column obey
+$(d-c)k=dA_1-cA_2$, where $c,d\in\{\pm1,\pm2\}$ are
+their coefficients and $A_i$ are their known scalar sums.
+
+The signed-component argument also extends the earlier
+consecutive-anchor bound to one spread anchor. Assume each
+component has at most $L$ unknown variables. Every tree
+edge has two distinct unknowns with coefficients ±1 and
+one known point. Express each tree variable in terms of
+a root log $x$ as $\pm x+u k+v+w b$. The path from the
+root gives $|u|,|w|\le L-1$ and $|v|\le a(L-1)$.
+Every original constraint after substitution has the form
+$\rho x+B k+C+D b=0$, with
+$$
+|\rho|\le2,\qquad |B|\le2L-1,\qquad
+|C|\le a(2L+1),\qquad |D|\le2L+1.
+$$
+A component determines $k$ if some constraint with
+zero root coefficient has nonzero target coefficient
+modulo $r$, or a pair of constraints eliminates the root
+and has nonzero target coefficient. Otherwise its
+constraints allow a root for every $k$. Disconnected
+components share only $k$, so a solving transcript has
+at least one such component or a fully anchored row.
+
+In the pair case the two root coefficients are each
+bounded by two. The resulting condition $B' k+C'+D'b=0$
+has $0<|B'|\le8L-4$, $|C'|\le4a(2L+1)$,
+$|D'|\le4(2L+1)$ with $B'\ne0\pmod r$. The same bounds
+cover the single constraint and fully anchored cases.
+For fixed anchors, each admissible coefficient triple
+allows at most one target log. Hence the union of targets
+solved by transcripts with component size at most $L$
+has size $O(aL^3)$, regardless of the selector.
+There are at most $1+6a$ rows at the full budget in this
+replay, so $L\le2(1+6a)$ and the number of candidate
+values is $O(\log^4 r)$ for this fixed anchor policy.
+
+The count also gives a condition on pooling rows from
+target multiples. If each right-hand side is $m_i k$
+with $|m_i|\le M$, the same tree proof multiplies the
+bound on $|B'|$ by $M$ and leaves the bounds on $C'$
+and $D'$ intact. All such transcripts together can
+therefore recover at most $O(aML^3)$ target values.
+
+For a fixed interval and $d$ spread scalars, replace
+$D'b$ by $\sum_{i=1}^d D'_i b_i$. Each known point
+contributes at most one unit to the vector of spread
+coefficients, so $\|D'\|_1\le 4(2L+1)$. For
+$R=4(2L+1)$ there are at most
+$2^d\binom{R+d}{d}$ possible signed vectors. At
+$a,L=O(\log r)$ and $d=o(\log r)$ this factor is
+$r^{o(1)}$, using
+$\binom{R+d}{d}\le(e(R+d)/d)^d$ for $d\ge1$.
+For target multiples with $M$ bounded by a fixed
+power of $\log r$, the remaining factors are
+polylogarithmic. The number of recoverable targets
+therefore remains $r^{o(1)}$ for a growing list of
+spread anchors in this range.
+
+
+
+### Witness counts on the matched embedding panel
+
+The audit tests all row subsets in increasing size through
+size three and checks each chosen witness by signed solving
+and sparse elimination. For larger witnesses it checks an
+inclusion-minimal subset. Equal-size witnesses are ordered
+lexicographically by subgroup residues. The known scalar
+lookup is the same toy grading tool as in the matched rank
+control. The audit also repeats the full rank test after
+removing the seed.
+
+| Embedding degree | Pencil arm | Surface recoveries | One row | Two rows |
+| --- | --- | ---: | ---: | ---: |
+| Four | Fixed shifts | 15 | 14 | 1 |
+| Four | Recursive centers | 16 | 16 | 0 |
+| Large | Fixed shifts | 13 | 10 | 3 |
+| Large | Recursive centers | 11 | 11 | 0 |
+
+All 51 one-row witnesses consist entirely of known points.
+Two of the four remaining surface witnesses use opposite
+coefficients on one unknown signed column. The other two
+have two unknown columns and meet the midpoint restriction.
+Every surface recovery persists when the seed row is removed.
+
+The fully known targets lie in $(A+K+K)\setminus K$.
+For the four fibers at the smaller field prime this set
+has 125 values per fiber, and for the four at the larger
+prime it has 126. The two-column midpoint set has
+three values on each fiber. An undoubled one-column pair
+has opposite signs, so its target lies in
+$\tfrac{1}{2}(A+A+K+K)\setminus K$, with 176 or 179
+values on these fibers. These candidate sets come from
+the known anchors and ordinary group arithmetic.
+
+Across 16 stricter control runs there are 891 recovery
+instances, including 816 one-row witnesses, 17 undoubled
+one-column pairs, two doubled pairs, 47 two-column pairs,
+eight three-row witnesses and one four-row witness. Three
+control instances need the seed row. These totals count a
+target again when it recovers in multiple replications.
+The full surface and control recovery counts agree with
+the earlier matched receipt in every fiber and arm.

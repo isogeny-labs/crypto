@@ -935,13 +935,15 @@ void replay_branch_conditioned(const Curve& curve, const Point& G, const Point& 
     }
 }
 
+enum class RankReplay { surface_only, matched_null, witnesses };
+
 class MatchedRankNull {
 public:
     static constexpr int trials = 16;
 
     MatchedRankNull(const Curve& curve, const Anchors& anchors,
-                    const Point& projected_G, int r)
-        : curve_(curve), anchors_(anchors), r_(r), known_(r,false),
+                    const Point& projected_G, int r, RankReplay replay)
+        : curve_(curve), anchors_(anchors), r_(r), replay_(replay), known_(r,false),
           rng_(20261226+65536ULL*curve.f.p+curve.a4[0]) {
         Point point;
         for (int i = 0; i < r_; ++i) {
@@ -973,6 +975,9 @@ public:
             surface_[arm].rows += row != seed_index;
         }
         assert(surface.size() == 1+active.size()-active.count(seed));
+        if (replay_ == RankReplay::witnesses && recovered) {
+            audit_witness(surface_witnesses_[arm],surface,seed_index,target);
+        }
 
         for (int conditioned = 0; conditioned < 2; ++conditioned) {
             auto& score = null_[arm][conditioned];
@@ -1003,6 +1008,9 @@ public:
                 assert(!answer || (*answer == expected
                     && curve_.mul(subgroup_[1],*answer) == projected_target));
                 score.recoveries[replicate] += answer.has_value();
+                if (replay_ == RankReplay::witnesses && conditioned == 1 && answer) {
+                    audit_witness(null_witnesses_[arm][replicate],*sample,seed_index,target);
+                }
             }
         }
     }
@@ -1010,6 +1018,14 @@ public:
     void report(int h, U all_targets, U seeded, U seed_solutions) const {
         for (std::size_t arm = 0; arm < surface_.size(); ++arm) {
             assert(surface_[arm].targets == seeded);
+            if (replay_ == RankReplay::witnesses) {
+                report_witness(arm,-1,surface_witnesses_[arm],surface_[arm].recoveries);
+                for (int replicate = 0; replicate < trials; ++replicate) {
+                    report_witness(arm,replicate,null_witnesses_[arm][replicate],
+                        null_[arm][1].recoveries[replicate]);
+                }
+                continue;
+            }
             for (std::size_t conditioned = 0; conditioned < null_[arm].size(); ++conditioned) {
                 const auto& score = null_[arm][conditioned];
                 std::cout << curve_.f.p << ' ' << curve_.a4[0] << ' ' << r_ << ' ' << h
@@ -1025,6 +1041,12 @@ public:
 
 private:
     using ScalarRow = std::array<int,3>;
+    enum class WitnessKind { anchored, unary_pair, doubled_pair, binary_pair, three, longer };
+    struct WitnessCounts {
+        std::array<U,6> kinds{};
+        U seed_needed = 0;
+        std::size_t max_witness = 0;
+    };
     struct Pool {
         int anchor, known, repeats;
         bool broad;
@@ -1037,6 +1059,95 @@ private:
         std::array<U,trials> recoveries{};
         U shared_rows = 0, restarts = 0;
     };
+
+    bool determines_target(const std::vector<ScalarRow>& rows, int target) const {
+        SignedRelations relations(curve_,anchors_,r_);
+        for (const auto& row : rows) {
+            relations.add({subgroup_[row[0]],subgroup_[row[1]],subgroup_[row[2]]});
+        }
+        int largest_component = 0;
+        const auto answer = relations.solve(largest_component);
+        assert(answer == relations.solve_by_elimination());
+        assert(!answer || *answer == target);
+        return answer.has_value();
+    }
+
+    WitnessKind pair_kind(const ScalarRow& left, const ScalarRow& right, int target) const {
+        auto residuals = [&](const ScalarRow& row) {
+            std::vector<int> unknown;
+            for (const int entry : row)
+                if (!known_[entry]) unknown.push_back(entry);
+            assert(!unknown.empty() && unknown.size() <= 2);
+            return unknown;
+        };
+        const auto first = residuals(left);
+        const auto second = residuals(right);
+        auto is_binary = [](const std::vector<int>& residual) {
+            return residual.size() == 2 && residual[0] != residual[1];
+        };
+        if (is_binary(first)) {
+            assert(is_binary(second));
+            assert(first[0]+second[1] == r_ && first[1]+second[0] == r_);
+            const int left_anchor = left[0]+left[1]+left[2]-first[0]-first[1];
+            const int right_anchor = right[0]+right[1]+right[2]-second[0]-second[1];
+            assert(known_[left_anchor] && known_[right_anchor]);
+            assert(mod(2LL*target-left_anchor-right_anchor,r_) == 0);
+            return WitnessKind::binary_pair;
+        }
+        assert(!is_binary(second));
+        return first.size() == 2 || second.size() == 2
+            ? WitnessKind::doubled_pair : WitnessKind::unary_pair;
+    }
+
+    std::pair<WitnessKind,std::size_t> shortest_checked_witness(
+            const std::vector<ScalarRow>& rows, int target) const {
+        for (const auto& row : rows) {
+            if (determines_target({row},target)) {
+                assert(std::all_of(row.begin(),row.end(),[&](int entry) { return known_[entry]; }));
+                return {WitnessKind::anchored,1};
+            }
+        }
+        for (std::size_t i = 0; i < rows.size(); ++i)
+            for (std::size_t j = i+1; j < rows.size(); ++j)
+                if (determines_target({rows[i],rows[j]},target))
+                    return {pair_kind(rows[i],rows[j],target),2};
+        for (std::size_t i = 0; i < rows.size(); ++i)
+            for (std::size_t j = i+1; j < rows.size(); ++j)
+                for (std::size_t k = j+1; k < rows.size(); ++k)
+                    if (determines_target({rows[i],rows[j],rows[k]},target))
+                        return {WitnessKind::three,3};
+
+        auto witness = rows;
+        for (std::size_t i = witness.size(); i > 0; --i) {
+            auto smaller = witness;
+            smaller.erase(smaller.begin()+i-1);
+            if (determines_target(smaller,target)) witness = std::move(smaller);
+        }
+        assert(witness.size() >= 4 && determines_target(witness,target));
+        return {WitnessKind::longer,witness.size()};
+    }
+
+    void audit_witness(WitnessCounts& counts, const std::set<ScalarRow>& transcript,
+            const ScalarRow& seed, int target) const {
+        const std::vector<ScalarRow> rows(transcript.begin(),transcript.end());
+        const auto [kind, size] = shortest_checked_witness(rows,target);
+        auto secondary = rows;
+        const auto first = std::lower_bound(secondary.begin(),secondary.end(),seed);
+        assert(first != secondary.end() && *first == seed);
+        secondary.erase(first);
+        ++counts.kinds[static_cast<std::size_t>(kind)];
+        counts.seed_needed += !determines_target(secondary,target);
+        counts.max_witness = std::max(counts.max_witness,size);
+    }
+
+    void report_witness(std::size_t arm, int replicate, const WitnessCounts& counts,
+            U recoveries) const {
+        assert(std::accumulate(counts.kinds.begin(),counts.kinds.end(),U{0}) == recoveries);
+        std::cout << curve_.f.p << ' ' << curve_.a4[0] << ' ' << r_
+                  << ' ' << arm << ' ' << replicate << ' ' << recoveries;
+        for (const U count : counts.kinds) std::cout << ' ' << count;
+        std::cout << ' ' << counts.seed_needed << ' ' << counts.max_witness << '\n';
+    }
 
     ScalarRow encode(const std::array<Point,3>& points) const {
         ScalarRow row{indices_.at(points[0]),indices_.at(points[1]),indices_.at(points[2])};
@@ -1109,6 +1220,7 @@ private:
     const Curve& curve_;
     const Anchors& anchors_;
     int r_;
+    RankReplay replay_;
     std::vector<bool> known_;
     std::mt19937_64 rng_;
     std::vector<int> known_indexes_;
@@ -1116,10 +1228,13 @@ private:
     std::map<Point,int> indices_;
     std::array<Surface,2> surface_{};
     std::array<std::array<Null,2>,2> null_{};
+    std::array<WitnessCounts,2> surface_witnesses_{};
+    std::array<std::array<WitnessCounts,trials>,2> null_witnesses_{};
 };
 
 void replay_recursive(const Curve& curve, const Point& G, const Point& T,
-        int u, int r, int h, std::mt19937_64& rng, bool compare_null = false) {
+        int u, int r, int h, std::mt19937_64& rng, RankReplay replay = RankReplay::surface_only) {
+    const bool compare_null = replay != RankReplay::surface_only;
     const Field& f = curve.f;
     const Point O;
     int limit = 0, anchor_scalar = 1;
@@ -1149,7 +1264,7 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
         {setup.add(curve,spread,T),projected_spread}};
 
     std::optional<MatchedRankNull> rank_null;
-    if (compare_null) rank_null.emplace(curve,anchors,projected_G,r);
+    if (compare_null) rank_null.emplace(curve,anchors,projected_G,r,replay);
 
     Point A;
     U draws = 0;
@@ -1489,14 +1604,16 @@ int main(int argc, char** argv) {
     const bool forced_joins = argc == 2 && std::string(argv[1]) == "forced-joins";
     const bool branch_conditioned = argc == 2 && std::string(argv[1]) == "branch-conditioned";
     const bool rank_null = argc == 2 && std::string(argv[1]) == "embedding-rank-null";
-    const bool embedding_recursive = rank_null || (argc == 2 && std::string(argv[1]) == "embedding-recursive");
+    const bool rank_witnesses = argc == 2 && std::string(argv[1]) == "embedding-rank-witnesses";
+    const bool embedding_recursive = rank_null || rank_witnesses
+        || (argc == 2 && std::string(argv[1]) == "embedding-recursive");
     const bool recursive = embedding_recursive || (argc == 2 && std::string(argv[1]) == "recursive");
     const bool kummer_lifts = argc == 2 && std::string(argv[1]) == "kummer-lifts";
     const bool shared_covers = argc == 2 && std::string(argv[1]) == "shared-covers";
     const bool collision_profile = argc == 2 && std::string(argv[1]) == "collision-profile";
     const bool select_overlaps = collision_profile || (argc == 2 && std::string(argv[1]) == "overlap-rank");
     if (argc != 1 && !select_overlaps && !shared_covers && !split_schedule && !adaptive_calibration && !forced_joins && !branch_conditioned && !recursive && !kummer_lifts) {
-        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|kummer-lifts]\n";
+        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|kummer-lifts]\n";
         return 2;
     }
     std::mt19937_64 setup_rng(20261212), marking_rng(20261208),
@@ -1521,7 +1638,9 @@ int main(int argc, char** argv) {
             assert(power == 1 && actual_degree == degree && h == 8);
             assert((arm == 0 && degree == 4) || (arm == 1 && degree >= 64));
             std::mt19937_64 paired_marking(20261208+pair);
-            replay_recursive(curve,G,T,u,r,h,paired_marking,rank_null);
+            const auto replay = rank_witnesses ? RankReplay::witnesses
+                : rank_null ? RankReplay::matched_null : RankReplay::surface_only;
+            replay_recursive(curve,G,T,u,r,h,paired_marking,replay);
             continue;
         }
         if (kummer_lifts) {
