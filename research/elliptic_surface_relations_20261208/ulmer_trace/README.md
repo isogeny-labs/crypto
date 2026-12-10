@@ -73,6 +73,10 @@ cmp "$build_dir/embedding_recentered_audit.out" embedding_recentered_audit.expec
 cmp "$build_dir/bank_closure.out" bank_closure.expected
 "$build_dir/cofactor_pencil" embedding-bank-closure < embedding_panel.tsv > "$build_dir/embedding_bank_closure.out"
 cmp "$build_dir/embedding_bank_closure.out" embedding_bank_closure.expected
+"$build_dir/cofactor_pencil" bank-growth < cofactor_pencil.tsv > "$build_dir/bank_growth.out"
+cmp "$build_dir/bank_growth.out" bank_growth.expected
+"$build_dir/cofactor_pencil" embedding-bank-growth < embedding_panel.tsv > "$build_dir/embedding_bank_growth.out"
+cmp "$build_dir/embedding_bank_growth.out" embedding_bank_growth.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -487,3 +491,17 @@ Each group gives recoveries, recoveries within the cold cap, prefix
 additions, exhaustive completion additions, and additions through
 first recovery. Sums through first recovery include the generation
 prefix and cover successful targets only.
+
+The bank-growth modes replay all prefixes on the bank-closure target
+sample. Each row begins with prime, parameter, subgroup order,
+cofactor, targets, and split seeds. The next three groups of four
+fields give recoveries, recoveries within the cold cap, and summed
+additions through first recovery. Each group lists the generated
+rows, the best fresh completion in hindsight, the cache started at
+the seed, and the cache started after two centers. The next fields
+are cold baseline additions on seeded targets, summed exhaustive
+probe additions for fresh completion and each cache, their peak
+pending entries, the number within the generation-only cap, and
+summed generation additions on all earliest rank-capable prefixes. The final two groups are histograms for the
+earliest full-rank prefix and the cheapest fresh completion prefix,
+starting at stage zero through the fiber's logarithmic limit.

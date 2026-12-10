@@ -2205,3 +2205,107 @@ In particular, for fixed $h$, a polylogarithmic
 bound on these degrees and counts rules out
 constant coverage in this cover model. Unbounded recursive covers
 remain outside that estimate.
+
+### Incremental completion of growing point banks
+
+At each recentered prefix, retain the available signed
+bank points and every correction that has entered the
+schedule. Retain both seed factors and zero as
+correction choices from the start. This keeps the
+correction set increasing and makes the same
+candidate set available to each tested schedule.
+
+For each primary anchor and correction, cache the
+shifted target sum. A probe of first residual $X$
+then determines its complement $Y$. If the bank
+contains $Y$, insert the row. Otherwise keep the
+probe under the missing point and insert the row
+when that point arrives. Probe all current residuals
+for a new correction and only new residuals for
+earlier corrections. Use the lexicographically first
+of the two residuals as the canonical probe for an
+unordered pair.
+
+Every combination of correction, anchor and first
+residual is probed once, at the later arrival of the
+correction and residual. If both residuals are
+present, the row enters by the later arrival of the
+pair and correction. Thus the cache produces the
+same rows as a fresh completion at each prefix.
+With $s$ anchors, $u$ final corrections, and bank
+size $b$, the complete cache uses $s u b$ probes and
+up to $O(s u b)$ pending entries. Restarting at every
+prefix costs $s\sum_i u_i b_i$ probes. The replay
+checks exact row-set equality and equal cumulative
+additions for each cache and a fresh scan at each
+of its checkpoints.
+
+We compare two fixed online schedules starting at
+the seed and after two secondary centers. Both pay
+for all earlier work on their path to first recovery.
+The best fresh prefix in hindsight is a comparator
+that can choose where to start probing after seeing
+the whole replay. We also charge only the generation
+work at the earliest prefix with rank after exhaustive
+completion. That is a lower bound for every probe
+order restricted to this generated bank sequence.
+
+On the eight matched curves these group-addition
+counts omit an arithmetic cost that is already
+decisive for the native marking kernel. With binary
+powering cost $M(n)=\lfloor\log_2 n\rfloor+1+
+\operatorname{popcount}(n)$, one marking attempt
+uses
+$$
+M(p^2-1)+M((p^2+1)/2)+4M(p)+M(p^4-2)+5
+$$
+quartic multiplications. Each costs 25 base-field
+multiplications in this implementation. One attempt
+therefore costs 6,500 base-field multiplications at
+$p=18979$ and 6,825 at $p=21419$. Conversely, a
+prime-field baby-step giant-step schedule with
+$m=\lceil\sqrt r\rceil$ uses at most
+$m+\lfloor(r-1)/m\rfloor$ additions. Charging
+$M(p-2)+8$ multiplications per affine addition,
+including a doubling when needed, gives upper
+bounds of 2,716 and 3,193 on these respective
+fibers. The marking alone exceeds those bounds
+before any seed or completion work. This compares
+the native arithmetic kernels on the frozen toy
+curves.
+
+On 406 original and 521 matched seeds, the replay
+checks exact row agreement across 11,176 prefixes.
+All admitted targets recover by the full completed
+prefix. The generated rows alone recover 95
+original targets and zero matched targets.
+
+On the matched seeds, repeated completion spends
+19,415,284 group additions over all prefixes.
+The cache spends 3,629,758 to reach the same final
+rows, a 5.35-fold reduction in exhaustive work.
+Its peak pending count is 4,363 entries. Those
+totals include all probes and cache arrivals even
+when a target was already recovered. Through first
+recovery, the matched costs are 492,498 additions
+for the best restart prefix in hindsight, 605,784
+for the cache started at the seed, and 621,791 for
+the cache started after two centers. The cold
+baby-step giant-step total on that cohort is 39,019.
+
+The median earliest rank-capable stage on the
+matched panel is four centers after the seed.
+Even crediting rank for free at the first possible
+prefix, generation fits its cold group-addition
+cap for only 22 of the 521 matched seeds. There
+are nine such original seeds out of 406.
+
+The restart and immediate cache each attain a
+single matched cold group-addition recovery, the
+same anchor witness on $(p,t,r)=(18979,10609,2381)$
+with $k=1593$. Each uses 80 additions for the
+81-addition baseline. Starting the cache after
+two centers uses 316 additions on that target and
+gives zero cold recoveries. The native marking
+arithmetic accounts for the remaining gap between
+this addition count and a cold arithmetic gain.
