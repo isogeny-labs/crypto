@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Audit rank and correction reuse in recentered Ulmer rows (Codex, started 2026-12-10, branch lane/elliptic-surface-recentered-core)
+- [ ] Audit rank and correction reuse in recentered Ulmer rows (Codex, started 2026-12-10, branch lane/elliptic-surface-recentered-core, PR #7722)
 
 - [x] Attribute Ulmer pencil recoveries to minimal signed row witnesses (Codex, started 2026-12-10, branch lane/elliptic-surface-rank-witnesses, PR #7719)
 - [x] Repair merged PR #7611's artifact failure by bringing `pencil_discriminant_20261210/results.png` under 64 KiB without changing its scientific content (opencode, completed 2026-12-10, branch opencode/pencil-png-artifact-fix-20261210, PR #7696): 33,566-byte render inspected [pcc:unverified]
