@@ -283,3 +283,38 @@ and the enabler for the obligation-3 acceptance-rate test vs c_m.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host.
+
+## Iteration 39 addendum — gate-level Sim at the mirror sizes (bignum field)
+
+`engine_sim_big.rs` + `witness_dump.py` + `witness_dump.txt`: the gate-level
+Sim path (netlib.py Sim: FA -> MID -> IB -> CAR per gadget) ported to the
+iteration-38 bignum field layer mod 2^M+1, cross-checked against the
+reference at the mirror sizes.
+
+- **Ported** (Rust): fa_msg, mid_out (Xh + C + Zp), ib_out, gadget_accept,
+  the om table (om[e] = 2^{wexp*e} mod M, indexed mod T — the reference's
+  `om(e) = _om[e % T]`), dft_const on the bignum gadget constants, and the
+  carry chain. The carry_ok runs in i128 (valid for M < 126: the L=64/256/
+  1024 mirror sizes have M = 72/80/96); the bignum signed carry_ok for the
+  larger sizes (M = 288/1056) is the next increment.
+- **Witness dump** (Python, reference side): prime34(L) (random prime p == 3
+  mod 4, fast sqrt), random curve coefficients, m points with x < B and
+  distinct x, group-law sum S with the partial-sum distinct-x check, Spec +
+  witness + sim.accept; dumps CONFIG / GADGET (konst, bil, lin cnum) / VAR /
+  ACCEPT blocks, plus bit-flip perturbation cases (reject path). Frozen seed
+  20261210.
+- **Cross-check: 54/54 cases, 0 mismatches** at L = 64 (M=72), 256 (M=80),
+  1024 (M=96), m in {2,3}: 18 true decompositions accepted + 36 perturbation
+  cases rejected. The native gate-level path matches the reference on both
+  the accept and the reject path at three mirror sizes.
+- **Bug found and fixed during the cross-check:** fa_msg and mid_out indexed
+  the om table without `% T` (the reference does `_om[e % T]`); caught by the
+  L=256 index-out-of-bounds panic and fixed.
+
+**Remaining (iteration 40, named):** the bignum signed carry_ok for the larger
+mirror sizes (M = 288 at L=4096, M = 1056 at L=16384 — the i128 path is valid
+only for M < 126), and the native witness computation mod p (bignum mul/inverse
+/division) — the enabler for the obligation-3 acceptance-rate test vs c_m.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; bignum field mod 2^M+1 (iteration 38 layer), i128 carry chain.
