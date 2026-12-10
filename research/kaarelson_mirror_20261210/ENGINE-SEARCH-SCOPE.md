@@ -147,3 +147,35 @@ section 1:
 
 All [pcc:unverified][SCRATCH-UNCERTIFIED]; the p=37 measurement is
 reference-based (netlib + brute_force); toy/development tier; single host.
+
+## 8. Native counting-oracle interface (iteration 47 plan)
+
+The native ETH counting engine, scoped from sections 1-7. The interface:
+
+```text
+// The counting oracle: Zc m x prefix = the number of generic decompositions
+// R = P_1+...+P_m (x(P_i) < B) whose encoded string (x-bits + sign bits,
+// each x_i on ell = bitlen(B-1) bits) starts with `prefix`. This is the
+// edge network's .value (edge_value, L56_EdgeCount.lean:67), computed as
+// the ETH counting-engine value -- the count of free-variable assignments
+// of the forced network passing the 0/1 local checks (forced_value,
+// L35_Forced.lean:150) -- in p^{o(1)}, NOT the brute-force contraction of
+// section 7.
+fn counting_oracle(p: &Big, a: &Big, b: &Big, m: u64, R: &(Big, Big),
+                   prefix: &[bool], par: &Par) -> usize
+
+// The lexLeast search (L61_Final.lean:38-40): the prefix walk, querying the
+// counting oracle for which extension (π++[false], π++[true]) has a
+// completion, over m*(L+1)+1 steps; returns the least decomposition or None.
+fn lex_least(p: &Big, a: &Big, b: &Big, m: u64, R: &(Big, Big),
+             par: &Par) -> Option<Vec<(Big, Big)>>
+```
+
+The new piece versus the landed native chain (iterations 35-44) is the value
+aggregation: the gate machinery (iteration 36-40) and bignum field (iteration
+38) evaluate ONE witness; the counting engine evaluates the forced network so
+its value = the count of free-variable assignments. The witness computation
+(iteration 41-44) supplies the per-assignment constraint checks that the
+local checks (0/1) of the forced network reuse.
+
+All [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier; single host.
