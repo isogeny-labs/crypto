@@ -202,7 +202,7 @@ mod tests {
     use crate::correspondence::level2_nulls;
     use crate::roots::es_values;
     use crate::tables::{formulas_dir, load};
-    use crate::theta::{individual_thetas, load_riemann, theta_squares};
+    use crate::theta::{even_chars, individual_thetas, load_riemann, theta_squares};
     use std::sync::OnceLock;
 
     fn ctx() -> (&'static Tower, &'static ThetaTables, Vec<El>) {
@@ -524,7 +524,7 @@ mod tests {
     #[test]
     fn null_level_convention_test() {
         use crate::correspondence::level2_nulls;
-        use crate::theta::{individual_thetas, load_riemann, theta_squares};
+        use crate::theta::{even_chars, individual_thetas, load_riemann, theta_squares};
         let (t, tables, es) = ctx();
         let sq = theta_squares(t, tables, &es);
         let rels = load_riemann(&tables.riemann_raw);
@@ -824,5 +824,82 @@ mod tests {
             println!("  k_van={kv}: A_c = {:?}", sets);
             println!("  (theta_S corr: {:?})", corr.iter().map(|s| s.to_vec()).collect::<Vec<_>>());
         }
+    }
+
+    /// B-side = theta_B0 hypothesis (kernel-sign formulation, direct). The
+    /// Zset sigma-search rejected theta^B(0) = sigma*theta_S0 (sigma in
+    /// {+-1}^8); the period argument 2*Omega_B = tau+S assumed the study's
+    /// tau_B is theta_g's Omega_B. This checks the alternative:
+    /// theta^B(0) = theta_B0, the study's B constants at tau_B
+    /// (individual_thetas candidates x {b=0, a=0} indexings). Per candidate:
+    /// D = H(theta_B0); target = theta_B0*H(theta_B0^2)*theta_B0;
+    /// u8 = H(D^2)/8; per eps: R = eps*u8*D^2; U^2 = H(R)/8 (sqrt shared
+    /// across 256 U-signs); z_B = H(U*D^{-1})/8; G_B = H(z_B^2);
+    /// check H(G_B^2) ~ target.
+    #[test]
+    #[ignore]
+    fn b_side_theta_B0_check() {
+        use crate::theta::{even_chars, individual_thetas, load_riemann, theta_squares};
+        let (t, tables, es) = ctx();
+        let sq = theta_squares(t, tables, &es);
+        let rels = load_riemann(&tables.riemann_raw);
+        let cands = individual_thetas(t, &sq, &rels);
+        assert_eq!(cands.len(), 64);
+        let eight_inv = t.inv(&t.from_u64(8));
+        let mut passes: Vec<(usize, &'static str, u32, u32)> = Vec::new();
+        for (ci, cand) in cands.iter().enumerate() {
+            for (tag, pick) in [("b0", false), ("a0", true)].iter() {
+                let mut tb0: Vec<El> = Vec::with_capacity(8);
+                let mut ok = true;
+                for c in 0..8 {
+                    let ch: Char = if *pick {
+                        ([0, 0, 0], [c & 1, (c >> 1) & 1, (c >> 2) & 1])
+                    } else {
+                        ([c & 1, (c >> 1) & 1, (c >> 2) & 1], [0, 0, 0])
+                    };
+                    match even_chars().iter().position(|x| *x == ch) {
+                        Some(idx) => tb0.push(cand.vals[idx].clone()),
+                        None => { ok = false; break; }
+                    }
+                }
+                if !ok { continue; }
+                let d = hadamard(t, &tb0);
+                if d.iter().any(|v| t.is_zero(v)) { continue; }
+                let d2 = sq_all(t, &d);
+                let htb0_sq = hadamard(t, &sq_all(t, &tb0));
+                let target: Vec<El> = (0..8)
+                    .map(|c| t.mul(&t.mul(&tb0[c], &htb0_sq[c]), &tb0[c]))
+                    .collect();
+                let u8: Vec<El> = hadamard(t, &d2).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                let d_inv: Vec<El> = d.iter().map(|v| t.inv(v)).collect();
+                for eps in 0..256u32 {
+                    let r: Vec<El> = (0..8)
+                        .map(|c| {
+                            let s = if eps >> c & 1 == 1 { t.neg(&u8[c]) } else { u8[c].clone() };
+                            t.mul(&s, &d2[c])
+                        })
+                        .collect();
+                    let u2: Vec<El> = hadamard(t, &r).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                    let uroots = match u2.iter().map(|v| t.sqrt(v)).collect::<Option<Vec<_>>>() {
+                        Some(u) => u,
+                        None => continue,
+                    };
+                    let w: Vec<El> = uroots.iter().zip(d_inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
+                    for us in 0..256u32 {
+                        let sw: Vec<El> = (0..8)
+                            .map(|c| if us >> c & 1 == 1 { t.neg(&w[c]) } else { w[c].clone() })
+                            .collect();
+                        let zb: Vec<El> = hadamard(t, &sw).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                        let gb = hadamard(t, &sq_all(t, &zb));
+                        let lhs = hadamard(t, &sq_all(t, &gb));
+                        if proj_eq(t, &lhs, &target) {
+                            passes.push((ci, if *pick { "a0" } else { "b0" }, eps, us));
+                            println!("PASS cand={ci} {} eps={eps:08b} us={us:08b}", tag);
+                        }
+                    }
+                }
+            }
+        }
+        println!("b_side_theta_B0 passes: {}", passes.len());
     }
 }
