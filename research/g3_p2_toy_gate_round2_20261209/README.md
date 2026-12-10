@@ -185,7 +185,7 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       set Zset (65536 signed-sqrt candidates) is A-side-independent; the global
       scale mu cancels (mu^4/mu^4); the eps search collapses to a direct solve
       eps = H(U*^2)/(u8_1*D1^2) in {+-1}^8 with U* = D1*H(z*), D1 = H(sigma*ts0).
-      Search: sigma in {+-1}^8 x Zset; fallback: structured mu_8 phase family.
+      Search status (2026-12-10): sigma in {+-1}^8 x Zset REJECTED; theta^B(0) = theta_B0 (study B constants at tau_B; 64 candidates x {b0,a0} indexings) REJECTED, 0/128, 51.5 min; structured mu_8 weight-family phase search (sigma_mu8_family_search, phi_c = z8^(alpha*w(c)+delta), 64 candidates) now running.
       The odd-vanishing check's vacuity is now a checked Lean theorem:
       CryptoLean.Group.OddVanishing.odd_vanishes (crypto-lean PR #54, build +
       axiom audit clean, session log 2026-12-10 ~10:15).
