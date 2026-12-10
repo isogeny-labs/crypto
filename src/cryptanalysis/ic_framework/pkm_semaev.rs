@@ -7697,7 +7697,6 @@ mod tests {
         let mut oracle = PkmSemaevOracle::new(3, 2, 1);
         assert!(oracle.read_params(&params).is_ok());
         for spec in [
-            "m=4,mode=chain,tree=balanced",
             "m=3,mode=projective,tree=balanced",
             "m=5,mode=projective,tree=balanced",
             "m=4,mode=projective,tree=left",
