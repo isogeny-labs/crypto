@@ -209,3 +209,23 @@ predicted `d_reg`, measured solving degree, field operations and verified
 decompositions independently.  A lower generator degree alone is not a win;
 the pair-lift arm must not be reported as faster unless its complete measured
 cost falls.  The end-to-end acceptance rule of §10 governs any pipeline claim.
+
+## 12. Pair-lift variable order and matrix-budget arm (frozen before its run)
+
+**Question.** Pair-lift has the lowest predicted and measured solving degree,
+but its first matched E2E cell was more expensive than the balanced tree and
+had one `budget_exceeded` call.  Does a different free-variable order, or a
+larger matrix budget, remove that obstruction and lower the complete measured
+cost?
+
+**Arms.** The existing affine and balanced controls, pair-lift `uuqq`,
+`qquu`, `uquq`, and `uuqq` with `max_nnz = 4000000` in place of `1000000`.
+Same curve, factor base, public target, seed, linear algebra and trial budget
+as §11.  New output directory and benchmark record; the earlier cell is not
+overwritten.
+
+**Acceptance.** All completed arms must recover and verify the same scalar.
+An arm with any `budget_exceeded`, timeout, truncation or failed verification
+is reported as such and cannot support a complete-cost claim.  Read solver
+operations and the full band with every unpriced counter.  No claim from
+`w = 0.1` alone, from degree alone, or from a censored call.
