@@ -186,6 +186,9 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       scale mu cancels (mu^4/mu^4); the eps search collapses to a direct solve
       eps = H(U*^2)/(u8_1*D1^2) in {+-1}^8 with U* = D1*H(z*), D1 = H(sigma*ts0).
       Search: sigma in {+-1}^8 x Zset; fallback: structured mu_8 phase family.
+      The odd-vanishing check's vacuity is now a checked Lean theorem:
+      CryptoLean.Group.OddVanishing.odd_vanishes (crypto-lean PR #54, build +
+      axiom audit clean, session log 2026-12-10 ~10:15).
    - **Gate runner (increment 5 mechanism)**: the parallel session's Smith
      reference map (SmithIso::image — genuine geometric (2,2,2) on divisor
      classes, validated T1-T8 in smith_isogeny_divisor_map_20261018) is the
