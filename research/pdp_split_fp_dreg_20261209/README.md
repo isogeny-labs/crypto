@@ -496,6 +496,31 @@ F4 systems.  A degree-12 retry is running because the matrix cap was not
 reached, while `degree=8` remained a plausible obstruction.  No scaling or
 speedup claim follows from the degree-8 cell.
 
+## 3s. `t = 3` completed at `max_nnz = 40000000`: affine-balanced still wins
+
+The stop flags showed `oversize = 12` with `timed_out = 0` and
+`pairs_above_bound = 0`, so the degree-8 and degree-12 failures were resource
+refusals, not degree caps.  Pair-lift first completed at `max_nnz = 40000000`,
+using an 8 220 537-entry matrix.  The full comparison then completed at the
+same budget.
+
+Session `ECBS1h27275f76fbe2`: all ten records verified with zero oversize and
+zero budget overflows.
+
+| arm | solver ops, target 503 | solver ops, target 175 | `S(w=0.1)` |
+|---|---:|---:|---:|
+| **affine-balanced** | **43 859 962 681** | **40 487 078 365** | **153 897 221.795** |
+| projective-balanced | 46 755 363 256 | 42 121 226 567 | 162 167 596.500 |
+| pair-lift `qquu` | 116 278 665 235 | 106 661 606 140 | 406 775 089.789 |
+| affine-left | 813 514 724 367 | 787 329 647 963 | 2 920 842 547.570 |
+
+Affine-balanced costs 0.9381× projective-balanced and 0.3771× pair-lift on the
+first target; its `S(w=0.1)` is 0.9490× and 0.3784× respectively, and 0.0527×
+affine-left.  This replicates the stage advantage at `t = 3` as well as at
+`t = 2`, while making the absolute resource cost explicit: these are very
+large solves, and the band remains unresolved at `w = 0`.  No total-cost or
+matched-rho speedup is claimed.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
