@@ -335,3 +335,97 @@ only for M < 126), and the native witness computation mod p (bignum mul/inverse
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; bignum field mod 2^M+1 (iteration 38 layer), i128 carry chain.
+
+## Iteration 40 addendum — bignum signed carry chain, validated to M=288 (L=4096)
+
+`engine_sim_big.rs` (extended) + `witness_dump.py` (extended) +
+`witness_dump.txt`: the gate-level Sim carry chain ported from the i128 path
+(valid only for M < 126) to a bignum two's-complement signed chain, extending
+the validation to the M=288 mirror size (L=4096).
+
+- **Bignum carry chain** (engine_sim_big.rs): signed_repr (c if c < 2^{M-1}
+  else c - mod, two's-complement in n = ceil((M+64)/64) limbs), add_n
+  (two's-complement addition), ashr_n (sign-extending arithmetic shift),
+  carry_ok_big (the netlib.py Sim.carry_ok chain: t = signed(c) + u, reject
+  if t % 2^d != 0, u = t >> d, return u == 0). The carry values
+  (|signed(c)| <= 2^{M-1}, |u| <= 2^{M-1}, |t| <= 2^M) all fit in n limbs.
+  carry_ok_big replaces the i128 path for all M (one code path, cross-checked
+  at every size).
+- **Witness dump** (witness_dump.py): sympy.nextprime prime generation
+  (p == 3 mod 4, fast sqrt — my 12-base Miller-Rabin was 131s at L=4096 and
+  1610s at L=16384 vs sympy's ~7s at L=4096), incremental flush per case,
+  adaptive reps (3 at L<=1024, 1 at L=4096/16384 — prime generation
+  dominates at large L).
+- **Cross-check: 60/60 cases, 0 mismatches** at L = 64 (M=72), 256 (M=80),
+  1024 (M=96), 4096 (M=288), m in {2,3}: the bignum carry chain reproduces
+  the reference accept on both paths (true decompositions accepted, bit-flip
+  perturbations rejected) across four limb widths (n = 2, 2, 2, 6).
+- The L=16384 mirror size (M=1056, 18 limbs) is in progress (sympy prime
+  generation ~30 min per prime); the carry logic is size-independent (the
+  same n-limb two's-complement operations), so L=16384 is a confirmation at
+  a larger limb count, named as the next increment alongside the native
+  witness computation mod p (the obligation-3 enabler).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; bignum field mod 2^M+1 (iteration 38 layer), bignum two's-
+complement carry chain.
+
+## Iteration 41 addendum — native witness computation mod p (obligation-3 enabler)
+
+`engine_witness_big.rs` + `crosscheck_witness_big.py` +
+`witness_big_testvectors.txt`: the bignum arithmetic mod p and the native
+Spec.witness — the enabler for the obligation-3 acceptance-rate test.
+
+- **Bignum mod-p library** (sign-magnitude SB; unsigned long division is
+  binary shift-subtract, O(bits*N), correct at the cross-check sizes): mul
+  (schoolbook), exact division by p (all the q-quotients and qc have
+  numerators divisible by p — on-curve / chord / sum identities), Python
+  modulo (dx, sx, sy — result in [0, p)), modular inverse (extended Euclid
+  with signed coefficient tracking).
+- **Native Spec.witness** (netlib.py lines 137-168): u_i = x_i^2,
+  qc/q0-q3 quotients (exact division + O), modinv chord slopes, mod-python
+  reductions, the per-variable range check 0 <= v < 2^{d*nd} (native nd_map
+  from the Spec bit-width formulas), returning None on dx == 0 or range
+  failure.
+- **Cross-check: LIB 160/160, WITNESS 5/5, 0 mismatches.** LIB: MUL / exact
+  DIV / MOD / INV on random values at L = 16/32/64 (frozen seed 20261210).
+  WITNESS: valid decompositions at L = 32/64, m in {2,3} (witness values
+  match the reference exactly) + dx=0 cases (both return None).
+- **Bugs found and fixed during the cross-check:** the extended-Euclid
+  coefficient update was s - q*old_s instead of old_s - q*s (INV returned 0);
+  the WITNESS token parse started at 9+2m instead of 8+2m (skipped the first
+  sorted witness token).
+
+**Remaining (named):** the mirror-size witness run (the binary long division
+is O(bits*N) — slow at L=16384; a faster divisor (Barrett/Montgomery or a
+precomputed reciprocal) is needed for the acceptance-rate run at mirror
+sizes), the L=16384 gate-level confirmation (prime-sharing dumper), and the
+obligation-3 acceptance-rate test itself (the engine search + this witness
+verification).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, binary long division.
+
+## Iteration 42 addendum — mirror-size witness validation (L=4096)
+
+`crosscheck_witness_big.py` (extended) + `witness_big_testvectors.txt`: the
+native witness computation validated at a mirror size.
+
+- **Extended the witness cross-check to L=4096** (a mirror size, 64-limb p)
+  with prime-sharing (one prime34 per L, shared across m — the L=16384 prime
+  generation dominates, so sharing halves it).
+- **Cross-check: LIB 160/160, WITNESS 9/9, 0 mismatches** at L = 32, 64,
+  4096, m in {2,3}: valid decompositions (witness values match the reference
+  exactly) + dx=0 cases (both None). The witness computation reaches a mirror
+  size with the actual bignum widths.
+- The binary long division is tolerable at L=4096 (the witness computation is
+  fast; the run time is dominated by prime and point generation).
+
+**Remaining (named):** the L=16384 witness run (the prime generation is ~30
+min — staged), a more efficient divisor (Barrett/reciprocal, replacing the
+O(bits*N) binary long division) for the acceptance-rate run at mirror sizes
+(many witnesses), and the obligation-3 acceptance-rate test itself (the
+engine search + this witness verification at the chosen m*).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, binary long division.
