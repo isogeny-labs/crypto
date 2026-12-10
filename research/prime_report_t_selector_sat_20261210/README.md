@@ -38,7 +38,10 @@ complete exact output on F31/4 and F127/8. A deterministic scorer covers all
 solver output preceded structural scoring, `DEVIATIONS.md` marks later
 performance evidence exploratory. Full-list scoring retains exactly the six
 balanced/shared combinations: inline and SSA for each of the three backends.
-No F8191 solver row has run.
+All six frozen mutations are rejected by executable controls with committed
+witnesses. The retained-arm runner records the full rewrite, query statistics,
+solver hash, blocking and replay counts, truth work, and phase timings while
+cleaning up cvc5 on an interaction error. No F8191 solver row has run.
 `[pcc:unverified]`
 
 Compact Git artifacts will land in later commits. S3 is intentionally unused.
