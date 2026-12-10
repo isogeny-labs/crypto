@@ -2159,3 +2159,49 @@ target coverage. This argument assumes a
 target-independent explicit bank and fixed probe
 order. The earlier replay builds its bank from the
 target and measures the generation costs directly.
+
+### Direct completion on a bounded cover
+
+The same completion rule also has an algebraic
+restriction for target-dependent banks on low-degree
+covers. Suppose the $b$ signed bank labels and $m$
+allowed corrections are fixed point maps on a
+connected finite separable cover $\rho:Y\to E$ of
+degree $d$ prime to $r$. Let their degrees be at
+most $e$, and suppose the signed bank includes the
+corrections and known constant labels. The base
+parameter is $P$ with
+$Q=[3]P$ as before.
+
+For each primary anchor $B$ and each choice of
+correction and two bank maps, a completion tests
+whether
+$$
+[3h]\rho+[3]U-X-Y-B=0.
+$$
+The degree of this map is at most $36h^2d+44e$.
+Indeed, the degree bound for a sum or difference
+is twice the sum of the two degrees, and
+multiplication by three scales degree by nine.
+Translation by $B$ preserves degree. A nonconstant
+test vanishes on at most its degree in points of
+$Y$. Similarly two signed labels can agree at
+at most $4e$ points unless their maps coincide.
+Include both signs in the bank before counting
+these comparisons.
+
+Apart from the images of those exceptional points,
+all completed row equations and all signed column
+identifications are permanent on $Y$. The trace
+argument for a degree prime to $r$ then leaves a
+nonzero target direction, including for the weighted
+correction. With $s$ primary anchors, at most
+$$
+smb^2(36h^2d+44e)+4e\binom{b}{2}
+$$
+base targets can avoid this obstruction, besides
+any values excluded by the point-map construction.
+In particular, for fixed $h$, a polylogarithmic
+bound on these degrees and counts rules out
+constant coverage in this cover model. Unbounded recursive covers
+remain outside that estimate.
