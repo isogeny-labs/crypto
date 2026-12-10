@@ -52,6 +52,8 @@ grep -Fq 'cmp "$directory/mutation-audit.json" "$replay"' "$here/verify-artifact
 grep -Fq 'audit-custody "$directory/FROZEN_INPUTS.json" "$replay"' "$here/verify-artifacts"
 grep -Fq '"$verifier" audit random' "$here/verify-artifacts"
 grep -Fq '"$verifier" audit candidate' "$here/verify-artifacts"
+grep -Fq 'cmp "$bundle/source.sha256" "$artifacts/source.sha256"' "$here/verify-artifacts"
+grep -Fq 'for refreeze in 3 4 5 6 7 8 9 10' "$here/verify-artifacts"
 grep -Fq 'job_name:$job,pod_uid:$pod' "$here/run"
 fixture_uri=s3://isolab-results-104186811093-us-east-2/runs/gh-123-1-ic-kernel-019/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee/
 [[ "$fixture_uri" =~ ^s3://isolab-results-104186811093-us-east-2/runs/([a-z0-9]([-a-z0-9]*[a-z0-9])?)/([a-f0-9-]{36})/$ ]]
