@@ -332,6 +332,17 @@ theorem graphParameterSolutionSet_fst_injOn
     (hExact t hZ.1) hZ.2 hW.2
   simp [hGraph]
 
+omit [Fintype Ω] [DecidableEq Ω] in
+/-- Consequently, counting full parameter/graph solutions is exactly the same
+as counting their projected admitted parameters: graph coordinates introduce
+no multiplicity under the exact-rank hypothesis. -/
+theorem graphParameterSolutionSet_ncard_image_fst
+    (q : ℕ) (N : K × K × K → Matrix Ω (ι ⊕ κ) K)
+    (hExact : ∀ t, ThreeFieldEquations q t → (N t).rank = Fintype.card ι) :
+    (Prod.fst '' graphParameterSolutionSet q N).ncard =
+      (graphParameterSolutionSet q N).ncard :=
+  (graphParameterSolutionSet_fst_injOn q N hExact).ncard_image
+
 end FiniteParameters
 
 end KernelIncidence

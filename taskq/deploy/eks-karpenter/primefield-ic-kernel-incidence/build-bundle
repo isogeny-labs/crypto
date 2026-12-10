@@ -27,7 +27,8 @@ install -m444 "$study/PROTOCOL.md" "$study/FROZEN_INPUTS.json" "$study/SEEDS.jso
   "$study/SOURCE_REFREEZE_7.json" "$study/SOURCE_REFREEZE_8.json" \
   "$study/SOURCE_REFREEZE_9.json" "$study/SOURCE_REFREEZE_10.json" \
   "$study/SOURCE_REFREEZE_11.json" "$study/SOURCE_REFREEZE_12.json" \
-  "$study/SOURCE_REFREEZE_13.json" "$study/SOURCE_REFREEZE_14.json" "$output/"
+  "$study/SOURCE_REFREEZE_13.json" "$study/SOURCE_REFREEZE_14.json" \
+  "$study/SOURCE_REFREEZE_15.json" "$output/"
 install -m444 "$study"/native/schema/*.json "$output/schema/"
 install -m555 "$mode/run" "$output/run"
 install -m555 "$mode/verify-artifacts" "$output/verify-artifacts"
