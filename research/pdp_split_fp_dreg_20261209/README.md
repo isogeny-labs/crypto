@@ -477,6 +477,25 @@ recorded 1, 0, 2 and 1 budget overflows.  This replicates the stage result
 rather than leaving it on a single target, but the band remains unresolved at
 `w = 0` and the cost is still a lower bound.
 
+## 3r. `t = 3` scaling gate: censored on every arm
+
+Session `ECBS1h63b9dffc60c5`, two public targets at `prime-kummer:t=3` with
+`max_nnz=4000000`, recovered both scalars on all ten records **through the
+fallback**, but every arm reported `budget_exceeded` on all 11–12 solver calls.
+
+| arm | solver ops, target 503 | solver ops, target 175 | `S(w=0.1)` | completed without censoring |
+|---|---:|---:|---:|:--:|
+| affine-left | 4 353 664 180 | 3 887 914 233 | 15 959 325.828 | no |
+| affine-balanced | 2 267 366 066 | 2 078 776 255 | 8 569 399.381 | no |
+| projective-balanced | 2 683 213 198 | 2 393 714 631 | 9 904 261.981 | no |
+| pair-lift `qquu` | **1 055 245 787** | **1 015 545 972** | **4 700 720.208** | no |
+
+Pair-lift has the least partial work, but **this is not a completed-cost win**:
+the scalars were recovered by the exhaustive fallback, and no arm completed its
+F4 systems.  A degree-12 retry is running because the matrix cap was not
+reached, while `degree=8` remained a plausible obstruction.  No scaling or
+speedup claim follows from the degree-8 cell.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
