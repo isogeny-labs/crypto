@@ -22,4 +22,6 @@ proposed split-graph-specific advantage at this scope. See
 No raw fixture tree is committed: its nine deterministic `systems.json` files
 occupy about 27 MiB. Their hashes, the generator manifest hash and exact
 regeneration commands are retained in [RUN-RECEIPT.md](RUN-RECEIPT.md).
+The compact explanatory PNG remains Git-resident under the repository's
+`large-file-ok` review label; this package does not depend on S3.
 
