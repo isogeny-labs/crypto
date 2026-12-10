@@ -5,6 +5,8 @@
   "build_result": "Build completed successfully (9712 jobs).",
   "proof_gate_command": "ELAN_HOME=/home/agent/.elan PATH=/home/agent/.elan/bin:$PATH tools/lean/proof-gate.sh --out /tmp/runtime-l76-proof-gate-2 research/tensor_boolean_breakthrough_20261031/lean",
   "proof_gate_result": "PASS 3064 thm 0 trusted research/tensor_boolean_breakthrough_20261031/lean",
+  "proof_gate_head_revision": "45a81bd027aaaa0586bac1bf111d4913d76e4632",
+  "proof_gate_base_revision": "7c073e2d8bb46039fdede7da9c00d435a377d58d",
   "cwd": "/workspace/isogeny-labs-crypto/research/tensor_boolean_breakthrough_20261031/lean",
   "toolchain": "leanprover/lean4:v4.35.0",
   "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",

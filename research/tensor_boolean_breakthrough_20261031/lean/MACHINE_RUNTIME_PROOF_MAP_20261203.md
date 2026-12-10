@@ -611,3 +611,10 @@ command included all twelve `MachineRuntimeL76*` modules. This is a successful
 exit receipt for the unmodified repository gate, unlike the earlier
 transport-interrupted attempt. It remains producer-local evidence pending
 independent PCC standing. [pcc:unverified]
+
+After removing one trailing blank line and merging `origin/main`, the same
+unmodified gate was rerun at head
+`45a81bd027aaaa0586bac1bf111d4913d76e4632` over base
+`7c073e2d8bb46039fdede7da9c00d435a377d58d`; it again returned `PASS 3064
+thm 0 trusted`. The module hashes in the JSON receipt are the bytes from this
+final successful run. [pcc:unverified]
