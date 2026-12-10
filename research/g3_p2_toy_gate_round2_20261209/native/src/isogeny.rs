@@ -264,6 +264,66 @@ mod tests {
         assert_eq!(k[5], 2, "beta* = (1,0,1) carries k = 2 mod 4");
     }
 
+    /// Cheap discriminator for the A-side period question: if the A-side nulls
+    /// are the monomials M (period tau, eps0 in mu_8 so null_A^2 = zeta*M^2,
+    /// zeta in mu_4^8) and the B-side is theta_S0, the x=0 relation
+    /// H(null_A^2) = H(theta_S0)^2 becomes H(zeta*M^2) ~ H(theta_S0)^2 - the
+    /// same v-vector reduction as null_level_convention_test but with the
+    /// theta_S target. Runs over the 8 correspondence shifts, instant.
+    #[test]
+    fn monomial_a_side_vs_theta_s_convention() {
+        use crate::correspondence::level2_nulls;
+        let (t, tables, es) = ctx();
+        let sols = solve_eps(tables);
+        assert!(!sols.is_empty());
+        let mut k = sols[0];
+        if k[5] == 6 {
+            for (i, v) in k.iter_mut().enumerate() {
+                if i != 7 {
+                    *v = (*v + 4) % 8;
+                }
+            }
+        }
+        let z8 = t.z8().clone();
+        let mut zp = vec![t.one()];
+        for _ in 0..7 {
+            zp.push(t.mul(zp.last().unwrap(), &z8));
+        }
+        let eight_inv = t.inv(&t.from_u64(8));
+        let i4 = t.i4().clone();
+        let mu4: Vec<El> = vec![t.one(), t.neg(&t.one()), i4.clone(), t.neg(&i4)];
+        let is_mu4 = |v: &El| mu4.iter().any(|z| *z == *v);
+        let mut passes: Vec<(usize, usize)> = Vec::new();
+        for kv in 0..8usize {
+            let ts0: Vec<El> = (0..8)
+                .map(|c| {
+                    let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                    t.mul(&level2_nulls(t, tables, &es, [0, 0, 0])[c], &e)
+                })
+                .collect();
+            let hb = hadamard(t, &ts0);
+            let tt: Vec<El> = hb.iter().map(|v| t.mul(v, v)).collect();
+            for shift in 0..8usize {
+                let sh = [shift & 1, (shift >> 1) & 1, (shift >> 2) & 1];
+                let m = level2_nulls(t, tables, &es, sh);
+                let m2inv: Vec<El> = m.iter().map(|v| t.inv(&t.mul(v, v))).collect();
+                let q: Vec<El> = tt.iter().zip(m2inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
+                let v: Vec<El> = hadamard(t, &q).iter().map(|x| t.mul(x, &eight_inv)).collect();
+                if v.iter().any(|x| t.is_zero(x)) {
+                    continue;
+                }
+                let v0 = &v[0];
+                if (1..8).all(|c| is_mu4(&t.mul(&v[c], &t.inv(v0)))) {
+                    passes.push((kv, shift));
+                }
+            }
+        }
+        println!("monomial-A-side vs theta_S passes: {}", passes.len());
+        for (kv, sh) in passes.iter().take(10) {
+            println!("  k_van={kv} shift={sh}");
+        }
+    }
+
     /// Sigma (section-vs-series phase) search: theta^B(0) = sigma * theta_S0
     /// with sigma in {+-1}^8 (theta_g's "sign choices ... searched until the
     /// first step is consistent"). For each (sigma, epsilon): D = H(sigma*ts0);
