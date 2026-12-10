@@ -446,7 +446,7 @@ fn emit_prelude(output: &mut String, dialect: Dialect, backend: Backend) -> Resu
                 "  (let ((s (bvadd ((_ zero_extend 1) x) ((_ zero_extend 1) y))))"
             )
             .unwrap();
-            writeln!(output, "    (let ((r (bvadd ((_ zero_extend 1) ((_ extract {top} 0) s)) ((_ zero_extend {bits}) ((_ extract {bits} {bits}) s))))))").unwrap();
+            writeln!(output, "    (let ((r (bvadd ((_ zero_extend 1) ((_ extract {top} 0) s)) ((_ zero_extend {bits}) ((_ extract {bits} {bits}) s)))))").unwrap();
             writeln!(output, "      (ite (= ((_ extract {top} 0) r) (_ bv{p} {bits})) (_ bv0 {bits}) ((_ extract {top} 0) r)))))").unwrap();
             writeln!(output, "(define-fun fp.neg ((x (_ BitVec {bits}))) (_ BitVec {bits}) (ite (= x (_ bv0 {bits})) x (bvsub (_ bv{p} {bits}) x)))").unwrap();
             writeln!(output, "(define-fun fp.sub ((x (_ BitVec {bits})) (y (_ BitVec {bits}))) (_ BitVec {bits}) (fp.add x (fp.neg y)))").unwrap();
@@ -456,8 +456,8 @@ fn emit_prelude(output: &mut String, dialect: Dialect, backend: Backend) -> Resu
                 "  (let ((m (bvmul ((_ zero_extend {bits}) x) ((_ zero_extend {bits}) y))))"
             )
             .unwrap();
-            writeln!(output, "    (let ((s (bvadd ((_ zero_extend 1) ((_ extract {top} 0) m)) ((_ zero_extend 1) ((_ extract {wide_top} {bits}) m))))))").unwrap();
-            writeln!(output, "      (let ((r (bvadd ((_ zero_extend 1) ((_ extract {top} 0) s)) ((_ zero_extend {bits}) ((_ extract {bits} {bits}) s))))))").unwrap();
+            writeln!(output, "    (let ((s (bvadd ((_ zero_extend 1) ((_ extract {top} 0) m)) ((_ zero_extend 1) ((_ extract {wide_top} {bits}) m)))))").unwrap();
+            writeln!(output, "      (let ((r (bvadd ((_ zero_extend 1) ((_ extract {top} 0) s)) ((_ zero_extend {bits}) ((_ extract {bits} {bits}) s)))))").unwrap();
             writeln!(output, "        (ite (= ((_ extract {top} 0) r) (_ bv{p} {bits})) (_ bv0 {bits}) ((_ extract {top} 0) r))))))").unwrap();
         }
     }
@@ -664,7 +664,21 @@ p8191_b32_20261204T0422Z_packed/packed/census.json.gz";
             assert_eq!(query.statistics.forbidden, ForbiddenCounters::default());
             assert!(query.text.contains("(check-sat)"));
             assert!(!query.text.contains("truth_pairs"));
+            assert_balanced_parentheses(&query.text);
         }
+    }
+
+    fn assert_balanced_parentheses(text: &str) {
+        let mut balance = 0_i64;
+        for character in text.chars() {
+            match character {
+                '(' => balance += 1,
+                ')' => balance -= 1,
+                _ => {}
+            }
+            assert!(balance >= 0, "closing parenthesis precedes its opener");
+        }
+        assert_eq!(balance, 0, "unclosed parenthesis in emitted SMT-LIB");
     }
 
     #[test]

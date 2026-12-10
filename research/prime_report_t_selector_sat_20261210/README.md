@@ -29,8 +29,11 @@ word arithmetic, shared arithmetic DAG, native `QF_FF` emitter and exact
 replays every decoded pair, blocks only the two public indices and requires a
 final `unsat` before declaring the output complete. Seven source tests pass,
 including exhaustive F31/F127 pair semantics, exhaustive 3/5/7-bit Mersenne
-arithmetic and all 576 frozen F8191 cells with the expected 50 hits. Candidate
-solver invocations remain zero at this checkpoint. `[pcc:unverified]`
+arithmetic and all 576 frozen F8191 cells with the expected 50 hits. Both
+native `QF_FF` modes exactly enumerated the F31/4 control. The first `QF_BV`
+invocation exposed a pre-solve parenthesis error; the corrected emitter now
+has an explicit balance regression and awaits a fresh control invocation.
+No F8191 solver row has run. `[pcc:unverified]`
 
 Compact Git artifacts will land in later commits. S3 is intentionally unused.
 
