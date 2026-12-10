@@ -1686,3 +1686,49 @@ zero recoveries. The replay counts the field multiplications
 of the coordinate lift separately from group additions.
 The proof and the comparison leave open the construction
 of a lift with nonzero cross-trace and independent rank.
+
+### Matched controls at large embedding degree
+
+The active marking and the point-sum selector have separate
+order conditions. A nonidentity T=(0,0) over F_p has an
+active lift A with (π²−1)A=T, because π²−1 is a separable
+isogeny. Applying π² again gives π⁴A=A. The x-coordinate
+then has the form uζ with ζ^(p²+1)=1 on a square Legendre
+fiber. This supplies the same active pencil construction
+for other rational subgroup orders.
+
+The reproducible panel keeps the four largest existing
+fibers as references. For each of the same two field
+primes, it counts the first 96 square parameters in a
+seeded shuffle. It matches each reference to the closest
+prime subgroup order with cofactor eight and embedding
+degree at least 64, using distinct j-invariants. The
+reference embedding degree is four throughout. The
+four matched degrees are 794, 2392, 886 and 886.
+In these controls μ_r is absent from F_(p⁴), while the
+active mark and rational point-sum rows are still defined.
+The bounded-cover rank argument uses the latter point
+maps and remains applicable without the degree-four
+condition.
+
+The replay retains fixed shifts, recursive centers and
+recentered sums with the same logarithmic attempt budget.
+Each pair shares the marking seed 20261208 plus the
+pair index. The panel builder checks curve and generator
+orders, and the replay independently checks embedding
+degree and every recovered scalar. The two curves of a
+pair use the same field and cofactor with nearby subgroup
+orders, so their enumerated target counts can differ.
+
+At the full budget, the fixed-shift, recursive-center and
+recentered arms recover 15, 16 and zero of 9,968 targets
+on the degree-four references. On the large-degree controls
+they recover 13, 11 and two of 9,986. The shared seed admits
+4,999 and 4,927 targets, respectively. On the large-degree
+controls, the arms use 2,538,102, 2,539,002 and 2,765,526
+secondary group additions, plus 237,180 common query
+additions and 176 common setup additions. The generic
+control recovers all 9,986 targets in 244,750 query and
+202 setup additions. Neither embedding-degree group has
+a recovery within the corresponding per-target cold
+addition cap.

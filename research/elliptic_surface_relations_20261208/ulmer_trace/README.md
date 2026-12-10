@@ -56,6 +56,11 @@ cmp "$build_dir/branch_conditioned.out" branch_conditioned.expected
 cmp "$build_dir/recursive_pencils.out" recursive_pencils.expected
 "$build_dir/cofactor_pencil" kummer-lifts < cofactor_pencil.tsv > "$build_dir/kummer_lifts.out"
 cmp "$build_dir/kummer_lifts.out" kummer_lifts.expected
+c++ -std=c++17 -O3 -Wall -Wextra -Werror embedding_panel.cpp -o "$build_dir/embedding_panel"
+"$build_dir/embedding_panel" < cofactor_pencil.tsv > "$build_dir/embedding_panel.out"
+cmp "$build_dir/embedding_panel.out" embedding_panel.tsv
+"$build_dir/cofactor_pencil" embedding-recursive < embedding_panel.tsv > "$build_dir/embedding_recursive.out"
+cmp "$build_dir/embedding_recursive.out" embedding_recursive.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -409,3 +414,11 @@ centers, line attempts, distinct rows, recoveries, shared-target
 recoveries, affordable centers and recoveries within the cold
 addition cap, arm additions, coordinate-lift field multiplications,
 root checks, the direct factor degree floor, and composite genus.
+
+The embedding panel builder uses seed 20261224. The rows contain the
+usual seven cofactor fixture fields, followed by embedding degree,
+pair index and arm (0 for the degree-four reference and 1 for the
+matched large-degree control). It counts points on both arms and
+checks the stated generators. The embedding-recursive mode uses the
+same receipt layout as recursive, with marking seed 20261208 plus
+the pair index. The replay checks the embedding degree independently.
