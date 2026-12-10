@@ -426,6 +426,38 @@ has no affine abscissa.  That is why the projective chain remains the
 completeness control.  The E2E cell tests whether the operation advantage
 survives scalar recovery without concealing this limitation.
 
+## 3p. Affine balanced E2E: a measured stage improvement, not a band-resolved win
+
+The first affine-balanced E2E run was invalid for performance purposes: its
+auxiliaries were placed at `m` rather than `n_t`, overlapping the Kummer tower,
+so 750 calls all refuted and the target was exhausted.  That session is
+preserved as a failure, not used as a complexity result.  The corrected builder
+passes the direct finite-witness test and a Kummer planted-four-sum test against
+affine-left and projective-balanced arms.
+
+Corrected session `ECBS1h75b3a2e1b0fa`, same instance and public target as
+§3l; all five records verified scalar 280, with zero `budget_exceeded` on the
+affine-balanced arm.
+
+| arm | solver `F_p` ops | `sd_max` | `S(w=0.1)` | ratio to affine-balanced |
+|---|---:|---:|---:|---:|
+| **affine-balanced** | **212 490 711** | 6 | **775 582.663** | 1.000 |
+| projective-balanced | 270 711 814 | 6 | 988 230.902 | 1.274 |
+| pair-lift `qquu` | 824 772 828 | **5** | 3 010 585.858 | 3.883 |
+| affine-left | 1 582 029 575 | 6 | 5 773 335.523 | 7.441 |
+
+Affine-balanced is the best split arm in this matched E2E cell: 0.785× the
+projective-balanced solver work and 0.134× the affine-left work at `w = 0.1`.
+The band remains unresolved because every arm ties at `w = 0`, and every record
+still has `lower_bound = true` with unpriced native work.  This is therefore a
+measured stage improvement over the named affine-left and projective-balanced
+baselines, **not** a total-cost or matched-rho speedup.
+
+The identity-join limitation is unchanged: the affine balanced tree is not a
+complete replacement for the projective chain.  The corrected E2E run shows
+that the limitation did not prevent this target's recovery, not that it can
+never occur.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
