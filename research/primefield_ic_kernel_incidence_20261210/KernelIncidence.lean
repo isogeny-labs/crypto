@@ -343,6 +343,29 @@ theorem graphParameterSolutionSet_ncard_image_fst
       (graphParameterSolutionSet q N).ncard :=
   (graphParameterSolutionSet_fst_injOn q N hExact).ncard_image
 
+omit [Fintype Ω] [DecidableEq Ω] in
+/-- Under exact rank, the projected incidence solution set is exactly the
+field-equation parameter locus whose kernel lies in the frozen graph chart,
+expressed intrinsically by bijectivity of the last-coordinate projection. -/
+theorem graphParameterSolutionSet_image_fst_eq_kernelLast
+    (q : ℕ) (N : K × K × K → Matrix Ω (ι ⊕ κ) K)
+    (hExact : ∀ t, ThreeFieldEquations q t → (N t).rank = Fintype.card ι) :
+    Prod.fst '' graphParameterSolutionSet q N =
+      {t | ThreeFieldEquations q t ∧
+        Function.Bijective (GraphKernel.kernelLast (Matrix.toLin' (N t)))} := by
+  ext t
+  constructor
+  · rintro ⟨⟨u, Z⟩, hSolution, hProjection⟩
+    dsimp only at hProjection
+    subst u
+    refine ⟨hSolution.1, ?_⟩
+    exact (matrixGraphSolution_iff_kernelLast_bijective (N t)
+      (hExact t hSolution.1)).mp ⟨Z, hSolution.2⟩
+  · rintro ⟨hField, hChart⟩
+    obtain ⟨Z, hZ⟩ := (matrixGraphSolution_iff_kernelLast_bijective (N t)
+      (hExact t hField)).mpr hChart
+    exact ⟨(t, Z), ⟨hField, hZ⟩, rfl⟩
+
 end FiniteParameters
 
 end KernelIncidence

@@ -22,3 +22,4 @@ make the per-endpoint foundation visible in the retained build log.
 #print axioms KernelIncidence.graphParameterSolutionSet_finite
 #print axioms KernelIncidence.graphParameterSolutionSet_fst_injOn
 #print axioms KernelIncidence.graphParameterSolutionSet_ncard_image_fst
+#print axioms KernelIncidence.graphParameterSolutionSet_image_fst_eq_kernelLast
