@@ -157,3 +157,35 @@ caveat.  `source:3d136dbf90a939d77ccadf5098baf988`,
 `crypto-autoresearcher:experiments/EXP-SDEG-8dfcf9/specification.yaml`, is a
 guarded-solver design with zero scientific runs and was not treated as
 evidence.
+
+## 10. End-to-end pipeline comparison (design frozen before any run)
+
+**Question.** Does any split encoding lower the complete index-calculus cost,
+not merely the polynomial system's degree?
+
+**Harness.** The repository's `ic_framework::run_pipeline` and its `RunReport`,
+not a new cost model.  Arms are the existing `pkm-semaev` modes: `full` where
+supported, `chain`, `projective`, and at `m = 4` the balanced projective tree.
+All arms use the same public/synthetic prime-order instance, factor-base spec,
+target, seed, linear algebra and `max_trials`.
+
+**Primary boundary.** The best measured existing `pkm-semaev` pipeline on that
+instance is the baseline.  `S = total_gae / sqrt(r)` is the unit.  The
+comparison is the cold complete pipeline: factor-base construction, every
+decomposition attempt including misses, solving, lifting, relation verification,
+linear algebra, descent and final scalar recovery.
+
+**Acceptance.**
+
+- Every arm must return `verified = true` and the same recovered scalar.
+- `cost_qualification` must not report missing prices.  If it does, the arm is
+  a lower-bound diagnostic and cannot support a total-cost or speedup claim.
+- Failed, exhausted and capped arms stay in the table.
+- The initial comparison is against the pipeline baseline.  A matched-rho
+  statement additionally requires `ecbench` under §12 of `AGENTS.md`; a caller
+  supplied `rho_s = 1.0` is not a rho measurement.
+
+**Falsification.** If the split arm's verified cold `S` is not below the
+baseline's, the recorded result is no end-to-end gain at that instance, with
+per-phase costs retained.  A degree improvement without a lower `S` is not an
+E2E improvement.
