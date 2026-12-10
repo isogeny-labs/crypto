@@ -427,6 +427,86 @@ fn tuples_i(list: &[(i128, i128)], n: usize) -> Vec<Vec<(i128, i128)>> {
     out
 }
 
+/// chain_accept (netlib.py Sim.chain_accept): val < bound via digit
+/// arithmetic. bound is the variable's range bound (p-1 or B-1).
+fn chain_accept(par: &Par, nd: u64, bound: u64, val: u64) -> bool {
+    if bound >= (1u64 << (par.d * nd)) { return true; }
+    if bound < val { return false; }
+    let sl = bound - val;
+    let dv = digits(val, par.d, nd);
+    let ds = digits(sl, par.d, nd);
+    let bd = digits(bound, par.d, nd);
+    let mask = (1u64 << par.d) - 1;
+    let mut u = 0u64;
+    for j in 0..nd {
+        let tt = dv[j as usize] + ds[j as usize] + u;
+        if (tt & mask) != bd[j as usize] { return false; }
+        u = tt >> par.d;
+    }
+    u == 0
+}
+
+/// The chains of a Spec: (var, bound) for every chained variable.
+/// x_i: ('B', B-1); y_i, w_k, lam_k, sx_k, sy_k: ('p', p-1).
+fn chains_of(p: i128, m: u64, B: i128) -> Vec<(String, u64)> {
+    let mut out = Vec::new();
+    for i in 0..m {
+        out.push((format!("x{}", i), (B - 1) as u64));
+        out.push((format!("y{}", i), (p - 1) as u64));
+    }
+    for k in 1..m {
+        out.push((format!("w{}", k), (p - 1) as u64));
+        out.push((format!("lam{}", k), (p - 1) as u64));
+        if k < m - 1 {
+            out.push((format!("sx{}", k), (p - 1) as u64));
+            out.push((format!("sy{}", k), (p - 1) as u64));
+        }
+    }
+    out
+}
+
+/// accept_full (netlib.py Sim.accept): prefix_ok (empty prefix -> true) +
+/// chains + all gadget_accepts. Returns (accept, total ops).
+fn accept_full(par: &Par, gadgets: &mut [Gad], vals: &BTreeMap<String, u64>,
+               nd_bits: &BTreeMap<String, u64>,
+               chains: &[(String, u64)]) -> (bool, u64) {
+    let mut total = 0u64;
+    for (name, bound) in chains {
+        let nd = *nd_bits.get(name).unwrap_or(&1);
+        let val = *vals.get(name).unwrap_or(&0);
+        if !chain_accept(par, nd, *bound, val) { return (false, total); }
+    }
+    for g in gadgets.iter_mut() {
+        let (acc, fa, mid, ib, car) = gadget_accept(par, g, vals, nd_bits);
+        total += fa + mid + ib + car;
+        if !acc { return (false, total); }
+    }
+    (true, total)
+}
+
+/// Group-law point addition on y^2 = x^3 + a x + b over F_p; None for the
+/// point at infinity (P == -Q).
+fn point_add(p: i128, a: i128, P: (i128, i128), Q: (i128, i128)) -> Option<(i128, i128)> {
+    let (x1, y1) = P; let (x2, y2) = Q;
+    let lam = if x1 == x2 {
+        if (y1 + y2).rem_euclid(p) == 0 { return None; }
+        (3 * x1 * x1 + a).rem_euclid(p) * modinv((2 * y1).rem_euclid(p), p)? % p
+    } else {
+        (y2 - y1).rem_euclid(p) * modinv((x2 - x1).rem_euclid(p), p)? % p
+    };
+    let x3 = (lam * lam - x1 - x2).rem_euclid(p);
+    let y3 = (lam * (x1 - x3) - y1).rem_euclid(p);
+    Some((x3, y3))
+}
+
+fn tuple_sum(p: i128, a: i128, tup: &[(i128, i128)]) -> Option<(i128, i128)> {
+    let mut s = tup[0];
+    for &q in &tup[1..] {
+        s = point_add(p, a, s, q)?;
+    }
+    Some(s)
+}
+
 fn main() {
     // Cross-check configs (iteration 35's): p=7 m=2 (no x<B points),
     // p=13 m=2,3. For each config and tuple: native witness -> native
@@ -458,6 +538,9 @@ fn main() {
                 Some(v) => v,
                 None => continue, // witness rejected (dx=0 or range) — reference too
             };
+            let chains = chains_of(p, m, B);
+            let mut gadgets_mut: Vec<Gad> = gadgets.iter().cloned().collect();
+            let (full_acc, full_ops) = accept_full(&par, &mut gadgets_mut, &vals, &nd_bits, &chains);
             for g0 in &gadgets {
                 let mut g = g0.clone();
                 let (acc, fa, mid, ib, car) = gadget_accept(&par, &mut g, &vals, &nd_bits);
@@ -467,6 +550,33 @@ fn main() {
                 println!("{},{},{},{},{},{},{:?},{},{},{},{},{},{}",
                          p, a, b, m, rx, ry, tup, g.name, acc, fa, mid, ib, car);
             }
+            println!("ACCEPT,{},{},{},{},{},{},{:?},{},{}", p, a, b, m, rx, ry, tup, full_acc, full_ops);
+        }
+    }
+    // VALIDACCEPT pass: R := the group-law sum of a valid generic
+    // decomposition, so the accept=true path is exercised (the planted R
+    // above is off-curve).
+    for &(p, a, b, m, _rx, _ry) in configs {
+        let (L, nd_bits) = var_bits_i(p, m);
+        let d = (L + 2 + 1) / 2;
+        let par = choose_par_small(L);
+        let mut B = 1i128;
+        while B.pow(m as u32) < p { B += 1; }
+        let points: Vec<(i128, i128)> = (0..B).flat_map(|x| {
+            let rhs = (x * x * x + a * x + b).rem_euclid(p);
+            (0..p).filter(move |&y| y * y % p == rhs).map(move |y| (x, y))
+        }).collect();
+        for cand in tuples_i(&points, m as usize) {
+            let cand_ref: &[(i128, i128)] = &cand;
+            let S = match tuple_sum(p, a, cand_ref) { Some(s) => s, None => continue };
+            let vals = match witness_u64(p, a, b, m, S, d, &nd_bits, cand_ref) {
+                Some(v) => v, None => continue,
+            };
+            let chains = chains_of(p, m, B);
+            let mut gadgets = build_gadgets_signed(p, a, b, m, S);
+            let (full_acc, _ops) = accept_full(&par, &mut gadgets, &vals, &nd_bits, &chains);
+            println!("VALIDACCEPT,{},{},{},{},{},{},{:?},{}", p, a, b, m, S.0, S.1, cand, full_acc);
+            break;
         }
     }
     eprintln!("# engine_sim measurement (kappa anchor, gate-level path):");
