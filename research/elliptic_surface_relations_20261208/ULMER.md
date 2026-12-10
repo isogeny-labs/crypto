@@ -1567,3 +1567,122 @@ panel fit this addition cap in the three arms. No arm
 recovers a target within the cap. These are exact group
 operation counts for the frozen schedules, before pricing
 field arithmetic and linear algebra.
+
+### Tame degree-r lifts and elliptic factor maps
+
+Consider a smooth curve C with a tame cyclic degree-r
+map onto a base curve, for odd prime r, and assume the
+cover ramifies. Let F:C→E′ be a separable map of degree e
+to an elliptic curve. Work over the algebraic closure,
+and form the compositum M of the function subfields from
+the deck conjugates of F. Either F descends to the base,
+or e satisfies
+
+```text
+r ≤ 2e²+3.
+```
+
+Here is the genus bound behind this estimate. Start with
+one elliptic subfield L and adjoin the other subfields
+only when they enlarge the compositum. Write n_i for
+the degree of the current compositum over L. If a step
+has degree a_i, then n_(i+1)=a_i n_i. Its degree over the
+new elliptic subfield is also n_(i+1), since both original
+elliptic subfields have index e in the full function field.
+The Castelnuovo–Severi bound gives
+
+```text
+(g_(i+1)−1)/n_(i+1) ≤ (g_i−1)/n_i + a_i.
+```
+
+The starting genus is one. The final n divides e, and
+the sum of the step degrees is at most their product n
+when there is at least one step. Thus g(M)≤e²+1, including
+the case with no steps. The prime-order deck group acts
+on M, and a ramification point of C gives a fixed point
+of that action. If it acts nontrivially, tame
+Riemann–Hurwitz gives g(M)≥(r−1)/2. If it acts trivially,
+every conjugate subfield lies in the base field and F
+descends. This concerns the geometric degree of the map.
+
+On the Legendre fiber, take w^r=x/u with t=u² and
+r | p²+1. Since r is odd, it is coprime to p−1.
+For each finite rational target with x nonzero, the root
+is computed by the exponent r^(-1) modulo p−1 in F_p.
+The cover has genus r and is ramified above O and T.
+Its normalized equation is
+s²=u w (u w^r+1)(u w^r+t). This is squarefree because
+the three factors have distinct roots and p does not
+divide r.
+
+Adjoin v²=f(u w), where f(x)=x(x+1)(x+t). The two
+quadratic subfields over the w-line are distinct, since
+their branch degree differs. The composite has degree
+2r over the target and a degree-two map to the elliptic
+factor W=(uw,v). The two quadratic subfields share the
+branches at zero and infinity. Their other branch points
+overlap in two additional points exactly when u^(r−1)
+or u^(r+1) is one. Hence the composite genus is 2r+1
+or 2r−1, respectively, by the degree-four tame
+Riemann–Hurwitz count. The trace of W through the
+quadratic step is zero, since its two signs are W
+and −W. This explains why this factor map does not
+directly give an additive readout of the target.
+
+The permanent row-rank check can also be phrased without
+a restriction on the cover degree. For a common cover
+Y→E, let ρ_*:J_Y→E be its map on Jacobians. If G has a
+lift in J_Y[r], evaluate the homogeneous point identities
+on that lift and apply a linear functional taking [h]G to
+one. This produces a scalar direction with target
+coefficient 3. The trace argument above is one way to
+obtain such an r-torsion lift.
+
+For the degree-2r composite, factor ρ_* through the
+quotient by the connected component of its kernel. The
+quotient is an elliptic curve E₀, followed by a separable
+isogeny φ:E₀→E. The map to E₀ has connected kernel on the
+Jacobian and surjects on r-torsion. If the degree of φ
+were divisible by r, the remaining curve map to E₀ would
+have degree at most two. Since φ is étale, this cannot
+account for the ramification index at least r over the
+original Kummer branch points. Hence φ has degree prime
+to r and ρ_* is surjective on r-torsion. Further
+quadratic residual covers preserve surjectivity, by
+pushforward after pullback on their Jacobians. This gives
+the nonzero homogeneous target direction for permanent
+signed row identities on either quadratic lift sign.
+
+For a general common component defined over F_p, a
+missing target direction has a strong restriction on
+its rational image. If G is outside ρ_*J_Y[r], the
+r-primary part of E₀(F_p) maps trivially under φ,
+because E₀ is isogenous to E and has the same order hr.
+Differences of rational points on Y pass through
+E₀(F_p). Their projected images therefore have zero
+r-component, so that component has at most one target
+value in H. This concerns permanent identities within
+a component, leaving isolated column coincidences open.
+
+The normalization by u makes the root of the torsion
+translate of P equal to 1/w. Thus the two signs of W
+and their T-translates give identical sets of active
+centers. The replay tests this identity, then takes
+lines from both centers through the same four lifts
+O,T,G,G+T after translation by −P. A control replaces
+the root exponent by a nearby distinct unit modulo
+p−1, excluding the reciprocal and identity aliases.
+It preserves the torsion reflection and uses the same
+quadratic coordinate test.
+
+On 10,496 nonanchored synthetic targets, the r-th-root
+arm admits 5,120 targets and recovers three. The matched
+control admits 5,238 and recovers three. On the 2,548
+shared admissions the recovery counts are two and three.
+Neither arm recovers a target on the four largest fibers.
+Within the per-target cold baby-step giant-step addition
+cap, the two arms try 6,344 and 6,465 centers and give
+zero recoveries. The replay counts the field multiplications
+of the coordinate lift separately from group additions.
+The proof and the comparison leave open the construction
+of a lift with nonzero cross-trace and independent rank.
