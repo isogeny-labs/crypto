@@ -9,6 +9,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicI32, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -55,12 +56,15 @@ pub struct ResourceUsage {
     pub charged_rss_upper_bound_kib: u64,
 }
 
+static ACTIVE_SOLVER_PID: AtomicI32 = AtomicI32::new(0);
+
 pub fn enumerate_models(
     spec: &ReportTSpec,
     rewrite: Rewrite,
     cvc5: &Path,
 ) -> Result<EnumerationResult, String> {
     let complete_start = Instant::now();
+    install_sigterm_forwarder()?;
     let initial_self_usage = rusage(libc::RUSAGE_SELF)?;
     let initial_children_usage = rusage(libc::RUSAGE_CHILDREN)?;
     spec.validate()?;
@@ -91,6 +95,11 @@ pub fn enumerate_models(
     let mut child = command
         .spawn()
         .map_err(|error| format!("spawn {}: {error}", cvc5.display()))?;
+    let solver_pid: i32 = child
+        .id()
+        .try_into()
+        .map_err(|_| "cvc5 PID does not fit in a signed process identifier")?;
+    ACTIVE_SOLVER_PID.store(solver_pid, Ordering::SeqCst);
     let stderr = child.stderr.take().ok_or("cvc5 stderr pipe missing")?;
     let stderr_reader = thread::spawn(move || {
         let mut bytes = Vec::new();
@@ -171,6 +180,7 @@ pub fn enumerate_models(
     let exit = child
         .wait()
         .map_err(|error| format!("wait for cvc5: {error}"))?;
+    ACTIVE_SOLVER_PID.store(0, Ordering::SeqCst);
     let solver_process_wall_ns = elapsed_ns(solver_process_start.elapsed());
     let stderr_bytes = stderr_reader
         .join()
@@ -251,6 +261,39 @@ pub fn enumerate_models(
         candidate_pair_enumerations: 0,
         pcc: "unverified".into(),
     })
+}
+
+extern "C" fn forward_sigterm_to_solver(_signal: libc::c_int) {
+    let pid = ACTIVE_SOLVER_PID.load(Ordering::SeqCst);
+    if pid > 0 {
+        // SAFETY: `kill` is async-signal-safe and the positive PID was read
+        // atomically from the active child set immediately after `spawn`.
+        unsafe {
+            libc::kill(pid, libc::SIGTERM);
+        }
+    }
+}
+
+fn install_sigterm_forwarder() -> Result<(), String> {
+    // SAFETY: every field is initialized before `sigaction` reads the value.
+    let mut action = unsafe { std::mem::zeroed::<libc::sigaction>() };
+    action.sa_sigaction = forward_sigterm_to_solver as *const () as libc::sighandler_t;
+    action.sa_flags = 0;
+    // SAFETY: `sa_mask` points to valid writable storage in `action`.
+    if unsafe { libc::sigemptyset(&mut action.sa_mask) } != 0 {
+        return Err(format!(
+            "sigemptyset failed: {}",
+            std::io::Error::last_os_error()
+        ));
+    }
+    // SAFETY: `action` is fully initialized, and no previous action is read.
+    if unsafe { libc::sigaction(libc::SIGTERM, &action, std::ptr::null_mut()) } != 0 {
+        return Err(format!(
+            "install SIGTERM forwarder: {}",
+            std::io::Error::last_os_error()
+        ));
+    }
+    Ok(())
 }
 
 #[derive(Clone, Copy)]

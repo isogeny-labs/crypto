@@ -1,0 +1,43 @@
+{
+  "schema": "prime.report-t-prefix-ladder/v1",
+  "pcc": "unverified",
+  "custody": "git-only",
+  "s3_used": false,
+  "development_wall_cap_seconds": 120,
+  "virtual_memory_cap_bytes": 4294967296,
+  "retry_allowed": false,
+  "rows": [
+    {
+      "sequence": 1,
+      "arm_id": "balanced-ssa-shared-qfff-gb",
+      "size": 4,
+      "source_commit": "ea02ff71635c6016d74e533a4e8940902bab7b87",
+      "formula_sha256": "fc02f83e66f30336846f85b50701d1dbc21177db40b15efe55f45c730f20bf4f",
+      "query_statistics": {
+        "semantic_index_bits": 4,
+        "boolean_variables": 4,
+        "field_variables": 54,
+        "arithmetic_nodes": 57,
+        "additions": 3,
+        "subtractions": 12,
+        "multiplications": 33,
+        "conditional_nodes": 2,
+        "maximum_multiplication_depth": 12,
+        "maximum_algebraic_degree": 2048,
+        "mux_depth": 2,
+        "formula_bytes": 3880
+      },
+      "outcome": "timeout",
+      "shell_real_seconds": 120.006,
+      "models_observed": null,
+      "final_status": null,
+      "complete_exact_output": false,
+      "resource_receipt": null,
+      "resource_receipt_absence": "outer timeout preceded runner result",
+      "cleanup": "no-live-solver-but-defunct-child-observed",
+      "retry_performed": false,
+      "arm_stopped": true,
+      "disposition": "STOP_TIMEOUT_AT_N4"
+    }
+  ]
+}
