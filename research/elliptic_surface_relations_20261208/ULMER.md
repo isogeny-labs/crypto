@@ -1732,3 +1732,61 @@ control recovers all 9,986 targets in 244,750 query and
 202 setup additions. Neither embedding-degree group has
 a recovery within the corresponding per-target cold
 addition cap.
+
+### Matched ordinary point-sum controls for pencil rank
+
+A split transcript can repeat signed columns simply
+because every secondary row is anchored and sums to the
+same target. To test rank at the observed row yield, keep
+the exact seed triple and the first recorded primary
+anchor of each distinct secondary triple in the fixed-shift
+and recursive-center arms. Match equality of the two
+projected residuals and equality of either residual with
+the primary anchor. In a second control, also match the
+number of residual points already in the known anchor
+set. Individual labels and inter-row signed collisions
+remain free.
+
+For each row with primary anchor B, draw a subgroup point U
+and complete the triple with [h]Q − B − U. Enforce the
+row conditions and exclude triples already present,
+including the seed. Place rows with small admissible pools
+first, then draw uniformly from the remaining choices for
+each row in order. The resulting transcript is a
+sequential conditional sample. The toy subgroup lookup
+serves only to construct and grade the controls. Each
+accepted triple is checked for its target sum, and both
+signed solving and sparse elimination check recovered
+scalars against the target point.
+
+The eight fibers, marking seeds and logarithmic attempt
+budget are inherited from the embedding panel. The seed
+admits 4,999 degree-four targets and 4,927 large-degree
+targets, with zero seed-only solves. The table gives
+surface recoveries and the range of 16 control totals.
+
+| Embedding degree | Pencil arm | Surface | Anchor and multiplicity | Also known residual count |
+| --- | --- | ---: | ---: | ---: |
+| Four | Fixed shifts | 15 | 7–18 | 14–17 |
+| Four | Recursive centers | 16 | 5–17 | 16–21 |
+| Large | Fixed shifts | 13 | 7–19 | 10–13 |
+| Large | Recursive centers | 11 | 7–20 | 11–14 |
+
+All transcripts drew without a restart. The surface
+recovery counts lie within all matched ranges, and three
+of the four stricter controls have mean recovery counts
+at least as high as the surface. The strongest apparent
+gain within the stricter comparison is on the large-degree
+fixed-shift arm, where 13 surface recoveries compare with
+a mean of 11.125 and a maximum of 13. These ranges describe
+the sampled controls. Exchangeability between the surface
+and control transcripts remains unproved.
+
+This comparison fixes row yield and measures the rank
+contribution of the selected rows beyond these local
+statistics. The earlier cost control counts group additions
+and gives zero surface recoveries within the corresponding
+generic addition caps. A
+comparison for the recentered arm would also need to
+account for any unknown signed columns carried by the
+correction points.

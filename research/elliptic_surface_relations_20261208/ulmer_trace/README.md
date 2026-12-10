@@ -61,6 +61,8 @@ c++ -std=c++17 -O3 -Wall -Wextra -Werror embedding_panel.cpp -o "$build_dir/embe
 cmp "$build_dir/embedding_panel.out" embedding_panel.tsv
 "$build_dir/cofactor_pencil" embedding-recursive < embedding_panel.tsv > "$build_dir/embedding_recursive.out"
 cmp "$build_dir/embedding_recursive.out" embedding_recursive.expected
+"$build_dir/cofactor_pencil" embedding-rank-null < embedding_panel.tsv > "$build_dir/embedding_rank_null.out"
+cmp "$build_dir/embedding_rank_null.out" embedding_rank_null.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -422,3 +424,14 @@ matched large-degree control). It counts points on both arms and
 checks the stated generators. The embedding-recursive mode uses the
 same receipt layout as recursive, with marking seed 20261208 plus
 the pair index. The replay checks the embedding degree independently.
+
+The embedding-rank-null mode uses the same panel and full logarithmic
+center budget. For each fiber, the four receipt rows give prime,
+parameter, subgroup order, cofactor, pencil arm (0 fixed shifts,
+1 recursive centers), conditioning flag (0 anchor and multiplicity,
+1 also known residual count), nonanchored targets, seeded targets,
+seed-only recoveries, distinct surface secondary rows, surface
+recoveries, total secondary rows shared with the surface across
+trials, transcript restarts, and 16 ordinary point-sum recovery
+counts. The random stream is keyed by the fiber using base seed
+20261226. The full subgroup lookup is used for the control only.
