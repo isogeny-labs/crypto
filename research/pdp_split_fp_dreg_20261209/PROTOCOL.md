@@ -266,3 +266,18 @@ workload.  Report per-target solver operations, `S(w=0.1)`, failures,
 `budget_exceeded`, and the full band.  The previous session's failure and this
 replication stay in separate records.  No baseline ratchet, total-cost claim or
 matched-rho claim from one target or from the `w = 0.1` reading alone.
+
+## 15. Affine-balanced `t = 3` scaling gate (frozen before its run)
+
+**Question.** Does the affine-balanced stage result survive a larger factor
+base, where earlier projective-cold cells were censored?
+
+**Design.** `prime-kummer:t=3`, two fresh public targets, `max_nnz=4000000`,
+otherwise identical arms and accounting to §14.  This is a new cell, not a
+rewrite of the `t = 2` evidence.
+
+**Acceptance.** Every completed arm must recover and verify its target.
+Timeouts, truncations, `budget_exceeded` and censored cells stay in the record
+and cannot support a completed-cost comparison.  A lower operation count on a
+censored arm is work before an earlier stop, not a speedup.  The full band and
+unpriced counters are reported as before.

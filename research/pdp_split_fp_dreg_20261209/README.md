@@ -458,6 +458,25 @@ complete replacement for the projective chain.  The corrected E2E run shows
 that the limitation did not prevent this target's recovery, not that it can
 never occur.
 
+## 3q. Held-out replication
+
+Session `ECBS1had3bb1533ecf` repeats the corrected cell on four fresh public
+targets (seed `20261211`).  All 20 records verified their targets, and
+affine-balanced is the cheapest split arm on every one.
+
+| arm | mean `S(w=0.1)` | ratio to affine-balanced |
+|---|---:|---:|
+| **affine-balanced** | **908 420.353** | 1.000 |
+| projective-balanced | 1 147 348.503 | 1.263 |
+| pair-lift `qquu` | 3 582 938.409 | 3.945 |
+| affine-left | 6 816 506.912 | 7.504 |
+
+Per-target affine-balanced solver operations were 152 516 309, 227 746 033,
+226 224 448 and 389 126 204, with zero `budget_exceeded`.  Pair-lift `qquu`
+recorded 1, 0, 2 and 1 budget overflows.  This replicates the stage result
+rather than leaving it on a single target, but the band remains unresolved at
+`w = 0` and the cost is still a lower bound.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
