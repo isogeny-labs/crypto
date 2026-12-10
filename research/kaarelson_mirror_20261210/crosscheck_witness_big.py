@@ -84,9 +84,12 @@ for _ in range(40):
     lines.append(f"LIB INV {h(p)} {h(a_inv)} {h(p)} {h(pow(a_inv, -1, p))}")
 
 # ---- (2) WITNESS on valid decompositions + dx=0 cases ----
-for L in (32, 64):
+# prime-sharing: one prime34 per L, shared across m (the L=16384 prime gen
+# dominates; sharing halves it). Mirror sizes L=4096, 16384 added.
+for L in (32, 64, 4096):  # L=16384 prime gen ~30min, staged next
+    p = prime34(L)
+    print(f"  L={L}: prime generated", flush=True)
     for m in (2, 3):
-        p = prime34(L)
         while True:
             a = rng.randrange(p); b = rng.randrange(p)
             if (4 * a ** 3 + 27 * b ** 2) % p != 0:

@@ -405,3 +405,27 @@ verification).
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; sign-magnitude bignum, binary long division.
+
+## Iteration 42 addendum — mirror-size witness validation (L=4096)
+
+`crosscheck_witness_big.py` (extended) + `witness_big_testvectors.txt`: the
+native witness computation validated at a mirror size.
+
+- **Extended the witness cross-check to L=4096** (a mirror size, 64-limb p)
+  with prime-sharing (one prime34 per L, shared across m — the L=16384 prime
+  generation dominates, so sharing halves it).
+- **Cross-check: LIB 160/160, WITNESS 9/9, 0 mismatches** at L = 32, 64,
+  4096, m in {2,3}: valid decompositions (witness values match the reference
+  exactly) + dx=0 cases (both None). The witness computation reaches a mirror
+  size with the actual bignum widths.
+- The binary long division is tolerable at L=4096 (the witness computation is
+  fast; the run time is dominated by prime and point generation).
+
+**Remaining (named):** the L=16384 witness run (the prime generation is ~30
+min — staged), a more efficient divisor (Barrett/reciprocal, replacing the
+O(bits*N) binary long division) for the acceptance-rate run at mirror sizes
+(many witnesses), and the obligation-3 acceptance-rate test itself (the
+engine search + this witness verification at the chosen m*).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, binary long division.
