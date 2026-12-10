@@ -1299,6 +1299,79 @@ mod tests {
         }
     }
 
+    /// Post-bridge theta_g consistency check. MU8_FOUND="alpha,beta,gamma,
+    /// delta,k_van" (the discovered phase candidate from the mu_8 searches +
+    /// the free vanishing exponent). Reconstructs theta^B(0) = phi * theta_S0
+    /// with phi_c = z8^{(alpha*e1+beta*e2+gamma*e3+delta) % 8} and
+    /// theta_S0 = null_A * z8^{k} (k_van in the free slot c=7), then checks
+    /// the isogeny relation at x=0: H(null_A^2) ~ D^2 with D = H(theta^B(0))
+    /// (proj_eq, section-basis scale free), for both shift knobs [0,0,0] and
+    /// [0,1,0]. The search pass certified the eps/Riemann relation; this
+    /// certifies the isogeny data itself (null_A from the correspondence +
+    /// theta^B(0) from the discovered phase). At least one shift must pass;
+    /// which one is the convention decision, finalized by the Smith agreement.
+    #[test]
+    #[ignore]
+    fn bridge_candidate_theta_g_check() {
+        use crate::correspondence::level2_nulls;
+        let found_raw =
+            std::env::var("MU8_FOUND").expect("MU8_FOUND=alpha,beta,gamma,delta,k_van");
+        let f: Vec<usize> = found_raw
+            .split(',')
+            .map(|s| s.trim().parse().expect("MU8_FOUND usize"))
+            .collect();
+        assert_eq!(f.len(), 5, "MU8_FOUND=alpha,beta,gamma,delta,k_van");
+        let (alpha, beta, gamma, delta, k_van) = (f[0], f[1], f[2], f[3], f[4]);
+        let (t, tables, es) = ctx();
+        let sols = solve_eps(tables);
+        assert!(!sols.is_empty());
+        let mut k = sols[0];
+        if k[5] == 6 {
+            for (i, v) in k.iter_mut().enumerate() {
+                if i != 7 {
+                    *v = (*v + 4) % 8;
+                }
+            }
+        }
+        let z8 = t.z8().clone();
+        let mut zp = vec![t.one()];
+        for _ in 0..7 {
+            zp.push(t.mul(zp.last().unwrap(), &z8));
+        }
+        let hamming = |c: usize| (c & 1 + (c >> 1 & 1) + (c >> 2 & 1)) as usize;
+        let e2_of = [0usize, 0, 1, 3];
+        let e3_of = [0usize, 0, 0, 1];
+        let pe: Vec<usize> = (0..8)
+            .map(|c| {
+                let w = hamming(c);
+                (alpha * w + beta * e2_of[w] + gamma * e3_of[w] + delta) % 8
+            })
+            .collect();
+        let phi: Vec<El> = pe.iter().map(|&e| zp[e].clone()).collect();
+        let mut any_pass = false;
+        for shift in [[0usize, 0, 0], [0, 1, 0]] {
+            let m = level2_nulls(t, tables, &es, shift);
+            let ts0: Vec<El> = (0..8)
+                .map(|c| {
+                    let e = if c == 7 { zp[k_van].clone() } else { zp[k[c]].clone() };
+                    t.mul(&m[c], &e)
+                })
+                .collect();
+            let theta_b0: Vec<El> =
+                (0..8).map(|c| t.mul(&phi[c], &ts0[c])).collect();
+            let d = hadamard(t, &theta_b0);
+            let x0 = hadamard(t, &sq_all(t, &m));
+            let d2 = sq_all(t, &d);
+            let hit = proj_eq(t, &x0, &d2);
+            println!(
+                "shift={:?}: theta_g consistency H(null_A^2) ~ D^2: {}",
+                shift, hit
+            );
+            any_pass |= hit;
+        }
+        assert!(any_pass, "theta_g consistency failed for both shift knobs");
+    }
+
     /// B-side = theta_B0 hypothesis (kernel-sign formulation, direct). The
     /// Zset sigma-search rejected theta^B(0) = sigma*theta_S0 (sigma in
     /// {+-1}^8); the period argument 2*Omega_B = tau+S assumed the study's
