@@ -65,6 +65,10 @@ cmp "$build_dir/embedding_recursive.out" embedding_recursive.expected
 cmp "$build_dir/embedding_rank_null.out" embedding_rank_null.expected
 "$build_dir/cofactor_pencil" embedding-rank-witnesses < embedding_panel.tsv > "$build_dir/embedding_rank_witnesses.out"
 cmp "$build_dir/embedding_rank_witnesses.out" embedding_rank_witnesses.expected
+"$build_dir/cofactor_pencil" recentered-audit < cofactor_pencil.tsv > "$build_dir/recentered_audit.out"
+cmp "$build_dir/recentered_audit.out" recentered_audit.expected
+"$build_dir/cofactor_pencil" embedding-recentered-audit < embedding_panel.tsv > "$build_dir/embedding_recentered_audit.out"
+cmp "$build_dir/embedding_recentered_audit.out" embedding_recentered_audit.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -449,3 +453,15 @@ seed and the largest checked witness. Among equally short witnesses,
 the replay uses the first in lexicographic order of subgroup residues.
 Witnesses of up to three rows are shortest by exhaustive search.
 For larger ones, the replay checks an inclusion-minimal subset.
+
+The recentered-audit and embedding-recentered-audit modes replay
+the recentered arm on the original and matched panels. The columns
+are prime, parameter, subgroup order, cofactor, targets, seeded
+targets, seed-only recoveries, total distinct rows including the
+seed, rows with three unknown signed columns, remaining rows after
+private-column removal, remaining three-column rows, transcripts
+with an empty core, largest connected core row count, largest such
+count on a successful transcript, full recoveries, recoveries using
+rows with at most two unknown columns, recoveries using known
+corrections only, recoveries with isolated correction columns, and
+recoveries within the cold generic group-addition cap.
