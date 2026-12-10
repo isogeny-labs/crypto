@@ -54,6 +54,8 @@ cmp "$build_dir/forced_joins.out" forced_joins.expected
 cmp "$build_dir/branch_conditioned.out" branch_conditioned.expected
 "$build_dir/cofactor_pencil" recursive < cofactor_pencil.tsv > "$build_dir/recursive_pencils.out"
 cmp "$build_dir/recursive_pencils.out" recursive_pencils.expected
+"$build_dir/cofactor_pencil" kummer-lifts < cofactor_pencil.tsv > "$build_dir/kummer_lifts.out"
+cmp "$build_dir/kummer_lifts.out" kummer_lifts.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -397,3 +399,13 @@ depth, line attempts, new rows, fresh signed columns, recoveries,
 recoveries after the seed, secondary additions, secondary root checks,
 and attempts and recoveries within the cold baseline addition cap.
 Shared setup and baseline counts repeat across arms and budgets.
+
+The kummer-lifts mode uses marking seed 20261208 and the existing
+cofactor panel. Each row gives prime, parameter, subgroup order,
+cofactor, selector arm, exponent, targets, admissions, shared
+admissions, marking draws, common setup and target additions,
+and baseline setup and query additions. The remaining fields are
+centers, line attempts, distinct rows, recoveries, shared-target
+recoveries, affordable centers and recoveries within the cold
+addition cap, arm additions, coordinate-lift field multiplications,
+root checks, the direct factor degree floor, and composite genus.

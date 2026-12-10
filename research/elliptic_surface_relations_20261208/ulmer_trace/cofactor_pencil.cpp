@@ -1124,17 +1124,161 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
     }
 }
 
+int inverse_unit(int value, int modulus) {
+    int left = modulus, right = value%modulus;
+    std::int64_t a = 0, b = 1;
+    while (right != 0) {
+        const int quotient = left/right, remainder = left%right;
+        const std::int64_t next = a-quotient*b;
+        left = right;
+        right = remainder;
+        a = b;
+        b = next;
+    }
+    assert(left == 1);
+    return mod(a,modulus);
+}
+
+void replay_kummer_lifts(const Curve& curve, const Point& G, const Point& T,
+        int u, int r, int h, std::mt19937_64& rng) {
+    const Field& f = curve.f;
+    const Point O;
+    const int e = inverse_unit(r,f.p-1);
+    int control = e;
+    do {
+        control = (control+2)%(f.p-1);
+    } while (control == e || control == f.p-1-e || control <= 1
+        || control == f.p-2 || std::gcd(control,f.p-1) != 1);
+    const std::array<int,2> exponents{e,control};
+    const int inverse_u = f.pow(f.of(u),f.p-2)[0];
+    auto factor_x = [&](int x, int exponent) {
+        const F normalized = f.of(f.m(1LL*x*inverse_u));
+        return f.m(1LL*u*f.pow(normalized,exponent)[0]);
+    };
+    const int t = curve.a4[0];
+    const int branch_overlap = 2+2*(f.pow(f.of(u),r-1) == f.of(1) || f.pow(f.of(u),r+1) == f.of(1));
+    const int composite_genus = 2*r+3-branch_overlap;
+    int direct_degree_floor = 1;
+    while (2LL*direct_degree_floor*direct_degree_floor+3 < r) ++direct_degree_floor;
+
+    Work setup, shared, baseline_work;
+    const Point projected_G = setup.scale(curve,G,h);
+    const Anchors anchors{{O,0},{projected_G,1},{curve.neg(projected_G),r-1}};
+    const std::vector<Lift> lifts{{O,O},{T,O},{G,projected_G},{setup.add(curve,G,T),projected_G}};
+    std::uniform_int_distribution<U> sample(1,f.q-1);
+    Point A;
+    U draws = 0;
+    do {
+        ++draws;
+        A = ulmer(f,u,f.p*f.p+1,f.pow(f.idx(sample(rng)),f.p*f.p-1));
+    } while (!(curve.fr(curve.fr(A)) == setup.add(curve,A,T)));
+    struct Arm {
+        CandidateStats work;
+        U admitted = 0, centers = 0, rows = 0, recovered = 0, shared_recovered = 0;
+        U budget_centers = 0, budget_recovered = 0, selector_multiplications = 0;
+    };
+    std::array<Arm,2> arms;
+    const int inverse_three = inverse(3,r);
+    const BabyGiant baseline(curve,G,r);
+    U targets = 0, both = 0;
+    Point multiple;
+    for (int k = 1; k < r; ++k) {
+        multiple = curve.add(multiple,G);
+        const int expected = mod(3LL*k,r);
+        if (expected == 1 || expected == r-1) continue;
+        ++targets;
+        const Point Q = curve.mul(multiple,3);
+        const U baseline_before = baseline_work.additions, shared_before = shared.additions;
+        assert(baseline.solve(Q,baseline_work) == expected);
+        const U allowance = baseline.additions()+baseline_work.additions-baseline_before;
+        const Point P = shared.scale(curve,Q,inverse_three);
+        assert(P == multiple && P.x != f.of(0));
+        const Point shifted_P = curve.add(P,T);
+        std::array<bool,2> admitted{}, recovered{};
+        for (std::size_t i = 0; i < arms.size(); ++i) {
+            auto& arm = arms[i];
+            const U before = arm.work.work.additions;
+            counters.reset();
+            counters.on = true;
+            const int x = factor_x(P.x[0],exponents[i]);
+            const auto y = prime_root(f,ordinate_square(curve,x),arm.work.work);
+            counters.on = false;
+            arm.selector_multiplications += counters.field_mul;
+            if (i == 0) {
+                assert(f.pow(f.of(f.m(1LL*x*inverse_u)),r) == f.of(f.m(1LL*P.x[0]*inverse_u)));
+            }
+            const int reflected_x = factor_x(shifted_P.x[0],exponents[i]);
+            assert(f.m(1LL*x*reflected_x) == t);
+            if (!y) continue;
+            ++arm.admitted;
+            admitted[i] = true;
+            const Point W{f.of(x),f.of(*y),false};
+            assert(curve.on(W));
+            std::set<Line> centers;
+            std::set<std::array<Point,3>> rows;
+            TargetEvents events;
+            events.combined_rows = &rows;
+            bool in_budget = false;
+            auto solve = [&]() {
+                SignedRelations relations(curve,anchors,r);
+                for (const auto& row : rows) relations.add(row);
+                int largest = 0;
+                const auto answer = relations.solve(largest);
+                assert(relations.solve_by_elimination() == answer);
+                assert(!answer || (*answer == expected && curve.mul(G,*answer) == Q));
+                return answer.has_value();
+            };
+            for (const Point& point : {W,curve.neg(W)}) {
+                const Point X = curve.neg(arm.work.work.add(curve,A,point));
+                const Line center = pencil_center(f,X,arm.work.work.add(curve,X,T));
+                const Point reflected = curve.add(point,T);
+                const Point conjugate_offset = curve.neg(curve.add(A,reflected));
+                assert(reflected.x == f.of(reflected_x) && curve.on(reflected));
+                assert(center == pencil_center(f,conjugate_offset,curve.add(conjugate_offset,T)));
+                if (!centers.insert(center).second) continue;
+                ++arm.centers;
+                select_relations(curve,center,P,lifts,anchors,r,h,0,arm.work,std::nullopt,&events);
+                if (setup.additions+shared.additions-shared_before+arm.work.work.additions-before <= allowance) {
+                    ++arm.budget_centers;
+                    in_budget = solve();
+                }
+            }
+            arm.rows += rows.size();
+            recovered[i] = solve();
+            arm.recovered += recovered[i];
+            arm.budget_recovered += in_budget;
+        }
+        if (admitted[0] && admitted[1]) {
+            ++both;
+            for (std::size_t i = 0; i < arms.size(); ++i) arms[i].shared_recovered += recovered[i];
+        }
+    }
+
+    for (std::size_t i = 0; i < arms.size(); ++i) {
+        const auto& arm = arms[i];
+        std::cout << f.p << ' ' << t << ' ' << r << ' ' << h << ' ' << i << ' ' << exponents[i]
+                  << ' ' << targets << ' ' << arm.admitted << ' ' << both << ' ' << draws
+                  << ' ' << setup.additions << ' ' << shared.additions << ' ' << baseline.additions()
+                  << ' ' << baseline_work.additions << ' ' << arm.centers << ' ' << arm.work.lines
+                  << ' ' << arm.rows << ' ' << arm.recovered << ' ' << arm.shared_recovered
+                  << ' ' << arm.budget_centers << ' ' << arm.budget_recovered << ' ' << arm.work.work.additions
+                  << ' ' << arm.selector_multiplications << ' ' << arm.work.work.square_roots
+                  << ' ' << direct_degree_floor << ' ' << composite_genus << '\n';
+    }
+}
+
 int main(int argc, char** argv) {
     const bool split_schedule = argc == 2 && std::string(argv[1]) == "split-schedule";
     const bool adaptive_calibration = argc == 2 && std::string(argv[1]) == "adaptive-calibration";
     const bool forced_joins = argc == 2 && std::string(argv[1]) == "forced-joins";
     const bool branch_conditioned = argc == 2 && std::string(argv[1]) == "branch-conditioned";
     const bool recursive = argc == 2 && std::string(argv[1]) == "recursive";
+    const bool kummer_lifts = argc == 2 && std::string(argv[1]) == "kummer-lifts";
     const bool shared_covers = argc == 2 && std::string(argv[1]) == "shared-covers";
     const bool collision_profile = argc == 2 && std::string(argv[1]) == "collision-profile";
     const bool select_overlaps = collision_profile || (argc == 2 && std::string(argv[1]) == "overlap-rank");
-    if (argc != 1 && !select_overlaps && !shared_covers && !split_schedule && !adaptive_calibration && !forced_joins && !branch_conditioned && !recursive) {
-        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive]\n";
+    if (argc != 1 && !select_overlaps && !shared_covers && !split_schedule && !adaptive_calibration && !forced_joins && !branch_conditioned && !recursive && !kummer_lifts) {
+        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|kummer-lifts]\n";
         return 2;
     }
     std::mt19937_64 setup_rng(20261212), marking_rng(20261208),
@@ -1148,6 +1292,10 @@ int main(int argc, char** argv) {
         const int h = n/r, d = p*p+1;
         assert(n % r == 0 && std::gcd(h,r) == 1 && d % r == 0 && t == u*u%p);
         assert(curve.on(G) && curve.mul(G,r) == O);
+        if (kummer_lifts) {
+            replay_kummer_lifts(curve,G,T,u,r,h,marking_rng);
+            continue;
+        }
         if (recursive) {
             replay_recursive(curve,G,T,u,r,h,marking_rng);
             continue;
