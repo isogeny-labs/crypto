@@ -7129,6 +7129,12 @@ impl DecompositionOracle<PrimeCurve> for PkmSemaevOracle {
                         extra.insert("max_rows_max".to_string(), rep.max_rows as u64);
                         extra.insert("max_nnz_max".to_string(), rep.max_nnz);
                         extra.insert("steps".to_string(), rep.steps as u64);
+                        extra.insert("timed_out".to_string(), u64::from(rep.timed_out));
+                        extra.insert("oversize".to_string(), u64::from(rep.oversize));
+                        extra.insert(
+                            "pairs_above_bound".to_string(),
+                            rep.pairs_above_bound as u64,
+                        );
                         extra.insert("refutations".to_string(), u64::from(rep.inconsistent));
                         extra.insert(
                             "staircase_stops".to_string(),
