@@ -27,7 +27,7 @@
   },
   "grader": "numeric_band",
   "ground_truth": {
-    "source": "computed at run time by the pinned ic instrument; the values below are the frozen 32-bit reference cell recorded in crypto ACTIVE.md (walk arm)",
+    "source": "STATIC for now: the frozen 32-bit reference cell recorded in crypto docs/ACTIVE.md (walk arm, 1,469,901 trials / 457 relations). The `recipe` field below declares a generator (ca-ic prime) that is NOT yet implemented, so this item does not draw a fresh instance and its answer is a fixed number that could in principle be memorised.",
     "values": {
       "trials": {
         "expected": 1469901,
@@ -51,5 +51,5 @@
     "repo_path": "crypto:docs/ACTIVE.md",
     "note": "frozen 32-bit instance, walk arm: 1,469,901 trials / 457 relations"
   },
-  "notes": "Bands are declared here, before any run, so a tolerance cannot be widened to fit a result."
+  "notes": "Bands are declared here, before any run, so a tolerance cannot be widened to fit a result. KNOWN GAP: this is the one item whose family is meant to be generative but is not yet. `cryptanalysis` is cloned and suite/target/release/ca-ic builds and runs, so `ca-ic prime` is reachable; wiring it as the generator is outstanding work, and until then T1 is a static item and contamination-resistant only in the weak sense that the figure is buried in a large file. Launching ca-ic as an experiment run also pulls in the resume-checkpoint and benchmark-record rules, which this round did not do."
 }
