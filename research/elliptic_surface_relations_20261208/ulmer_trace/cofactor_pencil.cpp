@@ -1272,13 +1272,14 @@ int main(int argc, char** argv) {
     const bool adaptive_calibration = argc == 2 && std::string(argv[1]) == "adaptive-calibration";
     const bool forced_joins = argc == 2 && std::string(argv[1]) == "forced-joins";
     const bool branch_conditioned = argc == 2 && std::string(argv[1]) == "branch-conditioned";
-    const bool recursive = argc == 2 && std::string(argv[1]) == "recursive";
+    const bool embedding_recursive = argc == 2 && std::string(argv[1]) == "embedding-recursive";
+    const bool recursive = embedding_recursive || (argc == 2 && std::string(argv[1]) == "recursive");
     const bool kummer_lifts = argc == 2 && std::string(argv[1]) == "kummer-lifts";
     const bool shared_covers = argc == 2 && std::string(argv[1]) == "shared-covers";
     const bool collision_profile = argc == 2 && std::string(argv[1]) == "collision-profile";
     const bool select_overlaps = collision_profile || (argc == 2 && std::string(argv[1]) == "overlap-rank");
     if (argc != 1 && !select_overlaps && !shared_covers && !split_schedule && !adaptive_calibration && !forced_joins && !branch_conditioned && !recursive && !kummer_lifts) {
-        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|kummer-lifts]\n";
+        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|kummer-lifts]\n";
         return 2;
     }
     std::mt19937_64 setup_rng(20261212), marking_rng(20261208),
@@ -1290,8 +1291,22 @@ int main(int argc, char** argv) {
         const Curve curve{f,f.of(1+t),f.of(t)};
         const Point G{f.of(gx),f.of(gy),false}, T{f.of(0),f.of(0),false}, O;
         const int h = n/r, d = p*p+1;
-        assert(n % r == 0 && std::gcd(h,r) == 1 && d % r == 0 && t == u*u%p);
+        assert(n % r == 0 && std::gcd(h,r) == 1 && (embedding_recursive || d % r == 0) && t == u*u%p);
         assert(curve.on(G) && curve.mul(G,r) == O);
+        if (embedding_recursive) {
+            int degree, pair, arm;
+            if (!(std::cin >> degree >> pair >> arm)) return 2;
+            int power = p%r, actual_degree = 1;
+            while (power != 1 && actual_degree < r) {
+                power = 1LL*power*p%r;
+                ++actual_degree;
+            }
+            assert(power == 1 && actual_degree == degree && h == 8);
+            assert((arm == 0 && degree == 4) || (arm == 1 && degree >= 64));
+            std::mt19937_64 paired_marking(20261208+pair);
+            replay_recursive(curve,G,T,u,r,h,paired_marking);
+            continue;
+        }
         if (kummer_lifts) {
             replay_kummer_lifts(curve,G,T,u,r,h,marking_rng);
             continue;
