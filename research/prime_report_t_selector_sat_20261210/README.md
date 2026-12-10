@@ -44,8 +44,10 @@ solver hash, blocking and replay counts, truth work, and phase timings while
 cleaning up cvc5 on an interaction error. Linux `getrusage` charges separate
 runner and solver-child CPU/RSS plus a conservative combined RSS bound. No
 F8191 arm has advanced: SSA/native-GB timed out at `n=4` and is permanently
-stopped. `RUNNER_TIMEOUT_AMENDMENT.md` freezes SIGTERM forwarding/reaping for
-the remaining arms without changing the cap.
+stopped, as did the other three native finite-field rewrites. Both QF_BV arms
+passed `n=4` exactly and remain eligible for `n=8`.
+`RUNNER_TIMEOUT_AMENDMENT.md` freezes SIGTERM forwarding/reaping without
+changing the cap.
 `[pcc:unverified]`
 
 Compact Git artifacts will land in later commits. S3 is intentionally unused.
