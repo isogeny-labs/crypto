@@ -119,3 +119,71 @@ linking len(nodes) x per-node charge x search factor to 2^o(L) (T3 item 5);
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; native prototype checked
 against the reference (76 cells, 0 mismatches); toy/development tier; single
 host.
+
+## Iteration 34 addendum — the engine-route call structure (H2 restated)
+
+`tm2_call_structure.rs` + `tm2_call_structure.txt`: the engine route's call
+structure, restated from the v2 Lean statements and measured natively.
+
+- **Call structure:** `Nd = 2*(f+s)/c` draws per round (cap_bound,
+  L116_Chernoff.lean:201; L119_WAlg.lean:7 plants while fewer than f rows
+  are collected; round-failure budget round_failure_leW, L119_WMain.lean).
+  f ~ X = floor(p^{1/m}) the relation-lattice target (coverage side
+  conditions: f >= X/2 >= 6m w.p. >= 1-4/X, sufficient L >= m*log2(12m+1));
+  1/c_m(1) = 8*16^m*c_E the Theorem-3 coverage constant.
+- **Coverage check:** log2(1/c_m(1)) at m = 2..4096, the rigorous bound
+  m*log2(m)+6m+log2(m)+6 holds at every value (0 failures); the two
+  check_cm.py reference values reproduce (1/c_2 = 155648, 1/c_3 = 87818240,
+  rel err ~1e-16).
+- **Measured call count:** minimising log2(Nd) ~ L/m + log2(1/c_m) over
+  admissible m gives m* ~ sqrt(L/log L) — m* = 3, 6, 11, 20, 38, 73, 141 at
+  L = 64, 256, 1024, 4096, 16384, 65536, 262144 — and log2(Nd(m*)) =
+  48.7, 95.2, 187.2, 386.9, 808.3, 1686.8, 3512.9, with the ratio
+  log2(Nd)/L decreasing 0.761 -> 0.013: **the engine route's call count is
+  2^{o(L)}** (shape ~ 2*sqrt(L*log L)). With the per-call engine cost
+  C_k*2^{L/k} (Theorem 2(ii), LEAN, no hypotheses) the Tier-B total is
+  2^{o(L)} — subexponential (T3 route).
+- **Fixed-m reading (paper-derived):** log2(Nd(m=5)) - L/2 < 0 for L >= 256
+  (consistent with the paper's m >= 5 rho-beating claim); the exact f
+  instantiation and the paper's p^{2/m+o(1)} constant are paper-derived
+  (flagged; the loop anchor is cap_bound with f = X/2, s = f).
+
+H2 restated in `research/prime_ic_parallel_20261209/T3-SUBEXPONENTIAL.md`
+(§3 H2, §4 F2, §5 obligation 3): the yield criterion is the acceptance rate
+at the chosen m vs c_m (factor-2 band); the acceptance-rate TEST needs the
+computable engine (H1 gap). The EXTRACTION doc's search-factor item is
+discharged: the lexLeast walk (m*(L+1)+1 calls) is charged by drvBound, and
+the IC-level call count Nd is measured here.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; log-space arithmetic (the (2m-1)!! sum is O(m), exact for
+m <= 8).
+## Iteration 35 addendum — native engine evaluation, increment 1 (H1 gap)
+
+`engine_witness.rs` + `crosscheck_engine.py` + `engine_witness_crosscheck.txt`:
+the first native (Rust) increment of the computable engine — the witness
+integer-identity path (netlib.py path (a): Spec.witness + Gad.value; the
+reference's exhaustive tests prove it equivalent to the gate-level path (b),
+whose work the iteration-32 topology count measures).
+
+- **Ported:** the witness computation (u_i = x_i^2, qc/q0-q3 quotients with
+  Python floor-division semantics, modinv chord slopes, range check) and the
+  gadget integer-polynomial evaluation (|G| = 6m-4: sq/curve per point,
+  inv/slope/xsum/ysum per chain), with an operation counter.
+- **Cross-check:** 25/25 tuples identical vs the reference on exhaustive
+  small-p tuples (p=7 m=2: no x<B points; p=13 m=2,3), including the
+  all_zero=true valid-decomposition case ((0,4)+(3,6)=(9,3) over F_13,
+  found by group-law scan). The planted-R configs are off-curve (all_zero
+  false everywhere); the VALID pass exercises the acceptance path.
+- **Measurement (kappa anchor, integer-identity level):** per accept at m=2:
+  56 muls + 36 adds (gadget evaluations) + 32 witness ops. This is the
+  integer-identity work per accept; the gate-level path (DFT, FA/MID/IB/CAR)
+  adds the topology-counted work (iteration 32: len(nodes)).
+
+**Remaining (increment 2, named):** the full gate-level Sim port (Par digits,
+DFT constants, fa_msg/mid_out/IB/carry, accept) — the engine's actual
+evaluation path — which turns the topology node count into a measured
+source-step count and pins the kappa anchor end-to-end.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; integer arithmetic (i128, exact at the tested sizes).
