@@ -1,0 +1,34 @@
+# Prime-field GAG presentation compiler
+
+State: **protocol frozen; implementation and source checkpoint pending; no
+frozen-fixture solver measurement has been run**. All claims are
+`[pcc:unverified]`.
+
+This study tests the next ranked prime-field index-calculus lead after the
+split-graph extractor closed without a special discovery advantage. It asks a
+narrow question: can a public presentation planner lower the complete cost of
+the *same* two-summand decomposition predicate by deciding whether to retain
+or contract the secant-slope wire, and by selecting the variable order used by
+F4?
+
+The experiment starts from one typed canonical relation IR and emits two exact
+lowerings:
+
+- `retained-wire`: four public sign branches with variables `(x,z,m)`;
+- `contracted-wire`: one sign-oblivious system with variables `(x,z)`.
+
+Every legal variable order is enumerated. A development-only planner is frozen
+before four holdout cells are opened. Canonical-order and deterministic random
+matched-support controls are retained. Exact projection/lifting, independent
+curve arithmetic, relation-set equality and modular rank are gates, not
+optional diagnostics.
+
+The directly reviewed sibling evidence supports a monolithic/chain F4
+matrix-cell ratio of `0.110104169766377` on its fixed extension-field toy
+scope. The December lead report also printed `0.308`, `0.842` and `0.933`, but
+those three numbers were not found in the sibling export, frozen analysis or
+independent review and are excluded from every gate here. See
+[PROTOCOL.md](PROTOCOL.md) for the frozen split, accounting and decision rule.
+
+Artifacts and compact receipts will be retained in Git. This study does not
+use S3.

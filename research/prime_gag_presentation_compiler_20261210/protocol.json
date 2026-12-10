@@ -1,0 +1,213 @@
+{
+  "schema": "prime-gag-presentation-compiler-protocol/v1",
+  "protocol_id": "prime-gag-presentation-compiler-20261210-v1",
+  "state": "frozen-before-implementation-and-fixture-measurement",
+  "claim_status": "pcc:unverified",
+  "objective": "Compare exact retained-slope and contracted-slope presentations of one prime-field two-summand decomposition predicate under complete branch, lifting, relation, rank, planner, and solver accounting.",
+  "ir": {
+    "schema": "prime-two-summand-ir/v1",
+    "typed_nodes": [
+      "field",
+      "curve",
+      "constant",
+      "abscissa",
+      "public_sign",
+      "target",
+      "slope",
+      "add",
+      "multiply",
+      "power",
+      "equality",
+      "membership",
+      "sum_to_target"
+    ],
+    "canonicalization": "coefficients reduced modulo p; zero terms removed; commutative children and polynomial terms sorted; stable JSON hashed by SHA-256",
+    "lowerings": [
+      {
+        "name": "contracted-wire",
+        "variables": ["x", "z"],
+        "branches": 1,
+        "orders": [["x", "z"], ["z", "x"]]
+      },
+      {
+        "name": "retained-wire",
+        "variables": ["x", "z", "m"],
+        "branches": 4,
+        "orders": [
+          ["x", "z", "m"],
+          ["x", "m", "z"],
+          ["z", "x", "m"],
+          ["z", "m", "x"],
+          ["m", "x", "z"],
+          ["m", "z", "x"]
+        ]
+      }
+    ]
+  },
+  "premise": {
+    "sibling_commit": "7a2f858f43e431ff110a28eb5d7ce6113d16dea0",
+    "export_sha256": "d0c965705ba554a2899140d924596884711948190f7308fba1d9078409237dcb",
+    "analysis_sha256": "4be344327ad6cffb1c8b183cdc8101bb03f09f08b3c441616a12673ecf0f85e6",
+    "review_sha256": "bee56c7b2dd70a60c7ad9095b99cf44093e0c08864493f50bf700bb42022f1d8",
+    "supported_monolithic_chain_f4_cell_ratio": 0.110104169766377,
+    "excluded_unresolved_report_values": [0.308, 0.842, 0.933]
+  },
+  "inputs": {
+    "generator_manifest_sha256": "c92986cf316d11312bb0a4847756b4d13b8c8aa0162d14d011f7707f3d3a45ee",
+    "expected_systems": 14040,
+    "cells": [
+      {
+        "directory": "icv1-fp7-t5-de12415d-d3",
+        "p": 83,
+        "d": 3,
+        "systems": 1170,
+        "role": "development",
+        "systems_sha256": "b3906b6581b2000e7f7821e66feef050df4ddf5d8d9ef0ed688e6ecd5cdf6318"
+      },
+      {
+        "directory": "icv1-fp7-t5-de12415d-d4",
+        "p": 83,
+        "d": 4,
+        "systems": 1170,
+        "role": "development",
+        "systems_sha256": "1f2d85615004f1d40a69c851a1a5f528775d477ddb1b4cce76b2507aeccdcd08"
+      },
+      {
+        "directory": "icv1-fp7-t5-de12415d-d5",
+        "p": 83,
+        "d": 5,
+        "systems": 1170,
+        "role": "development",
+        "systems_sha256": "181dde8ad754170898d8a5f1857cc396a1e8617077696ad4eb4460b21a0dfd0a"
+      },
+      {
+        "directory": "icv1-fp7-t5-b172aa85-d3",
+        "p": 101,
+        "d": 3,
+        "systems": 1440,
+        "role": "development",
+        "systems_sha256": "d1f7b7fadd7fbf654c9aeccbefaecbed81dcbc70a9100d9b18e8b9a8ad6c828f"
+      },
+      {
+        "directory": "icv1-fp7-t5-b172aa85-d4",
+        "p": 101,
+        "d": 4,
+        "systems": 1440,
+        "role": "development",
+        "systems_sha256": "ab51d03fa9a368c60fdc8ad2983333afc58fe17a5c09411bc0ecd20d5559fe16"
+      },
+      {
+        "directory": "icv1-fp7-t5-b172aa85-d5",
+        "p": 101,
+        "d": 5,
+        "systems": 1440,
+        "role": "holdout",
+        "systems_sha256": "22250d232c168f77426e297094912789af5dbd7e9424e3fdb467cb584c7657f4"
+      },
+      {
+        "directory": "icv1-fp7-tm11-1cabae54-d3",
+        "p": 127,
+        "d": 3,
+        "systems": 2070,
+        "role": "holdout",
+        "systems_sha256": "377bacd45b5688afad2d984a56736325888bcc8f108d295895d82665db5dd222"
+      },
+      {
+        "directory": "icv1-fp7-tm11-1cabae54-d4",
+        "p": 127,
+        "d": 4,
+        "systems": 2070,
+        "role": "holdout",
+        "systems_sha256": "c825fb96caec27b76f45a49abdbcf60f371a82f444316ff34b4d2666d0c56fcf"
+      },
+      {
+        "directory": "icv1-fp7-tm11-1cabae54-d5",
+        "p": 127,
+        "d": 5,
+        "systems": 2070,
+        "role": "holdout",
+        "systems_sha256": "fbd03cafaa85ce55793af7de844dd994edf104c82859e1726dbcd12330826616"
+      }
+    ]
+  },
+  "planner": {
+    "random_seed": 20261210,
+    "allowed_features": [
+      "field_bit_length",
+      "d",
+      "presentation_family",
+      "variable_count",
+      "equation_count",
+      "degree_multiset",
+      "term_count_multiset",
+      "support_incidence",
+      "support_cuts",
+      "variable_order"
+    ],
+    "forbidden_features": [
+      "coefficients",
+      "target_index",
+      "expected_roots",
+      "planted_indices",
+      "planted_signs",
+      "relation_presence",
+      "holdout_solver_metrics"
+    ],
+    "selection": "For each d and family minimize development median branch-summed F4 cells; ties use charged attempts, induced width, then lexical order. Select family by complete cold/64/1024 cost vector and freeze plan.json before holdout.",
+    "holdout_requires_committed_plan": true
+  },
+  "solver": {
+    "name": "msolve",
+    "version": "0.6.5",
+    "source_commit": "5e72b9d99eaea55fe87eb8ac945ec9e914a69327",
+    "binary_sha256": "c8720062a75b83333b79b679fa7acab6d26b77153180a8a0ab786847f4291b92",
+    "flint_shared_object_sha256": "755316507aa3e311d42b8ed441fc4b0e3321a135692962980e2504b22fe3aaa6",
+    "arguments": ["-t", "1", "-v", "2", "-P", "1"],
+    "first_genericity_mode": 0,
+    "single_recovery_genericity_mode": 2,
+    "maximum_attempts": 2,
+    "threads": 1
+  },
+  "accounting": {
+    "target_counts": [1, 64, 1024, "complete-cell"],
+    "retained_wire_charges_all_four_branches": true,
+    "contracted_wire_charges_all_lifts_and_sign_recovery": true,
+    "deduplicate_after_witness_recovery_only": true,
+    "metrics": [
+      "planner_operations",
+      "compiler_operations",
+      "f4_cells",
+      "f4_rounds",
+      "f4_max_degree",
+      "charged_attempts",
+      "peak_rss_bytes",
+      "projected_candidates",
+      "failed_lifts",
+      "extra_fibers",
+      "field_adds",
+      "field_muls",
+      "field_inversions",
+      "group_additions",
+      "relation_checks",
+      "rank"
+    ]
+  },
+  "gate": {
+    "maximum_component_ratio": 0.9,
+    "paired_bootstrap_upper_ratio": 0.9,
+    "bootstrap_resamples": 20000,
+    "bootstrap_seed": 20261210,
+    "require_holdout_slope_not_worse": true,
+    "require_exact_solution_relation_and_rank_equality": true,
+    "outcomes": [
+      "RETAIN_COMPONENT_LEAD",
+      "ENGINEERING_ONLY",
+      "KILL_PRESENTATION_LEAD",
+      "INCOMPLETE"
+    ]
+  },
+  "storage": {
+    "compact_artifacts": "git",
+    "s3": "forbidden-by-user-for-this-study"
+  }
+}
