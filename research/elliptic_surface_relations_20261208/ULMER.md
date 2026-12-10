@@ -1158,3 +1158,254 @@ are reported separately. The derivation bounds the evaluator
 at soft-O(√r), and the replay checks exactness. The existing
 pairing-transfer fixture is the scalar-recovery reference for
 this embedding-degree-four family.
+
+### Support of shifted marking characters
+
+Fix one active A and a prime-order subgroup H=⟨G⟩. Choose a
+generator ζ of μ_r for describing labels. Write a_j in F_r
+for the exponent of the reduced mark
+(x(A+[j]G)/x(A))^((p²+1)/r) in this generator. A product of
+shifted marks with fixed exponents e_j gives, up to a known
+constant, the label b_k=∑_j e_j a_(k+j) at target [k]G.
+
+In the group algebra R=F_r[τ]/(τ−1)^r, put
+A(τ)=∑_j a_j τ^j and B(τ)=∑_k b_k τ^k. Then
+B=A·∑_j e_j τ^(-j). The constant sequence is represented
+by (τ−1)^(r−1), and the index sequence by
+−τ(τ−1)^(r−2). A nonconstant affine output therefore has
+valuation exactly r−2 at τ=1. If v is the valuation of
+A, the exponent polynomial must have valuation r−2−v.
+When v≥r−1, a nonconstant affine output is impossible.
+
+A polynomial with m nonzero coefficients at distinct
+indices modulo r has valuation at most m−1. Otherwise
+its first m Hasse derivatives at 1 would vanish. The
+coefficient matrix is invertible by the Vandermonde
+determinant, since the polynomials binom(j,i) for
+0≤i<m give a basis in j of degrees below m. Hence the
+minimum number of nonzero exponents for a nonconstant
+target character is exactly r−1−v when v≤r−2. The exponent
+polynomial (τ−1)^(r−2−v) attains the bound. In particular,
+a nonidentity generator multiplier in the full weighted
+construction is equivalent to v=0. In that case every
+exponent vector giving a nonconstant character is itself
+affine and uses r−1 marks.
+
+There is also a geometric bound on every correlation,
+including correlation with the trivial character. Set
+d=p²+1 and let u be the normalized rational product in P
+before raising to d/r. Coefficient conjugation by π²
+inverts u, so it defines a map to the norm-one torus
+obtained by restriction of scalars from F_(p²) to F_p.
+Write u₀ and u₁ for its first two split coordinates over
+the algebraic closure. In these coordinates Frobenius
+sends (a,b) to (b^(−p),a^p). The Lang equation with value
+(u₀,u₁) has a^d=u₁^p/u₀ after eliminating b. Its order-r
+quotient is the Kummer cover z^r=u₁^p/u₀. The character
+of order r on the torus gives the trace of the corresponding
+rank-one sheaf, up to the choice of generator.
+
+For a shifted mark with exponent nonzero modulo r, the
+divisor of u₁^p/u₀ has coefficients ±2e_j and ±2pe_j
+in the four translated orbits based at −A, T−A, −πA,
+and T−πA. These orbits are disjoint. In fact
+δ=A−πA satisfies πδ=−δ−T. If δ were in H+⟨T⟩,
+it would be rational and [2]δ=T, which is impossible
+in H+⟨T⟩. Together with T outside H this accounts for
+all possible intersections. There are exactly 4m
+geometric branch points when m exponents are nonzero
+modulo r. The listed points are nonrational.
+
+Twisting by a character of E(F_p) uses an unramified
+rank-one sheaf from the Lang isogeny of E. The twist
+retains its 4m tame branch points and stays geometrically
+nontrivial. On the punctured genus-one curve, the
+Grothendieck–Ogg–Shafarevich formula gives dimension 4m
+for compactly supported first cohomology. Deligne's
+weight bound gives a trace-sum bound of 4m√p.
+Restricting the sum to H averages the same bound over
+the characters of E(F_p)/H after extending the given
+character of H to E(F_p). Thus for every character ψ of H,
+
+```text
+|∑_(P∈H) χ(u(P)) ψ(P)^−1| ≤ 4m√p.
+```
+
+An exact target character up to a constant has correlation
+r with one ψ. Thus it needs m≥r/(4√p), which is Ω(√r) at
+bounded cofactor. This is a support bound for fixed shifted
+products. The block evaluator can still use fewer operations
+than evaluating every term individually.
+[Deligne, La conjecture de Weil II](https://doi.org/10.1007/BF02684780)
+
+The same geometric estimate applies to several fixed active
+calibrations. Absorb every rational shift into its calibration
+point. Since π²A=A+T, each such point has a four-point
+Frobenius orbit. On rational inputs the marks of conjugate
+calibrations are successive p-th powers. Fold the four
+exponents into e₀+pe₁−e₂−pe₃ modulo r. A surviving orbit
+contributes its four branch points, and distinct orbits give
+disjoint point sets. The estimate then uses the number of
+surviving orbits in place of m. A product with every orbit
+canceled is the constant identity.
+
+The native replay checks 112 sparse products across 28
+calibrations on the fourteen cofactor fibers. Exact branch
+support is 4m throughout, and the numerical correlations
+with every subgroup character are below the bound. For
+32 products the bound is strictly below r. None of the
+112 gives an exact character. In 27 calibrations v=0,
+and the minimum requires r−1 marks. The remaining
+calibration at p=157 has v=1. There the usual index
+weights give a constant, while the 15-term minimal
+product gives a nonconstant character. All 28 minimum
+controls match the formula. The replay enumerates the
+finite-field log labels for grading and checks the Frobenius
+label equality at all 21,076 orbit inputs.
+
+### Low-ramification norm-one readouts
+
+Let u be any fixed rational map from the target curve to
+the same norm-one torus. Suppose u is defined throughout
+the rational subgroup H. As above, let v=u₁^p/u₀ and let s
+count the geometric points at which the Kummer cover z^r=v
+ramifies. If s>0, extend the rank-one sheaf across every
+unramified point before applying the character-sum argument.
+Twists by characters of the rational curve group have the
+same ramification. The bound on each correlation on H is
+s√p, so an exact target character requires s≥r/√p in this case.
+
+The same argument bounds partial agreement. For any fixed
+phase in μ_r and any character of H, expand the agreement
+indicator into the r powers of their label ratio. The
+zeroth power contributes one point after division by r.
+Each nonzero power has the same s branch points, since r
+is prime. Hence there are at most 1+(1−1/r)s√p agreements
+with a given affine character. At bounded cofactor,
+agreement on a constant fraction of H therefore needs
+Ω(√r) branch points in the ramified case.
+
+When s=0, write div(v)=rD over K=F_(p⁴). The degree-zero
+divisor D is rational over K. Its class Z in E(K) is killed
+by r. The difference D−[Z]+[O] is a principal K-rational
+divisor, so v is a constant times a Miller function f_(r,Z)
+times an r-th power over K. For any rational offset R for
+which both evaluations are defined and nonzero, reduction
+on the divisor [R+Q]−[R] therefore gives
+
+```text
+(v(R+Q)/v(R))^((p⁴−1)/r) = Tate_K(Z,Q).
+```
+
+Here Q is rational and the second pairing argument is the
+class of that degree-zero divisor. At a rational point,
+u₁=u₀^p and u₀^(p²)=u₀^(-1), so v=u₀^(-2). If
+χ(u)=u₀^((p²+1)/r), then
+
+```text
+(χ(u(R+Q))/χ(u(R)))^4 = Tate_K(Z,Q).
+```
+
+The factor four follows from −2(p²−1)≡4 modulo r, since
+p²≡−1 modulo r. Four is invertible modulo r. The rational
+Frobenius component of Z pairs trivially with rational Q,
+by choosing a rational degree-zero evaluation divisor.
+Only the complementary component can contribute to the
+normalized value. This identifies the value of an unramified
+readout. Computing its class from a description of u may
+require separate work.
+
+For a control, start with the Miller function f_(r,B) and
+form u from its π² coefficient conjugate divided by itself.
+Then the class from the Kummer formula is
+p(π³B−πB)−(π²B−B). It is O when B is rational and [4]B when
+B is on the complementary p-eigenspace. The native companion
+to the existing transfer fixture checks both cases on all 72
+synthetic fibers. It uses offsets T and T+G, and moves each
+by the same nonzero target. All 288 normalized label ratios
+match the Tate comparison. The complementary arm has
+nonidentity values on every fiber, and the rational arm has
+the identity. The replay checks equality of the readouts
+without solving for the target scalar.
+
+### Adaptive sheets of an algebraic marking lift
+
+Let ρ:C→E be a finite separable map of degree b between
+smooth geometrically connected curves over F_p. Let C have
+genus g and let a rational norm-one marking on C have s
+geometric branch points in its order-r Lang cover. For
+a query P in H, a selector may choose any rational lift
+above P where the marking is defined. Write M for the
+number of rational source points above H, so M≤br.
+
+Fix a character ψ of H and extend it to an order-dividing-r
+character of E(F_p). Let L be the marking's rank-one sheaf
+and L_ψ the Lang sheaf of that extension. If
+L ⊗ ρ*L_ψ^−1 is geometrically nontrivial, so are its
+nonzero powers below r. Pulling back cofactor characters
+does not cancel this nontriviality, since their orders
+are prime to r. All these twists have the same s tame
+branch points. Apply the trace-sum bound on C and average
+over the cofactor characters to restrict to ρ^−1(H).
+Expanding the agreement indicator in the r powers of the
+label ratio then bounds the number of agreeing lifts,
+and hence the number of targets with any agreeing lift, by
+
+```text
+M/r + (1−1/r)(2g−2+s)√p.
+```
+
+The bound holds for every fixed phase multiplying ψ.
+It allows any coordinate-based choice of lift. In particular,
+a prime-to-r isogeny between curves of rational order hr
+has at most h rational kernel points. Its restriction
+over H therefore gives M/r≤h, even if the isogeny is
+presented as a long tower of larger geometric degree.
+
+In the exceptional case, the marking sheaf is geometrically
+the pullback of the target Lang character. Write v_C for the
+marking's Kummer function and v_E for a Kummer representative
+of that character over K=F_(p⁴). Then v_C differs from
+ρ*v_E by a geometric r-th power. Taking the norm shows
+that N(v_C) differs from v_E^b by an r-th power over the
+algebraic closure. In particular div(N(v_C)) is divisible
+by r, since the character on E is unramified. The quotient
+ρ*N(v_C)/v_C^b is an r-th power up to a constant over K.
+Indeed the divisor of a geometric r-th root is K-rational,
+so a principal generator descends by Hilbert 90.
+Consequently, normalized labels at rational lifts agree
+after b-th powering with the label from the torus norm
+on E. The latter has the unramified pairing formula above.
+For r coprime to b, this identifies the normalized
+readout as a pullback of the base pairing on its domain.
+
+The replay uses two quadratic covers of the square
+Legendre fiber. On the genus-one normalization of w²=x,
+the equation is v²=(w²+1)(w²+t) and (x,y)=(w²,wv).
+Every nonzero point of H has square x because it is
+a double and the duplication formula gives x([2]P)
+as a rational square. Both points above infinity are
+rational as well. The genus-two control is obtained from
+w²=x−c with c=x(G). Here the cover branches at ±G.
+
+Let α be the x-coordinate of an active mark with four
+distinct conjugates. Use u=(w+α^(p²))/(w+α). Its Kummer
+function has eight simple branch points, two above each
+of the four conjugate w-values, on either source curve.
+Across a pair of sheets the exact torus norm is
+
+```text
+N(u) = (α^(2p²)−(x−c))/(α²−(x−c)).
+```
+
+The replay checks the norm at 31,624 finite lifted targets
+across 56 toy cover instances. The genus-one arm has two
+lifts at every one of 21,076 targets. The genus-two arm
+has at least one lift at 10,604. The grader tries every
+nonzero slope and every phase. It compares the smaller
+square root with an oracle that can choose either sheet
+for each target. Among the four largest fibers, even
+the oracle matches at most 14 targets per genus-one
+instance and nine per genus-two instance. These are
+agreement counts. The grader obtains subgroup indices
+from toy enumeration.
