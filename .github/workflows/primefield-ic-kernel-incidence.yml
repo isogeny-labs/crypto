@@ -66,7 +66,36 @@ jobs:
             "$trusted/verify-artifacts" "$trusted/test-contract.sh"
           "$exact/test-contract.sh"
       - name: Build exact native bundle and run zero-source controls
-        run: control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/build-bundle source "$SOURCE_REVISION" "$RUNNER_TEMP/protocol019-build"
+        run: |
+          set +e
+          control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/build-bundle \
+            source "$SOURCE_REVISION" "$RUNNER_TEMP/protocol019-build"
+          status=$?
+          set -e
+          if (( status != 0 )); then
+            find "$RUNNER_TEMP/protocol019-build/toolchain" -maxdepth 1 -type f \
+              -printf '%f\n' 2>/dev/null | sort || true
+            for log in "$RUNNER_TEMP/protocol019-build"/toolchain/*.log; do
+              [[ -f "$log" ]] || continue
+              echo "::group::$(basename "$log")"
+              tail -n 200 "$log"
+              echo '::endgroup::'
+            done
+            exit "$status"
+          fi
+      - name: Retain failed build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: protocol019-build-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/protocol019-build/source.sha256
+            ${{ runner.temp }}/protocol019-build/source-before.txt
+            ${{ runner.temp }}/protocol019-build/toolchain/*.log
+            ${{ runner.temp }}/protocol019-build/toolchain/*.txt
+            ${{ runner.temp }}/protocol019-build/toolchain/*.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Preserve the exact bundle modes and symlinks for transport
         run: |
           set -euo pipefail
