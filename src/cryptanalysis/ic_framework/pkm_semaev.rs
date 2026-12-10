@@ -3546,7 +3546,7 @@ impl PkmSemaevOracle {
                 }
                 (PkmMode::Chain, _) if self.balanced_tree => {
                     let leaves: Vec<_> = (0..m).map(&x).collect();
-                    affine_s3_balanced_m4(&leaves, &xr, m, a, b, p)
+                    affine_s3_balanced_m4(&leaves, &xr, n_t, a, b, p)
                 }
                 (PkmMode::Chain, _) => {
                     let u = |k: usize| Pol::var(n, n_t + k);
@@ -8022,6 +8022,36 @@ mod tests {
     /// Planted sums of three base points decompose, under F4 in both
     /// presentations and under the grid, and every returned relation sums
     /// to the target.
+    #[test]
+    fn affine_balanced_m4_kummer_planted_decompositions() {
+        let inst = instance();
+        let fb = base(&inst, 3);
+        assert!(fb.columns >= 3, "the t = 3 tower carries points");
+        let mut rng = StdRng::seed_from_u64(9);
+        for spec in [
+            "m=4,mode=chain,tree=balanced",
+            "m=4,mode=chain",
+            "m=4,mode=projective,tree=balanced",
+        ] {
+            let mut o = oracle(&inst, &fb, 4, 3, spec);
+            for _ in 0..3 {
+                let idx: Vec<usize> = (0..4).map(|_| rng.gen_range(0..fb.points.len())).collect();
+                let target = sum(&inst.curve, &fb, &idx);
+                if target.infinity {
+                    continue;
+                }
+                let mut ops = GroupOps::default();
+                let mut ctr = OracleCounters::default();
+                let got = o
+                    .decompose(&ctx(&inst), &fb, &mut ops, &mut ctr, target)
+                    .unwrap_or_else(|| panic!("{spec}: planted target not decomposed"));
+                assert_eq!(got.len(), 4);
+                assert_eq!(sum(&inst.curve, &fb, &got), target, "{spec}");
+                assert!(ops.adds > 0, "{spec}: the lift re-adds on the ledger");
+            }
+        }
+    }
+
     #[test]
     fn planted_m3_decompositions_are_found() {
         let inst = instance();
