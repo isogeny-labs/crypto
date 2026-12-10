@@ -204,3 +204,65 @@ source-step count and pins the kappa anchor end-to-end.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; integer arithmetic (i128, exact at the tested sizes).
+
+## Iteration 36 addendum — native engine evaluation, increment 2 (gate-level Sim path)
+
+`engine_sim.rs` + `crosscheck_sim.py` + `engine_sim_crosscheck.txt`: the
+gate-level Sim port (netlib.py path (b): FA -> MID -> IB -> CAR per gadget),
+the engine's actual evaluation path.
+
+- **Ported** (Rust): the Par layer (d, D, T, A1, A2, h, M, mod = 2^M+1, om
+  table, Tinv, signed) at small sizes where mod fits u32 (p=7,13: choose_par
+  D=2, M=12, mod=4097 — verified: choose_par picks D=2 for L=3,4); digits,
+  dft_const, fa_msg, mid_out, ib_out, carry_ok, gadget_accept; the witness
+  computation (iteration-35 logic) and the signed gadget builder, so the
+  binary is self-contained.
+- **Par invariants verified**: A1*A2 = T, h*A1 = D, om(0) = 1, om(T/2) = -1
+  (2D-th root of unity), at both small sizes.
+- **Cross-check: 64/64 gadget evaluations identical** vs the reference
+  Sim.gadget_accept on the same witnesses (exhaustive small-p tuples,
+  including the all_zero=true valid decomposition and the off-curve planted-R
+  rejections), with the FA/MID/IB/CAR op accounting reproduced by the Python
+  side (formula == execution count).
+- **Measurement (kappa anchor, gate-level path):** per gadget_accept at D=2:
+  FA=15, MID=29, IB=8, CAR=4, total 56 ops (averaged over the 64 gadget
+  evaluations; 48 accepts). Per-node reading: IB_ops/IB_nodes = A2, and the
+  MID/FA ops per node are formulas in (A1, A2, |bil|, |lin|, |vars|) — the
+  topology node count (iteration 32) x the per-node op formulas is the
+  measured source-step count per accept, pinning kappa end-to-end.
+
+**Remaining (named):** the mirror-size Sim run (L up to 16384 needs bignum
+arithmetic mod 2^M+1 for M up to 256 — the small-size port validates the
+structure; the mirror sizes need a bignum layer), and the full accept
+(prefix_ok + chains + all gadgets) end-to-end timing.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64/i128 arithmetic (mod 4097 exact at the tested sizes).
+
+## Iteration 37 addendum — native engine evaluation, increment 3 (full accept)
+
+`engine_sim.rs` (extended) + `crosscheck_sim.py` (extended) +
+`engine_sim_accept_crosscheck.txt`: the full accept port (netlib.py
+Sim.accept: prefix_ok + chains + all gadget_accepts), completing the native
+engine at the small sizes.
+
+- **Ported** (Rust): chain_accept (the val < bound digit-arithmetic range
+  check), chains_of (the chained variables and their bounds: x_i < B-1,
+  y_i/w_k/lam_k/sx_k/sy_k < p-1), and accept_full (prefix_ok trivial for the
+  empty prefix + chains + all gadget_accepts, short-circuit). Plus the
+  group-law point_add/tuple_sum for the VALIDACCEPT true-path case.
+- **Cross-check: identical** — 8 planted-R ACCEPT lines (all false, the
+  off-curve R rejects at xsum1; op totals 388 match the Rust short-circuit
+  accounting) + 1 VALIDACCEPT line (true: the valid decomposition
+  [(0,4),(3,6)] = (9,3) over F_13 accepted end-to-end).
+- **H1 gap closed at the small sizes:** the computable engine now runs
+  end-to-end natively (witness identities, iteration 35; gate-level Sim,
+  iteration 36; full accept, iteration 37), all cross-checked against the
+  reference.
+
+**Remaining (named):** the mirror-size Sim run (L up to 16384 needs bignum
+arithmetic mod 2^M+1 for M up to 256 — the small-size port validates the
+structure) and the full-accept end-to-end timing at the mirror sizes.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64/i128 arithmetic (mod 4097 exact at the tested sizes).
