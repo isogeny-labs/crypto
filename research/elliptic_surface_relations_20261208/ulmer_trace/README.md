@@ -53,6 +53,9 @@ cmp "$build_dir/forced_joins.out" forced_joins.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
+c++ -std=c++17 -O3 -Wall -Wextra -Werror lift_selectors.cpp -o "$build_dir/lift_selectors"
+"$build_dir/lift_selectors" < cofactor_pencil.tsv > "$build_dir/lift_selectors.out"
+cmp "$build_dir/lift_selectors.out" lift_selectors.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sampler_cost.cpp -o "$build_dir/sampler_cost"
 "$build_dir/sampler_cost" < compatible.tsv > "$build_dir/cost.out"
 cmp "$build_dir/cost.out" cost.expected
@@ -358,3 +361,12 @@ the identity, and the number of offsets checked. The final four
 fields give the reduced Tate value for the target, in the
 quartic field basis. Both offset ratios agree with that value
 after raising the torus label ratio to the fourth power.
+
+The lift selector replay uses marking and label seeds 20261208 and
+20261223. Each row gives prime, parameter, subgroup order, calibration
+index, marking draws, source genus, the shift c in w²=x−c, and geometric
+Kummer branch count. The remaining columns are targets with a lift,
+rational lifts over H, targets with distinct sheet labels, finite targets
+with a norm comparison, the best affine agreement using the smaller
+square root, the best agreement allowing either sheet, and whether
+the proved bound is strictly below r.

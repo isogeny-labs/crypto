@@ -1327,3 +1327,85 @@ match the Tate comparison. The complementary arm has
 nonidentity values on every fiber, and the rational arm has
 the identity. The replay checks equality of the readouts
 without solving for the target scalar.
+
+### Adaptive sheets of an algebraic marking lift
+
+Let ρ:C→E be a finite separable map of degree b between
+smooth geometrically connected curves over F_p. Let C have
+genus g and let a rational norm-one marking on C have s
+geometric branch points in its order-r Lang cover. For
+a query P in H, a selector may choose any rational lift
+above P where the marking is defined. Write M for the
+number of rational source points above H, so M≤br.
+
+Fix a character ψ of H and extend it to an order-dividing-r
+character of E(F_p). Let L be the marking's rank-one sheaf
+and L_ψ the Lang sheaf of that extension. If
+L ⊗ ρ*L_ψ^−1 is geometrically nontrivial, so are its
+nonzero powers below r. Pulling back cofactor characters
+does not cancel this nontriviality, since their orders
+are prime to r. All these twists have the same s tame
+branch points. Apply the trace-sum bound on C and average
+over the cofactor characters to restrict to ρ^−1(H).
+Expanding the agreement indicator in the r powers of the
+label ratio then bounds the number of agreeing lifts,
+and hence the number of targets with any agreeing lift, by
+
+```text
+M/r + (1−1/r)(2g−2+s)√p.
+```
+
+The bound holds for every fixed phase multiplying ψ.
+It allows any coordinate-based choice of lift. In particular,
+a prime-to-r isogeny between curves of rational order hr
+has at most h rational kernel points. Its restriction
+over H therefore gives M/r≤h, even if the isogeny is
+presented as a long tower of larger geometric degree.
+
+In the exceptional case, the marking sheaf is geometrically
+the pullback of the target Lang character. Write v_C for the
+marking's Kummer function and v_E for a Kummer representative
+of that character over K=F_(p⁴). Then v_C differs from
+ρ*v_E by a geometric r-th power. Taking the norm shows
+that N(v_C) differs from v_E^b by an r-th power over the
+algebraic closure. In particular div(N(v_C)) is divisible
+by r, since the character on E is unramified. The quotient
+ρ*N(v_C)/v_C^b is an r-th power up to a constant over K.
+Indeed the divisor of a geometric r-th root is K-rational,
+so a principal generator descends by Hilbert 90.
+Consequently, normalized labels at rational lifts agree
+after b-th powering with the label from the torus norm
+on E. The latter has the unramified pairing formula above.
+For r coprime to b, this identifies the normalized
+readout as a pullback of the base pairing on its domain.
+
+The replay uses two quadratic covers of the square
+Legendre fiber. On the genus-one normalization of w²=x,
+the equation is v²=(w²+1)(w²+t) and (x,y)=(w²,wv).
+Every nonzero point of H has square x because it is
+a double and the duplication formula gives x([2]P)
+as a rational square. Both points above infinity are
+rational as well. The genus-two control is obtained from
+w²=x−c with c=x(G). Here the cover branches at ±G.
+
+Let α be the x-coordinate of an active mark with four
+distinct conjugates. Use u=(w+α^(p²))/(w+α). Its Kummer
+function has eight simple branch points, two above each
+of the four conjugate w-values, on either source curve.
+Across a pair of sheets the exact torus norm is
+
+```text
+N(u) = (α^(2p²)−(x−c))/(α²−(x−c)).
+```
+
+The replay checks the norm at 31,624 finite lifted targets
+across 56 toy cover instances. The genus-one arm has two
+lifts at every one of 21,076 targets. The genus-two arm
+has at least one lift at 10,604. The grader tries every
+nonzero slope and every phase. It compares the smaller
+square root with an oracle that can choose either sheet
+for each target. Among the four largest fibers, even
+the oracle matches at most 14 targets per genus-one
+instance and nine per genus-two instance. These are
+agreement counts. The grader obtains subgroup indices
+from toy enumeration.
