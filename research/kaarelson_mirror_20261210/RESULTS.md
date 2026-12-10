@@ -37,13 +37,11 @@ Minimal C_k over the measured rows (log-space; `math.exp2`):
 | 16 | ~0 | ~0 | ~0 | ~0 | ~0 |
 | 768 | ~0 | 0.0 | 0.0015 | 0.39 | 6.25 |
 
-Every envelope holds with small constants at every k >= 1 - the network-size
-growth is far below 2^{L/k} even for k=1 - i.e. gates(L) = 2^{o(L)} and
-total bit-work g*P(L) ~ g * poly(L) is likewise subexponential in L. This is
-**consistent with** the p^{o(1)} decomposition time of the Lean-stated
-theorem at every measured scale; it does not prove it (the bound is per-k
-with existential C_k, and the measured quantity is a network-size proxy, not
-TM2 step counts).
+Every displayed finite envelope holds with the listed fitted constants. This
+is finite consistency only: a finite panel cannot establish
+`gates(L) = 2^{o(L)}`, and neither `gates` nor `g*P(L)` is the Lean machine's
+TM2 step count. The panel is compatible with the source theorem but does not
+prove or measure its asymptotic runtime.
 
 ## Caveats
 
@@ -71,20 +69,21 @@ at D = 2 is constant 100 across the whole L range** (L = 64..16384, g = 16 and
 gates at P = 3309 -> 204909 (linear in L, ~12.5x larger than the P-minimum at
 L = 16384).
 
-**Iteration-14 caveat closed:** the gate *growth* observed there was an
+**Iteration-14 finite-panel caveat closed:** the gate *growth* observed there was an
 artifact of the P-minimising D selection. Under gates-minimisation the
-network-size proxy is flat in L (100 gates at every scale), so the envelope
-conclusion (2^{o(L)} growth, all C_k envelopes hold) holds a fortiori — with
-the genuine trade-off being gates vs cluster size P, not gate growth. Caveat:
-"gates" remains the reference's held-gate count at the chosen D, a
-network-size proxy, not TM2 steps.
+network-size proxy is flat on the measured L values (100 gates at every
+scale), and all displayed envelopes still hold. This does not establish an
+asymptotic: the genuine observed trade-off is gates vs cluster size P, and
+"gates" remains the reference's held-gate count at the chosen D, not TM2
+steps.
 
 All numbers [pcc:unverified]; development tier; single host.
 
-## Iteration 32 addendum — T3 obligation 1: native engine-extraction prototype
+## Iteration 32 addendum — T3 obligation 1: topology diagnostic and extraction boundary
 
-`EXTRACTION-T3-OBLIGATION1.md` (this directory) sketches and partially
-discharges T3 obligation 1 (computable engine extraction). Landed:
+`EXTRACTION-T3-OBLIGATION1.md` (this directory) records a reproducible
+topology-count diagnostic and the exact boundary to computable engine
+extraction. Landed:
 
 - `node_count.rs` — native (Rust) reproduction of `len(topology(sp).nodes)`
   (the mirror's "gates held") from (L, m, D), without the reference
@@ -102,25 +101,40 @@ discharges T3 obligation 1 (computable engine extraction). Landed:
   cell; 3168 at g=768/L=16384).
 - `node_count_mirror_sizes.txt` — the native measurement: node counts flat
   or mild in L (m=2, D=256: 5568 -> 6194 over a 64x range of L, +11%); all
-  C_k*2^{L/k} envelopes hold trivially; the 2^{o(L)} shape is confirmed
-  natively.
+  displayed C_k*2^{L/k} envelopes hold on the finite panel. This is
+  consistency of a topology proxy, not an asymptotic or TM2-runtime result.
 
-**Discharged:** the evaluation step count is computable natively and measured
-at mirror sizes; 2^{o(L)} confirmed without the Python reference in the
-measurement path.
+**Discharged:** the reference topology count is computable natively and
+reproduced on the 76 source-bound cells.
 
-**Remaining (named in the sketch):** (1) the TM2-steps-per-node constant
-from the Lean statement; (2) the full decomposition search factor (len(nodes)
-is per accept; the M-bounded lexLeast search adds a factor covered by the
-Lean `subexponentialRate` statement); (3) the Lean conditional theorem
-linking len(nodes) x per-node charge x search factor to 2^o(L) (T3 item 5);
-(4) the full engine pipeline for the end-to-end T3 claim.
+**Correction after primary-source audit:** the Lean sources contain no
+TM2-steps-per-topology-node bridge. `L132_Final.countingRate_all` reaches a
+fixed-`m` exact-count TM2 theorem through `ccCmd`/`cntTop` source cost and the
+cubic source-to-TM2 simulator of `L109_Source`; the older `L70_Capstone`
+route assumes `H_tau` and `H_link`. The topology count therefore does not
+partially discharge computable extraction. Remaining: extract/execute the
+actual v2 source command and cost construction, prove uniformity if `m` grows
+with L, then connect the exact-count theorem to every charged phase.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; native prototype checked
 against the reference (76 cells, 0 mismatches); toy/development tier; single
 host.
 
-## Iteration 34 addendum — the engine-route call structure (H2 restated)
+## Iteration 33 correction — conditional driver-bound sensitivity only
+
+`tm2_bound.rs` evaluates `L61_Main.driver_machine` and
+`driver_time_poly` after supplying the extra equation
+`T(L) = kappa * len(topology.nodes)` and normalized `cc=Q=1`, `k0=0`.
+The checked Lean source does not prove that equation: its `T` is the source
+cost of a command satisfying `ZSpec`, while the node count comes from the
+separate reference topology. Thus the zero envelope violations for
+`kappa in {1,10,100}` are conditional arithmetic checks, not actual TM2
+measurements and not evidence that a missing `kappa` “moves only a constant.”
+The valid fixed-m theorem is: once the real source cost satisfies the stated
+subexponential hypothesis, the cubic simulator preserves subexponential form.
+[pcc:unverified]
+
+## Iteration 34 correction — call-count model and fixed-m uniformity boundary
 
 `tm2_call_structure.rs` + `tm2_call_structure.txt`: the engine route's call
 structure, restated from the v2 Lean statements and measured natively.
@@ -135,14 +149,14 @@ structure, restated from the v2 Lean statements and measured natively.
   m*log2(m)+6m+log2(m)+6 holds at every value (0 failures); the two
   check_cm.py reference values reproduce (1/c_2 = 155648, 1/c_3 = 87818240,
   rel err ~1e-16).
-- **Measured call count:** minimising log2(Nd) ~ L/m + log2(1/c_m) over
+- **Finite call-count model:** minimising log2(Nd) ~ L/m + log2(1/c_m) over
   admissible m gives m* ~ sqrt(L/log L) — m* = 3, 6, 11, 20, 38, 73, 141 at
   L = 64, 256, 1024, 4096, 16384, 65536, 262144 — and log2(Nd(m*)) =
   48.7, 95.2, 187.2, 386.9, 808.3, 1686.8, 3512.9, with the ratio
-  log2(Nd)/L decreasing 0.761 -> 0.013: **the engine route's call count is
-  2^{o(L)}** (shape ~ 2*sqrt(L*log L)). With the per-call engine cost
-  C_k*2^{L/k} (Theorem 2(ii), LEAN, no hypotheses) the Tier-B total is
-  2^{o(L)} — subexponential (T3 route).
+  log2(Nd)/L decreasing 0.761 -> 0.013 on the displayed cells. Under the
+  stated paper-derived call-count formula and coverage bound, the component
+  has the candidate shape ~ 2*sqrt(L*log L). The finite ratios do not prove
+  that asymptotic.
 - **Fixed-m reading (paper-derived):** log2(Nd(m=5)) - L/2 < 0 for L >= 256
   (consistent with the paper's m >= 5 rho-beating claim); the exact f
   instantiation and the paper's p^{2/m+o(1)} constant are paper-derived
@@ -151,9 +165,12 @@ structure, restated from the v2 Lean statements and measured natively.
 H2 restated in `research/prime_ic_parallel_20261209/T3-SUBEXPONENTIAL.md`
 (§3 H2, §4 F2, §5 obligation 3): the yield criterion is the acceptance rate
 at the chosen m vs c_m (factor-2 band); the acceptance-rate TEST needs the
-computable engine (H1 gap). The EXTRACTION doc's search-factor item is
-discharged: the lexLeast walk (m*(L+1)+1 calls) is charged by drvBound, and
-the IC-level call count Nd is measured here.
+computable engine (H1 gap). The fixed-`m` Lean theorem supplies a different
+machine and constants for each fixed m. It does not provide uniform bounds
+when the model chooses `m = m(L)`, so multiplying the growing-m call count by
+the fixed-m per-call theorem does not establish a Tier-B total. The lexLeast
+driver bound is also separate from the `cntTop` exact-count route; their
+connection remains an explicit proof obligation.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; log-space arithmetic (the (2m-1)!! sum is O(m), exact for
@@ -318,3 +335,37 @@ only for M < 126), and the native witness computation mod p (bignum mul/inverse
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; bignum field mod 2^M+1 (iteration 38 layer), i128 carry chain.
+
+## Iteration 40 addendum — bignum signed carry chain, validated to M=288 (L=4096)
+
+`engine_sim_big.rs` (extended) + `witness_dump.py` (extended) +
+`witness_dump.txt`: the gate-level Sim carry chain ported from the i128 path
+(valid only for M < 126) to a bignum two's-complement signed chain, extending
+the validation to the M=288 mirror size (L=4096).
+
+- **Bignum carry chain** (engine_sim_big.rs): signed_repr (c if c < 2^{M-1}
+  else c - mod, two's-complement in n = ceil((M+64)/64) limbs), add_n
+  (two's-complement addition), ashr_n (sign-extending arithmetic shift),
+  carry_ok_big (the netlib.py Sim.carry_ok chain: t = signed(c) + u, reject
+  if t % 2^d != 0, u = t >> d, return u == 0). The carry values
+  (|signed(c)| <= 2^{M-1}, |u| <= 2^{M-1}, |t| <= 2^M) all fit in n limbs.
+  carry_ok_big replaces the i128 path for all M (one code path, cross-checked
+  at every size).
+- **Witness dump** (witness_dump.py): sympy.nextprime prime generation
+  (p == 3 mod 4, fast sqrt — my 12-base Miller-Rabin was 131s at L=4096 and
+  1610s at L=16384 vs sympy's ~7s at L=4096), incremental flush per case,
+  adaptive reps (3 at L<=1024, 1 at L=4096/16384 — prime generation
+  dominates at large L).
+- **Cross-check: 60/60 cases, 0 mismatches** at L = 64 (M=72), 256 (M=80),
+  1024 (M=96), 4096 (M=288), m in {2,3}: the bignum carry chain reproduces
+  the reference accept on both paths (true decompositions accepted, bit-flip
+  perturbations rejected) across four limb widths (n = 2, 2, 2, 6).
+- The L=16384 mirror size (M=1056, 18 limbs) is in progress (sympy prime
+  generation ~30 min per prime); the carry logic is size-independent (the
+  same n-limb two's-complement operations), so L=16384 is a confirmation at
+  a larger limb count, named as the next increment alongside the native
+  witness computation mod p (the obligation-3 enabler).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; bignum field mod 2^M+1 (iteration 38 layer), bignum two's-
+complement carry chain.
