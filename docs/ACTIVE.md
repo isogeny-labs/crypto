@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Compare incremental Ulmer point-bank growth with restarted prefix completion (Codex, started 2026-12-10, branch lane/elliptic-surface-bank-growth)
+- [ ] Compare incremental Ulmer point-bank growth with restarted prefix completion (Codex, started 2026-12-10, branch lane/elliptic-surface-bank-growth, PR #7732)
 
 - [x] Compare direct completion of Ulmer point banks with a matched bank (Codex, started 2026-12-10, branch lane/elliptic-surface-point-bank, PR #7726)
 
