@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Compare subfield calibration signs and priced seed-to-rank replay (Codex, started 2026-12-10, branch lane/elliptic-surface-subfield-calibration, PR #7735)
+- [x] Compare subfield calibration signs and priced seed-to-rank replay (Codex, started 2026-12-10, branch lane/elliptic-surface-subfield-calibration, PR #7735)
 
 - [x] Compare incremental Ulmer point-bank growth with restarted prefix completion (Codex, started 2026-12-10, branch lane/elliptic-surface-bank-growth, PR #7732)
 
