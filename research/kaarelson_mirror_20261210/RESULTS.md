@@ -548,3 +548,29 @@ small-size baseline only.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; p=37 measurement reference-based.
+
+## Iteration 47 addendum — native counting-oracle building block (m=2)
+
+`engine_count.rs` + `crosscheck_engine_count.py` + `engine_count_validation.txt`:
+the first native piece of the counting oracle — the m=2 decomposition count
+via factor-base enumeration + the elliptic group law.
+
+- **Native m=2 counting oracle** (engine_count.rs): the factor-base
+  enumeration (points with x < B, modular sqrt by enumeration at small p) +
+  the elliptic group law (point addition, doubling, negation, point at
+  infinity; clean i128 modular helpers) + the generic ordered-pair count
+  Zc(R) = |{(P0,P1) in F^2 : P0+P1 = R, x(P0) != x(P1)}|.
+- **Cross-check: 141/141 curve points, 0 mismatches** vs the reference
+  brute-force generic count (brute_force.distribution) at p=37 (a=2,b=5),
+  p=13 (a=2,b=3), p=101 (a=3,b=7), all m=2 — every curve point R: native
+  Zc(R) == reference len(gen[R]). This validates the native group law +
+  factor-base enumeration, the building blocks the ETH counting engine and
+  the lexLeast walk require.
+- **Scope (honest):** this is the m=2 building block (O(|F|^2) enumeration),
+  NOT the efficient ETH engine (the edge network value, p^{o(1)}, per
+  edge_value/forced_value) and NOT the lexLeast prefix walk. The general-m
+  count, the lexLeast walk, and the mirror-size (p ~ 2^L) counting need the
+  ETH engine — scoped in ENGINE-SEARCH-SCOPE.md §7-§8, for iteration 48+.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 group law (p < 2^63); enumeration sqrt (small p).
