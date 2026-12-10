@@ -316,6 +316,22 @@ theorem graphParameterSolutionSet_finite [Finite K]
     exact ⟨h.1, hExact t h.1, h.2⟩
   exact (Set.toFinite exactSet).subset hsubset
 
+omit [Fintype Ω] [DecidableEq Ω] in
+/-- Exact rank makes projection from parameter/graph solutions to parameters
+injective: an admitted parameter has at most one graph witness. This is the
+formal bridge used when comparing a solver's projected parameter set with the
+independent exhaustive census. -/
+theorem graphParameterSolutionSet_fst_injOn
+    (q : ℕ) (N : K × K × K → Matrix Ω (ι ⊕ κ) K)
+    (hExact : ∀ t, ThreeFieldEquations q t → (N t).rank = Fintype.card ι) :
+    Set.InjOn Prod.fst (graphParameterSolutionSet q N) := by
+  rintro ⟨t, Z⟩ hZ ⟨u, W⟩ hW htu
+  dsimp only at htu
+  subst u
+  have hGraph : Z = W := matrixGraphSolution_unique (N t)
+    (hExact t hZ.1) hZ.2 hW.2
+  simp [hGraph]
+
 end FiniteParameters
 
 end KernelIncidence

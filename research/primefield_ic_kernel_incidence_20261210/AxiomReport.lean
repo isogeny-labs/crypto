@@ -20,3 +20,4 @@ make the per-endpoint foundation visible in the retained build log.
 #print axioms KernelIncidence.exists_matrixGraphSolution_iff_schur_zero
 #print axioms KernelIncidence.existsUnique_matrixGraphSolution_iff_schur_zero
 #print axioms KernelIncidence.graphParameterSolutionSet_finite
+#print axioms KernelIncidence.graphParameterSolutionSet_fst_injOn

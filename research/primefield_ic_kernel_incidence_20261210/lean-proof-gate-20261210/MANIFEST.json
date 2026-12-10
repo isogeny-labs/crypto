@@ -1,22 +1,22 @@
 {
   "schema": "primefield-ic-kernel-incidence-lean-gate/v1",
   "protocol_id": "PRIMEFIELD-IC-KERNEL-INCIDENCE-019",
-  "created_utc": "2026-12-10T20:20:11Z",
+  "created_utc": "2026-12-10T22:33:37Z",
   "command": "tools/lean/proof-gate.sh --out research/primefield_ic_kernel_incidence_20261210/lean-proof-gate-20261210 research/primefield_ic_kernel_incidence_20261210",
   "toolchain": "leanprover/lean4:v4.34.1",
   "lean_commit": "5045d0056413266e57c625dcd7c365b10e377c52",
   "mathlib_commit": "d13f23b723b8a846827a245b89c10fc7d3f11612",
   "result": "PASS",
-  "theorems_audited": 37,
+  "theorems_audited": 38,
   "failures": 0,
   "trusted_native": 0,
   "receipt_root": "research_primefield_ic_kernel_incidence_20261210",
   "files_sha256": {
     "status": "c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431",
-    "build.log": "5c873b707d7739c1a5482aa3d304628d099598fc9237eb8e0224a2219dd10da4",
-    "source-build.log": "dc9034a77783134250e516f4b84ce80df850f6338b98891a9f8429d1d667ed36",
+    "build.log": "e3606b0361173bc92c04ebadafaaeb8486ab5024a9c7f14e7d9566a92cade8ca",
+    "source-build.log": "ae15e98b1020134a8173e5c3cac9cde6da84229c4408d5e07c604043d6c51b48",
     "source-attempt.log": "0eab7c1bb611cd5ddf95e4a76d153a9a22d48f9d8abe2bc0344296fb8feb0c36",
-    "audit.log": "a00bb220c4f2e3c9b8c2efc6104682be0ebccbc0d4b90172fede6c3a54666df6",
+    "audit.log": "59a674f7e7772a034b009826e22ea7880995171bef68b504a6edd739038cb24e",
     "cache.log": "29e284dc7d8024aa6a333a92d0b23035028d78ada47b37f7dd77d8e1a0293483"
   },
   "scope_limit": "Formal linear-algebra obligations only; no empirical-pencil, solver-completeness, runtime or ECDLP-complexity claim."

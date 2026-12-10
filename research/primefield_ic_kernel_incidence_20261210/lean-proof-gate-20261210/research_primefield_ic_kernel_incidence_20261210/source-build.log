@@ -70,6 +70,7 @@ info: AxiomReport.lean:21:0: 'KernelIncidence.existsUnique_matrixGraphSolution_i
  Classical.choice,
  Quot.sound]
 info: AxiomReport.lean:22:0: 'KernelIncidence.graphParameterSolutionSet_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: AxiomReport.lean:23:0: 'KernelIncidence.graphParameterSolutionSet_fst_injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 Build completed successfully (8928 jobs).
 Build completed successfully (8924 jobs).
 ⚠ [8926/8927] Replayed FractionFreeSchur

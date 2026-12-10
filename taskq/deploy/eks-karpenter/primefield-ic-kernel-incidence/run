@@ -66,7 +66,7 @@ cp "$bundle/build-info.json" "$bundle/PROTOCOL.md" "$bundle/FROZEN_INPUTS.json" 
   "$bundle/SOURCE_REFREEZE_7.json" "$bundle/SOURCE_REFREEZE_8.json" \
   "$bundle/SOURCE_REFREEZE_9.json" "$bundle/SOURCE_REFREEZE_10.json" \
   "$bundle/SOURCE_REFREEZE_11.json" "$bundle/SOURCE_REFREEZE_12.json" \
-  "$bundle/SOURCE_REFREEZE_13.json" \
+  "$bundle/SOURCE_REFREEZE_13.json" "$bundle/SOURCE_REFREEZE_14.json" \
   "$bundle/source.sha256" "$output/"
 [[ -f "$bundle/runtime-packages.txt" ]] && cp "$bundle/runtime-packages.txt" "$output/"
 "$verifier" audit-custody "$bundle/FROZEN_INPUTS.json" "$output/custody-audit.json" \

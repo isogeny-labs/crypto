@@ -26,6 +26,7 @@ ok    KernelIncidence.graphMatrix_apply_inr  [propext, Classical.choice, Quot.so
 ok    KernelIncidence.graphMatrix_columns_linearIndependent  [propext, Classical.choice, Quot.sound]
 ok    KernelIncidence.graphMatrix_rank  [propext, Classical.choice, Quot.sound]
 ok    KernelIncidence.graphParameterSolutionSet_finite  [propext, Classical.choice, Quot.sound]
+ok    KernelIncidence.graphParameterSolutionSet_fst_injOn  [propext, Classical.choice, Quot.sound]
 ok    KernelIncidence.matrixGraphSolution_eq_schurCandidate  [propext, Classical.choice, Quot.sound]
 ok    KernelIncidence.matrixGraphSolution_iff_kernelLast_bijective  [propext, Classical.choice, Quot.sound]
 ok    KernelIncidence.matrixGraphSolution_iff_linear  [propext, Classical.choice, Quot.sound]
@@ -36,4 +37,4 @@ ok    KernelIncidence.rank_le_left_card_of_mul_graph_eq_zero  [propext, Classica
 ok    KernelIncidence.rank_preconditioned  [propext, Classical.choice, Quot.sound]
 ok    KernelIncidence.schurCandidate_matrixGraphSolution_iff  [propext, Classical.choice, Quot.sound]
 ok    KernelIncidence.toLin'_graphMatrix  [propext, Classical.choice, Quot.sound]
-audited 37 theorems in [AxiomReport, GraphKernel, KernelIncidence]; 0 failing, 0 trusted (native_decide)
+audited 38 theorems in [AxiomReport, GraphKernel, KernelIncidence]; 0 failing, 0 trusted (native_decide)
