@@ -10,6 +10,7 @@ use std::fs;
 use std::path::Path;
 
 mod analyzer;
+mod post_analysis;
 mod runner;
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -452,7 +453,7 @@ fn inspect(
 }
 
 fn usage() -> String {
-    "usage:\n  prime-gag-presentation-compiler inspect ROLE PROTOCOL FIXTURE_ROOT FRESH_OUTPUT\n  prime-gag-presentation-compiler develop REPO_ROOT PROTOCOL AMENDMENT FIXTURE_ROOT MSOLVE FRESH_OUTPUT\n  prime-gag-presentation-compiler plan REPO_ROOT PROTOCOL AMENDMENT DEVELOPMENT_ROOT FRESH_PLAN\n  prime-gag-presentation-compiler holdout REPO_ROOT PROTOCOL AMENDMENT COMMITTED_PLAN FIXTURE_ROOT MSOLVE FRESH_OUTPUT".into()
+    "usage:\n  prime-gag-presentation-compiler inspect ROLE PROTOCOL FIXTURE_ROOT FRESH_OUTPUT\n  prime-gag-presentation-compiler develop REPO_ROOT PROTOCOL AMENDMENT FIXTURE_ROOT MSOLVE FRESH_OUTPUT\n  prime-gag-presentation-compiler plan REPO_ROOT PROTOCOL AMENDMENT DEVELOPMENT_ROOT FRESH_PLAN\n  prime-gag-presentation-compiler holdout REPO_ROOT PROTOCOL AMENDMENT COMMITTED_PLAN FIXTURE_ROOT MSOLVE FRESH_OUTPUT\n  prime-gag-presentation-compiler analyze-holdout REPO_ROOT PLAN HOLDOUT_ROOT SEMANTIC_RESULT FRESH_OUTPUT".into()
 }
 
 fn main() {
@@ -497,6 +498,17 @@ fn main() {
                 Path::new(plan),
                 Path::new(fixture_root),
                 Path::new(msolve),
+                Path::new(output),
+            )
+        }
+        [_, command, repo_root, plan, holdout_root, semantic_result, output]
+            if command == "analyze-holdout" =>
+        {
+            post_analysis::analyze_holdout(
+                Path::new(repo_root),
+                Path::new(plan),
+                Path::new(holdout_root),
+                Path::new(semantic_result),
                 Path::new(output),
             )
         }
