@@ -151,6 +151,7 @@ struct SelectedPlan {
     d: usize,
     family: String,
     variable_order: Vec<String>,
+    selection_reason: String,
     canonical_reference_family: String,
     canonical_reference_order: Vec<String>,
 }
@@ -608,19 +609,29 @@ fn choose_families(vectors: &[FamilyVector]) -> Result<Vec<SelectedPlan>, String
                     .iter()
                     .zip(left_points)
                     .any(|(right, left)| *right < left);
-            let winner = match (left_dominates, right_dominates) {
-                (true, false) => left,
-                (false, true) => right,
-                _ => {
-                    return Err(format!(
-                        "d={d} has no unique componentwise F4 winner across cold/64/1024/complete"
-                    ))
-                }
+            let (winner, selection_reason) = match (left_dominates, right_dominates) {
+                (true, false) => (
+                    left,
+                    "unique componentwise F4 winner across cold, 64, projected 1024 and complete accounting",
+                ),
+                (false, true) => (
+                    right,
+                    "unique componentwise F4 winner across cold, 64, projected 1024 and complete accounting",
+                ),
+                _ => (
+                    candidates
+                        .iter()
+                        .copied()
+                        .find(|candidate| candidate.family == Family::RetainedWire.as_str())
+                        .ok_or("missing canonical retained-family fallback")?,
+                    "no componentwise F4 winner; conservative fallback to the canonical retained family",
+                ),
             };
             Ok(SelectedPlan {
                 d,
                 family: winner.family.clone(),
                 variable_order: winner.selected_order.clone(),
+                selection_reason: selection_reason.into(),
                 canonical_reference_family: Family::RetainedWire.as_str().into(),
                 canonical_reference_order: vec!["x".into(), "z".into(), "m".into()],
             })
@@ -723,7 +734,7 @@ pub fn freeze_plan(
         family_quotient_failures: 0,
         incomplete_rows: 0,
         order_selection_rule: "per (d,family): minimum exact median branch-summed F4 cells; ties by total charged attempts, maximum induced width, lexical order",
-        family_selection_rule: "per d: unique componentwise minimum F4 cells at cold, 64-target, projected-1024-target and complete-development accounting; every non-F4 component remains a holdout decision gate",
+        family_selection_rule: "per d: select a unique componentwise minimum F4 family at cold, 64-target, projected-1024-target and complete-development accounting; if neither family dominates, conservatively retain the canonical retained-wire family; every non-F4 component remains a holdout decision gate",
         target_accounting_rule: "sort by public (cell,control_name,target_index); cold takes first group per cell; 64 takes first 64 per cell; 1024 is each complete-cell mean times 1024 with integer ceiling; complete takes every group",
         random_control_rule: "SHA-256 of canonical support signature, decimal seed 20261210 and family; big-endian digest modulo legal-order count",
         random_control_seed: 20_261_210,

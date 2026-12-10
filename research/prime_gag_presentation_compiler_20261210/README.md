@@ -70,10 +70,13 @@ No holdout path was opened. [pcc:unverified]
 
 Development exposes a real heavy-tail boundary. Contraction is the unique
 F4 winner at cold, 64-target, projected-1,024-target and complete accounting
-for `d=3,4`. At F83/`d=5`, however, 95 of 234 contracted target groups require
-genericity recovery: contracted median cost is only 8,501 cells, but its
-13,793,055-cell complete total is 1.094 times the best retained total. The
-plan analyzer therefore selects contraction only at `d=3,4` and retains the
-slope wire at `d=5`; it records every non-F4 metric for the final componentwise
-gate. The holdout runner evaluates all legal orders diagnostically but refuses
-to start until that generated `plan.json` is committed and hash-bound.
+for `d=3`. At `d=4`, contraction wins every amortized horizon but loses the
+cold horizon (40,510 versus 23,064 cells), so neither family dominates and the
+planner conservatively retains the canonical family. At F83/`d=5`, 95 of 234
+contracted target groups require genericity recovery: contracted median cost
+is only 8,501 cells, but its 13,793,055-cell complete total is 1.094 times the
+best retained total. Retained wire dominates all four F4 horizons there. The
+plan therefore contracts only at `d=3` and retains the slope wire at `d=4,5`;
+it records every non-F4 metric for the final componentwise gate. The holdout
+runner evaluates all legal orders diagnostically but refuses to start until
+that generated `plan.json` is committed and hash-bound.
