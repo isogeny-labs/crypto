@@ -264,10 +264,96 @@ mod tests {
         assert_eq!(k[5], 2, "beta* = (1,0,1) carries k = 2 mod 4");
     }
 
+    /// Sigma (section-vs-series phase) search: theta^B(0) = sigma * theta_S0
+    /// with sigma in {+-1}^8 (theta_g's "sign choices ... searched until the
+    /// first step is consistent"). For each (sigma, epsilon): D = H(sigma*ts0);
+    /// u8 = H(D^2)/8 = null_A^2; R = epsilon * u8 * D^2; U^2 = H(R)/8 (the 8
+    /// sqrt are shared across the 256 U-sign patterns); z_B = H(s*Uroots*D^{-1})/8;
+    /// G_B = H(z_B^2); check H(G_B^2) ~ target = ts0 * H(ts0^2) * ts0
+    /// (sigma-invariant: sigma^2 = 1). k_van = 0 only (first pass).
+    /// Prints the passing (sigma, epsilon, usigns). Run with --ignored.
+    #[test]
+    #[ignore]
+    fn sigma_search_diagnostic() {
+        use crate::correspondence::level2_nulls;
+        let (t, tables, es) = ctx();
+        let sols = solve_eps(tables);
+        assert!(!sols.is_empty());
+        let mut k = sols[0];
+        if k[5] == 6 {
+            for (i, v) in k.iter_mut().enumerate() {
+                if i != 7 {
+                    *v = (*v + 4) % 8;
+                }
+            }
+        }
+        let m = level2_nulls(t, tables, &es, [0, 0, 0]);
+        let z8 = t.z8().clone();
+        let mut zp = vec![t.one()];
+        for _ in 0..7 {
+            zp.push(t.mul(zp.last().unwrap(), &z8));
+        }
+        let eight_inv = t.inv(&t.from_u64(8));
+        let kv = 0usize;
+        let ts0: Vec<El> = (0..8)
+            .map(|c| {
+                let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                t.mul(&m[c], &e)
+            })
+            .collect();
+        let ts0_sq = sq_all(t, &ts0);
+        let hts0_sq = hadamard(t, &ts0_sq);
+        let target: Vec<El> = (0..8)
+            .map(|c| t.mul(&t.mul(&ts0[c], &hts0_sq[c]), &ts0[c]))
+            .collect();
+        let mut passes: Vec<(u32, u32, u32)> = Vec::new();
+        for sigma in 0..256u32 {
+            let ts0s: Vec<El> = (0..8)
+                .map(|c| if sigma >> c & 1 == 1 { t.neg(&ts0[c]) } else { ts0[c].clone() })
+                .collect();
+            let d = hadamard(t, &ts0s);
+            if d.iter().any(|v| t.is_zero(v)) {
+                continue;
+            }
+            let d2 = sq_all(t, &d);
+            let u8: Vec<El> = hadamard(t, &d2).iter().map(|v| t.mul(v, &eight_inv)).collect();
+            let d_inv: Vec<El> = d.iter().map(|v| t.inv(v)).collect();
+            for eps in 0..256u32 {
+                let r: Vec<El> = (0..8)
+                    .map(|c| {
+                        let s = if eps >> c & 1 == 1 { t.neg(&u8[c]) } else { u8[c].clone() };
+                        // R = w * D^2 * null_A = eps * null_A^2 * D^2 = eps * u8 * D^2.
+                        t.mul(&s, &d2[c])
+                    })
+                    .collect();
+                let u2: Vec<El> = hadamard(t, &r).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                let uroots: Vec<El> = match u2.iter().map(|v| t.sqrt(v)).collect::<Option<Vec<_>>>() {
+                    Some(u) => u,
+                    None => continue,
+                };
+                // w = Uroots * D^{-1}; z_B = H(s*w)/8 for each sign pattern s.
+                let w: Vec<El> = uroots.iter().zip(d_inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
+                for us in 0..256u32 {
+                    let sw: Vec<El> = (0..8)
+                        .map(|c| if us >> c & 1 == 1 { t.neg(&w[c]) } else { w[c].clone() })
+                        .collect();
+                    let zb: Vec<El> = hadamard(t, &sw).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                    let gb = hadamard(t, &sq_all(t, &zb));
+                    let lhs = hadamard(t, &sq_all(t, &gb));
+                    if proj_eq(t, &lhs, &target) {
+                        passes.push((sigma, eps, us));
+                        println!("PASS sigma={sigma:08b} eps={eps:08b} us={us:08b}");
+                    }
+                }
+            }
+        }
+        println!("sigma-search passes: {}", passes.len());
+    }
+
     /// Kernel-sign validation at 4-torsion (non-vacuous). For s in the kernel
     /// K the structure map is a pure sign (standard form): theta^A(s) = eps*null_A
     /// with eps in {+-1}^8 (256). The doubling inversion
-    ///   R = w * D^2 * null_A;  U = sqrt(H(R)/8);  (H(U^2) = R, U = H(theta^A(t)^2))
+    ///   R = w * D^2 * null_A = eps * u8 * D^2;  U = sqrt(H(R)/8);
     ///   x^2 = H(U)/8  (theta^A(t), t = s/2, 4-torsion)
     ///   z_B = H(U * D^{-1}) / 8   (theta^B(Psi(t)), via the A-side relation)
     /// and the B-side doubling at Psi(t) (2*Psi(t) = Psi(s) = 0, so the output
