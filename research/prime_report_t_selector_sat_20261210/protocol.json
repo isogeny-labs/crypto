@@ -7,8 +7,8 @@
   "canonical_ir": {
     "curve_model": "short-weierstrass-a-minus-3",
     "semantic_unknowns": ["left_binary_index", "right_binary_index"],
-    "addition_program_id": "shortw/projective/addition/madd-2015-rcb",
-    "addition_program_sha256": "4ba5ac202b416fac73e705d194092f8176d9d71c6d9184ec3020b9897694588d",
+    "addition": "exact-homogeneous-secant-tangent-with-cancellation",
+    "addition_amendment": "PRE_SOURCE_AMENDMENT.md",
     "filter": "homogenized-power-of-two-dickson-zero",
     "require_finite_sum": true
   },

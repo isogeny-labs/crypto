@@ -12,11 +12,14 @@ Report_T(A, B) = {(i,j) : A[i] + B[j] is finite and D_K(x(A[i]+B[j])) = 0}.
 ```
 
 It does not rerun the failed eight-slot selector formula. The candidate has
-two binary indices, two public coordinate muxes, one complete RCB addition and
-a homogenized power-of-two Dickson recurrence. The direct `n^2` scan exists
-only behind the independent truth/verifier boundary.
+two binary indices, two public coordinate muxes, one exact homogeneous
+secant/tangent step and a homogenized power-of-two Dickson recurrence. The
+direct `n^2` scan exists only behind the independent truth/verifier boundary.
 
 The frozen protocol, arms, controls, stop rules and promotion boundary are in
-[`PROTOCOL.md`](PROTOCOL.md) and [`protocol.json`](protocol.json). Source and
-compact Git artifacts will land in later commits. S3 is intentionally unused.
+[`PROTOCOL.md`](PROTOCOL.md) and [`protocol.json`](protocol.json).
+[`PRE_SOURCE_AMENDMENT.md`](PRE_SOURCE_AMENDMENT.md) replaces the original RCB
+addition before source execution because the F8191 fixture has rational
+2-torsion. Source and compact Git artifacts will land in later commits. S3 is
+intentionally unused.
 

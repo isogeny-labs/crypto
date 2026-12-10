@@ -32,20 +32,29 @@ scalars, planted indices, pair tables, half tables, truth labels and complete
 assignment enumeration are forbidden candidate inputs and must have zero
 counters.
 
-The complete addition program is parsed from the repository-pinned EFD record
-`shortw/projective/addition/madd-2015-rcb`, program SHA-256
-`4ba5ac202b416fac73e705d194092f8176d9d71c6d9184ec3020b9897694588d`.
-Selected affine leaves enter as `(x,y,1)`. If the output is `(X,Y,Z)`, define
-`N_0=X`, `H_0=Z` and, for `t=0..log2(K)-1`,
+`PRE_SOURCE_AMENDMENT.md` has precedence over the initially proposed RCB
+lowering. For selected affine points `(x1,y1)` and `(x2,y2)`, define
+
+```text
+same_x = (x1 == x2)
+cancel = same_x && (y1 + y2 == 0)
+n = if same_x then 3*x1^2 + a else y2-y1
+d = if same_x then 2*y1       else x2-x1
+Z = d^2
+X = n^2 - (x1+x2)*Z.
+```
+
+For noncancelling curve points, `X/Z` is exactly the abscissa of their sum.
+Set `N_0=X`, `H_0=Z` and, for `t=0..log2(K)-1`,
 
 ```text
 N_(t+1) = N_t^2 - 2 H_t^2
 H_(t+1) = H_t^2.
 ```
 
-The accepted predicate is `Z != 0 && N_log2(K) == 0`. This is exactly the
-homogenized recurrence for `D_K(X/Z)` and uses no inversion or exceptional
-affine branch.
+The accepted predicate is `!cancel && Z != 0 && N_log2(K) == 0`. This is
+exactly the homogenized recurrence for `D_K(X/Z)` and handles ordinary,
+doubling, inverse-pair and rational-2-torsion inputs without inversion.
 
 ## 3. Candidate backends and automatic rewrite search
 
@@ -73,8 +82,9 @@ each backend family. Solver feedback cannot alter the retained corpus.
 Correctness precedes performance:
 
 1. Exhaust every pair on deterministic F31 and F127 `a=-3` controls, including
-   identity-producing, doubling and ordinary pairs. Compare parsed EFD/native,
-   `QF_FF`, `QF_BV` and independent affine arithmetic.
+   identity-producing, doubling and ordinary pairs. Compare the homogeneous
+   secant/tangent predicate, `QF_FF`, `QF_BV` and independent affine
+   arithmetic.
 2. Reproduce the committed F8191/E40 seed-0 lists from
    `research/m61_dickson_m8_incidence_20261204`: list lengths 24 and 24,
    `K=512`, with exactly 576 direct truth cells and the frozen expected 50
@@ -85,9 +95,9 @@ Correctness precedes performance:
 4. Enumerate solver models incrementally, block only the two decoded indices,
    and require a final `unsat`. Independently replay every reported pair and
    compare the complete ordered pair set with the direct truth oracle.
-5. Reject fixed mutations: wrong `b3`, one mux branch swap, one omitted
-   in-range assertion, one missing `Z != 0`, one missing Dickson round and one
-   copied blocking pair.
+5. Reject fixed mutations: tangent coefficient `3` changed to `2`, one mux
+   branch swap, one omitted in-range assertion, one missing cancellation
+   check, one missing Dickson round and one copied blocking pair.
 
 The direct scan and frozen hit set never enter candidate formula generation,
 arm selection or solver advice.
