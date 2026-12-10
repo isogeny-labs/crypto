@@ -52,6 +52,8 @@ cmp "$build_dir/adaptive_calibration.out" adaptive_calibration.expected
 cmp "$build_dir/forced_joins.out" forced_joins.expected
 "$build_dir/cofactor_pencil" branch-conditioned < cofactor_pencil.tsv > "$build_dir/branch_conditioned.out"
 cmp "$build_dir/branch_conditioned.out" branch_conditioned.expected
+"$build_dir/cofactor_pencil" recursive < cofactor_pencil.tsv > "$build_dir/recursive_pencils.out"
+cmp "$build_dir/recursive_pencils.out" recursive_pencils.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -383,3 +385,15 @@ attempts, split lines, distinct new projected rows, fresh signed
 columns, total recoveries, recoveries beyond the seed system,
 and secondary additions and root checks. All targets and seeds
 match between the two arms.
+
+The recursive mode uses marking seed 20261208 and the cofactor panel.
+After prime, parameter, subgroup order and cofactor, each row gives
+arm (0 for fixed shifts, 1 for recursive centers and 2 for recentering),
+pencil-attempt budget, target count, split seeds, seed-only recoveries,
+marking draws, and shared setup, seed-query additions and seed root
+checks. The following two counts are baseline setup and query additions.
+Remaining fields give distinct centers, fallbacks, maximum dependency
+depth, line attempts, new rows, fresh signed columns, recoveries,
+recoveries after the seed, secondary additions, secondary root checks,
+and attempts and recoveries within the cold baseline addition cap.
+Shared setup and baseline counts repeat across arms and budgets.

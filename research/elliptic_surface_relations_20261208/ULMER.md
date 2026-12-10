@@ -1509,3 +1509,61 @@ queries use 324,606 group additions and the matched queries
 use 324,034. These are bounded two-stage comparisons.
 Recursive selectors whose depth grows with the input have
 a different cover degree and remain open.
+
+### Recursive and recentered factor selection
+
+A recursive selector can take the translated factor U of
+an earlier row as its next center input. Its cover degree
+can grow exponentially with the number of root choices.
+For these quadratic residual constructions the degree of
+a common normal closure remains a power of two. Inductively,
+take the normal closure of the earlier steps and adjoin
+all the conjugate square roots for the next step. This
+enlarges the normal closure by a power of two. Composita
+of any finite collection of these normal closures still
+have 2-power degree. Thus the common-component trace
+argument about permanent column identities still gives a
+nonzero target direction for odd r, even when the degree
+bound used in the coincidence count grows with depth.
+
+A second arm also moves the target translation from P to
+P+U. After projecting and subtracting [3h]U, the new row
+has the original target [3h]P. The point [h]U is a prior
+factor column, and its coefficient in this row is −3.
+This can give a third unknown column in one row. The
+trace argument still applies with these coefficients.
+The replay uses modular elimination in two pivot orders
+for these weighted rows.
+
+The three arms keep the same first split line and try
+L=ceil(log2 r) further centers. The fixed schedule uses
+P+[j]G. Each recursive arm takes an unused raw factor
+from a depth-first frontier, falling back to [j]G if the
+frontier is empty. Both use P+U as the next center input.
+One keeps P as the line translation, and the other uses
+P+U. The six secondary anchor lifts are those of O, G
+and [ceil(√r)]G using O and T in the cofactor kernel.
+Known shift scalars and the spread anchor are available
+in all arms. Every recovered target is checked by group
+multiplication.
+
+The native replay covers 10,296 nonanchored targets,
+including 5,116 shared split seeds. Both recursive arms
+reach dependency depth 12. At the full budget, the fixed,
+recursive-center and recentered arms recover 100, 110
+and 96 targets. On the four largest fibers the counts are
+9, 10 and 1 of 9,968. The arms use 2,601,577, 2,597,893
+and 2,828,485 secondary group additions, plus 224,320
+common seed-query additions and 464 reusable setup
+additions. Baby-step giant-step solves the entire panel
+with 245,110 query additions and 272 setup additions.
+
+For each target the replay also checks the latest pencil
+prefix that fits its individual cold baby-step giant-step
+addition budget. This includes the pencil setup and seed
+additions, while root tests and rank updates remain separate
+costs. Only 85, 69 and 75 secondary attempts across the
+panel fit this addition cap in the three arms. No arm
+recovers a target within the cap. These are exact group
+operation counts for the frozen schedules, before pricing
+field arithmetic and linear algebra.
