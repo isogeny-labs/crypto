@@ -67,9 +67,10 @@ It records producer revision
 `95de16676f9a887f7cb9df3afdb86c335ad11912cf1c40cc113e36275a6deed7`,
 and 178 maps. Of those, 146 maps carry 149 named-subgroup records and 32
 have no named subgroup; all 149 named records pass the recorded conditional
-transfer checks and none fail. The producer revision and compiler string
-inside the JSON are caller-supplied; the source digest binds the binary module
-routing and deterministic primality implementation used by exact-order
+transfer checks and none fail. Generated-subgroup cardinality is `proved` for
+101 records and remains `unknown` for 48. The producer revision and compiler
+string inside the JSON are caller-supplied; the source digest binds the binary
+module routing and deterministic primality implementation used by exact-order
 evidence. Exact regeneration is the executable binding. The corpus proves the
 recorded annihilation and recovery claims, but does not by itself prove that
 each declared annihilator is the exact subgroup order. [pcc:unverified]
