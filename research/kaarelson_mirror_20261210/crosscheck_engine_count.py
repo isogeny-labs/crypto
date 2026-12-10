@@ -40,6 +40,24 @@ for (p, a, b, m) in [(37, 2, 5, 2), (13, 2, 3, 2), (101, 3, 7, 2)]:
         if ref != nat:
             mism += 1
             print(f"  MISMATCH p={p} R={R}: ref={ref} native={nat}")
-    print(f"p={p} a={a} b={b} m={m}: checked {checked} curve points")
-print(f"TOTAL: {total} curve points checked, {mism} mismatches")
+    print(f"m=2 p={p} a={a} b={b}: checked {checked} curve points")
+
+# General-m validation (iteration 48): m=2/3/4 at p=37/101/251, selected R
+# (those with nonzero counts + a few zero-count R).
+for (p, a, b) in [(37, 2, 5), (101, 3, 7), (251, 1, 9)]:
+    p = bf.next_prime(p)
+    for m in (2, 3, 4):
+        B, F, full, gen = bf.distribution(p, a, b, m)
+        pts = bf.curve_points(p, a, b)
+        Rs = [R for R in pts if gen.get(R)] + [R for R in pts if not gen.get(R)][:3]
+        checked = 0
+        for R in Rs:
+            ref = len(gen.get(R, []))
+            nat = native_zc(p, a, b, m, R[0], R[1])
+            total += 1; checked += 1
+            if ref != nat:
+                mism += 1
+                print(f"  MISMATCH p={p} m={m} R={R}: ref={ref} native={nat}")
+        print(f"general-m p={p} m={m}: checked {checked} R (|F|={len(F)})")
+print(f"TOTAL: {total} checks (m=2 all curve points + general m=2/3/4 selected R), {mism} mismatches")
 sys.exit(1 if mism else 0)

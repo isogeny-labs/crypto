@@ -574,3 +574,33 @@ via factor-base enumeration + the elliptic group law.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64 group law (p < 2^63); enumeration sqrt (small p).
+
+## Iteration 48 addendum — general-m counting oracle via DP over partial sums
+
+`engine_count.rs` (general-m DP) + `crosscheck_engine_count.py` +
+`engine_count_validation.txt`: the native counting oracle extended from the
+iteration-47 m=2 building block to general m, via the DP over partial sums.
+
+- **General-m counting oracle** (engine_count.rs `count_zc`): count[t][S] =
+  the number of generic t-tuples of factor-base points with partial sum S;
+  the generic condition (brute_force.distribution): for each k >= 1 the
+  partial sum before adding P_k must be affine (not O) and x != x(P_k).
+  count[0][O] = 1; count[t][S'+P] += count[t−1][S'] for P in F with the
+  condition (t == 1: S' = O, no condition; t >= 2: S' affine, x(S') != x(P)).
+  Zc(R) = count[m][R]. Group elements are Option<Pt> (None = O).
+- **Cross-check: 360 checks, 0 mismatches.** m=2 reproduces the iteration-47
+  141/141 (all curve points at p=37/13/101) — the DP agrees with the pair
+  enumeration; general m=2/3/4 at p=37/101/251 (selected R, nonzero + zero
+  counts): 219 further checks, all matching the reference
+  (brute_force.distribution).
+- **Complexity:** O(m·|G|·|F|) — efficient for large m at moderate p (the
+  iteration-34 m* ~ 3..141). The DP state space is |G| ~ p, so the mirror
+  sizes (p ~ 2^L, L up to 16384) still need the ETH engine (the edge network
+  value, p^{o(1)}) — the DP is the moderate-p step, not the mirror-size count.
+
+**Scope (honest):** the general-m DP count for moderate p, NOT the ETH engine
+(mirror sizes) and NOT the lexLeast prefix walk. The ETH engine + lexLeast
+walk + the H2 acceptance-rate test over the models at m* are iteration 49+.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 group law (p < 2^63); HashMap DP.

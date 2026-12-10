@@ -1,17 +1,20 @@
-// Iteration 47: native counting oracle, building block — the m=2 decomposition
-// count Zc(R) = |{(P0,P1) in F^2 : P0+P1 = R, x(P0) != x(P1)}| (the generic
-// 2-tuple count), computed natively via factor-base enumeration + the elliptic
-// group law. This validates the native group law + factor-base enumeration
-// (building blocks for the ETH counting engine, scoped in
-// ENGINE-SEARCH-SCOPE.md §8) against the reference's brute-force count.
+// Iteration 48: native counting oracle — the general-m decomposition count
+// Zc(R) = the number of generic m-tuples of factor-base points summing to R,
+// via the DP over partial sums (count_zc). The generic condition
+// (brute_force.distribution): for each k >= 1, the partial sum before adding
+// P_k must be affine and have x != x(P_k).
+//
+// This extends the iteration-47 m=2 building block (the pair enumeration,
+// which agreed with this DP 141/141) to general m. The DP is O(m*|G|*|F|) --
+// efficient for large m at moderate p. The mirror-size (p ~ 2^L) count still
+// needs the ETH engine (the edge network value, p^{o(1)}, per edge_value /
+// forced_value) -- the DP state space is |G| ~ p. See ENGINE-SEARCH-SCOPE.md
+// §7-§8.
 //
 // Validated against the reference (brute_force.distribution + check_network
-// Part 1): p=37, a=2, b=5, m=2, R=(18,8) -> Zc = 4.
-//
-// Scope note: this is m=2 only and u64-sized (p small). The general-m count
-// and the mirror sizes (p ~ 2^L, L up to 16384) need the ETH counting engine
-// (the edge network value, p^{o(1)}) — see ENGINE-SEARCH-SCOPE.md §7-§8. The
-// m=2 oracle here is the building-block validation, not the efficient count.
+// Part 1): p=37, a=2, b=5, m=2, R=(18,8) -> Zc = 4; and 141/141 curve points
+// at p=37/13/101, m=2 (iteration 47), plus general m=2/3/4 at p=37/101/251
+// (iteration 48).
 //
 // Toy/development tier: [pcc:unverified][SCRATCH-UNCERTIFIED].
 // Build/run: rustc -O --edition 2021 engine_count.rs -o engine_count && ./engine_count <p> <a> <b> <m> <Rx> <Ry>
@@ -34,7 +37,7 @@ fn powmod(base: u64, exp: u64, p: u64) -> u64 {
     r
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 struct Pt { x: u64, y: u64 }
 
 // Modular helpers (i128 intermediates + rem_euclid: safe for p < 2^63).
@@ -105,20 +108,53 @@ fn main() {
     let m: u64 = args[4].parse().unwrap();
     let rx: u64 = args[5].parse().unwrap();
     let ry: u64 = args[6].parse().unwrap();
-    assert_eq!(m, 2, "engine_count: only m=2 implemented (building block)");
-
     let (B, F) = factor_base(p, a, b, m);
     let R = Pt { x: rx, y: ry };
-    // Zc(R) = |{(P0,P1) in F^2 : P0+P1 = R, x(P0) != x(P1)}| (ordered pairs)
-    let mut zc = 0u64;
-    for &p0 in &F {
-        for &p1 in &F {
-            if p0.x == p1.x { continue; } // generic: partial-sum x != P1.x
-            if point_add(p, a, Some(p0), Some(p1)) == Some(R) {
-                zc += 1;
+    // Zc(R) = the number of generic m-tuples of factor-base points summing to
+    // R, via the DP over partial sums (iteration 48: general m).
+    let zc = count_zc(p, a, m, &F, R);
+    println!("p={} a={} b={} m={} B={} |F|={}", p, a, b, m, B, F.len());
+    println!("Zc({},{}) = {} (native general-m generic count, DP)", rx, ry, zc);
+}
+
+// General-m counting oracle via DP over partial sums (iteration 48).
+//
+// count[t][S] = the number of generic t-tuples (P_0..P_{t-1}) of factor-base
+// points with partial sum S. The generic condition (brute_force.distribution):
+// for each k >= 1, the partial sum S_{k-1} = P_0+..+P_{k-1} before adding P_k
+// must be affine (not the point at infinity O) and x(S_{k-1}) != x(P_k).
+//
+//   count[0][O] = 1
+//   count[t][S'+P] += count[t-1][S']  for P in F, where
+//     t == 1: S' = O (the empty sum), no condition (j = 0);
+//     t >= 2: S' affine and x(S') != x(P).
+//
+// Zc(R) = count[m][R]. Group elements are Option<Pt> (None = O). This is the
+// efficient-for-large-m count (O(m*|G|*|F|)); the m=2 pair enumeration it
+// replaces agreed with it (141/141, iteration 47). The mirror-size (p ~ 2^L)
+// count still needs the ETH engine (p^{o(1)}) -- the DP state space is |G| ~ p.
+fn count_zc(p: u64, a: u64, m: u64, F: &[Pt], R: Pt) -> u64 {
+    use std::collections::HashMap;
+    let mut count: HashMap<Option<Pt>, u64> = HashMap::new();
+    count.insert(None, 1); // count[0][O] = 1
+    for t in 1..=m {
+        let mut next: HashMap<Option<Pt>, u64> = HashMap::new();
+        for (s, cnt) in &count {
+            for &pt in F {
+                let ok = if t == 1 {
+                    true // j = 0: adding P_0 to the empty sum, no condition
+                } else {
+                    match s {
+                        Some(sp) => sp.x != pt.x, // S' affine, x(S') != x(P)
+                        None => false,            // S' = O, not affine
+                    }
+                };
+                if !ok { continue; }
+                let new_s = point_add(p, a, *s, Some(pt));
+                *next.entry(new_s).or_insert(0) += cnt;
             }
         }
+        count = next;
     }
-    println!("p={} a={} b={} m={} B={} |F|={}", p, a, b, m, B, F.len());
-    println!("Zc({},{}) = {} (native m=2 generic ordered-pair count)", rx, ry, zc);
+    count.get(&Some(R)).copied().unwrap_or(0)
 }
