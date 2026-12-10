@@ -788,43 +788,79 @@ pub fn build_projective_s3_pairlift_m4_system(
     x_r: u64,
     slices: &[Poly],
 ) -> Result<SplitSystemFp, String> {
+    build_projective_s3_lifted_pairs_m4_system(a, b, p, x_r, slices, [true, true])
+}
+
+/// A one-sided pair-lift: only the selected pair gets a product unknown.  This
+/// measures whether the degree reduction survives with less auxiliary overhead
+/// than lifting both pairs.
+pub fn build_projective_s3_onelift_m4_system(
+    a: u64,
+    b: u64,
+    p: u64,
+    x_r: u64,
+    slices: &[Poly],
+    lift_left: bool,
+) -> Result<SplitSystemFp, String> {
+    build_projective_s3_lifted_pairs_m4_system(a, b, p, x_r, slices, [lift_left, !lift_left])
+}
+
+/// Shared implementation for balanced pair-lift and one-sided pair-lift.
+/// The layout is `x_0..x_3, U_0,Z_0,U_1,Z_1` followed by one `Q` per lifted
+/// pair, in pair order.
+fn build_projective_s3_lifted_pairs_m4_system(
+    a: u64,
+    b: u64,
+    p: u64,
+    x_r: u64,
+    slices: &[Poly],
+    lift: [bool; 2],
+) -> Result<SplitSystemFp, String> {
     if !slices.is_empty() && slices.len() != 3 {
         return Err(format!("expected 3 slices, got {}", slices.len()));
     }
-    let n_vars = 10usize;
+    let lifted = lift.iter().filter(|&&v| v).count();
+    let n_vars = 8 + lifted;
     let var = |i: usize| mp_var(n_vars, i);
     let one = mp_constant(n_vars, 1, p);
     let target = (mp_constant(n_vars, x_r, p), one.clone());
-    let mut links = Vec::with_capacity(9);
+    let mut links = Vec::with_capacity(7 + 2 * lifted);
+    let mut next_q = 8usize;
     for k in 0..2 {
         let x1 = var(2 * k);
         let x2 = var(2 * k + 1);
         let u = var(4 + 2 * k);
         let z = var(5 + 2 * k);
-        let q = var(8 + k);
-        let s = mp_add(&x1, &x2, p);
-        let alpha = mp_sub(&mp_square(&s, p), &mp_scale(&q, 4, p), p);
-        let beta = mp_scale(
-            &mp_add(
-                &mp_mul(&s, &mp_add(&q, &mp_constant(n_vars, a, p), p), p),
-                &mp_constant(n_vars, (2 * b) % p, p),
+        if lift[k] {
+            let q = var(next_q);
+            next_q += 1;
+            let s = mp_add(&x1, &x2, p);
+            let alpha = mp_sub(&mp_square(&s, p), &mp_scale(&q, 4, p), p);
+            let beta = mp_scale(
+                &mp_add(
+                    &mp_mul(&s, &mp_add(&q, &mp_constant(n_vars, a, p), p), p),
+                    &mp_constant(n_vars, (2 * b) % p, p),
+                    p,
+                ),
+                p - 2,
                 p,
-            ),
-            p - 2,
-            p,
-        );
-        let qa = mp_sub(&q, &mp_constant(n_vars, a, p), p);
-        let gamma = mp_sub(&mp_square(&qa, p), &mp_scale(&s, (4 * b) % p, p), p);
-        let link = mp_add(
-            &mp_add(
-                &mp_mul(&alpha, &mp_square(&u, p), p),
-                &mp_mul(&mp_mul(&beta, &u, p), &z, p),
+            );
+            let qa = mp_sub(&q, &mp_constant(n_vars, a, p), p);
+            let gamma = mp_sub(&mp_square(&qa, p), &mp_scale(&s, (4 * b) % p, p), p);
+            let link = mp_add(
+                &mp_add(
+                    &mp_mul(&alpha, &mp_square(&u, p), p),
+                    &mp_mul(&mp_mul(&beta, &u, p), &z, p),
+                    p,
+                ),
+                &mp_mul(&gamma, &mp_square(&z, p), p),
                 p,
-            ),
-            &mp_mul(&gamma, &mp_square(&z, p), p),
-            p,
-        );
-        links.push(to_poly(&link, p, Ordering::Grevlex));
+            );
+            links.push(to_poly(&link, p, Ordering::Grevlex));
+        } else {
+            let link = s3_projective((&x1, &one), (&x2, &one), (&u, &z), n_vars, a, b, p);
+            links.push(to_poly(&link, p, Ordering::Grevlex));
+        }
     }
     let join = s3_projective(
         (&var(4), &var(5)),
@@ -836,6 +872,7 @@ pub fn build_projective_s3_pairlift_m4_system(
         p,
     );
     links.push(to_poly(&join, p, Ordering::Grevlex));
+    next_q = 8;
     for k in 0..2 {
         let u = var(4 + 2 * k);
         let z = var(5 + 2 * k);
@@ -843,9 +880,75 @@ pub fn build_projective_s3_pairlift_m4_system(
         links.push(to_poly(&selector, p, Ordering::Grevlex));
         let normalisation = mp_mul(&mp_sub(&one, &z, p), &mp_sub(&u, &one, p), p);
         links.push(to_poly(&normalisation, p, Ordering::Grevlex));
-        let product = mp_sub(&var(8 + k), &mp_mul(&var(2 * k), &var(2 * k + 1), p), p);
-        links.push(to_poly(&product, p, Ordering::Grevlex));
+        if lift[k] {
+            let product = mp_sub(&var(next_q), &mp_mul(&var(2 * k), &var(2 * k + 1), p), p);
+            links.push(to_poly(&product, p, Ordering::Grevlex));
+            next_q += 1;
+        }
     }
+    let slices: Vec<Poly> = slices
+        .iter()
+        .map(|f| {
+            let terms: Vec<(Vec<u32>, u64)> = f
+                .iter()
+                .map(|(e, c)| {
+                    let mut wide = e.clone();
+                    wide.resize(n_vars, 0);
+                    (wide, *c)
+                })
+                .collect();
+            normalise(&terms, p, Ordering::Lex)
+        })
+        .collect();
+    Ok(SplitSystemFp {
+        plan: vec![2, 2],
+        m: 4,
+        n_vars,
+        links,
+        slices,
+    })
+}
+
+/// The **affine** balanced `m = 4` split.  This has the same three links as
+/// the projective balanced tree but no selector variables: `x_0..x_3,u_0,u_1`.
+/// It is cheaper to represent, but an identity pair sum has no affine
+/// abscissa, so it is not a complete replacement for the projective chain.
+pub fn build_affine_s3_balanced_m4_system(
+    a: u64,
+    b: u64,
+    p: u64,
+    x_r: u64,
+    slices: &[Poly],
+) -> Result<SplitSystemFp, String> {
+    if !slices.is_empty() && slices.len() != 3 {
+        return Err(format!("expected 3 slices, got {}", slices.len()));
+    }
+    let n_vars = 6usize;
+    let var = |i: usize| mp_var(n_vars, i);
+    let mut links = Vec::with_capacity(3);
+    links.push(to_poly(
+        &s3(&var(0), &var(1), &var(4), n_vars, a, b, p),
+        p,
+        Ordering::Grevlex,
+    ));
+    links.push(to_poly(
+        &s3(&var(2), &var(3), &var(5), n_vars, a, b, p),
+        p,
+        Ordering::Grevlex,
+    ));
+    links.push(to_poly(
+        &s3(
+            &var(4),
+            &var(5),
+            &mp_constant(n_vars, x_r, p),
+            n_vars,
+            a,
+            b,
+            p,
+        ),
+        p,
+        Ordering::Grevlex,
+    ));
     let slices: Vec<Poly> = slices
         .iter()
         .map(|f| {
@@ -2368,6 +2471,36 @@ mod tests {
             "a wrong product witness must be rejected"
         );
 
+        // One-sided lifts: only one product unknown is present, and it belongs
+        // to the selected pair.  The generic witness must satisfy every link.
+        for lift_left in [true, false] {
+            let sys = build_projective_s3_onelift_m4_system(c.a, c.b, p, xr, &[], lift_left)
+                .expect("one-sided lift builds");
+            let q = if lift_left { q0 } else { q1 };
+            let witness_one = vec![x0, x1, x2, x3, xs01, 1, xs23, 1, q];
+            for (i, equation) in sys.links.iter().enumerate() {
+                assert_eq!(
+                    eval_poly(equation, &witness_one, p),
+                    0,
+                    "one-sided lift_left={lift_left} equation {i}"
+                );
+            }
+        }
+
+        // The affine balanced form keeps the same finite witnesses without
+        // selector variables.  Its missing identity chart is a scope
+        // limitation, not something this test asserts away.
+        let affine_balanced =
+            build_affine_s3_balanced_m4_system(c.a, c.b, p, xr, &[]).expect("affine balanced");
+        let witness_affine = vec![x0, x1, x2, x3, xs01, xs23];
+        for (i, equation) in affine_balanced.links.iter().enumerate() {
+            assert_eq!(
+                eval_poly(equation, &witness_affine, p),
+                0,
+                "affine balanced equation {i}"
+            );
+        }
+
         // Matched degree/cost comparison after all exactness controls pass.
         let slices = random_slices(4, p, 0xB119);
         let affine = build_split_system(&[2, 1, 1], c.a, c.b, p, xr, &slices).expect("affine");
@@ -2376,11 +2509,20 @@ mod tests {
             .expect("balanced sliced");
         let pairlift = build_projective_s3_pairlift_m4_system(c.a, c.b, p, xr, &slices)
             .expect("pair-lift sliced");
+        let one_left = build_projective_s3_onelift_m4_system(c.a, c.b, p, xr, &slices, true)
+            .expect("left-only lift");
+        let one_right = build_projective_s3_onelift_m4_system(c.a, c.b, p, xr, &slices, false)
+            .expect("right-only lift");
+        let affine_balanced =
+            build_affine_s3_balanced_m4_system(c.a, c.b, p, xr, &slices).expect("affine balanced");
         for (label, sys) in [
             ("affine-left", &affine),
+            ("affine-balanced", &affine_balanced),
             ("projective-left", &left),
             ("balanced", &balanced),
             ("pair-lift", &pairlift),
+            ("one-lift-left", &one_left),
+            ("one-lift-right", &one_right),
         ] {
             let degrees = equation_degrees(sys);
             let predicted = semi_regular_degree_field(sys.n_vars, &degrees);

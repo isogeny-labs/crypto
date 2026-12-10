@@ -390,6 +390,42 @@ The bit-op comparison is also only diagnostic: its ratio is 1.0000 because it
 prices the instrumented group operations, not the solver's unpriced native
 work.  This is not evidence of equal complete cost.
 
+## 3n. One-sided pair-lift: rejected
+
+Both one-sided variants pass their generic exactness witnesses, but neither
+improves the balanced tree.
+
+| arm | vars | predicted `d_reg` | F4 `sd_max` | `field_ops` | widest matrix |
+|---|---:|---:|---:|---:|---:|
+| balanced tree | 8 | 7 | 7 | **55 805** | 272 |
+| pair-lift, both pairs | 10 | 6 | **5** | 80 430 | 227 |
+| one-lift left | 9 | 6 | 6 | 100 628 | 262 |
+| one-lift right | 9 | 6 | 6 | 111 302 | 338 |
+
+A one-sided lift keeps the predicted `d_reg` at 6, but raises the measured
+solving degree and costs more than both the balanced tree and full pair-lift.
+It was not added to the production pipeline.
+
+## 3o. Affine balanced tree: cheapest encoding on the matched toy instance
+
+Removing every selector from the balanced tree preserves the generic finite
+witness and lowers the measured operation count below both the affine left
+chain and the projective balanced tree.
+
+| arm | vars | predicted `d_reg` | F4 `sd_max` | `field_ops` | widest matrix |
+|---|---:|---:|---:|---:|---:|
+| affine-left | 6 | 10 | 7 | 37 757 | 101 |
+| **affine-balanced** | 6 | 10 | 7 | **31 628** | **92** |
+| projective-balanced | 8 | 7 | 7 | 55 805 | 272 |
+| pair-lift | 10 | 6 | 5 | 80 430 | 227 |
+
+The affine balanced form costs 0.838× the affine-left arm and 0.567× the
+projective balanced arm on this instance.  It does not improve the degree
+measures, and it is **not complete on identity joins**: an identity pair sum
+has no affine abscissa.  That is why the projective chain remains the
+completeness control.  The E2E cell tests whether the operation advantage
+survives scalar recovery without concealing this limitation.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
