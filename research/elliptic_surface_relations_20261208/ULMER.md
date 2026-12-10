@@ -1917,3 +1917,111 @@ control instances need the seed row. These totals count a
 target again when it recovers in multiple replications.
 The full surface and control recovery counts agree with
 the earlier matched receipt in every fiber and arm.
+
+### Private columns and rank in recentered rows
+
+A recentered row in the projected subgroup has scalar form
+$a_i+x_i+y_i-3u_i=k$. Here $a_i$ is the primary anchor,
+$x_i,y_i$ are the two residual logs, and $u_i$ is the
+correction log. Substitute known anchors, fold signs,
+and collect equal columns. An unknown column with a
+nonzero coefficient in exactly one row is private to
+that row. Any solution of the other rows extends by
+solving that one row for the private column, for every
+allowed target log. Repeating this elimination preserves
+the set of possible $k$. A fully known row remains in
+the core even though it has zero unknown columns.
+
+The weighted core also gives an anchor count bound.
+Keep the interval and one spread scalar from the earlier
+argument, and let $L$ bound the number of retained rows
+in each component connected by unknown columns. A
+component that determines $k$ has nuisance-column matrix
+of rank $s$ and augmented rank $s+1$ after appending the
+target column. Choose $s$ independent nuisance columns
+and $s+1$ rows on which the augmented minor is nonsingular
+modulo $r$. Its signed nuisance cofactors give an integer
+row combination that cancels every unknown column mod
+$r$ and leaves a nonzero target coefficient. Every
+nuisance row has Euclidean norm at most five, from two
+residuals and the correction of weight three. Hadamard's
+inequality bounds each cofactor by $5^s$. The sum of
+their absolute values is at most
+$W=(s+1)5^s\le L5^{L-1}$.
+
+Write the resulting certificate as $Bk+C+Db=0\bmod r$,
+where $b$ is the spread scalar and $a$ is the interval
+radius. Each row has target coefficient −1, and the
+absolute sum of all known coefficients is at most six.
+Consequently $|B|\le W$, $|C|\le 6aW$ and $|D|\le 6W$.
+A fully known row gives the same bound with $W=1$.
+Different components have disjoint nuisance variables.
+If each permits every target, their union does too, so
+a solving transcript has a certificate in at least one
+component. For fixed anchors there are at most $O(aW^3)$
+possible target logs from all such transcripts. With
+$a=O(\log r)$ and $L=o(\log r)$, this count is
+$r^{o(1)}$. Thus constant coverage with this anchor
+policy requires some core components with at least
+order $\log r$ rows. The bound depends on surviving
+components and is independent of the generated row count.
+
+There are two small closure cases that constrain a
+constructive search. If two rows with three unknown
+columns determine $k$, their nuisance vectors are
+proportional. Each has two entries of magnitude one
+and one of magnitude three. A common magnitude-one
+position makes the ratio ±1, and the nonzero target
+coefficient forces it to be −1. The magnitude-three
+positions coincide, so separating correction labels
+from residual labels preserves the pair's cancellation.
+If a recovery needs both a three-column row and
+residual-correction reuse, it needs at least three rows.
+
+For a three-row pattern, take sibling correction points
+with logs $u+v=k$ from the zero-anchor seed. If their
+weighted rows have opposite residual pairs, adding
+those two rows gives $2k=a_1+a_2-3(u+v)$, hence
+$5k=a_1+a_2$. For $r>5$ and the three fixed primary
+anchors this pattern can recover at most six distinct
+target values. It gives a concrete rank condition for
+a shared core, with a fixed finite target set.
+
+### Correction reuse on the frozen panels
+
+The replay checks rank before and after private-column
+removal in both pivot orders. It also checks three
+subsystems of the same transcript. One keeps rows with
+at most two unknown columns. One keeps rows whose
+correction log is known. The third gives every unknown
+correction a separate column from the same point used
+as a residual, preserving shared signed correction
+labels across rows. Full-rank recovery that disappears
+in this third system uses residual-correction reuse
+somewhere in its transcript.
+
+| Panel | Targets | Full | At most two columns | Known correction | Isolated correction | Within cold cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original cofactor | 10,296 | 96 | 73 | 49 | 56 | 0 |
+| Matched degree four | 9,968 | 0 | 0 | 0 | 0 | 0 |
+| Matched large degree | 9,986 | 2 | 2 | 2 | 2 | 0 |
+
+On the original panel private-column removal leaves
+1,211 of 185,296 distinct rows and 272 of 172,505
+three-column rows. The largest original core component
+has 19 rows. Forty of the 96 recoveries depend on
+residual-correction reuse. Of those, 23 require at least
+one three-column row. All such recoveries occur at subgroup
+orders at most 113. Separate residue-based elimination
+and integer minor checks verify all 98 successful
+transcripts and their three controls. Of the 40 original
+correction-dependent recoveries, 27 require at least
+four rows. The two matched recoveries each have a
+fully known weighted row.
+
+On the eight matched fibers, only 101 of 366,197
+distinct rows survive. Every retained row has at most
+two columns and the largest component has two rows.
+Both matched recoveries survive all three controls.
+The recentered arm recovers zero targets within the
+cold generic addition cap.

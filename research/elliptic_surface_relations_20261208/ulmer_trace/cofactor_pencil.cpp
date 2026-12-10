@@ -115,12 +115,13 @@ public:
         assert(rows_.back().terms.size() <= 2);
     }
 
-    void add_recentered(const std::array<Point,3>& points, const Point& offset) {
-        add_weighted(points,offset,-3);
+    void add_recentered(const std::array<Point,3>& points, const Point& offset,
+            bool isolate_correction = false) {
+        add_weighted(points,offset,-3,isolate_correction);
     }
 
     std::optional<int> solve(int& largest_component) const {
-        std::vector<std::vector<int>> incident_rows(labels_.size());
+        std::vector<std::vector<int>> incident_rows(variable_count());
         std::optional<int> answer;
         auto record = [&](int coefficient, int constant) {
             const int b = mod(coefficient,order_);
@@ -134,8 +135,8 @@ public:
             if (rows_[i].terms.empty()) record(-1,rows_[i].known);
             for (const auto& term : rows_[i].terms) incident_rows[term.variable].push_back(i);
         }
-        std::vector<std::optional<Expression>> expressions(labels_.size());
-        for (int root = 0; root < int(labels_.size()); ++root) {
+        std::vector<std::optional<Expression>> expressions(variable_count());
+        for (int root = 0; root < int(variable_count()); ++root) {
             if (expressions[root]) continue;
             expressions[root] = Expression{1,0,0};
             std::vector<int> queue{root};
@@ -182,12 +183,15 @@ public:
         return answer;
     }
 
-    std::optional<int> solve_by_elimination(bool reverse = false) const {
+    std::optional<int> solve_by_elimination(bool reverse = false,
+            const std::vector<bool>* retained = nullptr) const {
         using SparseRow = std::pair<std::map<int,int>,int>;
-        const int target = labels_.size();
+        const int target = variable_count();
         std::vector<SparseRow> basis(target + 1);
         for (std::size_t i = 0; i < rows_.size(); ++i) {
-            const auto& row = rows_[reverse ? rows_.size()-1-i : i];
+            const auto index = reverse ? rows_.size()-1-i : i;
+            if (retained && !(*retained)[index]) continue;
+            const auto& row = rows_[index];
             std::map<int,int> coefficients{{target,order_-1}};
             for (const auto& term : row.terms) {
                 const int column = reverse ? target-1-term.variable : term.variable;
@@ -216,15 +220,80 @@ public:
         return basis[target].second;
     }
 
+    struct Core {
+        std::vector<bool> retained, narrow;
+        std::size_t row_count = 0, wide_rows = 0, wide_retained = 0, largest_component = 0;
+    };
+
+    Core strip_private_columns() const {
+        Core core;
+        core.retained.assign(rows_.size(),true);
+        std::vector<std::vector<std::size_t>> incident(variable_count());
+        for (std::size_t i = 0; i < rows_.size(); ++i) {
+            const auto& terms = rows_[i].terms;
+            core.narrow.push_back(terms.size() <= 2);
+            core.wide_rows += terms.size() > 2;
+            for (const auto& term : terms) incident[term.variable].push_back(i);
+        }
+        std::vector<std::size_t> degrees;
+        std::vector<std::size_t> leaves;
+        for (const auto& list : incident) {
+            if (list.size() == 1) leaves.push_back(degrees.size());
+            degrees.push_back(list.size());
+        }
+        for (std::size_t i = 0; i < leaves.size(); ++i) {
+            const auto variable = leaves[i];
+            if (degrees[variable] != 1) continue;
+            const auto& list = incident[variable];
+            const auto private_row = std::find_if(list.begin(),list.end(),
+                [&](std::size_t row) { return core.retained[row]; });
+            assert(private_row != list.end());
+            core.retained[*private_row] = false;
+            for (const auto& term : rows_[*private_row].terms) {
+                assert(degrees[term.variable] > 0);
+                if (--degrees[term.variable] == 1) leaves.push_back(term.variable);
+            }
+        }
+        assert(std::none_of(degrees.begin(),degrees.end(),
+            [](std::size_t degree) { return degree == 1; }));
+        std::vector<bool> seen_rows(rows_.size(),false), seen_columns(incident.size(),false);
+        for (std::size_t i = 0; i < rows_.size(); ++i) {
+            if (!core.retained[i]) continue;
+            ++core.row_count;
+            core.wide_retained += !core.narrow[i];
+            if (seen_rows[i]) continue;
+            seen_rows[i] = true;
+            std::vector<std::size_t> component{i};
+            for (std::size_t j = 0; j < component.size(); ++j) {
+                for (const auto& term : rows_[component[j]].terms) {
+                    if (seen_columns[term.variable]) continue;
+                    seen_columns[term.variable] = true;
+                    for (const auto row : incident[term.variable]) {
+                        if (!core.retained[row] || seen_rows[row]) continue;
+                        seen_rows[row] = true;
+                        component.push_back(row);
+                    }
+                }
+            }
+            core.largest_component = std::max(core.largest_component,component.size());
+        }
+        return core;
+    }
+
     bool has_anchored_row() const {
         return std::any_of(rows_.begin(),rows_.end(),[](const Row& row){return row.terms.empty();});
     }
 
 private:
-    void add_weighted(const std::array<Point,3>& points, const Point& offset, int weight) {
+    std::size_t variable_count() const {
+        return labels_.size()+correction_labels_.size();
+    }
+
+    void add_weighted(const std::array<Point,3>& points, const Point& offset, int weight,
+            bool isolate_correction = false) {
         Row row;
         std::map<int,int> unknown;
-        auto append = [&](Point point, int coefficient) {
+        auto append = [&](Point point, int coefficient, bool isolated) {
             const auto known = anchors_.find(point);
             if (known != anchors_.end()) {
                 row.known += coefficient*known->second;
@@ -235,13 +304,14 @@ private:
                 point = opposite;
                 coefficient = -coefficient;
             }
-            const int column = labels_.emplace(point,labels_.size()).first->second;
+            auto& labels = isolated ? correction_labels_ : labels_;
+            const int column = labels.emplace(point,variable_count()).first->second;
             unknown[column] += coefficient;
         };
-        for (const auto& point : points) append(point,1);
-        if (weight != 0) append(offset,weight);
+        for (const auto& point : points) append(point,1,false);
+        if (weight != 0) append(offset,weight,isolate_correction);
         for (const auto& [column, coefficient] : unknown) {
-            if (coefficient != 0) row.terms.push_back({column,coefficient});
+            if (mod(coefficient,order_) != 0) row.terms.push_back({column,coefficient});
         }
         rows_.push_back(std::move(row));
     }
@@ -249,7 +319,7 @@ private:
     const Curve& curve_;
     const std::map<Point,int>& anchors_;
     int order_;
-    std::map<Point,int> labels_;
+    std::map<Point,int> labels_, correction_labels_;
     std::vector<Row> rows_;
 };
 
@@ -935,7 +1005,66 @@ void replay_branch_conditioned(const Curve& curve, const Point& G, const Point& 
     }
 }
 
-enum class RankReplay { surface_only, matched_null, witnesses };
+enum class RankReplay { surface_only, matched_null, witnesses, correction_audit };
+
+class RecenteredAudit {
+public:
+    RecenteredAudit(const Curve& curve, const Anchors& anchors, int r)
+        : curve_(curve), anchors_(anchors), r_(r) {}
+
+    void observe(const std::map<std::array<Point,3>,Point>& rows, std::optional<int> full) {
+        SignedRelations actual(curve_,anchors_,r_), known(curve_,anchors_,r_),
+            isolated(curve_,anchors_,r_);
+        for (const auto& [points,correction] : rows) {
+            actual.add_recentered(points,correction);
+            isolated.add_recentered(points,correction,true);
+            if (anchors_.count(correction)) known.add_recentered(points,correction);
+        }
+        const auto core = actual.strip_private_columns();
+        assert(actual.solve_by_elimination(false,&core.retained) == full);
+        assert(actual.solve_by_elimination(true,&core.retained) == full);
+        const auto narrow = actual.solve_by_elimination(false,&core.narrow);
+        const auto known_result = known.solve_by_elimination();
+        const auto isolated_result = isolated.solve_by_elimination();
+        assert(!narrow || narrow == full);
+        assert(!isolated_result || isolated_result == full);
+        assert(!known_result || known_result == isolated_result);
+        assert(known.solve_by_elimination(true) == known_result);
+        assert(isolated.solve_by_elimination(true) == isolated_result);
+
+        ++transcripts_;
+        all_rows_ += rows.size();
+        wide_rows_ += core.wide_rows;
+        core_rows_ += core.row_count;
+        core_wide_ += core.wide_retained;
+        empty_core_ += core.row_count == 0;
+        largest_component_ = std::max(largest_component_,core.largest_component);
+        if (full) largest_solving_component_ = std::max(largest_solving_component_,core.largest_component);
+        full_ += full.has_value();
+        narrow_ += narrow.has_value();
+        known_ += known_result.has_value();
+        isolated_ += isolated_result.has_value();
+    }
+
+    void report(int h, U targets, U seeded, U seed_solves, U budget_solves) const {
+        assert(transcripts_ == seeded);
+        std::cout << curve_.f.p << ' ' << curve_.a4[0] << ' ' << r_ << ' ' << h
+                  << ' ' << targets << ' ' << seeded << ' ' << seed_solves
+                  << ' ' << all_rows_ << ' ' << wide_rows_ << ' ' << core_rows_
+                  << ' ' << core_wide_ << ' ' << empty_core_
+                  << ' ' << largest_component_ << ' ' << largest_solving_component_
+                  << ' ' << full_ << ' ' << narrow_ << ' ' << known_ << ' ' << isolated_
+                  << ' ' << budget_solves << '\n';
+    }
+
+private:
+    const Curve& curve_;
+    const Anchors& anchors_;
+    int r_;
+    U transcripts_ = 0, all_rows_ = 0, wide_rows_ = 0, core_rows_ = 0, core_wide_ = 0, empty_core_ = 0;
+    std::size_t largest_component_ = 0, largest_solving_component_ = 0;
+    U full_ = 0, narrow_ = 0, known_ = 0, isolated_ = 0;
+};
 
 class MatchedRankNull {
 public:
@@ -1234,7 +1363,7 @@ private:
 
 void replay_recursive(const Curve& curve, const Point& G, const Point& T,
         int u, int r, int h, std::mt19937_64& rng, RankReplay replay = RankReplay::surface_only) {
-    const bool compare_null = replay != RankReplay::surface_only;
+    const bool compare_null = replay == RankReplay::matched_null || replay == RankReplay::witnesses;
     const Field& f = curve.f;
     const Point O;
     int limit = 0, anchor_scalar = 1;
@@ -1265,6 +1394,8 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
 
     std::optional<MatchedRankNull> rank_null;
     if (compare_null) rank_null.emplace(curve,anchors,projected_G,r,replay);
+    std::optional<RecenteredAudit> correction_audit;
+    if (replay == RankReplay::correction_audit) correction_audit.emplace(curve,anchors,r);
 
     Point A;
     U draws = 0;
@@ -1340,7 +1471,7 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
         const U seed_cost = setup.additions+common.additions-common_before;
 
         const std::size_t arm_count = compare_null ? 2 : totals.size();
-        for (std::size_t arm = 0; arm < arm_count; ++arm) {
+        for (std::size_t arm = correction_audit ? 2 : 0; arm < arm_count; ++arm) {
             const bool recentered = arm == 2;
             CandidateStats stats;
             Rows rows{{seed,O}};
@@ -1413,6 +1544,7 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
                     const auto result = check_rank(rows,recentered);
                     assert(!seed_answer || result);
                     assert(!result || (*result == expected && curve.mul(G,*result) == Q));
+                    if (correction_audit && j == limit) correction_audit->observe(rows,result);
                     if (rank_null && j == limit) {
                         assert(rows.size() == 1+shapes.size()-shapes.count(seed));
                         rank_null->observe(arm,seed,shapes,projected_Q,expected,result.has_value());
@@ -1435,6 +1567,10 @@ void replay_recursive(const Curve& curve, const Point& G, const Point& T,
         }
     }
 
+    if (correction_audit) {
+        correction_audit->report(h,targets,seeded,seed_solves,totals[2][1].within_budget);
+        return;
+    }
     if (rank_null) {
         rank_null->report(h,targets,seeded,seed_solves);
         return;
@@ -1605,15 +1741,18 @@ int main(int argc, char** argv) {
     const bool branch_conditioned = argc == 2 && std::string(argv[1]) == "branch-conditioned";
     const bool rank_null = argc == 2 && std::string(argv[1]) == "embedding-rank-null";
     const bool rank_witnesses = argc == 2 && std::string(argv[1]) == "embedding-rank-witnesses";
-    const bool embedding_recursive = rank_null || rank_witnesses
+    const bool embedding_audit = argc == 2 && std::string(argv[1]) == "embedding-recentered-audit";
+    const bool recentered_audit = embedding_audit || (argc == 2 && std::string(argv[1]) == "recentered-audit");
+    const bool embedding_recursive = rank_null || rank_witnesses || embedding_audit
         || (argc == 2 && std::string(argv[1]) == "embedding-recursive");
-    const bool recursive = embedding_recursive || (argc == 2 && std::string(argv[1]) == "recursive");
+    const bool recursive = embedding_recursive || recentered_audit
+        || (argc == 2 && std::string(argv[1]) == "recursive");
     const bool kummer_lifts = argc == 2 && std::string(argv[1]) == "kummer-lifts";
     const bool shared_covers = argc == 2 && std::string(argv[1]) == "shared-covers";
     const bool collision_profile = argc == 2 && std::string(argv[1]) == "collision-profile";
     const bool select_overlaps = collision_profile || (argc == 2 && std::string(argv[1]) == "overlap-rank");
     if (argc != 1 && !select_overlaps && !shared_covers && !split_schedule && !adaptive_calibration && !forced_joins && !branch_conditioned && !recursive && !kummer_lifts) {
-        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|kummer-lifts]\n";
+        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|recentered-audit|embedding-recentered-audit|kummer-lifts]\n";
         return 2;
     }
     std::mt19937_64 setup_rng(20261212), marking_rng(20261208),
@@ -1638,8 +1777,10 @@ int main(int argc, char** argv) {
             assert(power == 1 && actual_degree == degree && h == 8);
             assert((arm == 0 && degree == 4) || (arm == 1 && degree >= 64));
             std::mt19937_64 paired_marking(20261208+pair);
-            const auto replay = rank_witnesses ? RankReplay::witnesses
-                : rank_null ? RankReplay::matched_null : RankReplay::surface_only;
+            RankReplay replay = RankReplay::surface_only;
+            if (embedding_audit) replay = RankReplay::correction_audit;
+            if (rank_witnesses) replay = RankReplay::witnesses;
+            if (rank_null) replay = RankReplay::matched_null;
             replay_recursive(curve,G,T,u,r,h,paired_marking,replay);
             continue;
         }
@@ -1648,7 +1789,8 @@ int main(int argc, char** argv) {
             continue;
         }
         if (recursive) {
-            replay_recursive(curve,G,T,u,r,h,marking_rng);
+            const auto replay = recentered_audit ? RankReplay::correction_audit : RankReplay::surface_only;
+            replay_recursive(curve,G,T,u,r,h,marking_rng,replay);
             continue;
         }
         if (branch_conditioned) {
