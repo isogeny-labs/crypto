@@ -451,3 +451,35 @@ prime-sharing dumper is staged next (the prime generation is ~30 min).
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; sign-magnitude bignum, in-place binary long division.
+
+## Iteration 44 addendum — mirror-size witness confirmation complete (L=16384)
+
+`crosscheck_witness_big.py` (L=16384 re-added, prime-sharing) +
+`witness_big_testvectors.txt` (171 vectors): the native witness computation
+validated at the largest mirror size, completing the mirror-size witness
+confirmation (L=32/64/4096/16384).
+
+- **The L=16384 witness run** (prime-sharing dumper: one sympy prime per L,
+  shared across m — the L=16384 prime generation is the ~7-30 min bottleneck;
+  the witness computation itself is fast with the iteration-43 in-place
+  divisor).
+- **Cross-check: LIB 160/160, WITNESS 11/11, 0 mismatches** at
+  L = 32 (d=17), 64 (d=33), 4096 (d=129), 16384 (d=513), m in {2,3}: valid
+  decompositions (witness values match the reference exactly, including the
+  257-limb p and ~2^16384 witness values at L=16384) + dx=0 cases (both
+  None). The mirror-size witness confirmation is complete.
+- The test-vector file is 289 KB (the L=16384 witness values are ~2^16384,
+  ~4096 hex digits each); under the 10 MiB large-files limit.
+
+With this, the T3 obligation-1 native engine chain is complete at the mirror
+sizes: node count (76/76), TM2 envelope, call structure 2^{o(L)}, gate-level
+Sim with bignum carry chain (60/60 at L=64-4096), and the witness
+computation (11/11 at L=32-16384).
+
+**Remaining (named):** the obligation-3 acceptance-rate test (the engine
+search + this witness verification at the chosen m*), the full cost data at
+>= 8 sizes (T3 obligation 2), and the Lean conditional complexity theorem
+(T3 obligation 4).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, in-place binary long division.
