@@ -221,3 +221,31 @@ structure; the mirror sizes need a bignum layer), and the full accept
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64/i128 arithmetic (mod 4097 exact at the tested sizes).
+
+## Iteration 37 addendum — native engine evaluation, increment 3 (full accept)
+
+`engine_sim.rs` (extended) + `crosscheck_sim.py` (extended) +
+`engine_sim_accept_crosscheck.txt`: the full accept port (netlib.py
+Sim.accept: prefix_ok + chains + all gadget_accepts), completing the native
+engine at the small sizes.
+
+- **Ported** (Rust): chain_accept (the val < bound digit-arithmetic range
+  check), chains_of (the chained variables and their bounds: x_i < B-1,
+  y_i/w_k/lam_k/sx_k/sy_k < p-1), and accept_full (prefix_ok trivial for the
+  empty prefix + chains + all gadget_accepts, short-circuit). Plus the
+  group-law point_add/tuple_sum for the VALIDACCEPT true-path case.
+- **Cross-check: identical** — 8 planted-R ACCEPT lines (all false, the
+  off-curve R rejects at xsum1; op totals 388 match the Rust short-circuit
+  accounting) + 1 VALIDACCEPT line (true: the valid decomposition
+  [(0,4),(3,6)] = (9,3) over F_13 accepted end-to-end).
+- **H1 gap closed at the small sizes:** the computable engine now runs
+  end-to-end natively (witness identities, iteration 35; gate-level Sim,
+  iteration 36; full accept, iteration 37), all cross-checked against the
+  reference.
+
+**Remaining (named):** the mirror-size Sim run (L up to 16384 needs bignum
+arithmetic mod 2^M+1 for M up to 256 — the small-size port validates the
+structure) and the full-accept end-to-end timing at the mirror sizes.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64/i128 arithmetic (mod 4097 exact at the tested sizes).
