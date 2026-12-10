@@ -90,24 +90,12 @@ fn mul_limbs(a: &[u64], b: &[u64]) -> Vec<u64> {
     out
 }
 
-fn shl_limbs(a: &[u64], k: u64) -> Vec<u64> {
-    let q = (k / 64) as usize;
-    let r = (k % 64) as u32;
-    let mut out = vec![0u64; a.len() + q + 1];
-    if r == 0 {
-        for i in 0..a.len() { out[i + q] = a[i]; }
-    } else {
-        let inv = 64 - r;
-        for i in 0..a.len() {
-            out[i + q] |= a[i] << r;
-            out[i + q + 1] |= a[i] >> inv;
-        }
-    }
-    while out.len() > 1 && *out.last().unwrap() == 0 { out.pop(); }
-    out
-}
 
-/// Unsigned long division a // b, a % b (truncation), binary shift-subtract.
+/// Unsigned long division a // b, a % b (truncation), binary shift-subtract
+/// with an IN-PLACE remainder (iteration 43: eliminates the per-bit Vec
+/// allocation of the first version — the shift and subtract write into a
+/// fixed buffer, so the per-division cost is O(bits * N) limb ops with no
+/// allocation).
 fn divmod_unsigned(a: &[u64], b: &[u64]) -> (Vec<u64>, Vec<u64>) {
     if b.iter().all(|&v| v == 0) { panic!("division by zero"); }
     if cmp_limbs(a, b) == std::cmp::Ordering::Less {
@@ -123,16 +111,33 @@ fn divmod_unsigned(a: &[u64], b: &[u64]) -> (Vec<u64>, Vec<u64>) {
     }
     if high < 0 { return (vec![0], vec![0]); }
     let mut quot = vec![0u64; ((high / 64) as usize) + 1];
-    let mut rem = vec![0u64];
+    // in-place remainder buffer: rem < 2b <= 2^{64*(b.len()+1)} after the
+    // shift, so b.len()+1 limbs suffice; allocate a.len()+1 for margin.
+    let mut rem = vec![0u64; a.len() + 1];
     for i in (0..=high).rev() {
-        rem = shl_limbs(&rem, 1);
-        if (a[(i / 64) as usize] >> (i % 64)) & 1 == 1 { rem[0] |= 1; }
+        // rem = (rem << 1) | bit_i, in place
+        let bit = (a[(i / 64) as usize] >> (i % 64)) & 1;
+        let mut cin = bit;
+        for j in 0..rem.len() {
+            let new_carry = rem[j] >> 63;
+            rem[j] = (rem[j] << 1) | cin;
+            cin = new_carry;
+        }
         if cmp_limbs(&rem, b) != std::cmp::Ordering::Less {
-            rem = sub_limbs(&rem, b);
+            // rem -= b, in place
+            let mut borrow = 0u64;
+            for j in 0..rem.len() {
+                let x = rem[j] as i128;
+                let y = if j < b.len() { b[j] as i128 } else { 0 };
+                let mut d = x - y - borrow as i128;
+                if d < 0 { d += 1i128 << 64; borrow = 1; } else { borrow = 0; }
+                rem[j] = d as u64;
+            }
             quot[(i / 64) as usize] |= 1u64 << (i % 64);
         }
     }
     while quot.len() > 1 && *quot.last().unwrap() == 0 { quot.pop(); }
+    while rem.len() > 1 && *rem.last().unwrap() == 0 { rem.pop(); }
     (quot, rem)
 }
 

@@ -429,3 +429,25 @@ engine search + this witness verification at the chosen m*).
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; sign-magnitude bignum, binary long division.
+
+## Iteration 43 addendum — efficient divisor: in-place binary long division
+
+`engine_witness_big.rs` (divmod_unsigned rewritten): the O(bits*N) binary
+long division rewritten with an IN-PLACE remainder — the shift and subtract
+write into a fixed buffer instead of allocating a new Vec per bit. The
+per-division cost is unchanged asymptotically (O(bits*N) limb ops) but the
+per-bit Vec allocation (the dominant cost at the mirror sizes: ~32768
+allocations per division at L=16384) is eliminated.
+
+- **Validated identical:** LIB 160/160, WITNESS 9/9, 0 mismatches at
+  L = 32/64/4096, m in {2,3} — the in-place division gives the same
+  quotient/remainder as the allocating version on every test vector.
+- The now-unused `shl_limbs` helper was removed (build clean, no warnings).
+
+This is the efficient-divisor piece of the named next step; it unblocks the
+acceptance-rate run at the mirror sizes (many witnesses, where the
+allocation overhead dominated). The L=16384 witness run with the
+prime-sharing dumper is staged next (the prime generation is ~30 min).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, in-place binary long division.
