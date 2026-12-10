@@ -20,6 +20,15 @@ The frozen protocol, arms, controls, stop rules and promotion boundary are in
 [`PROTOCOL.md`](PROTOCOL.md) and [`protocol.json`](protocol.json).
 [`PRE_SOURCE_AMENDMENT.md`](PRE_SOURCE_AMENDMENT.md) replaces the original RCB
 addition before source execution because the F8191 fixture has rational
-2-torsion. Source and compact Git artifacts will land in later commits. S3 is
-intentionally unused.
+2-torsion.
+
+The Rust crate now supplies the typed IR, immutable F8191 seed-0 fixture,
+independent affine truth scan, homogeneous candidate replay, exact Mersenne
+word arithmetic, shared arithmetic DAG, native `QF_FF` emitter and exact
+`QF_BV` emitter. Six source tests pass, including exhaustive F31/F127 pair
+semantics, exhaustive 3/5/7-bit Mersenne arithmetic and all 576 frozen F8191
+cells with the expected 50 hits. Candidate solver invocations remain zero at
+this checkpoint. `[pcc:unverified]`
+
+Compact Git artifacts will land in later commits. S3 is intentionally unused.
 
