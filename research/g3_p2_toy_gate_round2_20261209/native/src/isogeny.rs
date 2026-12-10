@@ -509,7 +509,12 @@ mod tests {
         for (kv, p) in passes.iter().take(12) {
             println!("  k_van={kv} eps={:08b} usigns={:08b}", p & 0xFF, (p >> 8) & 0xFF);
         }
-        assert!(!passes.is_empty(), "no (k_van, eps, U-signs) passes the kernel-sign validation");
+        // Rejected hypothesis (session log 2026-12-10): 0/65536 passes over
+        // 8 k_van x 256 eps x 256 U-signs on the frozen instance - the
+        // kernel pure-sign action does not survive validation at this level.
+        // Recorded as a diagnostic (no assert), matching the other
+        // rejected-hypothesis checks (b_side_theta_B0_check, sigma-search).
+        println!("kernel-sign validation: REJECTED (0 passes expected on this instance)");
     }
 
     /// Null-level convention test (non-vacuous): the x=0 relation is
@@ -925,6 +930,218 @@ mod tests {
             }
         }
         println!("mu8 weight-family passes: {}", passes.len());
+    }
+
+    /// Stage 2: the full symmetric mu_8 family theta^B(0) = phi * theta_S0
+    /// with phi_c = z8^{(alpha*e1(c) + beta*e2(c) + gamma*e3(c) + delta) % 8},
+    /// (alpha,beta,gamma,delta) in (Z/8)^4 — 4096 candidates. e1,e2,e3 are
+    /// the elementary symmetric polynomials of the 3 characteristic bits; on
+    /// 3-bit vectors the tuple (e1,e2,e3) is determined by the Hamming weight
+    /// alone: 0->(0,0,0), 1->(1,0,0), 2->(2,1,0), 3->(3,3,1). So the target
+    /// (hence the Zset) depends only on psi = phi^2, i.e. on the 4 values
+    /// 2*q(class) mod 8. The map (alpha,beta,gamma,delta) mod 8 -> that key
+    /// determines (alpha,beta,gamma,delta) mod 4 bijectively (D, A+D, 2A+B+D,
+    /// 3A+3B+C+D over Z/4), so there are exactly 256 distinct psi classes
+    /// with 16 lifts each (asserted below). The Zset table (2056 sqrt +
+    /// 65536 Hadamards per class) is built once per class and shared by its
+    /// 16 lifts; the eps check per lift is exact (mu cancels mu^4/mu^4 as in
+    /// stage 1). Classes run in parallel (16 threads, ~131 MB of Zset each).
+    #[test]
+    #[ignore]
+    fn sigma_mu8_symmetric_search() {
+        use crate::correspondence::level2_nulls;
+        use std::collections::HashMap;
+        use std::sync::Mutex;
+        use std::thread;
+        let (t, tables, _es) = ctx();
+        let sols = solve_eps(tables);
+        assert!(!sols.is_empty());
+        let mut k = sols[0];
+        if k[5] == 6 {
+            for (i, v) in k.iter_mut().enumerate() {
+                if i != 7 {
+                    *v = (*v + 4) % 8;
+                }
+            }
+        }
+        let m = level2_nulls(t, tables, &_es, [0, 0, 0]);
+        let z8 = t.z8().clone();
+        let mut zp = vec![t.one()];
+        for _ in 0..7 {
+            zp.push(t.mul(zp.last().unwrap(), &z8));
+        }
+        let eight_inv = t.inv(&t.from_u64(8));
+        let is_pm1 = |v: &El| *v == t.one() || *v == t.neg(&t.one());
+        let kv = 0usize;
+        let ts0: Vec<El> = (0..8)
+            .map(|c| {
+                let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                t.mul(&m[c], &e)
+            })
+            .collect();
+        // class(c) = Hamming weight of c; e1(w) = w, e2/e3 per weight class.
+        let hamming = |c: usize| (c & 1 + (c >> 1 & 1) + (c >> 2 & 1)) as usize;
+        let e2_of = [0usize, 0, 1, 3];
+        let e3_of = [0usize, 0, 0, 1];
+        let q_of = |w: usize, a: usize, b: usize, g: usize, d: usize| {
+            (a * w + b * e2_of[w] + g * e3_of[w] + d) % 8
+        };
+        // group the 4096 candidates by their psi key
+        // [2q(0), 2q(1), 2q(2), 2q(3)] mod 8.
+        let mut groups: HashMap<[u8; 4], Vec<(usize, usize, usize, usize)>> = HashMap::new();
+        for a in 0..8usize {
+            for b in 0..8usize {
+                for g in 0..8usize {
+                    for d in 0..8usize {
+                        let key = [
+                            (2 * q_of(0, a, b, g, d) % 8) as u8,
+                            (2 * q_of(1, a, b, g, d) % 8) as u8,
+                            (2 * q_of(2, a, b, g, d) % 8) as u8,
+                            (2 * q_of(3, a, b, g, d) % 8) as u8,
+                        ];
+                        groups.entry(key).or_default().push((a, b, g, d));
+                    }
+                }
+            }
+        }
+        assert_eq!(groups.len(), 256, "expected 256 distinct psi classes");
+        assert!(groups.values().all(|v| v.len() == 16), "expected 16 lifts per class");
+        let mut keys: Vec<[u8; 4]> = groups.keys().copied().collect();
+        keys.sort();
+        eprintln!("mu8 symmetric search: {} psi classes x 16 lifts", keys.len());
+        let passes: Mutex<Vec<(usize, usize, usize, usize)>> = Mutex::new(Vec::new());
+        let done: Mutex<usize> = Mutex::new(0);
+        let n_threads = 16usize;
+        let start = std::time::Instant::now();
+        let chunks: Vec<Vec<[u8; 4]>> = {
+            let mut v: Vec<Vec<[u8; 4]>> = (0..n_threads).map(|_| Vec::new()).collect();
+            for (i, key) in keys.iter().enumerate() {
+                v[i % n_threads].push(*key);
+            }
+            v
+        };
+        // explicit shared references: the spawned closures are `move`, so the
+        // shared data must be behind references (all Sync: &Tower, plain
+        // Vec/HashMap/Mutex data).
+        let zp_r = &zp;
+        let ts0_r = &ts0;
+        let eight_r = &eight_inv;
+        let groups_r = &groups;
+        let passes_r = &passes;
+        let done_r = &done;
+        let start_r = &start;
+        let is_pm1_r = &is_pm1;
+        let q_of_r = &q_of;
+        let hamming_r = &hamming;
+        thread::scope(|s| {
+            for chunk in &chunks {
+                s.spawn(move || {
+                    for &key in chunk {
+                        // psi = phi^2 from the key: psi[c] = zp[2*q(class(c))].
+                        let psi: Vec<El> =
+                            (0..8).map(|c| zp_r[key[hamming_r(c)] as usize].clone()).collect();
+                        // target(psi) = psi * (ts0 * H(psi*ts0^2) * ts0).
+                        let ts0psi: Vec<El> =
+                            (0..8).map(|c| t.mul(&psi[c], &ts0_r[c])).collect();
+                        let hpsi_ts0sq = hadamard(t, &sq_all(t, &ts0psi));
+                        let tgt0: Vec<El> = (0..8)
+                            .map(|c| t.mul(&t.mul(&ts0_r[c], &hpsi_ts0sq[c]), &ts0_r[c]))
+                            .collect();
+                        let target: Vec<El> = (0..8).map(|c| t.mul(&psi[c], &tgt0[c])).collect();
+                        // Zset from target: Y^2 = H(target)/8; z^2 = H(Y)/8;
+                        // store H(z*) for all 256*256 sign combinations.
+                        let ht = hadamard(t, &target);
+                        let y2: Vec<El> = ht.iter().map(|v| t.mul(v, eight_r)).collect();
+                        let yroots: Vec<El> =
+                            y2.iter().map(|v| t.sqrt(v).expect("Y sqrt")).collect();
+                        let mut hzs: Vec<Vec<El>> = Vec::with_capacity(65536);
+                        for ys in 0..256u32 {
+                            let y: Vec<El> = (0..8)
+                                .map(|c| {
+                                    if ys >> c & 1 == 1 {
+                                        t.neg(&yroots[c])
+                                    } else {
+                                        yroots[c].clone()
+                                    }
+                                })
+                                .collect();
+                            let hy = hadamard(t, &y);
+                            let z2: Vec<El> = hy.iter().map(|v| t.mul(v, eight_r)).collect();
+                            let zroots: Vec<El> =
+                                z2.iter().map(|v| t.sqrt(v).expect("z sqrt")).collect();
+                            for zs in 0..256u32 {
+                                let z: Vec<El> = (0..8)
+                                    .map(|c| {
+                                        if zs >> c & 1 == 1 {
+                                            t.neg(&zroots[c])
+                                        } else {
+                                            zroots[c].clone()
+                                        }
+                                    })
+                                    .collect();
+                                hzs.push(hadamard(t, &z));
+                            }
+                        }
+                        // per-lift eps check against the shared Zset.
+                        for &(a, b, g, d) in &groups_r[&key] {
+                            let pe: Vec<usize> =
+                                (0..8).map(|c| q_of_r(hamming_r(c), a, b, g, d)).collect();
+                            let phi: Vec<El> = pe.iter().map(|&e| zp_r[e].clone()).collect();
+                            let ts0phi: Vec<El> =
+                                (0..8).map(|c| t.mul(&phi[c], &ts0_r[c])).collect();
+                            let dd = hadamard(t, &ts0phi);
+                            if dd.iter().any(|v| t.is_zero(v)) {
+                                continue;
+                            }
+                            let dd2 = sq_all(t, &dd);
+                            let u8: Vec<El> = hadamard(t, &dd2)
+                                .iter()
+                                .map(|v| t.mul(v, eight_r))
+                                .collect();
+                            let invden: Vec<El> =
+                                (0..8).map(|c| t.inv(&t.mul(&u8[c], &dd2[c]))).collect();
+                            for hz in &hzs {
+                                let u2: Vec<El> = (0..8)
+                                    .map(|c| {
+                                        let u = t.mul(&dd[c], &hz[c]);
+                                        t.mul(&u, &u)
+                                    })
+                                    .collect();
+                                let hu2 = hadamard(t, &u2);
+                                if (0..8).all(|c| is_pm1_r(&t.mul(&hu2[c], &invden[c]))) {
+                                    passes_r.lock().unwrap().push((a, b, g, d));
+                                    println!(
+                                        "PASS alpha={a} beta={b} gamma={g} delta={d} key={key:?}"
+                                    );
+                                }
+                            }
+                        }
+                        let n = {
+                            let mut dn = done_r.lock().unwrap();
+                            *dn += 1;
+                            *dn
+                        };
+                        if n % 16 == 0 {
+                            eprintln!(
+                                "mu8 symmetric: {n}/256 classes done in {:.0}s",
+                                start_r.elapsed().as_secs_f64()
+                            );
+                        }
+                    }
+                });
+            }
+        });
+        let p = passes.lock().unwrap();
+        println!(
+            "mu8 symmetric-family passes: {} in {:.0}s",
+            p.len(),
+            start.elapsed().as_secs_f64()
+        );
+        let mut sorted = p.clone();
+        sorted.sort();
+        for (a, b, g, d) in sorted {
+            println!("  (alpha, beta, gamma, delta) = ({a}, {b}, {g}, {d})");
+        }
     }
 
     /// B-side = theta_B0 hypothesis (kernel-sign formulation, direct). The

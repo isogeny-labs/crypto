@@ -39,15 +39,28 @@ pub struct Tower {
     modulus: Vec<u64>,
     z8: El,
     i4: El,
+    /// Fixed nonsquare of F_{p^28} for Tonelli-Shanks: z^{(q-1)/2} = -1.
+    /// Computed once by the deterministic cascade search in `new()` (the
+    /// search costs ~141 Euler-criterion powmods, ~97% of a naive per-call
+    /// sqrt; caching it is result-identical because the search is
+    /// deterministic). Adopted 2026-12-10 for the mu_8 phase searches.
+    nonsquare: El,
 }
 
 impl Tower {
     pub fn new() -> Self {
         let pf = PrimeField::new(P);
         let modulus = find_irreducible_deg28(&pf);
-        let base = Self { pf, modulus, z8: vec![0u64; DEG], i4: vec![0u64; DEG] };
+        let mut base = Self {
+            pf,
+            modulus,
+            z8: vec![0u64; DEG],
+            i4: vec![0u64; DEG],
+            nonsquare: vec![0u64; DEG],
+        };
+        base.nonsquare = base.find_nonsquare();
         let (z8, i4) = base.compute_z8();
-        Self { pf: base.pf.clone(), modulus: base.modulus.clone(), z8, i4 }
+        Self { pf: base.pf.clone(), modulus: base.modulus.clone(), z8, i4, nonsquare: base.nonsquare.clone() }
     }
 
     pub fn pf(&self) -> &PrimeField {
@@ -236,6 +249,33 @@ impl Tower {
         (q, a)
     }
 
+    /// Deterministic nonsquare cascade search (backs the cached `nonsquare`
+    /// field): returns z with z^{(q-1)/2} = -1. Every element of F_p is a
+    /// square in F_{p^28} (even extension degree), and powers of one element
+    /// share its Legendre class, so the search cascades over var^a + c
+    /// (deterministic; the family var + c already contains ~21/47 nonsquares
+    /// on this instance).
+    fn find_nonsquare(&self) -> El {
+        let qm1 = self.bits_q_minus_1();
+        let half = shift_right_1_bits(&qm1); // (q-1)/2
+        let var: El = {
+            let mut v = vec![0u64; DEG];
+            v[1] = 1;
+            v
+        };
+        'search: for a in 0..3u64 {
+            let za = self.pow(&var, a + 1);
+            for b in 0..P {
+                let cand = self.add(&za, &self.from_u64(b));
+                let e = self.pow_bits(&cand, &half); // cand^{(q-1)/2}
+                if self.eq(&e, &self.neg(&self.one())) {
+                    return cand; // cand^{(q-1)/2} = -1: cand is a nonsquare
+                }
+            }
+        }
+        panic!("nonsquare not found in the cascade");
+    }
+
     /// Tonelli-Shanks square root (q = 47^28; q - 1 = 47^28 - 1 has 2-adic
     /// valuation 6 by LTE for even n: v_2(47^28 - 1) = v_2(46) + v_2(48) +
     /// v_2(28) - 1 = 1 + 4 + 2 - 1 = 6).
@@ -243,29 +283,8 @@ impl Tower {
         if self.is_zero(a) {
             return Some(self.zero());
         }
-        // q - 1 = 2^9 * m with m odd. Compute m = (q-1)/2^9 as a u64 bit
-        // pattern is impossible (q-1 ~ 10^47); instead use the exponent
-        // ((q-1)/2) via nested structure: a^{(q-1)/2} = Legendre symbol test:
-        // a is a square iff a^{(q-1)/2} = 1. Compute a^{(q-1)/2} as
-        // (a^{(q-1)/2^1})^{2^8}... iterated: b_0 = a; b_{k+1} = b_k^2... no:
-        // a^{(q-1)/2} = sqrt-chain: a^{(q-1)/2} = (a^{(q-1)/4})^2 ... still
-        // needs (q-1)/4. Use the Frobenius structure instead: in F_q, the
-        // square test is a^{(q-1)/2} = a^{(q-1)/2}: compute a^{q-1} = 1 always
-        // (Fermat) - useless. Standard alternative for extension fields:
-        // a is a square in F_{p^n} iff N_{F_{p^n}/F_p}(a) = a^{(q-1)/(p-1)}
-        // is a square in F_p... for n even: a is a square in F_{p^n} iff
-        // a^{(q-1)/2} = 1; and (q-1)/2 = ((p^n - 1)/(p - 1)) * (p - 1)/2:
-        // a^{(q-1)/2} = (a^{(p^n-1)/(p-1)})^{(p-1)/2} = N(a)^{23} where
-        // N(a) = a^{(p^n-1)/(p-1)} = a^{1 + p + ... + p^{n-1}} = the norm to
-        // F_p! So: a is a square in F_{p^28} iff N(a)^{23} = 1 in F_p, i.e.
-        // N(a) is a square in F_p (or 0). And the square root: if N(a) is a
-        // nonsquare in F_p... hmm, this gives the test but not the root.
-        //
-        // Direct approach: Tonelli-Shanks needs (q-1) = 2^s * m with m odd as
-        // an exponent: compute 47^28 - 1 as a bit vector (repeated multiply
-        // by 47, subtract 1) and shift right until odd; s = 6 by LTE.
-        let qm1 = self.bits_q_minus_1();
         // q - 1 = 2^6 * m with m odd (LTE): shift right until odd.
+        let qm1 = self.bits_q_minus_1();
         let mut m_bits = qm1.clone();
         let mut s = 0u32;
         while m_bits.iter().any(|&b| b != 0) && (m_bits[0] & 1) == 0 {
@@ -273,32 +292,10 @@ impl Tower {
             s += 1;
         }
         assert_eq!(s, 6, "v_2(q-1) = {s}, expected 6 (LTE)");
-        // Find a nonsquare: z with z^m ... standard TS: find z a nonsquare:
-        // z^{(q-1)/2} = -1.
-        // Every element of F_p is a square in F_{p^28} (even extension
-        // degree), so the nonsquare search runs over powers of the variable.
-        let mut z = None;
-        let var: El = {
-            let mut v = vec![0u64; DEG];
-            v[1] = 1;
-            v
-        };
-        // Every element of F_p is a square in F_{p^28} (even extension
-        // degree), and powers of one element share its Legendre class, so the
-        // nonsquare search cascades over z^a + c (deterministic; the family
-        // z + c already contains ~21/47 nonsquares on this instance).
-        'search: for a in 0..3u64 {
-            let za = self.pow(&var, a + 1);
-            for b in 0..P {
-                let cand = self.add(&za, &self.from_u64(b));
-                let e = self.pow_bits(&cand, &shift_right_1_bits(&qm1)); // cand^{(q-1)/2}
-                if self.eq(&e, &self.neg(&self.one())) {
-                    z = Some(cand); // cand^{(q-1)/2} = -1: cand is a nonsquare
-                    break 'search;
-                }
-            }
-        }
-        let z = z.expect("nonsquare not found in the cascade");
+        // Nonsquare z for TS: cached on the Tower (the deterministic cascade
+        // search runs once in `new()`; per call it cost ~97% of a sqrt —
+        // ~141 Euler-criterion powmods vs ~3 for the TS chain itself).
+        let z = self.nonsquare.clone();
         // TS: m odd, c = z^m, t = a^m, R = a^{(m+1)/2}.
         let mut m = m_bits.clone();
         let mut c = self.pow_bits(&z, &m);

@@ -221,3 +221,100 @@ structure; the mirror sizes need a bignum layer), and the full accept
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64/i128 arithmetic (mod 4097 exact at the tested sizes).
+
+## Iteration 37 addendum — native engine evaluation, increment 3 (full accept)
+
+`engine_sim.rs` (extended) + `crosscheck_sim.py` (extended) +
+`engine_sim_accept_crosscheck.txt`: the full accept port (netlib.py
+Sim.accept: prefix_ok + chains + all gadget_accepts), completing the native
+engine at the small sizes.
+
+- **Ported** (Rust): chain_accept (the val < bound digit-arithmetic range
+  check), chains_of (the chained variables and their bounds: x_i < B-1,
+  y_i/w_k/lam_k/sx_k/sy_k < p-1), and accept_full (prefix_ok trivial for the
+  empty prefix + chains + all gadget_accepts, short-circuit). Plus the
+  group-law point_add/tuple_sum for the VALIDACCEPT true-path case.
+- **Cross-check: identical** — 8 planted-R ACCEPT lines (all false, the
+  off-curve R rejects at xsum1; op totals 388 match the Rust short-circuit
+  accounting) + 1 VALIDACCEPT line (true: the valid decomposition
+  [(0,4),(3,6)] = (9,3) over F_13 accepted end-to-end).
+- **H1 gap closed at the small sizes:** the computable engine now runs
+  end-to-end natively (witness identities, iteration 35; gate-level Sim,
+  iteration 36; full accept, iteration 37), all cross-checked against the
+  reference.
+
+**Remaining (named):** the mirror-size Sim run (L up to 16384 needs bignum
+arithmetic mod 2^M+1 for M up to 256 — the small-size port validates the
+structure) and the full-accept end-to-end timing at the mirror sizes.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64/i128 arithmetic (mod 4097 exact at the tested sizes).
+
+## Iteration 38 addendum — bignum field layer mod 2^M+1 (mirror-size foundation)
+
+`bignum_field.rs` + `crosscheck_bignum.py` + `bignum_testvectors.txt`: the
+bignum field arithmetic mod 2^M+1 — the foundation for the mirror-size
+gate-level Sim port (the small-size port, iteration 36, used u64 at mod
+4097; the mirror sizes need M in {72, 80, 96, 288, 1056}, up to 17 u64
+limbs, from the reference choose_par at L = 64..16384).
+
+- **Implemented** (Rust, little-endian u64 limbs): add (carry sum + one
+  conditional subtraction of mod), mul (schoolbook 2N-limb product + the
+  Fermat-style fold 2^M == -1 (mod 2^M+1): P = lo + hi*2^M == lo - hi, both
+  cases < mod), neg/sub, pow (square-and-multiply), digit decomposition
+  digits(v, d, n) for witness/constant-scale values, hex I/O. The fold is
+  valid for any M (no primality needed; the reference's mod is composite at
+  the mirror sizes, e.g. 2^72+1, and the arithmetic is identical).
+- **Cross-check: 722/722 test vectors, 0 mismatches** vs Python
+  arbitrary-precision arithmetic at all five mirror parameter sets:
+  ADD/MUL/SUB/NEG/POW 100 each (random elements, frozen seed 20261210),
+  OM table 212 (om[e] = 2^{wexp*e} mod M), DFT 5 (dft_const on the
+  gadget-scale constants konst = -b + O*p, O = 2^{L+1}, up to ~2^{32768} at
+  L=16384), DIGITS 5 (witness-scale decomposition).
+- **Bug found and fixed during the cross-check:** the fold sign was initially
+  hi - lo; the correct fold is lo - hi (2^M == -1), caught by the first
+  M=72 MUL/POW mismatches and fixed before the clean run.
+
+**Next (iteration 39, named):** the gate-level Sim port on this layer at the
+mirror sizes (FA/MID/IB/CAR/gadget_accept/accept with bignum field ops),
+cross-checked against the reference on witness values dumped at mirror sizes
+— the measured accept cost at the mirror sizes (the kappa anchor end-to-end)
+and the enabler for the obligation-3 acceptance-rate test vs c_m.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host.
+
+## Iteration 39 addendum — gate-level Sim at the mirror sizes (bignum field)
+
+`engine_sim_big.rs` + `witness_dump.py` + `witness_dump.txt`: the gate-level
+Sim path (netlib.py Sim: FA -> MID -> IB -> CAR per gadget) ported to the
+iteration-38 bignum field layer mod 2^M+1, cross-checked against the
+reference at the mirror sizes.
+
+- **Ported** (Rust): fa_msg, mid_out (Xh + C + Zp), ib_out, gadget_accept,
+  the om table (om[e] = 2^{wexp*e} mod M, indexed mod T — the reference's
+  `om(e) = _om[e % T]`), dft_const on the bignum gadget constants, and the
+  carry chain. The carry_ok runs in i128 (valid for M < 126: the L=64/256/
+  1024 mirror sizes have M = 72/80/96); the bignum signed carry_ok for the
+  larger sizes (M = 288/1056) is the next increment.
+- **Witness dump** (Python, reference side): prime34(L) (random prime p == 3
+  mod 4, fast sqrt), random curve coefficients, m points with x < B and
+  distinct x, group-law sum S with the partial-sum distinct-x check, Spec +
+  witness + sim.accept; dumps CONFIG / GADGET (konst, bil, lin cnum) / VAR /
+  ACCEPT blocks, plus bit-flip perturbation cases (reject path). Frozen seed
+  20261210.
+- **Cross-check: 54/54 cases, 0 mismatches** at L = 64 (M=72), 256 (M=80),
+  1024 (M=96), m in {2,3}: 18 true decompositions accepted + 36 perturbation
+  cases rejected. The native gate-level path matches the reference on both
+  the accept and the reject path at three mirror sizes.
+- **Bug found and fixed during the cross-check:** fa_msg and mid_out indexed
+  the om table without `% T` (the reference does `_om[e % T]`); caught by the
+  L=256 index-out-of-bounds panic and fixed.
+
+**Remaining (iteration 40, named):** the bignum signed carry_ok for the larger
+mirror sizes (M = 288 at L=4096, M = 1056 at L=16384 — the i128 path is valid
+only for M < 126), and the native witness computation mod p (bignum mul/inverse
+/division) — the enabler for the obligation-3 acceptance-rate test vs c_m.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; bignum field mod 2^M+1 (iteration 38 layer), i128 carry chain.
