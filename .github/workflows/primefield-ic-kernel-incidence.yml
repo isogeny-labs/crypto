@@ -420,5 +420,8 @@ jobs:
             and .run_identity_verified==true and .aa_verified==true
             and .mutations_verified==true and .independent_custody_verified==true
             and .independent_science_replayed==true
-            and .solver_census_sets_verified==true' \
+            and .solver_census_sets_verified==true
+            and .census_admissibility_verified==true
+            and .successful_arm_processes_verified==true
+            and .artifact_manifest_complete==true' \
             "$RUNNER_TEMP/protocol019-verification/verification.json" >/dev/null

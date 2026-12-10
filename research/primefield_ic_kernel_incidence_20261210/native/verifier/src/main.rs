@@ -823,6 +823,13 @@ fn completed_projection_matches_census(extraction: &Value, census: &Value) -> bo
             && extraction["projected_triples"] == census["graph_members"])
 }
 
+fn census_is_admissible(census: &Value) -> bool {
+    census["decision"] == "CENSUS_PASS"
+        && census["rank_below_target"]
+            .as_array()
+            .is_some_and(Vec::is_empty)
+}
+
 fn extraction_from_path(arm: &str, path: &Path) -> Value {
     let report = fs::read_to_string(path)
         .map_err(|error| format!("read msolve output: {error}"))
@@ -999,6 +1006,9 @@ fn audit_run(
         Err(error) => errors.push(error),
     }
     let expected_census = census(arm);
+    if !census_is_admissible(&expected_census) {
+        errors.push("independent exhaustive census invalidates the experiment".to_owned());
+    }
     if !completed_projection_matches_census(&expected_extraction, &expected_census) {
         errors.push(
             "completed solver projection differs from independent exhaustive graph census"
@@ -1184,6 +1194,25 @@ mod tests {
         assert!(completed_projection_matches_census(&exact, &census));
         assert!(!completed_projection_matches_census(&omitted, &census));
         assert!(completed_projection_matches_census(&incomplete, &census));
+    }
+
+    #[test]
+    fn invalid_or_lower_rank_census_is_not_admissible() {
+        let valid = json!({
+            "decision": "CENSUS_PASS",
+            "rank_below_target": []
+        });
+        let invalid = json!({
+            "decision": "INVALID_EXPERIMENT",
+            "rank_below_target": [[1, 2, 3]]
+        });
+        let inconsistent = json!({
+            "decision": "CENSUS_PASS",
+            "rank_below_target": [[1, 2, 3]]
+        });
+        assert!(census_is_admissible(&valid));
+        assert!(!census_is_admissible(&invalid));
+        assert!(!census_is_admissible(&inconsistent));
     }
 
     #[test]

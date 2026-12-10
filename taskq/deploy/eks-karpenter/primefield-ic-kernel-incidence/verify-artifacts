@@ -14,13 +14,20 @@ if grep -Ev '^[a-f0-9]{64}  \./[A-Za-z0-9._/-]+$' "$artifacts/SHA256SUMS" >/dev/
   exit 2
 fi
 (cd "$artifacts" && sha256sum -c SHA256SUMS) > "$output/payload-hashes.txt"
+awk '{print $2}' "$artifacts/SHA256SUMS" | LC_ALL=C sort > "$output/payload-manifest-paths.txt"
+awk '{print $2}' "$artifacts/SHA256SUMS" | LC_ALL=C sort | uniq -d \
+  > "$output/payload-manifest-duplicates.txt"
+[[ ! -s "$output/payload-manifest-duplicates.txt" ]]
+(cd "$artifacts" && find . -type f ! -name SHA256SUMS -print | LC_ALL=C sort) \
+  > "$output/payload-actual-paths.txt"
+cmp "$output/payload-manifest-paths.txt" "$output/payload-actual-paths.txt"
 (cd "$bundle" && sha256sum -c bundle.sha256) > "$output/bundle-hashes.txt"
 cmp "$bundle/build-info.json" "$artifacts/build-info.json"
 cmp "$bundle/PROTOCOL.md" "$artifacts/PROTOCOL.md"
 cmp "$bundle/FROZEN_INPUTS.json" "$artifacts/FROZEN_INPUTS.json"
 cmp "$bundle/SEEDS.json" "$artifacts/SEEDS.json"
 cmp "$bundle/source.sha256" "$artifacts/source.sha256"
-for refreeze in 3 4 5 6 7 8 9 10 11 12; do
+for refreeze in 3 4 5 6 7 8 9 10 11 12 13; do
   cmp "$bundle/SOURCE_REFREEZE_$refreeze.json" "$artifacts/SOURCE_REFREEZE_$refreeze.json"
 done
 jq -e --arg revision "$revision" --arg job "$job" --arg pod "$pod" '
@@ -44,6 +51,17 @@ verifier="$bundle/bin/kernel-incidence-verifier"
 for label in toy-A toy-B candidate-A candidate-B random-A random-B; do
   case "$label" in toy-*) arm=toy ;; candidate-*) arm=candidate ;; *) arm=random ;; esac
   directory="$artifacts/arms/$label"
+  scientific=false; [[ "$arm" != toy ]] && scientific=true
+  jq -e --arg arm "$arm" --arg label "$label" --argjson scientific "$scientific" '
+    .schema=="primefield-ic-kernel-incidence-invocation/v1"
+    and .arm==$arm and .label==$label and .scientific==$scientific
+    and .wall_limit_seconds==900 and .address_space_limit_bytes==4294967296
+    and .solver_threads==1' "$directory/invocation.json" >/dev/null
+  for phase in solver extraction counters; do
+    field="${phase}_exit"
+    file="$directory/$([[ "$phase" == solver ]] && echo msolve || echo "$phase").exit"
+    [[ $(jq -er --arg field "$field" '.[$field]' "$directory/invocation.json") -eq $(cat "$file") ]]
+  done
   "$verifier" audit "$arm" "$directory/producer" "$directory/msolve.out" \
     "$directory/msolve.log" "$directory/counters.json" "$directory/extraction.json" \
     "$directory/census.json" "$output/$label-audit.json" > "$output/$label-audit.stdout"
@@ -51,6 +69,8 @@ for label in toy-A toy-B candidate-A candidate-B random-A random-B; do
   jq -e --slurpfile census "$directory/census.json" '
     .decision!="COMPLETE" or .projected_triples==$census[0].graph_members' \
     "$directory/extraction.json" >/dev/null
+  jq -e '.decision=="CENSUS_PASS" and .rank_below_target==[]' \
+    "$directory/census.json" >/dev/null
 done
 cmp "$artifacts/arms/toy-A/msolve.out" "$artifacts/arms/toy-B/msolve.out"
 cmp "$artifacts/arms/toy-A/extraction.json" "$artifacts/arms/toy-B/extraction.json"
@@ -97,6 +117,12 @@ for mutation in "${mutations[@]}"; do
 done
 
 all_complete=true
+for label in toy-A toy-B candidate-A candidate-B random-A random-B; do
+  directory="$artifacts/arms/$label"
+  for phase in msolve extraction counters; do
+    [[ $(cat "$directory/$phase.exit") -eq 0 ]] || all_complete=false
+  done
+done
 for label in candidate-A candidate-B random-A random-B; do
   jq -e '.decision=="COMPLETE"' "$artifacts/arms/$label/extraction.json" >/dev/null \
     || all_complete=false
@@ -131,6 +157,8 @@ jq -n --arg revision "$revision" --arg decision "$decision" --arg raw "$raw_sha"
     candidate_extraction_sha256:$candidate,random_extraction_sha256:$random,
     payload_manifest_sha256:$raw,aa_replay:true,mutation_rejections:14,
     native_audits_replayed:6,custody_audit_replayed:true,solver_census_sets_verified:true,
+    census_admissibility_verified:true,successful_arm_processes_verified:true,
+    artifact_manifest_complete:true,
     timing_claim:false,subexponential_claim:false}' > "$output/result.json"
 jq -n --arg revision "$revision" --arg decision "$decision" --arg raw "$raw_sha" \
   '{schema:"primefield-ic-kernel-incidence-off-worker-verification/v1",
@@ -138,7 +166,8 @@ jq -n --arg revision "$revision" --arg decision "$decision" --arg raw "$raw_sha"
     payload_hashes_verified:true,bundle_hashes_verified:true,
     run_identity_verified:true,aa_verified:true,mutations_verified:true,
     independent_custody_verified:true,independent_science_replayed:true,
-    solver_census_sets_verified:true}' \
+    solver_census_sets_verified:true,census_admissibility_verified:true,
+    successful_arm_processes_verified:true,artifact_manifest_complete:true}' \
   > "$output/verification.json"
 (
   cd "$output"
