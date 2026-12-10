@@ -47,7 +47,11 @@ F8191 arm has advanced: SSA/native-GB timed out at `n=4` and is permanently
 stopped, as did the other three native finite-field rewrites. Both QF_BV arms
 passed `n=4` exactly and remain eligible for `n=8`.
 `RUNNER_TIMEOUT_AMENDMENT.md` freezes SIGTERM forwarding/reaping without
-changing the cap.
+changing the cap. Both QF_BV arms subsequently passed 8, 12 and 16 exactly.
+Their conflict slope is 1.888, but charged-CPU slopes are 2.468 (SSA) and
+2.422 (inline), already failing the subquadratic promotion threshold. They
+remain eligible only for the preregistered held-out correctness row under the
+frozen four-development-rung slope evaluation.
 `[pcc:unverified]`
 
 Compact Git artifacts will land in later commits. S3 is intentionally unused.

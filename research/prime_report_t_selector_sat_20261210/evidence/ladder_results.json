@@ -239,5 +239,6 @@
       "field": "formula_sha256-and-formula_bytes",
       "reason": "the first receipt used the standalone emit query including check-sat/get-value commands; replaced by the incremental base actually sent by the runner"
     }
-  ]
+  ],
+  "continuation_artifact": "qfbv_development_ladder.json"
 }
