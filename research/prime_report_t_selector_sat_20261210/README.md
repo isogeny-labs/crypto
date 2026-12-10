@@ -1,8 +1,10 @@
 # `Report_T` two-selector SAT discriminator
 
-Status: preregistered, outcome-free experiment. No candidate solver had been
-invoked when this directory was created. All eventual measurements are
-`[pcc:unverified]` until independently promoted.
+Status: bounded negative, `KILL_REPORT_T_TWO_SELECTOR_REPRESENTATION`. Native
+finite-field arms stop at F8191 `n=4`; both exact Mersenne QF_BV arms pass the
+four development rungs but fail complete-work scaling and time out on the
+untouched `24 x 24` holdout. See `REPORT.md`. All measurements remain
+`[pcc:unverified]`.
 
 The experiment targets the highest-ranked open prime-field relation-oracle
 primitive in `research/prime_field_lead_assessment_20261208/REPORT.md`:
@@ -27,7 +29,7 @@ independent affine truth scan, homogeneous candidate replay, exact Mersenne
 word arithmetic, shared arithmetic DAG, native `QF_FF` emitter and exact
 `QF_BV` emitter. An incremental cvc5 runner enumerates models, independently
 replays every decoded pair, blocks only the two public indices and requires a
-final `unsat` before declaring the output complete. Seven source tests pass,
+final `unsat` before declaring the output complete. Nine source tests pass,
 including exhaustive F31/F127 pair semantics, exhaustive 3/5/7-bit Mersenne
 arithmetic and all 576 frozen F8191 cells with the expected 50 hits. Both
 native `QF_FF` modes exactly enumerated the F31/4 control. The first `QF_BV`
@@ -42,17 +44,17 @@ All six frozen mutations are rejected by executable controls with committed
 witnesses. The retained-arm runner records the full rewrite, query statistics,
 solver hash, blocking and replay counts, truth work, and phase timings while
 cleaning up cvc5 on an interaction error. Linux `getrusage` charges separate
-runner and solver-child CPU/RSS plus a conservative combined RSS bound. No
-F8191 arm has advanced: SSA/native-GB timed out at `n=4` and is permanently
-stopped, as did the other three native finite-field rewrites. Both QF_BV arms
-passed `n=4` exactly and remain eligible for `n=8`.
+runner and solver-child CPU/RSS plus a conservative combined RSS bound. All
+four native finite-field rewrites stopped at F8191 `n=4`; both QF_BV arms
+passed and advanced.
 `RUNNER_TIMEOUT_AMENDMENT.md` freezes SIGTERM forwarding/reaping without
 changing the cap. Both QF_BV arms subsequently passed 8, 12 and 16 exactly.
 Their conflict slope is 1.888, but charged-CPU slopes are 2.468 (SSA) and
 2.422 (inline), already failing the subquadratic promotion threshold. They
-remain eligible only for the preregistered held-out correctness row under the
-frozen four-development-rung slope evaluation.
+were eligible only for the preregistered held-out correctness row under the
+frozen four-development-rung slope evaluation. Both then timed out at the
+300-second holdout cap, so the representation is closed without promotion.
 `[pcc:unverified]`
 
-Compact Git artifacts will land in later commits. S3 is intentionally unused.
+Compact artifacts are committed under `evidence/`. S3 is intentionally unused.
 
