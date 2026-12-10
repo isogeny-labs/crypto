@@ -194,6 +194,8 @@ jobs:
             /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-73314225.json
             /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-216248ad.json
             /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-216248ad.json
+            /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json
+            /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json
             /docs/curves/
             /docs/ecdlp-audit/
             /README.md
@@ -364,6 +366,8 @@ jobs:
              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-73314225.json \
              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-216248ad.json \
              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-216248ad.json \
+             research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json \
+             research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json \
              "dist/$name/research/curve_transfer_infrastructure_20261118/"
           for bin in crypto ic ecbench curve_cover_check hyperelliptic-cover ecdlp-audit factor-base-sweep curve-transfer-sweep odd-transfer-catalog; do
             cp "target/${{ matrix.target }}/release/$bin$ext" "dist/$name/"
@@ -456,7 +460,9 @@ jobs:
               research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-73314225.json \
               research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-73314225.json \
               research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-216248ad.json \
-              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-216248ad.json; do
+              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-216248ad.json \
+              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json \
+              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json; do
               test -f "$required"
             done
             "./hyperelliptic-cover$ext" --help > /dev/null
@@ -508,7 +514,7 @@ jobs:
             node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync("transfer-catalog-replay.json")); if(r.schema_version!=="binary-subgroup-transfer-catalog-verification/v1"||r.status!=="verified_complete"||r.checks.optional_raw_hash_and_size!==true||r.checks.canonical_bytes_equal!==true||r.corpus.sha256!=="6b5fa817327b254acd0844672f9c4ee7192669e23ffa6fd5dabcb38a02308de6"||r.corpus.bytes!==501724||r.summary.binary_maps!==178||r.summary.maps_with_named_subgroups!==146||r.summary.maps_without_named_subgroups!==32||r.summary.named_subgroup_records!==149||r.summary.supported_named_subgroup_records!==149||r.summary.failed_named_subgroup_records!==0) process.exit(1);'
             cmp transfer-catalog-replay.json research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json
             cmp "$RUNNER_TEMP/binary-transfer-source-replay.json" research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json
-            odd_corpus_sha256="5f5a0fa59a9d16bb846bba41c81cc0f5a38aa2d6af3162a98944b1b60f8901f6"
+            odd_corpus_sha256="99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c"
             odd_corpus_bytes="26134882"
             actual_odd_sha256="$(sha256sum docs/curves/odd-subgroup-transfer-certificates.json | awk '{print $1}')"
             actual_odd_bytes="$(wc -c < docs/curves/odd-subgroup-transfer-certificates.json)"
@@ -531,13 +537,13 @@ jobs:
               exit 1
             fi
             node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync("odd-transfer-catalog-replay.json")); const sha=process.argv[1], bytes=Number(process.argv[2]); if(r.schema_version!=="odd-subgroup-transfer-catalog-verification/v1"||r.status!=="verified_named_subgroup_incomplete"||r.checks.optional_raw_hash_and_size!==true||r.checks.canonical_bytes_equal!==true||r.checks.all_named_subgroup_records_supported!==false||r.corpus.sha256!==sha||r.corpus.bytes!==bytes) process.exit(1);' "$odd_corpus_sha256" "$odd_corpus_bytes"
-            cmp odd-transfer-catalog-replay.json research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-216248ad.json
+            cmp odd-transfer-catalog-replay.json research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json
             "./odd-transfer-catalog$ext" verify-source \
               --input docs/curves/odd-subgroup-transfer-certificates.json \
               --repo-root "$GITHUB_WORKSPACE" \
               --output odd-transfer-source-replay.json
             node -e 'const fs=require("fs"); const c=JSON.parse(fs.readFileSync("docs/curves/odd-subgroup-transfer-certificates.json")); const r=JSON.parse(fs.readFileSync("odd-transfer-source-replay.json")); if(r.schema_version!=="odd-subgroup-transfer-source-verification/v1"||r.status!=="source_manifest_bound_to_recorded_git_tree"||r.producer_commit!==c.producer.git_commit||r.source_sha256!==c.producer.source_sha256||r.source_files_checked!==33||r.proof_artifacts_checked!==1||Object.values(r.checks).some(v=>v!==true)) process.exit(1);'
-            cmp odd-transfer-source-replay.json research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-216248ad.json
+            cmp odd-transfer-source-replay.json research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json
             "./ecdlp-audit$ext" verify-fixed-f8-order \
               --input docs/curves/fixed-f8-genus3-order-certificate.json \
               --repo-root . \

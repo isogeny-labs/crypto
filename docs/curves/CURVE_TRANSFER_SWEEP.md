@@ -624,21 +624,21 @@ or 11 supported named bindings by inference. [pcc:unverified]
 Catalog-wide odd-map disposition is recorded separately in the canonical
 `odd-transfer-catalog` corpus, not inferred from a sweep result. The current
 26,134,882-byte artifact at SHA-256
-`5f5a0fa59a9d16bb846bba41c81cc0f5a38aa2d6af3162a98944b1b60f8901f6`
+`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`
 retains 33,766 maps and 1,125 named bindings: 849 supported, 259 proof-gated,
 16 higher-extension unsupported, and one invalid generator. For producer
-`216248adc2f097ec045323a65a0e5afa5157e19b`, with framed source digest
-`78e5dde7af39d195508a399d032e383df6cfc45b5e5349b29850f460b59dc17a`,
+`bd05bbb38754412533065c87a0f0401b8bc24999`, with framed source digest
+`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`,
 exact canonical same-implementation verification returns the expected
 incomplete-corpus exit `1`, while the 33-file-plus-proof Git-tree source replay
 exits `0`. The saved receipts are
-[`odd-transfer-catalog-canonical-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-216248ad.json)
+[`odd-transfer-catalog-canonical-replay-bd05bbb3.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json)
 at SHA-256
-`a6470278a235b734af1902089e097a40d5a108c034bc01deee124d98a761c13c`
+`24f4d1fa65b181b4bcc286466c189e6bc52f26f83e0bd72020f283e3990a124e`
 and
-[`odd-transfer-catalog-source-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-216248ad.json)
+[`odd-transfer-catalog-source-replay-bd05bbb3.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json)
 at SHA-256
-`0e46306b75616ecb07abc118154d49efe6a0b986b7ad6769ce6413e49b1dc97e`.
+`9a29ba16ab1730627c71844b584f6b5ea04f06d24ad70870f8531cb0701d5c35`.
 The local producer used `--no-default-features`; hosted default-feature replay
 remains pending. Neither replay turns this bounded family sweeper into a
 complete cover search, independent catalog-wide Jacobian oracle, relation
@@ -646,6 +646,20 @@ solver, or advantage result.
 [pcc:unverified]
 
 The immutable immediate source-custody predecessor is producer
+`216248adc2f097ec045323a65a0e5afa5157e19b`, whose 26,134,882-byte corpus
+had SHA-256
+`5f5a0fa59a9d16bb846bba41c81cc0f5a38aa2d6af3162a98944b1b60f8901f6`
+and source digest
+`78e5dde7af39d195508a399d032e383df6cfc45b5e5349b29850f460b59dc17a`.
+Its retained receipts are
+[`odd-transfer-catalog-canonical-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-216248ad.json)
+and
+[`odd-transfer-catalog-source-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-216248ad.json),
+at SHA-256
+`a6470278a235b734af1902089e097a40d5a108c034bc01deee124d98a761c13c`
+and
+`0e46306b75616ecb07abc118154d49efe6a0b986b7ad6769ce6413e49b1dc97e`.
+The earlier equal-inventory source-custody predecessor is producer
 `7331422505ee752384d5a396d8535425915119e8`, whose 26,134,882-byte corpus
 had SHA-256
 `7c066a807ec0555a96c5fca13bd6d1336bbf08f8d141415dcd55864ea1c44ce1`
@@ -660,9 +674,10 @@ at SHA-256
 and
 `3da1c189fef9a35a6394581e84fd674e79d8172a60179851bed16f6b4d7b9718`.
 Canonical comparison after deleting only the top-level `producer` value
-verified identical maps, bindings, witnesses, and dispositions. The current
-corpus is therefore a source-custody refresh, not an inventory or status
-expansion. [pcc:unverified]
+verified identical maps, bindings, witnesses, and dispositions across the
+current, `216248ad`, and `73314225` custody layers. The current corpus is
+therefore a source-custody refresh, not an inventory or status expansion.
+[pcc:unverified]
 
 The older material-inventory predecessor is producer
 `9500a033722e819c27e7fa55541225bb7070feb8`, whose 25,956,782-byte corpus
@@ -684,7 +699,8 @@ and corpus SHA-256
 `90817ceffb24c9ab1e55f2529196d6864e01c1cf2d468e5c47ad860572d54b2b`
 remain immutable. Its semantic population matches the later `9500a033`
 predecessor after removing producer metadata; that historical equality does
-not replace the separately verified current-to-`73314225` custody equality.
+not replace the separately verified current-to-`216248ad` and
+`216248ad`-to-`73314225` custody equalities.
 
 The prior 25,939,897-byte `fc6c144…` pre-quadratic corpus and earlier
 17,879,352-byte `7c60fc…` corpus remain immutable historical evidence.

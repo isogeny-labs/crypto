@@ -61,10 +61,10 @@ not a catalog-wide Jacobian or solver claim.
 
 The tracked odd corpus covers 33,766 maps and 1,125 named bindings in
 26,134,882 bytes (SHA-256
-`5f5a0fa59a9d16bb846bba41c81cc0f5a38aa2d6af3162a98944b1b60f8901f6`).
-Clean producer commit `216248adc2f097ec045323a65a0e5afa5157e19b`
+`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`).
+Clean producer commit `bd05bbb38754412533065c87a0f0401b8bc24999`
 binds source digest
-`78e5dde7af39d195508a399d032e383df6cfc45b5e5349b29850f460b59dc17a`
+`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`
 across 33 ordered source blobs; source replay also checks the recorded Lean
 artifact. Its exact named-record partition is 849 supported, 259 proof-gated,
 16 higher-extension-backend unsupported, one invalid generator, and zero
@@ -76,9 +76,11 @@ and failed rows are retained; source-tree replay exits `0`. Neither receipt is
 catalog-wide independent evidence, a solver, or an advantage claim.
 [pcc:unverified]
 
-Producer `7331422505ee752384d5a396d8535425915119e8` is the immutable immediate
+Producer `216248adc2f097ec045323a65a0e5afa5157e19b` is the immutable immediate
 source-custody predecessor: deleting only the top-level `producer` value makes
-its corpus canonically identical to the current one. The 17,879,292-byte
+its corpus canonically identical to the current one. Producer
+`7331422505ee752384d5a396d8535425915119e8` is the earlier source-custody
+predecessor. The 17,879,292-byte
 `1ecfabc…` corpus from producer `8c948314…`, and the earlier 17,879,352-byte
 `7c60fc…` corpus from producer `e0ae0fe5…`, remain older immutable historical
 inventories rather than current replay targets. [pcc:unverified]
