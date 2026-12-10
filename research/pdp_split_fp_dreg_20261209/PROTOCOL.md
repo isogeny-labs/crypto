@@ -250,3 +250,19 @@ equivalence.
 relations, all unpriced counters listed, and the full band.  A lower operation
 count with an unverified or exhausted target is not a win.  No total-cost or
 matched-rho claim from the `w = 0.1` reading alone.
+
+## 14. Affine-balanced replication (frozen before its run)
+
+**Question.** Does the corrected affine-balanced stage result replicate on
+fresh public targets, or was it a single-target artifact?
+
+**Design.** Same arms and accounting as §13 with four targets drawn from the
+fresh held-out seed `20261211`.  No arm was tuned on these targets.  Each
+target is a separate one-target workload; results are not replaced by a batch
+average.
+
+**Acceptance.** Every completed arm must recover and verify the target on each
+workload.  Report per-target solver operations, `S(w=0.1)`, failures,
+`budget_exceeded`, and the full band.  The previous session's failure and this
+replication stay in separate records.  No baseline ratchet, total-cost claim or
+matched-rho claim from one target or from the `w = 0.1` reading alone.
