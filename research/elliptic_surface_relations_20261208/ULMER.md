@@ -1409,3 +1409,103 @@ the oracle matches at most 14 targets per genus-one
 instance and nine per genus-two instance. These are
 agreement counts. The grader obtains subgroup indices
 from toy enumeration.
+
+### Rank of bounded-degree branch-conditioned pencils
+
+Let P range over the target curve E and Q=[3]P on the
+rational order-r subgroup. Allow each of m row families
+to choose a rational point of a finite separable cover
+X_i→E of degree at most d<r. Its row has a fixed projected
+anchor and two factor points obtained from morphisms
+X_i→E followed by [h]. Their point sum, including the
+anchor, is [h]Q. Let e bound the degrees of the two
+unprojected factor maps in every family. Let B count the
+excluded target values, including the cover branch loci.
+
+For a pair of factor slots, compare the two maps on every
+normalized component of the fiber product of their covers.
+The total degree of each pullback is at most de across the
+components. The sum of the degrees of the difference and
+sum maps is at most 8de by the degree parallelogram bound
+for morphisms to E. Each nonconstant map can hit the
+rational cofactor kernel at at most h points per degree.
+Constant matches are permanent on their component.
+The same count applies to two different lifts of a single
+slot by taking the fiber product of a cover with itself.
+For a known signed anchor, comparison against its rational
+cofactor lifts costs at most 2he per factor slot and anchor.
+
+Choose any collected rows over a target outside these
+finite coincidence sets and the excluded values. Their
+lifts lie on a common component Y of the fiber product.
+All signed column identifications used by the rows are
+permanent identities on Y. Each cover has degree below r,
+so its Galois closure has degree dividing d_i!, where d_i
+is the degree of that cover. The compositum of the normal
+closures has degree prime to r. This also holds for the
+degree n of Y→E.
+
+For each symbolic factor column, trace its point map from
+Y to E by summing over a generic fiber. This gives a
+morphism E→E. Subtracting its value at the identity gives
+an endomorphism. Do the same in the point-sum identities
+for the rows. Constants disappear and the traced target
+becomes [3hn]P. Evaluate the identities at G and apply a
+linear functional on E[r] that takes [h]G to 1. The resulting
+scalar assignment solves the homogeneous signed row system
+with target coefficient 3n, which is nonzero modulo r.
+Thus the permanent identities leave a direction in target
+rank on every common component, even components with very
+few rational points.
+
+With a known signed anchor columns, the number of targets
+at which the selected rows can determine their target
+scalar is at most
+
+```text
+B + 8 h d e binom(2m+1,2) + 4 h e m a.
+```
+
+For bounded h,d,e and B growing at most linearly with the
+number of families, constant coverage requires square-root
+scaling in the combined row-family and anchor counts. This
+argument treats point-sum rows for a fixed family of covers.
+The proof allows selection among rational branches.
+For rows of different arity, the same comparison uses
+the total number of factor slots in place of 2m. Fixed
+integer multiplicities in the rows are preserved by the
+trace.
+
+The branch-conditioned replay first selects the active
+line through −P. When it splits, write R₁,R₂ for its
+rational residual points. The adaptive arm uses active
+centers indexed by P+R₁ and P+R₂. The matched arm uses
+P+G and P−G. Both arms keep the seed row and try the same
+fixed lifts O,T,G,G+T at the secondary centers.
+
+Each secondary family has degree at most four over the
+target curve, since it uses two successive quadratic
+residual covers. The original line map has degree 15, so
+on the first cover an unprojected translated factor has
+degree at most 32. Composing it with the degree-12 center
+map and taking the line through the known root gives
+degree at most 12·32+6=390 in the dual plane. The next
+residual factor has degree at most 390. After adding P,
+its degree is at most 2(390+4)=788. The branch locus
+is bounded by the line degrees and the degree-six tangent
+locus. A family consisting entirely of tangent lines has
+only degree-one reduced residual components. Thus the
+adaptive selector meets fixed degree bounds for the rank
+estimate.
+
+On 10,496 nonanchored toy targets, both arms use the same
+5,229 split seed rows, with two seed-only recoveries. The
+adaptive arm adds 20,866 distinct rows and 41,221 fresh
+signed columns. The matched arm adds 20,798 and 41,083.
+Their full row systems recover eight and fourteen targets,
+respectively. Both leave every target on the four largest
+fibers undetermined. Conditioned on the seed, the adaptive
+queries use 324,606 group additions and the matched queries
+use 324,034. These are bounded two-stage comparisons.
+Recursive selectors whose depth grows with the input have
+a different cover degree and remain open.

@@ -50,6 +50,8 @@ cmp "$build_dir/center_descent.out" center_descent.expected
 cmp "$build_dir/adaptive_calibration.out" adaptive_calibration.expected
 "$build_dir/cofactor_pencil" forced-joins < cofactor_pencil.tsv > "$build_dir/forced_joins.out"
 cmp "$build_dir/forced_joins.out" forced_joins.expected
+"$build_dir/cofactor_pencil" branch-conditioned < cofactor_pencil.tsv > "$build_dir/branch_conditioned.out"
+cmp "$build_dir/branch_conditioned.out" branch_conditioned.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -370,3 +372,14 @@ rational lifts over H, targets with distinct sheet labels, finite targets
 with a norm comparison, the best affine agreement using the smaller
 square root, the best agreement allowing either sheet, and whether
 the proved bound is strictly below r.
+
+The branch-conditioned mode uses marking seed 20261208 and
+the cofactor panel. After prime, parameter, subgroup order and
+cofactor, each row gives the arm (0 for residual-conditioned
+centers and 1 for fixed shifts), target count, split seed count,
+seed-only recoveries, marking draws, and common additions and
+root checks. The remaining fields are secondary pencils, line
+attempts, split lines, distinct new projected rows, fresh signed
+columns, total recoveries, recoveries beyond the seed system,
+and secondary additions and root checks. All targets and seeds
+match between the two arms.
