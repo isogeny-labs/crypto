@@ -9,6 +9,7 @@ pub mod fixture;
 pub mod ir;
 pub mod mersenne;
 pub mod runner;
+pub mod scorer;
 
 pub use emitter::{
     blocking_assertion, emit_incremental_base, emit_query, ArithmeticStyle, Backend, EmittedQuery,
@@ -17,3 +18,4 @@ pub use emitter::{
 pub use fixture::{load_f8191_seed0_fixture, toy_control_spec, F8191_CENSUS_DECOMPRESSED_SHA256};
 pub use ir::{homogeneous_matches, truth_pairs, PublicPoint, ReportTSpec};
 pub use runner::{enumerate_models, EnumerationResult};
+pub use scorer::{score_rewrite_product, RewriteScore, RewriteScoreReport, StructuralMetrics};

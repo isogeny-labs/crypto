@@ -1,6 +1,6 @@
 use prime_report_t_selector_sat::{
-    emit_query, enumerate_models, load_f8191_seed0_fixture, toy_control_spec, ArithmeticStyle,
-    Backend, MuxStyle, Rewrite,
+    emit_query, enumerate_models, load_f8191_seed0_fixture, score_rewrite_product,
+    toy_control_spec, ArithmeticStyle, Backend, MuxStyle, Rewrite,
 };
 use serde_json::json;
 use std::path::Path;
@@ -9,12 +9,36 @@ fn main() -> Result<(), String> {
     let mut arguments = std::env::args().skip(1);
     let command = arguments
         .next()
-        .ok_or("usage: emit <census.gz> <size> <arm> | control <cvc5> <p> <size> <arm>")?;
+        .ok_or(
+            "usage: emit <census.gz> <size> <arm> | control <cvc5> <p> <size> <arm> | score <census.gz> <size>",
+        )?;
     match command.as_str() {
         "emit" => emit_command(arguments.collect()),
         "control" => control_command(arguments.collect()),
+        "score" => score_command(arguments.collect()),
         _ => Err(format!("unknown command {command:?}")),
     }
+}
+
+fn score_command(arguments: Vec<String>) -> Result<(), String> {
+    let [path, size] = arguments.as_slice() else {
+        return Err("usage: score <census.gz> <size>".into());
+    };
+    let size = size
+        .parse::<usize>()
+        .map_err(|error| format!("invalid prefix size: {error}"))?;
+    if ![4, 8, 12, 16, 24].contains(&size) {
+        return Err("size is outside the frozen ladder".into());
+    }
+    let mut spec = load_f8191_seed0_fixture(Path::new(path))?;
+    spec.left.truncate(size);
+    spec.right.truncate(size);
+    let report = score_rewrite_product(&spec)?;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&report).map_err(|error| error.to_string())?
+    );
+    Ok(())
 }
 
 fn emit_command(arguments: Vec<String>) -> Result<(), String> {
