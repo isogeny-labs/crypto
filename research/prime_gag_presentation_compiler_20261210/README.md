@@ -37,4 +37,12 @@ The native checkpoint regenerates both lowerings, verifies fixture polynomial
 identity, enumerates coefficient-free structural features and checks the
 bidirectional witness/rank bridge. Its exhaustive F17 projection, variable
 permutation, parser and mutation controls pass under strict Clippy. The first
-development inspection remains gated on this source being committed.
+development inspection ran only after source checkpoint `4287a039cd`: all
+6,390 development systems and 1,278 target groups regenerated exactly, with
+zero semantic failures and zero solver invocations. Contracted roots equal the
+four-branch projection, relation ranks are `6`, `8`, `10` at `d=3`, `4`, `5`,
+and every failed sign lift is charged. The full local result has SHA-256
+`8cee566899bd8d87c6d97519a5ada012090211cd60d934f8522f0c351a0dd3be`;
+its compact Git receipt is
+[development-inspect-summary.json](artifacts/development-inspect-summary.json).
+No holdout path was opened and msolve has still not seen a bound fixture.
