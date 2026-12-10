@@ -46,3 +46,7 @@ and every failed sign lift is charged. The full local result has SHA-256
 its compact Git receipt is
 [development-inspect-summary.json](artifacts/development-inspect-summary.json).
 No holdout path was opened and msolve has still not seen a bound fixture.
+
+[Amendment 1](AMENDMENT-1.md) freezes the numeric local resource envelope
+that the parent protocol omitted. It was committed while the solver-invocation
+counter was still zero and does not alter systems, arms, split or gates.
