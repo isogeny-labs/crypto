@@ -109,3 +109,51 @@ cargo test --release --lib pdp_split_fp -- --nocapture
 The panel is driven by `run_instance` in `src/cryptanalysis/pdp_split_fp.rs`;
 seeds are SplitMix64 streams, so an instance is reproducible from its seed
 alone.
+
+## 9. Guarded projective chain arm (added 2026-12-10, before its first run)
+
+**Question.** Does representing every intermediate abscissa as `(U:Z)` repair
+the affine chain's identity-join completeness defect, and what does the repair
+cost in variables, predicted degree of regularity, F4 solving degree and field
+operations?
+
+**Systems.** For `m = 3, 4`, keep the `m − 2` intermediates as `(U_k:Z_k)` and
+add, per intermediate, the selector `Z_k² − Z_k = 0` and the normalisation
+`(1 − Z_k)(U_k − 1) = 0`.  The links use the same bihomogeneous coefficient
+identities as the repository's PKM projective chain.  The identity chart is
+`(1:0)`; `(0:0)` is excluded.  The declared linear slices are identical to the
+affine arm's.
+
+**Controls, run before reading a degree.**
+
+1. A generic finite `m = 3` chain satisfies every link and selector.
+2. A cancelling first pair uses `(U:Z) = (1:0)` and satisfies every equation.
+3. At `m = 4`, cancellation in the first pair propagates the second summand's
+   abscissa to the next join.
+4. `(U:Z) = (0:0)` is rejected.
+
+**Comparison.** Predicted `d_reg` from
+`dreg_forecast::semi_regular_degree_field`; measured `solving_degree_max`,
+`field_ops`, matrix width, verified decompositions and first fall/extinction
+with the polytope-matched null.  Auxiliaries are not constrained to the factor
+base: `crypto-autoresearcher:knowledge/techniques/KN-TECH-b18366.md` states that
+constraining them is a different system with a different solution set.  That
+source also records the proved binary `d_ff = 4` together with `d_reg > 4` in a
+larger regime, so a low first fall alone is not accepted as a `d_reg` result.
+
+**Decision rule.** A failed planted control is an implementation defect, not a
+negative complexity result.  If the controls pass, report the degree and cost
+separately; a lower degree with more operations is not a speedup.  No full
+index-calculus algorithm is costed: the same source notes that lower chains
+must be unsatisfiable for the chain equivalence and that the written algorithm
+tries successive arities, which this arm does not charge.
+
+**Sources checked (KB).** Revision `d47bbc4827ae4884b5df841f6110b2f2`, last
+refresh `2026-11-20T01:04:31Z` (older than the December records, so repository
+files remain authoritative).  `source:cc8155c99eb947baa64e6e3d48cb896d`,
+`crypto-autoresearcher:knowledge/techniques/KN-TECH-b18366.md`, supplied the
+unconstrained-auxiliary and lower-chain requirements and the `d_reg > d_ff`
+caveat.  `source:3d136dbf90a939d77ccadf5098baf988`,
+`crypto-autoresearcher:experiments/EXP-SDEG-8dfcf9/specification.yaml`, is a
+guarded-solver design with zero scientific runs and was not treated as
+evidence.
