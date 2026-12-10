@@ -29,7 +29,8 @@ install -m444 "$study/PROTOCOL.md" "$study/FROZEN_INPUTS.json" "$study/SEEDS.jso
   "$study/SOURCE_REFREEZE_11.json" "$study/SOURCE_REFREEZE_12.json" \
   "$study/SOURCE_REFREEZE_13.json" "$study/SOURCE_REFREEZE_14.json" \
   "$study/SOURCE_REFREEZE_15.json" "$study/SOURCE_REFREEZE_16.json" \
-  "$study/SOURCE_REFREEZE_17.json" "$study/SOURCE_REFREEZE_18.json" "$output/"
+  "$study/SOURCE_REFREEZE_17.json" "$study/SOURCE_REFREEZE_18.json" \
+  "$study/SOURCE_REFREEZE_19.json" "$output/"
 install -m444 "$study"/native/schema/*.json "$output/schema/"
 install -m555 "$mode/run" "$output/run"
 install -m555 "$mode/verify-artifacts" "$output/verify-artifacts"
@@ -85,7 +86,9 @@ prefix=$(realpath "$deps/prefix")
 ) > "$output/toolchain/flint-build.log" 2>&1
 (
   cd "$deps/msolve-0.11.0"
-  test "$(sed -n 's/^AC_INIT(\[msolve\],\[\([^]]*\)\].*/\1/p' configure.ac)" = 0.11.0
+  msolve_version=$(sed -n \
+    's/^AC_INIT(\[msolve\],[[:space:]]*\[\([^]]*\)\].*/\1/p' configure.ac)
+  test "$msolve_version" = 0.11.0
   ./configure --prefix="$prefix" --disable-openmp LDFLAGS="-L$prefix/lib -Wl,-rpath,$prefix/lib" \
     CPPFLAGS="-I$prefix/include"
   make -j2

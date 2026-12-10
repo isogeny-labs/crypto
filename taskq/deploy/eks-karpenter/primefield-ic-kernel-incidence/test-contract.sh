@@ -4,6 +4,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 workflow=$(realpath "$here/../../../../.github/workflows/primefield-ic-kernel-incidence.yml")
 bash -n "$here/build-bundle" "$here/publish-image" "$here/run" "$here/verify-artifacts"
 
+upstream_ac_init='AC_INIT([msolve], [0.11.0], [ederc@example.invalid])'
+parsed_msolve_version=$(printf '%s\n' "$upstream_ac_init" | sed -n \
+  's/^AC_INIT(\[msolve\],[[:space:]]*\[\([^]]*\)\].*/\1/p')
+[[ $parsed_msolve_version == 0.11.0 ]]
+grep -Fq "'s/^AC_INIT(\[msolve\],[[:space:]]*\[\([^]]*\)\].*/\1/p' configure.ac" \
+  "$here/build-bundle"
+
 line_of() {
   local pattern=$1
   grep -n -m1 -F "$pattern" "$here/run" | cut -d: -f1
@@ -56,7 +63,7 @@ grep -Fq 'audit-custody "$directory/FROZEN_INPUTS.json" "$replay"' "$here/verify
 grep -Fq '"$verifier" audit random' "$here/verify-artifacts"
 grep -Fq '"$verifier" audit candidate' "$here/verify-artifacts"
 grep -Fq 'cmp "$bundle/source.sha256" "$artifacts/source.sha256"' "$here/verify-artifacts"
-grep -Fq 'for refreeze in 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18' "$here/verify-artifacts"
+grep -Fq 'for refreeze in 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19' "$here/verify-artifacts"
 grep -Fq 'completed solver projection differs from independent exhaustive graph census' \
   "$here/../../../../research/primefield_ic_kernel_incidence_20261210/native/verifier/src/main.rs"
 grep -Fq '.projected_triples==$census[0].graph_members' "$here/verify-artifacts"
