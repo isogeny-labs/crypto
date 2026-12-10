@@ -29,6 +29,11 @@ std::optional<int> prime_root(const Field& f, int value, Work& work) {
     ++work.square_roots;
     const F a = f.of(value), one = f.of(1);
     if (a == f.of(0)) return 0;
+    if (f.fast && f.p%4 == 3) {
+        const int root = f.pow(a,(f.p+1)/4)[0];
+        if (f.pm(root,root) == value) return root;
+        return std::nullopt;
+    }
     if (f.pow(a,(f.p-1)/2) != one) return std::nullopt;
     const F root = square_root(f,a,f.of(f.ns),f.p);
     assert(root == f.of(root[0]));
@@ -37,7 +42,7 @@ std::optional<int> prime_root(const Field& f, int value, Work& work) {
 
 int ordinate_square(const Curve& curve, int x) {
     const Field& f = curve.f;
-    return f.m(1LL*f.m(1LL*x*(x+1))*(x+curve.a4[0]));
+    return f.m(f.product(f.m(f.product(x,x+1)),x+curve.a4[0]));
 }
 
 Point sample_prime_point(const Curve& curve, std::mt19937_64& rng, Work& work, U& proposals) {
@@ -65,25 +70,31 @@ std::optional<std::array<Point,2>> other_intersections(
     }
     if (c == 0) {
         if (!known.infinity) return std::array<Point,2>{curve.neg(known),O};
-        const int x = f.m(-1LL*a*f.pow(f.of(b),f.p-2)[0]);
+        const int x = f.m(f.product(-a,f.pow(f.of(b),f.p-2)[0]));
         const auto y = prime_root(f,ordinate_square(curve,x),work);
         if (!y) return std::nullopt;
         return std::array<Point,2>{Point{f.of(x),f.of(*y),false},Point{f.of(x),f.of(-*y),false}};
     }
     assert(!known.infinity);
     const int inv = f.pow(f.of(c),f.p-2)[0];
-    const int slope = f.m(-1LL*b*inv), intercept = f.m(-1LL*a*inv);
-    const int linear = f.m(curve.a2[0] - 1LL*slope*slope + known.x[0]);
-    const int constant = f.m(curve.a4[0] - 2LL*slope*intercept + 1LL*known.x[0]*linear);
-    assert(f.m(1LL*known.x[0]*constant - 1LL*intercept*intercept) == 0);
-    const auto root = prime_root(f,f.m(1LL*linear*linear-4LL*constant),work);
+    const int slope = f.m(f.product(-b,inv)), intercept = f.m(f.product(-a,inv));
+    const int linear = f.m(curve.a2[0] - f.product(slope,slope) + known.x[0]);
+    const int constant = f.m(curve.a4[0] - f.product(f.product(2,slope),intercept)
+        + f.product(known.x[0],linear));
+    {
+        const PauseFieldCount check(f.fast);
+        assert(f.m(1LL*known.x[0]*constant - 1LL*intercept*intercept) == 0);
+    }
+    const auto root = prime_root(f,f.m(f.product(linear,linear)-f.product(4,constant)),work);
     if (!root) return std::nullopt;
     std::array<Point,2> factors;
     for (int i = 0; i < 2; ++i) {
-        const int x = f.m(1LL*(-linear + (i == 0 ? *root : -*root))*((f.p+1)/2));
-        factors[i] = {f.of(x),f.of(f.m(1LL*slope*x+intercept)),false};
+        const int x = f.m(f.product(-linear + (i == 0 ? *root : -*root),(f.p+1)/2));
+        factors[i] = {f.of(x),f.of(f.m(f.product(slope,x)+intercept)),false};
+        const PauseFieldCount check(f.fast);
         assert(curve.on(factors[i]));
     }
+    const PauseFieldCount check(f.fast);
     assert(curve.add(curve.add(known,factors[0]),factors[1]) == O);
     return factors;
 }
@@ -1152,9 +1163,11 @@ public:
 
 private:
     friend class GrowingBankClosure;
+    friend class SeedCostReplay;
 
     struct Completion {
         std::optional<U> first;
+        std::optional<int> answer;
         U additions = 0, rows = 0;
         SignedRelations::Core core;
     };
@@ -1192,11 +1205,16 @@ private:
     }
 
     Completion close(Rows rows, const std::set<Point>& bank, const std::set<Point>& offsets,
-            const Point& target, int expected, bool already_solved, Rows* completed = nullptr) const {
+            const Point& target, int expected, bool already_solved, Rows* completed = nullptr,
+            bool stop_at_first = false) const {
         SignedRelations system(curve_,anchors_,r_);
         for (const auto& [points,correction] : rows) system.add_recentered(points,correction);
         Completion out;
         if (already_solved) out.first = 0;
+        if (stop_at_first && out.first) {
+            out.answer = system.solve_by_elimination();
+            return out;
+        }
         Work work;
         for (const auto& offset : offsets) {
             const Point corrected = offset.infinity ? target
@@ -1206,18 +1224,36 @@ private:
                 for (const auto& first : bank) {
                     const Point last = first.infinity ? sum : work.add(curve_,sum,curve_.neg(first));
                     if (last < first || !bank.count(last)) continue;
-                    assert(curve_.add(curve_.add(anchor,first),last) == corrected);
+                    {
+                        const PauseFieldCount check(stop_at_first);
+                        assert(curve_.add(curve_.add(anchor,first),last) == corrected);
+                    }
                     Triple points{anchor,first,last};
                     std::sort(points.begin(),points.end());
                     const auto [it,inserted] = rows.emplace(points,offset);
                     assert(it->second == offset);
                     if (!inserted) continue;
                     system.add_recentered(points,offset);
-                    if (!out.first && system.solve_by_elimination()) out.first = work.additions;
+                    if (!out.first) {
+                        const auto answer = system.solve_by_elimination();
+                        if (answer) {
+                            out.first = work.additions;
+                            if (stop_at_first) {
+                                const PauseFieldCount check;
+                                assert(*answer == expected && curve_.mul(generator_,*answer) == target);
+                                out.answer = answer;
+                                out.additions = work.additions;
+                                out.rows = rows.size();
+                                return out;
+                            }
+                        }
+                    }
                 }
             }
         }
+        const PauseFieldCount check(stop_at_first);
         const auto answer = system.solve_by_elimination(true);
+        out.answer = answer;
         assert(bool(answer) == bool(out.first));
         assert(!answer || (*answer == expected && curve_.mul(generator_,*answer) == target));
         out.additions = work.additions;
@@ -1288,6 +1324,296 @@ private:
     U baseline_adds_ = 0, random_rows_ = 0;
     Path seed_path_, two_centers_, full_path_, zero_path_;
     std::array<U,8> random_solves_{};
+};
+
+struct FieldCost {
+    U mul = 0, reductions = 0, additions = 0;
+
+    FieldCost& operator+=(const FieldCost& other) {
+        mul += other.mul;
+        reductions += other.reductions;
+        additions += other.additions;
+        return *this;
+    }
+
+    FieldCost operator+(const FieldCost& other) const {
+        FieldCost result = *this;
+        result += other;
+        return result;
+    }
+};
+
+class CountFieldCost {
+public:
+    CountFieldCost() : previous_(counters) {
+        counters.reset();
+        counters.on = true;
+    }
+    ~CountFieldCost() { counters = previous_; }
+    FieldCost cost() const { return {counters.fp_mul,counters.fp_reduce,counters.group_add}; }
+
+private:
+    Counters previous_;
+};
+
+class SeedCostReplay {
+    struct Markings {
+        std::array<Point,4> points;
+        std::array<FieldCost,4> costs;
+        U draws = 0;
+    };
+
+    struct Trial {
+        bool seeded;
+        std::optional<int> answer;
+        FieldCost cost;
+    };
+
+    struct Totals {
+        U seeded = 0, solved = 0, mul_cap = 0, group_cap = 0, cold_mul_cap = 0;
+        FieldCost work, fallback;
+    };
+
+public:
+    static void replay(const Curve& reference, const Point& G, const Point& T,
+            int u, int r, int h, std::mt19937_64& rng) {
+        Curve curve = reference;
+        FieldCost field_setup, tower_setup, anchor_setup, baseline_setup;
+        {
+            const CountFieldCost count;
+            const auto field = make_field(curve.f.p);
+            field_setup = count.cost();
+            assert(field.c == curve.f.c && field.ns == curve.f.ns);
+        }
+        {
+            const CountFieldCost count;
+            curve.f.use_tower_arithmetic();
+            tower_setup = count.cost();
+        }
+        verify_field(reference.f,curve.f);
+        int radius = 0, spread = 1;
+        while ((1LL << radius) < r) ++radius;
+        while (1LL*spread*spread < r) ++spread;
+        Anchors anchors{{Point{},0}};
+        Point projected_G, projected_spread;
+        {
+            const CountFieldCost count;
+            projected_G = curve.mul(G,h);
+            projected_spread = curve.mul(projected_G,spread);
+            Point next;
+            for (int j = 1; j <= radius; ++j) {
+                next = curve.add(next,projected_G);
+                anchors.emplace(next,j);
+                anchors.emplace(curve.neg(next),r-j);
+            }
+            anchors.emplace(projected_spread,spread);
+            anchors.emplace(curve.neg(projected_spread),r-spread);
+            anchor_setup = count.cost();
+        }
+        const PointBankClosure bank(curve,anchors,projected_G,projected_spread,r,false);
+        const Markings markings = calibrate(reference,curve,T,u,rng);
+        std::optional<BabyGiant> baseline;
+        {
+            const CountFieldCost count;
+            baseline.emplace(curve,G,r);
+            baseline_setup = count.cost();
+        }
+        const int third = inverse(3,r);
+        std::array<Totals,4> totals{}, direct_totals{};
+        U targets = 0, direct_targets = 0;
+        FieldCost baseline_total, direct_baseline_total;
+        Work baseline_work;
+        auto price_baseline = [&](const Point& target, int scalar) {
+            const CountFieldCost count;
+            const int answer = baseline->solve(target,baseline_work);
+            assert(answer == scalar);
+            return baseline_setup+count.cost();
+        };
+        Point multiple;
+        for (int k = 1; k < r; ++k) {
+            multiple = curve.add(multiple,G);
+            if (!bank.selected(k)) continue;
+            ++targets;
+            const Point Q = curve.mul(multiple,3);
+            const int expected = mod(3LL*k,r);
+            const FieldCost baseline_query = price_baseline(Q,expected);
+            const bool direct_eligible = !anchors.count(curve.mul(multiple,h));
+            FieldCost direct_baseline;
+            if (direct_eligible) {
+                ++direct_targets;
+                direct_baseline = price_baseline(multiple,k);
+                direct_baseline_total += direct_baseline;
+            }
+            baseline_total += baseline_query;
+            Point P;
+            FieldCost division;
+            {
+                const CountFieldCost count;
+                P = curve.mul(Q,third);
+                division = count.cost();
+            }
+            assert(P == multiple);
+            const auto exact = search(curve,T,markings.points[1],P,expected,h,bank);
+            const std::array<Trial,4> paths{exact, exact,
+                search(curve,T,markings.points[2],P,expected,h,bank),
+                search(curve,T,markings.points[3],P,expected,h,bank)};
+            for (std::size_t i = 0; i < paths.size(); ++i) {
+                const auto& query = paths[i];
+                const FieldCost cost = tower_setup+anchor_setup+markings.costs[i]+query.cost;
+                assert(!query.answer || mod(1LL*(*query.answer)*third,r) == k);
+                observe(totals[i],query,cost+division,baseline_query,field_setup);
+                if (direct_eligible) observe(direct_totals[i],query,cost,direct_baseline,field_setup);
+            }
+        }
+        for (std::size_t i = 0; i < totals.size(); ++i) {
+            const auto& arm = totals[i];
+            const auto& direct = direct_totals[i];
+            std::cout << curve.f.p << ' ' << curve.a4[0] << ' ' << r << ' ' << h << ' ' << i
+                      << ' ' << (markings.points[i] == markings.points[0]) << ' ' << markings.draws
+                      << ' ' << targets << ' ' << arm.seeded << ' ' << arm.solved
+                      << ' ' << arm.mul_cap << ' ' << arm.group_cap << ' ' << arm.cold_mul_cap
+                      << ' ' << markings.costs[i].mul << ' ' << markings.costs[i].reductions
+                      << ' ' << tower_setup.mul << ' ' << anchor_setup.mul << ' ' << field_setup.mul
+                      << ' ' << baseline_total.mul << ' ' << baseline_total.reductions << ' ' << baseline_total.additions
+                      << ' ' << arm.work.mul << ' ' << arm.work.reductions << ' ' << arm.work.additions
+                      << ' ' << arm.fallback.mul << ' ' << arm.fallback.reductions
+                      << ' ' << arm.fallback.additions
+                      << ' ' << direct_targets << ' ' << direct.seeded << ' ' << direct.solved
+                      << ' ' << direct.mul_cap << ' ' << direct.group_cap << ' ' << direct.cold_mul_cap
+                      << ' ' << direct_baseline_total.mul << ' ' << direct_baseline_total.reductions
+                      << ' ' << direct_baseline_total.additions
+                      << ' ' << direct.work.mul << ' ' << direct.work.reductions << ' ' << direct.work.additions
+                      << ' ' << direct.fallback.mul << ' ' << direct.fallback.reductions
+                      << ' ' << direct.fallback.additions << '\n';
+        }
+    }
+
+private:
+    static void observe(Totals& sum, const Trial& trial, const FieldCost& cost,
+            const FieldCost& baseline, const FieldCost& field_setup) {
+        sum.seeded += trial.seeded;
+        sum.solved += trial.answer.has_value();
+        sum.mul_cap += trial.answer && cost.mul <= baseline.mul;
+        sum.group_cap += trial.answer && cost.additions <= baseline.additions;
+        sum.cold_mul_cap += trial.answer && cost.mul+field_setup.mul <= baseline.mul;
+        sum.work += cost;
+        sum.fallback += trial.answer ? cost : cost+baseline;
+    }
+
+    static void verify_field(const Field& reference, const Field& fast) {
+        std::mt19937_64 rng(20261231+fast.p);
+        std::uniform_int_distribution<U> sample(1,fast.q-1);
+        for (int i = 0; i < 32; ++i) {
+            const F x = fast.idx(sample(rng)), y = fast.idx(sample(rng));
+            for (const F& value : {x,F{x[0],x[1],0,0},fast.of(x[0])}) {
+                assert(fast.mul(value,y) == reference.mul(value,y));
+                assert(fast.frobenius(value) == reference.frobenius(value));
+                if (value != F{}) assert(fast.inv(value) == reference.inv(value));
+            }
+        }
+    }
+
+    static Quad sqrt_quad(const Field& f, const Quad& value) {
+        Work work;
+        if (value[1] == 0) {
+            if (const auto root = prime_root(f,value[0],work)) return {*root,0};
+            const int inverse = f.pow(f.of(f.ns),f.p-2)[0];
+            return {0,prime_root(f,f.pm(value[0],inverse),work).value()};
+        }
+        const int norm_root = prime_root(f,f.qnorm(value),work).value();
+        const int half = (f.p+1)/2;
+        auto x = prime_root(f,f.pm(f.m(value[0]+norm_root),half),work);
+        if (!x || !*x) x = prime_root(f,f.pm(f.m(value[0]-norm_root),half),work);
+        const int inverse = f.pow(f.of(f.pm(2,x.value())),f.p-2)[0];
+        return {*x,f.pm(value[1],inverse)};
+    }
+
+    static Markings calibrate(const Curve& reference, const Curve& curve, const Point& T,
+            int u, std::mt19937_64& rng) {
+        Markings out{};
+        const Field& f = curve.f;
+        const Field& old = reference.f;
+        const int d = f.p*f.p+1;
+        std::uniform_int_distribution<U> input(1,f.q-1);
+        FieldCost norm_cost;
+        for (;;) {
+            ++out.draws;
+            const F raw = f.idx(input(rng));
+            bool legacy_active;
+            F legacy_z;
+            {
+                const CountFieldCost count;
+                legacy_z = old.pow(raw,d-2);
+                out.points[0] = ulmer(old,u,d,legacy_z);
+                legacy_active = reference.fr(reference.fr(out.points[0])) == reference.add(out.points[0],T);
+                out.costs[0] += count.cost();
+            }
+            F x, a;
+            Quad norm;
+            bool active;
+            {
+                const CountFieldCost count;
+                const F z = f.mul({raw[0],raw[1],f.m(-raw[2]),f.m(-raw[3])},f.inv(raw));
+                x = f.mul(f.of(u),z);
+                a = f.add(f.of(1),x);
+                const Quad low{a[0],a[1]}, high{a[2],a[3]};
+                norm = f.qp(f.qm(low,low),f.qn(f.qm(f.c,f.qm(high,high))));
+                active = f.pow(f.of(f.qnorm(norm)),(f.p-1)/2) == f.of(-1);
+                norm_cost += count.cost();
+                assert(z == legacy_z && active == legacy_active);
+            }
+            if (!active) continue;
+            {
+                const CountFieldCost count;
+                const F y_factor = f.mul(a,f.pow(f.mul(f.frobenius(a),a),(f.p-1)/2));
+                out.points[1] = {x,f.mul(x,y_factor),false};
+                out.costs[1] = norm_cost+count.cost();
+            }
+            {
+                const CountFieldCost count;
+                const Quad root = sqrt_quad(f,f.qm(norm,f.qinv(f.c)));
+                out.points[2] = {x,f.mul(x,{0,0,root[0],root[1]}),false};
+                out.costs[2] = norm_cost+count.cost();
+                out.points[3] = curve.neg(out.points[2]);
+                out.costs[3] = norm_cost+count.cost();
+            }
+            assert(out.points[1] == out.points[0]);
+            assert(out.points[2] == out.points[0] || out.points[3] == out.points[0]);
+            return out;
+        }
+    }
+
+    static Trial search(const Curve& curve, const Point& T, const Point& A, const Point& P,
+            int expected, int h, const PointBankClosure& bank) {
+        const CountFieldCost count;
+        const Point S = curve.neg(P), X = curve.neg(curve.add(A,P));
+        const auto center = pencil_center(curve.f,X,curve.add(X,T));
+        const Projective coords{curve.f.of(center[0]),curve.f.of(center[1]),curve.f.of(center[2])};
+        const auto line = rational_projective(curve.f,cross(curve.f,coords,coordinates(curve.f,S)));
+        Work work;
+        const auto residual = other_intersections(curve,line,S,work);
+        if (!residual) return {false,std::nullopt,count.cost()};
+        PointBankClosure::Triple seed{Point{},curve.mul(curve.add(P,(*residual)[0]),h),
+            curve.mul(curve.add(P,(*residual)[1]),h)};
+        const Point projected = curve.add(seed[1],seed[2]);
+        {
+            const PauseFieldCount check;
+            assert(projected == curve.mul(P,3*h));
+        }
+        std::sort(seed.begin(),seed.end());
+        SignedRelations first(curve,bank.anchors_,bank.r_);
+        first.add(seed);
+        if (const auto answer = first.solve_by_elimination()) {
+            assert(*answer == expected);
+            return {true,answer,count.cost()};
+        }
+        const PointBankClosure::Rows seed_row{{seed,Point{}}};
+        const std::set<Point> offsets(seed.begin(),seed.end());
+        const auto closed = bank.close(seed_row,bank.points_in(seed_row,offsets),offsets,
+            projected,expected,false,nullptr,true);
+        return {true,closed.answer,count.cost()};
+    }
+
 };
 
 class GrowingBankClosure {
@@ -2180,7 +2506,8 @@ int main(int argc, char** argv) {
     const bool bank_closure = embedding_closure || (argc == 2 && std::string(argv[1]) == "bank-closure");
     const bool embedding_growth = argc == 2 && std::string(argv[1]) == "embedding-bank-growth";
     const bool bank_growth = embedding_growth || (argc == 2 && std::string(argv[1]) == "bank-growth");
-    const bool embedding_recursive = rank_null || rank_witnesses || embedding_audit || embedding_closure || embedding_growth
+    const bool seed_cost = argc == 2 && std::string(argv[1]) == "embedding-seed-cost";
+    const bool embedding_recursive = rank_null || rank_witnesses || embedding_audit || embedding_closure || embedding_growth || seed_cost
         || (argc == 2 && std::string(argv[1]) == "embedding-recursive");
     const bool recursive = embedding_recursive || recentered_audit || bank_closure || bank_growth
         || (argc == 2 && std::string(argv[1]) == "recursive");
@@ -2189,7 +2516,7 @@ int main(int argc, char** argv) {
     const bool collision_profile = argc == 2 && std::string(argv[1]) == "collision-profile";
     const bool select_overlaps = collision_profile || (argc == 2 && std::string(argv[1]) == "overlap-rank");
     if (argc != 1 && !select_overlaps && !shared_covers && !split_schedule && !adaptive_calibration && !forced_joins && !branch_conditioned && !recursive && !kummer_lifts) {
-        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|recentered-audit|embedding-recentered-audit|bank-closure|embedding-bank-closure|bank-growth|embedding-bank-growth|kummer-lifts]\n";
+        std::cerr << "usage: cofactor_pencil [overlap-rank|collision-profile|shared-covers|split-schedule|adaptive-calibration|forced-joins|branch-conditioned|recursive|embedding-recursive|embedding-rank-null|embedding-rank-witnesses|recentered-audit|embedding-recentered-audit|bank-closure|embedding-bank-closure|bank-growth|embedding-bank-growth|embedding-seed-cost|kummer-lifts]\n";
         return 2;
     }
     std::mt19937_64 setup_rng(20261212), marking_rng(20261208),
@@ -2214,6 +2541,10 @@ int main(int argc, char** argv) {
             assert(power == 1 && actual_degree == degree && h == 8);
             assert((arm == 0 && degree == 4) || (arm == 1 && degree >= 64));
             std::mt19937_64 paired_marking(20261208+pair);
+            if (seed_cost) {
+                SeedCostReplay::replay(curve,G,T,u,r,h,paired_marking);
+                continue;
+            }
             RankReplay replay = RankReplay::surface_only;
             if (embedding_growth) replay = RankReplay::bank_growth;
             if (embedding_closure) replay = RankReplay::bank_closure;
