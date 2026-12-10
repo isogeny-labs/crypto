@@ -1177,6 +1177,8 @@ mod tests {
                         // hz2 = hz^2 (8 mults, shared by the lifts); per
                         // (hz, lift): u2 = dd2*hz^2 (8 mults, equal to
                         // (dd*hz)^2 exactly), one Hadamard, +-den comparisons.
+                        let mut acc_sqrt = 0f64;
+                        let mut acc_check = 0f64;
                         for ys in 0..256u32 {
                             let y: Vec<El> = (0..8)
                                 .map(|c| {
@@ -1189,8 +1191,11 @@ mod tests {
                                 .collect();
                             let hy = hadamard(t, &y);
                             let z2: Vec<El> = hy.iter().map(|v| t.mul(v, eight_r)).collect();
+                            let ts_sqrt = std::time::Instant::now();
                             let zroots: Vec<El> =
                                 z2.iter().map(|v| t.sqrt(v).expect("z sqrt")).collect();
+                            acc_sqrt += ts_sqrt.elapsed().as_secs_f64();
+                            let ts_check = std::time::Instant::now();
                             for zs in 0..256u32 {
                                 let z: Vec<El> = (0..8)
                                     .map(|c| {
@@ -1217,6 +1222,13 @@ mod tests {
                                     }
                                 }
                             }
+                            acc_check += ts_check.elapsed().as_secs_f64();
+                        }
+                        if *phase_r {
+                            eprintln!(
+                                "[{key:?}] fused split: sqrt {:.2}s check {:.2}s",
+                                acc_sqrt, acc_check
+                            );
                         }
                         if *phase_r {
                             eprintln!(
