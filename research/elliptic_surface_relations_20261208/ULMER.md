@@ -1327,3 +1327,408 @@ match the Tate comparison. The complementary arm has
 nonidentity values on every fiber, and the rational arm has
 the identity. The replay checks equality of the readouts
 without solving for the target scalar.
+
+### Adaptive sheets of an algebraic marking lift
+
+Let ρ:C→E be a finite separable map of degree b between
+smooth geometrically connected curves over F_p. Let C have
+genus g and let a rational norm-one marking on C have s
+geometric branch points in its order-r Lang cover. For
+a query P in H, a selector may choose any rational lift
+above P where the marking is defined. Write M for the
+number of rational source points above H, so M≤br.
+
+Fix a character ψ of H and extend it to an order-dividing-r
+character of E(F_p). Let L be the marking's rank-one sheaf
+and L_ψ the Lang sheaf of that extension. If
+L ⊗ ρ*L_ψ^−1 is geometrically nontrivial, so are its
+nonzero powers below r. Pulling back cofactor characters
+does not cancel this nontriviality, since their orders
+are prime to r. All these twists have the same s tame
+branch points. Apply the trace-sum bound on C and average
+over the cofactor characters to restrict to ρ^−1(H).
+Expanding the agreement indicator in the r powers of the
+label ratio then bounds the number of agreeing lifts,
+and hence the number of targets with any agreeing lift, by
+
+```text
+M/r + (1−1/r)(2g−2+s)√p.
+```
+
+The bound holds for every fixed phase multiplying ψ.
+It allows any coordinate-based choice of lift. In particular,
+a prime-to-r isogeny between curves of rational order hr
+has at most h rational kernel points. Its restriction
+over H therefore gives M/r≤h, even if the isogeny is
+presented as a long tower of larger geometric degree.
+
+In the exceptional case, the marking sheaf is geometrically
+the pullback of the target Lang character. Write v_C for the
+marking's Kummer function and v_E for a Kummer representative
+of that character over K=F_(p⁴). Then v_C differs from
+ρ*v_E by a geometric r-th power. Taking the norm shows
+that N(v_C) differs from v_E^b by an r-th power over the
+algebraic closure. In particular div(N(v_C)) is divisible
+by r, since the character on E is unramified. The quotient
+ρ*N(v_C)/v_C^b is an r-th power up to a constant over K.
+Indeed the divisor of a geometric r-th root is K-rational,
+so a principal generator descends by Hilbert 90.
+Consequently, normalized labels at rational lifts agree
+after b-th powering with the label from the torus norm
+on E. The latter has the unramified pairing formula above.
+For r coprime to b, this identifies the normalized
+readout as a pullback of the base pairing on its domain.
+
+The replay uses two quadratic covers of the square
+Legendre fiber. On the genus-one normalization of w²=x,
+the equation is v²=(w²+1)(w²+t) and (x,y)=(w²,wv).
+Every nonzero point of H has square x because it is
+a double and the duplication formula gives x([2]P)
+as a rational square. Both points above infinity are
+rational as well. The genus-two control is obtained from
+w²=x−c with c=x(G). Here the cover branches at ±G.
+
+Let α be the x-coordinate of an active mark with four
+distinct conjugates. Use u=(w+α^(p²))/(w+α). Its Kummer
+function has eight simple branch points, two above each
+of the four conjugate w-values, on either source curve.
+Across a pair of sheets the exact torus norm is
+
+```text
+N(u) = (α^(2p²)−(x−c))/(α²−(x−c)).
+```
+
+The replay checks the norm at 31,624 finite lifted targets
+across 56 toy cover instances. The genus-one arm has two
+lifts at every one of 21,076 targets. The genus-two arm
+has at least one lift at 10,604. The grader tries every
+nonzero slope and every phase. It compares the smaller
+square root with an oracle that can choose either sheet
+for each target. Among the four largest fibers, even
+the oracle matches at most 14 targets per genus-one
+instance and nine per genus-two instance. These are
+agreement counts. The grader obtains subgroup indices
+from toy enumeration.
+
+### Rank of bounded-degree branch-conditioned pencils
+
+Let P range over the target curve E and Q=[3]P on the
+rational order-r subgroup. Allow each of m row families
+to choose a rational point of a finite separable cover
+X_i→E of degree at most d<r. Its row has a fixed projected
+anchor and two factor points obtained from morphisms
+X_i→E followed by [h]. Their point sum, including the
+anchor, is [h]Q. Let e bound the degrees of the two
+unprojected factor maps in every family. Let B count the
+excluded target values, including the cover branch loci.
+
+For a pair of factor slots, compare the two maps on every
+normalized component of the fiber product of their covers.
+The total degree of each pullback is at most de across the
+components. The sum of the degrees of the difference and
+sum maps is at most 8de by the degree parallelogram bound
+for morphisms to E. Each nonconstant map can hit the
+rational cofactor kernel at at most h points per degree.
+Constant matches are permanent on their component.
+The same count applies to two different lifts of a single
+slot by taking the fiber product of a cover with itself.
+For a known signed anchor, comparison against its rational
+cofactor lifts costs at most 2he per factor slot and anchor.
+
+Choose any collected rows over a target outside these
+finite coincidence sets and the excluded values. Their
+lifts lie on a common component Y of the fiber product.
+All signed column identifications used by the rows are
+permanent identities on Y. Each cover has degree below r,
+so its Galois closure has degree dividing d_i!, where d_i
+is the degree of that cover. The compositum of the normal
+closures has degree prime to r. This also holds for the
+degree n of Y→E.
+
+For each symbolic factor column, trace its point map from
+Y to E by summing over a generic fiber. This gives a
+morphism E→E. Subtracting its value at the identity gives
+an endomorphism. Do the same in the point-sum identities
+for the rows. Constants disappear and the traced target
+becomes [3hn]P. Evaluate the identities at G and apply a
+linear functional on E[r] that takes [h]G to 1. The resulting
+scalar assignment solves the homogeneous signed row system
+with target coefficient 3n, which is nonzero modulo r.
+Thus the permanent identities leave a direction in target
+rank on every common component, even components with very
+few rational points.
+
+With a known signed anchor columns, the number of targets
+at which the selected rows can determine their target
+scalar is at most
+
+```text
+B + 8 h d e binom(2m+1,2) + 4 h e m a.
+```
+
+For bounded h,d,e and B growing at most linearly with the
+number of families, constant coverage requires square-root
+scaling in the combined row-family and anchor counts. This
+argument treats point-sum rows for a fixed family of covers.
+The proof allows selection among rational branches.
+For rows of different arity, the same comparison uses
+the total number of factor slots in place of 2m. Fixed
+integer multiplicities in the rows are preserved by the
+trace.
+
+The branch-conditioned replay first selects the active
+line through −P. When it splits, write R₁,R₂ for its
+rational residual points. The adaptive arm uses active
+centers indexed by P+R₁ and P+R₂. The matched arm uses
+P+G and P−G. Both arms keep the seed row and try the same
+fixed lifts O,T,G,G+T at the secondary centers.
+
+Each secondary family has degree at most four over the
+target curve, since it uses two successive quadratic
+residual covers. The original line map has degree 15, so
+on the first cover an unprojected translated factor has
+degree at most 32. Composing it with the degree-12 center
+map and taking the line through the known root gives
+degree at most 12·32+6=390 in the dual plane. The next
+residual factor has degree at most 390. After adding P,
+its degree is at most 2(390+4)=788. The branch locus
+is bounded by the line degrees and the degree-six tangent
+locus. A family consisting entirely of tangent lines has
+only degree-one reduced residual components. Thus the
+adaptive selector meets fixed degree bounds for the rank
+estimate.
+
+On 10,496 nonanchored toy targets, both arms use the same
+5,229 split seed rows, with two seed-only recoveries. The
+adaptive arm adds 20,866 distinct rows and 41,221 fresh
+signed columns. The matched arm adds 20,798 and 41,083.
+Their full row systems recover eight and fourteen targets,
+respectively. Both leave every target on the four largest
+fibers undetermined. Conditioned on the seed, the adaptive
+queries use 324,606 group additions and the matched queries
+use 324,034. These are bounded two-stage comparisons.
+Recursive selectors whose depth grows with the input have
+a different cover degree and remain open.
+
+### Recursive and recentered factor selection
+
+A recursive selector can take the translated factor U of
+an earlier row as its next center input. Its cover degree
+can grow exponentially with the number of root choices.
+For these quadratic residual constructions the degree of
+a common normal closure remains a power of two. Inductively,
+take the normal closure of the earlier steps and adjoin
+all the conjugate square roots for the next step. This
+enlarges the normal closure by a power of two. Composita
+of any finite collection of these normal closures still
+have 2-power degree. Thus the common-component trace
+argument about permanent column identities still gives a
+nonzero target direction for odd r, even when the degree
+bound used in the coincidence count grows with depth.
+
+A second arm also moves the target translation from P to
+P+U. After projecting and subtracting [3h]U, the new row
+has the original target [3h]P. The point [h]U is a prior
+factor column, and its coefficient in this row is −3.
+This can give a third unknown column in one row. The
+trace argument still applies with these coefficients.
+The replay uses modular elimination in two pivot orders
+for these weighted rows.
+
+The three arms keep the same first split line and try
+L=ceil(log2 r) further centers. The fixed schedule uses
+P+[j]G. Each recursive arm takes an unused raw factor
+from a depth-first frontier, falling back to [j]G if the
+frontier is empty. Both use P+U as the next center input.
+One keeps P as the line translation, and the other uses
+P+U. The six secondary anchor lifts are those of O, G
+and [ceil(√r)]G using O and T in the cofactor kernel.
+Known shift scalars and the spread anchor are available
+in all arms. Every recovered target is checked by group
+multiplication.
+
+The native replay covers 10,296 nonanchored targets,
+including 5,116 shared split seeds. Both recursive arms
+reach dependency depth 12. At the full budget, the fixed,
+recursive-center and recentered arms recover 100, 110
+and 96 targets. On the four largest fibers the counts are
+9, 10 and 1 of 9,968. The arms use 2,601,577, 2,597,893
+and 2,828,485 secondary group additions, plus 224,320
+common seed-query additions and 464 reusable setup
+additions. Baby-step giant-step solves the entire panel
+with 245,110 query additions and 272 setup additions.
+
+For each target the replay also checks the latest pencil
+prefix that fits its individual cold baby-step giant-step
+addition budget. This includes the pencil setup and seed
+additions, while root tests and rank updates remain separate
+costs. Only 85, 69 and 75 secondary attempts across the
+panel fit this addition cap in the three arms. No arm
+recovers a target within the cap. These are exact group
+operation counts for the frozen schedules, before pricing
+field arithmetic and linear algebra.
+
+### Tame degree-r lifts and elliptic factor maps
+
+Consider a smooth curve C with a tame cyclic degree-r
+map onto a base curve, for odd prime r, and assume the
+cover ramifies. Let F:C→E′ be a separable map of degree e
+to an elliptic curve. Work over the algebraic closure,
+and form the compositum M of the function subfields from
+the deck conjugates of F. Either F descends to the base,
+or e satisfies
+
+```text
+r ≤ 2e²+3.
+```
+
+Here is the genus bound behind this estimate. Start with
+one elliptic subfield L and adjoin the other subfields
+only when they enlarge the compositum. Write n_i for
+the degree of the current compositum over L. If a step
+has degree a_i, then n_(i+1)=a_i n_i. Its degree over the
+new elliptic subfield is also n_(i+1), since both original
+elliptic subfields have index e in the full function field.
+The Castelnuovo–Severi bound gives
+
+```text
+(g_(i+1)−1)/n_(i+1) ≤ (g_i−1)/n_i + a_i.
+```
+
+The starting genus is one. The final n divides e, and
+the sum of the step degrees is at most their product n
+when there is at least one step. Thus g(M)≤e²+1, including
+the case with no steps. The prime-order deck group acts
+on M, and a ramification point of C gives a fixed point
+of that action. If it acts nontrivially, tame
+Riemann–Hurwitz gives g(M)≥(r−1)/2. If it acts trivially,
+every conjugate subfield lies in the base field and F
+descends. This concerns the geometric degree of the map.
+
+On the Legendre fiber, take w^r=x/u with t=u² and
+r | p²+1. Since r is odd, it is coprime to p−1.
+For each finite rational target with x nonzero, the root
+is computed by the exponent r^(-1) modulo p−1 in F_p.
+The cover has genus r and is ramified above O and T.
+Its normalized equation is
+s²=u w (u w^r+1)(u w^r+t). This is squarefree because
+the three factors have distinct roots and p does not
+divide r.
+
+Adjoin v²=f(u w), where f(x)=x(x+1)(x+t). The two
+quadratic subfields over the w-line are distinct, since
+their branch degree differs. The composite has degree
+2r over the target and a degree-two map to the elliptic
+factor W=(uw,v). The two quadratic subfields share the
+branches at zero and infinity. Their other branch points
+overlap in two additional points exactly when u^(r−1)
+or u^(r+1) is one. Hence the composite genus is 2r+1
+or 2r−1, respectively, by the degree-four tame
+Riemann–Hurwitz count. The trace of W through the
+quadratic step is zero, since its two signs are W
+and −W. This explains why this factor map does not
+directly give an additive readout of the target.
+
+The permanent row-rank check can also be phrased without
+a restriction on the cover degree. For a common cover
+Y→E, let ρ_*:J_Y→E be its map on Jacobians. If G has a
+lift in J_Y[r], evaluate the homogeneous point identities
+on that lift and apply a linear functional taking [h]G to
+one. This produces a scalar direction with target
+coefficient 3. The trace argument above is one way to
+obtain such an r-torsion lift.
+
+For the degree-2r composite, factor ρ_* through the
+quotient by the connected component of its kernel. The
+quotient is an elliptic curve E₀, followed by a separable
+isogeny φ:E₀→E. The map to E₀ has connected kernel on the
+Jacobian and surjects on r-torsion. If the degree of φ
+were divisible by r, the remaining curve map to E₀ would
+have degree at most two. Since φ is étale, this cannot
+account for the ramification index at least r over the
+original Kummer branch points. Hence φ has degree prime
+to r and ρ_* is surjective on r-torsion. Further
+quadratic residual covers preserve surjectivity, by
+pushforward after pullback on their Jacobians. This gives
+the nonzero homogeneous target direction for permanent
+signed row identities on either quadratic lift sign.
+
+For a general common component defined over F_p, a
+missing target direction has a strong restriction on
+its rational image. If G is outside ρ_*J_Y[r], the
+r-primary part of E₀(F_p) maps trivially under φ,
+because E₀ is isogenous to E and has the same order hr.
+Differences of rational points on Y pass through
+E₀(F_p). Their projected images therefore have zero
+r-component, so that component has at most one target
+value in H. This concerns permanent identities within
+a component, leaving isolated column coincidences open.
+
+The normalization by u makes the root of the torsion
+translate of P equal to 1/w. Thus the two signs of W
+and their T-translates give identical sets of active
+centers. The replay tests this identity, then takes
+lines from both centers through the same four lifts
+O,T,G,G+T after translation by −P. A control replaces
+the root exponent by a nearby distinct unit modulo
+p−1, excluding the reciprocal and identity aliases.
+It preserves the torsion reflection and uses the same
+quadratic coordinate test.
+
+On 10,496 nonanchored synthetic targets, the r-th-root
+arm admits 5,120 targets and recovers three. The matched
+control admits 5,238 and recovers three. On the 2,548
+shared admissions the recovery counts are two and three.
+Neither arm recovers a target on the four largest fibers.
+Within the per-target cold baby-step giant-step addition
+cap, the two arms try 6,344 and 6,465 centers and give
+zero recoveries. The replay counts the field multiplications
+of the coordinate lift separately from group additions.
+The proof and the comparison leave open the construction
+of a lift with nonzero cross-trace and independent rank.
+
+### Matched controls at large embedding degree
+
+The active marking and the point-sum selector have separate
+order conditions. A nonidentity T=(0,0) over F_p has an
+active lift A with (π²−1)A=T, because π²−1 is a separable
+isogeny. Applying π² again gives π⁴A=A. The x-coordinate
+then has the form uζ with ζ^(p²+1)=1 on a square Legendre
+fiber. This supplies the same active pencil construction
+for other rational subgroup orders.
+
+The reproducible panel keeps the four largest existing
+fibers as references. For each of the same two field
+primes, it counts the first 96 square parameters in a
+seeded shuffle. It matches each reference to the closest
+prime subgroup order with cofactor eight and embedding
+degree at least 64, using distinct j-invariants. The
+reference embedding degree is four throughout. The
+four matched degrees are 794, 2392, 886 and 886.
+In these controls μ_r is absent from F_(p⁴), while the
+active mark and rational point-sum rows are still defined.
+The bounded-cover rank argument uses the latter point
+maps and remains applicable without the degree-four
+condition.
+
+The replay retains fixed shifts, recursive centers and
+recentered sums with the same logarithmic attempt budget.
+Each pair shares the marking seed 20261208 plus the
+pair index. The panel builder checks curve and generator
+orders, and the replay independently checks embedding
+degree and every recovered scalar. The two curves of a
+pair use the same field and cofactor with nearby subgroup
+orders, so their enumerated target counts can differ.
+
+At the full budget, the fixed-shift, recursive-center and
+recentered arms recover 15, 16 and zero of 9,968 targets
+on the degree-four references. On the large-degree controls
+they recover 13, 11 and two of 9,986. The shared seed admits
+4,999 and 4,927 targets, respectively. On the large-degree
+controls, the arms use 2,538,102, 2,539,002 and 2,765,526
+secondary group additions, plus 237,180 common query
+additions and 176 common setup additions. The generic
+control recovers all 9,986 targets in 244,750 query and
+202 setup additions. Neither embedding-degree group has
+a recovery within the corresponding per-target cold
+addition cap.
