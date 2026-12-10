@@ -185,7 +185,7 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       set Zset (65536 signed-sqrt candidates) is A-side-independent; the global
       scale mu cancels (mu^4/mu^4); the eps search collapses to a direct solve
       eps = H(U*^2)/(u8_1*D1^2) in {+-1}^8 with U* = D1*H(z*), D1 = H(sigma*ts0).
-      Search status (2026-12-10): sigma in {+-1}^8 x Zset REJECTED; theta^B(0) = theta_B0 (study B constants at tau_B; 64 candidates x {b0,a0} indexings) REJECTED, 0/128, 51.5 min; structured mu_8 weight-family phase search (sigma_mu8_family_search, phi_c = z8^(alpha*w(c)+delta), 64 candidates) now running.
+      Search status (2026-12-10): sigma in {+-1}^8 x Zset REJECTED; theta^B(0) = theta_B0 (study B constants at tau_B; 64 candidates x {b0,a0} indexings) REJECTED, 0/128, 51.5 min; kernel-sign validation REJECTED, 0/65536 (diagnostic; the pre-existing assert contradicting the recorded rejection was fixed, suite 71/71). Structured mu_8 phase-family searches RUNNING: stage 1 weight family (sigma_mu8_family_search, phi_c = z8^(alpha*w(c)+delta), 64 candidates) and stage 2 full symmetric family (sigma_mu8_symmetric_search, phi_c = z8^(alpha*e1+beta*e2+gamma*e3+delta), 4096 candidates grouped by the psi = phi^2 key into 256 classes x 16 lifts — the key map is bijective mod 4 — Zset shared per class, 16 threads). Tower sqrt nonsquare cache landed (the deterministic cascade search cost ~97% of every sqrt; ~65x faster, result-identical, suite-verified).
       The odd-vanishing check's vacuity is now a checked Lean theorem:
       CryptoLean.Group.OddVanishing.odd_vanishes (crypto-lean PR #54, build +
       axiom audit clean, session log 2026-12-10 ~10:15).
