@@ -158,3 +158,32 @@ the IC-level call count Nd is measured here.
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; log-space arithmetic (the (2m-1)!! sum is O(m), exact for
 m <= 8).
+## Iteration 35 addendum — native engine evaluation, increment 1 (H1 gap)
+
+`engine_witness.rs` + `crosscheck_engine.py` + `engine_witness_crosscheck.txt`:
+the first native (Rust) increment of the computable engine — the witness
+integer-identity path (netlib.py path (a): Spec.witness + Gad.value; the
+reference's exhaustive tests prove it equivalent to the gate-level path (b),
+whose work the iteration-32 topology count measures).
+
+- **Ported:** the witness computation (u_i = x_i^2, qc/q0-q3 quotients with
+  Python floor-division semantics, modinv chord slopes, range check) and the
+  gadget integer-polynomial evaluation (|G| = 6m-4: sq/curve per point,
+  inv/slope/xsum/ysum per chain), with an operation counter.
+- **Cross-check:** 25/25 tuples identical vs the reference on exhaustive
+  small-p tuples (p=7 m=2: no x<B points; p=13 m=2,3), including the
+  all_zero=true valid-decomposition case ((0,4)+(3,6)=(9,3) over F_13,
+  found by group-law scan). The planted-R configs are off-curve (all_zero
+  false everywhere); the VALID pass exercises the acceptance path.
+- **Measurement (kappa anchor, integer-identity level):** per accept at m=2:
+  56 muls + 36 adds (gadget evaluations) + 32 witness ops. This is the
+  integer-identity work per accept; the gate-level path (DFT, FA/MID/IB/CAR)
+  adds the topology-counted work (iteration 32: len(nodes)).
+
+**Remaining (increment 2, named):** the full gate-level Sim port (Par digits,
+DFT constants, fa_msg/mid_out/IB/carry, accept) — the engine's actual
+evaluation path — which turns the topology node count into a measured
+source-step count and pins the kappa anchor end-to-end.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; integer arithmetic (i128, exact at the tested sizes).
