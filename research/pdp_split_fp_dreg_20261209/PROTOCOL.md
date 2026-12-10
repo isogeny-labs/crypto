@@ -229,3 +229,24 @@ An arm with any `budget_exceeded`, timeout, truncation or failed verification
 is reported as such and cannot support a complete-cost claim.  Read solver
 operations and the full band with every unpriced counter.  No claim from
 `w = 0.1` alone, from degree alone, or from a censored call.
+
+## 13. Affine balanced tree arm (frozen before its E2E run)
+
+**Question.** The affine balanced tree removes every selector variable while
+retaining the two independent pair sums.  Does that reduce the complete
+pipeline cost against projective balanced and the best pair-lift order?
+
+**Arm.** `pkm-semaev:m=4,mode=chain,tree=balanced`, against affine left,
+projective balanced and pair-lift `qquu`, with the same public target, factor
+base, seed, linear algebra and trial budget as §11.
+
+**Scope limitation.** An identity pair sum has no affine abscissa, so this arm
+is not a complete replacement for the projective chain.  The direct test uses a
+finite generic witness.  Any E2E run must report whether it recovered the
+target and must not turn a small identity-join coverage loss into a claim of
+equivalence.
+
+**Acceptance.** Same recovered scalar on every completed arm, zero invalid
+relations, all unpriced counters listed, and the full band.  A lower operation
+count with an unverified or exhausted target is not a win.  No total-cost or
+matched-rho claim from the `w = 0.1` reading alone.
