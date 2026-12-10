@@ -415,6 +415,19 @@ jobs:
             /research/curve_transfer_infrastructure_20261118/direct-prime-sweep-v3-request.json
             /research/curve_transfer_infrastructure_20261118/direct-prime-sweep-v3-result.json
             /research/curve_transfer_infrastructure_20261118/direct-prime-sweep-v3-verification.json
+            /research/curve_transfer_infrastructure_20261118/typed-compose-request.json
+            /research/curve_transfer_infrastructure_20261118/typed-compose-result.json
+            /research/curve_transfer_infrastructure_20261118/typed-compose-verification.json
+            /research/curve_transfer_infrastructure_20261118/search-plan-request.json
+            /research/curve_transfer_infrastructure_20261118/search-plan.json
+            /research/curve_transfer_infrastructure_20261118/search-shard-0-of-2.json
+            /research/curve_transfer_infrastructure_20261118/search-shard-1-of-2.json
+            /research/curve_transfer_infrastructure_20261118/search-shard-0-of-2.attempts.jsonl
+            /research/curve_transfer_infrastructure_20261118/search-shard-1-of-2.attempts.jsonl
+            /research/curve_transfer_infrastructure_20261118/search-partial-frontier.json
+            /research/curve_transfer_infrastructure_20261118/search-complete-frontier.json
+            /research/curve_transfer_infrastructure_20261118/search-monolithic-result.json
+            /research/curve_transfer_infrastructure_20261118/search-merged-result.json
             /research/curve_transfer_infrastructure_20261118/standalone-package-run-44585934651.json
             /research/curve_transfer_infrastructure_20261118/standalone-package-run-44596599220.json
             /research/curve_transfer_infrastructure_20261118/standalone-package-run-44605953074.json

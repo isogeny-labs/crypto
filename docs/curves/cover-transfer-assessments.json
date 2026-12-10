@@ -873,7 +873,7 @@
     },
     {
       "path": ".github/workflows/curve-covers.yml",
-      "sha256": "e536b7e96985570756c652ecdfc1138dab8409dea94247f669f3c92e0ec93c29",
+      "sha256": "4f15e8fbfc611ffb0364d69832d44389d4994144875d6f3a571131a8249b9ffe",
       "role": "exact implementation-version dependency: .github/workflows/curve-covers.yml",
       "freshness": {
         "status": "supported",
