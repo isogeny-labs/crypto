@@ -2025,3 +2025,137 @@ two columns and the largest component has two rows.
 Both matched recoveries survive all three controls.
 The recentered arm recovers zero targets within the
 cold generic addition cap.
+
+### Direct completion from the recentered point bank
+
+Fix the projected target $[h]Q$, the three primary
+anchors, the correction points used by the frozen
+recentered transcript, and a signed point bank. The
+bank contains the seed and generated factors, all
+known anchors, and the correction points, closed
+under negation. For a primary anchor $B$, correction
+$U$ and bank point $X$, the weighted point sum fixes
+the other residual exactly as
+$Y=[h]Q+[3]U-B-X$. Look up $Y$ in the same bank and
+deduplicate the projected triples. This enumerates
+every possible row using these points and corrections,
+so it gives a rank upper bound for any selector
+restricted to the same bank. The coordinate path uses
+only forward group operations and point comparisons.
+
+We complete the bank from the split seed alone, from
+two secondary centers, and from the full logarithmic
+schedule. The seed-only path takes the seed's factors
+and the identity as correction choices. A fourth path
+uses the full bank with correction zero and keeps
+only the seed as its starting row. For the conditional
+control, each random bank has the full bank's size and
+retains the known points, seed pair, and actual
+corrections with their signs. It samples the remaining
+signed labels uniformly without replacement. Only
+the controls use the enumerated subgroup lookup.
+
+On each path, charge the setup and the group additions
+for the generation prefix and the direct operations
+through the first successful rank test. The prefix
+includes adding the projected seed factors to obtain
+the projected target used for completion. The grading
+comparison uses the earlier cold baby-step giant-step
+budget for that target. Field operations, membership
+tests and elimination are unpriced. Exhaustive
+completion work and the first successful prefix
+are recorded separately.
+
+| Panel | Nonanchored targets | Split seeds | Original full replay | Seed completion | Two-center completion | Full completion | Zero correction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original cofactor | 840 | 406 | 95 | 180 | 189 | 406 | 176 |
+| Matched degree four | 512 | 266 | 0 | 24 | 36 | 266 | 16 |
+| Matched large degree | 512 | 255 | 0 | 20 | 23 | 255 | 11 |
+
+The last five columns count recovered targets.
+All eight random-bank replications recover every
+admitted target on both panels. On the matched
+panel, full completion gives 128,873 rows, of which
+128,583 survive private-column removal, compared
+with 19,110 original rows. The largest completed
+component has 418 rows. Across the 521 matched
+seeds, full completion reaches the first recovery
+after 850,581 group additions in total, including
+bank generation. Cold baby-step giant-step uses
+39,019 additions over that same cohort.
+
+One of the 44 matched seed completions fits the
+target's cold addition cap. On $(p,t,r)=(18979,10609,2381)$
+it uses 71 additions to obtain the seed and its
+projected sum, and nine to complete the witness,
+versus 81 for baby-step giant-step.
+In signed scalar notation the two checked rows are
+$k=9+x$ and $k=-1+x-3x$. They give $3k=17$.
+For this pattern with known residual logs $a,b$ and
+primary anchor zero, the identity is $3k=2a+b$,
+irrespective of how the seed was generated. With the
+fixed known set on this fixture, that gives an
+anchor-only candidate set of 136 nonanchored targets.
+More generally, if the second row uses $\sigma x$
+as its residual and $\tau x$ as correction with
+$\sigma,\tau\in\{-1,1\}$, then its coefficient on
+$x$ is $m=\sigma-3\tau$. With primary anchor $B$
+the witness satisfies $(1-m)k=B+b-ma$.
+For $r>5$, the four possible denominators are
+nonzero. With an interval and one spread anchor,
+each set $B+K-mK$ lies in a fixed number of shifted
+intervals of total size $O(\log r)$. This bounds the
+coverage of this two-row pattern even if the pencil
+can return such a row for every eligible target.
+
+Across the four coordinate paths, this is the only
+recovery within the cold group-addition cap.
+
+For this same target the native marking uses two
+calibration attempts, at 260 quartic-field
+multiplications each. The replay's quartic
+multiplication uses 25 base-field multiplications,
+so calibration alone uses 13,000 base-field
+multiplications. A separate prime-field baby-step
+giant-step replay uses the same 81 group additions
+and 1,845 base-field multiplications. Using the
+binary powering convention in the fixture, an
+inversion costs 20 multiplications at this prime.
+There are 80 nonidentity additions, each with
+one inversion and three multiplications, and the
+one doubling adds five more. The one-addition
+difference therefore gives no cold arithmetic
+advantage over the prime-field replay.
+
+
+### Cold cost of fixed-bank completion
+
+Consider a different setting in which the bank and
+probe order are chosen before the target is known.
+Write $N$ for the bank size. Each fixed probe is an
+anchor, correction and first residual. Its complement
+moves bijectively with the target in the prime-order
+subgroup, so it succeeds for exactly $N$ of the $r$
+target logs. The first $T$ probes therefore give at
+most $TN$ hits summed over the target group, even if
+a particular query stops earlier. Each distinct row
+needs at least one hit.
+
+With the same known interval and one spread anchor,
+the weighted-core bound at component size
+$L=\lfloor \log(r)/(6\log(5))\rfloor$ gives at most
+$O(\sqrt r\,(\log r)^4)=o(r)$ recoverable targets.
+Thus, if a fixed-order completion using only probed
+rows solves a constant fraction of the group,
+all but $o(r)$ of those targets use more than $L$
+rows in a retained component. This requires
+$TN=\Omega(r\log r)$.
+
+A cold run that materializes its point bank has
+$\Omega(N)$ setup work, and $T$ probes take
+$\Omega(T)$ work. Its combined worst-case cap is
+therefore $\Omega(\sqrt{r\log r})$ for constant
+target coverage. This argument assumes a
+target-independent explicit bank and fixed probe
+order. The earlier replay builds its bank from the
+target and measures the generation costs directly.
