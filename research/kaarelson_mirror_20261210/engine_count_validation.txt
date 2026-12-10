@@ -1,0 +1,4 @@
+p=37 a=2 b=5 m=2: checked 34 curve points
+p=13 a=2 b=3 m=2: checked 17 curve points
+p=101 a=3 b=7 m=2: checked 90 curve points
+TOTAL: 141 curve points checked, 0 mismatches
