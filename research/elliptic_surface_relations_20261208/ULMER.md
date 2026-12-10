@@ -1686,3 +1686,342 @@ zero recoveries. The replay counts the field multiplications
 of the coordinate lift separately from group additions.
 The proof and the comparison leave open the construction
 of a lift with nonzero cross-trace and independent rank.
+
+### Matched controls at large embedding degree
+
+The active marking and the point-sum selector have separate
+order conditions. A nonidentity T=(0,0) over F_p has an
+active lift A with (π²−1)A=T, because π²−1 is a separable
+isogeny. Applying π² again gives π⁴A=A. The x-coordinate
+then has the form uζ with ζ^(p²+1)=1 on a square Legendre
+fiber. This supplies the same active pencil construction
+for other rational subgroup orders.
+
+The reproducible panel keeps the four largest existing
+fibers as references. For each of the same two field
+primes, it counts the first 96 square parameters in a
+seeded shuffle. It matches each reference to the closest
+prime subgroup order with cofactor eight and embedding
+degree at least 64, using distinct j-invariants. The
+reference embedding degree is four throughout. The
+four matched degrees are 794, 2392, 886 and 886.
+In these controls μ_r is absent from F_(p⁴), while the
+active mark and rational point-sum rows are still defined.
+The bounded-cover rank argument uses the latter point
+maps and remains applicable without the degree-four
+condition.
+
+The replay retains fixed shifts, recursive centers and
+recentered sums with the same logarithmic attempt budget.
+Each pair shares the marking seed 20261208 plus the
+pair index. The panel builder checks curve and generator
+orders, and the replay independently checks embedding
+degree and every recovered scalar. The two curves of a
+pair use the same field and cofactor with nearby subgroup
+orders, so their enumerated target counts can differ.
+
+At the full budget, the fixed-shift, recursive-center and
+recentered arms recover 15, 16 and zero of 9,968 targets
+on the degree-four references. On the large-degree controls
+they recover 13, 11 and two of 9,986. The shared seed admits
+4,999 and 4,927 targets, respectively. On the large-degree
+controls, the arms use 2,538,102, 2,539,002 and 2,765,526
+secondary group additions, plus 237,180 common query
+additions and 176 common setup additions. The generic
+control recovers all 9,986 targets in 244,750 query and
+202 setup additions. Neither embedding-degree group has
+a recovery within the corresponding per-target cold
+addition cap.
+
+### Matched ordinary point-sum controls for pencil rank
+
+A split transcript can repeat signed columns simply
+because every secondary row is anchored and sums to the
+same target. To test rank at the observed row yield, keep
+the exact seed triple and the first recorded primary
+anchor of each distinct secondary triple in the fixed-shift
+and recursive-center arms. Match equality of the two
+projected residuals and equality of either residual with
+the primary anchor. In a second control, also match the
+number of residual points already in the known anchor
+set. Individual labels and inter-row signed collisions
+remain free.
+
+For each row with primary anchor B, draw a subgroup point U
+and complete the triple with [h]Q − B − U. Enforce the
+row conditions and exclude triples already present,
+including the seed. Place rows with small admissible pools
+first, then draw uniformly from the remaining choices for
+each row in order. The resulting transcript is a
+sequential conditional sample. The toy subgroup lookup
+serves only to construct and grade the controls. Each
+accepted triple is checked for its target sum, and both
+signed solving and sparse elimination check recovered
+scalars against the target point.
+
+The eight fibers, marking seeds and logarithmic attempt
+budget are inherited from the embedding panel. The seed
+admits 4,999 degree-four targets and 4,927 large-degree
+targets, with zero seed-only solves. The table gives
+surface recoveries and the range of 16 control totals.
+
+| Embedding degree | Pencil arm | Surface | Anchor and multiplicity | Also known residual count |
+| --- | --- | ---: | ---: | ---: |
+| Four | Fixed shifts | 15 | 7–18 | 14–17 |
+| Four | Recursive centers | 16 | 5–17 | 16–21 |
+| Large | Fixed shifts | 13 | 7–19 | 10–13 |
+| Large | Recursive centers | 11 | 7–20 | 11–14 |
+
+All transcripts drew without a restart. The surface
+recovery counts lie within all matched ranges, and three
+of the four stricter controls have mean recovery counts
+at least as high as the surface. The strongest apparent
+gain within the stricter comparison is on the large-degree
+fixed-shift arm, where 13 surface recoveries compare with
+a mean of 11.125 and a maximum of 13. These ranges describe
+the sampled controls. Exchangeability between the surface
+and control transcripts remains unproved.
+
+This comparison fixes row yield and measures the rank
+contribution of the selected rows beyond these local
+statistics. The earlier cost control counts group additions
+and gives zero surface recoveries within the corresponding
+generic addition caps. A
+comparison for the recentered arm would also need to
+account for any unknown signed columns carried by the
+correction points.
+
+### Signed row witnesses with one spread anchor
+
+Let $r>3$ be prime and take signed logs relative to the
+projected generator. For the fixed-shift and recursive-center
+replays, use the fixed known scalar set
+$K=\{-a,\ldots,a\}\cup\{-b,b\}$ with $a=\lceil\log_2 r\rceil$
+and $b=\lceil\sqrt r\rceil$. The primary anchors have
+scalars in $A=\{0,1,b\}$. Here integers and group
+multiples are read modulo $r$.
+
+Each row has target log $k$ on the right and at most two
+unknown occurrences on the left. Suppose two rows with two
+distinct unknown signed columns determine $k$. Their
+unknown coefficient vectors must be proportional, because
+two independent vectors allow a solution for every $k$.
+The nonzero entries are ±1, so proportional vectors have
+ratio ±1. Ratio +1 cancels the target coefficient as well,
+so the ratio is −1. Their residual point pairs are negatives
+of each other and adding the rows gives $2k=a_1+a_2$
+with $a_1,a_2\in A$. Since the target is outside $K$,
+the primary anchors must differ. This witness therefore
+covers at most three target values per fiber in this
+replay. Two rows on one unknown column obey
+$(d-c)k=dA_1-cA_2$, where $c,d\in\{\pm1,\pm2\}$ are
+their coefficients and $A_i$ are their known scalar sums.
+
+The signed-component argument also extends the earlier
+consecutive-anchor bound to one spread anchor. Assume each
+component has at most $L$ unknown variables. Every tree
+edge has two distinct unknowns with coefficients ±1 and
+one known point. Express each tree variable in terms of
+a root log $x$ as $\pm x+u k+v+w b$. The path from the
+root gives $|u|,|w|\le L-1$ and $|v|\le a(L-1)$.
+Every original constraint after substitution has the form
+$\rho x+B k+C+D b=0$, with
+$$
+|\rho|\le2,\qquad |B|\le2L-1,\qquad
+|C|\le a(2L+1),\qquad |D|\le2L+1.
+$$
+A component determines $k$ if some constraint with
+zero root coefficient has nonzero target coefficient
+modulo $r$, or a pair of constraints eliminates the root
+and has nonzero target coefficient. Otherwise its
+constraints allow a root for every $k$. Disconnected
+components share only $k$, so a solving transcript has
+at least one such component or a fully anchored row.
+
+In the pair case the two root coefficients are each
+bounded by two. The resulting condition $B' k+C'+D'b=0$
+has $0<|B'|\le8L-4$, $|C'|\le4a(2L+1)$,
+$|D'|\le4(2L+1)$ with $B'\ne0\pmod r$. The same bounds
+cover the single constraint and fully anchored cases.
+For fixed anchors, each admissible coefficient triple
+allows at most one target log. Hence the union of targets
+solved by transcripts with component size at most $L$
+has size $O(aL^3)$, regardless of the selector.
+There are at most $1+6a$ rows at the full budget in this
+replay, so $L\le2(1+6a)$ and the number of candidate
+values is $O(\log^4 r)$ for this fixed anchor policy.
+
+The count also gives a condition on pooling rows from
+target multiples. If each right-hand side is $m_i k$
+with $|m_i|\le M$, the same tree proof multiplies the
+bound on $|B'|$ by $M$ and leaves the bounds on $C'$
+and $D'$ intact. All such transcripts together can
+therefore recover at most $O(aML^3)$ target values.
+
+For a fixed interval and $d$ spread scalars, replace
+$D'b$ by $\sum_{i=1}^d D'_i b_i$. Each known point
+contributes at most one unit to the vector of spread
+coefficients, so $\|D'\|_1\le 4(2L+1)$. For
+$R=4(2L+1)$ there are at most
+$2^d\binom{R+d}{d}$ possible signed vectors. At
+$a,L=O(\log r)$ and $d=o(\log r)$ this factor is
+$r^{o(1)}$, using
+$\binom{R+d}{d}\le(e(R+d)/d)^d$ for $d\ge1$.
+For target multiples with $M$ bounded by a fixed
+power of $\log r$, the remaining factors are
+polylogarithmic. The number of recoverable targets
+therefore remains $r^{o(1)}$ for a growing list of
+spread anchors in this range.
+
+
+
+### Witness counts on the matched embedding panel
+
+The audit tests all row subsets in increasing size through
+size three and checks each chosen witness by signed solving
+and sparse elimination. For larger witnesses it checks an
+inclusion-minimal subset. Equal-size witnesses are ordered
+lexicographically by subgroup residues. The known scalar
+lookup is the same toy grading tool as in the matched rank
+control. The audit also repeats the full rank test after
+removing the seed.
+
+| Embedding degree | Pencil arm | Surface recoveries | One row | Two rows |
+| --- | --- | ---: | ---: | ---: |
+| Four | Fixed shifts | 15 | 14 | 1 |
+| Four | Recursive centers | 16 | 16 | 0 |
+| Large | Fixed shifts | 13 | 10 | 3 |
+| Large | Recursive centers | 11 | 11 | 0 |
+
+All 51 one-row witnesses consist entirely of known points.
+Two of the four remaining surface witnesses use opposite
+coefficients on one unknown signed column. The other two
+have two unknown columns and meet the midpoint restriction.
+Every surface recovery persists when the seed row is removed.
+
+The fully known targets lie in $(A+K+K)\setminus K$.
+For the four fibers at the smaller field prime this set
+has 125 values per fiber, and for the four at the larger
+prime it has 126. The two-column midpoint set has
+three values on each fiber. An undoubled one-column pair
+has opposite signs, so its target lies in
+$\tfrac{1}{2}(A+A+K+K)\setminus K$, with 176 or 179
+values on these fibers. These candidate sets come from
+the known anchors and ordinary group arithmetic.
+
+Across 16 stricter control runs there are 891 recovery
+instances, including 816 one-row witnesses, 17 undoubled
+one-column pairs, two doubled pairs, 47 two-column pairs,
+eight three-row witnesses and one four-row witness. Three
+control instances need the seed row. These totals count a
+target again when it recovers in multiple replications.
+The full surface and control recovery counts agree with
+the earlier matched receipt in every fiber and arm.
+
+### Private columns and rank in recentered rows
+
+A recentered row in the projected subgroup has scalar form
+$a_i+x_i+y_i-3u_i=k$. Here $a_i$ is the primary anchor,
+$x_i,y_i$ are the two residual logs, and $u_i$ is the
+correction log. Substitute known anchors, fold signs,
+and collect equal columns. An unknown column with a
+nonzero coefficient in exactly one row is private to
+that row. Any solution of the other rows extends by
+solving that one row for the private column, for every
+allowed target log. Repeating this elimination preserves
+the set of possible $k$. A fully known row remains in
+the core even though it has zero unknown columns.
+
+The weighted core also gives an anchor count bound.
+Keep the interval and one spread scalar from the earlier
+argument, and let $L$ bound the number of retained rows
+in each component connected by unknown columns. A
+component that determines $k$ has nuisance-column matrix
+of rank $s$ and augmented rank $s+1$ after appending the
+target column. Choose $s$ independent nuisance columns
+and $s+1$ rows on which the augmented minor is nonsingular
+modulo $r$. Its signed nuisance cofactors give an integer
+row combination that cancels every unknown column mod
+$r$ and leaves a nonzero target coefficient. Every
+nuisance row has Euclidean norm at most five, from two
+residuals and the correction of weight three. Hadamard's
+inequality bounds each cofactor by $5^s$. The sum of
+their absolute values is at most
+$W=(s+1)5^s\le L5^{L-1}$.
+
+Write the resulting certificate as $Bk+C+Db=0\bmod r$,
+where $b$ is the spread scalar and $a$ is the interval
+radius. Each row has target coefficient −1, and the
+absolute sum of all known coefficients is at most six.
+Consequently $|B|\le W$, $|C|\le 6aW$ and $|D|\le 6W$.
+A fully known row gives the same bound with $W=1$.
+Different components have disjoint nuisance variables.
+If each permits every target, their union does too, so
+a solving transcript has a certificate in at least one
+component. For fixed anchors there are at most $O(aW^3)$
+possible target logs from all such transcripts. With
+$a=O(\log r)$ and $L=o(\log r)$, this count is
+$r^{o(1)}$. Thus constant coverage with this anchor
+policy requires some core components with at least
+order $\log r$ rows. The bound depends on surviving
+components and is independent of the generated row count.
+
+There are two small closure cases that constrain a
+constructive search. If two rows with three unknown
+columns determine $k$, their nuisance vectors are
+proportional. Each has two entries of magnitude one
+and one of magnitude three. A common magnitude-one
+position makes the ratio ±1, and the nonzero target
+coefficient forces it to be −1. The magnitude-three
+positions coincide, so separating correction labels
+from residual labels preserves the pair's cancellation.
+If a recovery needs both a three-column row and
+residual-correction reuse, it needs at least three rows.
+
+For a three-row pattern, take sibling correction points
+with logs $u+v=k$ from the zero-anchor seed. If their
+weighted rows have opposite residual pairs, adding
+those two rows gives $2k=a_1+a_2-3(u+v)$, hence
+$5k=a_1+a_2$. For $r>5$ and the three fixed primary
+anchors this pattern can recover at most six distinct
+target values. It gives a concrete rank condition for
+a shared core, with a fixed finite target set.
+
+### Correction reuse on the frozen panels
+
+The replay checks rank before and after private-column
+removal in both pivot orders. It also checks three
+subsystems of the same transcript. One keeps rows with
+at most two unknown columns. One keeps rows whose
+correction log is known. The third gives every unknown
+correction a separate column from the same point used
+as a residual, preserving shared signed correction
+labels across rows. Full-rank recovery that disappears
+in this third system uses residual-correction reuse
+somewhere in its transcript.
+
+| Panel | Targets | Full | At most two columns | Known correction | Isolated correction | Within cold cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original cofactor | 10,296 | 96 | 73 | 49 | 56 | 0 |
+| Matched degree four | 9,968 | 0 | 0 | 0 | 0 | 0 |
+| Matched large degree | 9,986 | 2 | 2 | 2 | 2 | 0 |
+
+On the original panel private-column removal leaves
+1,211 of 185,296 distinct rows and 272 of 172,505
+three-column rows. The largest original core component
+has 19 rows. Forty of the 96 recoveries depend on
+residual-correction reuse. Of those, 23 require at least
+one three-column row. All such recoveries occur at subgroup
+orders at most 113. Separate residue-based elimination
+and integer minor checks verify all 98 successful
+transcripts and their three controls. Of the 40 original
+correction-dependent recoveries, 27 require at least
+four rows. The two matched recoveries each have a
+fully known weighted row.
+
+On the eight matched fibers, only 101 of 366,197
+distinct rows survive. Every retained row has at most
+two columns and the largest component has two rows.
+Both matched recoveries survive all three controls.
+The recentered arm recovers zero targets within the
+cold generic addition cap.
