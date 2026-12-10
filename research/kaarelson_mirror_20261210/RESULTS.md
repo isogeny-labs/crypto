@@ -483,3 +483,40 @@ search + this witness verification at the chosen m*), the full cost data at
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; sign-magnitude bignum, in-place binary long division.
+
+## Iteration 45 addendum — engine search / counting oracle scope + p=13 baseline
+
+`ENGINE-SEARCH-SCOPE.md` (new): the scope of the engine search / counting
+oracle — the critical path for T3 obligations 2-3 (acceptance-rate test,
+full cost data). Investigation-grounded; the engine search is not yet
+implemented.
+
+- **The counting mechanism (key fact):** `edge_value`
+  (L56_EdgeCount.lean:67) states the edge network's `.value` = the
+  cardinality of satisfying assignments — i.e. `Zc m x τ` = the count of
+  decompositions with prefix τ = the network value. The counting oracle
+  query "does a decomposition with prefix τ exist?" (`Zc m x τ > 0`) is the
+  network value's positivity. This is the object the native engine search
+  must compute — distinct from the witness verification (iterations 41-44,
+  which check ONE decomposition).
+- **The lexLeast walk** (L61_Final.lean): the prefix walk (m*(L+1)+1 steps,
+  querying the counting oracle for which extension has a completion) — the
+  search structure over the counting oracle.
+- **Brute-force baseline (measured, p=13 a=2 b=3 m=2, B=4):** base points
+  (x<B): 4; |E(F_13)| = 18; **sumset size 6; base-curve acceptance
+  |sumset|/|G| = 6/18 = 0.333** (reference netlib + brute_force group-law
+  sum). The brute-force oracle does NOT scale (~(2B)^m tuples); the counting
+  network computes the same count in p^{o(1)} (Theorem 2(ii)).
+- **Base-curve vs random-model subtlety (for H2):** the p=13 number (0.333)
+  is the base-curve acceptance; Theorem 3's c_m(κ) is the random-model
+  coverage (m=2, κ=1: 1/155648 ≈ 6.4e-6) — different objects, coinciding
+  only model-averaged asymptotically. The H2 acceptance-rate test must
+  measure over the models, not the base-curve sumset.
+- **Implementation plan (iteration 46+):** (1) the native counting oracle
+  (the edge-network value — the ETH counting-engine construction, reusing the
+  iteration-38 bignum field + iteration-36-40 gate machinery); (2) the
+  lexLeast walk; (3) the H2 acceptance-rate test over the models at m*;
+  (4) the full cost data (Nd x T + linear algebra) at >= 8 sizes.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; the p=13 measurement is reference-based (netlib + brute_force).
