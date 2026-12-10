@@ -18,6 +18,8 @@ const MASTER_HEX: &str = "275c961d3a8402e44bfcec2dab92329f97366320798f022258b0f3
 const CURVE_DIGEST: &str = "56c7b15db7128152625d94824c192711f9d2a0c09623f36b8dbab1f11d0bcc51";
 const RANDOM_DIGEST: &str = "a7fffc8e6832367a0b5d0907204e09bb46936a5e9efd09d42d532ebc228ce974";
 const TOY_DIGEST: &str = "eda59bce442c759641cb17a56b43875a9b272be11e475345f554ace451f36df1";
+const FROZEN_INPUTS_DIGEST: &str =
+    "48e7626c6131e779aaf91078102980fa384234267c3dc43bbf3aa809f3fbeaac";
 
 fn reject(message: &str) -> ! {
     eprintln!("kernel-incidence-verifier: {message}");
@@ -386,6 +388,73 @@ fn transform(pencil: &Pencil, p: u32) -> Pencil {
         .collect()
 }
 
+fn append_term(terms: &mut Vec<String>, coefficient: u32, monomial: &str) {
+    match (coefficient, monomial.is_empty()) {
+        (0, _) => {}
+        (value, true) => terms.push(value.to_string()),
+        (1, false) => terms.push(monomial.to_owned()),
+        (value, false) => terms.push(format!("{value}*{monomial}")),
+    }
+}
+
+fn canonical_system(pencil: &Pencil, p: u32) -> (String, usize, usize) {
+    let dimension = pencil[0].len();
+    let target_rank = dimension - 4;
+    let mut variables = Vec::new();
+    for row in 0..target_rank {
+        for column in 0..4 {
+            variables.push(format!("z{row}_{column}"));
+        }
+    }
+    variables.extend(["a1".to_owned(), "a2".to_owned(), "b0".to_owned()]);
+    let parameter = ["", "a1", "a2", "b0"];
+    let mut equations = Vec::new();
+    for row in 0..dimension {
+        for graph_column in 0..4 {
+            let mut terms = Vec::new();
+            for (source_column, _) in pencil[0][row].iter().enumerate().take(target_rank) {
+                let z = format!("z{source_column}_{graph_column}");
+                for coefficient in 0..4 {
+                    let monomial = if coefficient == 0 {
+                        z.clone()
+                    } else {
+                        format!("{}*{z}", parameter[coefficient])
+                    };
+                    append_term(
+                        &mut terms,
+                        pencil[coefficient][row][source_column],
+                        &monomial,
+                    );
+                }
+            }
+            for coefficient in 0..4 {
+                append_term(
+                    &mut terms,
+                    pencil[coefficient][row][target_rank + graph_column],
+                    parameter[coefficient],
+                );
+            }
+            equations.push(if terms.is_empty() {
+                "0".to_owned()
+            } else {
+                terms.join("+")
+            });
+        }
+    }
+    for name in ["a1", "a2", "b0"] {
+        equations.push(format!("{name}^{p}+{}*{name}", p - 1));
+    }
+    (
+        format!("{}\n{p}\n{}\n", variables.join(", "), equations.join(",\n")),
+        variables.len(),
+        equations.len(),
+    )
+}
+
+fn bytes_digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
 fn evaluate(pencil: &Pencil, parameters: [u32; 3], p: u32) -> Matrix {
     let weights = [1, parameters[0], parameters[1], parameters[2]];
     let dimension = pencil[0].len();
@@ -748,28 +817,321 @@ fn census(arm: &str) -> Value {
     })
 }
 
+fn extraction_from_path(arm: &str, path: &Path) -> Value {
+    let report = fs::read_to_string(path)
+        .map_err(|error| format!("read msolve output: {error}"))
+        .and_then(|output| parse_solver_report(arm, &output));
+    report.unwrap_or_else(|error| {
+        json!({
+            "schema": "primefield-ic-kernel-incidence-extraction/v1",
+            "protocol_id": PROTOCOL,
+            "arm": arm,
+            "validation_errors": [error],
+            "decision": "INCOMPLETE"
+        })
+    })
+}
+
+fn read_json(path: &Path) -> Result<Value, String> {
+    let bytes = fs::read(path).map_err(|error| format!("read {}: {error}", path.display()))?;
+    serde_json::from_slice(&bytes).map_err(|error| format!("parse {}: {error}", path.display()))
+}
+
+fn unique_counter(log: &str, label: &str) -> Result<Option<u64>, String> {
+    let mut values = Vec::new();
+    for line in log.lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix(label) {
+            let token = rest
+                .split_whitespace()
+                .next()
+                .ok_or_else(|| format!("counter {label} has no value"))?;
+            values.push(
+                token
+                    .parse::<u64>()
+                    .map_err(|_| format!("counter {label} is not an unsigned integer"))?,
+            );
+        }
+    }
+    match values.as_slice() {
+        [] => Ok(None),
+        [value] => Ok(Some(*value)),
+        _ => Err(format!("counter {label} occurs more than once")),
+    }
+}
+
+fn counter_report(arm: &str, log: &str) -> Result<Value, String> {
+    let variables = unique_counter(log, "#variables")?;
+    let equations = unique_counter(log, "#equations")?;
+    let characteristic = unique_counter(log, "field characteristic")?;
+    let threads = unique_counter(log, "#threads")?;
+    let basis_terms = unique_counter(log, "#terms in basis")?;
+    let pairs_reduced = unique_counter(log, "#pairs reduced")?;
+    let rows_reduced = unique_counter(log, "#rows reduced")?;
+    let zero_reductions = unique_counter(log, "#zero reductions")?;
+    let ideal_degree = unique_counter(log, "degree of ideal")?;
+    let elimination_degree = unique_counter(log, "deg. elim. pol.")?;
+    let complete = [
+        variables,
+        equations,
+        characteristic,
+        threads,
+        basis_terms,
+        pairs_reduced,
+        rows_reduced,
+        zero_reductions,
+        ideal_degree,
+        elimination_degree,
+    ]
+    .iter()
+    .all(Option::is_some);
+    Ok(json!({
+        "schema": "primefield-ic-kernel-incidence-msolve-counters/v1",
+        "protocol_id": PROTOCOL,
+        "arm": arm,
+        "variables": variables,
+        "equations": equations,
+        "field_characteristic": characteristic,
+        "threads": threads,
+        "basis_terms": basis_terms,
+        "pairs_reduced": pairs_reduced,
+        "rows_reduced": rows_reduced,
+        "zero_reductions": zero_reductions,
+        "ideal_degree": ideal_degree,
+        "elimination_degree": elimination_degree,
+        "decision": if complete { "COUNTERS_COMPLETE" } else { "COUNTERS_INCOMPLETE" }
+    }))
+}
+
+fn audit_run(
+    arm: &str,
+    producer_directory: &Path,
+    solver_output: &Path,
+    solver_log: &Path,
+    counters_path: &Path,
+    extraction_path: &Path,
+    census_path: &Path,
+) -> Value {
+    let mut errors = Vec::new();
+    let (p, source, expected_source_digest) = match arm_data(arm) {
+        Ok(data) => data,
+        Err(error) => {
+            return json!({
+                "schema": "primefield-ic-kernel-incidence-audit/v1",
+                "protocol_id": PROTOCOL,
+                "arm": arm,
+                "validation_errors": [error],
+                "decision": "AUDIT_REJECTED"
+            });
+        }
+    };
+    let transformed = transform(&source, p);
+    let source_bytes = serde_json::to_vec(&source).expect("source pencil JSON");
+    let transformed_bytes = serde_json::to_vec(&transformed).expect("transformed pencil JSON");
+    let source_digest = bytes_digest(&source_bytes);
+    let transformed_digest = bytes_digest(&transformed_bytes);
+    let (system, variables, equations) = canonical_system(&transformed, p);
+    let system_digest = bytes_digest(system.as_bytes());
+    if source_digest != expected_source_digest {
+        errors.push("independent source-pencil digest differs from the frozen digest".to_owned());
+    }
+    for (name, expected) in [
+        ("source-pencil.json", source_bytes.as_slice()),
+        ("transformed-pencil.json", transformed_bytes.as_slice()),
+        ("system.ms", system.as_bytes()),
+    ] {
+        match fs::read(producer_directory.join(name)) {
+            Ok(actual) if actual == expected => {}
+            Ok(_) => errors.push(format!("{name} differs from independent reconstruction")),
+            Err(error) => errors.push(format!("read {name}: {error}")),
+        }
+    }
+    let manifest = json!({
+        "schema": "primefield-ic-kernel-incidence-system/v1",
+        "protocol_id": PROTOCOL,
+        "arm": arm,
+        "p": p,
+        "dimension": source[0].len(),
+        "rank": source[0].len() - 4,
+        "chart": 0,
+        "variables": variables,
+        "equations": equations,
+        "source_pencil_sha256": source_digest,
+        "transformed_pencil_sha256": transformed_digest,
+        "system_sha256": system_digest,
+        "ground_truth_embedded": false
+    });
+    match read_json(&producer_directory.join("manifest.json")) {
+        Ok(actual) if actual == manifest => {}
+        Ok(_) => {
+            errors.push("producer manifest differs from independent reconstruction".to_owned())
+        }
+        Err(error) => errors.push(error),
+    }
+    let expected_extraction = extraction_from_path(arm, solver_output);
+    match read_json(extraction_path) {
+        Ok(actual) if actual == expected_extraction => {}
+        Ok(_) => errors.push("extraction differs from independent parser/replay".to_owned()),
+        Err(error) => errors.push(error),
+    }
+    let expected_counters = match fs::read_to_string(solver_log) {
+        Ok(log) => match counter_report(arm, &log) {
+            Ok(report) => report,
+            Err(error) => {
+                errors.push(error);
+                Value::Null
+            }
+        },
+        Err(error) => {
+            errors.push(format!("read solver log: {error}"));
+            Value::Null
+        }
+    };
+    match read_json(counters_path) {
+        Ok(actual) if actual == expected_counters => {}
+        Ok(_) => errors.push("solver counters differ from independent log parse".to_owned()),
+        Err(error) => errors.push(error),
+    }
+    let expected_census = census(arm);
+    match read_json(census_path) {
+        Ok(actual) if actual == expected_census => {}
+        Ok(_) => errors.push("census differs from independent exhaustive recomputation".to_owned()),
+        Err(error) => errors.push(error),
+    }
+    let decision = if errors.is_empty() {
+        "AUDIT_PASS"
+    } else {
+        "AUDIT_REJECTED"
+    };
+    json!({
+        "schema": "primefield-ic-kernel-incidence-audit/v1",
+        "protocol_id": PROTOCOL,
+        "arm": arm,
+        "source_pencil_sha256": expected_source_digest,
+        "transformed_pencil_sha256": transformed_digest,
+        "system_sha256": system_digest,
+        "extraction_decision": expected_extraction["decision"],
+        "counter_decision": expected_counters["decision"],
+        "census_decision": expected_census["decision"],
+        "validation_errors": errors,
+        "decision": decision
+    })
+}
+
+fn audit_custody(path: &Path) -> Value {
+    let mut errors = Vec::new();
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            return json!({
+                "schema": "primefield-ic-kernel-incidence-custody-audit/v1",
+                "protocol_id": PROTOCOL,
+                "validation_errors": [format!("read frozen inputs: {error}")],
+                "decision": "AUDIT_REJECTED"
+            });
+        }
+    };
+    if bytes_digest(&bytes) != FROZEN_INPUTS_DIGEST {
+        errors.push("frozen-input digest mismatch".to_owned());
+    }
+    match serde_json::from_slice::<Value>(&bytes) {
+        Ok(value) => {
+            let semantic_match = value["protocol_id"] == PROTOCOL
+                && value["solver"]["source_commit"]
+                    == "cc044551f8e202d00691990fd3fd0b1226a88ea2"
+                && value["solver"]["threads"] == 1
+                && value["cell"]["p"] == 31
+                && value["cell"]["a"] == 5
+                && value["cell"]["b"] == 10
+                && value["cell"]["n"] == 5
+                && value["cell"]["target"] == json!([5, 6])
+                && value["cell"]["affine_pencil_sha256"] == CURVE_DIGEST
+                && value["cell"]["random_pencil_sha256"] == RANDOM_DIGEST
+                && value["toy"]["affine_coefficient_sha256"] == TOY_DIGEST
+                && value["limits"]["wall_seconds_per_scientific_arm"] == 900
+                && value["limits"]["process_tree_rss_bytes"] == 4_294_967_296_u64
+                && value["limits"]["cloud_usd_total"] == 3.0
+                && value["inherited_files"]
+                    ["research/primefield_ic_fraction_free_schur_20261130/continuation-20261210/CONTROL_RESULT.json"]
+                    == "461b95e9cff1a4958aa0ce1cd4ad8cc16caa8d93f7f5345b17a7aa87e83189a5";
+            if !semantic_match {
+                errors.push("frozen-input semantic contract mismatch".to_owned());
+            }
+        }
+        Err(error) => errors.push(format!("parse frozen inputs: {error}")),
+    }
+    let decision = if errors.is_empty() {
+        "AUDIT_PASS"
+    } else {
+        "AUDIT_REJECTED"
+    };
+    json!({
+        "schema": "primefield-ic-kernel-incidence-custody-audit/v1",
+        "protocol_id": PROTOCOL,
+        "frozen_inputs_sha256": bytes_digest(&bytes),
+        "validation_errors": errors,
+        "decision": decision
+    })
+}
+
+fn write_report(path: &Path, report: &Value) {
+    let bytes = serde_json::to_vec_pretty(report).expect("report JSON");
+    fs::write(path, &bytes).unwrap_or_else(|error| reject(&error.to_string()));
+    println!("{}", String::from_utf8(bytes).expect("UTF-8 JSON"));
+}
+
 fn main() {
     let arguments: Vec<String> = env::args().collect();
     if arguments.len() == 5 && arguments[1] == "parse" {
-        let input = fs::read_to_string(&arguments[3]);
-        let report = match input {
-            Ok(output) => parse_solver_report(&arguments[2], &output),
-            Err(error) => Err(format!("read msolve output: {error}")),
-        }
-        .unwrap_or_else(|error| {
-            json!({
-                "schema": "primefield-ic-kernel-incidence-extraction/v1",
-                "protocol_id": PROTOCOL,
-                "arm": arguments[2],
-                "validation_errors": [error],
-                "decision": "INCOMPLETE"
-            })
-        });
+        let report = extraction_from_path(&arguments[2], Path::new(&arguments[3]));
         let passed = report["decision"] == "COMPLETE";
-        let bytes = serde_json::to_vec_pretty(&report).expect("report JSON");
-        fs::write(Path::new(&arguments[4]), &bytes)
-            .unwrap_or_else(|error| reject(&error.to_string()));
-        println!("{}", String::from_utf8(bytes).expect("UTF-8 JSON"));
+        write_report(Path::new(&arguments[4]), &report);
+        if !passed {
+            std::process::exit(1);
+        }
+        return;
+    }
+    if arguments.len() == 10 && arguments[1] == "audit" {
+        let report = audit_run(
+            &arguments[2],
+            Path::new(&arguments[3]),
+            Path::new(&arguments[4]),
+            Path::new(&arguments[5]),
+            Path::new(&arguments[6]),
+            Path::new(&arguments[7]),
+            Path::new(&arguments[8]),
+        );
+        let passed = report["decision"] == "AUDIT_PASS";
+        write_report(Path::new(&arguments[9]), &report);
+        if !passed {
+            std::process::exit(1);
+        }
+        return;
+    }
+    if arguments.len() == 4 && arguments[1] == "audit-custody" {
+        let report = audit_custody(Path::new(&arguments[2]));
+        let passed = report["decision"] == "AUDIT_PASS";
+        write_report(Path::new(&arguments[3]), &report);
+        if !passed {
+            std::process::exit(1);
+        }
+        return;
+    }
+    if arguments.len() == 5 && arguments[1] == "counters" {
+        let report = fs::read_to_string(&arguments[3])
+            .map_err(|error| format!("read msolve log: {error}"))
+            .and_then(|log| counter_report(&arguments[2], &log))
+            .unwrap_or_else(|error| {
+                json!({
+                    "schema": "primefield-ic-kernel-incidence-msolve-counters/v1",
+                    "protocol_id": PROTOCOL,
+                    "arm": arguments[2],
+                    "validation_errors": [error],
+                    "decision": "COUNTERS_INCOMPLETE"
+                })
+            });
+        let passed = report["decision"] == "COUNTERS_COMPLETE";
+        write_report(Path::new(&arguments[4]), &report);
         if !passed {
             std::process::exit(1);
         }
@@ -777,14 +1139,12 @@ fn main() {
     }
     if arguments.len() != 3 {
         reject(
-            "usage: kernel-incidence-verifier <candidate|random|toy> <output.json> | parse <arm> <msolve.out> <output.json>",
+            "usage: kernel-incidence-verifier <candidate|random|toy> <output.json> | parse <arm> <msolve.out> <output.json> | counters <arm> <msolve.log> <output.json> | audit <arm> <producer-dir> <msolve.out> <msolve.log> <counters.json> <extraction.json> <census.json> <output.json> | audit-custody <FROZEN_INPUTS.json> <output.json>",
         );
     }
     let report = census(&arguments[1]);
     let passed = report["decision"] == "CENSUS_PASS";
-    let bytes = serde_json::to_vec_pretty(&report).expect("report JSON");
-    fs::write(Path::new(&arguments[2]), &bytes).unwrap_or_else(|error| reject(&error.to_string()));
-    println!("{}", String::from_utf8(bytes).expect("UTF-8 JSON"));
+    write_report(Path::new(&arguments[2]), &report);
     if !passed {
         std::process::exit(1);
     }
@@ -817,5 +1177,19 @@ mod tests {
     fn chart_is_invertible_on_synthetic_dimensions() {
         assert_eq!(rank(&chart_matrix(7, 6, "left"), 7), 6);
         assert_eq!(rank(&chart_matrix(7, 6, "right"), 7), 6);
+    }
+
+    #[test]
+    fn independent_toy_system_matches_frozen_preflight() {
+        let source = toy_pencil();
+        assert_eq!(canonical_digest(&source), TOY_DIGEST);
+        let transformed = transform(&source, 7);
+        let (system, variables, equations) = canonical_system(&transformed, 7);
+        assert_eq!(variables, 11);
+        assert_eq!(equations, 27);
+        assert_eq!(
+            bytes_digest(system.as_bytes()),
+            "efa22d93ea8923760309955a8f2a9d8265cce1347783e5b8beee0448c9f654ae"
+        );
     }
 }

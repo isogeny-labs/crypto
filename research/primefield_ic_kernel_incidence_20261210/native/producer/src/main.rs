@@ -481,6 +481,15 @@ fn main() {
     let (system, variables, equations) = emit_system(&transformed, p);
     let system_digest = sha256_hex(system.as_bytes());
     fs::create_dir_all(output_directory).unwrap_or_else(|error| fail(&error.to_string()));
+    let source_bytes = serde_json::to_vec(&source).expect("source pencil JSON");
+    let transformed_bytes = serde_json::to_vec(&transformed).expect("transformed pencil JSON");
+    fs::write(output_directory.join("source-pencil.json"), &source_bytes)
+        .unwrap_or_else(|error| fail(&error.to_string()));
+    fs::write(
+        output_directory.join("transformed-pencil.json"),
+        &transformed_bytes,
+    )
+    .unwrap_or_else(|error| fail(&error.to_string()));
     fs::write(output_directory.join("system.ms"), system.as_bytes())
         .unwrap_or_else(|error| fail(&error.to_string()));
     let manifest = json!({
@@ -529,8 +538,8 @@ mod tests {
     #[test]
     fn synthetic_graph_system_shape() {
         let mut pencil = vec![zeros(6, 6); 4];
-        for i in 0..2 {
-            pencil[0][i][i] = 1;
+        for (i, row) in pencil[0].iter_mut().enumerate().take(2) {
+            row[i] = 1;
         }
         let (system, variables, equations) = emit_system(&pencil, 7);
         assert_eq!(variables, 11);

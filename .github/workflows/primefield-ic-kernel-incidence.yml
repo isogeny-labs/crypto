@@ -1,0 +1,312 @@
+name: Prime-field IC kernel incidence 019
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - .github/workflows/primefield-ic-kernel-incidence.yml
+      - taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/**
+      - research/primefield_ic_kernel_incidence_20261210/**
+  workflow_dispatch:
+    inputs:
+      source_revision:
+        description: Exact published 40-hex source revision; blank uses the workflow revision
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SOURCE_REVISION: ${{ github.event.pull_request.head.sha || inputs.source_revision || github.sha }}
+    steps:
+      - name: Validate exact source identity
+        run: '[[ "$SOURCE_REVISION" =~ ^[a-f0-9]{40}$ ]]'
+      - name: Check out trusted workflow tooling
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: control
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/primefield-ic-kernel-incidence.yml
+            /taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/
+      - name: Check out exact scientific source closure
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.SOURCE_REVISION }}
+          path: source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/primefield-ic-kernel-incidence.yml
+            /taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/
+            /research/primefield_ic_kernel_incidence_20261210/
+      - name: Install pinned native build tools
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup default 1.100.0
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake curl g++ gcc libgmp-dev libtool make pkg-config xz-utils
+      - name: Check shell contracts
+        run: |
+          set -euo pipefail
+          mode=control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence
+          bash -n "$mode/build-bundle" "$mode/publish-image" "$mode/run" "$mode/verify-artifacts" "$mode/test-contract.sh"
+          "$mode/test-contract.sh"
+      - name: Build exact native bundle and run zero-source controls
+        run: control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/build-bundle source "$SOURCE_REVISION" "$RUNNER_TEMP/protocol019-build"
+      - name: Retain exact build closure
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: protocol019-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/protocol019-build
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+  experiment:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ${{ vars.ISOLAB_ACTIONS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SOURCE_REVISION: ${{ inputs.source_revision || github.sha }}
+      AWS_REGION: ${{ vars.ISOLAB_AWS_REGION }}
+      ISOLAB_BUCKET: ${{ vars.ISOLAB_RESULTS_BUCKET }}
+      ISOLAB_CODEBUILD_PROJECT: ${{ vars.ISOLAB_CODEBUILD_PROJECT }}
+      ISOLAB_IMAGE_REPOSITORY: ${{ vars.ISOLAB_IMAGE_REPOSITORY }}
+      ISOLAB_CLIENT_OUTPUT: ${{ github.workspace }}/protocol019-launch-output
+    steps:
+      - name: Check out trusted launch tooling
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          path: control
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tools/benchrec.py
+            taskq/deploy/eks-karpenter
+      - name: Check out exact checkpoint source closure
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.SOURCE_REVISION }}
+          path: checkpoint-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.benchrec.json
+            /.github/workflows/primefield-ic-kernel-incidence.yml
+            /benchmarks/records/
+            /benchmarks/progress/
+            /scripts/checkpoint.sh
+            /tools/benchrec.py
+            /taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/
+            /research/primefield_ic_kernel_incidence_20261210/
+      - name: Download exact tested bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: protocol019-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/protocol019-build
+      - name: Require launch tooling to match the selected revision
+        run: |
+          set -euo pipefail
+          mode=taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence
+          for name in build-bundle publish-image run verify-artifacts Dockerfile RESUME.md; do
+            cmp "control/$mode/$name" "checkpoint-source/$mode/$name"
+          done
+      - name: Record the exact GitHub OIDC subject
+        env:
+          EXPECTED_OIDC_SUB: repo:isogeny-labs@347052081/crypto@1221029056:ref:refs/heads/main
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/protocol019-receipts"; mkdir -p "$receipts"
+          response=$(curl --fail --silent --show-error \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com")
+          token=$(jq -er .value <<<"$response")
+          payload=${token#*.}; payload=${payload%%.*}; payload=${payload//-/+}; payload=${payload//_/\/}
+          case $((${#payload} % 4)) in 0) ;; 2) payload="${payload}==" ;; 3) payload="${payload}=" ;; *) exit 1 ;; esac
+          printf '%s' "$payload" | base64 --decode | \
+            jq -e '{iss,aud,sub,repository,repository_id,repository_owner,repository_owner_id,ref,sha,event_name,workflow_ref,job_workflow_ref,runner_environment}' \
+            > "$receipts/oidc-claims.json"
+          jq -e --arg subject "$EXPECTED_OIDC_SUB" '
+            .iss=="https://token.actions.githubusercontent.com" and .aud=="sts.amazonaws.com"
+            and .sub==$subject and .repository=="isogeny-labs/crypto" and .ref=="refs/heads/main"' \
+            "$receipts/oidc-claims.json" >/dev/null
+      - name: Obtain temporary AWS credentials
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5
+        with:
+          role-to-assume: ${{ vars.ISOLAB_TRIGGER_ROLE_ARN }}
+          role-session-name: protocol019-${{ github.run_id }}
+          role-duration-seconds: 7200
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Checkpoint and verify exact published source
+        working-directory: checkpoint-source
+        env:
+          CHECKPOINT_AWS_PROFILE: github-oidc-ambient
+          CHECKPOINT_AWS_REGION: ${{ env.AWS_REGION }}
+          CHECKPOINT_BUCKET: ${{ env.ISOLAB_BUCKET }}
+          CHECKPOINT_PREFIX: checkpoints
+          CHECKPOINT_SESSION: github-actions-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_REVISION"
+          receipts="$RUNNER_TEMP/protocol019-receipts"; build="$RUNNER_TEMP/protocol019-build"
+          sha256sum -c "$build/source.sha256" > "$receipts/source-readback.txt"
+          paths=(); while IFS= read -r line; do paths+=(--path "${line:66}"); done < "$build/source.sha256"
+          python3 ../control/taskq/deploy/eks-karpenter/check-experiment-git \
+            --repository "$GITHUB_REPOSITORY" "${paths[@]}" > "$receipts/publication.json"
+          git update-ref refs/remotes/origin/checkpoint-source "$SOURCE_REVISION"
+          install -d -m755 .resume
+          install -m644 ../control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/RESUME.md .resume/RESUME.md
+          printf '\nWorkflow run: `%s/%s`; source revision: `%s`.\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$SOURCE_REVISION" >> .resume/RESUME.md
+          ../control/scripts/checkpoint.sh gate
+          install -m644 .resume/.last-push "$receipts/checkpoint.txt"
+          grep -F "s3://$ISOLAB_BUCKET/checkpoints/" "$receipts/checkpoint.txt"
+      - name: Open the immutable run record before spending
+        working-directory: checkpoint-source
+        run: |
+          set -euo pipefail
+          record=$(python3 tools/benchrec.py init \
+            --slug "ic-kernel-019-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --problem ic:primefield-kernel-incidence-019)
+          printf '%s\n' "$record" > "$RUNNER_TEMP/protocol019-receipts/bench-record-path.txt"
+      - name: Require live budget and ordinary Spot-pool headroom
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/protocol019-receipts"
+          control/taskq/deploy/eks-karpenter/read-budget-telemetry.sh "$receipts/budget"
+          for budget in isolab-daily-cost-100 spot-experiments-daily-25 isolab-monthly-account-cost; do
+            jq -e '.BudgetLimit.Unit=="USD" and
+              ((.BudgetLimit.Amount|tonumber)-(.CalculatedSpend.ActualSpend.Amount|tonumber) >= 5)' \
+              "$receipts/budget/$budget.json" >/dev/null
+          done
+          aws eks update-kubeconfig --name isolab --region us-east-2 --alias isolab
+          control/scripts/isolab_pool_check.sh --cpu 4 --memory 8Gi --pool cpu-spot \
+            --save "$receipts/pool.json" --json > "$receipts/pool-verdict.json"
+          jq -e '.fits==true' "$receipts/pool-verdict.json" >/dev/null
+          jq -n --arg checked "$(date -u +%FT%TZ)" \
+            '{schema:"primefield-ic-kernel-incidence-admission/v1",checked_at:$checked,
+              cloud_cap_usd:3,budget_headroom_floor_usd:5,requested_cpu:4,
+              scientific_threads:1,memory:"8Gi",arm_wall_seconds:900,
+              job_seconds:7200,retries:0,pool:"cpu-spot",isolation_profile:"standard",
+              admitted:true}' > "$receipts/admission.json"
+      - name: Publish exact digest-pinned image
+        run: control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/publish-image "$RUNNER_TEMP/protocol019-build" "$SOURCE_REVISION" "$RUNNER_TEMP/protocol019-receipts/image.json"
+      - name: Prepare and launch one fixed zero-retry command
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/protocol019-receipts"
+          image=$(jq -er .image_uri "$receipts/image.json")
+          build=$(jq -er .build_info_sha256 "$receipts/image.json")
+          protocol=$(jq -er .protocol_sha256 "$receipts/image.json")
+          jq -n --arg name "gh-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-ic-kernel-019" \
+            --arg image "$image" --arg revision "$SOURCE_REVISION" --arg build "$build" \
+            --arg protocol "$protocol" \
+            '{schema:"isolab.eks.command-request/v1",job:{job_name:$name,image:$image,
+              command:["/opt/isolab/primefield-ic-kernel-incidence/run",$revision,$build],
+              cpu:4,memory:"8Gi",seconds:7200,isolation_profile:"standard",
+              instance_type:"c8a.2xlarge",retries:0,wait_seconds:3000},
+              provenance:{harness:"github-actions",source_revision:$revision,
+              study:"primefield_ic_kernel_incidence_20261210",protocol_sha256:$protocol,
+              note:"Frozen candidate/random A/A panel; one solver thread; USD 3 total cap; no timing claim."}}' \
+            > "$receipts/request.json"
+          record=$(cat "$receipts/bench-record-path.txt")
+          set +e
+          python3 checkpoint-source/tools/benchrec.py --root checkpoint-source run "$record" -- \
+            control/taskq/deploy/eks-karpenter/remote/launch-remote-command "$receipts/request.json"
+          launch_status=$?
+          set -e
+          printf '%s\n' "$launch_status" > "$receipts/launch-command.exit"
+          mkdir -p "$receipts/launch"
+          [[ ! -d "$ISOLAB_CLIENT_OUTPUT" ]] || cp -R "$ISOLAB_CLIENT_OUTPUT/." "$receipts/launch/"
+      - name: Poll only the retained Job identity
+        if: always()
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/protocol019-receipts"; initial="$receipts/launch/result.json"
+          [[ -f "$initial" ]] || exit 0
+          cp "$initial" "$receipts/final-result.json"
+          state=$(jq -r .state "$initial")
+          [[ "$state" == active || "$state" == submitted ]] || exit 0
+          job=$(jq -er .job_name "$initial"); record=$(cat "$receipts/bench-record-path.txt")
+          for attempt in $(seq 1 30); do
+            request="$receipts/status-request-$attempt.json"; output="$receipts/status-$attempt"
+            jq -n --arg job "$job" \
+              '{schema:"isolab.eks.command-status/v1",job_name:$job,log_tail_lines:400}' > "$request"
+            ISOLAB_CLIENT_OUTPUT="$output" \
+              python3 checkpoint-source/tools/benchrec.py --root checkpoint-source run "$record" -- \
+              control/taskq/deploy/eks-karpenter/remote/launch-remote-command "$request"
+            cp "$output/result.json" "$receipts/final-result.json"
+            state=$(jq -r .state "$output/result.json")
+            [[ "$state" == succeeded || "$state" == failed ]] && exit 0
+            sleep 120
+          done
+          exit 1
+      - name: Collect and independently verify every available payload
+        if: always()
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/protocol019-receipts"; final="$receipts/final-result.json"
+          [[ -f "$final" ]] || final="$receipts/launch/result.json"
+          [[ -f "$final" ]] || exit 0
+          job=$(jq -er .job_name "$final"); pod=$(jq -er '.pods[0].uid' "$final")
+          artifacts="$RUNNER_TEMP/protocol019-artifacts"; verification="$RUNNER_TEMP/protocol019-verification"
+          mkdir -p "$artifacts"
+          aws s3 cp "s3://$ISOLAB_BUCKET/runs/$job/$pod/" "$artifacts/" --recursive --only-show-errors
+          jq -e '.state=="succeeded" and ([.pods[]|select(.exit_code==0)]|length)==1' "$final" >/dev/null
+          control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/verify-artifacts \
+            "$RUNNER_TEMP/protocol019-build" "$artifacts" "$SOURCE_REVISION" "$verification"
+      - name: Close and stage the run record
+        if: always()
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/protocol019-receipts"; root=checkpoint-source
+          record=$(cat "$receipts/bench-record-path.txt")
+          import="$root/research/primefield_ic_kernel_incidence_20261210/qualified-workflow-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$import"
+          [[ ! -f "$RUNNER_TEMP/protocol019-artifacts/SHA256SUMS" ]] || \
+            cp "$RUNNER_TEMP/protocol019-artifacts/SHA256SUMS" "$import/payload-SHA256SUMS"
+          [[ ! -f "$RUNNER_TEMP/protocol019-verification/result.json" ]] || \
+            cp "$RUNNER_TEMP/protocol019-verification/result.json" "$import/result.json"
+          [[ ! -f "$RUNNER_TEMP/protocol019-verification/verification.json" ]] || \
+            cp "$RUNNER_TEMP/protocol019-verification/verification.json" "$import/verification.json"
+          status=censored; summary='Protocol 019 launch or verification did not complete; retained as censored.'
+          if [[ -f "$import/result.json" && -f "$import/verification.json" ]]; then
+            status=measured
+            decision=$(jq -er .decision "$import/result.json")
+            summary="Protocol 019 bounded symbolic-search result: $decision; no timing or ECDLP complexity claim."
+          fi
+          for raw in "$import"/*; do
+            [[ -f "$raw" ]] && python3 "$root/tools/benchrec.py" --root "$root" add-raw "$record" "$raw"
+          done
+          python3 "$root/tools/benchrec.py" --root "$root" close "$record" \
+            --status "$status" --summary "$summary"
+          mkdir -p "$RUNNER_TEMP/protocol019-record-patch"
+          cp -R "$root/benchmarks" "$RUNNER_TEMP/protocol019-record-patch/"
+          cp -R "$import" "$RUNNER_TEMP/protocol019-record-patch/"
+      - name: Retain checkpoint, admission, raw payload, verification and record patch
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: protocol019-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/protocol019-receipts
+            ${{ runner.temp }}/protocol019-artifacts
+            ${{ runner.temp }}/protocol019-verification
+            ${{ runner.temp }}/protocol019-record-patch
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
