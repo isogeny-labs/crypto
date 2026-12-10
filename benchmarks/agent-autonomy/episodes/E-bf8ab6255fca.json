@@ -1,0 +1,20 @@
+{
+  "ci_green_at_merge": true,
+  "created": "2026-12-10T17:07:07.488676Z",
+  "ended": "2026-12-10T16:53:07Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/7696"
+  ],
+  "incidents": [],
+  "kind": "episode",
+  "merged": true,
+  "pr": 7696,
+  "result": "success",
+  "schema": "crypto.autonomy/v1",
+  "session": "ses_dc0b8bd21ffeHWtAssij3IN54V",
+  "started": "2026-12-10T16:43:38Z",
+  "task": "Repair pencil results PNG artifact threshold",
+  "task_class": "docs-tooling",
+  "tokens": null,
+  "usd": null
+}

@@ -1,0 +1,15 @@
+{
+  "applied": [
+    "L-d5062ba05212"
+  ],
+  "created": "2026-12-10T17:07:07Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/7696"
+  ],
+  "kind": "outcome",
+  "note": "PR #7696 merged with gate/size/artifacts passing; 33,566-byte render confirmed on main; non-required learning failed",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "opencode",
+  "task": "Pencil results PNG artifact repair"
+}
