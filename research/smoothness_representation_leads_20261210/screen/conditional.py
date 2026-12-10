@@ -88,7 +88,10 @@ def main() -> int:
     if "--perms" in sys.argv:
         perms = int(sys.argv[sys.argv.index("--perms") + 1])
     max_sample = 60000
-    p, name = 100003, "p100003"
+    p = 100003
+    if "--p" in sys.argv:
+        p = int(sys.argv[sys.argv.index("--p") + 1])
+    name = f"p{p}"
 
     inst = base.make_instance(p, name)
     E, G, n = inst["curve"], inst["G"], inst["n"]
@@ -98,7 +101,7 @@ def main() -> int:
     points, index = base.build_log_table(E, G, n)
 
     sample = [P for P in points if P is not None]
-    rnd_sub = random.Random(hashlib.sha256(b"conditional/p100003").digest())
+    rnd_sub = random.Random(hashlib.sha256(f"conditional/{name}".encode()).digest())
     if len(sample) > max_sample:
         sample = rnd_sub.sample(sample, max_sample)
     ind = [1 if P in S else 0 for P in sample]
@@ -136,7 +139,8 @@ def main() -> int:
         "perms": perms,
         "results": results,
     }
-    path = Path(__file__).with_name("conditional_results.json")
+    suffix = "" if p == 100003 else f"_p{p}"
+    path = Path(__file__).with_name(f"conditional_results{suffix}.json")
     path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
     kept = [r for r in results if r["exceeds"]]
     print(f"\nkept {len(kept)}/{len(results)} pairs; wrote {path}")
