@@ -826,6 +826,107 @@ mod tests {
         }
     }
 
+    /// Structured mu_8 phase-family search: theta^B(0) = phi * theta_S0 with
+    /// phi_c = z8^{q(c)} for q in a structured family. NOTE: s(c) (component
+    /// sum) = w(c) (Hamming weight) on 3-bit vectors, so the "a*w + b*s + d"
+    /// family degenerates to (a+b)*w + d - the real symmetric family is
+    /// alpha*e1 + beta*e2 + gamma*e3 + delta (elementary symmetric polynomials
+    /// of the bits), 4096 candidates. Stage 1 (this test): the weight-only
+    /// subfamily phi_c = z8^{alpha*w(c) + delta} (64 candidates, ~5 min).
+    /// Zset(target) depends only on psi = phi^2 - grouped. The eps check is
+    /// exact (mu cancels mu^4/mu^4 as for sigma).
+    #[test]
+    #[ignore]
+    fn sigma_mu8_family_search() {
+        use crate::correspondence::level2_nulls;
+        let (t, tables, es) = ctx();
+        let sols = solve_eps(tables);
+        assert!(!sols.is_empty());
+        let mut k = sols[0];
+        if k[5] == 6 {
+            for (i, v) in k.iter_mut().enumerate() {
+                if i != 7 {
+                    *v = (*v + 4) % 8;
+                }
+            }
+        }
+        let m = level2_nulls(t, tables, &es, [0, 0, 0]);
+        let z8 = t.z8().clone();
+        let mut zp = vec![t.one()];
+        for _ in 0..7 {
+            zp.push(t.mul(zp.last().unwrap(), &z8));
+        }
+        let eight_inv = t.inv(&t.from_u64(8));
+        let is_pm1 = |v: &El| *v == t.one() || *v == t.neg(&t.one());
+        let kv = 0usize;
+        let ts0: Vec<El> = (0..8)
+            .map(|c| {
+                let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                t.mul(&m[c], &e)
+            })
+            .collect();
+        // family: phi_c = z8^{(alpha * w(c) + delta) % 8}, (alpha, delta) in (Z/8)^2
+        let weight = |c: usize| (c & 1 + (c >> 1 & 1) + (c >> 2 & 1)) as usize;
+        let mut passes: Vec<(usize, usize)> = Vec::new();
+        for alpha in 0..8usize {
+            for delta in 0..8usize {
+                let pe: Vec<usize> = (0..8).map(|c| (alpha * weight(c) + delta) % 8).collect();
+                let qe: Vec<usize> = pe.iter().map(|&e| (2 * e) % 8).collect();
+                let psi: Vec<El> = qe.iter().map(|&e| zp[e].clone()).collect();
+                // target(psi) = psi * (ts0 * H(psi*ts0^2) * ts0)  (phi^2 factored out)
+                let ts0psi: Vec<El> = (0..8).map(|c| t.mul(&psi[c], &ts0[c])).collect();
+                let hpsi_ts0sq = hadamard(t, &sq_all(t, &ts0psi));
+                let tgt0: Vec<El> = (0..8)
+                    .map(|c| t.mul(&t.mul(&ts0[c], &hpsi_ts0sq[c]), &ts0[c]))
+                    .collect();
+                let target: Vec<El> = (0..8).map(|c| t.mul(&psi[c], &tgt0[c])).collect();
+                // Zset from target: Y^2 = H(target)/8; z^2 = H(Y)/8; store H(z*).
+                let ht = hadamard(t, &target);
+                let y2: Vec<El> = ht.iter().map(|v| t.mul(v, &eight_inv)).collect();
+                let yroots: Vec<El> = y2.iter().map(|v| t.sqrt(v).expect("Y sqrt")).collect();
+                let mut hzs: Vec<Vec<El>> = Vec::with_capacity(65536);
+                for ys in 0..256u32 {
+                    let y: Vec<El> = (0..8)
+                        .map(|c| if ys >> c & 1 == 1 { t.neg(&yroots[c]) } else { yroots[c].clone() })
+                        .collect();
+                    let hy = hadamard(t, &y);
+                    let z2: Vec<El> = hy.iter().map(|v| t.mul(v, &eight_inv)).collect();
+                    let zroots: Vec<El> = z2.iter().map(|v| t.sqrt(v).expect("z sqrt")).collect();
+                    for zs in 0..256u32 {
+                        let z: Vec<El> = (0..8)
+                            .map(|c| if zs >> c & 1 == 1 { t.neg(&zroots[c]) } else { zroots[c].clone() })
+                            .collect();
+                        hzs.push(hadamard(t, &z));
+                    }
+                }
+                // per-phi eps check
+                let phi: Vec<El> = pe.iter().map(|&e| zp[e].clone()).collect();
+                let ts0phi: Vec<El> = (0..8).map(|c| t.mul(&phi[c], &ts0[c])).collect();
+                let dd = hadamard(t, &ts0phi);
+                if dd.iter().any(|v| t.is_zero(v)) {
+                    continue;
+                }
+                let dd2 = sq_all(t, &dd);
+                let u8: Vec<El> = hadamard(t, &dd2).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                let invden: Vec<El> = (0..8).map(|c| t.inv(&t.mul(&u8[c], &dd2[c]))).collect();
+                for hz in &hzs {
+                    let u2: Vec<El> = (0..8)
+                        .map(|c| {
+                            let u = t.mul(&dd[c], &hz[c]);
+                            t.mul(&u, &u)
+                        })
+                        .collect();
+                    let hu2 = hadamard(t, &u2);
+                    if (0..8).all(|c| is_pm1(&t.mul(&hu2[c], &invden[c]))) {
+                        passes.push((alpha, delta));
+                        println!("PASS alpha={alpha} delta={delta}");
+                    }
+                }
+            }
+        }
+        println!("mu8 weight-family passes: {}", passes.len());
+    }
+
     /// B-side = theta_B0 hypothesis (kernel-sign formulation, direct). The
     /// Zset sigma-search rejected theta^B(0) = sigma*theta_S0 (sigma in
     /// {+-1}^8); the period argument 2*Omega_B = tau+S assumed the study's
