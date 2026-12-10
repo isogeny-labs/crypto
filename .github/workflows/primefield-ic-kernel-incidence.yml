@@ -62,11 +62,20 @@ jobs:
           "$mode/test-contract.sh"
       - name: Build exact native bundle and run zero-source controls
         run: control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/build-bundle source "$SOURCE_REVISION" "$RUNNER_TEMP/protocol019-build"
+      - name: Preserve the exact bundle modes and symlinks for transport
+        run: |
+          set -euo pipefail
+          tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
+            -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/protocol019-build.tar.gz" protocol019-build
+          (cd "$RUNNER_TEMP" && sha256sum protocol019-build.tar.gz \
+            > protocol019-build.transport.sha256)
       - name: Retain exact build closure
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: protocol019-build-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/protocol019-build
+          path: |
+            ${{ runner.temp }}/protocol019-build.tar.gz
+            ${{ runner.temp }}/protocol019-build.transport.sha256
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
@@ -116,7 +125,16 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: protocol019-build-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/protocol019-build
+          path: ${{ runner.temp }}/protocol019-build-transport
+      - name: Restore and verify the exact tested bundle
+        run: |
+          set -euo pipefail
+          transport="$RUNNER_TEMP/protocol019-build-transport"
+          (cd "$transport" && sha256sum -c protocol019-build.transport.sha256)
+          tar -xzf "$transport/protocol019-build.tar.gz" -C "$RUNNER_TEMP"
+          (cd "$RUNNER_TEMP/protocol019-build" && sha256sum -c bundle.sha256)
+          test -x "$RUNNER_TEMP/protocol019-build/run"
+          test -L "$RUNNER_TEMP/protocol019-build/lib/libflint.so.24"
       - name: Require launch tooling to match the selected revision
         run: |
           set -euo pipefail
@@ -175,14 +193,12 @@ jobs:
           ../control/scripts/checkpoint.sh gate
           install -m644 .resume/.last-push "$receipts/checkpoint.txt"
           grep -F "s3://$ISOLAB_BUCKET/checkpoints/" "$receipts/checkpoint.txt"
-      - name: Open the immutable run record before spending
-        working-directory: checkpoint-source
-        run: |
-          set -euo pipefail
-          record=$(python3 tools/benchrec.py init \
-            --slug "ic-kernel-019-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --problem ic:primefield-kernel-incidence-019)
-          printf '%s\n' "$record" > "$RUNNER_TEMP/protocol019-receipts/bench-record-path.txt"
+          if git cat-file -e "$SOURCE_REVISION:.resume/RESUME.md" 2>/dev/null; then
+            git show "$SOURCE_REVISION:.resume/RESUME.md" > .resume/RESUME.md
+          else
+            rm -f .resume/RESUME.md
+          fi
+          test -z "$(git status --porcelain --untracked-files=no)"
       - name: Require live budget and ordinary Spot-pool headroom
         run: |
           set -euo pipefail
@@ -203,8 +219,27 @@ jobs:
               scientific_threads:1,memory:"8Gi",arm_wall_seconds:900,
               job_seconds:7200,retries:0,pool:"cpu-spot",isolation_profile:"standard",
               admitted:true}' > "$receipts/admission.json"
+      - name: Open the immutable run record before spending
+        working-directory: checkpoint-source
+        run: |
+          set -euo pipefail
+          record=$(python3 tools/benchrec.py init \
+            --slug "ic-kernel-019-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --problem ic:primefield-kernel-incidence-019)
+          printf '%s\n' "$record" > "$RUNNER_TEMP/protocol019-receipts/bench-record-path.txt"
       - name: Publish exact digest-pinned image
-        run: control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/publish-image "$RUNNER_TEMP/protocol019-build" "$SOURCE_REVISION" "$RUNNER_TEMP/protocol019-receipts/image.json"
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/protocol019-receipts"
+          record=$(cat "$receipts/bench-record-path.txt")
+          set +e
+          python3 checkpoint-source/tools/benchrec.py --root checkpoint-source run "$record" -- \
+            control/taskq/deploy/eks-karpenter/primefield-ic-kernel-incidence/publish-image \
+              "$RUNNER_TEMP/protocol019-build" "$SOURCE_REVISION" "$receipts/image.json"
+          publish_status=$?
+          set -e
+          printf '%s\n' "$publish_status" > "$receipts/publish-image.exit"
+          exit "$publish_status"
       - name: Prepare and launch one fixed zero-retry command
         run: |
           set -euo pipefail
@@ -241,13 +276,12 @@ jobs:
           cp "$initial" "$receipts/final-result.json"
           state=$(jq -r .state "$initial")
           [[ "$state" == active || "$state" == submitted ]] || exit 0
-          job=$(jq -er .job_name "$initial"); record=$(cat "$receipts/bench-record-path.txt")
+          job=$(jq -er .job_name "$initial")
           for attempt in $(seq 1 30); do
             request="$receipts/status-request-$attempt.json"; output="$receipts/status-$attempt"
             jq -n --arg job "$job" \
               '{schema:"isolab.eks.command-status/v1",job_name:$job,log_tail_lines:400}' > "$request"
             ISOLAB_CLIENT_OUTPUT="$output" \
-              python3 checkpoint-source/tools/benchrec.py --root checkpoint-source run "$record" -- \
               control/taskq/deploy/eks-karpenter/remote/launch-remote-command "$request"
             cp "$output/result.json" "$receipts/final-result.json"
             state=$(jq -r .state "$output/result.json")
@@ -274,6 +308,7 @@ jobs:
         run: |
           set -euo pipefail
           receipts="$RUNNER_TEMP/protocol019-receipts"; root=checkpoint-source
+          [[ -f "$receipts/bench-record-path.txt" ]] || exit 0
           record=$(cat "$receipts/bench-record-path.txt")
           import="$root/research/primefield_ic_kernel_incidence_20261210/qualified-workflow-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           mkdir -p "$import"
@@ -283,20 +318,35 @@ jobs:
             cp "$RUNNER_TEMP/protocol019-verification/result.json" "$import/result.json"
           [[ ! -f "$RUNNER_TEMP/protocol019-verification/verification.json" ]] || \
             cp "$RUNNER_TEMP/protocol019-verification/verification.json" "$import/verification.json"
-          status=censored; summary='Protocol 019 launch or verification did not complete; retained as censored.'
+          cp -R "$receipts" "$import/receipts"
+          summary='Protocol 019 launch or verification did not complete; no benchmark metric admitted.'
           if [[ -f "$import/result.json" && -f "$import/verification.json" ]]; then
-            status=measured
             decision=$(jq -er .decision "$import/result.json")
-            summary="Protocol 019 bounded symbolic-search result: $decision; no timing or ECDLP complexity claim."
+            summary="Protocol 019 bounded symbolic-search result: $decision; censored from benchmark series because no performance metric, timing claim or ECDLP complexity claim was admitted."
           fi
-          for raw in "$import"/*; do
-            [[ -f "$raw" ]] && python3 "$root/tools/benchrec.py" --root "$root" add-raw "$record" "$raw"
-          done
-          python3 "$root/tools/benchrec.py" --root "$root" close "$record" \
-            --status "$status" --summary "$summary"
-          mkdir -p "$RUNNER_TEMP/protocol019-record-patch"
-          cp -R "$root/benchmarks" "$RUNNER_TEMP/protocol019-record-patch/"
-          cp -R "$import" "$RUNNER_TEMP/protocol019-record-patch/"
+          if [[ -f "$RUNNER_TEMP/protocol019-artifacts/SHA256SUMS" && \
+                -f "$receipts/final-result.json" ]]; then
+            job=$(jq -er .job_name "$receipts/final-result.json")
+            pod=$(jq -er '.pods[0].uid' "$receipts/final-result.json")
+            raw="$RUNNER_TEMP/protocol019-payload.tar.gz"
+            tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 \
+              --numeric-owner -C "$RUNNER_TEMP/protocol019-artifacts" -czf "$raw" .
+            raw_sha=$(sha256sum "$raw" | cut -d' ' -f1)
+            uri="s3://$ISOLAB_BUCKET/runs/$job/$pod/retained/sha256/$raw_sha/protocol019-payload.tar.gz"
+            aws s3 cp "$raw" "$uri" --only-show-errors
+            python3 "$root/tools/benchrec.py" --root "$root" add-raw "$record" "$raw" --s3-uri "$uri"
+            python3 "$root/tools/benchrec.py" --root "$root" upload "$record" --all
+          fi
+          close=(python3 "$root/tools/benchrec.py" --root "$root" close "$record"
+            --status censored --summary "$summary")
+          [[ ! -f "$import/verification.json" ]] || close+=(--validation "$import/verification.json")
+          "${close[@]}"
+          patch="$RUNNER_TEMP/protocol019-record-patch"
+          mkdir -p "$patch/benchmarks/records" "$patch/benchmarks/progress" \
+            "$patch/research/primefield_ic_kernel_incidence_20261210"
+          cp "$root/$record" "$patch/$record"
+          cp -R "$root/benchmarks/progress/." "$patch/benchmarks/progress/"
+          cp -R "$import" "$patch/research/primefield_ic_kernel_incidence_20261210/"
       - name: Retain checkpoint, admission, raw payload, verification and record patch
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -310,3 +360,20 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
           compression-level: 0
+      - name: Require a qualified off-worker verification
+        if: always()
+        run: |
+          set -euo pipefail
+          receipts="$RUNNER_TEMP/protocol019-receipts"
+          test "$(cat "$receipts/publish-image.exit")" = 0
+          test "$(cat "$receipts/launch-command.exit")" = 0
+          jq -e '.state=="succeeded" and ([.pods[]|select(.exit_code==0)]|length)==1' \
+            "$receipts/final-result.json" >/dev/null
+          jq -e '.schema=="primefield-ic-kernel-incidence-result/v1"' \
+            "$RUNNER_TEMP/protocol019-verification/result.json" >/dev/null
+          jq -e '.schema=="primefield-ic-kernel-incidence-off-worker-verification/v1"
+            and .payload_hashes_verified==true and .bundle_hashes_verified==true
+            and .run_identity_verified==true and .aa_verified==true
+            and .mutations_verified==true and .independent_custody_verified==true
+            and .independent_science_replayed==true' \
+            "$RUNNER_TEMP/protocol019-verification/verification.json" >/dev/null

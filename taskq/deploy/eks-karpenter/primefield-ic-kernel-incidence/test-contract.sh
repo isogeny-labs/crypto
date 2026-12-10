@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+workflow=$(realpath "$here/../../../../.github/workflows/primefield-ic-kernel-incidence.yml")
 bash -n "$here/build-bundle" "$here/publish-image" "$here/run" "$here/verify-artifacts"
 
 line_of() {
@@ -32,4 +33,19 @@ for mutation in protocol-id curve target-sign affine-coefficient random-support 
 done
 grep -Fq 'mutation_rejections:14' "$here/verify-artifacts"
 grep -Fq 'timing_claim:false,subexponential_claim:false' "$here/verify-artifacts"
+grep -Fq -- '--status censored --summary "$summary"' "$workflow"
+grep -Fq -- '--s3-uri "$uri"' "$workflow"
+grep -Fq 'upload "$record" --all' "$workflow"
+grep -Fq 'sha256/$raw_sha/protocol019-payload.tar.gz' "$workflow"
+grep -Fq 'test -z "$(git status --porcelain --untracked-files=no)"' "$workflow"
+grep -Fq 'protocol019-build.transport.sha256' "$workflow"
+grep -Fq 'test -L "$RUNNER_TEMP/protocol019-build/lib/libflint.so.24"' "$workflow"
+grep -Fq 'Require a qualified off-worker verification' "$workflow"
+publish_line=$(grep -n -m1 'publish-image \\' "$workflow" | cut -d: -f1)
+record_line=$(grep -n -m1 'benchrec.py --root checkpoint-source run "$record"' "$workflow" | cut -d: -f1)
+(( record_line < publish_line ))
+if grep -Fq 'status=measured' "$workflow"; then
+  echo 'symbolic custody workflow must not create a measured benchmark record' >&2
+  exit 1
+fi
 echo 'Protocol 019 EKS custody contract OK'
