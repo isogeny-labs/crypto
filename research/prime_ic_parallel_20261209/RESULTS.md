@@ -138,3 +138,170 @@ is O(N^2) — polynomial, not N^{o(1)} — so the pipeline alone is not a T3
 candidate; the engine route replaces it.
 
 All numbers [pcc:unverified]; single host; no pcc ids; no benchrec record.
+
+## Iteration 28 addendum — the single-target base-size cost model: the win is at a SMALLER base
+
+The published A standing (48x32) was not the single-target optimum. The cost
+model (iteration 27): cold ~ N^2/2 · c_build + (need·n/N^2) · c_trial — the
+build shrinks as N^2 while the trial cost grows as 1/N^2 (yield ~ N^2/n), so
+the optimum N* ~ (2·need·n·c_p/c_b)^{1/4} ~ n^{1/4}. Measured with the
+batched-inversion builder (workers=4, build=2, this host, 3 seeds per cell,
+`base_size_cost_model.json` / `base_size_cost_model_34bit.json`):
+
+| size | base | N | cold ms | ratio | yield | build ms |
+|---|---|---:|---:|---:|---:|---:|
+| 31-bit | 24x32 | 768 | 7.1 | **0.65** | 0.025% | 3.8 |
+| 31-bit | 32x32 | 1024 | 8.8 | 0.67 | 0.048% | 7.1 |
+| 31-bit | 40x32 | 1280 | 12.1 | 0.93 | 0.078% | 9.8 |
+| 31-bit | 48x32 | 1536 | 18.5 | 1.51 | 0.110% | 16.4 |
+| 34-bit | 24x32 | 768 | 18.5 | **0.55** | 0.003% | 3.8 |
+| 34-bit | 32x32 | 1024 | 18.4 | **0.55** | 0.006% | 7.5 |
+| 34-bit | 48x32 | 1536 | 25.2 | 0.75 | 0.015% | 17.2 |
+
+- **The model holds:** yield scales as N^2 (0.025% -> 0.110% for 2x N);
+  build is p-independent (3.8 ms at N=768 in both sizes); the optimum is
+  flat near N* (34-bit: 24x32 and 32x32 tie at 0.55, consistent with
+  N* ~ 1024-1290 at 34-bit vs the n^{1/4} prediction ~1.68x the 31-bit N*).
+- **Single-target cold win at growing n (this host):** the ratio is below 1
+  at both measured sizes at the optimum base (0.65 at 31-bit, 0.55 at
+  34-bit); rho grows 2.55x for 8x n while optimum cold grows 2.6x — the
+  ratio is ~constant across the measured range. Beyond 34-bit: model
+  extrapolation (ratio ~constant), labelled as such.
+- **Host dependence:** on this host (rho ~13 ms, fast relative to build)
+  the small base wins decisively (0.65 vs 1.51 at 48x32). On the A/B host
+  (rho ~53.8 ms, build ~2.27x slower) both 24x32 and 48x32 project to
+  ~0.31-0.32 — the optimum base is host-dependent; the cost model predicts
+  it for any host.
+- The published standing (0.84 at 48x32, A/B host, old builder) stands as
+  published; the new statement is base-specific: **at the optimum base the
+  single-target cold ratio is 0.55-0.65 on this host, below rho.**
+
+All numbers [pcc:unverified]; single host; 3 seeds per cell; no pcc ids; no
+benchrec record.
+
+## Iteration 29 addendum — growing-n scaling at 37/40 bit: the win holds through 37 bit, crosses 1 by 40 bit
+
+Measured with the batched-inversion builder (workers=4, build=2, this host,
+2 seeds per cell; primes p = 137438953447 (37-bit, n = 137438525131 prime
+order) and p = 1099511627689 (40-bit); `growing_n_37_40bit.json`):
+
+| size | base | N | cold ms | ratio | yield | build ms | rho ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 37-bit | 48x32 | 1536 | 68.3 | **0.38** | 0.0020% | 17.1 | 180.6 |
+| 37-bit | 56x32 | 1792 | 83.5 | 0.47 | 0.0026% | 22.0 | 180.6 |
+| 37-bit | 64x32 | 2048 | 84.7 | 0.47 | 0.0034% | 31.7 | 180.6 |
+| 40-bit | 96x32 | 3072 | 511.8 | 1.77 | 0.0008% | 79.3 | 289.9 |
+| 40-bit | 112x32 | 3584 | 627.0 | 2.17 | 0.0011% | 108.7 | 289.9 |
+
+- **Optimum-base scaling ~n^{1/3} holds** (with need = A+1 ~ N/B the cost
+  model gives N* = (n·c_t/(B·c_b))^{1/3}): N* ~ 1780 at 37-bit (measured
+  best 1536-1792) and ~3570 at 40-bit (measured bracket 3072-3584; the
+  112x32 cell at N* is worse than 96x32 — the curve is flat there).
+- **The single-target win holds at 31-37 bit** (ratios at the optimum base:
+  0.65 / 0.55 / 0.38-0.47) and **crosses 1 by 40 bit** (1.77-2.17). The
+  crossing is real, not a base-choice artifact: both 40-bit cells bracket
+  N*.
+- **Why it crosses:** cold is trial-dominated at 40-bit (~460 of 512 ms;
+  ~12M trials at yield 0.0008%), and the per-trial cost roughly doubles
+  37->40 bit (restart overhead as the yield halves, or host effect), so
+  cold grows ~7.5x while rho grows only 1.6x (rho 180.6 -> 289.9 ms, less
+  than the sqrt-n factor 2.83 — host-dependent rho). The ratio grows with n
+  (cold ~ n^{2/3}-ish vs rho ~ n^{1/2}) and crosses 1 between 37 and 40
+  bit on this host.
+- **Honest scope of the single-target branch:** the win is real and
+  measured at 31, 34, 37 bit (ratio 0.38-0.65, below rho) at the
+  optimum-base scaling ~n^{1/3}; it does NOT extend past ~37-40 bit on this
+  host. A/B-host confirmation of the 48x32 projection (~0.31) remains
+  blocked on host access; the optimum-base ratios here are this-host
+  numbers.
+
+All numbers [pcc:unverified]; single host; 2 seeds per cell; no pcc ids; no
+benchrec record.
+
+## Iteration 30 addendum — the 37->40-bit crossing mechanism: the cap, and a refuted cache hypothesis
+
+**The 48x32/40-bit failure was the trial cap, not a bug.** The JSON's
+`relation_trials: 0, hits: 0, rank: 0` was misleading: main discards the
+stats when the collector returns None (`if let Some((basis, stats))`), so
+rank < need reads as zeros. Instrumented funnel exit:
+`rank=47 total_trials=50000896 hits=96 indep=47 dep=49 need=49` — the
+parallel run hit the 50M total-trial cap two rows short of rank 49 (the
+serial arm barely made it: 48.6M trials -> rank 49). At 40-bit with N=1536
+the yield is ~2e-6, so ~50M+ trials are needed: the cap is binding below
+the cost-model optimum for this size. The committed runner keeps the 50M cap
+(panel comparability); the sweep used a raised-cap debug binary (400M,
+`/tmp/runner_cap.rs`, experiment-only).
+
+**The cache hypothesis is refuted.** With the raised cap, the 40-bit sweep
+(completes at all bases; `cache_aware_sweep_40bit_cap400.json`):
+
+| base | N | cold ms | ratio | trials | per-trial | table MB/shard |
+|---|---:|---:|---:|---:|---:|---:|
+| 48x32 | 1536 | 562.2 | 2.12 | 55.0M | 9.9 ns | 9.4 |
+| 64x32 | 2048 | 630.7 | 2.36 | 55.7M | 10.7 ns | 16.8 |
+| 80x32 | 2560 | 534.4 | 2.01 | 36.1M | 13.5 ns | 26.2 |
+| 96x32 | 3072 | 507.2 | 1.74 | 37.0M | 11.6 ns | 37.7 |
+
+Per-trial cost is ~10-13 ns FLAT across table sizes 9.4-37.7 MB/shard — the
+host's 128 MiB L3 (Threadripper PRO 9975WX, 4 instances) holds the working
+set (<= 75 MB for two shards); there is no DRAM cliff. The earlier
+"per-trial 107 ns at 96x32" was an artifact of the discarded-stats bug
+(the trial estimate was ~12M; the real count was 50M at the cap).
+
+**The crossing is trial-driven, with rho noise.** At 40-bit the ratios are
+> 1 at every tested base (1.74-2.36): cold is trial-dominated
+(trials ~ n/N^2, per-trial ~10 ns), and rho grew only 1.6x (181 -> 291 ms)
+against the sqrt-n prediction 2.83x in this host session — the 37-bit rho
+(181 ms, ~1.5M iterations) ran above its sqrt-n expectation (~985k
+iterations), so the 37->40 ratio jump (0.38 -> 1.74) is inflated by rho
+measurement noise at these sizes. The asymptotic model (ratio ~ n^{1/6} at
+the cost optimum N* ~ n^{1/3}) predicts a slow eventual crossing; at 37-40
+bit the rho variance dominates.
+
+**Honest scope after iteration 30:** the single-target win is solid at
+31-37 bit (ratio 0.38-0.65 at the n^{1/3}-scaled optimum base); at 40 bit
+it is a loss on this host (1.74-2.36) with the cap caveat (small bases need
+the raised cap to complete); the crossing mechanism is trial count
+(proportional to n/N^2) against rho (~sqrt n), with host rho noise
+significant at 37-40 bit. A/B-host confirmation remains blocked on host
+access.
+
+All numbers [pcc:unverified]; single host; 2 seeds per cell; no pcc ids; no
+benchrec record.
+
+## Iteration 31 addendum — the stride lever is dead (negative result)
+
+Hypothesis: the collector stride is coupled to the rank target
+(need_cols = N/stride + 1 anchors + walk + alpha columns), so a larger stride
+shrinks the rank target and the hits/trials needed — predicting stride 64 at
+40-bit gives ~23M trials (ratio ~0.85) and stride 128 ~12M (~0.47), extending
+the single-target win past 40 bit.
+
+Test (stride override added to the generator as arg 10; `need` was already
+overridable as arg 8; d extracted at `solved[need-1]`, == `solved[A]` when
+need == A+1): at 40-bit, N=1536, seed 742001 —
+
+- stride 32 (control, need 49): d=231684994585 verified, trials 46.9M,
+  hits 104, rank 49, ratio 1.34 (rho 363 ms this session).
+- stride 64 (need 25): **d=680164064093 WRONG (verified=false)**, rank 25
+  (full), trials 42.2M, hits 77. The true d does not come out of the solve
+  at the walk-column position.
+- stride 128 (need 13): not reached (stride 64 already wrong).
+
+Two independent failures: (1) **correctness** — the stride-64 relation system
+does not recover d at the walk-column position (either the position rule is
+stride-dependent or the coarser anchor system under-determines d); (2) **gain**
+— trials fell only 46.9M -> 42.2M (1.11x), not the predicted 2x: coarser
+anchors degrade hit independence (rank/hits 49/104 = 0.47 -> 25/77 = 0.32),
+offsetting the smaller rank target. Even with a correct d, stride 64 gives
+cold ~437 ms / rho 363 ms ~ ratio 1.2 > 1 — the win does not extend.
+
+**Conclusion: the stride lever is dead.** The anchor compression at stride B
+is not a free knob: shrinking it breaks d-recovery and the independence loss
+eats the rank-target saving. The win-extension levers that remain: the
+D-table family (the k-SUM round's registered alternative oracle) or build /
+per-trial cost reduction; both are bigger projects (iteration 32+). The
+generator's stride-override patches were reverted (the committed runner is
+unchanged); the negative result is recorded here.
+
+All numbers [pcc:unverified]; single host; no pcc ids; no benchrec record.
