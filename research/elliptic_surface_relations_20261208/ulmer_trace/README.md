@@ -61,6 +61,14 @@ c++ -std=c++17 -O3 -Wall -Wextra -Werror embedding_panel.cpp -o "$build_dir/embe
 cmp "$build_dir/embedding_panel.out" embedding_panel.tsv
 "$build_dir/cofactor_pencil" embedding-recursive < embedding_panel.tsv > "$build_dir/embedding_recursive.out"
 cmp "$build_dir/embedding_recursive.out" embedding_recursive.expected
+"$build_dir/cofactor_pencil" embedding-rank-null < embedding_panel.tsv > "$build_dir/embedding_rank_null.out"
+cmp "$build_dir/embedding_rank_null.out" embedding_rank_null.expected
+"$build_dir/cofactor_pencil" embedding-rank-witnesses < embedding_panel.tsv > "$build_dir/embedding_rank_witnesses.out"
+cmp "$build_dir/embedding_rank_witnesses.out" embedding_rank_witnesses.expected
+"$build_dir/cofactor_pencil" recentered-audit < cofactor_pencil.tsv > "$build_dir/recentered_audit.out"
+cmp "$build_dir/recentered_audit.out" recentered_audit.expected
+"$build_dir/cofactor_pencil" embedding-recentered-audit < embedding_panel.tsv > "$build_dir/embedding_recentered_audit.out"
+cmp "$build_dir/embedding_recentered_audit.out" embedding_recentered_audit.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -422,3 +430,38 @@ matched large-degree control). It counts points on both arms and
 checks the stated generators. The embedding-recursive mode uses the
 same receipt layout as recursive, with marking seed 20261208 plus
 the pair index. The replay checks the embedding degree independently.
+
+The embedding-rank-null mode uses the same panel and full logarithmic
+center budget. For each fiber, the four receipt rows give prime,
+parameter, subgroup order, cofactor, pencil arm (0 fixed shifts,
+1 recursive centers), conditioning flag (0 anchor and multiplicity,
+1 also known residual count), nonanchored targets, seeded targets,
+seed-only recoveries, distinct surface secondary rows, surface
+recoveries, total secondary rows shared with the surface across
+trials, transcript restarts, and 16 ordinary point-sum recovery
+counts. The random stream is keyed by the fiber using base seed
+20261226. The full subgroup lookup is used for the control only.
+
+The embedding-rank-witnesses mode preserves both matched-null random
+streams and audits recoveries from the surface and the stricter
+control. Each row gives prime, parameter, subgroup order, pencil arm,
+replication (-1 for the surface), recoveries, shortest witnesses of
+one fully known row, two rows on one undoubled column, two rows with
+a doubled column, two rows with two unknown columns, three rows,
+and four or more rows. The last fields give recoveries requiring the
+seed and the largest checked witness. Among equally short witnesses,
+the replay uses the first in lexicographic order of subgroup residues.
+Witnesses of up to three rows are shortest by exhaustive search.
+For larger ones, the replay checks an inclusion-minimal subset.
+
+The recentered-audit and embedding-recentered-audit modes replay
+the recentered arm on the original and matched panels. The columns
+are prime, parameter, subgroup order, cofactor, targets, seeded
+targets, seed-only recoveries, total distinct rows including the
+seed, rows with three unknown signed columns, remaining rows after
+private-column removal, remaining three-column rows, transcripts
+with an empty core, largest connected core row count, largest such
+count on a successful transcript, full recoveries, recoveries using
+rows with at most two unknown columns, recoveries using known
+corrections only, recoveries with isolated correction columns, and
+recoveries within the cold generic group-addition cap.
