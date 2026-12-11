@@ -273,4 +273,119 @@ mod tests {
             }
         }
     }
+
+    /// Diagnostic (ignored): does K admit a 4-pair partition structure --
+    /// Donagi-Livne (alg-geom/9712027 §5) hyperelliptic construction? A
+    /// pairing of the 8 Weierstrass slots {0..7} (7 = infinity) gives
+    /// difference classes in the even-subset group (Z/2)^6 of {0..6}
+    /// (symmetric difference, relation T ~ T ^ {0..6}):
+    ///   pair {a,b} of roots   -> [W_a-W_b] = e_a+e_b  <-> {a,b} (size 2);
+    ///   pair {a, 7} (a root)  -> [W_a-W_inf] = e_a    <-> even_rep({a})
+    ///                             = {0..6}\{a} (size 6).
+    /// The pairing kernel = span of its 4 differences (rank 3; the 4th is
+    /// the sum). Search all 105 pairings; report which give K, and the
+    /// Frobenius (7-cycle) orbits of those pairings -- a pairing stable
+    /// under rho would give an F_47-rational construction directly; a
+    /// cyclic orbit supports the study's Hilbert-90 descent picture.
+    #[test]
+    #[ignore]
+    fn kernel_pairing_structure_diagnostic() {
+        let sigma = compute_sigma_l0();
+        let k = kernel_actual(&sigma);
+        // canonical representative: min(T, T ^ full) lexicographic
+        let full: Vec<usize> = (0..7).collect();
+        let canon = |t: &Vec<usize>| -> Vec<usize> {
+            let comp: Vec<usize> = full.iter().filter(|x| !t.contains(x)).copied().collect();
+            let mut a = t.clone();
+            a.sort();
+            let mut b = comp;
+            b.sort();
+            if a <= b { a } else { b }
+        };
+        let xord = |a: &Vec<usize>, b: &Vec<usize>| a < b;
+        let k_canon: Vec<Vec<usize>> = k.iter().map(canon).collect();
+        // span of up to 4 generators (dedup, canonical)
+        let span = |gens: &Vec<Vec<usize>>| -> Vec<Vec<usize>> {
+            let mut out: Vec<Vec<usize>> = vec![Vec::new()];
+            for g in gens {
+                let gc = canon(g);
+                let mut next = out.clone();
+                for e in &out {
+                    let d: Vec<usize> = (0..7).filter(|x| e.contains(x) ^ gc.contains(x)).collect();
+                    let dc = canon(&d);
+                    if !next.iter().any(|y| xord(y, &dc) || xord(&dc, y)) {
+                        next.push(dc);
+                    }
+                }
+                out = next;
+            }
+            out.sort();
+            out
+        };
+        let same = |a: &Vec<Vec<usize>>, b: &Vec<Vec<usize>>| a == b;
+        // enumerate pairings of {0..7}: recursive (pick smallest free, pair it)
+        fn pairings(free: &mut Vec<usize>, acc: &mut Vec<(usize, usize)>, out: &mut Vec<Vec<(usize, usize)>>) {
+            if free.is_empty() {
+                out.push(acc.clone());
+                return;
+            }
+            let a = free.remove(0);
+            for i in 0..free.len() {
+                let b = free.remove(i);
+                acc.push((a, b));
+                pairings(free, acc, out);
+                acc.pop();
+                free.insert(i, b);
+            }
+            free.insert(0, a);
+        }
+        let mut ps: Vec<Vec<(usize, usize)>> = Vec::new();
+        pairings(&mut (0..8).collect(), &mut Vec::new(), &mut ps);
+        assert_eq!(ps.len(), 105, "pairing count");
+        let mut hits: Vec<Vec<(usize, usize)>> = Vec::new();
+        for p in &ps {
+            let mut gens: Vec<Vec<usize>> = Vec::new();
+            for &(a, b) in p {
+                if a == 7 || b == 7 {
+                    let r = if a == 7 { b } else { a };
+                    gens.push((0..7).filter(|x| *x != r).collect());
+                } else {
+                    gens.push(vec![a, b]);
+                }
+            }
+            let sp = span(&gens);
+            if same(&sp, &k_canon) {
+                hits.push(p.clone());
+            }
+        }
+        println!("K (canonical even subsets): {:?}", k_canon);
+        println!("pairings of {{0..7}} whose difference kernel == K: {}", hits.len());
+        for h in &hits {
+            println!("  pairing {:?}", h);
+        }
+        // Frobenius orbits of the hit pairings (rho: roots i -> i+1 mod 7, 7 fixed)
+        let rho_pair = |(a, b): &(usize, usize)| -> (usize, usize) {
+            let r = |i: &usize| if *i == 7 { 7 } else { (*i + 1) % 7 };
+            (r(a), r(b))
+        };
+        let mut orbits: Vec<Vec<Vec<(usize, usize)>>> = Vec::new();
+        for h in &hits {
+            if orbits.iter().any(|o| o.contains(h)) {
+                continue;
+            }
+            let mut orb = vec![h.clone()];
+            let mut cur = h.iter().map(|&p| rho_pair(&p)).collect::<Vec<_>>();
+            cur.sort();
+            while !orb.iter().any(|o| *o == cur) {
+                orb.push(cur.clone());
+                cur = cur.iter().map(|&p| rho_pair(&p)).collect();
+                cur.sort();
+            }
+            orbits.push(orb);
+        }
+        println!("Frobenius orbits of the hit pairings: {}", orbits.len());
+        for (i, o) in orbits.iter().enumerate() {
+            println!("  orbit {i}: size {} {:?}", o.len(), o);
+        }
+    }
 }
