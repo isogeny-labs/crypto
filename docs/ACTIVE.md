@@ -42,7 +42,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 - [x] Check minimum factor counts across the rational K3 bases (Codex, started 2026-12-11, branch codex/k3-all-fibres-20261211, PR #7842)
 
 - [x] Prime-order recovery controls and source-pinned auxiliary RR5 payload (Codex, started 2026-12-11, branch lane/smooth-p-plus-one-recovery-20261211, PR #7840). Software component qualified; full-cost solver comparison remains open.
-- [ ] Resolve Lefschetz pencil and mixture dependence following #7856 (Codex, started 2026-12-11, branch codex/pencil-lefschetz)
+- [ ] Resolve Lefschetz pencil and mixture dependence following #7856 (Codex, started 2026-12-11, branch codex/pencil-lefschetz, PR #7861)
 - [x] Certify minimum heights and covering on all eight K3 fibres (Codex, started 2026-12-11, branch codex/k3-covering-heights-20261211, PR #7838)
 - [x] Certify the eight K3 height profiles and two-factor criterion (Codex, started 2026-12-11, branch codex/k3-height-panel-20261211, PR #7832)
 - [x] Publish the original K3 height-four counterexamples and full height balls (Codex, started 2026-12-11, branch codex/k3-rank11-height-balls-20261211, PR #7829)
