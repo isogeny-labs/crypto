@@ -39,7 +39,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   panel exactly once on `main`, import and independently verify every retained
   artifact, and publish the censored result report without fitting a replacement
   (Codex, started 2026-12-11, branch
-  research/primefield-ic-kernel-incidence-019-results-20261211). [pcc:unverified]
+  research/primefield-ic-kernel-incidence-019-results-20261211, PR #7769).
+  [pcc:unverified]
 - [x] Preregister, implement, formally check, and source-qualify Protocol 019's
   kernel-incidence solve for the frozen prime-field affine multiplication
   pencil (Codex, completed 2026-12-10, branch
