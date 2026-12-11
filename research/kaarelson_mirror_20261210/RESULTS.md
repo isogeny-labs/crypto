@@ -1189,3 +1189,319 @@ docstring extension.
 
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis + scoping;
 no pcc ids.
+
+## Iteration 64 addendum — H1 bridge: the decision command EXISTS (lookCmd + flipCmd, v1)
+
+`T3_H1_Bridge.lean` (docstring extended): the iteration-63 "next concrete
+bridge step" (construct a decision command) is resolved — the decision command
+already exists in the v1 tree.
+
+- **`lookCmd` (L92_LookOk.lean:52):** `dispatch (fun l => dtree (probesL l)
+  (tabAns m l)) T0` — a decision tree over the instance patterns, leaf `tabAns`
+  (L92_Look.lean:57) returning `[0 < Zc]` as a bit (`if 0 < Zc then 0 else 1`).
+- **`look_spec` (L92_LookOk.lean:54):** on a `FrameIn r (redInp x tau)` state
+  with `len < T0`, `lookCmd (r+1) T0` leaves `sc 3 = (if 0 < Zc (r+1) x tau
+  then 0 else 1)` at cost `<= 38*T0 + 1` — for ARBITRARY tau (the extension
+  queries), not just tau = pre x.
+- **`lookCmd` satisfies `Keep`:** it only READS the arrays (dtree uses `rd`;
+  dispatch/dtree write only scalars 3, 20, 21, 22 — all >= 10 except the answer
+  scalar 3), so arrays 0,1,2 + scalars < 10 except 3 are preserved.
+- **`flipCmd` (L70_Wrap.lean):** `ifZero 3 (setK 3 1) (setK 3 0)` — flips
+  scalar 3, turning the zero-test convention into the ZSpec convention (`1 if
+  0 < Zc`).
+
+So `lookCmd` + `flipCmd` determines `0 < Zc m x tau` into scalar 3 at cost
+`<= 38*T0 + 3` (linear in L, hence subexponential — hT's cost bound is
+satisfiable) while respecting `Keep`.
+
+- **The remaining piece — the state convention.** `lookCmd` runs on a `FrameIn`
+  state (arrays 0,1,2,4,5,9,6 hold p,a,b,xR,yR,|tau|,tau — L72's layout, set up
+  by checkC + frameW'), but the ZSpec contract runs on a `Conf` state (array 0 =
+  startingMemory(encB x), array 1 = tau). The bridge must reconcile them:
+  frameW' writes arrays 0..11 (clobbering the Conf state's array 0, array 1), so
+  the framing must preserve/restore them, or be done once outside the per-round
+  oracle. Resolving this (and how the per-round tau reaches the frame) is the
+  next concrete step.
+- **The v1/v2 split:** the v1 tree has `lookCmd` (tabAns, the DECISION [0 <
+  Zc]); the v2 tree has `lookCnt` (tabCnt, the COUNT Zc) used by `ccCmd`. Both
+  use the same `Zc m` — the decision is the count's positivity, so they are
+  consistent. The review's "the v2 tree has no ZSpec mention" is about the v2
+  counting engine; the v1 `lookCmd` is the decision command the driver's ZSpec
+  oracle needs.
+
+The bridge file still compiles (zc_withPre + bridge_extension_query, no
+sorryAx); the finding is a docstring extension.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 65 addendum — the audit statement is Lean-verified (no sorryAx): subexponentialRate_all
+
+**Discovery (the formal core of the paper).** The paper's audit statement —
+the challenge theorem `ECDLP.subexponentialRate` stated in
+`upstream_fast_ecdlp/lean/Challenge.lean` (a verbatim copy of `L35_Challenge`,
+importing Mathlib only) and proved in `Solution.lean` — is now **Lean-verified
+unconditionally**. `Solution.lean` proves it in one line by
+`ECDLP.L104R.subexponentialRate_all : ∀ m, ECDLP.SubexponentialRateStmt m`
+(`L104_Final.lean:76`, "THE AUDIT STATEMENT, no hypotheses"). The original
+`Solution.lean` proof was a `sorry` (`L35_Challenge.lean:8`); L104 fills it.
+
+**Statement.** `SubexponentialRateStmt (m)` (`L35_Challenge.lean:72`): for
+every fixed `m`, one `TM2ComputableInTime enc encOut (lexLeast m)` machine
+with finite stack alphabets whose time is `≤ C_k * 2^(L/k)` for every `k ≥ 1`
+— i.e. time `p^{o(1)}`. `lexLeast m x` is the lexicographically least string
+of a generic decomposition `R = P₁ + … + P_m` with `x(P_i) < ⌈p^{1/m}⌉` that
+begins with the prefix `π` (or `none`); the Challenge.lean title is "A fast
+algorithm for elliptic-curve discrete logarithms."
+
+**Axiom check (replayed this iteration).** `T3_Axiom_Check.lean` (new, this
+directory), built with `lake env lean` from the Lean project dir (pinned
+toolchain v4.35.0):
+```
+'ECDLP.L104R.subexponentialRate_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104R.subexp_ge2'              depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.subexponentialRate_engF'  depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.engFullHF_val'            depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.engFullHF_cost'           depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.oracleF_spec'             depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.mergeF_data'              depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+**No `sorryAx`, no user axioms** — only the standard Lean foundations. The
+whole chain from the engine to the audit statement is kernel-checked.
+
+**The chain (L104 tree).** `EdgeCoreF P 200 r E gE btE` (the frame-restricted
+edge core, L96) + `RealRep r E gE` (realization) → `EdgeNetValueF r C`
+(L104_Engine.lean:13: the edge-network value `(C.D m len 0 s.ar).inner.value`
+equals `(Zc (r+1) x τ : ZMod m)` — the value aggregation, via
+`rNet_value` + `edgeCount_real_eq_Zc`) → `engFullHF_val` / `engFullHF_cost`
+(the concrete engine `engFullH r E gE btE = engBr r (T1 r) (engCmd r E gE btE)`,
+L92_Hr3.lean:80, satisfies `EngVal'` + `EngCostF`) → `oracleF_spec`
+(L104_Eng.lean:33: `ESpec (r+1) (oraC1 (r+1) S engFullH) Tc` with `Tc`
+subexponential) → `mergeF_data` (`GateSpec Gx G fl Tg ∧ ZSpecAt Gx (r+1) c T`,
+both subexponential) → `subexponentialRate_engF` → `subexp_ge2` →
+`subexponentialRate_all` (m=0: L77; m=1: L102; m≥2: subexp_ge2).
+
+**What this subsumes.**
+- **The H1 consequence (hT):** `driver_subexp` (L61_Main.lean) shows the
+  machine time `M.time L ≤ C·((L+1)^6·(T L+1)^6)` is subexponential whenever
+  the per-call oracle cost `T` is; `oracleF_spec` verifies `T` subexponential
+  for the decision engine. So the decomposition machine (including its ~L
+  oracle calls) is `p^{o(1)}` — the per-call cost bound is verified, not
+  assumed.
+- **The H1 bridge (iterations 62-64):** the ZSpec oracle is the v1 decision
+  engine `engFullH` (lookCmd for short inputs, engCmd for long), wrapped by
+  `oraC1` (L92_Orc.lean:17: `checkC` + `frameW'` + `eng.shift S` + copyback —
+  the Conf→FrameIn state convention) + the guard `gate_hook'`. The
+  "state convention" and "decision-command construction" that iterations 63-64
+  left open are resolved by this existing chain.
+
+**The v1/v2 distinction (clarified).** The ZSpec contract (`L61_Final.lean:24`)
+is a DECISION oracle (`0 < Zc`), so the ZSpec oracle is the v1 decision engine
+(`engFullH`), which L104 verifies. The v2 counting oracle (`ccCmd`/`lookCnt`,
+counting `Zc`) is the object of the `countingRate_all` theorem (Tier A of the
+preregistration) and of the mirror's native tools — a related but separate
+object. The preregistration's H1 (about `ccCmd`/`cntTop`) and the claim-status
+"remaining work" items 1-2 (v2 srcCost binding, ETH-engine native value
+aggregation) concern the v2 counting oracle; the L104 discovery verifies the
+v1 decision oracle (the actual ZSpec oracle).
+
+**Remaining distance to T3 "verified subexponential end-to-end" (updated).**
+1. **Tier B (growing m):** the challenge theorem is for each FIXED m; the
+   full ECDLP family (`m = m*(L) ~ sqrt(L/log L)`) needs the machine's
+   constants `C_k(m)` uniform (absorbed at m*). Obligation-3 option (a)
+   (#7785) bounded the NATIVE driver (`boundCmd m = 2m+3`, `C′_k(m)=O(m⁷)`),
+   not the challenge theorem's Lean machine constants. Open for the Lean
+   machine; the engine-route composition (`engine_route_subexp`) uses the
+   native driver's uniform-in-m bound.
+2. **Native execution binding:** the review's "no phase was executed on the
+   engine at any size". The mirror's native tools (counting network) + the
+   binding of the native count's positivity to the v1 decision oracle + a run
+   at a mirror size. Open.
+3. **ETH engine native evaluation:** L104 verifies the FORMAL value
+   aggregation (`EdgeNetValueF`) + cost (`EngCostF`) for the v1 engine; the
+   native evaluation (running the edge network at mirror sizes, the claim
+   status's "big piece") is separate. Open natively.
+4. **The review** (obligation 7): the formal breakthrough-sibling review
+   (agent-dependent). Open.
+
+The formal core is now solid: the paper's audit statement is kernel-checked
+with no sorryAx. All statements [pcc:unverified][SCRATCH-UNCERTIFIED];
+analysis; no pcc ids.
+
+## Iteration 66 addendum — Tier B structural analysis: the edge family's r-dependence and the absorption criterion
+
+**Question.** The challenge theorem `subexponentialRate_all : ∀ m,
+SubexponentialRateStmt m` (iteration 65) is for each FIXED m. For the ECDLP
+family (m = m*(L) ~ sqrt(L/log L) growing with L), the total time is
+C_k(m*(L))·2^{L/k}; it is 2^{o(L)} iff the per-call constant C_k(m*(L)) =
+2^{o(L)}. This iteration traces the r-dependence of the L104 constants to pin
+what Tier B needs.
+
+**Findings (all from the Lean source, citable).**
+
+1. **The edge family's size constants are LINEAR in r.** `cE r = 10000000 *
+   (r + 1)` (L65_Fam.lean:25); `nodesE r n = 828 * (r + 1) * Xs n ^ 2`
+   (L65_Fam.lean:31); `Xs n = 2^{sOf n}` with `Xs n ^ 4 ≤ 4n + 4`
+   (Xs_X4_le, L65_Fam.lean:84), so `Xs n ~ n^{1/4}` (independent of r). Every
+   size bound is linear in r: `total_le_E` (K²·LtopE ≤ cE r·Xs n⁴ +
+   cE r·g·Xs n³), `eFam_le_E`, `nodes_le_E` (nodesE r n ≤ cE r·Xs n⁴)
+   (L65_Fam.lean:86-108). `edgeFamily_spec` (L65_Spec.lean:63) is the Spec.
+
+2. **The L104 per-call constant.** `engRateF` (L104_Eng.lean:19) gives, for
+   each fixed r, `(Cmd.run eng s).2 ≤ C_k · 2^{len/k}` with
+   `C_k = c · 2^{E·(C_Z(r,k)+1)}`, where c, E come from `EngCostF`
+   (`engCost_longHF`: E = 24·200+8 = 4808, fixed) and C_Z(r,k) is the Z-bound
+   constant. The value bound is `2^Z n` with `Z n ≤ n/k + C_Z` (`uniReq_expG`,
+   L60_Main.lean:26, from `uni_exp_gen`, L60_Exp3.lean:156).
+
+3. **The Z-bound constant is a finite sum over the USmall parameter.**
+   `small_bound` (vendor rudich-factoring UniExp.lean:64):
+   `C_Z(r,k) = ∑_{m < Kb(K0u, max X 1)^40} Zof(ellOf m, m)`, where X = X(r,k)
+   is the USmall parameter (`USmall F.Zof` from `small_ZofG` = small_add of
+   small_zTG/zCG/zPG, each from the Spec, L60_Exp3.lean). Zof = zT + zC + zP.
+
+4. **The absorption criterion.** At m*(L) ~ sqrt(L/log L):
+   `C_k(m*(L))·2^{L/k} = c·2^{E·(C_Z(m*(L),k)+1) + L/k}`. Since L/k = o(L)
+   and c (if polynomial in r) is 2^{o(L)}, the total is 2^{o(L)} iff
+   `E·C_Z(m*(L),k) = o(L)`, i.e. `C_Z(m*(L),k) = o(L)`. So Tier B absorption
+   holds iff the USmall parameter's range `Kb(X(m*(L),k))^40` and the Zof sum
+   grow sub-linearly along m*(L). If X(r,k) is bounded in r, the sum is over a
+   bounded range with each Zof ~ r, giving C_Z(m*(L),k) ~ m*(L) ~ sqrt(L) =
+   o(L) — absorbed. If X grows with r, C_Z grows and the criterion must be
+   checked.
+
+**Status.** Tier B remains OPEN, now narrowed: the absorption reduces to the
+USmall parameter X(r,k)'s growth for the edge family. The linear-in-r family
+sizes are the structural prerequisite (they keep the per-cluster sizes small);
+the exact absorption requires pinning X(r,k). The remaining piece: derive the
+USmall parameter's r-dependence from the edge family's Spec (small_zTG/zCG/zPG
+on edgeFamily_spec), or transfer the native driver's uniform-in-m bound (#7785,
+C′_k(m)=O(m⁷)) to the Lean machine.
+
+**Note on scope.** This is a structural analysis (citable Lean source), not a
+new measurement or theorem. It narrows Tier B from "open" to "the absorption
+criterion + the USmall parameter's r-growth". All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 67 addendum — Tier B obstruction identified: the per-call constant is a TOWER in m
+
+**Question (from iteration 66).** Does the challenge theorem extend to the
+growing-m family (m = m*(L) ~ sqrt(L/log L))? The absorption criterion was
+C_Z(m*(L),k) = o(L), hinging on the USmall parameter X(r,k)'s r-growth and the
+Z-bound constant C_Z's magnitude. This iteration pins both.
+
+**Findings (all from the Lean source, citable).**
+
+1. **The USmall parameter X ~ F.c + k ~ r + k (linear in r).** `small_zCG`
+   (L60_Exp3.lean:18-22): the zC USmall parameter is
+   `X1 + X2 + 2·F.c + 2·k·8017 + 4·k + 4·k·801`, where F.c = cE r = 10^7·(r+1)
+   for the edge family. So X grows linearly in r (for fixed k).
+
+2. **Kb is a TOWER.** `Kb(K0, d+1) = (3·Kb(K0,d)^8)² = 9·Kb(K0,d)^16`
+   (EngineGroup.lean:158) — so Kb(K0, X) ~ K0^(16^X), doubly-exponential in X.
+
+3. **The Z-bound constant's sum range is a tower in r.** `small_bound`
+   (UniExp.lean:64-67): C_Z(r,k) = ∑_{m < Kb(X)^40} Zof(ellOf m, m). The range
+   Kb(X)^40 is a tower in X ~ r. Zof is o(n) (USmall), each term ≤ m/k for
+   m ≥ X, so C_Z ≲ (Kb(X)^40)²/k ~ Kb(X)^80 ~ tower(r).
+
+4. **The per-call oracle constant is a tower in m.** `engRateF` (L104_Eng.lean
+   :19): the per-call cost bound is C_k·2^{len/k} with C_k = c·2^{E·(C_Z+1)},
+   E = 4808. Since C_Z ~ tower(r), **C_k(r) ~ 2^{tower(r)}**.
+
+**Implication (the Tier B obstruction).** At m = m*(L) ~ sqrt(L) (or ANY m
+growing with L), the per-call constant C_k(m*(L)) ~ 2^{tower(sqrt(L))} — e.g.
+Kb(X)^80 with X ~ 10^7·sqrt(L) is ~ K0^(80·16^{10^7 sqrt(L)}), astronomically
+large. So the challenge theorem's bound at m*(L) is NOT 2^{o(L)}: the engine
+route total Nd·Tc ~ 2^{tower} is not subexponential under this bound. **The
+challenge theorem's bound does not establish subexponential per-call cost (or
+engine-route total) for the growing-m family.** This is the obstruction to
+Tier B, and it explains the preregistration's "Tier B is open": the constants
+grow like a tower in m, too fast to absorb at m*(L).
+
+**What is unaffected.** Tier A (fixed m): C_k(m) is a constant for each fixed
+m, so M_m.time ≤ C_k(m)·2^{L/k} = 2^{o(L)} — the challenge theorem
+`subexponentialRate_all` (iteration 65) stands for each fixed m.
+
+**Status / next.** Tier B is obstructed by the tower constant. Resolving it
+needs EITHER a tighter bound on the per-call constant at growing m (the tower
+comes from the worst-case Z-bound sum; the actual engine at m*(L) may be far
+faster), OR a different Tier B route. The native-execution binding (run the
+engine at a mirror size and measure the actual per-call cost) could show
+whether the tower bound is tight or pessimistic. All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 68 addendum — ellOf L is double-logarithmic: the tower regime IS the m*(L) regime
+
+**Question (iteration 67).** Is the tower bound (C_Z ~ tower(m)) the relevant
+regime at m*(L) ~ sqrt(L), or pessimistic (with the asymptotic USmall bound
+Z L ≤ L/k applying instead)?
+
+**Finding (citable).** `ellOf n` is characterized by the Kb tower:
+- `le_ellOf` (UniExpChain.lean:76): `Kb(K0u, ℓ₀)^40 ≤ n → ℓ₀ ≤ ellOf n`.
+- `lt_Kb_ellOf` (UniExpChain.lean:60): `n < Kb(K0u, ellOf n + 1)^40`.
+- `Kb(K0, ℓ+1) = (3·Kb(K0,ℓ)^8)² = 9·Kb(K0,ℓ)^16` (EngineGroup.lean:158),
+  so Kb(ℓ) ~ K0^(16^ℓ) and Kb(ℓ)^40 ~ K0^(40·16^ℓ).
+
+Thus ellOf n is the largest ℓ with Kb(ℓ)^40 ≤ n, i.e. K0^(40·16^ℓ) ≤ n, i.e.
+ℓ ≤ log_16(log n / (40 log K0)) — **ellOf n ~ log(log n), double-logarithmic.**
+
+**Implication.** At m*(L) ~ sqrt(L), the USmall threshold X ~ F.c + k ~ sqrt(L)
+(small_zCG, L60_Exp3.lean:18-22, F.c = cE r) EXCEEDS ellOf L ~ log log L. The
+asymptotic USmall bound `Zof ℓ n ≤ n/k` (which requires ℓ ≥ X) therefore does
+NOT apply at m*(L): we are in the small-ℓ regime where `small_bound` gives
+Z L ≤ C_Z (the tower sum). **This confirms the tower bound (iteration 67) is
+the relevant regime at m*(L), not an artifact of small L** — the double-
+logarithmic ellOf is far below the sqrt(L) threshold for every large L.
+
+**Caveat (the open question).** C_Z is the worst-case upper bound. The actual
+per-call cost Tc(m*(L)) = c·(2^Z L + 1)^E (engRateF) depends on the actual
+Z L = Zof(ellOf L, L), which may be smaller than C_Z. Whether the ACTUAL
+per-call cost at m*(L) is subexponential (C_Z pessimistic) requires pinning
+Zof's magnitude or a native measurement — the obligation-6 charging left it
+"symbolic in that factor" (the H1/ETH gap).
+
+**Status.** Tier B remains obstructed via the worst-case bound. The refined
+open question: is the actual per-call cost at m*(L) subexponential, or does the
+double-logarithmic ellOf force the tower? Native measurement of the counting
+network's per-call cost at growing arity would settle it. All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 68 addendum (cont.) — the v1/v2 clarification: which oracle does the engine route charge?
+
+The preregistration (T3-SUBEXPONENTIAL.md §1) names the decomposition object
+as the **v2 source command `ccCmd`/`cntTop`**, and H1 is "extract/run
+`ccCmd`/`cntTop`". So the engine route's per-call oracle is the **counting**
+oracle `ccCmd` (v2), not the **decision** engine `engFullH` (v1) that the
+challenge theorem `subexponentialRate_all` and the iteration-67/68 tower bound
+describe.
+
+**The two engines are parallel structures over the same edge network:**
+- `engFullH r E gE btE = engBr r (T1 r) (engCmd r E gE btE)` (v1 decision):
+  `lookCmd` (short) / `engCmd` (long, edge network). The challenge theorem's
+  engine; the iteration-67 tower bound is its `engRateF` constant.
+- `ccCmd` (v2 counting): `lookCnt` (short, cost ≤ 38·T0+1 — `lookCnt_spec`,
+  natively verified in lookcnt_exec.rs) / `cntBr` (long, edge network). The
+  engine route's per-call oracle (cc_spec).
+
+**Consequence for the Tier B analysis.** The iteration-67/68 tower bound is
+about `engFullH` (the challenge theorem's engine, Tier A). The engine route's
+per-call cost is `ccCmd`'s, which has a SHORT path (`lookCnt`, cost ≤ 38·T1 r
++ 1 — LINEAR in the threshold T1 r) and a LONG path (`cntBr`, edge network).
+Which path runs at m*(L) depends on the query length `(redInp x τ).len` vs the
+threshold `T1 r`:
+- If the SHORT path runs at m*(L): the per-call cost is ≤ 38·T1 r + 1, LINEAR
+  in T1 r. If T1 r is polynomial in r ~ sqrt(L), the per-call cost is
+  polynomial = 2^{o(L)} — SUBEXPONENTIAL, and Tier B is achievable without
+  the tower.
+- If the LONG path runs: the cost is the edge-network evaluation (the H1/ETH
+  gap), where the tower bound may apply.
+
+**The refined open question (the real Tier B crux).** At m*(L), does the
+counting oracle run the short `lookCnt` path or the long `cntBr` path, and is
+the short path's table-construction cost (if any) subexponential? The
+double-logarithmic `ellOf` (iteration 68) governs the Z-bound regime, but the
+path split (short vs long) is what determines the actual per-call cost. The
+native tools (lookcnt_exec.rs, cccmd_exec.rs) verified the short path's bound
+(38·T0+1) but did not measure the long path or the path split at m*(L).
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
