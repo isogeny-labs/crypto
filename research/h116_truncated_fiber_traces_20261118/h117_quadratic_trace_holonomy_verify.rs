@@ -143,6 +143,7 @@ struct Row {
     h: Point,
     bit: u8,
     scaled_bit: u8,
+    selected_scaled: [u64; 4],
     selected_rational: bool,
     spectrum: String,
 }
@@ -169,15 +170,15 @@ fn parse_point(text: &str) -> Result<Point, String> {
 
 fn parse_ledger(text: &str) -> Result<Vec<Row>, String> {
     let mut lines = text.lines();
-    if lines.next() != Some("slug\td\tqx\tqy\trx\try\tsx0\tsx1\tsy0\tsy1\th\tbit\tscaled_bit\tselected_rational\tspectrum_sha256") {
+    if lines.next() != Some("slug\td\tqx\tqy\trx\try\tsx0\tsx1\tsy0\tsy1\th\tbit\tscaled_bit\tssx0\tssx1\tssy0\tssy1\tselected_rational\tspectrum_sha256") {
         return Err("ledger header mismatch".to_string());
     }
     let mut out=Vec::new();
     for line in lines {
         let f:Vec<&str>=line.split('\t').collect();
-        if f.len()!=15 { return Err("ledger field count mismatch".to_string()); }
+        if f.len()!=19 { return Err("ledger field count mismatch".to_string()); }
         let n=|i:usize| f[i].parse::<u64>().map_err(|_|format!("bad number field {i}"));
-        out.push(Row{slug:f[0].to_string(),d:n(1)?,qx:n(2)?,qy:n(3)?,rx:n(4)?,ry:n(5)?,selected:[n(6)?,n(7)?,n(8)?,n(9)?],h:parse_point(f[10])?,bit:n(11)? as u8,scaled_bit:n(12)? as u8,selected_rational:n(13)?==1,spectrum:f[14].to_string()});
+        out.push(Row{slug:f[0].to_string(),d:n(1)?,qx:n(2)?,qy:n(3)?,rx:n(4)?,ry:n(5)?,selected:[n(6)?,n(7)?,n(8)?,n(9)?],h:parse_point(f[10])?,bit:n(11)? as u8,scaled_bit:n(12)? as u8,selected_scaled:[n(13)?,n(14)?,n(15)?,n(16)?],selected_rational:n(17)?==1,spectrum:f[18].to_string()});
     }
     Ok(out)
 }
@@ -265,7 +266,8 @@ fn verify(cohort:&Path,oos:&Path,seeds:&Path,result:&Path,ledger:&Path,receipt:&
             let expected_bit=bit(model,h)?;if row.bit!=expected_bit{return Err("candidate bit mismatch".to_string())}
             if row.selected_rational!=is_rat{return Err("selected rational flag mismatch".to_string())}
             if row.spectrum!=digest{return Err("complete-fiber digest mismatch".to_string())}
-            let(_,hs,_,_)=select(scaled,scale(q),spec.r,&anti_scaled,&mut steps)?;let sb=bit(scaled,hs)?;if row.scaled_bit!=sb{return Err("scaled bit mismatch".to_string())}
+            let(ss,hs,_,_)=select(scaled,scale(q),spec.r,&anti_scaled,&mut steps)?;let sb=bit(scaled,hs)?;if row.scaled_bit!=sb{return Err("scaled bit mismatch".to_string())}
+            let Point::Finite(Quad(ssx0,ssx1),Quad(ssy0,ssy1))=ss else{return Err("verifier scaled selected form".to_string())};if row.selected_scaled!=[ssx0,ssx1,ssy0,ssy1]{return Err("scaled selected tuple mismatch".to_string())}
             primary.push(expected_bit);scaled_bits.push(sb);labels.push((d&1)as u8);
         }
         let ps=child("h117-quadratic-trace-fiber/placebo/v1",&master,None,spec.slug);let off=1+ps as usize%(primary.len()-1);placebo_tail.push_str(&format!("placebo\t-\t{}\t{}\t{}\n",spec.slug,ps,off));

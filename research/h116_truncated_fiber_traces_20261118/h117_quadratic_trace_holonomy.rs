@@ -335,22 +335,49 @@ struct Score {
     exact: bool,
 }
 
-fn score(bits: &[u8], labels: &[u8]) -> Score {
+#[derive(Clone, Copy, Default)]
+struct StatisticsOps {
+    label_comparisons: u64,
+    polarity_comparisons: u64,
+    shuffle_swaps: u64,
+    seed_derivations: u64,
+}
+
+impl StatisticsOps {
+    fn json(self) -> String {
+        format!(
+            "{{\"label_comparisons\":{},\"polarity_comparisons\":{},\"shuffle_swaps\":{},\"seed_derivations\":{}}}",
+            self.label_comparisons,
+            self.polarity_comparisons,
+            self.shuffle_swaps,
+            self.seed_derivations
+        )
+    }
+}
+
+fn score(bits: &[u8], labels: &[u8], stats: &mut StatisticsOps) -> Score {
+    stats.label_comparisons += bits.len() as u64;
     let matches0 = bits.iter().zip(labels).filter(|(a, b)| a == b).count() as u64;
     let matches1 = bits.len() as u64 - matches0;
+    stats.polarity_comparisons += 1;
     let (polarity, matches) = if matches0 >= matches1 { (0, matches0) } else { (1, matches1) };
     let excess = (2_i64 * matches as i64 - bits.len() as i64).unsigned_abs();
     Score { matches0, matches1, polarity, matches, excess_sq: excess * excess, exact: matches == bits.len() as u64 }
 }
 
-fn combine_score(curves: &[CurveBits], which: fn(&CurveBits) -> &[u8], labels: &[Vec<u8>]) -> Score {
+fn combine_score(
+    curves: &[CurveBits],
+    which: fn(&CurveBits) -> &[u8],
+    labels: &[Vec<u8>],
+    stats: &mut StatisticsOps,
+) -> Score {
     let mut bits_all = Vec::new();
     let mut labels_all = Vec::new();
     for (curve, shuffled) in curves.iter().zip(labels) {
         bits_all.extend_from_slice(which(curve));
         labels_all.extend_from_slice(shuffled);
     }
-    score(&bits_all, &labels_all)
+    score(&bits_all, &labels_all, stats)
 }
 
 fn sha_hex(bytes: &[u8]) -> String {
@@ -514,7 +541,7 @@ fn execute(cohort: &Path, oos: &Path, seeds_path: &Path) -> Result<RunOutput, St
         return Err("frozen seed-manifest hash mismatch".to_string());
     }
     let master = raw_master()?;
-    let mut ledger = String::from("slug\td\tqx\tqy\trx\try\tsx0\tsx1\tsy0\tsy1\th\tbit\tscaled_bit\tselected_rational\tspectrum_sha256\n");
+    let mut ledger = String::from("slug\td\tqx\tqy\trx\try\tsx0\tsx1\tsy0\tsy1\th\tbit\tscaled_bit\tssx0\tssx1\tssy0\tssy1\tselected_rational\tspectrum_sha256\n");
     let mut seed_receipt = String::from("kind\treplicate\tslug\tseed\toffset\n");
     let mut placebo_receipt = String::new();
     let mut curves = Vec::new();
@@ -525,6 +552,9 @@ fn execute(cohort: &Path, oos: &Path, seeds_path: &Path) -> Result<RunOutput, St
     let mut selected_rational = 0_u64;
     let mut selected_nonrational = 0_u64;
     let mut spectrum_checks = 0_u64;
+    let mut statistics_ops = StatisticsOps::default();
+    let mut selector_point_agreement = 0_u64;
+    let mut candidate_bit_agreement = 0_u64;
 
     for spec in PANEL {
         if !discriminant_nonzero(spec) {
@@ -573,6 +603,7 @@ fn execute(cohort: &Path, oos: &Path, seeds_path: &Path) -> Result<RunOutput, St
         let mut scaled_bits = Vec::new();
         let mut labels = Vec::new();
         let mut curve_rational = 0_usize;
+        let mut curve_selector_agreement = 0_usize;
         for d in 1..spec.r {
             let q = curve.mul(d, generator, &mut input_ops)?;
             let Pt::A { x: qx, y: qy } = q else { return Err("nonzero target is infinity".to_string()) };
@@ -588,6 +619,13 @@ fn execute(cohort: &Path, oos: &Path, seeds_path: &Path) -> Result<RunOutput, St
                 return Err("rescaled selector escaped curve".to_string());
             }
             let scaled_bit = holonomy_bit(scaled, h_scaled, &mut query_ops)?;
+            if selected_scaled == scale_point(selected) {
+                curve_selector_agreement += 1;
+                selector_point_agreement += 1;
+            }
+            if bit == scaled_bit {
+                candidate_bit_agreement += 1;
+            }
             primary.push(bit);
             scaled_bits.push(scaled_bit);
             labels.push((d & 1) as u8);
@@ -600,33 +638,41 @@ fn execute(cohort: &Path, oos: &Path, seeds_path: &Path) -> Result<RunOutput, St
             let rational = curve.mul((spec.r + 1) / 2, q, &mut query_ops)?;
             let Pt::A { x: rx, y: ry } = rational else { return Err("rational section is infinity".to_string()) };
             let Pt::A { x: sx, y: sy } = selected else { return Err("selected infinity".to_string()) };
+            let Pt::A { x: ssx, y: ssy } = selected_scaled else { return Err("scaled selected infinity".to_string()) };
             ledger.push_str(&format!(
-                "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
                 spec.slug, d, qx.a, qy.a, rx.a, ry.a, sx.a, sx.b, sy.a, sy.b,
-                point_text(h), bit, scaled_bit, u8::from(is_rational), digest
+                point_text(h), bit, scaled_bit, ssx.a, ssx.b, ssy.a, ssy.b,
+                u8::from(is_rational), digest
             ));
         }
         setup_ops.plus(local_setup);
         setup_ops.plus(scale_ops);
         let placebo_seed = child_seed("h117-quadratic-trace-fiber/placebo/v1", &master, None, spec.slug);
+        statistics_ops.seed_derivations += 1;
         let offset = 1 + placebo_seed as usize % (primary.len() - 1);
         placebo_receipt.push_str(&format!("placebo\t-\t{}\t{}\t{}\n", spec.slug, placebo_seed, offset));
         let placebo: Vec<u8> = (0..primary.len()).map(|i| primary[(i + offset) % primary.len()]).collect();
-        let primary_score = score(&primary, &labels);
-        let scaled_score = score(&scaled_bits, &labels);
+        let primary_score = score(&primary, &labels, &mut statistics_ops);
+        let scaled_score = score(&scaled_bits, &labels, &mut statistics_ops);
         let agreement = primary.iter().zip(&scaled_bits).filter(|(a, b)| a == b).count();
         curve_json.push(format!(
-            "{{\"slug\":\"{}\",\"p\":{},\"r\":{},\"nu\":{},\"anti_fixed\":{},\"spectrum_sha256\":\"{}\",\"spectrum_ones\":{},\"selected_rational\":{},\"primary_matches\":{},\"scaled_matches\":{},\"selector_bit_agreement\":{}}}",
+            "{{\"slug\":\"{}\",\"p\":{},\"r\":{},\"nu\":{},\"anti_fixed\":{},\"spectrum_sha256\":\"{}\",\"spectrum_ones\":{},\"selected_rational\":{},\"primary_matches\":{},\"scaled_matches\":{},\"selector_point_agreement\":{},\"candidate_bit_agreement\":{}}}",
             spec.slug, spec.p, spec.r, nu, anti.len(), full_digest, full_ones,
-            curve_rational, primary_score.matches, scaled_score.matches, agreement
+            curve_rational, primary_score.matches, scaled_score.matches,
+            curve_selector_agreement, agreement
         ));
         curves.push(CurveBits { slug: spec.slug, primary, scaled: scaled_bits, placebo, labels });
     }
 
     let labels_original: Vec<Vec<u8>> = curves.iter().map(|c| c.labels.clone()).collect();
-    let primary_score = combine_score(&curves, |c| &c.primary, &labels_original);
-    let scaled_score = combine_score(&curves, |c| &c.scaled, &labels_original);
-    let placebo_score = combine_score(&curves, |c| &c.placebo, &labels_original);
+    let primary_score = combine_score(&curves, |c| &c.primary, &labels_original, &mut statistics_ops);
+    let scaled_score = combine_score(&curves, |c| &c.scaled, &labels_original, &mut statistics_ops);
+    let placebo_score = combine_score(&curves, |c| &c.placebo, &labels_original, &mut statistics_ops);
+    let flat_labels: Vec<u8> = labels_original.iter().flatten().copied().collect();
+    let rational_bits = vec![0_u8; flat_labels.len()];
+    let rational_score = score(&rational_bits, &flat_labels, &mut statistics_ops);
+    let planted_score = score(&flat_labels, &flat_labels, &mut statistics_ops);
     let mut primary_exceed = 0_u64;
     let mut scaled_exceed = 0_u64;
     let mut placebo_exceed = 0_u64;
@@ -634,16 +680,18 @@ fn execute(cohort: &Path, oos: &Path, seeds_path: &Path) -> Result<RunOutput, St
         let mut shuffled_labels = Vec::new();
         for curve in &curves {
             let seed = child_seed("h117-quadratic-trace-fiber/shuffle/v1", &master, Some(replicate), curve.slug);
+            statistics_ops.seed_derivations += 1;
             seed_receipt.push_str(&format!("shuffle\t{}\t{}\t{}\t-\n", replicate, curve.slug, seed));
+            statistics_ops.shuffle_swaps += curve.labels.len().saturating_sub(1) as u64;
             shuffled_labels.push(shuffled(&curve.labels, seed));
         }
-        if combine_score(&curves, |c| &c.primary, &shuffled_labels).excess_sq >= primary_score.excess_sq {
+        if combine_score(&curves, |c| &c.primary, &shuffled_labels, &mut statistics_ops).excess_sq >= primary_score.excess_sq {
             primary_exceed += 1;
         }
-        if combine_score(&curves, |c| &c.scaled, &shuffled_labels).excess_sq >= scaled_score.excess_sq {
+        if combine_score(&curves, |c| &c.scaled, &shuffled_labels, &mut statistics_ops).excess_sq >= scaled_score.excess_sq {
             scaled_exceed += 1;
         }
-        if combine_score(&curves, |c| &c.placebo, &shuffled_labels).excess_sq >= placebo_score.excess_sq {
+        if combine_score(&curves, |c| &c.placebo, &shuffled_labels, &mut statistics_ops).excess_sq >= placebo_score.excess_sq {
             placebo_exceed += 1;
         }
     }
@@ -653,19 +701,20 @@ fn execute(cohort: &Path, oos: &Path, seeds_path: &Path) -> Result<RunOutput, St
     if targets != 1394 || spectrum_checks != 1394 || selected_rational + selected_nonrational != 1394 {
         return Err("frozen target-count invariant failed".to_string());
     }
-    let rational_matches = targets as u64 / 2;
     let verdict = if primary_score.exact { "PRIMARY_EXACT" } else { "CALIBRATED_NONEXACT" };
     let ledger_sha = sha_hex(ledger.as_bytes());
     let seed_sha = sha_hex(seed_receipt.as_bytes());
     let result = format!(
-        "{{\"schema\":\"isogeny-labs/h117-quadratic-trace-holonomy-result/v1\",\"protocol_id\":\"{}\",\"verdict\":\"{}\",\"targets\":{},\"curves\":{},\"spectrum_checks\":{},\"selected_rational\":{},\"selected_nonrational\":{},\"primary_matches0\":{},\"primary_matches1\":{},\"primary_polarity\":{},\"primary_matches\":{},\"primary_excess_sq\":{},\"primary_exact\":{},\"primary_shuffle_exceedances\":{},\"primary_empirical_p_num\":{},\"primary_empirical_p_den\":4097,\"scaled_matches\":{},\"scaled_polarity\":{},\"scaled_shuffle_exceedances\":{},\"placebo_matches\":{},\"placebo_polarity\":{},\"placebo_shuffle_exceedances\":{},\"rational_control_matches0\":{},\"rational_control_matches1\":{},\"planted_matches\":{},\"setup_ops\":{},\"input_ops\":{},\"query_ops\":{},\"ledger_sha256\":\"{}\",\"seed_streams_sha256\":\"{}\",\"curve_results\":[{}]}}\n",
+        "{{\"schema\":\"isogeny-labs/h117-quadratic-trace-holonomy-result/v1\",\"protocol_id\":\"{}\",\"verdict\":\"{}\",\"targets\":{},\"curves\":{},\"spectrum_checks\":{},\"selected_rational\":{},\"selected_nonrational\":{},\"selector_point_agreement\":{},\"candidate_bit_agreement\":{},\"primary_matches0\":{},\"primary_matches1\":{},\"primary_polarity\":{},\"primary_matches\":{},\"primary_excess_sq\":{},\"primary_exact\":{},\"primary_shuffle_exceedances\":{},\"primary_empirical_p_num\":{},\"primary_empirical_p_den\":4097,\"scaled_matches\":{},\"scaled_polarity\":{},\"scaled_shuffle_exceedances\":{},\"placebo_matches\":{},\"placebo_polarity\":{},\"placebo_shuffle_exceedances\":{},\"rational_control_matches0\":{},\"rational_control_matches1\":{},\"planted_matches\":{},\"setup_ops\":{},\"input_ops\":{},\"query_ops\":{},\"statistics_ops\":{},\"ledger_sha256\":\"{}\",\"seed_streams_sha256\":\"{}\",\"curve_results\":[{}]}}\n",
         PROTOCOL, verdict, targets, curves.len(), spectrum_checks, selected_rational,
-        selected_nonrational, primary_score.matches0, primary_score.matches1,
+        selected_nonrational, selector_point_agreement, candidate_bit_agreement,
+        primary_score.matches0, primary_score.matches1,
         primary_score.polarity, primary_score.matches, primary_score.excess_sq,
         primary_score.exact, primary_exceed, primary_exceed + 1, scaled_score.matches,
         scaled_score.polarity, scaled_exceed, placebo_score.matches,
-        placebo_score.polarity, placebo_exceed, rational_matches, rational_matches,
-        targets, setup_ops.json(), input_ops.json(), query_ops.json(), ledger_sha,
+        placebo_score.polarity, placebo_exceed, rational_score.matches0,
+        rational_score.matches1, planted_score.matches, setup_ops.json(),
+        input_ops.json(), query_ops.json(), statistics_ops.json(), ledger_sha,
         seed_sha, curve_json.join(",")
     );
     Ok(RunOutput { result, ledger, seeds: seed_receipt })
