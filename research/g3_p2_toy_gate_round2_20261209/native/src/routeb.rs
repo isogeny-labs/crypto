@@ -631,6 +631,145 @@ pub fn trigonal_t_construct(t: &Tower, fx: &GenericFxData) -> TrigonalTData {
     }
 }
 
+/// Exact interpolation at J=0,1,2,3. Each value and output entry is a
+/// polynomial in k; the outer index is the J-degree.
+fn shifted_adjoint_eliminant(
+    t: &Tower,
+    tt: &TrigonalTData,
+    c: &El,
+    d: &El,
+    e: &El,
+    s: i32,
+    inverse: bool,
+) -> [Vec<El>; 7] {
+    let mut out: [Vec<El>; 7] = std::array::from_fn(|_| vec![t.zero()]);
+    let mut kpow = vec![t.one()];
+    for _ in 0..s {
+        kpow = poly_mul(t, &kpow, &[t.zero(), t.one()]);
+    }
+    let a2 = poly_mul(t, &kpow, &kpow);
+    let a3 = poly_mul(t, &a2, &kpow);
+    let ell = vec![e.clone(), d.clone(), c.clone()];
+    let ell2 = poly_mul(t, &ell, &ell);
+    let ell3 = poly_mul(t, &ell2, &ell);
+    let sign = if inverse { -1 } else { 1 };
+    let u_index = |j: i32| (3 + sign * j) as usize;
+    let mut add = |j: i32, poly: &Vec<El>, scale: &El| {
+        let idx = u_index(j);
+        out[idx] = poly_add_t(t, &out[idx], &poly_scale(t, poly, scale));
+    };
+    // Z=A*v+L, A=k^s, L=c*k^2+d*k+e.
+    for (j, coeff) in tt.cubic.iter().enumerate() {
+        match j {
+            0 => add(0, coeff, &t.one()),
+            1 => {
+                add(1, &poly_mul(t, coeff, &kpow), &t.one());
+                add(0, &poly_mul(t, coeff, &ell), &t.one());
+            }
+            2 => {
+                add(2, &poly_mul(t, coeff, &a2), &t.one());
+                add(
+                    1,
+                    &poly_mul(t, coeff, &poly_mul(t, &kpow, &ell)),
+                    &t.from_u64(2),
+                );
+                add(0, &poly_mul(t, coeff, &ell2), &t.one());
+            }
+            3 => {
+                add(3, &poly_mul(t, coeff, &a3), &t.one());
+                add(
+                    2,
+                    &poly_mul(t, coeff, &poly_mul(t, &a2, &ell)),
+                    &t.from_u64(3),
+                );
+                add(
+                    1,
+                    &poly_mul(t, coeff, &poly_mul(t, &kpow, &ell2)),
+                    &t.from_u64(3),
+                );
+                add(0, &poly_mul(t, coeff, &ell3), &t.one());
+            }
+            _ => unreachable!(),
+        }
+    }
+    let mut nonzero = out.iter().filter(|p| !poly_is_zero(t, p));
+    let Some(first) = nonzero.next() else {
+        return out;
+    };
+    let mut content = first.clone();
+    for coeff in nonzero {
+        content = poly_gcd(t, &content, coeff);
+    }
+    if content.len() > 1 {
+        for coeff in out.iter_mut() {
+            *coeff = poly_div_exact(t, coeff, &content);
+        }
+    }
+    out
+}
+
+/// Hyperelliptic model of the genus-2 normalization of T. The relation is
+/// a2(u)k^2+a1(u)k+a0(u)=0, and the canonical double cover has branch
+/// polynomial a1^2-4*a0*a2 (squarefree sextic on the frozen instance).
+#[derive(Clone, Debug)]
+pub struct HyperellipticTData {
+    pub a: [Vec<El>; 3],
+    pub discriminant: Vec<El>,
+    pub c0: El,
+    pub cinf: El,
+}
+
+/// Construct the canonical adjoint ratio u=(Z-c0-cinf*k^2)/k and eliminate Z.
+pub fn canonical_hyperelliptic_construct(
+    t: &Tower,
+    fx: &GenericFxData,
+    tt: &TrigonalTData,
+) -> HyperellipticTData {
+    let r0: Vec<El> = tt
+        .cubic
+        .iter()
+        .map(|c| poly_eval(t, c, &t.zero()))
+        .collect();
+    let g0 = poly_gcd(t, &r0, &poly_derivative(t, &r0));
+    assert_eq!(g0.len(), 2);
+    let c0 = t.neg(&t.mul(&g0[0], &t.inv(&g0[1])));
+    let infinity_cubic = vec![
+        tt.cubic[0].last().unwrap().clone(),
+        tt.cubic[1].last().unwrap().clone(),
+        tt.cubic[2].last().unwrap().clone(),
+        t.one(),
+    ];
+    let gi = poly_gcd(t, &infinity_cubic, &poly_derivative(t, &infinity_cubic));
+    assert_eq!(gi.len(), 2);
+    let cinf = t.neg(&t.mul(&gi[0], &t.inv(&gi[1])));
+    let elim = shifted_adjoint_eliminant(t, tt, &cinf, &t.zero(), &c0, 1, false);
+    let mut a: [Vec<El>; 3] = std::array::from_fn(|_| Vec::new());
+    for (i, ai) in a.iter_mut().enumerate() {
+        *ai = elim
+            .iter()
+            .skip(3)
+            .map(|p| p.get(i).cloned().unwrap_or_else(|| t.zero()))
+            .collect();
+        trim(t, ai);
+    }
+    let discriminant = poly_sub_t(
+        t,
+        &poly_mul(t, &a[1], &a[1]),
+        &poly_scale(t, &poly_mul(t, &a[0], &a[2]), &t.from_u64(4)),
+    );
+    assert!(discriminant.len() == 6 || discriminant.len() == 7);
+    assert_eq!(
+        poly_gcd(t, &discriminant, &poly_derivative(t, &discriminant)).len(),
+        1
+    );
+    HyperellipticTData {
+        a,
+        discriminant,
+        c0,
+        cinf,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -948,5 +1087,30 @@ mod tests {
         );
         assert!(t.is_zero(&d0) && t.is_zero(&d1) && !t.is_zero(&d2));
         println!("trigonal T: 3 pairing roots checked; disc = k^2 * prod_8(k-k_i), degree 10");
+    }
+
+    /// Canonical adjoint basis ratio and its squarefree sextic hyperelliptic
+    /// branch polynomial.
+    #[test]
+    fn canonical_adjoint_hyperelliptic_diagnostic() {
+        let t = Tower::new();
+        let orbit = orbit_roots(&t);
+        let sigma = compute_sigma_l0();
+        let slot_x = |j: usize| orbit[sigma[j]].clone();
+        let e_alpha = vec![slot_x(0), slot_x(1), slot_x(2), slot_x(4)];
+        let fx = generic_fx_construct(&t, &e_alpha, &orbit).unwrap();
+        let tt = trigonal_t_construct(&t, &fx);
+        let h = canonical_hyperelliptic_construct(&t, &fx, &tt);
+        assert!(h.a[2].iter().any(|c| !t.is_zero(c)));
+        println!(
+            "canonical adjoint hyperelliptic: discriminant degree {}",
+            h.discriminant.len() - 1
+        );
+        let roots = linear_roots_fp7(&t, &h.discriminant);
+        assert_eq!(roots.len(), 6);
+        println!(
+            "canonical adjoint hyperelliptic: {} branch values in F_47^7",
+            roots.len()
+        );
     }
 }

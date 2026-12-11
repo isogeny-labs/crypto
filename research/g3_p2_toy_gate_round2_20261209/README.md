@@ -214,6 +214,16 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       reverse-trigonal correspondence is not yet present; the missing
       dependency is a hyperelliptic divisor/Riemann–Roch interface in
       crypto-lean, so no Lean verification is claimed [pcc:unverified].
+      **Canonical hyperelliptic model (2026-12-11)**: the adjoint basis
+      `H1=k`, `H2=Z-c0-cinf*k^2` gives the canonical degree-2 map
+      `u=H2/H1` for `nu T`. `canonical_hyperelliptic_construct` returns the
+      exact relation `a2(u)k^2+a1(u)k+a0(u)=0`; `a1^2-4*a0*a2` is a
+      squarefree sextic and all six branch values are in `F_{47^7}`.
+      Evidence `evidence/routeb_hyperelliptic_p47.log`, producer execution
+      claim `PCC-20261211-69e187` [pcc:unverified]. Full crate suite:
+      **77 passed, 0 failed, 11 ignored** [pcc:unverified]. The ordered-pair
+      cover `V^2-Z V+q0*q4=0` models `T~ -> T`; bigonal output and the
+      remaining chain remain open.
       The odd-vanishing check's vacuity is now a checked Lean theorem:
       CryptoLean.Group.OddVanishing.odd_vanishes (crypto-lean PR #54, build +
       axiom audit clean, session log 2026-12-10 ~10:15).
