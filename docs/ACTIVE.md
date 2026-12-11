@@ -39,7 +39,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   preserving the frozen Frobenius--Kummer producer, 648 predicates, 15 rows,
   366 targets, controls, independent verifier and Lean claim boundary; execute
   only after the custody workflow merges (Codex, started 2026-12-11, branch
-  research/h115-frobenius-kummer-github-custody-20261211). [pcc:unverified]
+  research/h115-frobenius-kummer-github-custody-20261211, PR #7775).
+  [pcc:unverified]
 - [x] Quarantine the two malformed lesson outcome IDs inherited from PR #7692 and add canonical successor records so `agent-learning` verifies the corpus (Codex, started and completed 2026-12-11, branch `codex/lesson-id-quarantine-20261211`, PR #7772; 1,868 entries, zero verifier errors)
 - [x] Compose the accepted-history bit address with the exact point-query command, prove the queried point equals the accepted-index shift expression, and derive a growing-prefix scheduled source-cost bound; adaptive retry-loop and end-to-end recovery remain separate (Codex, started and completed 2026-12-11, branch `codex/adaptive-point-query-20261211`, PR #7767; focused build 9,784 jobs, full proof gate `PASS 3082 thm 0 trusted`) [pcc:unverified]
 - [x] Preregister, implement, formally check, and source-qualify Protocol 019's
