@@ -41,7 +41,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   and an explicit coordinate-only decoder and whole-cost boundary; do not reuse
   H115's defective distinct-line control or claim scalar recovery from a bounded
   association (Codex, started 2026-12-11, branch
-  `research/h116-return-phase-oos-20261211`). [pcc:unverified]
+  `research/h116-return-phase-oos-20261211`, PR #7787). [pcc:unverified]
 - [x] Execute the merged H115 GitHub-custody workflow exactly once from `main`,
   import and independently verify every retained admission, source, build,
   producer, verifier, mutation and replay artifact, and report the candidate
