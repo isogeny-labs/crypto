@@ -1,0 +1,6 @@
+initial graphs=1024 first links=910200 outside dictionary=169344 root-only failures=88704
+r=3 subset-length cases=8 fixed-stride excesses=0
+r=5 subset-length cases=96 fixed-stride excesses=40
+r=7 subset-length cases=640 fixed-stride excesses=168
+r=11 subset-length cases=18432 fixed-stride excesses=6600
+r=13 subset-length cases=90112 fixed-stride excesses=45864
