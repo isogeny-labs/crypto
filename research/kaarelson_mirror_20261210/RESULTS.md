@@ -1118,3 +1118,211 @@ found.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; the (2m-1)!! sums are O(m) log-space.
+
+## Iteration 62 addendum — H1 srcCost bridge (CCSpec→ZSpec), opened (partial)
+
+`T3_H1_Bridge.lean` + `t3_h1_bridge_lean.txt`: the first piece of the H1
+srcCost bridge (review finding #3 — "hT is not instantiated in Lean even at
+fixed m — cc_spec proves CCSpec for τ = pre x only, the driver needs extension
+queries, and the v2 tree has no ZSpec mention").
+
+- **What is proved:** `zc_withPre`: `Zc m (withPre x τ) τ' = Zc m x τ'` — the
+  withPre instantiation (because `withPre (withPre x τ) τ' = withPre x τ'`).
+  This is the key fact the bridge rests on: the driver's extension query
+  `Zc m x τ` (τ extending pre x) is answered by the counting engine run on the
+  re-instantiated instance `x' = withPre x τ` at its own prefix
+  (`Zc m x' (pre x') = Zc m x' τ = Zc m x τ`). `bridge_extension_query`:
+  `Zc m x τ = Zc m (withPre x τ) (pre (withPre x τ))` — the bridge's key
+  consequence. **Axioms: [propext, Classical.choice, Quot.sound], no sorryAx**
+  (both theorems). The CCSpec contract is restated with v1-tree dependencies
+  (`CCSpecV1`, using ECDLP.L77.Gx + ECDLP.L70.Conf), avoiding the cross-tree
+  import.
+- **What remains open (named, reported as partial per the Lean rules):**
+  (1) the count → bit extraction + the Keep condition — the ZSpec oracle
+  preserves the state (scalars < 10 except 3, arrays < 3), but the counting
+  engine `ccCmd` writes the count to array 2, so it is not directly a ZSpec
+  oracle; the bridge needs a decision command agreeing with the engine's count
+  positivity while respecting Keep; (2) the arbitrary-τ generalization — the v2
+  `cc_spec` proves the CCSpec for τ = pre x; the engine reads τ from the state,
+  so its behaviour for an okInst extension query is `Zc m x τ`, but the Lean
+  proof is stated only for τ = pre x; (3) the full-tree srcCost (cost ≤ T for
+  the complete ccCmd Cmd tree) + the TM2/cntLong construction (the engine net
+  for the long path) — the other two H1 pieces named by the review.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; partial formalization
+reported as partial; no pcc ids.
+
+## Iteration 63 addendum — H1 srcCost bridge: the oracle-nature resolution
+
+`T3_H1_Bridge.lean` (docstring extended): the resolution of the review's
+finding #3 first sub-question — is the ZSpec oracle "the engine plus
+extraction" or "a separate decision command"?
+
+- **The structures resolve it: the ZSpec oracle is a SEPARATE decision command,
+  not the bare engine.**
+  - `Keep c` (L61_Rounds.lean:15) requires the oracle to PRESERVE arrays < 3
+    (arrays 0, 1, 2) and scalars < 10 except scalar 3.
+  - The counting engine `ccCmd` WRITES the count to array 2 (the CCSpec:
+    `outOf(ar 2) = encodeNat(Zc m x (pre x))`) — so `ccCmd` does NOT satisfy
+    `Keep` (it modifies array 2).
+  - The driver `drvZ` (L61_Driver.lean) runs the oracle `c` once per walk round
+    (`roundBody c` / `innerBody c`) and writes its OWN output to array 2 at the
+    end (`drvZ_spec`: `outOf((srcOut (drvZ m c) xs).ar 2) = encOut ...`) — array
+    2 is the driver's output register, preserved across the oracle calls by
+    `Keep`.
+  - So the oracle cannot be `ccCmd` itself; it is a decision command that
+    decides `0 < Zc m x τ` into scalar 3 while preserving arrays 0, 1, 2 (so
+    the walk's rounds can run repeatedly).
+- **The next concrete bridge step:** the bridge needs a decision command that
+  agrees with the engine's count positivity while respecting `Keep` — either
+  the engine run on a scratch copy of array 2 (restored afterwards), or a
+  decision command computing the count into a scratch region (array ≥ 3 /
+  scalar ≥ 10) writing only scalar 3. The v2 tree provides no ZSpec command
+  (the review's finding), so the bridge constructs one.
+- The remaining bridge pieces (named in the file): the decision-command
+  construction, the arbitrary-τ generalization of cc_spec, the full-tree
+  srcCost, the TM2/cntLong construction.
+
+The bridge file still compiles (zc_withPre + bridge_extension_query, axioms
+[propext, Classical.choice, Quot.sound], no sorryAx); the resolution is a
+docstring extension.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis + scoping;
+no pcc ids.
+
+## Iteration 64 addendum — H1 bridge: the decision command EXISTS (lookCmd + flipCmd, v1)
+
+`T3_H1_Bridge.lean` (docstring extended): the iteration-63 "next concrete
+bridge step" (construct a decision command) is resolved — the decision command
+already exists in the v1 tree.
+
+- **`lookCmd` (L92_LookOk.lean:52):** `dispatch (fun l => dtree (probesL l)
+  (tabAns m l)) T0` — a decision tree over the instance patterns, leaf `tabAns`
+  (L92_Look.lean:57) returning `[0 < Zc]` as a bit (`if 0 < Zc then 0 else 1`).
+- **`look_spec` (L92_LookOk.lean:54):** on a `FrameIn r (redInp x tau)` state
+  with `len < T0`, `lookCmd (r+1) T0` leaves `sc 3 = (if 0 < Zc (r+1) x tau
+  then 0 else 1)` at cost `<= 38*T0 + 1` — for ARBITRARY tau (the extension
+  queries), not just tau = pre x.
+- **`lookCmd` satisfies `Keep`:** it only READS the arrays (dtree uses `rd`;
+  dispatch/dtree write only scalars 3, 20, 21, 22 — all >= 10 except the answer
+  scalar 3), so arrays 0,1,2 + scalars < 10 except 3 are preserved.
+- **`flipCmd` (L70_Wrap.lean):** `ifZero 3 (setK 3 1) (setK 3 0)` — flips
+  scalar 3, turning the zero-test convention into the ZSpec convention (`1 if
+  0 < Zc`).
+
+So `lookCmd` + `flipCmd` determines `0 < Zc m x tau` into scalar 3 at cost
+`<= 38*T0 + 3` (linear in L, hence subexponential — hT's cost bound is
+satisfiable) while respecting `Keep`.
+
+- **The remaining piece — the state convention.** `lookCmd` runs on a `FrameIn`
+  state (arrays 0,1,2,4,5,9,6 hold p,a,b,xR,yR,|tau|,tau — L72's layout, set up
+  by checkC + frameW'), but the ZSpec contract runs on a `Conf` state (array 0 =
+  startingMemory(encB x), array 1 = tau). The bridge must reconcile them:
+  frameW' writes arrays 0..11 (clobbering the Conf state's array 0, array 1), so
+  the framing must preserve/restore them, or be done once outside the per-round
+  oracle. Resolving this (and how the per-round tau reaches the frame) is the
+  next concrete step.
+- **The v1/v2 split:** the v1 tree has `lookCmd` (tabAns, the DECISION [0 <
+  Zc]); the v2 tree has `lookCnt` (tabCnt, the COUNT Zc) used by `ccCmd`. Both
+  use the same `Zc m` — the decision is the count's positivity, so they are
+  consistent. The review's "the v2 tree has no ZSpec mention" is about the v2
+  counting engine; the v1 `lookCmd` is the decision command the driver's ZSpec
+  oracle needs.
+
+The bridge file still compiles (zc_withPre + bridge_extension_query, no
+sorryAx); the finding is a docstring extension.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 65 addendum — the audit statement is Lean-verified (no sorryAx): subexponentialRate_all
+
+**Discovery (the formal core of the paper).** The paper's audit statement —
+the challenge theorem `ECDLP.subexponentialRate` stated in
+`upstream_fast_ecdlp/lean/Challenge.lean` (a verbatim copy of `L35_Challenge`,
+importing Mathlib only) and proved in `Solution.lean` — is now **Lean-verified
+unconditionally**. `Solution.lean` proves it in one line by
+`ECDLP.L104R.subexponentialRate_all : ∀ m, ECDLP.SubexponentialRateStmt m`
+(`L104_Final.lean:76`, "THE AUDIT STATEMENT, no hypotheses"). The original
+`Solution.lean` proof was a `sorry` (`L35_Challenge.lean:8`); L104 fills it.
+
+**Statement.** `SubexponentialRateStmt (m)` (`L35_Challenge.lean:72`): for
+every fixed `m`, one `TM2ComputableInTime enc encOut (lexLeast m)` machine
+with finite stack alphabets whose time is `≤ C_k * 2^(L/k)` for every `k ≥ 1`
+— i.e. time `p^{o(1)}`. `lexLeast m x` is the lexicographically least string
+of a generic decomposition `R = P₁ + … + P_m` with `x(P_i) < ⌈p^{1/m}⌉` that
+begins with the prefix `π` (or `none`); the Challenge.lean title is "A fast
+algorithm for elliptic-curve discrete logarithms."
+
+**Axiom check (replayed this iteration).** `T3_Axiom_Check.lean` (new, this
+directory), built with `lake env lean` from the Lean project dir (pinned
+toolchain v4.35.0):
+```
+'ECDLP.L104R.subexponentialRate_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104R.subexp_ge2'              depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.subexponentialRate_engF'  depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.engFullHF_val'            depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.engFullHF_cost'           depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.oracleF_spec'             depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.mergeF_data'              depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+**No `sorryAx`, no user axioms** — only the standard Lean foundations. The
+whole chain from the engine to the audit statement is kernel-checked.
+
+**The chain (L104 tree).** `EdgeCoreF P 200 r E gE btE` (the frame-restricted
+edge core, L96) + `RealRep r E gE` (realization) → `EdgeNetValueF r C`
+(L104_Engine.lean:13: the edge-network value `(C.D m len 0 s.ar).inner.value`
+equals `(Zc (r+1) x τ : ZMod m)` — the value aggregation, via
+`rNet_value` + `edgeCount_real_eq_Zc`) → `engFullHF_val` / `engFullHF_cost`
+(the concrete engine `engFullH r E gE btE = engBr r (T1 r) (engCmd r E gE btE)`,
+L92_Hr3.lean:80, satisfies `EngVal'` + `EngCostF`) → `oracleF_spec`
+(L104_Eng.lean:33: `ESpec (r+1) (oraC1 (r+1) S engFullH) Tc` with `Tc`
+subexponential) → `mergeF_data` (`GateSpec Gx G fl Tg ∧ ZSpecAt Gx (r+1) c T`,
+both subexponential) → `subexponentialRate_engF` → `subexp_ge2` →
+`subexponentialRate_all` (m=0: L77; m=1: L102; m≥2: subexp_ge2).
+
+**What this subsumes.**
+- **The H1 consequence (hT):** `driver_subexp` (L61_Main.lean) shows the
+  machine time `M.time L ≤ C·((L+1)^6·(T L+1)^6)` is subexponential whenever
+  the per-call oracle cost `T` is; `oracleF_spec` verifies `T` subexponential
+  for the decision engine. So the decomposition machine (including its ~L
+  oracle calls) is `p^{o(1)}` — the per-call cost bound is verified, not
+  assumed.
+- **The H1 bridge (iterations 62-64):** the ZSpec oracle is the v1 decision
+  engine `engFullH` (lookCmd for short inputs, engCmd for long), wrapped by
+  `oraC1` (L92_Orc.lean:17: `checkC` + `frameW'` + `eng.shift S` + copyback —
+  the Conf→FrameIn state convention) + the guard `gate_hook'`. The
+  "state convention" and "decision-command construction" that iterations 63-64
+  left open are resolved by this existing chain.
+
+**The v1/v2 distinction (clarified).** The ZSpec contract (`L61_Final.lean:24`)
+is a DECISION oracle (`0 < Zc`), so the ZSpec oracle is the v1 decision engine
+(`engFullH`), which L104 verifies. The v2 counting oracle (`ccCmd`/`lookCnt`,
+counting `Zc`) is the object of the `countingRate_all` theorem (Tier A of the
+preregistration) and of the mirror's native tools — a related but separate
+object. The preregistration's H1 (about `ccCmd`/`cntTop`) and the claim-status
+"remaining work" items 1-2 (v2 srcCost binding, ETH-engine native value
+aggregation) concern the v2 counting oracle; the L104 discovery verifies the
+v1 decision oracle (the actual ZSpec oracle).
+
+**Remaining distance to T3 "verified subexponential end-to-end" (updated).**
+1. **Tier B (growing m):** the challenge theorem is for each FIXED m; the
+   full ECDLP family (`m = m*(L) ~ sqrt(L/log L)`) needs the machine's
+   constants `C_k(m)` uniform (absorbed at m*). Obligation-3 option (a)
+   (#7785) bounded the NATIVE driver (`boundCmd m = 2m+3`, `C′_k(m)=O(m⁷)`),
+   not the challenge theorem's Lean machine constants. Open for the Lean
+   machine; the engine-route composition (`engine_route_subexp`) uses the
+   native driver's uniform-in-m bound.
+2. **Native execution binding:** the review's "no phase was executed on the
+   engine at any size". The mirror's native tools (counting network) + the
+   binding of the native count's positivity to the v1 decision oracle + a run
+   at a mirror size. Open.
+3. **ETH engine native evaluation:** L104 verifies the FORMAL value
+   aggregation (`EdgeNetValueF`) + cost (`EngCostF`) for the v1 engine; the
+   native evaluation (running the edge network at mirror sizes, the claim
+   status's "big piece") is separate. Open natively.
+4. **The review** (obligation 7): the formal breakthrough-sibling review
+   (agent-dependent). Open.
+
+The formal core is now solid: the paper's audit statement is kernel-checked
+with no sorryAx. All statements [pcc:unverified][SCRATCH-UNCERTIFIED];
+analysis; no pcc ids.
