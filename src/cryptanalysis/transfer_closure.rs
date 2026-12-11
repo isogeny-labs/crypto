@@ -1979,7 +1979,7 @@ mod tests {
     }
 
     #[test]
-    fn scalar_effect_cannot_contradict_supported_nonzero_exact_order_claims() {
+    fn hyperelliptic_transfer_scalar_effect_cannot_contradict_supported_claims() {
         let mut zero = edge(
             "zero-factor",
             "E0",

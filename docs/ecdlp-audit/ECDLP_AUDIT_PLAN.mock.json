@@ -1,7 +1,7 @@
 {
   "schema_version": "ecdlp-audit-plan/v1",
   "record_state": "mock_non_authoritative",
-  "plan_uid": "urn:ecdlp-audit-plan:1:sha256:b8275ccb40a5134a7e96688f10ca6b3c827c5319ae90661fead24fae77523296",
+  "plan_uid": "urn:ecdlp-audit-plan:1:sha256:76b0e40acf7ecadf849f2d2f4191c430cee447b69905efc5506613768f71e7ad",
   "title": "Comprehensive elliptic-curve private-key recovery audit",
   "as_of": "2026-12-11",
   "authoritative": false,
@@ -350,7 +350,7 @@
           "kind": "implementation",
           "description": "Current-PR typed transfer-closure core for ordered paths built from caller-supplied typed claims. It carries the named-subgroup origin, exact supplied current object and field identifiers, carrier, witness, scalar residue, and lineage across every edge; distinguishes execution-path from semantic-route identity; checks identifier equality, execution-domain, subgroup-domain, cumulative exact-order scalar coprimality, and recovery joins; aggregates the four-state obligation lattice; and records forward and reverse recovery order, modular multiplier, inverse, costs, and claim boundary. The core embeds a normalized replay request and content-bound request and path-certificate identities. It does not authenticate object or field definitions, evidence references, or curve arithmetic. Live corpus-to-edge adapters, CLI-envelope provenance, installed-package replay, catalog-wide paths, cryptanalysis-mirror parity, and independent review remain incomplete. This is structural composition infrastructure, not mathematical transfer evidence, construction-family coverage, a nonexistence result, a solver, or advantage evidence.",
           "path": "src/cryptanalysis/transfer_closure.rs",
-          "artifact_sha256": "56b43627e87b7d6aed3d1a347857cfdacda87d4b41687cd483ce4934f30ceed8",
+          "artifact_sha256": "567b3680b24b4503d5356db35087dd72c91bdb56c1f754e425dc66cade81597a",
           "status": "partial",
           "acceptance_gate_ids": [
             "WS2-G5"
