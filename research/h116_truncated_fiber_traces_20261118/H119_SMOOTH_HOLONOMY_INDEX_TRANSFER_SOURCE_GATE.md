@@ -11,7 +11,7 @@ novelty, scalar-recovery, complexity or ECDLP claim. [pcc:unverified]
 
 ```text
 eee3179cde29c580dab9ca1146036b229a15fa7ebcf38911907ab4c4683b6b26  h119_smooth_holonomy_index_transfer.rs
-e678217b41243185540984e49a40a5b4e0162fb395b61be1171a14441be3c941  h119_smooth_holonomy_index_transfer_verify.rs
+50f9d52824d20b5f1dadb93a863dc0fc738167f4b2ef429b15195c2c0a72449c  h119_smooth_holonomy_index_transfer_verify.rs
 111457e26ea48b830d8e1424bb094c03dffc4d3bbca278e971ca5b4672220bf3  h119_smooth_holonomy_index_transfer_mutate.rs
 1686b2f614a0941dd23ea710e5261b9f80b3841a57a6db8b400b1b628eba8e70  h117_quadratic_trace_holonomy.rs
 2935b9c233fa039d9818c6c7e6893bc0959a2514fe095d35546f162b15086c45  h117_quadratic_trace_holonomy_verify.rs
@@ -27,6 +27,14 @@ e11cbe7db0416762bc4d4c982d9a3e009317e19ea65b5e41f01c90696ae9094f  H119_SMOOTH_HO
 
 The H119 producer and verifier compile the named H117 arithmetic with
 `include!`, so those exact bytes are part of the freeze.
+
+Custody erratum before qualified metric inspection: the first pushed verifier
+contained a population transcription `2504`; the actual frozen panel has
+`562+612+652+690=2516` nonzero targets. It refused two unread deterministic
+producer triples at that check. Only this verifier constant and the matching
+prose changed; the producer, panel, candidates, seeds and scoring remain at
+their original hashes. The refused hashes and failure are retained in the
+session log and result evidence. [pcc:unverified]
 
 ## Pre-run checks
 
@@ -67,7 +75,7 @@ total or verdict has been read. [pcc:unverified]
 Execute only after the commit containing these exact bytes is pushed. Retain:
 
 1. two byte-identical producer result/ledger/seed-receipt triples;
-2. two independent verifier passes reconstructing all 2,504 targets;
+2. two independent verifier passes reconstructing all 2,516 nonzero targets;
 3. exact selector/index/bit pair laws, H118/H117 controls, basis covariance,
    complete spectra, rational, pair-placebo and planted controls;
 4. both 4,096-replicate paired nulls, exact plus-one p-values and Holm result;

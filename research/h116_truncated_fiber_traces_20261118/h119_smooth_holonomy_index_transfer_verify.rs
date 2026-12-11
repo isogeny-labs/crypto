@@ -408,7 +408,7 @@ mod inherited {
             return Err("H119 seed receipt hash mismatch".to_string());
         }
         let rows = h119_parse_ledger(&ledger_text)?;
-        if rows.len() != 2504 {
+        if rows.len() != 2516 {
             return Err("H119 ledger population mismatch".to_string());
         }
         let master = h119_master()?;
