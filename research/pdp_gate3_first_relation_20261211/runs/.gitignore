@@ -1,0 +1,5 @@
+/controls-20261211T0726Z/
+# >>> artifacts: managed by tools/artifacts; bytes live in the store (see .artifacts.json)
+!.artifacts.json
+/controls-20261211T0726Z.tar.xz
+# <<< artifacts

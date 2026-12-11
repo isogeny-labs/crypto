@@ -1,0 +1,46 @@
+%PDF-1.4
+%PDP3
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 858 >>
+stream
+BT /F1 17 Tf 42 756 Td (PDP-gate 3 canonical RCB rational census) Tj ET
+BT /F1 10 Tf 42 710 Td 18 TL
+(9024 candidates; 168/168 reference encodings; 105768 field checks) Tj T*
+(Zero missing, spurious, field, numeric-RCB or target failures.) Tj T*
+(12 executed cells; 4 explicit skipped plants; 1092 numeric-RCB pair checks) Tj T*
+(System: two substituted general-a RCB additions; three free ordinates; degree <= 10.) Tj T*
+(Scope: local deterministic correctness/census only.) Tj T*
+(No F4, D_quot, first-relation or EKS performance result.) Tj T*
+(The finite whole-union kill is preserved; no asymptotic lower bound or PCC claim.) Tj T*
+(Raw archive and hashes: runs/controls-20261211T0726Z/SHA256SUMS.) Tj T*
+ET
+0.15 0.39 0.70 rg 42 170 500 24 re f
+0.18 0.50 0.22 rg 42 130 500 24 re f
+BT /F1 11 Tf 42 200 Td (Canonical RCB census: all controls pass) Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1225
+%%EOF

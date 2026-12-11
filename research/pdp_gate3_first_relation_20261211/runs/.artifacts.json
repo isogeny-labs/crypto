@@ -1,0 +1,6 @@
+{
+ "schema": "artifacts.manifest/v1",
+ "files": {
+  "controls-20261211T0726Z.tar.xz": {"sha256": "e1f37a696a4e5bd6d0f0901ac2269ff8af04c034ef5b81c630c371fb70855405", "bytes": 2120}
+ }
+}

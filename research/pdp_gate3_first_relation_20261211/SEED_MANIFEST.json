@@ -1,0 +1,22 @@
+{
+  "schema": "isogeny-labs/experiment-seeds/v1",
+  "study_id": "crypto-pdp-gate3-first-relation-20261211",
+  "randomized": false,
+  "master_seed": null,
+  "streams": [],
+  "prng": null,
+  "pairing": "deterministic identical public fixtures and target order on both arms; no arm-labelled streams",
+  "fixtures": [
+    {"p": 769, "a": 2, "b": 5, "r": 751},
+    {"p": 12289, "a": 2, "b": 28, "r": 12373}
+  ],
+  "m": 3,
+  "t_panel": [2, 3, 4, 5],
+  "base": "V=mu_(2^t), ascending canonical residues; smaller ordinate first, then negative",
+  "target_order": ["k1", "k2", "k3", "k4", "k5", "k6", "k7", "k8"],
+  "correctness_controls": ["plantG", "plantC", "plantI"],
+  "old_chart_order": ["G", "C", "I"],
+  "schedule": "increasing p, then t, then frozen target order; no randomized scheduling",
+  "replay": "bitwise mathematical outputs and counted-work records; wall/RSS diagnostics need not match",
+  "notes": "No random curve, target, base, solver, extraction, scheduling, or analysis stream exists. m=4 has no admitted inputs unless the protocol's m=3 acceptance rule fires."
+}

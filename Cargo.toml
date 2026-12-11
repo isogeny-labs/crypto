@@ -801,6 +801,22 @@ name = "pdp_union_check"
 path = "research/pdp_charted_union_extract_20261204/union_check.rs"
 
 [[example]]
+name = "pdp_gate3"
+path = "research/pdp_gate3_first_relation_20261211/native.rs"
+
+[[example]]
+name = "pdp_gate3_first"
+path = "research/pdp_gate3_first_relation_20261211/first.rs"
+
+[[example]]
+name = "pdp_gate3_analyze"
+path = "research/pdp_gate3_first_relation_20261211/analyze.rs"
+
+[[example]]
+name = "pdp_gate3_census_report"
+path = "research/pdp_gate3_first_relation_20261211/census_report.rs"
+
+[[example]]
 name = "projective_pairlift_cap_cold"
 path = "research/projective_pairlift_cap_20261129/native_sweep.rs"
 
