@@ -1,7 +1,7 @@
 {
   "schema_version": "ecdlp-audit-plan/v1",
   "record_state": "mock_non_authoritative",
-  "plan_uid": "urn:ecdlp-audit-plan:1:sha256:7db6bd24f1749cfdc1366c390ce1303ce7682d7a6bad52986690f8516eb2c825",
+  "plan_uid": "urn:ecdlp-audit-plan:1:sha256:b8275ccb40a5134a7e96688f10ca6b3c827c5319ae90661fead24fae77523296",
   "title": "Comprehensive elliptic-curve private-key recovery audit",
   "as_of": "2026-12-11",
   "authoritative": false,
@@ -348,9 +348,9 @@
         {
           "id": "WS2-D13",
           "kind": "implementation",
-          "description": "Current-PR typed transfer-closure core for ordered paths built from caller-supplied typed claims. It carries the named-subgroup origin, exact supplied current object and field identifiers, carrier, witness, scalar residue, and lineage across every edge; distinguishes execution-path from semantic-route identity; checks identifier equality, execution-domain, subgroup-domain, and recovery joins; aggregates the four-state obligation lattice; and records forward and reverse recovery order, modular multiplier, inverse, costs, and claim boundary. The core embeds a normalized replay request and content-bound request and path-certificate identities. It does not authenticate object or field definitions, evidence references, or curve arithmetic. Live corpus-to-edge adapters, CLI-envelope provenance, installed-package replay, catalog-wide paths, cryptanalysis-mirror parity, and independent review remain incomplete. This is structural composition infrastructure, not mathematical transfer evidence, construction-family coverage, a nonexistence result, a solver, or advantage evidence.",
+          "description": "Current-PR typed transfer-closure core for ordered paths built from caller-supplied typed claims. It carries the named-subgroup origin, exact supplied current object and field identifiers, carrier, witness, scalar residue, and lineage across every edge; distinguishes execution-path from semantic-route identity; checks identifier equality, execution-domain, subgroup-domain, cumulative exact-order scalar coprimality, and recovery joins; aggregates the four-state obligation lattice; and records forward and reverse recovery order, modular multiplier, inverse, costs, and claim boundary. The core embeds a normalized replay request and content-bound request and path-certificate identities. It does not authenticate object or field definitions, evidence references, or curve arithmetic. Live corpus-to-edge adapters, CLI-envelope provenance, installed-package replay, catalog-wide paths, cryptanalysis-mirror parity, and independent review remain incomplete. This is structural composition infrastructure, not mathematical transfer evidence, construction-family coverage, a nonexistence result, a solver, or advantage evidence.",
           "path": "src/cryptanalysis/transfer_closure.rs",
-          "artifact_sha256": "be3f5fee0d9bde03d113b10e93bd9115dcac58d3408b64239fcb5ccf630f34fc",
+          "artifact_sha256": "56b43627e87b7d6aed3d1a347857cfdacda87d4b41687cd483ce4934f30ceed8",
           "status": "partial",
           "acceptance_gate_ids": [
             "WS2-G5"
@@ -452,7 +452,7 @@
         {
           "id": "WS2-D22",
           "kind": "implementation",
-          "description": "Current-PR standalone curve-transfer-sweep command integration for typed compose, plan, run, frontier, merge and verification alongside the retained legacy experiment. It publishes honest batch-granularity capabilities, uses a distinct command-error schema and I/O exit semantics, rejects output/log aliasing with inputs, performs cheap structural rejection before provider replay, and emits deterministic attempt logs and artifacts. Hosted package execution and publication, run-receipt emission, authenticated live composition adapters, complete transitive source custody, mirror parity, independent review, and every solver or advantage claim remain open.",
+          "description": "Current-PR standalone curve-transfer-sweep command integration for typed compose, plan, run, frontier, merge and verification alongside the retained legacy experiment. It publishes honest batch-granularity capabilities, uses a distinct command-error schema and I/O exit semantics, performs cheap structural rejection before provider replay, and emits deterministic attempt logs and artifacts. The run command preflights direct and canonical-path collisions among its attempt log, shard output, plan, registry, and optional resume input, but collision-safe failure emission, same-inode hard-link detection, and output/input protection for the other commands remain open; callers must use distinct artifact paths. Hosted package execution and publication, run-receipt emission, authenticated live composition adapters, complete transitive source custody, mirror parity, independent review, and every solver or advantage claim remain open.",
           "path": "src/bin/curve_transfer_sweep.rs",
           "artifact_sha256": "be70509da2d2f2f737a6cb3a056cabd6c8eb60c3880c88d05cb7405ae76edb71",
           "status": "partial",

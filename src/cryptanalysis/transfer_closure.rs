@@ -1202,15 +1202,15 @@ pub fn compose_path(request: &ComposeRequest) -> Result<PathCertificate, Closure
             }
             TransportEffect::Unknown => (format!("unknown:{}", edge.edge_uid), BigUint::one()),
         };
+        let next_scalar = (&scalar * &scalar_factor) % &annihilator;
         if edge.subgroup_transport.exact_order.status == ClaimStatus::Supported
-            && scalar_factor.gcd(&annihilator) != BigUint::one()
+            && next_scalar.gcd(&annihilator) != BigUint::one()
         {
             return Err(ClosureError::RefutedTransport {
                 edge_uid: edge.edge_uid.clone(),
                 obligation: "exact_order_scalar_coprimality".to_owned(),
             });
         }
-        let next_scalar = (&scalar * &scalar_factor) % &annihilator;
         if edge.subgroup_transport.image_nonzero.status == ClaimStatus::Supported
             && next_scalar.is_zero()
         {
@@ -2032,6 +2032,32 @@ mod tests {
         );
         assert!(matches!(
             compose_path(&non_coprime_request),
+            Err(ClosureError::RefutedTransport { ref obligation, .. })
+                if obligation == "exact_order_scalar_coprimality"
+        ));
+
+        let mut non_coprime_start = state();
+        non_coprime_start.origin.annihilator_decimal = "6".to_owned();
+        non_coprime_start.scalar_mod_annihilator = "2".to_owned();
+        non_coprime_start.state_uid = derive_state_uid(&non_coprime_start).unwrap();
+        let preserve = edge(
+            "non-coprime-start",
+            "E0",
+            "J",
+            "F0",
+            DomainPredicate::AnyValidClass,
+            "image:non-coprime-start",
+            Some(1),
+        );
+        let non_coprime_start_request = ComposeRequest::new(
+            non_coprime_start,
+            vec![preserve],
+            ComposeMode::SupportedOnly,
+            BTreeSet::new(),
+            Vec::new(),
+        );
+        assert!(matches!(
+            compose_path(&non_coprime_start_request),
             Err(ClosureError::RefutedTransport { ref obligation, .. })
                 if obligation == "exact_order_scalar_coprimality"
         ));
