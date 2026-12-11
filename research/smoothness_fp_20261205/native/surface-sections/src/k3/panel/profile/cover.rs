@@ -1,6 +1,7 @@
 //! Adaptive certificates for specialization minima and covering heights.
 use super::*;
 mod audit;
+mod join;
 mod witness;
 mod words;
 type Minima = HashMap<Pt, (i32, Vec<Label>)>;
@@ -8,20 +9,10 @@ use std::collections::BTreeMap;
 
 pub(in crate::k3::panel) fn run(id: usize, m: &Model, rank: usize, product: i128, folder: &str) {
     let g = Geometry::new(m);
-    let f = g.short.f;
     let extra = Extra::new(m, &g, id);
     let lat = Lattice::certify(rank, product, extra.as_ref());
     let order = m.fixture.order;
-    let third = (1..3).map(|k| order * k + 1).find(|n| n % 3 == 0).unwrap() / 3;
-    let fibre = Fibre {
-        curve: g.short.fibre(0),
-        points: std::array::from_fn(|j| match j {
-            8 => value(f, &g.line, 0),
-            9 => extra.as_ref().map_or(INF, |e| affine(f, &e.p, 0)),
-            _ => value(f, &g.roots[j], 0),
-        }),
-        third: third as i64,
-    };
+    let fibre = Fibre::new(&g, extra.as_ref(), order);
     let mut cap = 0;
     let mut answers = HashMap::<Pt, (i32, Vec<Label>)>::new();
     let mut ops = 0;
@@ -57,8 +48,9 @@ pub(in crate::k3::panel) fn run(id: usize, m: &Model, rank: usize, product: i128
         cap = if cap == 0 { 4 } else { cap + 2 };
     }
     let targets = fibre.targets();
+    assert_eq!(targets.len(), order as usize);
     let mut words = words::Words::new(&lat, &atoms);
-    let selected = words.analyze(id, folder, &targets, cap, &answers);
+    let selected = words.analyze(id, folder, &fibre, &targets, cap, &answers);
     witness::write(
         id,
         folder,
@@ -68,4 +60,37 @@ pub(in crate::k3::panel) fn run(id: usize, m: &Model, rank: usize, product: i128
         &answers,
         &selected,
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn projected_ball_includes_boundary() {
+        let lat = Lattice::certify(9, 2048, None);
+        let mut v = [0; 10];
+        v[8] = 3;
+        v[0] = 3;
+        let h = lat.height(&v);
+        assert_eq!(h, 4 + 9 * 4 + 2 * 3);
+        // The norm-eight anti-invariant sections enter exactly at eight.
+        let a = [2, -1, -1, -1, -1, -1, -1, -1, 2, 0];
+        assert_eq!(lat.height(&a), 8);
+        assert!(!lat.through(6).contains(&a));
+        assert!(lat.through(8).contains(&a));
+        assert!(!lat.through(18).iter().any(|v| v[8].abs() == 3));
+        assert!(lat.through(20).iter().any(|v| v[8].abs() == 3));
+    }
+    #[test]
+    #[should_panic(expected = "unresolved complement")]
+    fn refuses_an_unbounded_shell() {
+        let lat = Lattice::certify(10, 10688, None);
+        lat.through(22);
+    }
+    #[test]
+    fn signed_extra_encoding() {
+        assert_eq!(join::code(&[]), "-");
+        assert_eq!(join::code(&[1, 36, 1000, -1000]), "0110rsrt");
+    }
 }

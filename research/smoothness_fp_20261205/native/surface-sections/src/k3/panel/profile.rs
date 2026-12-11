@@ -169,6 +169,20 @@ struct Fibre {
     third: i64,
 }
 impl Fibre {
+    fn new(g: &Geometry, extra: Option<&Extra>, order: u64) -> Self {
+        let f = g.short.f;
+        assert!(is_prime(order) && order > 3);
+        let third = (1..3).map(|k| order * k + 1).find(|n| n % 3 == 0).unwrap() / 3;
+        Self {
+            curve: g.short.fibre(0),
+            points: std::array::from_fn(|j| match j {
+                8 => value(f, &g.line, 0),
+                9 => extra.map_or(INF, |e| affine(f, &e.p, 0)),
+                _ => value(f, &g.roots[j], 0),
+            }),
+            third: third as i64,
+        }
+    }
     fn eval(&self, v: &Label, ops: &mut usize) -> Pt {
         let mut mul = |k: i64, q| {
             let n = k.unsigned_abs();
@@ -237,16 +251,7 @@ pub(super) fn record(i: usize, m: &Model, rank: usize, d: i128, folder: &str) {
     let extra = Extra::new(m, &g, i);
     let lat = Lattice::certify(rank, d, extra.as_ref());
     let order = m.fixture.order;
-    let third = (1..3).map(|k| order * k + 1).find(|n| n % 3 == 0).unwrap() / 3;
-    let fibre = Fibre {
-        curve: g.short.fibre(0),
-        points: std::array::from_fn(|j| match j {
-            8 => value(f, &g.line, 0),
-            9 => extra.as_ref().map_or(INF, |e| affine(f, &e.p, 0)),
-            _ => value(f, &g.roots[j], 0),
-        }),
-        third: third as i64,
-    };
+    let fibre = Fibre::new(&g, extra.as_ref(), order);
     let targets = fibre.targets();
     assert_eq!(targets.len(), order as usize);
     let labels = lat.ball();

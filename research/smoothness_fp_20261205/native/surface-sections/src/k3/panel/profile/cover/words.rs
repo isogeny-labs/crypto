@@ -13,6 +13,22 @@ pub(super) struct Words<'a> {
 }
 impl<'a> Words<'a> {
     pub(super) fn new(lat: &'a Lattice, atoms: &'a [Label]) -> Self {
+        // The signed exceptional sections plus N,N' generate the planted
+        // group, since T=N+N' supplies the missing residue class.
+        assert!(atoms.len() < 1000);
+        for j in 0..=9 {
+            if j == 9 && lat.h != 4 {
+                continue;
+            }
+            let mut basis = [0; 10];
+            basis[j] = if j < 8 { 3 } else { 1 };
+            assert!(atoms.contains(&basis));
+        }
+        assert!(atoms.contains(&[-2, 1, 1, 1, 1, 1, 1, 1, -1, 0]));
+        for a in atoms {
+            assert!(atoms.contains(&a.map(|x| -x)));
+            assert!(lat.h == 4 || a[9] == 0);
+        }
         let mut small = HashMap::from([([0; 10], vec![])]);
         for (i, &v) in atoms.iter().enumerate() {
             small.insert(v, vec![1 + i as i32]);
@@ -90,10 +106,13 @@ impl<'a> Words<'a> {
         &mut self,
         id: usize,
         folder: &str,
+        fibre: &Fibre,
         targets: &[Pt],
         cap: i32,
         answers: &Minima,
     ) -> HashMap<Pt, Label> {
+        let mut compact = String::from("x\theight\tword\n");
+        let mut requirements = HashMap::new();
         let mut selected = HashMap::new();
         let mut table = String::from(
             "x\ty\theight\tties\tmin_word\tmin_extra\tmin_pure\tlabel\tword\tfrontier\n",
@@ -125,6 +144,18 @@ impl<'a> Words<'a> {
             *hist.entry(n).or_insert(0usize) += 1;
             *pure.entry(p).or_insert(0usize) += 1;
             *extra.entry(k).or_insert(0usize) += 1;
+            requirements.insert(
+                q,
+                join::Need {
+                    length: n,
+                    extra: k,
+                    pure: p,
+                },
+            );
+            if q.inf || q.y <= fibre.curve.f.p / 2 {
+                let x = if q.inf { "O".into() } else { q.x.to_string() };
+                writeln!(compact, "{x}\t{h}\t{}", join::code(&w)).unwrap();
+            }
             selected.insert(q, v);
             let frontier = best_by_extra
                 .iter()
@@ -150,6 +181,29 @@ impl<'a> Words<'a> {
         println!("EXTREMAL {id} {hard:?}");
         std::fs::write(format!("{folder}/atoms-{id}.tsv"), dictionary).unwrap();
         std::fs::write(format!("{folder}/points-{id}.tsv"), table).unwrap();
+        let path = format!("{folder}/minima-{id}.tsv");
+        std::fs::write(&path, compact).unwrap();
+        join::readback(&path, fibre, self.lat, self.atoms, answers);
+        join::check(
+            fibre,
+            self.lat,
+            self.atoms,
+            targets,
+            answers,
+            &requirements,
+            false,
+        );
+        if self.lat.h > 4 {
+            join::check(
+                fibre,
+                self.lat,
+                self.atoms,
+                targets,
+                answers,
+                &requirements,
+                true,
+            );
+        }
         selected
     }
 }

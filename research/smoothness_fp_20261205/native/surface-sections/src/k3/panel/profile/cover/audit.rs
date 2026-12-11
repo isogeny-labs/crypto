@@ -91,9 +91,8 @@ pub(super) fn check(
     gram[8][7] = 4;
     for i in 0..7 {
         points[i] = value(f, &g.roots[i], 0);
-        for j in 0..=i {
-            gram[i][j] = if i == j { 4 } else { 2 };
-        }
+        gram[i][..i].fill(2);
+        gram[i][i] = 4;
         gram[8][i] = i64::from(pairing(f, &g.line, &g.roots[i]));
         gram[7][i] = gram[8][i] + i64::from(pairing(f, &g.other, &g.roots[i]));
     }

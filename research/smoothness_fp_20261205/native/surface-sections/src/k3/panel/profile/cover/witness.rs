@@ -43,7 +43,7 @@ fn reconstruct(f: Fp, h: usize, samples: &[(u64, Pt)]) -> Triple {
 fn verify(g: &Geometry, h: usize, q: Pt, p: &Triple) {
     let f = g.short.f;
     let [x, y, z] = p;
-    assert!(h >= 4 && h % 2 == 0);
+    assert!(h >= 4 && h.is_multiple_of(2));
     assert_eq!(
         (x.len(), y.len(), z.len()),
         (h + 1, 3 * h / 2 + 1, h / 2 - 1)
