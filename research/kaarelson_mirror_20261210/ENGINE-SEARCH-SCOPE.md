@@ -107,3 +107,75 @@ count) rather than the per-witness accept.
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; the p=13 measurement
 is a reference-based brute-force baseline (netlib + brute_force group law);
 toy/development tier; single host.
+
+## 7. Refinement (iteration 46): the reference's count is brute-force; the ETH engine is the efficient path
+
+The iteration-46 investigation + measurement (p=37, a=2, b=5, m=2) refines
+section 1:
+
+- **The reference's counting (check_network.py Part 1) is brute-force
+  enumeration + witness verification**, not an efficient network-value
+  evaluation. Its count `Z` is computed as (check_network.py:71-75):
+  ```
+  Z = 0
+  for tup in tups:            # tups = bf.distribution(R) — ALL generic tuples
+      w = sp.witness(tup)     # enumerating the factor base, summing to R
+      Z += sim.accept(w)      # native witness verification per tuple
+  ```
+  i.e. Z = the sum of `sim.accept(witness(tup))` over the brute-force
+  enumerated tuples (`bf.distribution` enumerates all m-tuples of factor-base
+  points and groups by sum). Measured: p=37, m=2, target R=(18,8) with 4
+  generic decompositions — **Z = 4 = want** (the brute-force prefix count),
+  validating the witness-accept correspondence and the count.
+- **The efficient p^{o(1)} count is the Lean network value**, stated by
+  `edge_value` (L56_EdgeCount.lean:67) and `forced_value`
+  (L35_Forced.lean:13,150: "Net.value of a forced network with 0/1 local
+  checks = the number of assignments of the free variables") — the ETH
+  counting-engine construction. It is NOT natively implemented in the
+  reference (netlib/check_network only brute-force verify).
+- **Implication for the native counting oracle:** the mirror-size acceptance-
+  rate test (obligation 3) needs the ETH engine — the network value evaluated
+  as a counting circuit (the free-variable aggregation over the forced
+  network), not the per-witness accept. The building blocks are native
+  (the iteration-38 bignum field, the iteration-36-40 gate machinery, the
+  iteration-41-44 witness computation); the new piece is the value
+  aggregation: evaluating the forced network so its value = the count of
+  free-variable assignments passing the local checks, in p^{o(1)}.
+- **The brute-force contraction does NOT scale** (~(2B)^m ~ p tuples for
+  B ~ p^{1/m}); the ETH engine's p^{o(1)} is what makes the engine
+  subexponential (Theorem 2(ii)).
+
+All [pcc:unverified][SCRATCH-UNCERTIFIED]; the p=37 measurement is
+reference-based (netlib + brute_force); toy/development tier; single host.
+
+## 8. Native counting-oracle interface (iteration 47 plan)
+
+The native ETH counting engine, scoped from sections 1-7. The interface:
+
+```text
+// The counting oracle: Zc m x prefix = the number of generic decompositions
+// R = P_1+...+P_m (x(P_i) < B) whose encoded string (x-bits + sign bits,
+// each x_i on ell = bitlen(B-1) bits) starts with `prefix`. This is the
+// edge network's .value (edge_value, L56_EdgeCount.lean:67), computed as
+// the ETH counting-engine value -- the count of free-variable assignments
+// of the forced network passing the 0/1 local checks (forced_value,
+// L35_Forced.lean:150) -- in p^{o(1)}, NOT the brute-force contraction of
+// section 7.
+fn counting_oracle(p: &Big, a: &Big, b: &Big, m: u64, R: &(Big, Big),
+                   prefix: &[bool], par: &Par) -> usize
+
+// The lexLeast search (L61_Final.lean:38-40): the prefix walk, querying the
+// counting oracle for which extension (π++[false], π++[true]) has a
+// completion, over m*(L+1)+1 steps; returns the least decomposition or None.
+fn lex_least(p: &Big, a: &Big, b: &Big, m: u64, R: &(Big, Big),
+             par: &Par) -> Option<Vec<(Big, Big)>>
+```
+
+The new piece versus the landed native chain (iterations 35-44) is the value
+aggregation: the gate machinery (iteration 36-40) and bignum field (iteration
+38) evaluate ONE witness; the counting engine evaluates the forced network so
+its value = the count of free-variable assignments. The witness computation
+(iteration 41-44) supplies the per-assignment constraint checks that the
+local checks (0/1) of the forced network reuse.
+
+All [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier; single host.
