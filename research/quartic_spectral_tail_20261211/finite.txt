@@ -1,0 +1,48 @@
+k=4 cap_power=8/27 w_at_third=13/48 slack=1/1200 cap_residual=-1/576 edge=4/9
+r=149 L=2 primitive=2
+  k4 integer=70 modular=70 principal=256 A4=10104
+  moments=[292, 872, 2896, 10104, 36272, 132656] strict_wrap_cases=0
+  modes=60 high_peak_upper=932782671 small_energy_upper=2510874790462653348
+  uniform=11246/148 point=17272/209 full=140
+r=149 L=3 primitive=2
+  k4 integer=639 modular=639 principal=6561 A4=88011
+  moments=[435, 2139, 13035, 88011, 629595, 4673571] strict_wrap_cases=0
+  modes=26 high_peak_upper=730981339 small_energy_upper=8000555635142527500
+  uniform=16212/148 point=25005/209 full=193
+r=397 L=2 primitive=5
+  k4 integer=70 modular=70 principal=256 A4=27464
+  moments=[788, 2360, 7856, 27464, 98768, 361808] strict_wrap_cases=0
+  modes=170 high_peak_upper=4963119679 small_energy_upper=366974672016509964014
+  uniform=75450/396 point=202559/993 full=373
+r=397 L=4 primitive=5
+  k4 integer=4096 modular=4096 principal=65536 A4=1556480
+  moments=[1568, 12416, 130544, 1556480, 19822208, 262781360] strict_wrap_cases=0
+  modes=48 high_peak_upper=3131751796 small_energy_upper=1692467464880118513662
+  uniform=143304/396 point=379079/993 full=534
+r=881 L=2 primitive=3
+  k4 integer=70 modular=70 principal=256 A4=61344
+  moments=[1756, 5264, 17536, 61344, 220736, 809024] strict_wrap_cases=0
+  modes=367 high_peak_upper=7497130885 small_energy_upper=1918336050777700604176
+  uniform=67774/880 point=51541/505 full=175
+r=881 L=5 primitive=3
+  k4 integer=10753 modular=10753 principal=390625 A4=9072015
+  moments=[4375, 42495, 569575, 9072015, 159550775, 2983967775] strict_wrap_cases=1
+  modes=50 high_peak_upper=8829503049 small_energy_upper=12188450667275129991498
+  uniform=155138/880 point=104521/505 full=483
+r=17 L=4 primitive=3
+  k4 integer=4096 modular=4918 principal=65536 A4=13152
+  moments=[48, 256, 1728, 13152, 106528, 891136] strict_wrap_cases=4
+  modes=0 high_peak_upper=0 small_energy_upper=7680000000000
+  impulse uniform=8/16 full=1
+r=31 L=5 primitive=3
+  k4 integer=10753 modular=15265 principal=390625 A4=67325
+  moments=[125, 845, 7085, 67325, 691805, 7479605] strict_wrap_cases=4
+  modes=0 high_peak_upper=0 small_energy_upper=37500000000000
+  impulse uniform=10/30 full=1
+r=97 L=8 primitive=5
+  k4 integer=178032 modular=276180 principal=16777216 A4=9736064
+  moments=[704, 11264, 288320, 9736064, 379071104, 15790628864] strict_wrap_cases=4
+  modes=2 high_peak_upper=1328509 small_energy_upper=590954245424920
+  impulse uniform=16/96 full=1
+aligned r=17 L=2 character=8 constant=2
+  modes=5 high_peak_upper=200002 small_energy_upper=64
