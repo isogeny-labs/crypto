@@ -369,3 +369,238 @@ the validation to the M=288 mirror size (L=4096).
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; bignum field mod 2^M+1 (iteration 38 layer), bignum two's-
 complement carry chain.
+
+## Iteration 41 addendum — native witness computation mod p (obligation-3 enabler)
+
+`engine_witness_big.rs` + `crosscheck_witness_big.py` +
+`witness_big_testvectors.txt`: the bignum arithmetic mod p and the native
+Spec.witness — the enabler for the obligation-3 acceptance-rate test.
+
+- **Bignum mod-p library** (sign-magnitude SB; unsigned long division is
+  binary shift-subtract, O(bits*N), correct at the cross-check sizes): mul
+  (schoolbook), exact division by p (all the q-quotients and qc have
+  numerators divisible by p — on-curve / chord / sum identities), Python
+  modulo (dx, sx, sy — result in [0, p)), modular inverse (extended Euclid
+  with signed coefficient tracking).
+- **Native Spec.witness** (netlib.py lines 137-168): u_i = x_i^2,
+  qc/q0-q3 quotients (exact division + O), modinv chord slopes, mod-python
+  reductions, the per-variable range check 0 <= v < 2^{d*nd} (native nd_map
+  from the Spec bit-width formulas), returning None on dx == 0 or range
+  failure.
+- **Cross-check: LIB 160/160, WITNESS 5/5, 0 mismatches.** LIB: MUL / exact
+  DIV / MOD / INV on random values at L = 16/32/64 (frozen seed 20261210).
+  WITNESS: valid decompositions at L = 32/64, m in {2,3} (witness values
+  match the reference exactly) + dx=0 cases (both return None).
+- **Bugs found and fixed during the cross-check:** the extended-Euclid
+  coefficient update was s - q*old_s instead of old_s - q*s (INV returned 0);
+  the WITNESS token parse started at 9+2m instead of 8+2m (skipped the first
+  sorted witness token).
+
+**Remaining (named):** the mirror-size witness run (the binary long division
+is O(bits*N) — slow at L=16384; a faster divisor (Barrett/Montgomery or a
+precomputed reciprocal) is needed for the acceptance-rate run at mirror
+sizes), the L=16384 gate-level confirmation (prime-sharing dumper), and the
+obligation-3 acceptance-rate test itself (the engine search + this witness
+verification).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, binary long division.
+
+## Iteration 42 addendum — mirror-size witness validation (L=4096)
+
+`crosscheck_witness_big.py` (extended) + `witness_big_testvectors.txt`: the
+native witness computation validated at a mirror size.
+
+- **Extended the witness cross-check to L=4096** (a mirror size, 64-limb p)
+  with prime-sharing (one prime34 per L, shared across m — the L=16384 prime
+  generation dominates, so sharing halves it).
+- **Cross-check: LIB 160/160, WITNESS 9/9, 0 mismatches** at L = 32, 64,
+  4096, m in {2,3}: valid decompositions (witness values match the reference
+  exactly) + dx=0 cases (both None). The witness computation reaches a mirror
+  size with the actual bignum widths.
+- The binary long division is tolerable at L=4096 (the witness computation is
+  fast; the run time is dominated by prime and point generation).
+
+**Remaining (named):** the L=16384 witness run (the prime generation is ~30
+min — staged), a more efficient divisor (Barrett/reciprocal, replacing the
+O(bits*N) binary long division) for the acceptance-rate run at mirror sizes
+(many witnesses), and the obligation-3 acceptance-rate test itself (the
+engine search + this witness verification at the chosen m*).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, binary long division.
+
+## Iteration 43 addendum — efficient divisor: in-place binary long division
+
+`engine_witness_big.rs` (divmod_unsigned rewritten): the O(bits*N) binary
+long division rewritten with an IN-PLACE remainder — the shift and subtract
+write into a fixed buffer instead of allocating a new Vec per bit. The
+per-division cost is unchanged asymptotically (O(bits*N) limb ops) but the
+per-bit Vec allocation (the dominant cost at the mirror sizes: ~32768
+allocations per division at L=16384) is eliminated.
+
+- **Validated identical:** LIB 160/160, WITNESS 9/9, 0 mismatches at
+  L = 32/64/4096, m in {2,3} — the in-place division gives the same
+  quotient/remainder as the allocating version on every test vector.
+- The now-unused `shl_limbs` helper was removed (build clean, no warnings).
+
+This is the efficient-divisor piece of the named next step; it unblocks the
+acceptance-rate run at the mirror sizes (many witnesses, where the
+allocation overhead dominated). The L=16384 witness run with the
+prime-sharing dumper is staged next (the prime generation is ~30 min).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, in-place binary long division.
+
+## Iteration 44 addendum — mirror-size witness confirmation complete (L=16384)
+
+`crosscheck_witness_big.py` (L=16384 re-added, prime-sharing) +
+`witness_big_testvectors.txt` (171 vectors): the native witness computation
+validated at the largest mirror size, completing the mirror-size witness
+confirmation (L=32/64/4096/16384).
+
+- **The L=16384 witness run** (prime-sharing dumper: one sympy prime per L,
+  shared across m — the L=16384 prime generation is the ~7-30 min bottleneck;
+  the witness computation itself is fast with the iteration-43 in-place
+  divisor).
+- **Cross-check: LIB 160/160, WITNESS 11/11, 0 mismatches** at
+  L = 32 (d=17), 64 (d=33), 4096 (d=129), 16384 (d=513), m in {2,3}: valid
+  decompositions (witness values match the reference exactly, including the
+  257-limb p and ~2^16384 witness values at L=16384) + dx=0 cases (both
+  None). The mirror-size witness confirmation is complete.
+- The test-vector file is 289 KB (the L=16384 witness values are ~2^16384,
+  ~4096 hex digits each); under the 10 MiB large-files limit.
+
+With this, the T3 obligation-1 native engine chain is complete at the mirror
+sizes: node count (76/76), TM2 envelope, call structure 2^{o(L)}, gate-level
+Sim with bignum carry chain (60/60 at L=64-4096), and the witness
+computation (11/11 at L=32-16384).
+
+**Remaining (named):** the obligation-3 acceptance-rate test (the engine
+search + this witness verification at the chosen m*), the full cost data at
+>= 8 sizes (T3 obligation 2), and the Lean conditional complexity theorem
+(T3 obligation 4).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; sign-magnitude bignum, in-place binary long division.
+
+## Iteration 45 addendum — engine search / counting oracle scope + p=13 baseline
+
+`ENGINE-SEARCH-SCOPE.md` (new): the scope of the engine search / counting
+oracle — the critical path for T3 obligations 2-3 (acceptance-rate test,
+full cost data). Investigation-grounded; the engine search is not yet
+implemented.
+
+- **The counting mechanism (key fact):** `edge_value`
+  (L56_EdgeCount.lean:67) states the edge network's `.value` = the
+  cardinality of satisfying assignments — i.e. `Zc m x τ` = the count of
+  decompositions with prefix τ = the network value. The counting oracle
+  query "does a decomposition with prefix τ exist?" (`Zc m x τ > 0`) is the
+  network value's positivity. This is the object the native engine search
+  must compute — distinct from the witness verification (iterations 41-44,
+  which check ONE decomposition).
+- **The lexLeast walk** (L61_Final.lean): the prefix walk (m*(L+1)+1 steps,
+  querying the counting oracle for which extension has a completion) — the
+  search structure over the counting oracle.
+- **Brute-force baseline (measured, p=13 a=2 b=3 m=2, B=4):** base points
+  (x<B): 4; |E(F_13)| = 18; **sumset size 6; base-curve acceptance
+  |sumset|/|G| = 6/18 = 0.333** (reference netlib + brute_force group-law
+  sum). The brute-force oracle does NOT scale (~(2B)^m tuples); the counting
+  network computes the same count in p^{o(1)} (Theorem 2(ii)).
+- **Base-curve vs random-model subtlety (for H2):** the p=13 number (0.333)
+  is the base-curve acceptance; Theorem 3's c_m(κ) is the random-model
+  coverage (m=2, κ=1: 1/155648 ≈ 6.4e-6) — different objects, coinciding
+  only model-averaged asymptotically. The H2 acceptance-rate test must
+  measure over the models, not the base-curve sumset.
+- **Implementation plan (iteration 46+):** (1) the native counting oracle
+  (the edge-network value — the ETH counting-engine construction, reusing the
+  iteration-38 bignum field + iteration-36-40 gate machinery); (2) the
+  lexLeast walk; (3) the H2 acceptance-rate test over the models at m*;
+  (4) the full cost data (Nd x T + linear algebra) at >= 8 sizes.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; the p=13 measurement is reference-based (netlib + brute_force).
+
+## Iteration 46 addendum — counting-mechanism finding: the reference's count is brute-force
+
+`ENGINE-SEARCH-SCOPE.md` §7 (refinement) + the p=37 measurement:
+
+- **Finding:** the reference's counting (check_network.py Part 1) is
+  **brute-force enumeration + witness verification** — `Z = Σ
+  sim.accept(witness(tup))` over the brute-force enumerated tuples
+  (`bf.distribution`), NOT an efficient network-value evaluation. Measured:
+  p=37, a=2, b=5, m=2, target R=(18,8), 4 generic decompositions —
+  **Z = 4 = want** (the brute-force prefix count).
+- **The efficient p^{o(1)} count is the Lean network value** (`edge_value`
+  L56_EdgeCount.lean:67, `forced_value` L35_Forced.lean:150 — the ETH
+  counting-engine construction), NOT natively implemented in the reference.
+- **Implication:** the mirror-size acceptance-rate test (obligation 3) needs
+  the ETH engine — the network value as a counting circuit (the free-variable
+  aggregation over the forced network), not the per-witness accept. The
+  building blocks are native (iteration-38 bignum field, iteration-36-40 gate
+  machinery, iteration-41-44 witness); the new piece is the value
+  aggregation. The brute-force contraction does NOT scale (~(2B)^m ~ p
+  tuples).
+
+This refines the iteration-45 scope: the counting oracle is scoped to the
+ETH engine (network value), with the brute-force contraction as the
+small-size baseline only.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; p=37 measurement reference-based.
+
+## Iteration 47 addendum — native counting-oracle building block (m=2)
+
+`engine_count.rs` + `crosscheck_engine_count.py` + `engine_count_validation.txt`:
+the first native piece of the counting oracle — the m=2 decomposition count
+via factor-base enumeration + the elliptic group law.
+
+- **Native m=2 counting oracle** (engine_count.rs): the factor-base
+  enumeration (points with x < B, modular sqrt by enumeration at small p) +
+  the elliptic group law (point addition, doubling, negation, point at
+  infinity; clean i128 modular helpers) + the generic ordered-pair count
+  Zc(R) = |{(P0,P1) in F^2 : P0+P1 = R, x(P0) != x(P1)}|.
+- **Cross-check: 141/141 curve points, 0 mismatches** vs the reference
+  brute-force generic count (brute_force.distribution) at p=37 (a=2,b=5),
+  p=13 (a=2,b=3), p=101 (a=3,b=7), all m=2 — every curve point R: native
+  Zc(R) == reference len(gen[R]). This validates the native group law +
+  factor-base enumeration, the building blocks the ETH counting engine and
+  the lexLeast walk require.
+- **Scope (honest):** this is the m=2 building block (O(|F|^2) enumeration),
+  NOT the efficient ETH engine (the edge network value, p^{o(1)}, per
+  edge_value/forced_value) and NOT the lexLeast prefix walk. The general-m
+  count, the lexLeast walk, and the mirror-size (p ~ 2^L) counting need the
+  ETH engine — scoped in ENGINE-SEARCH-SCOPE.md §7-§8, for iteration 48+.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 group law (p < 2^63); enumeration sqrt (small p).
+
+## Iteration 48 addendum — general-m counting oracle via DP over partial sums
+
+`engine_count.rs` (general-m DP) + `crosscheck_engine_count.py` +
+`engine_count_validation.txt`: the native counting oracle extended from the
+iteration-47 m=2 building block to general m, via the DP over partial sums.
+
+- **General-m counting oracle** (engine_count.rs `count_zc`): count[t][S] =
+  the number of generic t-tuples of factor-base points with partial sum S;
+  the generic condition (brute_force.distribution): for each k >= 1 the
+  partial sum before adding P_k must be affine (not O) and x != x(P_k).
+  count[0][O] = 1; count[t][S'+P] += count[t−1][S'] for P in F with the
+  condition (t == 1: S' = O, no condition; t >= 2: S' affine, x(S') != x(P)).
+  Zc(R) = count[m][R]. Group elements are Option<Pt> (None = O).
+- **Cross-check: 360 checks, 0 mismatches.** m=2 reproduces the iteration-47
+  141/141 (all curve points at p=37/13/101) — the DP agrees with the pair
+  enumeration; general m=2/3/4 at p=37/101/251 (selected R, nonzero + zero
+  counts): 219 further checks, all matching the reference
+  (brute_force.distribution).
+- **Complexity:** O(m·|G|·|F|) — efficient for large m at moderate p (the
+  iteration-34 m* ~ 3..141). The DP state space is |G| ~ p, so the mirror
+  sizes (p ~ 2^L, L up to 16384) still need the ETH engine (the edge network
+  value, p^{o(1)}) — the DP is the moderate-p step, not the mirror-size count.
+
+**Scope (honest):** the general-m DP count for moderate p, NOT the ETH engine
+(mirror sizes) and NOT the lexLeast prefix walk. The ETH engine + lexLeast
+walk + the H2 acceptance-rate test over the models at m* are iteration 49+.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 group law (p < 2^63); HashMap DP.
