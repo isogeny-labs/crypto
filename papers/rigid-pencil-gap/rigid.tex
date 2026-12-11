@@ -64,8 +64,9 @@ promises are outside this input-to-output metric. All bounds are analytic.
 
 The point of comparison is the fixed algorithm in
 \href{https://github.com/isogeny-labs/crypto/pull/7834}{the sparse rank study}.
-Its equal-factor witness admits a swap. We break that symmetry and count
-successful presentations over the full generator group.
+That study used constants 1 and 2 and excluded diagonal symmetries.
+Here we choose constants to exclude every geometric projectivity except
+the identity. Section 3 uses equal constants only as a control.
 \input{geometry}
 \input{work}
 \input{density}

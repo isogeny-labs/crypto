@@ -91,7 +91,12 @@ hits alone force $\Omega(d^7)$ writes plus cancellations. Each merge uses
 $O(W)$ comparisons and entries, so arbitrary later fill-in gives at most
 $O(d^7)$ support work. Setup conversion tests $2\binom{d+2}2$ coefficients
 and successful reversal checks the same number. Key and field checks
-are separate from the field counts.
+are separate from the field counts. In the given arm, probes and leading
+cancellations total $O(d^5)$, from the bound on hits plus one final
+probe per row. Each visit entails a zero test. Key comparisons, all
+deletions and new keys inserted by fill each cost at most $O(d^7)$
+in aggregate. In the centered arm all these counts are $O(d^3)$.
+No lower bound on fill alone is needed.
 
 At the final degree, the first $B_*$ pivots alone retain $\Omega(d^4)$
 entries in the given frame. With the current and merge-output rows, all
