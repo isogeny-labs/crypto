@@ -1,0 +1,43 @@
+controls=ok
+p=257 width=66178 kept=62 bins=0 tail_width=62
+  raw=2 bad=0 full=2 tail=2 same=0 cross=0 edge=0 outside=2
+  complete_raw=0 bad_tail=0 bad_same=0
+  m=1 low=0 high=0 area=0 error=0
+  m=4 low=0 high=0 area=0 error=0
+  m=16 low=0 high=0 area=0 error=0
+  local=258/84 expected=1469.758 full_ratio=0.001361 same_ratio=0.000000 no_local_ratio=0.004180
+p=521 width=387235 kept=173428 bins=58 tail_width=994
+  raw=4367 bad=8 full=4359 tail=22 same=2127 cross=2170 edge=40 outside=38
+  complete_raw=4345 bad_tail=0 bad_same=5
+  m=1 low=2132 high=6474 area=1025120130 error=512473848
+  m=4 low=3791 high=4863 area=1025120130 error=127989180
+  m=16 low=4224 high=4484 area=1025120130 error=31868100
+  local=522/168 expected=9746.824 full_ratio=0.447223 same_ratio=0.436450 no_local_ratio=1.389584
+p=1153 width=2821326 kept=2237297 bins=228 tail_width=5861
+  raw=42406 bad=32 full=42374 tail=129 same=21094 cross=21027 edge=124 outside=106
+  complete_raw=42277 bad_tail=0 bad_same=21
+  m=1 low=21115 high=63446 area=43675896828 error=21836832696
+  m=4 low=36861 high=47566 area=43675896828 error=5457534768
+  m=16 low=40938 high=43576 area=43675896828 error=1362710856
+  local=1154/576 expected=53632.179 full_ratio=0.790085 same_ratio=0.786617 no_local_ratio=1.582914
+p=2039 width=11733378 kept=11362764 bins=493 tail_width=15383
+  raw=488835 bad=266 full=488569 tail=635 same=244022 cross=242928 edge=984 outside=975
+  complete_raw=488198 bad_tail=2 bad_same=96
+  m=1 low=244118 high=732942 area=522353989573 error=261171321096
+  m=4 low=427345 high=549315 area=522353989573 error=65284320108
+  m=16 low=472950 high=503421 area=522353989573 error=16312571340
+  local=2040/512 expected=504922.799 full_ratio=0.967611 same_ratio=0.966572 no_local_ratio=3.855326
+p=4099 width=67231812 kept=67231812 bins=1023 tail_width=113805
+  raw=2213972 bad=559 full=2213413 tail=3659 same=1105072 cross=1101529 edge=3153 outside=3171
+  complete_raw=2210310 bad_tail=3 bad_same=269
+  m=1 low=1105341 high=3316892 area=8807023524519 error=4403478203256
+  m=4 low=1933998 high=2486945 area=8807023524519 error=1100819213076
+  m=16 low=2130910 high=2289385 area=8807023524519 error=275154468600
+  local=4100/1600 expected=2213886.150 full_ratio=0.999786 same_ratio=0.998310 no_local_ratio=2.561952
+p=8191 width=379509221 kept=379509221 bins=2047 tail_width=140758
+  raw=11747485 bad=1558 full=11745927 tail=4478 same=5870321 cross=5858895 edge=12233 outside=12287
+  complete_raw=11743006 bad_tail=1 bad_same=773
+  m=1 low=5871094 high=17613697 area=140615576390191 error=70307598510864
+  m=4 low=10275924 high=13210683 area=140615576390191 error=17576615102904
+  m=16 low=11375985 high=12109682 area=140615576390191 error=4393869250914
+  local=8192/4096 expected=11750664.731 full_ratio=0.999597 same_ratio=0.999147 no_local_ratio=1.999194
