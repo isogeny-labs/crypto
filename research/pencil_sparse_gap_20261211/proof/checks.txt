@@ -1,0 +1,13 @@
+'PencilGap.triangleCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PencilGap.triplesCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PencilGap.hitsCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PencilGap.throughCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PencilGap.workLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+toolchain pin: leanprover/lean4:v4.34.1
+ok    PencilGap.hitsCount  [propext, Classical.choice, Quot.sound]
+ok    PencilGap.throughCount  [propext, Classical.choice, Quot.sound]
+ok    PencilGap.triangleCount  [propext, Classical.choice, Quot.sound]
+ok    PencilGap.triplesCount  [propext, Classical.choice, Quot.sound]
+ok    PencilGap.workLower  [propext, Classical.choice, Quot.sound]
+audited 5 theorems in [HitCount]; 0 failing, 0 trusted (native_decide)
+PASS

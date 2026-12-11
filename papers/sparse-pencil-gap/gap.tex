@@ -1,0 +1,158 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,xcolor}
+\definecolor{ink}{HTML}{183753}
+\definecolor{accent}{HTML}{006760}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{accent}#1}\par\smallskip}
+\newcommand{\source}[2]{\href{https://github.com/isogeny-labs/crypto/blob/3a4c4bb900404fd7a69bd632646d1dde5e03eafd/research/pencil_sparse_gap_20261211/#1}{#2}}
+\newcommand{\topline}[1]{\noindent{\footnotesize\bfseries\color{accent}COMPUTATIONAL ALGEBRA\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{A quartic presentation gap for sparse Macaulay ranks}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\topline{01}
+{\LARGE\bfseries A quartic presentation gap for\\[3pt] sparse Macaulay ranks\par}
+\textit{Anonymous \hfill December 2026}
+
+Two equivalent presentations of a plane pencil can give the same graded
+dimensions and very different arithmetic costs. We show that even when
+elimination skips zeros, a fixed coordinate change can reduce the work
+from order $d^7$ to order $d^3$. The cost includes finding and checking
+the change. The mechanism is already present in the first block of pivots.
+
+\head{1. Problem and scope}
+Over a prime field of characteristic $p>d\ge3$, take two degree-$d$
+ternary forms defining a reduced projective complete intersection with
+geometrically smooth generic pencil member. Return the base quotient's
+Hilbert function through degree $2d-2$. All policies receive identical
+coefficient arrays. Write the ordered pair as $(F,G)$. The
+\source{PROTOCOL.md}{specification} fixes three choices.
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Use the supplied pair.
+\item Replace $G$ by $F+G$ and check by subtracting $F$.
+\item Divide the coefficients of $XY^{d-1}$ and $Y^{d-1}Z$ in $G$ by
+$d$ times its $Y^d$ coefficient to obtain $a,b$. Substitute $Y-aX-bZ$
+in both forms. Check every coefficient by reversing the shifts.
+On zero denominator retain the input and charge the attempt.
+\end{itemize}
+
+In degree $n=d+k$, $0\le k\le d-2$, insert the degree-$k$ monomial
+multiples of the first form, then those of the second, in descending
+lexicographic order $X>Y>Z$. Use the same order on columns. At a new
+leading key invert once and scale every nonzero entry. At an existing
+key subtract the normalized pivot times the leading coefficient, paying
+one multiplication and one subtraction per nonzero pivot entry, including
+the leading key. Delete zeros. Check pivot keys, units and dimensions.
+Every field addition, subtraction, multiplication and inversion costs one.
+Key operations, zero tests and memory are separate quantities.
+
+\head{2. The ratio}
+Let $Q_d$ be the supremum of the largest divided by the smallest policy
+cost for a common input, over the fields and pairs above. We obtain
+\[
+ \frac1{500}-o(1)\ \le\ Q_d/d^4\ \le\ \frac{71}{140}+o(1).
+\]
+Indeed $R=2\binom{k+2}{2}$ rows on $W=\binom{n+2}{2}$ columns are independent.
+A relation $CF+DG=0$ forces $F\mid D$ by coprimality, impossible for
+nonzero $D$ of degree $k<d$. Thus the dimension is $W-R$, or $W$ below
+degree $d$. This formula alone suffices under the promise. Our bounds
+concern the specified elimination, which also returns the leading keys.
+\newpage
+\topline{02}
+\head{3. Uniform upper bound}
+Each independent row costs at least one inversion and one multiplication.
+It can hit any earlier pivot at most once. Thus a degree costs between
+$2R$ and $2W\binom R2+R(W+1)=R^2W+R$ operations. Setup costs $O(d^3)$.
+Summing the two bounds gives leading terms $\frac23d^3$ and
+$\frac{71}{210}d^7$, respectively. The latter coefficient is
+$\int_0^1 t^4(1+t)^2/2\,dt$. This proves the upper bound even with
+maximal fill-in among the later pivots.
+
+\head{4. The witness and its geometry}
+Let $U=X+Y+Z$ and supply the ordered pair
+\[
+ A=X^d-XZ^{d-1}-Z^d,\quad G=U^d-UZ^{d-1}-2Z^d,\quad F=A-G/2 .
+\]
+In the coordinates $X,U,Z$ the base in $Z=1$ is the product of the root
+sets of $h_c(T)=T^d-T-c$ for $c=1,2$. There is no point at infinity.
+A repeated root would satisfy $T=-dc/(d-1)$ and $dT^{d-1}=1$.
+Exclude primes dividing $D_c=d(-dc)^{d-1}-(d-1)^{d-1}$. Both integers
+are nonzero by absolute values. There are now $d^2$ simple geometric points.
+
+For transcendental $t$, an affine singularity of $A+tG$ would force
+both derivatives to vanish. The coordinates would be algebraic over the
+constant field, hence $A+tG=0$ would imply $A=G=0$, contradicting
+simplicity. At infinity the $X,U$ partials cannot both vanish.
+The invertible mixture preserves the base ideal and reparametrizes the
+pencil. A diagonal projective symmetry in $X,U,Z$ would scale each root
+set by some $r$. Comparing constant and linear coefficients in
+$h_c(rT)=r^d h_c(T)$ forces $r^d=1$ and $r=r^d$. This excludes precisely
+the nonidentity diagonal symmetries in this frame. Other symmetries
+remain unclassified.
+
+\head{5. Centering costs cubic work}
+The selector reads $1,d,d$ and returns $(1,1)$. After substitution $U$
+becomes $Y$. The $Z^d$ terms in $F$ cancel. The two forms now have four
+and three entries, with leading monomials $X^d,Y^d$. Their leading
+multiples are distinct in every tested degree, so no reduction occurs.
+Each multiplier costs seven multiplications and two inversions.
+A binary Taylor shift on the slices of one form uses
+$\sum_{j=0}^d j(j+1)/2=\binom{d+2}{3}$ multiply-adds. Two directions,
+two forms and the inverse check give eight shifts. Selection costs three
+multiplications, an inversion and two negations. The exact field cost is
+\[
+ 16\binom{d+2}{3}+6+9\binom{d+1}{3}=\frac{25}{6}d^3+O(d^2).
+\]
+\newpage
+\topline{03}
+\head{6. Clearing the first block is truncated division}
+Set $X=1$, $y=Y/X$, $z=Z/X$ and use lower-case $f,g$ for the images
+of $F,G$. The first $\binom{k+2}{2}$ columns have total $y,z$ degree at
+most $k$. Each multiple of $F$ leads in a distinct such column with
+coefficient $1/2$. It is stored without reduction. Each pivot has at
+least $\binom d2$ entries since through degree $d-2$ we have
+$f=1-(1+y+z)^d/2$ with all coefficients nonzero.
+
+For a second-block row with multiplier $X^aY^bZ^c$, $a+b+c=k$, clearing
+the first block subtracts $Qf$ from $y^bz^cg$. Earlier second-block
+pivots lie beyond the block. Since leading keys strictly advance, the
+nonzero terms of $Q$ correspond bijectively to pivot hits. Normalization
+merely rescales each multiplier. The unique quotient satisfies
+\[
+ Q=y^b z^c g/f\bmod (y,z)^{k+1},\qquad
+ \frac gf=2+4\sum_{i=1}^{d-2}B^i\bmod (y,z)^{d-1},\quad
+ B=(1+y+z)^d-1 .
+\]
+The second identity follows by expanding $2(1+B)/(1-B)$. Over the integers
+all coefficients through degree $d-2$ are positive.
+
+\head{7. The field need only grow polynomially}
+Write $s_m$ for the coefficient of $u^m$ in the same finite sum with
+$u=y+z$. For $1\le m\le d-2$,
+\[
+ 0<s_m\le 4 d^m\sum_{i=1}^m\binom{m-1}{i-1}=2(2d)^m .
+\]
+Each composition of $m$ into $i$ positive parts contributes at most $d^m$.
+Splitting $u^m$ introduces only binomial factors that survive for $p>d$.
+The nonzero integer $D_1D_2\prod_m s_m$ has logarithm $O(d^2\log d)$
+in absolute value, hence has $O(d^2)$ distinct prime divisors above $d$.
+By the prime number theorem there is a good prime between $d$ and $d^3$
+for all sufficiently large $d$. For each smaller $d$ finitely many primes
+are excluded. This is an existence argument. Picking a field is outside
+the policies, which all receive the same fixed input.
+
+\head{8. Sharp order and limits}
+For such primes each multiplier hits $\binom{a+2}{2}$ first pivots.
+Summing over $b,c$ gives $\binom{k+4}{4}$ by two applications of the
+hockey-stick identity. Summing over $k$ gives $\binom{d+3}{5}$.
+Those hits alone cost at least $2\binom d2\binom{d+3}{5}
+=d^7/120+O(d^6)$. Division by the centered cost proves the lower bound.
+The ratio is a worst case. Neither typical behavior nor elapsed time
+follows. The \source{producer.rs}{sparse implementation} and
+\source{checker.rs}{dense replay} await a finite audit.
+\end{document}
