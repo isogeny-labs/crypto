@@ -45,8 +45,10 @@ Each position has a uniform marginal even when the steps are correlated. Samplin
 
 In cold work W, charging each line, base entry and trial gives M = O(W) and n = O(W). **If elimination costs at least B² up to logarithmic factors**, then B ≤ Õ(√W). The bound becomes Õ(W^(5/2) / r^(2/3)). Constant success needs Ω̃(r^(4/15)) work. The same necessary condition applies to expected work for a Las Vegas solver by truncating at twice its mean, provided the size bounds hold on the truncated paths.
 
-With an independent uniform stride as well as a uniform start, distinct positions before r steps are pairwise independent. A linked triple either uses only the initial dictionary or shares an off-base point with an earlier admitted triple. The latter case permits N choices for that point, B² for the two required base entries and N² for the remaining points. Thus
+With a uniform stride over the whole group independent of a uniform start, distinct positions before r steps are pairwise independent. Here let V count **all** off-base vertices before descent. An initially disconnected edge u–v can join the root through u, after which a linked row may use v without repeating u. The initial root count M alone misses that case.
 
-    Pr(first linked row by n) ≤ n B(B+M)² / r + binom(n,2) B² N³ / r².
+A linked triple either uses only the base and those V vertices or shares an off-base point with an earlier admitted triple. In the latter case there are at most N choices for the shared point, B² for the two required base entries and N² for the remaining entries. In the unsigned convention this gives
 
-Under the same elimination assumption this requires Ω̃(r^(2/7)) work for constant success. The stronger argument requires pairwise independence. A fixed generator alone gives no such guarantee. Neither bound rules out a smaller surviving elimination core, target-directed steps or other descent rules. Applying either bound to the adaptive panel would require establishing its hypotheses for that implementation.
+    Pr(first linked row by n) ≤ n B(B+V)² / r + binom(n,2) B² N³ / r².
+
+At most two new residual vertices occur per line, so V = O(W). Under the same elimination assumption this requires Ω̃(r^(2/7)) work for constant success. The stronger argument requires pairwise independence. A fixed generator alone gives no such guarantee. Neither bound rules out a smaller surviving elimination core, target-directed steps or other descent rules. Applying either bound to the adaptive panel would require establishing its hypotheses for that implementation.
