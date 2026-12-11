@@ -8,7 +8,7 @@ pub struct Request {
     pub length: usize,
     pub extremal: bool,
 }
-fn polynomial(g: &Geometry, e: Option<&Extra>, r: &Request) -> Triple {
+pub(super) fn polynomial(g: &Geometry, e: Option<&Extra>, r: &Request) -> Triple {
     let f = g.short.f;
     let h = r.h as usize;
     let samples = (0..f.p)
