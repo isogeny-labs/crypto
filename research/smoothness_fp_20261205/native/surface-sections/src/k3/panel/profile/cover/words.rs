@@ -68,7 +68,7 @@ impl<'a> Words<'a> {
         }
         None
     }
-    fn shortest(&mut self, v: Label) -> (usize, Word) {
+    pub(super) fn shortest(&mut self, v: Label) -> (usize, Word) {
         self.tested += 1;
         let mut projected = v;
         // In fixtures with h(S)>4, every atom has j=0. Any shortest
