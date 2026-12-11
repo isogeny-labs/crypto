@@ -36,6 +36,19 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [ ] Add snapshot-safe subgroup-state transfer composition and deterministic resumable sweep frontiers, with exact field/object joins, recovery multipliers, semantic/execution deduplication, standalone CLI verification, and an audit-plan update (Codex, started 2026-12-10, branch `codex/typed-transfer-frontier-20261210`, draft PR #7734; local binary exact-source replay refreshed 2026-12-11 at producer `58296230`, covering 178 maps and 149/149 supported named-subgroup records with zero failures; exact-head assessment, Lean, Edwards, and combined controls passed, then the extension pilot exposed stale 1,405-map census constants; the scoped 1,424-map repair passes 3/3 locally and replacement hosted replay remains pending). No solver, computational-advantage, universal-coverage, or nonexistence claim.
+- [x] Preregister and source-qualify a distinct H115 GitHub-custody successor,
+  preserving the frozen Frobenius--Kummer producer, 648 predicates, 15 rows,
+  366 targets, controls, independent verifier and Lean claim boundary; execute
+  only after the custody workflow merges (Codex, started and completed
+  2026-12-11, branch
+  research/h115-frobenius-kummer-github-custody-20261211, PR #7775). The
+  pre-data erratum and launch-v2 contract add first-dispatch/attempt-one
+  admission, non-cancelling serialization and terminal success/nonzero/timeout
+  receipts without changing any frozen scientific input. Static workflow tests,
+  pinned actionlint, source hashes and repository research gates pass; exact-head
+  hosted native checks pass. No scientific dispatch or result exists at this
+  source-qualification boundary.
+  [pcc:unverified]
 - [x] Formalize physical accepted-query input loading and the adaptive retry loop, proving exact successful-return semantics and a growing-prefix scheduled source-cost bound; complete collection and recovery remain separate (Codex, started and completed 2026-12-11, branch `codex/adaptive-query-retry-20261211`, PR #7774; focused build 9,786 jobs, full proof gate `PASS 3082 thm 0 trusted`) [pcc:unverified]
 - [x] Execute the merged, frozen Protocol 019 candidate/random kernel-incidence
   panel exactly once on `main`, import and independently verify every retained
