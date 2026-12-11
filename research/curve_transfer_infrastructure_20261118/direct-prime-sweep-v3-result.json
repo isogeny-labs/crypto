@@ -199,7 +199,7 @@
         "evidence_kind": "same_implementation_runtime_replay",
         "package_version": "0.1.0",
         "source_manifest": {
-          "aggregate_sha256": "1242f7a0c4909cd7abe4d5ea6b7ba388ec31b61a5f9ef77672c7ac939558ec67",
+          "aggregate_sha256": "1d330d3f9d836b22b1dc171fbca9223711090f6dda3f59cce4b0859c79ab1fdd",
           "attestation_boundary": "source custody only; compiler, linker, executable bytes, and execution environment are not attested",
           "entries": [
             {
@@ -325,7 +325,7 @@
             {
               "bytes": 20469,
               "path": "src/cryptanalysis/mod.rs",
-              "sha256": "affd8682eb43e220ba7de9c047e7edb06113a89d594aaf79567ab287ee15e376"
+              "sha256": "afb6f973b5eb3e4a79764c9c1d2fb52cc71dd77cf09d5c53923d24ead01eb6bf"
             },
             {
               "bytes": 139432,

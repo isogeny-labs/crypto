@@ -38,15 +38,15 @@
       }
     }
   ],
-  "plan_uid": "urn:curve-transfer-search-plan:1:sha256:938367f07ae4721a3a44cc6ca82f0ae7194f2b2c1fe00121d1e0377b3d844e69",
+  "plan_uid": "urn:curve-transfer-search-plan:1:sha256:09d14cd64a03199a2107791ad71484fa9153aeaf1910ec04437e90da78467117",
   "provider": {
     "provider_id": "integrated_curve_transfer_sweep_v1",
     "provider_version": "1",
-    "semantic_source_sha256": "3113720b04702a2cbb400afb44a5f315208cabe6116700b6dc028301d79927d1"
+    "semantic_source_sha256": "4595f47b61a36ca7ab54ae2b62de2eb81ccc789a26090eec832621e5b181ad0e"
   },
   "schema_version": "curve-transfer-search-plan/v1",
   "snapshot_sha256": {
-    "provider_source": "3113720b04702a2cbb400afb44a5f315208cabe6116700b6dc028301d79927d1",
+    "provider_source": "4595f47b61a36ca7ab54ae2b62de2eb81ccc789a26090eec832621e5b181ad0e",
     "registry": "d8a449f88032529bf852b24920ed105398f8eb274c1aca0b0436a45fed89abe9"
   },
   "stop_policy": {

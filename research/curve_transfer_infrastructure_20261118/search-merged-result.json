@@ -1,7 +1,7 @@
 {
   "attempts": [
     {
-      "attempt_uid": "urn:curve-transfer-attempt:1:sha256:b01f60f586676aa7ed48b90a220329d3eb008b79859491335e96578ac8e7e0ee",
+      "attempt_uid": "urn:curve-transfer-attempt:1:sha256:562ad4e60c5cedcaa5fbeccf5996d84666f7348a10f66d12726b57da21b81220",
       "candidate_uids": [
         "urn:curve-cover-map:1:sha256:0dc60016b03df7d55ee829880508251fe8261c92a241b76a78987eeaa9787a03"
       ],
@@ -35,11 +35,11 @@
           "value": "EC1N7Ce0hb6d297a2ca08"
         }
       },
-      "plan_uid": "urn:curve-transfer-search-plan:1:sha256:938367f07ae4721a3a44cc6ca82f0ae7194f2b2c1fe00121d1e0377b3d844e69",
+      "plan_uid": "urn:curve-transfer-search-plan:1:sha256:09d14cd64a03199a2107791ad71484fa9153aeaf1910ec04437e90da78467117",
       "schema_version": "curve-transfer-attempt/v1"
     },
     {
-      "attempt_uid": "urn:curve-transfer-attempt:1:sha256:002195d5d293ea3b810eb5ea44071c4548a2fa82d9d4b149da2458c0d2f03f4c",
+      "attempt_uid": "urn:curve-transfer-attempt:1:sha256:d8c5f81fe92a5a9d188ebb916db88001b8dd8d9e2901a39601a01bc6d9f38559",
       "candidate_uids": [
         "urn:curve-cover-map:1:sha256:0dc60016b03df7d55ee829880508251fe8261c92a241b76a78987eeaa9787a03"
       ],
@@ -73,7 +73,7 @@
           "value": "EC1N7Ce0hb6d297a2ca08"
         }
       },
-      "plan_uid": "urn:curve-transfer-search-plan:1:sha256:938367f07ae4721a3a44cc6ca82f0ae7194f2b2c1fe00121d1e0377b3d844e69",
+      "plan_uid": "urn:curve-transfer-search-plan:1:sha256:09d14cd64a03199a2107791ad71484fa9153aeaf1910ec04437e90da78467117",
       "schema_version": "curve-transfer-attempt/v1"
     }
   ],
@@ -100,13 +100,13 @@
     "enumeration_state": "complete",
     "parameter_count": 2,
     "pending": [],
-    "plan_uid": "urn:curve-transfer-search-plan:1:sha256:938367f07ae4721a3a44cc6ca82f0ae7194f2b2c1fe00121d1e0377b3d844e69",
+    "plan_uid": "urn:curve-transfer-search-plan:1:sha256:09d14cd64a03199a2107791ad71484fa9153aeaf1910ec04437e90da78467117",
     "schema_version": "curve-transfer-frontier/v1",
     "scientific_state": "verified_candidates_found",
     "unresolved": []
   },
   "parameter_count": 2,
-  "plan_uid": "urn:curve-transfer-search-plan:1:sha256:938367f07ae4721a3a44cc6ca82f0ae7194f2b2c1fe00121d1e0377b3d844e69",
-  "result_uid": "urn:curve-transfer-sweep-result:3:sha256:b73d780691acb493de17fb65d34fd99851b82710e8d9a05cbe6c3f2e2c3dbfe8",
+  "plan_uid": "urn:curve-transfer-search-plan:1:sha256:09d14cd64a03199a2107791ad71484fa9153aeaf1910ec04437e90da78467117",
+  "result_uid": "urn:curve-transfer-sweep-result:3:sha256:1234b22c4e36ef3b1215f5672a7701b06ab1ebd8dbd92e9ca84dede7ed9a6cff",
   "schema_version": "curve-transfer-sweep-result/v3"
 }
