@@ -43,6 +43,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   are still 0/0. Refreeze 20 explicitly installs the pinned Clippy component
   after exact-head hosted run 48683572761 retained the missing-component
   failure. [pcc:unverified]
+- [x] Compose the exact accepted-history count with bit-address serialization and prove its growing-prefix scheduled subexponential source-cost bound, including a no-truncation theorem; this closes address generation only, not adaptive query loading or end-to-end ECDLP (Codex, started 2026-12-10, completed 2026-12-11, branch `codex/adaptive-count-address-20261210`, PR #7763; focused build 9,755 jobs, full proof gate `PASS 3075 thm 0 trusted`) [pcc:unverified]
+
 - [x] Add guarded projective, balanced and pair-lift split arms and the affine balanced `mode=chain,tree=balanced` encoding, with identity-chart controls and matched E2E cells: affine-balanced is the cheapest split at t=2 and t=3 (OpenCode, completed 2026-12-10, branch research/split-projective-20261210, PR #7704) [pcc:unverified]
 - [x] Record merged runtime-L76 PR #7743's autonomy episode, intervention hashes, and lessons outcome in a documentation-only follow-up (Codex, completed 2026-12-10, branch `codex/runtime-l76-episode-20261210`, PR #7760): episode `E-77eb70f792d0`, interventions `I-b4af4e66bb0b` and `I-6010f5aa3b90`, outcome `O-8a42489469d3`. No scientific claim.
 - [x] Replace arity-unrolled L76 checking with runtime loops and prove exact checker/oracle semantics, polynomial schedule bounds, and the unconditional fixed-m subexponential-rate theorem (Codex, started and completed 2026-12-10, branch `codex/runtime-l76-oracle-20261210`, PR #7743) [pcc:unverified]
