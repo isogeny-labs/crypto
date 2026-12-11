@@ -256,6 +256,38 @@ planted relation as the correctness gate) was therefore ordered and is reported 
 directory when it lands. First-fall degree and field-multiplication counts were unavailable from
 msolve and remain NA. No asymptotic speedup is claimed in either direction.
 
+## Large-prime residual relations, measured (2026-12-11, `largeprime/` workstream)
+
+LEAD-ICP-residual-partial-relations is **confirmed at the level it was stated**, and its torsion
+composition is **closed**. 84/84 frozen collection cells completed (none hit the stop rule); every
+emitted row passes an exact certificate, duplicates are removed, and rank is computed by
+incremental exact Gaussian elimination mod l. A replay of the toy arm on 2026-12-11 reproduced
+every operation, relation and rank count identically.
+
+**Single large primes lower the measured prime-field relation-collection EXPONENT** (B ~ N^(1/3),
+six prime-order curves from 2^12 to 2^24, three seeds per size):
+
+| ladder | plain total-cost exponent | single-LP total-cost exponent | matched improvement |
+|---|---|---|---|
+| prime | 1.0319 [0.9845, 1.0794] | **0.6569 [0.6308, 0.6830]** | 0.3750 [0.3262, 0.4238] |
+| Z/8 torsion quotient (against l = N/8) | 1.0333 [0.9690, 1.0975] | **0.6970 [0.6692, 0.7248]** | 0.3362 [0.2640, 0.4085] |
+
+The prime-ladder value agrees with the lead's predicted `(1+beta)/2 ~ 2/3`. At the largest size
+(N = 15,100,229, B = 247, exact rank 248) the single-LP arm uses about 200-250x fewer counted
+operations than the plain arm. **This is an IC-baseline improvement, not a rho win**: both
+exponents are above 1/2, and no linear algebra or full solve was benchmarked. The double-large-
+prime variant is not feasible with this constructor — an m = 2 residual miss carries exactly one
+unknown point, so no genuine two-large-prime row occurs.
+
+**Torsion composition adds nothing beyond the constant.** Against the prime subgroup order l, the
+torsion-minus-prime plain slope difference is 0.0013 [-0.0702, 0.0729], and the single-LP
+difference is +0.0401 [0.0058, 0.0749] — below the frozen 0.05 falsifier threshold and in the
+direction of the quotient being MORE expensive. Collision/birthday ratios are 0.992 (prime ladder)
+and 0.956 (quotient ladder), with no persistent deviation. This is the Stage-1 prime-order parity
+prediction holding on a second, independent mechanism: the quotient's only asymptotic gain over
+the unquotiented cofactor group is the constant k = 8, and there is no extra gain over a matched
+prime-order curve.
+
 ## Lead chase, 2026-12-11: the two unfenced directions
 
 ### LEAD-ICP-extension-field-embedding — closed, solver-independent (stronger than the recorded H6 obstruction)
@@ -329,7 +361,10 @@ sub-sqrt(p) bearing, and neither do we.
 ## Final state after the lead chase
 
 Every torsion/isogeny/filter route to faster prime-field relation solving is now either measured
-or proved to be a constant, and both remaining structural leads are closed or blocked:
+or proved to be a constant, and both remaining structural leads are closed or blocked. The one
+measured EXPONENT improvement anywhere in this round is not in the torsion family at all: single
+large primes lower the relation-COLLECTION exponent from 1.03 to 0.66 (as the residual-relations
+lead predicted), still above rho's 1/2, and the torsion quotient does not compose with it.
 
 1. Torsion-quotient coordinates: proved to be Semaev on E/C (any rational C), verified
    exhaustively; gain exactly the cofactor, prime-order parity, no exponent.
