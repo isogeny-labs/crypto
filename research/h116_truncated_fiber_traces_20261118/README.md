@@ -805,3 +805,18 @@ holonomy negation and the conditional parity obstruction. This closes the
 frozen negation-invariant x-character, not signed relative holonomy; the next
 distinct test must retain the erased sign or break selector equivariance.
 [pcc:unverified]
+
+The fresh [H118 oriented signed-holonomy
+experiment](CHIRAL_FROBENIUS_ORIENTED_SIGNED_HOLONOMY_OOS_EXPERIMENT.md)
+retains that erased sign on four `p=3 mod 4` curves. Its non-rational selector
+and coefficient character satisfy `s(-Q)=-s(Q)` and
+`b(-Q)=1-b(Q)` on all 621 target pairs, with zero alternate-basis correction
+mismatches. The better global polarity scores 622/1,242, the minimum possible
+for an anti-invariant binary candidate on 621 pairs; all 4,096 pair-preserving
+null statistics meet or exceed it (`p=1`). Closed x and rational controls are
+621/1,242, the pair placebo is 640/1,242 and planted scoring is 1,242/1,242.
+One audited Lean theorem formalizes the conditional odd-orbit pair bridge.
+This removes H117's forced one-correct-per-pair obstruction but supplies no
+coordinate-derived global orientation; a distinct successor must freeze such
+a reference or a multi-target relative phase on a new panel.
+[pcc:unverified]
