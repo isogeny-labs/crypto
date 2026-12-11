@@ -819,3 +819,46 @@ with the closed form).
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host.
+
+## Iteration 54 addendum — T3 obligation 6: the end-to-end phase charging
+
+`t3_end_to_end.rs` + `t3_end_to_end.txt`: the obligation-6 end-to-end phase
+charging for the engine route (paper Theorem 4 algorithm, engine-route
+relation collection), connected to the iteration-52 conditional theorem.
+
+- **Phase charging at 9 sizes** (L = 16..1048576, m = m*(L) from the
+  iteration-53 model): Schoof (placeholder L^3), factoring (placeholder
+  L^{1/2}, po(1)), factor base (X·polylog p = 2^{L/m}·L^2), relation
+  collection (Nd(m*) draws/round from iteration 53 + rounds O(log log p) +
+  per-call oracle 2^{o(L)} — Lean cc_spec, NO closed-form constant: the
+  H1/ETH gap), linear algebra (O(m f'²)·polylog p, f' ≤ 3p^{1/m}:
+  log2 = log2(m) + 2(log2 3 + L/m) + 2 log2 L), descent/CRT (placeholder
+  L^3), verification (placeholder L^3).
+- **Finding: linear algebra is the dominant closed-form phase** at every size
+  except L=16: log2 = 28.2, 59.4, 107.1, 212.8, 441.1, 898.7, 1836.9,
+  3764.7, 7733.1 — growing as 2L/m* ~ 2·sqrt(L·log L); the relation-
+  collection draws are the same order (28.2, 51.3, 98.2, 190.5, 390.5,
+  812.1, 1690.8, 3517.1, 7303.2). Both are 2^{o(L)}.
+- **Composition (the T3 argument, exact):** relation collection
+  Nd(m*) = 2^{o(L)} draws (iteration 53) × per-call 2^{o(L)} (Lean
+  cc_spec/driver_subexp, given hT/H1) => 2^{o(L)}; linear algebra
+  2^{O(sqrt(L log L))} = 2^{o(L)}; Schoof/factoring/factor-base/descent/
+  verification poly(L) = 2^{o(L)}; total = 2^{o(L)} (the iteration-52
+  theorem engine_route_subexp). Fixed-m reading: Nd(m) = 2^{L/m+O(1)}
+  (positive exponent — the paper's m ≥ 5 rho-beating reading); the
+  subexponential total needs the growing-m model (uniformity, obligation 3,
+  open).
+- **Obligation-6 status:** relation collection connected (Nd draws ×
+  per-call oracle); exact counting/decomposition = the oracle (Lean
+  cc_spec); linear algebra charged; descent/verification charged
+  (placeholders); amplification = rounds (inside Nd). Remaining: the
+  per-call closed-form constant (H1/ETH engine — native execution of ccCmd
+  needs the edge network tabCnt mechanism, scoped not built), uniformity
+  (oblig. 3), review (oblig. 7).
+
+Labels: MODEL-DERIVED (paper-derived phases, evaluated natively), NOT
+measured runtime; placeholder constants labeled; the composition argument is
+exact.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host.
