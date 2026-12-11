@@ -1274,6 +1274,16 @@ pub struct TowerF4Options {
     /// the elimination ends. A failed mapping falls back to the resident
     /// block and says so on stderr. `None` keeps `B'` in memory.
     pub disk_b: Option<String>,
+    /// Override for the reduce pass's rows-per-block size (`per_task`).
+    /// An algorithmic parameter, not measurement-only: the block size sets
+    /// the `full_rank_exit` skip granularity, so `muladds` and
+    /// `skipped_rows` may differ between values; the echelon, the pivots
+    /// and the verdict do not (pivots are never rewritten once found).
+    /// Larger blocks re-read a disk-backed `B'` fewer times per step (the
+    /// demand is about `B'` entries x S-rows / per_task) at the cost of
+    /// `per_task * nq * 8` bytes of accumulator per task. `None` keeps the
+    /// cache-sized default.
+    pub per_task: Option<usize>,
     /// Replay a learned trace on another specialisation of the same system
     /// shape: each step reduces only the recorded rows (and only the
     /// reducers they reach), and stops with a failure as soon as the new
@@ -2942,6 +2952,7 @@ impl TowerF4Options {
             record_trace: false,
             record_reuse: None,
             disk_b: None,
+            per_task: None,
             replay: None,
             weights: None,
             omit_zero_top_pairs: 0,
@@ -3586,6 +3597,9 @@ pub(crate) struct ElimStats {
     /// Input (`disk_b`): directory for the mapped `B'` files, or `None`
     /// for the resident `B'`.
     pub(crate) disk_b_dir: Option<String>,
+    /// Input (`per_task`): override for the reduce pass's rows-per-block
+    /// size.
+    pub(crate) per_task_override: Option<usize>,
 }
 
 impl ElimStats {
@@ -4015,7 +4029,9 @@ pub(crate) fn eliminate(
     // A task reduces a block of rows together, one reducer at a time, so
     // that each dense row it reads is read once per block rather than once
     // per row. The block's accumulators are sized to stay in cache.
-    let per_task = ((1usize << 18) / (8 * nq.max(1))).clamp(4, 64);
+    let per_task = st
+        .per_task_override
+        .unwrap_or_else(|| ((1usize << 18) / (8 * nq.max(1))).clamp(4, 64));
     let chunk = per_task * 2 * rayon::current_num_threads().max(1);
     type Reduced = (Vec<(Option<Vec<u64>>, bool, Vec<u32>)>, u64);
     let all: Vec<usize> = (0..n_s).collect();
@@ -5154,6 +5170,7 @@ fn f4_tower_cached(
             record_deps: opts.record_trace,
             reuse_path: opts.record_reuse.clone(),
             disk_b_dir: opts.disk_b.clone(),
+            per_task_override: opts.per_task,
             progress: opts.on_progress,
             progress_step: rep.steps,
             progress_cols: n_cols,

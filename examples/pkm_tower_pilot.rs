@@ -2671,6 +2671,7 @@ fn measure_tower(
     trace: bool,
     reuse_out: Option<String>,
     disk_b: Option<String>,
+    per_task: Option<usize>,
     full_rank_exit: bool,
     sig: Option<sig_fp_tower::SigOptions>,
     weights: TowerWeights,
@@ -2712,6 +2713,7 @@ fn measure_tower(
     opts.full_rank_exit = full_rank_exit;
     opts.record_reuse = reuse_out;
     opts.disk_b = disk_b;
+    opts.per_task = per_task;
     opts = opts.with_weights(weights);
     if trace {
         // Each step as it ends, so that a run that dies leaves its trace,
@@ -3075,6 +3077,9 @@ struct Args {
     /// `f4_fp_tower` only: map each step's B' into a sparse file in this
     /// directory (nvme) instead of holding it resident.
     disk_b: Option<String>,
+    /// `f4_fp_tower` only: override the reduce pass's rows-per-block size
+    /// (algorithmic parameter; see `TowerF4Options::per_task`).
+    per_task: Option<usize>,
     /// `f4_fp_tower` only: skip a step's remaining S-rows once their
     /// echelon is full (on unless `--no-full-rank-exit`).
     full_rank_exit: bool,
@@ -3319,6 +3324,7 @@ fn parse_args() -> Args {
         trace: false,
         reuse_out: None,
         disk_b: None,
+        per_task: None,
         full_rank_exit: true,
         sig: sig_fp_tower::SigOptions::default(),
         targets: None,
@@ -3362,6 +3368,12 @@ fn parse_args() -> Args {
         if args[i] == "--disk-b" {
             i += 1;
             a.disk_b = Some(args[i].clone());
+            i += 1;
+            continue;
+        }
+        if args[i] == "--per-task" {
+            i += 1;
+            a.per_task = Some(args[i].parse().expect("a number"));
             i += 1;
             continue;
         }
@@ -3855,6 +3867,7 @@ fn run_cell(cell: &Cell, a: &Args, sink: &mut Sink) -> bool {
                     a.trace,
                     a.reuse_out.clone(),
                     a.disk_b.clone(),
+                    a.per_task,
                     a.full_rank_exit,
                     (a.engine == Engine::Sig).then_some(a.sig),
                     TowerWeights::radix_blocks(cell.m, cell.t, a.radix_k),
