@@ -1,6 +1,6 @@
 name = "h116_fiber_trace"
 version = "0.1.0"
-defaultTargets = ["H116FiberTrace", "H116ReturnPhase", "H117RelativeHolonomy"]
+defaultTargets = ["H116FiberTrace", "H116ReturnPhase", "H117RelativeHolonomy", "H118OrientedHolonomy", "H119SmoothHolonomy"]
 
 [[require]]
 name = "mathlib"
@@ -15,3 +15,9 @@ name = "H116ReturnPhase"
 
 [[lean_lib]]
 name = "H117RelativeHolonomy"
+
+[[lean_lib]]
+name = "H118OrientedHolonomy"
+
+[[lean_lib]]
+name = "H119SmoothHolonomy"
