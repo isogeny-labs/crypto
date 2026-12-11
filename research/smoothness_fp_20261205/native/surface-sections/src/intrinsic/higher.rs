@@ -6,6 +6,8 @@ use std::fmt::Write;
 
 mod original;
 
+pub(super) use original::coordinate_control;
+
 const X_LEN: usize = 9;
 const Y_LEN: usize = 13;
 const Z_LEN: usize = 3;

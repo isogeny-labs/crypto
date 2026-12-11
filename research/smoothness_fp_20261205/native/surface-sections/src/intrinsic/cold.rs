@@ -240,6 +240,35 @@ fn direct_terms(input: &Input, k: usize) -> Sparse {
     p
 }
 
+fn emit_saturated(input: &Input) -> String {
+    let f = input.f;
+    let rows = (1..=18)
+        .map(|k| expression(&direct_terms(input, k)))
+        .collect::<Vec<_>>();
+    // z^6 X(-1/z) evaluates at the projective zero [-1:z] of s0+z*s1.
+    // At z=0 it becomes X6 and therefore also treats the pole at infinity.
+    let mut resultant = vec![(f.p - 1).to_string()];
+    if input.x0 != 0 {
+        resultant.push(format!("{}*z^6*inverse", input.x0));
+    }
+    for i in 1..=6 {
+        let coefficient = if i % 2 == 0 { 1 } else { f.p - 1 };
+        let z = match 6 - i {
+            0 => String::new(),
+            1 => "*z".into(),
+            n => format!("*z^{n}"),
+        };
+        resultant.push(format!("{coefficient}*x{i}{z}*inverse"));
+    }
+    format!(
+        "{},inverse\n{}\n{},\n{}\n",
+        NAMES.join(","),
+        f.p,
+        rows.join(",\n"),
+        resultant.join("+")
+    )
+}
+
 fn derivative_terms(input: &Input, k: usize) -> Sparse {
     let mut p = Sparse::new();
     let f = input.f;
@@ -425,6 +454,18 @@ pub(crate) fn run_cold(args: &[String]) {
     ));
     match (mode.as_str(), tail) {
         ("direct", []) => print!("{}", emit_direct(&input)),
+        ("saturated", []) => print!("{}", emit_saturated(&input)),
+        ("geometric", [fixtures]) => {
+            let target = crate::Pt {
+                inf: false,
+                x: input.x0,
+                y: input.y0,
+            };
+            println!(
+                "{}",
+                super::higher::coordinate_control(fixtures, input.f.p, &input.a, &input.b, target)
+            );
+        }
         ("partial", [depth]) => print!("{}", emit_partial(&input, depth.parse().unwrap())),
         ("rur", [chart, output]) => println!(
             "{}",
@@ -435,6 +476,31 @@ pub(crate) fn run_cold(args: &[String]) {
             )
         ),
         ("chart", [n, format]) => print!("{}", emit_chart(&input, n.parse().unwrap(), format)),
+        ("witness-chart", [coords]) => {
+            let values = bytes(coords);
+            let (mut x, _, z) = input
+                .expand_coordinates(0, &values)
+                .expect("replay witness before exporting its chart point");
+            let v = x[6];
+            x[6] = 0;
+            let zero = input.prefix(&x, z, 11);
+            x[6] = 1;
+            let one = input.prefix(&x, z, 11);
+            let f = input.f;
+            let a10 = f.sub(one[10], zero[10]);
+            let a11 = f.sub(one[11], zero[11]);
+            let (chart, last) = if a10 != 0 {
+                (10, f.inv(a10))
+            } else if a11 != 0 {
+                (11, f.inv(a11))
+            } else {
+                (12, v)
+            };
+            let mut coords = values[..5].to_vec();
+            coords.extend([z, last]);
+            assert!(input.expand_coordinates(chart, &coords).is_some());
+            println!(r#"{{"chart":{chart},"coordinates":{coords:?}}}"#);
+        }
         ("verify", [chart, coords]) => {
             let values = bytes(coords);
             if let Some((x, y, z)) = input.expand_coordinates(chart.parse().unwrap(), &values) {
