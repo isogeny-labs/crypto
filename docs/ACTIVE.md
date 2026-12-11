@@ -43,7 +43,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   controls, charging subgroup-index recovery and retaining independent replay,
   corruptions and an explicit formal conditional bridge (Codex, started
   2026-12-11, branch
-  `research/h119-smooth-holonomy-index-transfer-20261211`, draft PR pending).
+  `research/h119-smooth-holonomy-index-transfer-20261211`, draft PR #7812).
   [pcc:unverified]
 - [x] Freeze and test H118 oriented signed relative Frobenius holonomy on a
   fresh `p = 3 mod 4` OOS panel. Replace H117's negation-invariant
