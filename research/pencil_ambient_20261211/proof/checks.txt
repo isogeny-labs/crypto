@@ -1,0 +1,15 @@
+'Ambient.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ambient.kernelPlane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ambient.witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+toolchain pin: leanprover/lean4:v4.34.1
+ok    Ambient.divide  []
+ok    Ambient.kernelPlane  [propext, Classical.choice, Quot.sound]
+ok    Ambient.nonzero  []
+ok    Ambient.recover  [propext, Classical.choice, Quot.sound]
+ok    Ambient.witnesses  [propext, Classical.choice, Quot.sound]
+audited 5 theorems in [Frame]; 0 failing, 0 trusted (native_decide)
+PASS
+leanchecker --fresh -v Frame
+replaying Frame with --fresh
+exit status 0
+36dad62e4cd0256e7c1052cd63fc3ca2a622ca4303583164fb10efde055b3366  Frame.lean

@@ -50,3 +50,43 @@ The comparison requires actual normalized pivot computation. The direct
 formula for its Hilbert dimensions is cheaper. No benchmark or single-target
 claim follows. The audit in [#7834](https://github.com/isogeny-labs/crypto/pull/7834)
 remains pending checkpoint access.
+
+## Full-space bound
+
+For d ≥ 4 and p > 24d prime the ratio of supplied to recovered field
+work is at least **d⁴/3,932,160 with probability ≥ 1−12d/p**.
+It is at most 6d⁴ on every input. Recovery succeeds on the entire orbit.
+The probability qualifier concerns the cost of the original presentation.
+
+Put X=1. Let A',B' denote the transformed trinomials before mixing
+and f,g the supplied pair. Require nonzero constants of A',f,g and
+both first derivatives of B'/A' at the origin. The three constant
+tests and the two cleared derivative tests are nonzero polynomials
+of total degrees d,d+1,d+1,2d,2d in the matrix entries. The shear
+(X,X+Y+Z,Z) with identity mixing witnesses all five. Before conditioning
+on invertibility their combined failure probability is ≤ (7d+2)/p.
+
+Each of L=binom(d+2,2) coefficients of f is a nonzero polynomial
+of degree d+1. To witness this, specialize the first hidden variable
+to X+Y+Z, the third to zero and the first mixture row to (1,0).
+The witness for polynomial nonvanishing need not be invertible.
+The expected number of zeros is ≤ L(d+1)/p. Losing over half costs
+at most 2(d+1)/p in probability. Conditioning all these estimates
+on the two determinants therefore costs at most (9d+4)/(p−5) in total.
+
+Now fix a good T, requiring only the tests on A' and B'/A'. Write
+R=B'/A', r=R(0), D=R−r and h=a+br. Among first rows with h nonzero,
+β=b/h ranges uniformly over the field. For a monomial of total
+degree m in 1,…,d−2, its coefficient in g/f equals det(M)/h²
+times its coefficient in the sum of (−β)^(j−1)D^j for 1 ≤ j ≤ m.
+This last coefficient has degree exactly m−1 in β because both
+linear terms survive. Thus each potential positive-degree hit is
+lost with probability at most (d−3)/p. Do not condition on support.
+
+The sum of potential hit counts over degrees is H=binom(d+3,5).
+The probability of losing over H/2 positive-degree hits is at most
+2(d−3)/p by expectation. The separate g(0) test secures the constant
+layer. Adding the bounds gives ≤12d/p. Every surviving hit visits all
+entries of its first pivot at two operations each. This forces at
+least LH/2 ≥ d⁷/960 field operations. The recovery budget including
+the sparse kernel is 4096d³. Details and checks follow in the paper.
