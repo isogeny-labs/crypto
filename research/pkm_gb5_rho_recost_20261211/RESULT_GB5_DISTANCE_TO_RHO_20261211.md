@@ -19,9 +19,10 @@ engine, over a ladder of small prime curves, every arm **completing a full solve
   durable-host-blocked). The whole **Gröbner** family (the GB-1..GB-4 axis,
   tower-F4 included) loses to enumeration for this decomposition, so **GB-5's
   verdict holds independent of the GB-4 Gröbner-engine sweep.**
-- **The distance to rho is an exponent gap, visible once the oracle is priced.**
-  pkm-semaev's cost is almost entirely its oracle's field-multiplications, which
-  the counted unit leaves unpriced; rho's cost is priced group-operations.
+- **The distance to rho grows once the oracle is priced.** pkm-semaev's cost is
+  almost entirely its oracle's field-multiplications, which the counted unit
+  leaves unpriced; rho's cost is priced group-operations. The finite ladder shows
+  this growth but does **not** identify an asymptotic exponent (see Caveats).
 
 ## Distance to rho (geomean over 5 curves per size)
 
@@ -37,9 +38,13 @@ b14 to 1,063,066× at b20 at w=1.)
 
 - **At w=0**, where pkm-semaev's oracle field-mults are given away free, it still
   costs 2.5–43× rho per curve (4–13× by size) in priced group-operations alone.
-- **At w=1**, the distance **grows ~30× from 14→20 bit** (5.9k → 168k) — the
-  p^{2/3+o(1)} per-target cost against rho's p^{1/2}, made visible by pricing the
-  enumeration. The w=0 column does not grow (it omits the oracle, which is the
+- **At w=1**, the priced distance **grows ~28.5× from 14→20 bit** (5.9k → 168k)
+  as the enumeration is priced. This is finite priced-cost growth, not a measured
+  asymptotic exponent: the endpoint log-log slope of the ratio against r is 0.812
+  (a pure r^{1/6} ratio would grow only ~1.99× across this ladder), and t varies
+  across the cells (5, 5, 6, 7), so the six-bit ladder does **not** identify the
+  exponent. The growth is consistent with pkm-semaev's p^{2/3+o(1)} per-target
+  cost sitting above rho's p^{1/2}, but does not measure it (see Caveats). The w=0 column does not grow (it omits the oracle, which is the
   part that scales); it is a lower bound the harness marks `lower bound: yes`.
 
 ## Why: the cost is unpriced oracle work
@@ -70,7 +75,7 @@ oracle as `ic bench`. Arms on SHA-pinned, interleaved workloads: `rho`
   the harness marks each row "S has not reached its constant," and fixed set-up is
   12–63% of rho's S. The w=0 distances are noisy (|V| varies per seed: the per-
   curve w=0 distance spans 2.5–43×). The *priced* (w=1) growth with size is the
-  stable signal.
+  stable signal, read as finite priced-cost growth, not as an identified exponent.
 - **Large t blocked.** t≈14, where resgcd+half+ntt overtakes the grid, is
   hours/call — durable-host-unreachable from this session; those rows stand on the
   merged snapshot, not re-measured here.
@@ -80,6 +85,19 @@ oracle as `ic bench`. Arms on SHA-pinned, interleaved workloads: `rho`
 - **KB-first:** `research-kb` MCP not connected this session (as in GB-3);
   fallback = GB-3's prior-art pass, the deep-research report (every prime-field IC
   arm stays above matched rho), and the merged RES-pkm records.
+- **Order, controls, seeds (independent audit, aburan28, 2026-12-11).** All 20
+  workloads run the three arms in one fixed order (rho, grid, resgcd_hn), round 0,
+  interleaved but **not** counterbalanced, with no A/A arm, `allow_busy=true` and
+  no CPU pinning. The comparison here rests only on the **counted, deterministic
+  operation counts** (replay-identical, 15/15 per cell), which this does not
+  affect; it does mean no wall-timing may be attributed to the arms, so wall
+  numbers stay descriptive. The 5-seed panel (101–505) is reused across the four
+  sizes, so the cells are not independent cross-size draws, and the plan alone is
+  not itself evidence of solver-side isolation between arms. No M31 / GF(2^m) cell is
+  included (prior non-M31 evidence only), and no source-exact rebuild/replay was
+  performed in this session. For any prospective *timing* claim, a predeclared
+  counterbalanced order, an A/A arm, an independent per-size seed panel and
+  isolation evidence under `experiment-seeds/v1` would be required.
 
 ## Scope
 
