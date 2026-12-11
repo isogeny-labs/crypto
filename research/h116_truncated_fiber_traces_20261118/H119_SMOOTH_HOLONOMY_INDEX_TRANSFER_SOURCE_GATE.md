@@ -12,7 +12,7 @@ novelty, scalar-recovery, complexity or ECDLP claim. [pcc:unverified]
 ```text
 eee3179cde29c580dab9ca1146036b229a15fa7ebcf38911907ab4c4683b6b26  h119_smooth_holonomy_index_transfer.rs
 50f9d52824d20b5f1dadb93a863dc0fc738167f4b2ef429b15195c2c0a72449c  h119_smooth_holonomy_index_transfer_verify.rs
-111457e26ea48b830d8e1424bb094c03dffc4d3bbca278e971ca5b4672220bf3  h119_smooth_holonomy_index_transfer_mutate.rs
+eb6d971d8a2c372482a566d7754fd1c52906f7d988801b62ed7e746baf31f1dd  h119_smooth_holonomy_index_transfer_mutate.rs
 1686b2f614a0941dd23ea710e5261b9f80b3841a57a6db8b400b1b628eba8e70  h117_quadratic_trace_holonomy.rs
 2935b9c233fa039d9818c6c7e6893bc0959a2514fe095d35546f162b15086c45  h117_quadratic_trace_holonomy_verify.rs
 573902241b4d4a9d9b00c1b71f1dce16897cecce865e0bebec1e293a7f3cdc49  lean/H119SmoothHolonomy.lean
@@ -35,6 +35,14 @@ producer triples at that check. Only this verifier constant and the matching
 prose changed; the producer, panel, candidates, seeds and scoring remain at
 their original hashes. The refused hashes and failure are retained in the
 session log and result evidence. [pcc:unverified]
+
+Post-verification tooling erratum: after two independent verifier passes, the
+semantic mutation builder refused its input because its line-count guard
+repeated the same stale population arithmetic (`2505` instead of one header
+plus 2,516 rows). Only that shape guard and this hash/prose changed; mutation
+definitions and every scientific source/result remain unchanged. Preserve the
+refusal and rerun mutations only after this correction is pushed.
+[pcc:unverified]
 
 ## Pre-run checks
 

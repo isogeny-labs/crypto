@@ -145,7 +145,7 @@ fn mutate(result_path: &Path, ledger_path: &Path, output_dir: &Path) -> Result<(
         .lines()
         .map(|line| line.split('\t').map(str::to_string).collect())
         .collect();
-    if rows.len() != 2505 || rows[0].len() != 20 || rows[1].len() != 20 {
+    if rows.len() != 2517 || rows[0].len() != 20 || rows[1].len() != 20 {
         return Err("mutation ledger shape".to_string());
     }
     let original_hash = sha_hex(ledger_text.as_bytes());
