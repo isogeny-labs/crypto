@@ -1189,3 +1189,47 @@ docstring extension.
 
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis + scoping;
 no pcc ids.
+
+## Iteration 64 addendum — H1 bridge: the decision command EXISTS (lookCmd + flipCmd, v1)
+
+`T3_H1_Bridge.lean` (docstring extended): the iteration-63 "next concrete
+bridge step" (construct a decision command) is resolved — the decision command
+already exists in the v1 tree.
+
+- **`lookCmd` (L92_LookOk.lean:52):** `dispatch (fun l => dtree (probesL l)
+  (tabAns m l)) T0` — a decision tree over the instance patterns, leaf `tabAns`
+  (L92_Look.lean:57) returning `[0 < Zc]` as a bit (`if 0 < Zc then 0 else 1`).
+- **`look_spec` (L92_LookOk.lean:54):** on a `FrameIn r (redInp x tau)` state
+  with `len < T0`, `lookCmd (r+1) T0` leaves `sc 3 = (if 0 < Zc (r+1) x tau
+  then 0 else 1)` at cost `<= 38*T0 + 1` — for ARBITRARY tau (the extension
+  queries), not just tau = pre x.
+- **`lookCmd` satisfies `Keep`:** it only READS the arrays (dtree uses `rd`;
+  dispatch/dtree write only scalars 3, 20, 21, 22 — all >= 10 except the answer
+  scalar 3), so arrays 0,1,2 + scalars < 10 except 3 are preserved.
+- **`flipCmd` (L70_Wrap.lean):** `ifZero 3 (setK 3 1) (setK 3 0)` — flips
+  scalar 3, turning the zero-test convention into the ZSpec convention (`1 if
+  0 < Zc`).
+
+So `lookCmd` + `flipCmd` determines `0 < Zc m x tau` into scalar 3 at cost
+`<= 38*T0 + 3` (linear in L, hence subexponential — hT's cost bound is
+satisfiable) while respecting `Keep`.
+
+- **The remaining piece — the state convention.** `lookCmd` runs on a `FrameIn`
+  state (arrays 0,1,2,4,5,9,6 hold p,a,b,xR,yR,|tau|,tau — L72's layout, set up
+  by checkC + frameW'), but the ZSpec contract runs on a `Conf` state (array 0 =
+  startingMemory(encB x), array 1 = tau). The bridge must reconcile them:
+  frameW' writes arrays 0..11 (clobbering the Conf state's array 0, array 1), so
+  the framing must preserve/restore them, or be done once outside the per-round
+  oracle. Resolving this (and how the per-round tau reaches the frame) is the
+  next concrete step.
+- **The v1/v2 split:** the v1 tree has `lookCmd` (tabAns, the DECISION [0 <
+  Zc]); the v2 tree has `lookCnt` (tabCnt, the COUNT Zc) used by `ccCmd`. Both
+  use the same `Zc m` — the decision is the count's positivity, so they are
+  consistent. The review's "the v2 tree has no ZSpec mention" is about the v2
+  counting engine; the v1 `lookCmd` is the decision command the driver's ZSpec
+  oracle needs.
+
+The bridge file still compiles (zc_withPre + bridge_extension_query, no
+sorryAx); the finding is a docstring extension.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
