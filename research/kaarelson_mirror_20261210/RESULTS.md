@@ -1032,3 +1032,56 @@ does not affect the asymptotic O(m)/O(m⁷)); Q=1/k0=0 normalization
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host.
+
+## Iteration 60 addendum — obligation 7 (review, fallback): the claim-status record + the independent review
+
+`T3-CLAIM-STATUS.md` + `T3-REVIEW.md`: the obligation-7 review (the
+breakthrough-sibling agents — red-team-breakthrough/validator-breakthrough —
+are unavailable in this harness, so a general-subagent review + a documented
+claim-status/distance-remaining record are the fallback) and the claim-status
+consolidation.
+
+- **T3-CLAIM-STATUS.md** — the distance-remaining record: the obligation map
+  (1-7: obligations 2, 3, 4, 5, 6 DONE; obligation 1 PARTIAL — the counting
+  chain executable + bound, the full srcCost binding + the long-path TM2/ETH
+  engine open; obligation 7 IN PROGRESS — this iteration), the exact remaining
+  work, the standing blockers.
+- **T3-REVIEW.md** (316 lines, general-subagent independent review) — verdict:
+  (a) the claim is SOUND as a conditional statement (engine_route_subexp
+  correctly stated + proved, standard axioms, no sorryAx; the hT/hNd/
+  uniformity decomposition matches the preregistration); (b) NOT yet
+  "verified end-to-end" — no phase was executed on the engine at any size;
+  every obligation-2/6 number is a native evaluation of the paper-derived
+  closed form (the holdout is model-vs-model); the measured artifacts are
+  semantics-level validations only (360/360, 6/6, 5/5, 20/20, 17/17, 4/4, 6/6
+  — cross-checked across implementation boundaries, no circularity found);
+  (c) three hypotheses remain open — hT not instantiated in Lean even at fixed
+  m (cc_spec proves CCSpec for tau = pre x only; the driver needs extension
+  queries; the CCSpec->ZSpec bridge + full-tree srcCost + TM2/cntLong
+  construction are the H1 gap; note v2 L132_Final.lean:141
+  countingRate_all gives the exact count for fixed m at tau = pre x in
+  2^{o(L)}); hNd is a model whose key test (acceptance rate at m* = 38-273,
+  X >= 208 regime) is untested — H2 was verified only at p <= 30013;
+  uniformity is driver-side native with an oracle-size placeholder (C0=500)
+  and the oracle cost constant C_k(m) unbounded; (d) NEW FINDING — two
+  unreconciled "Theorem-3 coverage constants": check_cm.py's c_E(2)=76 (used
+  in the iterations 34/53/54 panel + m* balance) vs the paper's authoritative
+  c'_2=624 (paper p. 24; used in the iteration-50 H2 verdict) — 8.2x apart;
+  the 2^{o(L)} conclusion is robust (both grow ~m·log m) but the panel numbers
+  should be regenerated or reconciled; (e) distance to verified: ~2
+  construction pieces (ETH engine value aggregation; ZSpec/srcCost/TM2
+  binding), 1 testing campaign (H2 at m*), 1 formalization (uniformity in
+  Lean), plus a breakthrough-sibling review.
+
+### Follow-ups named by the review (iteration 61+)
+
+1. Reconcile the Theorem-3 coverage constant (check_cm.py c_E vs the paper's
+   c'_m) — regenerate the iteration-34/53/54 panel with the paper's constant
+   or document the discrepancy (the conclusion is robust; the numbers shift).
+2. The CCSpec->ZSpec bridge (the Lean-side extension-query coverage) + the
+   full-tree srcCost binding + the TM2/cntLong construction (H1 completion).
+3. The H2 acceptance-rate test at m* (the X >= 208 regime) — needs the ETH
+   engine / DP scale-up.
+4. The uniformity-in-m formalization in Lean (the native bound is done).
+
+All statements [pcc:unverified]; no pcc ids; no benchrec record.
