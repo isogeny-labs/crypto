@@ -3,9 +3,10 @@
 Protocol ID: `H118-ORIENTED-SIGNED-RELATIVE-HOLONOMY-OOS-001`
 
 Status: frozen before implementation and before evaluating any oriented bit
-against a scalar label. This is a bounded coordinate-selector experiment over
-small prime fields. It is not a scalar decoder, an ECDLP algorithm or a
-complexity result. [pcc:unverified]
+against a scalar label, with pre-source validity erratum
+`H118-ORIENTED-SIGNED-HOLONOMY-PROTOCOL-ERRATUM-001`. This is a bounded
+coordinate-selector experiment over small prime fields. It is not a scalar
+decoder, an ECDLP algorithm or a complexity result. [pcc:unverified]
 
 ## Distinct question
 
@@ -94,10 +95,14 @@ target use the rational half `R=[(r+1)/2]Q` and the complete trace fiber
 `X_Q={R+T:T in K^-}`. Require exactly one rational point and the identity
 `F(P)-P=-2(P-R)` throughout.
 
-Order affine points of `X_Q` lexicographically by coefficient-major
-`(x0,x1,y0,y1)`, with infinity first only if it occurs, and select the unique
-least tuple `s(Q)`. This is the exact H117 selector carried to a fresh panel;
-no tuple order may change after this freeze.
+Remove the unique rational point `R`, order the remaining affine points of
+`X_Q` lexicographically by coefficient-major `(x0,x1,y0,y1)`, and select the
+unique least tuple `s(Q)`. This is the H117 ordering restricted to the explicit
+non-rational orbit. The restriction is necessary before source freeze because
+a rational selection has zero holonomy and therefore cannot satisfy the
+preregistered sign-complement law. Every frozen anti-fixed order is odd and
+greater than one, so a selected non-rational point exists and its holonomy has
+nonzero pure-`u` y coefficient. No tuple order may change after this freeze.
 
 ## Frozen oriented bit and controls
 
@@ -145,8 +150,8 @@ polarity zero. Freeze these controls:
 8. **Planted scorer.** The supplied scalar parity fixture must score
    1,242/1,242; it does not enter candidate selection.
 
-No y-coordinate alternative, exception, subgroup feature, curve-dependent
-polarity or replacement decoder may be added after the run.
+No y-coordinate alternative, rational-selection exception, subgroup feature,
+curve-dependent polarity or replacement decoder may be added after the run.
 
 ## Seeds, costs and replay
 
