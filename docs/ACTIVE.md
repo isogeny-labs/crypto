@@ -36,6 +36,19 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [x] Formalize physical accepted-query input loading and the adaptive retry loop, proving exact successful-return semantics and a growing-prefix scheduled source-cost bound; complete collection and recovery remain separate (Codex, started and completed 2026-12-11, branch `codex/adaptive-query-retry-20261211`, PR #7774; focused build 9,786 jobs, full proof gate `PASS 3082 thm 0 trusted`) [pcc:unverified]
+- [x] Execute the merged, frozen Protocol 019 candidate/random kernel-incidence
+  panel exactly once on `main`, import and independently verify every retained
+  artifact, and publish the censored result report without fitting a replacement
+  (Codex, started and completed 2026-12-11, branch
+  research/primefield-ic-kernel-incidence-019-results-20261211, PR #7769).
+  Run 48691431464 built and transported exact source `f9ddff87a49`, then
+  stopped at the pre-spend OIDC subject assertion: standard GitHub subject
+  `repo:isogeny-labs/crypto:ref:refs/heads/main` did not equal the frozen
+  ID-decorated expectation. Candidate/random/toy invocations are 0/0/0; no
+  credentials, checkpoint, admission, image, EKS Job, pod, payload, metric,
+  rerun or fitted replacement. Classification
+  `CENSORED_PRESPEND_OIDC_SUBJECT_MISMATCH`; scientific result `NOT_OBSERVED`.
+  [pcc:unverified]
 - [x] Quarantine the two malformed lesson outcome IDs inherited from PR #7692 and add canonical successor records so `agent-learning` verifies the corpus (Codex, started and completed 2026-12-11, branch `codex/lesson-id-quarantine-20261211`, PR #7772; 1,868 entries, zero verifier errors)
 - [x] Compose the accepted-history bit address with the exact point-query command, prove the queried point equals the accepted-index shift expression, and derive a growing-prefix scheduled source-cost bound; adaptive retry-loop and end-to-end recovery remain separate (Codex, started and completed 2026-12-11, branch `codex/adaptive-point-query-20261211`, PR #7767; focused build 9,784 jobs, full proof gate `PASS 3082 thm 0 trusted`) [pcc:unverified]
 - [x] Preregister, implement, formally check, and source-qualify Protocol 019's
