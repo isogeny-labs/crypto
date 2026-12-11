@@ -604,3 +604,137 @@ walk + the H2 acceptance-rate test over the models at m* are iteration 49+.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64 group law (p < 2^63); HashMap DP.
+
+## Iteration 49 addendum — native model-averaged coverage over dilations (H2 measurement object)
+
+`coverage_dilate.rs` + `coverage_dilate_out.txt`: the native port of the
+reference's coverage-over-dilations measurement (the H2 acceptance-rate
+test's measurement object), validated against the reference's committed
+output.
+
+- **Native measurement** (coverage_dilate.rs): for a fixed curve E/F_p
+  (cyclic G, |G| = n), for each dilation w = u² (the model E_u), the dilated
+  box Box_w = {P affine : w·x(P) mod p in [1,X]}, and the model coverage
+  cov(w) = |{g in G : g = b_1+...+b_m, b_i in Box_w}| / n (ordered m-tuples,
+  repetition allowed — the reference dilate.py ifft(fft(indicator)^m) > 0
+  semantics). The native port counts EXACTLY with a bitset DP over Z_n
+  (via the dlog table) instead of float FFT: reach[t] = union over box
+  points b of (reach[t-1] shifted by b on Z_n); cov = |reach[m]|/n.
+- **Cross-check: 5/5 reference configurations, every printed digit.**
+  p=30013 A=5 B=7: m=2 X=173 (mean f=172.5, cov mean=0.393 min=0.202,
+  w=1 f=172 cov=0.393), m=3 X=31 (mean f=30.9, cov mean=0.163 min=0.003,
+  w=1 f=32 cov=0.167), m=3 X=90 (mean f=89.7, cov mean=0.970 min=0.576,
+  w=1 f=98 cov=0.995); p=10009 A=0 B=5: m=2 X=100 (mean f=100.6, cov mean=
+  0.399 min=0.193, w=1 f=118 cov=0.507), m=3 X=22 (mean f=22.2, cov mean=
+  0.183 min=0.010, w=1 f=30 cov=0.335) — identical to the reference's
+  committed dilate_out.txt (float FFT) to every printed digit, plus a p=13
+  smoke test (mean f=5.5, cov 0.676/0.500, w=1 f=4 cov=0.500). This
+  validates the native box construction (w·x in [1,X] <=> x in w^{-1}[1,X])
+  + the exact DP counting.
+- **H2 status (honest):** this is the ALL m-sums coverage (the reference's
+  object). The engine's decomposition coverage is the GENERIC refinement
+  (partial sums affine, x-different — the engine_count filter); the
+  c_m(kappa) comparison (Theorem 3, within a factor 2) needs the paper's
+  kappa normalization (the energy-bound ratio + the asymptotic regime;
+  c_2(1) = 1/155648, c_3(1) = 1/87818240 from check_cm.py) — the finite-size
+  coverage (0.393 for m=2) is a different object, as ENGINE-SEARCH-SCOPE.md
+  §4 already noted. Iteration 50: the generic-decomposition coverage
+  (engine semantics) + the c_m(kappa) normalization from the paper's
+  Theorem 3 proof.
+
+Sources checked (KB): research-kb ready (revision d47bbc48, last refresh
+2026-11-20 — stale for this work; one search, no direct hit); primary
+sources: upstream_fast_ecdlp scripts/coverage/dilates/{dilate.py,dilate_out.txt},
+scripts/coverage/semaev/{check_cm.py,check_cm_out.txt}, lean/ECDLP/L49_Cover.lean,
+L49_Final.lean, docs/CLAIMS.md, README.md.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 (p < 2^63); cyclic group required (the reference's
+contract); bitset DP over Z_n via the dlog table.
+
+## Iteration 50 addendum — generic decomposition coverage (the H2 acceptance object) + H2 verdict
+
+`coverage_gen.rs` + `crosscheck_coverage_gen.py` + `coverage_gen_validation.txt`
++ `coverage_gen_out.txt`: the native GENERIC decomposition coverage over
+dilations — the engine's acceptance object (Theorem 3's G_u) — with the H2
+verdict at the measured sizes.
+
+- **Native generic coverage** (coverage_gen.rs): G_u = the set of R in E(F_p)
+  such that phi_u(R) has a generic m-decomposition into points of the dilated
+  factor base F(u); the H2/Chernoff acceptance rate is |G_u|/n (the presented
+  point, uniform in G, is accepted by the decomposition oracle iff it has a
+  generic decomposition). Genericity (paper Theorem 3 proof + brute_force):
+  for each i in {2..m} the partial sum S_{i-1} is affine (not O) and
+  S_{i-1} != ±P_i (x(S_{i-1}) != x(P_i)); the final sum S_m = O is
+  non-generic (rg vanishes at O). Level DP over the dlog representation:
+  states_1 = Box_w; states_t = {S + b : x-condition} (reachability);
+  coverage = |states_m \ {O}|/n.
+- **Brute-force cross-check: 6/6** (p=13/37/101, m=2/3): native ==
+  independent enumeration of all generic m-tuples, every printed digit.
+- **Paper range check (m=2, X = floor(p^{1/2}), A=0 curves):** the paper
+  reports "over all dilations at p in {1009, 4099, 10007} the mean coverage
+  is 0.39-0.42". Native generic means: 0.364 (p=1009 B=11), 0.384
+  (p=4099 B=2), 0.390 (p=10007 B=1); all-sums: 0.385/0.394/0.396 (within
+  the range). Consistent within curve dependence (the paper's exact curves
+  are not specified; generic <= all-sums as expected).
+- **Generic <= all-sums at every reference config** (p=30013/10009):
+  0.390/0.162/0.969 vs 0.393/0.163/0.970 (m=2 X=173; m=3 X=31; m=3 X=90),
+  0.393/0.181 vs 0.399/0.183 — the non-generic tuples remove few distinct
+  R (the paper's "the truth is far better").
+- **H2 verdict (T3 obligation 3):** Theorem 3's bound |G_u|/n >=
+  f(u)^{2m}/(4 E_m) >= c_m(kappa) = 1/(8·16^m·kappa·c'_m), c'_m = Theta_m +
+  3·4^m·D'_{2m}; for m=2: c'_2 = 624, c_2(kappa) = 1/(1.28e6·kappa). At
+  kappa=4: c_2(4) = 1.95e-7; the measured generic coverage (0.364-0.390 at
+  the paper's sizes) exceeds the bound by ~2e6 — the bound holds at the
+  measured sizes with a large margin (the paper: "The truth is far better").
+  **Correction to ENGINE-SEARCH-SCOPE.md §5.3:** the "compare to c_m(kappa)
+  within a factor 2" framing was a scoping guess made before reading the
+  paper carefully; c_m(kappa) is a worst-case LOWER bound (Markov +
+  Cauchy-Schwarz + X^{2m} <= p^2), not an estimate — the H2 test verifies
+  the bound holds and records the measured/c_m slack, which is ~2e6 here.
+- **Remaining (named):** the asymptotic regime (X = p^{1/m} >= max(12m, 208),
+  kappa = 4, the Chernoff cap 2N_r/c_m(4)) at the mirror sizes needs the
+  ETH engine / DP scale-up; the lexLeast prefix walk (the search structure)
+  is still open.
+
+Sources checked (KB): research-kb ready (revision d47bbc48, last refresh
+2026-11-20 — stale for this work); primary sources: upstream_fast_ecdlp
+paper.pdf (Theorem 3, Section 5.3, extracted with pypdf 7.3.1),
+scripts/coverage/dilates/{dilate.py,dilate_out.txt}, lean/ECDLP/L49_Cover.lean,
+L49_Final.lean, docs/CLAIMS.md.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64; cyclic group required; level DP over dlog states.
+
+## Iteration 51 addendum — the lexLeast prefix walk (the engine search structure)
+
+`engine_lexleast.rs` + `crosscheck_lexleast.py` + `lexleast_validation.txt`:
+the native engine search — the lexLeast prefix walk + the prefix-constrained
+counting oracle — validated 20/20 against brute-force enumeration.
+
+- **Native lexLeast walk** (engine_lexleast.rs): the reference structure
+  (L35_Challenge.lean `strings`, L61_Final.lean stepF/walk_inv): B = least B
+  with B^m >= p; the factor base = affine points with x < B; the string of a
+  tuple = for each point, the Nat.size B bits of x (big-endian) + the sign
+  bit [(p-1)/2 < y]; lexLeast = the lexicographically least generic
+  decomposition string. The walk fixes bits one by one (false first),
+  querying the counting oracle Zc(m, R, tau) > 0 — the number of generic
+  m-tuples whose encoding has prefix tau — via the per-level DP generalized
+  to per-level constrained boxes (the prefix fixes the leading encoding bits:
+  fully fixed points become single-point boxes; partially fixed points get
+  an x-interval box; the genericity filter applies as in engine_count).
+  Decode + verify (on-curve, x < B, sum = R, genericity).
+- **Cross-check: 20/20 cases, ALL OK** vs brute-force lexLeast enumeration
+  (all generic m-tuples, encoded, lexicographic minimum): p=13 (the four
+  decomposable R + the none case + the m=3 tiny-box none), p=37 (all six
+  base-point R + the none case + the m=3 box where every pair is
+  x-colliding -> none), p=101 (five curve-point R + m=3). The native string
+  AND the decoded decomposition match the oracle everywhere.
+- **Significance:** the engine search is now complete at moderate p: the
+  walk + the counting oracle + decode + verify. The mirror-size search needs
+  the ETH engine (the network value, p^{o(1)}) in place of the DP — scoped
+  in ENGINE-SEARCH-SCOPE.md §7-§8; the walk structure carries over (the
+  oracle call is the only component that changes).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 (p < 2^63); the DP state space is |G| ~ p.
