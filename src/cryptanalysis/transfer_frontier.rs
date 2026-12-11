@@ -439,6 +439,10 @@ impl HalfOpenInterval {
         self.end - self.start
     }
 
+    pub fn is_empty(self) -> bool {
+        self.start == self.end
+    }
+
     pub fn contains(self, ordinal: u64) -> bool {
         self.start <= ordinal && ordinal < self.end
     }

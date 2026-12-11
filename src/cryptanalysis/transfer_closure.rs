@@ -2138,7 +2138,7 @@ mod tests {
             semantic_route_uid(&start, &[substantive.clone(), wrapper.clone()], &context).unwrap();
         assert_eq!(direct, wrapped);
         assert_ne!(
-            execution_path_uid(&start, &[substantive.edge_uid.clone()]).unwrap(),
+            execution_path_uid(&start, std::slice::from_ref(&substantive.edge_uid)).unwrap(),
             execution_path_uid(&start, &[substantive.edge_uid, wrapper.edge_uid]).unwrap()
         );
     }
