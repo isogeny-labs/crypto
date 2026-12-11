@@ -11,7 +11,7 @@
 \setlength{\parskip}{5pt}
 \setlength{\abovedisplayskip}{5pt}
 \setlength{\belowdisplayskip}{5pt}
-\newcommand{\source}[2]{\href{https://github.com/isogeny-labs/crypto/blob/c98c6787ef5308b53ec63d49fa08444c8e44dd50/research/#1}{#2}}
+\newcommand{\source}[2]{\href{https://github.com/isogeny-labs/crypto/blob/9a3d340897b05fc264b264a5d47cc8e26859410a/research/#1}{#2}}
 \newcommand{\file}[2]{\source{smoothness_k3_unrestricted_20261211/#1}{#2}}
 \newcommand{\rust}[2]{\source{smoothness_fp_20261205/native/surface-sections/src/k3/panel/profile/cover/fibres/uncapped/#1}{#2}}
 \newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{sea}#1}\par}
@@ -106,7 +106,7 @@ Fixture & Slot & Pair & Height & Uses in the chosen words\\
 Fixture 5 has no exceptions. Fixtures 7 and 8 each have exceptions, so the empty dictionary fails. Exhausting all singletons gives seven choices at height six on fixture 7 and none below it. On fixture 8 only one of the entire pool works. It has height twelve. The \file{records/lookup-7.tsv}{fixture 7 word} retains the original extra direction.
 
 \head{How to check the lower bound}
-The \file{check.rs}{second implementation} uses the linear functional $9\langle w,\cdot\rangle$ directly from the Gram matrix. It removes duplicate masks, tries every eligible pivot choice, permits duplicate paths and compares the resulting sets with the submitted lists. It verifies one failed orbit per losing dictionary. It tries a signed new letter and an arbitrary second letter, then tests the remainder in the full two-letter table. Padding by zeros makes this exhaustive. All 20 mixed cases additionally fail this test for each singleton subdictionary of the winner.
+The \file{check.rs}{second implementation} uses the linear functional $9\langle w,\cdot\rangle$ directly from the Gram matrix. It removes duplicate masks, tries every eligible pivot choice, permits duplicate paths and sorts the surviving subsets lexicographically. In that order it verifies the recorded failed orbit for each losing dictionary. It tries a signed new letter and an arbitrary second letter, then tests the remainder in the full two-letter table. Padding by zeros makes this exhaustive. All 20 mixed cases additionally fail this test for each singleton subdictionary of the winner.
 \newpage
 \titleline{04 \quad REPLAY}{What a certificate costs}
 \head{Construction}
@@ -115,7 +115,7 @@ The \file{search.rs}{producer} forms the full signed pair universe before filter
 The exact phase tests at most 128 signed coefficient vectors per row for triples and 320 for quadruples. Stopping at the first miss requires 6,259 and 464,755 dictionary-row tests, respectively. Each test may try several minimizing labels. The \file{run.txt}{transcript} gives the singleton searches and the assignment totals separately.
 
 \head{Storage and access}
-The rejection lists occupy 172,405 bytes, including the single winning record. The four signed lookup tables occupy 30,933 bytes. Generator definitions and primitive polynomial records add 1,193 bytes. The total is 204,531 bytes including headers. These sizes exclude the parent census, source, logs and in-memory search tables.
+The rejection lists occupy 22,517 bytes, including the single winning record. The four signed lookup tables occupy 30,933 bytes. Generator definitions and primitive polynomial records add 1,193 bytes. The total is 54,643 bytes including headers. These sizes exclude the parent census, source, logs and in-memory search tables.
 
 The \file{read.rs}{reader} loads the relevant file, checks order and searches by parameter, abscissa and smaller ordinate. Parsing is linear and the search is logarithmic in at most 808 rows. For the opposite ordinate, replace each original atom $i$ by $273-i$ and reverse the signs on new slots and $\pm S$.
 
