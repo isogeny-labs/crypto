@@ -1,0 +1,14 @@
+A quartic presentation gap without projective symmetry
+Anonymous
+math.AC
+Keywords: Macaulay matrices, finite fields, projective stabilizers
+
+We construct plane pencils of every degree d at least four over prime
+fields of order greater than 4d. The unordered geometric base is a
+reduced complete intersection with trivial projective stabilizer.
+For at least a quarter of uniformly sampled two-parameter shears and
+invertible generator mixtures, normalized sparse Macaulay elimination
+takes at least d^4/9600 times the field work of the same algorithm
+after a shift recovered from the input. We count the shifts and their
+reversal. The matching upper order holds for all admissible inputs.
+Truncated division counts the pivot hits forcing the lower bound.
