@@ -862,3 +862,34 @@ exact.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host.
+
+## Iteration 55 addendum — H1 foundation: the native Cmd interpreter, bound to Lean's Cmd.run
+
+`engine_cmd.rs` + `engine_cmd_selfcheck.txt` + `binding_cmd.lean` +
+`binding_cmd.txt`: the first piece of the H1 (executable-source-correspondence)
+chain — the native interpreter for Rudich's source language (PlibCore.lean),
+validated against the formal `Cmd.run` semantics.
+
+- **Native Cmd interpreter** (engine_cmd.rs): the 11 computable constructors
+  (skip, seq, setK, copy, incr, decr truncated, rd, wr, ifLt, ifZero, loop
+  with b-read-on-entry / c-turn-index semantics); `call` (Program.run — the
+  TM2 simulation) is not modeled (exercised separately in iterations 35-44's
+  gate machinery). St = fixed-size scalar/array tables (the engine commands
+  use small registers).
+- **Self-checks: 7/7** against hand-computed spec values (seq/setK/incr,
+  ifZero branches, loop turns + cost, decr truncation, wr/rd roundtrip, the
+  L92 dtree-shaped probe step, the L92 dispatch-shaped step).
+- **Lean binding: 17/17 values** — the same seven synthetic Cmds run by
+  Lean's `Cmd.run` (#eval, binding_cmd.lean) and by the native interpreter on
+  the same states agree on every final register + source cost (c1: 3/6; c2:
+  2/10; c3: 7/2/3; c4: 1/0; c5: 5/7/7; c6: 6/1/200; c7: 4/7). The
+  interpreter is faithful to the formal semantics.
+- **Significance:** the source language is now executable natively + bound to
+  the formal `Cmd.run`. The next H1 steps: the L92 lookup machinery
+  (dispatch/dtree/probesL/decode — dtree_run/dispatch_run specs) and the
+  lookCnt execution with the iteration-48 DP Zc leaf (tabCnt's leaf IS the
+  count), then the ccCmd top-level execution + the srcCost binding
+  (cc_spec). The counting mechanism is executable end-to-end once those land.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; the interpreter models the registers the engine commands use.
