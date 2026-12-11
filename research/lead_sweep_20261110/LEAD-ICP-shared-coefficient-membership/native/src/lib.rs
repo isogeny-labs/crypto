@@ -1,3 +1,6 @@
+pub mod m3;
+pub mod report;
+
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
