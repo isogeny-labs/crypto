@@ -1,0 +1,8 @@
+r=13 W=3 menus=66 single_sum=532 largest_sum=536 second=5898
+r=31 W=5 menus=435 single_sum=8656 largest_sum=8706 second=156160
+r=101 W=7 menus=4950 single_sum=28332 largest_sum=30544 second=250578
+concentrated eighth moment=69788439871184 sufficient_threshold=185189072896
+scattered twelfth moment=28712086504353682 sufficient_threshold=79693524873773056
+scattered energy=210040 scaled_bound=1862590291728 incidence_energy=1577383860
+two positions pre=30 post=180 starts=930
+block set=178 block=11 fractions=3195 covered=16975 single_sum=472590 maximum_sum=2435206
