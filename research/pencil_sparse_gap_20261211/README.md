@@ -124,7 +124,7 @@ intersection promise can use the dimension formula directly.
 
 - Review the truncated division and prime exclusions. Compare the older
   unmixed grid separately. Its first-block pivot support alone is constant.
-- Freeze support accounting, implementation choices, holdouts, negative
+- Use the [frozen protocol](PROTOCOL.md) for support accounting, holdouts, negative
   controls and falsifiers before measurement. Use the coefficient criterion
   explicitly and retain failures at exceptional characteristics.
 - Implement the sparse producer and an independent reconstruction. Record
