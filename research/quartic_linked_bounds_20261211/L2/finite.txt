@@ -1,0 +1,23 @@
+controls: late choice 10/10 vs 2/10; input-dependent menu 10 vs 2; carry, overlaps and disjointness checked
+r=5 subset-horizon cases=32
+r=7 subset-horizon cases=256
+r=11 subset-horizon cases=8192
+r=13 subset-horizon cases=40960
+r=29 W=2 m=1 direct_cap=3 offsets=1 mean=784/21952 upper=180/784 informative=28 retention_gains=25 query_gains=25
+r=29 W=2 m=2 direct_cap=3 offsets=2 mean=784/21952 upper=192/784 informative=28 retention_gains=23 query_gains=23
+r=29 W=2 m=3 direct_cap=3 offsets=2 mean=784/21952 upper=192/784 informative=28 retention_gains=19 query_gains=19
+r=29 W=3 m=1 direct_cap=5 offsets=2 mean=65856/614656 upper=456/784 informative=28 retention_gains=23 query_gains=27
+r=29 W=3 m=2 direct_cap=5 offsets=3 mean=65856/614656 upper=474/784 informative=28 retention_gains=21 query_gains=26
+r=29 W=3 m=3 direct_cap=5 offsets=4 mean=65856/614656 upper=492/784 informative=28 retention_gains=14 query_gains=25
+r=29 W=4 m=1 direct_cap=5 offsets=3 mean=3681664/17210368 upper=632/784 informative=26 retention_gains=23 query_gains=28
+r=29 W=4 m=2 direct_cap=5 offsets=5 mean=3731840/17210368 upper=680/784 informative=20 retention_gains=21 query_gains=28
+r=29 W=4 m=3 direct_cap=5 offsets=5 mean=3753792/17210368 upper=680/784 informative=22 retention_gains=14 query_gains=28
+r=43 W=2 m=1 direct_cap=3 offsets=1 mean=1764/74088 upper=264/1764 informative=42 retention_gains=39 query_gains=39
+r=43 W=2 m=2 direct_cap=3 offsets=2 mean=1764/74088 upper=276/1764 informative=42 retention_gains=37 query_gains=37
+r=43 W=2 m=3 direct_cap=3 offsets=2 mean=1764/74088 upper=276/1764 informative=42 retention_gains=33 query_gains=33
+r=43 W=3 m=1 direct_cap=5 offsets=2 mean=222264/3111696 upper=666/1764 informative=42 retention_gains=37 query_gains=41
+r=43 W=3 m=2 direct_cap=5 offsets=3 mean=222264/3111696 upper=684/1764 informative=42 retention_gains=35 query_gains=40
+r=43 W=3 m=3 direct_cap=5 offsets=4 mean=222264/3111696 upper=702/1764 informative=42 retention_gains=27 query_gains=39
+r=43 W=4 m=1 direct_cap=5 offsets=3 mean=18680760/130691232 upper=912/1764 informative=42 retention_gains=37 query_gains=42
+r=43 W=4 m=2 direct_cap=5 offsets=5 mean=18818352/130691232 upper=960/1764 informative=42 retention_gains=35 query_gains=42
+r=43 W=4 m=3 direct_cap=5 offsets=5 mean=18892440/130691232 upper=960/1764 informative=42 retention_gains=27 query_gains=42
