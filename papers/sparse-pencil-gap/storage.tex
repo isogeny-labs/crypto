@@ -1,0 +1,58 @@
+\newpage
+\topline{05}
+\head{10. What changes when support work and storage are charged?}
+
+The \source{PROTOCOL.md}{ledger} records the number of live sparse entries
+separately from the work of writing them. Here are sharp bounds for both.
+The counts refer to logical entries, independent of vector capacity,
+allocator overhead and resident bytes.
+
+\textbf{Balance of a merge.}
+Take a pivot hit on a row with support $S$, a pivot with support $P$ and
+output support $T$. Let $D$ count canceled entries. The nonzero pivot
+multiplier ensures that a key in $P\setminus S$ is inserted. Only keys in
+the intersection can cancel. All keys in $S\setminus P$ are copied.
+Consequently
+\[
+   |T|+D=|P|+|S\setminus P|.
+\]
+One visit either generates an output entry or accounts for a deletion.
+This identity detects missing writes and confusion between copies and
+insertions without interpreting a speed measurement.
+
+\textbf{A check on every degree.}
+Let $L$ count shifted entries that build rows, $I$ insertions, $D$ deletions,
+$M$ all entries in final normalized rows, $V$ pivot entries visited,
+$C$ current-only copies during merges and $J$ sparse entries written.
+Within a rank computation, excluding setup, the counters must satisfy
+\[
+   L+I=M+D,\qquad J+D=L+M+V+C .
+\]
+The first identity telescopes support sizes. The second sums the merge
+identity and includes row creation and normalization. In particular the
+multiplication count is $V+M$ and the subtraction count is $V$.
+Independent replay can recover $C$ by counting positions with a nonzero
+current value and a zero pivot value before each dense update.
+
+\textbf{Total work.}
+Every arm writes at least one entry per row. A merge processes at most
+$2W$ input entries and produces at most $W$ output entries.
+Thus $J+D$ has the same universal order bounds as field work, from
+$\Omega(d^3)$ through $O(d^7)$, including the one-time conversion writes.
+On the witness of Section 9, $V=\Omega(d^7)$ forces $J+D=\Omega(d^7)$.
+The centered arm has no merges and constant support per row. The ratio
+for writes plus deletions therefore also has worst-case order $d^4$.
+
+\textbf{Peak live support.}
+Set $B_*=\binom d2$, the final number of multiples per generator.
+Every policy retains $2B_*$ independent rows in the last degree. The
+stored rows, the two sparse input forms and the simultaneous current
+and merge-output rows contain $O(d^4)$ entries in all. Thus the peak
+ratio is at most $O(d^2)$. On the Section 9 input, the first form and
+its $B_*$ final-degree multiples alone occupy at least $(B_*+1)B_*$
+entries. Centering needs exactly $8(B_*+1)$ at peak, since both forms
+and all their multiples have constant support. The peak ratio is at least
+$B_*/8$ and hence has sharp worst-case order $d^2$. For the fixed
+mixture of Section 4, the centered peak is $7(B_*+1)$ instead.
+Dense setup arrays and the direct pivot table use $O(d^2)$ further
+slots, outside this sparse-entry count.

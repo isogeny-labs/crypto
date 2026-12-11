@@ -1,7 +1,7 @@
 # A quartic presentation gap for sparse Macaulay ranks
 
 **Analytic draft. No approval to post or submit.**
-[Paper](gap.pdf) · [Source](gap.tex) · [Uniform bound](uniform.tex) · [Study](../../research/pencil_sparse_gap_20261211/README.md) · [PR #7834](https://github.com/isogeny-labs/crypto/pull/7834)
+[Paper](gap.pdf) · [Source](gap.tex) · [Uniform bound](uniform.tex) · [Storage](storage.tex) · [Study](../../research/pencil_sparse_gap_20261211/README.md) · [PR #7834](https://github.com/isogeny-labs/crypto/pull/7834)
 
 The proposed mathematical contribution is a matching upper and lower
 order bound for one specified sparse kernel. The lower bound uses early
@@ -43,3 +43,10 @@ counts dense suffixes and supplies no sparse measurements.
       Rebuild the PDF with links to evidence and a plot.
 - [ ] Review the formal proof map and close or explicitly delimit every gap.
 - [ ] Obtain owner clearance for any external posting.
+
+The separate write and peak-support accounting in
+`crypto:papers/sparse-pencil-gap/storage.tex` uses the logical counters
+defined in the frozen protocol. The extra conservation checks are in
+`crypto:research/pencil_sparse_gap_20261211/checker.rs`. See the
+[formal proof map](../../research/pencil_sparse_gap_20261211/proof/README.md)
+for the precise scope of the Lean results.

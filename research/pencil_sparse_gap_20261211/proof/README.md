@@ -20,7 +20,7 @@ From the repository root run
 tools/lean/proof-gate.sh research/pencil_sparse_gap_20261211/proof/HitCount.lean
 ```
 
-All thirteen declarations use only propext, Classical.choice and Quot.sound.
+The sixteen declarations use only propext, Classical.choice and Quot.sound.
 The core checker accepts these standard foundations. There is no trusted
 native evaluation.
 
@@ -59,3 +59,19 @@ at most m−1 roots among allowed mixtures is in the paper. So are the
 bijection from actual pivot events to compositions and the partition
 of hits by layer. The formal averaging lemma is conditional on these
 inputs. The frozen cohorts do not test this extension.
+
+## Section 10 and the support ledger
+
+- `entryBalance` counts one indexed key using residues, with zero for
+  absence. The two possible contributions are an emitted entry and a
+  cancellation. Together they account for pivot visits and current-only
+  copies.
+- `mergeBalance` sums this identity over an arbitrary list of pairs of
+  current and pivot values for a common modulus and multiplier.
+- `peakComparison` gives the ratio inequality after clearing the factor
+  eight, conditional on the first-block lower bound and centered occupancy
+  in the uniform construction.
+
+These declarations do not formalize the Rust loop or allocator. The
+identification of the dense index model with the two-way merge, telescoping
+across rows, structural storage bounds and asymptotics remain on paper.

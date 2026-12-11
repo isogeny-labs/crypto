@@ -171,6 +171,43 @@ theorem someMixture (n : Nat) (counts : List Nat) (bad : Nat → Nat)
     have strict := gap counts (fun v hv => Nat.lt_of_not_ge (fun h => good ⟨v, hv, h⟩))
     omega
 
+-- Dense indexing of one merge. Zero residues denote absent keys.
+-- A tuple consists of a current-row entry and a normalized pivot entry.
+def writes (p a : Nat) (e : Nat × Nat) : Nat :=
+  if e.2 = 0 then (if e.1 = 0 then 0 else 1)
+  else if (e.1 + p - a * e.2 % p) % p = 0 then 0 else 1
+
+def deletes (p a : Nat) (e : Nat × Nat) : Nat :=
+  if e.2 = 0 then 0 else if (e.1 + p - a * e.2 % p) % p = 0 then 1 else 0
+
+def visits (e : Nat × Nat) : Nat := if e.2 = 0 then 0 else 1
+def copies (e : Nat × Nat) : Nat := if e.2 = 0 ∧ e.1 ≠ 0 then 1 else 0
+
+theorem entryBalance (p a : Nat) (e : Nat × Nat) :
+    writes p a e + deletes p a e = visits e + copies e := by
+  unfold writes deletes visits copies
+  split <;> simp_all <;> split <;> simp_all
+
+theorem mergeBalance (p a : Nat) (es : List (Nat × Nat)) :
+    (es.map (writes p a)).sum + (es.map (deletes p a)).sum =
+      (es.map visits).sum + (es.map copies).sum := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    simp only [List.map_cons, List.sum_cons]
+    have h := entryBalance p a e
+    omega
+
+-- B is the number of multiples per generator in the last degree.
+-- The first B pivots and their input each have at least B terms.
+theorem peakComparison (B given centered : Nat)
+    (first : (B+1)*B ≤ given) (sparse : centered = 8*(B+1)) :
+    B * centered ≤ 8 * given := by
+  rw [sparse]
+  calc
+    _ = 8 * ((B+1)*B) := by ac_rfl
+    _ ≤ _ := Nat.mul_le_mul_left 8 first
+
 end PencilGap
 
 #print axioms PencilGap.triangleCount
@@ -186,3 +223,6 @@ end PencilGap
 #print axioms PencilGap.partialMono
 #print axioms PencilGap.lossBound
 #print axioms PencilGap.someMixture
+#print axioms PencilGap.entryBalance
+#print axioms PencilGap.mergeBalance
+#print axioms PencilGap.peakComparison

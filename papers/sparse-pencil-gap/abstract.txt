@@ -14,4 +14,6 @@ restores constant support. Truncated division counts the forced pivot
 events. Primes of polynomial size suffice for the fixed mixture.
 Averaging over mixtures also yields the quartic order for every
 prime above the degree when the input may depend on the field. These
-results concern a fixed elimination kernel. Finite audits are pending.
+results concern a fixed elimination kernel. The worst ratio for writes
+plus deletions is quartic, while the peak logical support ratio is
+quadratic. Finite audits are pending.

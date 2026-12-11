@@ -11,12 +11,18 @@
 'PencilGap.partialMono' depends on axioms: [propext, Quot.sound]
 'PencilGap.lossBound' depends on axioms: [propext, Quot.sound]
 'PencilGap.someMixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PencilGap.entryBalance' depends on axioms: [propext]
+'PencilGap.mergeBalance' depends on axioms: [propext, Quot.sound]
+'PencilGap.peakComparison' depends on axioms: [propext, Quot.sound]
 toolchain pin: leanprover/lean4:v4.34.1
+ok    PencilGap.entryBalance  [propext]
 ok    PencilGap.hitsCount  [propext, Classical.choice, Quot.sound]
 ok    PencilGap.lossBound  [propext, Quot.sound]
+ok    PencilGap.mergeBalance  [propext, Quot.sound]
 ok    PencilGap.momentCount  [propext, Classical.choice, Quot.sound]
 ok    PencilGap.momentRatio  [propext, Classical.choice, Quot.sound]
 ok    PencilGap.partialMono  [propext, Quot.sound]
+ok    PencilGap.peakComparison  [propext, Quot.sound]
 ok    PencilGap.someMixture  [propext, Classical.choice, Quot.sound]
 ok    PencilGap.throughCount  [propext, Classical.choice, Quot.sound]
 ok    PencilGap.triangleCount  [propext, Classical.choice, Quot.sound]
@@ -25,7 +31,7 @@ ok    PencilGap.wHitsCount  [propext, Classical.choice, Quot.sound]
 ok    PencilGap.wTriangleCount  [propext, Classical.choice, Quot.sound]
 ok    PencilGap.wTriplesCount  [propext, Classical.choice, Quot.sound]
 ok    PencilGap.workLower  [propext, Classical.choice, Quot.sound]
-audited 13 theorems in [HitCount]; 0 failing, 0 trusted (native_decide)
+audited 16 theorems in [HitCount]; 0 failing, 0 trusted (native_decide)
 PASS
 
 leanchecker --fresh -v HitCount

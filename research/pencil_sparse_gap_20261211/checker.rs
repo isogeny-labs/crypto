@@ -160,6 +160,7 @@ fn eliminate(forms: &Pair, d: usize, n: usize, p: usize) -> (Work, Vec<(usize, u
         .map(|(j, e)| (e, j))
         .collect();
     w[16] = order.len();
+    let mut copies = 0usize;
     let mut piv: BTreeMap<usize, (usize, Vec<usize>)> = BTreeMap::new();
     for (block, f) in forms.iter().enumerate() {
         for [x, y, z] in basis(n - d) {
@@ -191,6 +192,7 @@ fn eliminate(forms: &Pair, d: usize, n: usize, p: usize) -> (Work, Vec<(usize, u
                     let pivot = r[col];
                     for j in 0..order.len() {
                         let old = r[j];
+                        copies += usize::from(old != 0 && u[j] == 0);
                         w[4] += usize::from(j <= stop && (old != 0 || u[j] != 0));
                         r[j] = (old * u[col] + p - pivot * u[j] % p) % p;
                         w[8] += usize::from(old == 0 && r[j] != 0);
@@ -213,6 +215,14 @@ fn eliminate(forms: &Pair, d: usize, n: usize, p: usize) -> (Work, Vec<(usize, u
         }
     }
     assert_eq!(piv.len(), 2 * choose(n - d + 2, 2));
+    // Accounting checks independent of the producer and CSV formatting.
+    let normalized: usize = piv.values().map(|(_, row)| count(row)).sum();
+    let visits = w[12] + w[13];
+    assert_eq!(w[0], visits);
+    assert_eq!(w[1], visits + normalized);
+    assert_eq!(w[6] + w[8], normalized + w[9]);
+    assert_eq!(w[7] + w[9], w[6] + normalized + visits + copies);
+    assert!(w[15] >= live);
     (
         w,
         piv.into_iter().map(|(j, (_, r))| (j, count(&r))).collect(),
@@ -372,7 +382,12 @@ impl Review<'_> {
             if arm == "rebase" {
                 assert_eq!(changes, 0);
             }
+            let b = choose(d, 2);
+            if id == "mixed" && arm == "given" {
+                assert!(sum[15] >= b * (b + 1));
+            }
             if id == "mixed" && arm == "center" {
+                assert_eq!(sum[15], 7 * (b + 1));
                 assert_eq!(&sum[10..14], &[0; 4]);
                 assert_eq!(cost, 16 * choose(d + 2, 3) + 6 + 9 * choose(d + 1, 3));
             }
@@ -472,5 +487,24 @@ mod tests {
     #[should_panic(expected = "record differs")]
     fn reject_missing_row() {
         record(&mut "".lines(), "missing".to_string());
+    }
+}
+
+#[cfg(test)]
+mod support_tests {
+    use super::*;
+    #[test]
+    fn nonpivot_copies_and_insertions_are_separate() {
+        // Cancel X² and Y², preserve XY and YZ and insert Z².
+        let f = Form::from([([2, 0, 0], 1), ([0, 2, 0], 1), ([0, 0, 2], 1)]);
+        let g = Form::from([
+            ([2, 0, 0], 1),
+            ([1, 1, 0], 1),
+            ([0, 2, 0], 1),
+            ([0, 1, 1], 1),
+        ]);
+        let (w, _) = eliminate(&[f, g], 2, 2, 5);
+        let copies = w[7] + w[9] - w[6] - w[1];
+        assert_eq!((copies, w[8], w[9]), (2, 1, 2));
     }
 }

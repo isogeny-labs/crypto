@@ -122,7 +122,7 @@ intersection promise can use the dimension formula directly.
 
 ## Verification status and scope
 
-The [four-page paper](../../papers/sparse-pencil-gap/gap.pdf) gives the
+The [five-page paper](../../papers/sparse-pencil-gap/gap.pdf) gives the
 leading bounds 1/500 and 71/140 for the ratio divided by d⁴. It also
 shows that some prime between d and d³ suffices for all sufficiently
 large d. To see why, use u=y+z. Through degree d−2 each positive-degree
@@ -135,7 +135,7 @@ The fixed-mixture construction makes no assumption about where a particular smal
 
 The [Lean proof map](proof/README.md) covers the discrete sums and a
 conditional lower bound. The sparse [producer](producer.rs) and dense
-[checker](checker.rs) compiled with warnings denied. Six small arithmetic
+[checker](checker.rs) compiled with warnings denied. Seven small arithmetic
 and record-validation tests passed. See [instructions](REPRODUCE.md) for
 the ledger and both negative controls.
 
@@ -161,3 +161,16 @@ may depend on the field. The policies and their charges do not change.
 Neither this family nor a search for λ is added to the frozen protocol.
 The earlier fixed-mixture witness still gives the better lower constant
 when taking the supremum over fields.
+
+## Work versus storage
+
+[Section 10](../../papers/sparse-pencil-gap/storage.tex) derives a quartic
+worst-case ratio for sparse entries written plus deletions and a quadratic
+one for peak live entries. Each merge must account for every pivot visit
+by a write or a cancellation. The peak counts include the current and
+output rows simultaneously. They measure logical support, so they cannot
+be read as resident bytes.
+
+The replay tool checks these identities against the unchanged ledger format.
+These are additional deductions from the frozen rules, recorded before
+data collection. The producer, policies and cohorts are unchanged.

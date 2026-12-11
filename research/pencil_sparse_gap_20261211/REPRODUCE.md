@@ -117,3 +117,21 @@ the corresponding sparse result. The count of two-way key comparisons
 is the size of the union of the two supports through the smaller last
 key. The current and output rows coexist during the merge. This recovers
 the logical peak without sharing the sparse implementation.
+
+### Accounting identities added before measurement
+
+The checker also tests section 10 of the paper. For each rank degree
+exclude setup and let M be the sum of the final pivot supports. Then
+
+- shifts + inserted = M + deleted
+- visits1 + visits2 = add
+- add + M = mul
+- writes + deleted = shifts + mul + copies
+
+The checker counts copies directly at positions with a nonzero current
+value and no pivot value, before each update. This is an audit of the
+committed counters. No new field is needed in the producer's CSV.
+For the fixed mixed input the centered peak is 7 times (1 + binom(d,2)).
+The given frame has at least binom(d,2) times (1 + binom(d,2)) live entries.
+The uniform family of section 9 has a different centered support and
+is outside this finite study.
