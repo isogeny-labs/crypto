@@ -1629,3 +1629,39 @@ mirror size, and the ETH engine (edge-network value aggregation at p^{o(1)} per
 edge) is the required reduction. The next step is to build/evaluate the ETH engine
 natively and check the edge count is polynomial. All statements
 [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 72 addendum — the ETH engine structure: forced-network value aggregation; the edge count is the decisive open question
+
+**The ETH engine (ENGINE-SEARCH-SCOPE.md §7-§8, edge_value/forced_value).** The
+efficient p^{o(1)} count is the Lean network value, NOT the brute-force
+contraction. Two equivalent statements:
+- `forced_value` (L35_Forced.lean:150): for a forced network with 0/1 local
+  checks, `Net.value` = the number of assignments `x` of the free variables such
+  that every local check holds on the forced settings `run x`.
+- `edge_value` (L56_EdgeCount.lean:67): the edge network's value = the cardinality
+  of `{d : ι → Fin N0.A → Dg N0 | (∀ i s, ok i s (d i s)) ∧ ∀ c, N0.Holds (F c)
+  (N0.dgOf (fun j => d (φ c j)))}` — the count of free-variable assignments
+  passing the local checks AND the gate checks.
+
+**The building blocks are native** (ENGINE-SEARCH-SCOPE.md §7): the iteration-38
+bignum field, the iteration-36-40 gate machinery, the iteration-41-44 witness
+computation. The NEW piece is the value aggregation: evaluating the forced network
+so its value = the count of free-variable assignments passing the local checks, in
+p^{o(1)}. The brute-force contraction does NOT scale (~(2B)^m ~ p tuples for
+B ~ p^{1/m}); the ETH engine's p^{o(1)} per edge is what makes the engine
+subexponential (Theorem 2(ii)).
+
+**The decisive open question: the edge count.** The per-call cost = (edge count) ×
+p^{o(1)}. So Tier B closes iff the edge count is 2^{o(L)} (poly or subexponential
+edges). The edge network `edgeNet (w := w) φ F ok` has gates of type
+`CG ι ιc N0.A` (L56_EdgeCount.lean:67); the gate/edge count depends on ι (the
+free-variable index type) and the network structure. This is NOT yet pinned — it
+requires analyzing `edgeNet`'s gate count at the growing arity m*(L).
+
+**Status.** The ETH engine is now structurally scoped (forced-network value
+aggregation, native building blocks, the new piece = value aggregation). The
+decisive question is the edge count at m*(L): if it is 2^{o(L)}, the per-call cost
+is p^{o(1)} × 2^{o(L)} = 2^{o(L)} and Tier B closes (pending native binding); if
+it is exponential, the tower re-emerges. Next: analyze edgeNet's gate count, or
+build the value aggregation natively and measure. All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
