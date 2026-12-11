@@ -79,6 +79,8 @@ cmp "$build_dir/bank_growth.out" bank_growth.expected
 cmp "$build_dir/embedding_bank_growth.out" embedding_bank_growth.expected
 "$build_dir/cofactor_pencil" embedding-seed-cost < embedding_panel.tsv > "$build_dir/embedding_seed_cost.out"
 cmp "$build_dir/embedding_seed_cost.out" embedding_seed_cost.expected
+"$build_dir/cofactor_pencil" embedding-active-center < embedding_panel.tsv > "$build_dir/embedding_active_center.out"
+cmp "$build_dir/embedding_active_center.out" embedding_active_center.expected
 c++ -std=c++17 -O3 -Wall -Wextra -Werror sparse_markings.cpp -o "$build_dir/sparse_markings"
 "$build_dir/sparse_markings" < cofactor_pencil.tsv > "$build_dir/sparse_markings.out"
 cmp "$build_dir/sparse_markings.out" sparse_markings.expected
@@ -531,3 +533,8 @@ direct scalar is already in the known anchors are excluded from
 this convention. Construction is reported separately from the
 three main cost triples. Timings, integer scalar elimination,
 and membership tests are outside these arithmetic totals.
+
+The embedding-active-center mode has the same 42 fields and target
+cohort as embedding-seed-cost. It computes the active pencil center
+from subfield coefficients and checks equality with the previous
+center outside the arithmetic counter.

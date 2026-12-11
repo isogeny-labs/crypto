@@ -2439,3 +2439,54 @@ rational pencil centers on the eight fibers.
 The priced replay above runs in the original
 basis. The fixed tower supplies a next paired
 arithmetic comparison with unchanged geometry.
+
+### Prime-field descent of the active pencil center
+
+Let $P$ be rational and $X=-A-P$ for an active
+marking. Then $\bar X=X+T$, with bar the
+$p^2$-Frobenius. The point $X$ cannot be the
+identity because its Frobenius orbit has length
+four. Write its affine coordinates as
+$x=x_0+\eta x_1$ and $y=y_0+\eta y_1$, with all
+four coefficients quadratic. The chord through
+$X$ and $\bar X$ has coefficients
+$$
+2\eta(x_1y_0-x_0y_1,\ y_1,\ -x_1).
+$$
+Discard the factor $2\eta$ and write the remaining
+quadratic triple as $a+\beta b$, with $a,b$
+prime-field triples and $\beta^p=-\beta$.
+Its cross product with its Frobenius conjugate
+is $2\beta(b\times a)$. The center is therefore
+the prime-field projective point $b\times a$.
+The cross product is nonzero. A rational chord
+would contain the four distinct Frobenius
+conjugates of $X$, whereas a line meets the
+smooth plane cubic in at most three points.
+
+This uses two quadratic products for the chord
+and six prime-field products for the cross
+product, followed by prime-field normalization.
+It avoids a group addition by $T$ and the
+quartic chord and intersection arithmetic.
+On every supplied target and marking sign,
+the replay checks the new center against the
+previous calculation before testing the seed.
+
+The shortcut preserves all seed and recovery
+counts across 3,072 center checks and saves
+335 to 338 base-field multiplications per
+query. The least costly direct path still
+uses 4,716,754 multiplications over the
+1,018 targets, versus 1,852,533 for cold
+prime-field baby-step giant-step. Its
+fallback total is 6,514,403.
+
+With the field constants supplied, the two
+root signs each recover one target within
+its multiplication cap. They are the anchor
+pair $\pm9/2$ on $(p,t,r)=(18979,2281,2393)$,
+at 1,572 multiplications versus 1,661.
+Both cases exceed the cap after charging
+the measured field construction. The
+rank witness for this pair is unchanged.
