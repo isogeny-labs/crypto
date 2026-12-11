@@ -1381,3 +1381,51 @@ C′_k(m)=O(m⁷)) to the Lean machine.
 new measurement or theorem. It narrows Tier B from "open" to "the absorption
 criterion + the USmall parameter's r-growth". All statements
 [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 67 addendum — Tier B obstruction identified: the per-call constant is a TOWER in m
+
+**Question (from iteration 66).** Does the challenge theorem extend to the
+growing-m family (m = m*(L) ~ sqrt(L/log L))? The absorption criterion was
+C_Z(m*(L),k) = o(L), hinging on the USmall parameter X(r,k)'s r-growth and the
+Z-bound constant C_Z's magnitude. This iteration pins both.
+
+**Findings (all from the Lean source, citable).**
+
+1. **The USmall parameter X ~ F.c + k ~ r + k (linear in r).** `small_zCG`
+   (L60_Exp3.lean:18-22): the zC USmall parameter is
+   `X1 + X2 + 2·F.c + 2·k·8017 + 4·k + 4·k·801`, where F.c = cE r = 10^7·(r+1)
+   for the edge family. So X grows linearly in r (for fixed k).
+
+2. **Kb is a TOWER.** `Kb(K0, d+1) = (3·Kb(K0,d)^8)² = 9·Kb(K0,d)^16`
+   (EngineGroup.lean:158) — so Kb(K0, X) ~ K0^(16^X), doubly-exponential in X.
+
+3. **The Z-bound constant's sum range is a tower in r.** `small_bound`
+   (UniExp.lean:64-67): C_Z(r,k) = ∑_{m < Kb(X)^40} Zof(ellOf m, m). The range
+   Kb(X)^40 is a tower in X ~ r. Zof is o(n) (USmall), each term ≤ m/k for
+   m ≥ X, so C_Z ≲ (Kb(X)^40)²/k ~ Kb(X)^80 ~ tower(r).
+
+4. **The per-call oracle constant is a tower in m.** `engRateF` (L104_Eng.lean
+   :19): the per-call cost bound is C_k·2^{len/k} with C_k = c·2^{E·(C_Z+1)},
+   E = 4808. Since C_Z ~ tower(r), **C_k(r) ~ 2^{tower(r)}**.
+
+**Implication (the Tier B obstruction).** At m = m*(L) ~ sqrt(L) (or ANY m
+growing with L), the per-call constant C_k(m*(L)) ~ 2^{tower(sqrt(L))} — e.g.
+Kb(X)^80 with X ~ 10^7·sqrt(L) is ~ K0^(80·16^{10^7 sqrt(L)}), astronomically
+large. So the challenge theorem's bound at m*(L) is NOT 2^{o(L)}: the engine
+route total Nd·Tc ~ 2^{tower} is not subexponential under this bound. **The
+challenge theorem's bound does not establish subexponential per-call cost (or
+engine-route total) for the growing-m family.** This is the obstruction to
+Tier B, and it explains the preregistration's "Tier B is open": the constants
+grow like a tower in m, too fast to absorb at m*(L).
+
+**What is unaffected.** Tier A (fixed m): C_k(m) is a constant for each fixed
+m, so M_m.time ≤ C_k(m)·2^{L/k} = 2^{o(L)} — the challenge theorem
+`subexponentialRate_all` (iteration 65) stands for each fixed m.
+
+**Status / next.** Tier B is obstructed by the tower constant. Resolving it
+needs EITHER a tighter bound on the per-call constant at growing m (the tower
+comes from the worst-case Z-bound sum; the actual engine at m*(L) may be far
+faster), OR a different Tier B route. The native-execution binding (run the
+engine at a mirror size and measure the actual per-call cost) could show
+whether the tower bound is tight or pessimistic. All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
