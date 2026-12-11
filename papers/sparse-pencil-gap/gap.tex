@@ -62,6 +62,7 @@ A relation $CF+DG=0$ forces $F\mid D$ by coprimality, impossible for
 nonzero $D$ of degree $k<d$. Thus the dimension is $W-R$, or $W$ below
 degree $d$. This formula alone suffices under the promise. Our bounds
 concern the specified elimination, which also returns the leading keys.
+Section 9 gives a uniform quartic lower bound for each prime above the degree.
 \newpage
 \topline{02}
 \head{3. Uniform upper bound}
@@ -155,4 +156,5 @@ Those hits alone cost at least $2\binom d2\binom{d+3}{5}
 The ratio is a worst case. Neither typical behavior nor elapsed time
 follows. The \source{producer.rs}{sparse implementation} and
 \source{checker.rs}{dense replay} await a finite audit.
+\input{uniform}
 \end{document}

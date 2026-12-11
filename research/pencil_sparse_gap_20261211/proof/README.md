@@ -20,7 +20,7 @@ From the repository root run
 tools/lean/proof-gate.sh research/pencil_sparse_gap_20261211/proof/HitCount.lean
 ```
 
-All five declarations use only propext, Classical.choice and Quot.sound.
+All thirteen declarations use only propext, Classical.choice and Quot.sound.
 The core checker accepts these standard foundations. There is no trusted
 native evaluation.
 
@@ -40,3 +40,22 @@ in this module. Sections 1–7, the transport of the geometry, survival of
 coefficients at the selected primes, the bridge from support to the
 recurrence and the final asymptotic ratio have no formal proof here.
 The full theorem remains open for formalization.
+
+## Section 9 and the uniform bound
+
+The four inclusive sums in `layers` count the multiplicities of deleted
+terms. One accumulates all layer degrees through the allowed exponent a,
+two sum over b and r, and the last accumulates the degrees through d−2.
+
+| Lean declaration in PencilGap | Scope |
+| --- | --- |
+| wTriangleCount, wTriplesCount, wHitsCount, momentCount | Evaluate successive inclusive sums starting with the weight m(m+1) of a degree-m layer. |
+| momentRatio | Three times the weighted sum equals n times the full hit count for every natural n. |
+| partialMono, lossBound | Pointwise bounds on the number of bad mixtures per layer give a total loss bounded by the weighted sum. |
+| someMixture | For more than n mixtures, if at most m mixtures lose layer m and the full count splits into retained and lost events, some mixture retains at least two thirds. |
+
+The finite-field proof that the coefficient of the degree-m layer has
+at most m−1 roots among allowed mixtures is in the paper. So are the
+bijection from actual pivot events to compositions and the partition
+of hits by layer. The formal averaging lemma is conditional on these
+inputs. The frozen cohorts do not test this extension.

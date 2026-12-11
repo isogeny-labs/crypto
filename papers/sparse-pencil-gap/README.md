@@ -1,26 +1,30 @@
 # A quartic presentation gap for sparse Macaulay ranks
 
 **Analytic draft. No approval to post or submit.**
-[Paper](gap.pdf) · [Source](gap.tex) · [Study](../../research/pencil_sparse_gap_20261211/README.md) · [PR #7834](https://github.com/isogeny-labs/crypto/pull/7834)
+[Paper](gap.pdf) · [Source](gap.tex) · [Uniform bound](uniform.tex) · [Study](../../research/pencil_sparse_gap_20261211/README.md) · [PR #7834](https://github.com/isogeny-labs/crypto/pull/7834)
 
 The proposed mathematical contribution is a matching upper and lower
 order bound for one specified sparse kernel. The lower bound uses early
 dense pivots, even when later fill-in is ignored. The explicit construction
 has no nonidentity diagonal base symmetries in the centered coordinates.
-The result ranges over primes above the degree and does not classify all
+The uniform bound holds separately over every prime above the degree,
+with a field-dependent witness. The study does not classify all
 automorphisms. The operation count is an accounting result for this
 algorithm. No speed comparison, solver result, or end-to-end complexity
 improvement is asserted.
 
 ## Build and evidence
 
-Run `make compact` with pdfLaTeX and Ghostscript. This runs `make check` before subsetting the embedded fonts. The paper contains analytic bounds
+Run `make compact` with pdfLaTeX and Ghostscript. This runs `make check` before
+subsetting the embedded fonts. The paper contains analytic bounds
 only. Sections 1–6 use the specification and construction at
 `crypto:research/pencil_sparse_gap_20261211/{PROTOCOL.md,README.md}`.
 The coefficient bound, prime-size argument using the classical prime
 number theorem and constants in sections 2, 3, 7 and 8 are derived in
 `crypto:papers/sparse-pencil-gap/gap.tex`. The limits 1/500 and 71/140
-bound the leading ratio and are not claimed to be optimal.
+bound the leading ratio for the supremum over primes. Section 9 of
+`crypto:papers/sparse-pencil-gap/uniform.tex` gives a lower constant
+of 1/780 for each field separately. No optimality of these constants is claimed.
 
 [Reproduction and ledger](../../research/pencil_sparse_gap_20261211/REPRODUCE.md)
 describes the two Rust programs. All finite measurements remain outstanding.

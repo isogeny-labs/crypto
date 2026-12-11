@@ -122,7 +122,7 @@ intersection promise can use the dimension formula directly.
 
 ## Verification status and scope
 
-The [three-page paper](../../papers/sparse-pencil-gap/gap.pdf) gives the
+The [four-page paper](../../papers/sparse-pencil-gap/gap.pdf) gives the
 leading bounds 1/500 and 71/140 for the ratio divided by d⁴. It also
 shows that some prime between d and d³ suffices for all sufficiently
 large d. To see why, use u=y+z. Through degree d−2 each positive-degree
@@ -131,7 +131,7 @@ Splitting u^m introduces no new exceptional primes above d. The product
 of these univariate coefficients and the two multiple-root exclusions
 has log absolute value O(d² log d), so at most O(d²) primes above d
 can be bad. The prime number theorem supplies more candidates than that.
-The study makes no assumption about where a particular small prime falls.
+The fixed-mixture construction makes no assumption about where a particular small prime falls.
 
 The [Lean proof map](proof/README.md) covers the discrete sums and a
 conditional lower bound. The sparse [producer](producer.rs) and dense
@@ -142,3 +142,22 @@ the ledger and both negative controls.
 **No cohort data yet.** The required checkpoint upload failed. The draft
 awaits S3 access, an exhaustive finite audit, visual reports and external
 review. The preceding studies' checkpoint exceptions do not apply.
+
+## Stronger field-by-field bound
+
+[Section 9](../../papers/sparse-pencil-gap/uniform.tex) gives a second,
+purely analytic construction. Fix any prime p > d. Choose the same
+nonzero constant c for the two centered univariate factors, avoiding
+their critical values. Vary the mixture F = A + λG over λ ≠ 0,−1. Each
+potential first-block hit corresponds to a weak composition of d−2
+into six parts. The sum m of its first two coordinates bounds the
+number of mixtures in which the hit disappears. Over all compositions
+the average m is (d−2)/3. Thus at least one mixture retains at least
+two thirds of the hits, sufficient for a uniform quartic lower bound.
+
+The new family permits swapping the two affine factors but has no
+nonidentity diagonal symmetry in the centered frame. The common input
+may depend on the field. The policies and their charges do not change.
+Neither this family nor a search for λ is added to the frozen protocol.
+The earlier fixed-mixture witness still gives the better lower constant
+when taking the supremum over fields.

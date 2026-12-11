@@ -1,5 +1,5 @@
 TEX := gap.tex
-SECTIONS :=
+SECTIONS := uniform.tex
 BIB :=
 ASSETS :=
 include ../paper.mk

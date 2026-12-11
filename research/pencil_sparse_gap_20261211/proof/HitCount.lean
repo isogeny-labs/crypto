@@ -64,6 +64,113 @@ theorem workLower (n support later : Nat) (h : triangle n ≤ support) :
     _ ≤ _ := Nat.mul_le_mul_left _ (Nat.le_trans
       (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 h)) (Nat.le_add_right _ _))
 
+-- A canceled coefficient of total degree m deletes m+1 monomials
+-- (the whole homogeneous layer). Sum their multiplicity through n.
+def layers (f : Nat → Nat) :=
+  partialSum (partialSum (partialSum (partialSum (fun m => (m+1)*f m))))
+
+def wTriangle := partialSum (fun m => (m+1)*m)
+def wTriples := partialSum wTriangle
+def wHits := partialSum wTriples
+def moment := partialSum wHits
+
+theorem wTriangleCount (n : Nat) :
+    3 * wTriangle n = n*(n+1)*(n+2) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change 3 * (wTriangle n + (n+1+1)*(n+1)) = _
+    rw [Nat.mul_add, ih]
+    grind
+
+theorem wTriplesCount (n : Nat) :
+    12 * wTriples n = n*(n+1)*(n+2)*(n+3) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change 12 * (wTriples n + wTriangle (n+1)) = _
+    rw [Nat.mul_add, ih]
+    have h := wTriangleCount (n+1)
+    grind
+
+theorem wHitsCount (n : Nat) :
+    60 * wHits n = n*(n+1)*(n+2)*(n+3)*(n+4) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change 60 * (wHits n + wTriples (n+1)) = _
+    rw [Nat.mul_add, ih]
+    have h := wTriplesCount (n+1)
+    grind
+
+theorem momentCount (n : Nat) :
+    360 * moment n = n*(n+1)*(n+2)*(n+3)*(n+4)*(n+5) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change 360 * (moment n + wHits (n+1)) = _
+    rw [Nat.mul_add, ih]
+    have h := wHitsCount (n+1)
+    grind
+
+theorem momentRatio (n : Nat) :
+    3 * moment n = n * through n := by
+  have h : 120 * (3 * moment n) = 120 * (n * through n) := by
+    calc
+      _ = 360 * moment n := by rw [← Nat.mul_assoc]
+      _ = n * ((n+1)*(n+2)*(n+3)*(n+4)*(n+5)) := by rw [momentCount]; ac_rfl
+      _ = _ := by rw [← throughCount]; ac_rfl
+  omega
+
+theorem partialMono (f g : Nat → Nat) (n : Nat) (h : ∀ j ≤ n, f j ≤ g j) :
+    partialSum f n ≤ partialSum g n := by
+  induction n with
+  | zero => exact h 0 (by decide)
+  | succ n ih =>
+    exact Nat.add_le_add (ih (fun j hj => h j (by omega))) (h _ (Nat.le_refl _))
+
+theorem lossBound (bad : Nat → Nat) (n : Nat) (h : ∀ j ≤ n, bad j ≤ j) :
+    layers bad n ≤ moment n := by
+  unfold layers moment wHits wTriples wTriangle
+  apply partialMono
+  intro i hi
+  apply partialMono
+  intro j hj
+  apply partialMono
+  intro k hk
+  apply partialMono
+  intro m hm
+  exact Nat.mul_le_mul_left _ (h m (by omega))
+
+-- Conditional on the per-layer polynomial root bound and the partition
+-- of hits into surviving and lost ones across all generator mixtures.
+theorem someMixture (n : Nat) (counts : List Nat) (bad : Nat → Nat)
+    (many : n < counts.length)
+    (roots : ∀ j ≤ n, bad j ≤ j)
+    (partition : counts.sum + layers bad n = counts.length * through n) :
+    ∃ v ∈ counts, 2 * through n ≤ 3 * v := by
+  have loss := Nat.mul_le_mul_left 3 (lossBound bad n roots)
+  rw [momentRatio] at loss
+  have bound := Nat.mul_le_mul_right (through n) (Nat.le_of_lt many)
+  have total : counts.length * (2 * through n) ≤ 3 * counts.sum := by
+    rw [Nat.mul_left_comm]
+    omega
+  by_cases good : ∃ v ∈ counts, 2 * through n ≤ 3 * v
+  · exact good
+  · have gap : ∀ l : List Nat, (∀ v ∈ l, 3 * v < 2 * through n) →
+        3 * l.sum + l.length ≤ l.length * (2 * through n) := by
+      intro l
+      induction l with
+      | nil => simp
+      | cons x xs ih =>
+        intro hx
+        have xlt := hx x (by simp)
+        have tail := ih (fun v hv => hx v (by simp [hv]))
+        rw [List.sum_cons, List.length_cons, Nat.mul_add, Nat.add_mul xs.length 1, Nat.one_mul]
+        omega
+    have strict := gap counts (fun v hv => Nat.lt_of_not_ge (fun h => good ⟨v, hv, h⟩))
+    omega
+
 end PencilGap
 
 #print axioms PencilGap.triangleCount
@@ -71,3 +178,11 @@ end PencilGap
 #print axioms PencilGap.hitsCount
 #print axioms PencilGap.throughCount
 #print axioms PencilGap.workLower
+#print axioms PencilGap.wTriangleCount
+#print axioms PencilGap.wTriplesCount
+#print axioms PencilGap.wHitsCount
+#print axioms PencilGap.momentCount
+#print axioms PencilGap.momentRatio
+#print axioms PencilGap.partialMono
+#print axioms PencilGap.lossBound
+#print axioms PencilGap.someMixture
