@@ -17,7 +17,7 @@
     {
       "charts": [
         {
-          "caption": "324 archived revisions; recorded historical profiler scope, worker coverage incomplete.\nGaps mark changed outputs or measurement conditions. Sources: plot-data.json.",
+          "caption": "325 archived revisions; recorded historical profiler scope, worker coverage incomplete.\nGaps mark changed outputs or measurement conditions. Sources: plot-data.json.",
           "id": "boolean-matrix-instructions",
           "series": [
             {
@@ -14352,6 +14352,55 @@
                   "value_label": "652,380,894",
                   "wall_samples": 5,
                   "x": 323
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "42d567d831990592abbe5ed09ac68312285ab1d417a26cbc181e58e6e459940b",
+                  "date": "2026-12-11",
+                  "fingerprint": "1fc2c0870c59158b",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "avx512f",
+                      "avx512dq",
+                      "adx",
+                      "avx512ifma",
+                      "avx512cd",
+                      "avx512bw",
+                      "avx512vl",
+                      "avx512vbmi",
+                      "avx512_vbmi2",
+                      "gfni",
+                      "vpclmulqdq",
+                      "avx512_vnni",
+                      "avx512_bitalg",
+                      "avx512_vpopcntdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16366488 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-11\nf6b7da5f",
+                  "raw_value": 651221947,
+                  "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+                  "source": "20261211T093704Z-f6b7da5f15cb.json",
+                  "source_sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+                  "value": 651221947,
+                  "value_label": "651,221,947",
+                  "wall_samples": 5,
+                  "x": 324
                 }
               ]
             },
@@ -28687,6 +28736,55 @@
                   "value_label": "696,797,010",
                   "wall_samples": 5,
                   "x": 323
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "42d567d831990592abbe5ed09ac68312285ab1d417a26cbc181e58e6e459940b",
+                  "date": "2026-12-11",
+                  "fingerprint": "73eb345bb2349f1c",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "avx512f",
+                      "avx512dq",
+                      "adx",
+                      "avx512ifma",
+                      "avx512cd",
+                      "avx512bw",
+                      "avx512vl",
+                      "avx512vbmi",
+                      "avx512_vbmi2",
+                      "gfni",
+                      "vpclmulqdq",
+                      "avx512_vnni",
+                      "avx512_bitalg",
+                      "avx512_vpopcntdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16366488 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-11\nf6b7da5f",
+                  "raw_value": 696170141,
+                  "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+                  "source": "20261211T093704Z-f6b7da5f15cb.json",
+                  "source_sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+                  "value": 696170141,
+                  "value_label": "696,170,141",
+                  "wall_samples": 5,
+                  "x": 324
                 }
               ]
             }
@@ -28695,7 +28793,7 @@
           "unit": "Recorded Ir (instructions)"
         },
         {
-          "caption": "324 archived revisions; recorded medians, no stored spread or isolated timing eligibility.\nCI runtime diagnostics; sample counts and condition changes retained in plot-data.json.",
+          "caption": "325 archived revisions; recorded medians, no stored spread or isolated timing eligibility.\nCI runtime diagnostics; sample counts and condition changes retained in plot-data.json.",
           "id": "boolean-matrix-runtime",
           "series": [
             {
@@ -43030,6 +43128,55 @@
                   "value_label": "90.804",
                   "wall_samples": 5,
                   "x": 323
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "42d567d831990592abbe5ed09ac68312285ab1d417a26cbc181e58e6e459940b",
+                  "date": "2026-12-11",
+                  "fingerprint": "1fc2c0870c59158b",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "avx512f",
+                      "avx512dq",
+                      "adx",
+                      "avx512ifma",
+                      "avx512cd",
+                      "avx512bw",
+                      "avx512vl",
+                      "avx512vbmi",
+                      "avx512_vbmi2",
+                      "gfni",
+                      "vpclmulqdq",
+                      "avx512_vnni",
+                      "avx512_bitalg",
+                      "avx512_vpopcntdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16366488 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-11\nf6b7da5f",
+                  "raw_value": 99129703,
+                  "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+                  "source": "20261211T093704Z-f6b7da5f15cb.json",
+                  "source_sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+                  "value": 99.129703,
+                  "value_label": "99.130",
+                  "wall_samples": 5,
+                  "x": 324
                 }
               ]
             },
@@ -57365,6 +57512,55 @@
                   "value_label": "99.079",
                   "wall_samples": 5,
                   "x": 323
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "42d567d831990592abbe5ed09ac68312285ab1d417a26cbc181e58e6e459940b",
+                  "date": "2026-12-11",
+                  "fingerprint": "73eb345bb2349f1c",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "avx512f",
+                      "avx512dq",
+                      "adx",
+                      "avx512ifma",
+                      "avx512cd",
+                      "avx512bw",
+                      "avx512vl",
+                      "avx512vbmi",
+                      "avx512_vbmi2",
+                      "gfni",
+                      "vpclmulqdq",
+                      "avx512_vnni",
+                      "avx512_bitalg",
+                      "avx512_vpopcntdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16366488 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-11\nf6b7da5f",
+                  "raw_value": 104295977,
+                  "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+                  "source": "20261211T093704Z-f6b7da5f15cb.json",
+                  "source_sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+                  "value": 104.295977,
+                  "value_label": "104.296",
+                  "wall_samples": 5,
+                  "x": 324
                 }
               ]
             }
@@ -57387,7 +57583,7 @@
     {
       "charts": [
         {
-          "caption": "324 archived revisions; recorded historical profiler scope, worker coverage incomplete.\nGaps mark changed outputs or measurement conditions. Sources: plot-data.json.",
+          "caption": "325 archived revisions; recorded historical profiler scope, worker coverage incomplete.\nGaps mark changed outputs or measurement conditions. Sources: plot-data.json.",
           "id": "boolean-solver-instructions",
           "series": [
             {
@@ -71722,6 +71918,55 @@
                   "value_label": "1,530,251,348",
                   "wall_samples": 5,
                   "x": 323
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "42d567d831990592abbe5ed09ac68312285ab1d417a26cbc181e58e6e459940b",
+                  "date": "2026-12-11",
+                  "fingerprint": "817ce5a59d3cdfc1",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "avx512f",
+                      "avx512dq",
+                      "adx",
+                      "avx512ifma",
+                      "avx512cd",
+                      "avx512bw",
+                      "avx512vl",
+                      "avx512vbmi",
+                      "avx512_vbmi2",
+                      "gfni",
+                      "vpclmulqdq",
+                      "avx512_vnni",
+                      "avx512_bitalg",
+                      "avx512_vpopcntdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16366488 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-11\nf6b7da5f",
+                  "raw_value": 1509289706,
+                  "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+                  "source": "20261211T093704Z-f6b7da5f15cb.json",
+                  "source_sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+                  "value": 1509289706,
+                  "value_label": "1,509,289,706",
+                  "wall_samples": 5,
+                  "x": 324
                 }
               ]
             },
@@ -86057,6 +86302,55 @@
                   "value_label": "1,550,919,834",
                   "wall_samples": 5,
                   "x": 323
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "42d567d831990592abbe5ed09ac68312285ab1d417a26cbc181e58e6e459940b",
+                  "date": "2026-12-11",
+                  "fingerprint": "dfb6c8d72b84cbee",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "avx512f",
+                      "avx512dq",
+                      "adx",
+                      "avx512ifma",
+                      "avx512cd",
+                      "avx512bw",
+                      "avx512vl",
+                      "avx512vbmi",
+                      "avx512_vbmi2",
+                      "gfni",
+                      "vpclmulqdq",
+                      "avx512_vnni",
+                      "avx512_bitalg",
+                      "avx512_vpopcntdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16366488 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-11\nf6b7da5f",
+                  "raw_value": 1530613868,
+                  "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+                  "source": "20261211T093704Z-f6b7da5f15cb.json",
+                  "source_sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+                  "value": 1530613868,
+                  "value_label": "1,530,613,868",
+                  "wall_samples": 5,
+                  "x": 324
                 }
               ]
             }
@@ -86065,7 +86359,7 @@
           "unit": "Recorded Ir (instructions)"
         },
         {
-          "caption": "324 archived revisions; recorded medians, no stored spread or isolated timing eligibility.\nCI runtime diagnostics; sample counts and condition changes retained in plot-data.json.",
+          "caption": "325 archived revisions; recorded medians, no stored spread or isolated timing eligibility.\nCI runtime diagnostics; sample counts and condition changes retained in plot-data.json.",
           "id": "boolean-solver-runtime",
           "series": [
             {
@@ -100400,6 +100694,55 @@
                   "value_label": "155.587",
                   "wall_samples": 5,
                   "x": 323
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "42d567d831990592abbe5ed09ac68312285ab1d417a26cbc181e58e6e459940b",
+                  "date": "2026-12-11",
+                  "fingerprint": "817ce5a59d3cdfc1",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "avx512f",
+                      "avx512dq",
+                      "adx",
+                      "avx512ifma",
+                      "avx512cd",
+                      "avx512bw",
+                      "avx512vl",
+                      "avx512vbmi",
+                      "avx512_vbmi2",
+                      "gfni",
+                      "vpclmulqdq",
+                      "avx512_vnni",
+                      "avx512_bitalg",
+                      "avx512_vpopcntdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16366488 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-11\nf6b7da5f",
+                  "raw_value": 152657265,
+                  "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+                  "source": "20261211T093704Z-f6b7da5f15cb.json",
+                  "source_sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+                  "value": 152.657265,
+                  "value_label": "152.657",
+                  "wall_samples": 5,
+                  "x": 324
                 }
               ]
             },
@@ -114735,6 +115078,55 @@
                   "value_label": "157.563",
                   "wall_samples": 5,
                   "x": 323
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "42d567d831990592abbe5ed09ac68312285ab1d417a26cbc181e58e6e459940b",
+                  "date": "2026-12-11",
+                  "fingerprint": "dfb6c8d72b84cbee",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "avx512f",
+                      "avx512dq",
+                      "adx",
+                      "avx512ifma",
+                      "avx512cd",
+                      "avx512bw",
+                      "avx512vl",
+                      "avx512vbmi",
+                      "avx512_vbmi2",
+                      "gfni",
+                      "vpclmulqdq",
+                      "avx512_vnni",
+                      "avx512_bitalg",
+                      "avx512_vpopcntdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16366488 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-11\nf6b7da5f",
+                  "raw_value": 154617592,
+                  "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+                  "source": "20261211T093704Z-f6b7da5f15cb.json",
+                  "source_sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+                  "value": 154.617592,
+                  "value_label": "154.618",
+                  "wall_samples": 5,
+                  "x": 324
                 }
               ]
             }
@@ -126596,10 +126988,50 @@
       "sha256": "19905cd8ea4118353831555849ae05803adf11d451426e6aa3f5dcad0e7dc19a",
       "valgrind": "valgrind-3.22.0",
       "wall_samples": 5
+    },
+    {
+      "committed_at": "2026-12-11T01:37:04-08:00",
+      "file": "20261211T093704Z-f6b7da5f15cb.json",
+      "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+      "host": {
+        "arch": "x86_64",
+        "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "cpu_flags": [
+          "pclmulqdq",
+          "popcnt",
+          "avx",
+          "bmi1",
+          "avx2",
+          "bmi2",
+          "avx512f",
+          "avx512dq",
+          "adx",
+          "avx512ifma",
+          "avx512cd",
+          "avx512bw",
+          "avx512vl",
+          "avx512vbmi",
+          "avx512_vbmi2",
+          "gfni",
+          "vpclmulqdq",
+          "avx512_vnni",
+          "avx512_bitalg",
+          "avx512_vpopcntdq"
+        ],
+        "logical_cores": 4,
+        "memory": "16366488 kB",
+        "os": "Linux 7.0.0-1020-azure",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+      },
+      "recorded_at": "2026-12-11T10:16:20+00:00",
+      "revision": "f6b7da5f15cb3ec9bc311ced494ec102517a1f35",
+      "sha256": "c52f085e97d2a4a3c81bf510ed9fc8b71673c2dd46f41568f1f8ec53f79ea615",
+      "valgrind": "valgrind-3.22.0",
+      "wall_samples": 5
     }
   ],
   "producer": "tools/groebner-history (native Rust, read-only evidence preparation)",
   "runtime_conversion": "Recorded wall_ns / 1,000,000 = milliseconds; no runtime ratio or confidence interval computed.",
   "schema": "groebner.plot-data/v1",
-  "snapshot_count": 324
+  "snapshot_count": 325
 }
