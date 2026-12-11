@@ -4,6 +4,11 @@ on:
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: h115-frobenius-kummer-github-custody
+  cancel-in-progress: false
 
 env:
   SOURCE_REVISION: 6d8def547359e858e00377dddf6c688c1f1e254a
@@ -13,7 +18,8 @@ env:
   PROTOCOL_JSON_SHA256: c8412d94f3e6cc928c13c93572a8796cea3a983b5fcd4e6b043a75bc5b1a2363
   CURVES_SHA256: babd2556951ecfcaee66a5c6966364ca136bf1f62fb0a51511f391768255d295
   CUSTODY_PROTOCOL_SHA256: b89ff21f2b4ddf88249b48c5455b51d91a25f099576f46b9575b31c727002268
-  LAUNCH_SHA256: b51417c60ec502dbf9e98dbbd2aa96b16aa1a87e675ba2c60eca83a734d5f9d3
+  CUSTODY_ERRATUM_SHA256: 2ee2273d2ff575716271828aae316e9bc44e8d68ebf48e6b502beb242acae5fa
+  LAUNCH_SHA256: 0cdfbc0bbc8a7e36b1296048cc3eff7f11822714fde03320510ca70bfa30003e
   MUTATOR_MANIFEST_SHA256: 27b4492f218e84b0d66630f8d036ea07f0a2e5daf7d3a00b9b4bb104ada21f72
   MUTATOR_LOCK_SHA256: 27003289b1724dc8cab0ca1a6c482f143ab913e8ba3285c8c49415ac50d2a48c
   MUTATOR_SOURCE_SHA256: 2b22e7d3a1dc5d64595bf301c37f6b14499dce2a26e54ce5025b4195be2a3656
@@ -33,6 +39,7 @@ jobs:
           sparse-checkout: |
             /.github/workflows/h115-frobenius-kummer-github-custody.yml
             /research/h115_frobenius_kummer_resolvent_20261117/H115_GITHUB_CUSTODY_PROTOCOL.md
+            /research/h115_frobenius_kummer_resolvent_20261117/H115_GITHUB_CUSTODY_ERRATUM.md
             /research/h115_frobenius_kummer_resolvent_20261117/H115_GITHUB_CUSTODY_LAUNCH.json
             /research/h115_frobenius_kummer_resolvent_20261117/h115_custody_tools/Cargo.toml
             /research/h115_frobenius_kummer_resolvent_20261117/h115_custody_tools/Cargo.lock
@@ -46,6 +53,7 @@ jobs:
           study=research/h115_frobenius_kummer_resolvent_20261117
           printf '%s  %s\n' \
             "$CUSTODY_PROTOCOL_SHA256" "$study/H115_GITHUB_CUSTODY_PROTOCOL.md" \
+            "$CUSTODY_ERRATUM_SHA256" "$study/H115_GITHUB_CUSTODY_ERRATUM.md" \
             "$LAUNCH_SHA256" "$study/H115_GITHUB_CUSTODY_LAUNCH.json" \
             "$MUTATOR_MANIFEST_SHA256" "$study/h115_custody_tools/Cargo.toml" \
             "$MUTATOR_LOCK_SHA256" "$study/h115_custody_tools/Cargo.lock" \
@@ -56,19 +64,25 @@ jobs:
             --arg producer "$PRODUCER_SHA256" \
             --arg verifier "$VERIFIER_SHA256" \
             --arg protocol "$CUSTODY_PROTOCOL_SHA256" \
+            --arg erratum "$CUSTODY_ERRATUM_SHA256" \
             --arg mutator "$MUTATOR_SOURCE_SHA256" \
-            '.schema=="h115.github-custody-launch/v1"
+            '.schema=="h115.github-custody-launch/v2"
               and .protocol_id=="H115-FROBENIUS-KUMMER-GITHUB-CUSTODY-001"
               and .filed_before_candidate_observation==true
               and .source_revision==$source
               and .producer_source_sha256==$producer
               and .verifier.sha256==$verifier
               and .custody_protocol_sha256==$protocol
+              and .custody_erratum_sha256==$erratum
               and .mutation_tool_source_sha256==$mutator
               and .cohort=={curves:5,rows:15,targets:366,channels:54,predicates:648,radix:6}
               and .execution.producer_executions==1
               and .execution.independent_verifier_executions==2
               and .execution.scientific_retries==0
+              and .execution.github_run_attempt==1
+              and .execution.first_dispatch_only==true
+              and .execution.concurrency_cancel_in_progress==false
+              and .execution.terminal_receipt_on_process_exit==true
               and .execution.producer_timeout_seconds==1800
               and .execution.aws_credentials_required==false
               and .execution.timing_scientific==false
@@ -76,9 +90,135 @@ jobs:
               and .scientific_run_executed==false
               and .candidate_scores_observed==false' \
             "$study/H115_GITHUB_CUSTODY_LAUNCH.json" >/dev/null
+      - name: Exercise terminal-receipt shell controls without scientific input
+        shell: bash
+        run: |
+          set -euo pipefail
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+          for mode in success nonzero timeout; do
+            output="$scratch/$mode.output"
+            set +e
+            case "$mode" in
+              success) bash -c 'printf complete > "$1"' _ "$output" ;;
+              nonzero) bash -c 'printf partial > "$1"; exit 23' _ "$output" ;;
+              timeout) timeout --signal=TERM --kill-after=1s 1 \
+                bash -c 'printf partial > "$1"; sleep 3' _ "$output" ;;
+            esac
+            status=$?
+            set -e
+            outcome=producer-nonzero
+            [[ "$status" -eq 0 ]] && outcome=success
+            [[ "$status" -eq 124 ]] && outcome=producer-timeout
+            sha=$(sha256sum "$output" | cut -d' ' -f1)
+            bytes=$(stat -c %s "$output")
+            jq -n --arg mode "$mode" --arg outcome "$outcome" --arg sha "$sha" \
+              --argjson status "$status" --argjson bytes "$bytes" \
+              '{mode:$mode,producer_exit:$status,launch_outcome:$outcome,
+                evidence_exists:true,evidence_sha256:$sha,evidence_bytes:$bytes,
+                terminal_receipt_finalized:true}' > "$scratch/$mode.json"
+          done
+          jq -e '.producer_exit==0 and .launch_outcome=="success"
+            and .evidence_bytes==8 and .terminal_receipt_finalized' \
+            "$scratch/success.json" >/dev/null
+          jq -e '.producer_exit==23 and .launch_outcome=="producer-nonzero"
+            and .evidence_bytes==7 and .terminal_receipt_finalized' \
+            "$scratch/nonzero.json" >/dev/null
+          jq -e '.producer_exit==124 and .launch_outcome=="producer-timeout"
+            and .evidence_bytes==7 and .terminal_receipt_finalized' \
+            "$scratch/timeout.json" >/dev/null
+      - name: Admit only the first non-rerun dispatch
+        timeout-minutes: 2
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/h115-admission"
+          jq -n --arg workflow '.github/workflows/h115-frobenius-kummer-github-custody.yml' \
+            --arg revision "$GITHUB_SHA" --argjson run "$GITHUB_RUN_ID" \
+            --argjson attempt "$GITHUB_RUN_ATTEMPT" \
+            '{schema:"h115.github-custody-admission/v1",workflow:$workflow,
+              workflow_revision:$revision,current_run_id:$run,current_run_attempt:$attempt,
+              indexed_dispatch_count:0,earliest_dispatch_id:0,current_run_indexed:false,
+              first_dispatch_admitted:false,admission_outcome:"not-completed",
+              concurrency_cancel_in_progress:false}' \
+            > "$RUNNER_TEMP/h115-admission/admission.json"
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          endpoint="$api/actions/workflows/h115-frobenius-kummer-github-custody.yml/runs?event=workflow_dispatch&per_page=100"
+          response="$RUNNER_TEMP/h115-dispatches.json"
+          for _ in $(seq 1 12); do
+            curl --fail --silent --show-error --location \
+              --proto '=https' --tlsv1.2 \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H 'Accept: application/vnd.github+json' \
+              -H 'X-GitHub-Api-Version: 2022-11-28' \
+              "$endpoint" --output "$response"
+            jq -e --argjson run "$GITHUB_RUN_ID" \
+              'any(.workflow_runs[]; .id==$run)' "$response" >/dev/null && break
+            sleep 5
+          done
+          dispatch_count=$(jq -r '.total_count' "$response")
+          earliest_dispatch=$(jq -r '[.workflow_runs[].id] | min // 0' "$response")
+          current_indexed=$(jq -r --argjson run "$GITHUB_RUN_ID" \
+            'any(.workflow_runs[]; .id==$run)' "$response")
+          admitted=false
+          if [[ "$current_indexed" == true && "$earliest_dispatch" == "$GITHUB_RUN_ID" \
+                && "$dispatch_count" -le 100 ]]; then
+            admitted=true
+          fi
+          jq -n --arg workflow '.github/workflows/h115-frobenius-kummer-github-custody.yml' \
+            --arg revision "$GITHUB_SHA" --argjson run "$GITHUB_RUN_ID" \
+            --argjson count "$dispatch_count" --argjson earliest "$earliest_dispatch" \
+            --argjson indexed "$current_indexed" --argjson admitted "$admitted" \
+            '{schema:"h115.github-custody-admission/v1",workflow:$workflow,
+              workflow_revision:$revision,current_run_id:$run,current_run_attempt:1,
+              indexed_dispatch_count:$count,earliest_dispatch_id:$earliest,
+              current_run_indexed:$indexed,first_dispatch_admitted:$admitted,
+              admission_outcome:(if $admitted then "admitted" else "not-first-dispatch" end),
+              concurrency_cancel_in_progress:false}' \
+            > "$RUNNER_TEMP/h115-admission/admission.json"
+          jq -e --argjson run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" \
+            '.total_count<=100
+              and ([.workflow_runs[].id]|min)==$run
+              and any(.workflow_runs[];
+                .id==$run and .run_attempt==1 and .event=="workflow_dispatch"
+                and .head_branch=="main" and .head_sha==$sha)' "$response" >/dev/null
+      - name: Retain pre-producer admission evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: h115-github-custody-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/h115-admission
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+  admission:
+    needs: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: h115-github-custody-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/h115-admission
+      - name: Require the first-dispatch admission receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e --arg revision "$GITHUB_SHA" --argjson run "$GITHUB_RUN_ID" \
+            '.schema=="h115.github-custody-admission/v1"
+              and .workflow_revision==$revision and .current_run_id==$run
+              and .current_run_attempt==1 and .current_run_indexed==true
+              and .earliest_dispatch_id==$run and .first_dispatch_admitted==true
+              and .admission_outcome=="admitted"
+              and .concurrency_cancel_in_progress==false' \
+            "$RUNNER_TEMP/h115-admission/admission.json" >/dev/null
 
   build:
-    needs: contract
+    needs: admission
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -104,6 +244,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /research/h115_frobenius_kummer_resolvent_20261117/H115_GITHUB_CUSTODY_PROTOCOL.md
+            /research/h115_frobenius_kummer_resolvent_20261117/H115_GITHUB_CUSTODY_ERRATUM.md
             /research/h115_frobenius_kummer_resolvent_20261117/H115_GITHUB_CUSTODY_LAUNCH.json
             /research/h115_frobenius_kummer_resolvent_20261117/h115_custody_tools/Cargo.toml
             /research/h115_frobenius_kummer_resolvent_20261117/h115_custody_tools/Cargo.lock
@@ -136,6 +277,7 @@ jobs:
             "$PROTOCOL_JSON_SHA256" "$source_study/PROTOCOL.json" \
             "$CURVES_SHA256" "$source_study/CURVES.json" \
             "$CUSTODY_PROTOCOL_SHA256" "$control_study/H115_GITHUB_CUSTODY_PROTOCOL.md" \
+            "$CUSTODY_ERRATUM_SHA256" "$control_study/H115_GITHUB_CUSTODY_ERRATUM.md" \
             "$LAUNCH_SHA256" "$control_study/H115_GITHUB_CUSTODY_LAUNCH.json" \
             "$MUTATOR_MANIFEST_SHA256" "$control_study/h115_custody_tools/Cargo.toml" \
             "$MUTATOR_LOCK_SHA256" "$control_study/h115_custody_tools/Cargo.lock" \
@@ -159,6 +301,7 @@ jobs:
           install -m0644 "$source_study/CURVES.json" "$out/CURVES.json"
           install -m0644 "$source_study/PROTOCOL.json" "$out/PROTOCOL.json"
           install -m0644 "$control_study/H115_GITHUB_CUSTODY_PROTOCOL.md" "$out/custody-protocol.md"
+          install -m0644 "$control_study/H115_GITHUB_CUSTODY_ERRATUM.md" "$out/custody-erratum.md"
           install -m0644 "$control_study/H115_GITHUB_CUSTODY_LAUNCH.json" "$out/launch.json"
           binary_sha=$(sha256sum "$out/h115-producer" | cut -d' ' -f1)
           mutator_sha=$(sha256sum "$out/h115-custody-mutate" | cut -d' ' -f1)
@@ -218,10 +361,12 @@ jobs:
           (cd "$build" && sha256sum -c SHA256SUMS)
           chmod 0555 "$build/h115-producer"
           started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          set +e
           timeout --signal=TERM --kill-after=30s 1800 \
             "$build/h115-producer" --run "$evidence/h115.jsonl" --inputs "$build" \
             > "$evidence/producer.stdout" 2> "$evidence/producer.stderr"
           producer_exit=$?
+          set -e
           finished=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           printf '%s\n' "$producer_exit" > "$evidence/producer.exit"
           output_exists=false
@@ -232,12 +377,19 @@ jobs:
             output_sha=$(sha256sum "$evidence/h115.jsonl" | cut -d' ' -f1)
             output_bytes=$(stat -c %s "$evidence/h115.jsonl")
           fi
+          launch_outcome=producer-nonzero
+          if [[ "$producer_exit" -eq 0 ]]; then
+            launch_outcome=success
+          elif [[ "$producer_exit" -eq 124 ]]; then
+            launch_outcome=producer-timeout
+          fi
           jq -n \
             --arg source "$SOURCE_REVISION" \
             --arg workflow "$GITHUB_SHA" \
             --arg started "$started" \
             --arg finished "$finished" \
             --arg sha "$output_sha" \
+            --arg outcome "$launch_outcome" \
             --argjson exit "$producer_exit" \
             --argjson exists "$output_exists" \
             --argjson bytes "$output_bytes" \
@@ -245,6 +397,7 @@ jobs:
               workflow_revision:$workflow,started_at:$started,finished_at:$finished,
               producer_executions:1,producer_exit:$exit,evidence_exists:$exists,
               evidence_sha256:$sha,evidence_bytes:$bytes,aws_credentials_present:false,
+              launch_outcome:$outcome,terminal_receipt_finalized:true,
               scientific_retries:0,timing_scope:"transport diagnostics only"}' \
             > "$evidence/run.json"
           install -m0644 "$build/build-info.json" "$evidence/build-info.json"
