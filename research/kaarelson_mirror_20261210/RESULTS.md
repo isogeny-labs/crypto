@@ -1701,3 +1701,24 @@ answered. Remaining: (1) pin the value bound V (p^{o(1)} vs p), (2) build the
 ETH engine natively (the value aggregation), (3) bind count-positivity to the
 decision oracle at mirror size. All statements [pcc:unverified]
 [SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+## Iteration 74 addendum — the value bound V: the ETH engine's per-edge cost
+
+**Question (iteration 73).** The counting cost bound `countMF_cost'` is
+60·YB(DB,V)³, which is 2^{o(L)} iff the value bound V = p^{o(1)}. Is V =
+p^{o(1)} at mirror size?
+
+**Findings (L60_Fam.lean:40, L104_Iface.lean, L85_Base.lean).** V is the
+requirement field `F.FamOK V m K0u ℓ n` of the NetFamily. The TopIfaceF
+interface constrains V: `ok_hn` gives 16·n + 4 ≤ V (so V ≥ 16L = p^{o(1)}),
+`ok_LK` gives 2^(Ltop·Kb) ≤ V. The cost YB(DB,V) = (Wv V+1)·PB DB V, Wv V =
+4V², PB D V = (64·(Wv V+1)³)^D, so log(cost) ~ (18·DB+6)·log V; the cost is
+2^{o(L)} iff log V = o(L), i.e. V = p^{o(1)}.
+
+**The hypothesis.** V ~ the factor-base size B = p^{1/m}; at m*(L), B =
+p^{1/m*(L)} = 2^{sqrt(L·log L)} = p^{o(1)}. If V ~ B, the per-call cost is
+2^{o(L)} and Tier B closes.
+
+**Status.** V ≥ 16L = p^{o(1)} (lower bound). Remaining: verify V ~ B (the edge
+network's values are bounded by the factor-base size, not the group order p),
+which would give V = p^{o(1)} and close Tier B. All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
