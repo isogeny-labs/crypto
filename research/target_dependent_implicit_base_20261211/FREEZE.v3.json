@@ -1,0 +1,9 @@
+{
+  "schema": "tdib-freeze/v1",
+  "protocol_sha256": "8bba190edf45835e1b2067381c15927249567f31a3688c0201948240a6851bdb",
+  "seed_manifest_sha256": "b4308adda78f79b4f21b85007c0eb2352b484962e9af7f845bec82dc9787e249",
+  "cargo_toml_sha256": "37e1c863f5afb2cbfcf551abe834cc3c186438a0540ebe70fdeba2f26b19fe4f",
+  "cargo_lock_sha256": "aa75ed00256c4e5cae17d3cbcfeb39b67494daaf145b77df768f590633eb4e19",
+  "lib_rs_sha256": "942ed9ab96394f53d4f2de653607f0409c8b24ce7102699f2a6f34336b62c77b",
+  "main_rs_sha256": "40b06488ac8b82d6171ec5d91cea966ac4d520dd94c6b6232218e3477548ecdc"
+}
