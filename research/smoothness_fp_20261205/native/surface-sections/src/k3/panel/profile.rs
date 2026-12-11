@@ -242,12 +242,19 @@ pub(super) fn record(i: usize, m: &Model, rank: usize, d: i128, folder: &str) {
     let counts = [4, 6, 8].map(|h| labels.iter().filter(|v| lat.height(v) <= h).count());
     let coverage = |a: &Answers| [4, 6, 8].map(|h| a.values().filter(|v| v.0 <= h).count());
     println!("panel {i} classes={counts:?} planted={:?} full={:?} lookup_add={setup} lookup_keys={} lookups={order}",coverage(&baseline),coverage(&full),full.len());
+    let mut minima = String::from("x\ty\tplanted\tminimum\n");
     let mut points = String::from("x\ty\tplanted\tminimum\tlabel\n");
     let mut gains = String::from("x\ty\theight\tlabel\tX\tY\tZ\n");
     let mut improved = 0;
     for &q in &targets {
         let base = minimum(&baseline, q);
         let h = minimum(&full, q);
+        // Heights are invariant under negation, so store just one ordinate.
+        if q.inf || q.y <= f.p / 2 {
+            assert_eq!(minimum(&baseline, fibre.curve.neg(q)), base);
+            assert_eq!(minimum(&full, fibre.curve.neg(q)), h);
+            writeln!(minima, "{}\t{base}\t{h}", coords(q)).unwrap();
+        }
         let label = full.get(&q).map_or_else(|| "-".into(), |v| list(&v.1));
         writeln!(points, "{}\t{base}\t{h}\t{label}", coords(q)).unwrap();
         if h < base {
@@ -276,6 +283,7 @@ pub(super) fn record(i: usize, m: &Model, rank: usize, d: i128, folder: &str) {
         }
     }
     println!("gains={improved}");
+    std::fs::write(format!("{folder}/minima-{i}.tsv"), minima).unwrap();
     std::fs::write(format!("{folder}/points-{i}.tsv"), points).unwrap();
     std::fs::write(format!("{folder}/gains-{i}.tsv"), gains).unwrap();
     recognize(&lat, &fibre, &labels, &targets, &baseline, &full);
@@ -438,36 +446,37 @@ mod tests {
             }
             let plane = plane(&m, &classes);
             let mut gains = HashMap::new();
-            let data = std::fs::read_to_string(format!("{DIR}/records/points-{i}.tsv")).unwrap();
+            let data = std::fs::read_to_string(format!("{DIR}/records/minima-{i}.tsv")).unwrap();
             let scale = f.mul(2, g.alpha[0]);
             let mut seen = HashSet::new();
             for line in data.lines().skip(1) {
                 let row = line.split('\t').collect::<Vec<_>>();
-                let q = point(&row);
-                assert!(seen.insert(q));
-                if !q.inf {
-                    assert_eq!(g.short.fibre(0).rhs(q.x), f.pow(q.y, 2));
-                }
-                let orig = if q.inf {
-                    q
-                } else {
-                    Pt {
-                        inf: false,
-                        x: f.mul(q.x, f.inv(f.pow(scale, 2))),
-                        y: f.mul(q.y, f.inv(f.pow(scale, 3))),
+                let low = point(&row);
+                assert!(low.inf || low.y <= f.p / 2);
+                for q in [low, g.short.fibre(0).neg(low)]
+                    .into_iter()
+                    .take(if low.inf { 1 } else { 2 })
+                {
+                    assert!(seen.insert(q));
+                    if !q.inf {
+                        assert_eq!(g.short.fibre(0).rhs(q.x), f.pow(q.y, 2));
                     }
-                };
-                let b = *plane.get(&orig).unwrap_or(&9);
-                let h = minimum(&answers, q);
-                assert_eq!(row[2], b.to_string());
-                assert_eq!(row[3], h.to_string());
-                if h == 9 {
-                    assert_eq!(row[4], "-")
-                } else {
-                    assert_eq!(row[4], list(&answers[&q].1));
-                }
-                if h < b {
-                    gains.insert(q, h);
+                    let orig = if q.inf {
+                        q
+                    } else {
+                        Pt {
+                            inf: false,
+                            x: f.mul(q.x, f.inv(f.pow(scale, 2))),
+                            y: f.mul(q.y, f.inv(f.pow(scale, 3))),
+                        }
+                    };
+                    let b = *plane.get(&orig).unwrap_or(&9);
+                    let h = minimum(&answers, q);
+                    assert_eq!(row[2], b.to_string());
+                    assert_eq!(row[3], h.to_string());
+                    if h < b {
+                        gains.insert(q, h);
+                    }
                 }
             }
             assert_eq!(seen.len(), m.fixture.order as usize);
