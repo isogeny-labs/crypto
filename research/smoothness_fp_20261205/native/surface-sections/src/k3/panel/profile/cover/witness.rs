@@ -2,7 +2,7 @@
 use super::*;
 use crate::{intrinsic::product, nullspace};
 
-fn reconstruct(f: Fp, h: usize, samples: &[(u64, Pt)]) -> Triple {
+pub(super) fn reconstruct(f: Fp, h: usize, samples: &[(u64, Pt)]) -> Triple {
     let e = (h - 4) / 2;
     let rows = samples
         .iter()
@@ -19,7 +19,10 @@ fn reconstruct(f: Fp, h: usize, samples: &[(u64, Pt)]) -> Triple {
         .collect::<Vec<_>>();
     let (kernel, _) = nullspace(&f, &rows, h + 2 * e + 2);
     assert_eq!(kernel.len(), 1);
-    let scale = f.inv(kernel[0][h + 1]);
+    // The section can have a pole at zero on another fibre's certificate.
+    let first = kernel[0][h + 1..].iter().position(|&a| a != 0).unwrap();
+    assert!(first.is_multiple_of(2));
+    let scale = f.inv(kernel[0][h + 1 + first]);
     let mut x = kernel[0]
         .iter()
         .map(|&a| f.mul(scale, a))
@@ -27,10 +30,16 @@ fn reconstruct(f: Fp, h: usize, samples: &[(u64, Pt)]) -> Triple {
     let den = x.split_off(h + 1);
     let mut z = vec![1];
     let half = f.inv(2);
-    for (i, &c) in den.iter().enumerate().take(e + 1).skip(1) {
+    for (i, &c) in den[first..]
+        .iter()
+        .enumerate()
+        .take(e + 1 - first / 2)
+        .skip(1)
+    {
         let known = (1..i).fold(0, |a, j| f.add(a, f.mul(z[j], z[i - j])));
         z.push(f.mul(half, f.sub(c, known)));
     }
+    z.splice(..0, std::iter::repeat_n(0, first / 2));
     assert_eq!(product(f, &z, &z), den);
     let values = samples
         .iter()
@@ -40,7 +49,7 @@ fn reconstruct(f: Fp, h: usize, samples: &[(u64, Pt)]) -> Triple {
     let y = interpolate(f, &values);
     [x, y, z]
 }
-fn verify(g: &Geometry, h: usize, q: Pt, p: &Triple) {
+pub(super) fn verify(g: &Geometry, h: usize, q: Pt, p: &Triple) {
     let f = g.short.f;
     let [x, y, z] = p;
     assert!(h >= 4 && h.is_multiple_of(2));
@@ -49,7 +58,7 @@ fn verify(g: &Geometry, h: usize, q: Pt, p: &Triple) {
         (h + 1, 3 * h / 2 + 1, h / 2 - 1)
     );
     assert!(p.iter().flatten().all(|&a| a < f.p));
-    assert_eq!(z[0], 1);
+    assert_eq!(z.iter().find(|&&a| a != 0), Some(&1));
     assert_eq!(affine(f, p, 0), q);
     assert_eq!(gcd_degree(f, x.clone(), z.clone()), 0);
     assert_ne!((x[h], z[h / 2 - 2]), (0, 0));
