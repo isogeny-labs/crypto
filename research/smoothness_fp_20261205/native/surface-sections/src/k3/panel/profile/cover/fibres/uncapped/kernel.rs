@@ -98,44 +98,43 @@ pub fn build(n: usize, pts: [Pt; 10], plan: &evaluate::Plan, c: Curve, g: &Matri
     }
 }
 
-// Floating decisions only choose an ordering and integer row operations.
-// A final exact determinant check in the search validates the resulting basis.
-fn reduce(b: &mut Matrix, n: usize, g: &Matrix) {
+// Fraction-free LLL with delta=17/20. d[j] is the leading j-minor.
+// t[i][j] / d[j+1] is the Gram-Schmidt coefficient for j < i.
+pub(super) fn reduce(b: &mut Matrix, n: usize, g: &Matrix) {
     let mut gram = b.map(|v| row(&v, g)).map(|v| b.map(|w| dot(&v, &w)));
-    let mut mu = [[0.; 10]; 10];
-    let mut d = [0.; 10];
+    let mut t = [[0i128; 10]; 10];
+    let mut d = [1i128; 11];
     let mut i = 0;
     while i < n {
         for j in 0..=i {
-            let mut x = gram[i][j] as f64;
+            let mut x = i128::from(gram[i][j]);
             for k in 0..j {
-                x -= mu[i][k] * mu[j][k] * d[k]
+                x = x * d[k + 1] - t[i][k] * t[j][k];
+                assert_eq!(x % d[k], 0);
+                x /= d[k];
             }
-            if i == j {
-                assert!(x > 0.);
-                d[i] = x
-            } else {
-                mu[i][j] = x / d[j]
-            }
+            t[i][j] = x;
         }
+        d[i + 1] = t[i][i];
+        assert!(d[i + 1] > 0);
         for j in (0..i).rev() {
-            let m = mu[i][j].round() as i64;
-            if m == 0 {
+            let z = (t[i][j] + d[j + 1] / 2).div_euclid(d[j + 1]);
+            if z == 0 {
                 continue;
             }
+            let m = i64::try_from(z).unwrap();
             for k in 0..n {
                 b[i][k] -= m * b[j][k];
                 gram[i][k] -= m * gram[j][k];
             }
-            for k in 0..n {
-                gram[k][i] -= m * gram[k][j]
+            for r in &mut gram[..n] {
+                r[i] -= m * r[j]
             }
-            for k in 0..j {
-                mu[i][k] -= m as f64 * mu[j][k]
+            for k in 0..=j {
+                t[i][k] -= z * t[j][k]
             }
-            mu[i][j] -= m as f64;
         }
-        if i > 0 && d[i] < (0.85 - mu[i][i - 1].powi(2)) * d[i - 1] {
+        if i > 0 && 20 * (d[i + 1] * d[i - 1] + t[i][i - 1].pow(2)) < 17 * d[i].pow(2) {
             gram.swap(i, i - 1);
             for r in &mut gram {
                 r.swap(i, i - 1)
