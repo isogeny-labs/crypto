@@ -5,6 +5,8 @@ use crate::Fp;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
+mod rur;
+
 const NAMES: [&str; 16] = [
     "x1", "x2", "x3", "x4", "x5", "x6", "z", "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9",
 ];
@@ -112,6 +114,14 @@ impl Input {
         x[0] = self.x0;
         let mut y = [0; 10];
         y[0] = self.y0;
+        if (101..106).contains(&chart) {
+            let depth = chart - 100;
+            assert_eq!(values.len(), 16 - depth);
+            x[1..].copy_from_slice(&values[..6]);
+            let z = values[6];
+            y.copy_from_slice(&self.prefix(&x, z, 9)[..10]);
+            return (y[depth + 1..] == values[7..] && self.check(&x, &y, z)).then_some((x, y, z));
+        }
         if chart == 0 {
             assert_eq!(values.len(), 16);
             x[1..].copy_from_slice(&values[..6]);
@@ -366,6 +376,34 @@ fn emit_chart(input: &Input, chart: usize, format: &str) -> String {
     }
 }
 
+fn emit_partial(input: &Input, depth: usize) -> String {
+    assert!((1..6).contains(&depth));
+    let f = input.f;
+    let inv = f.inv(f.mul(2, input.y0));
+    let names = NAMES[..7]
+        .iter()
+        .chain(&NAMES[7 + depth..])
+        .copied()
+        .collect::<Vec<_>>()
+        .join(",");
+    let mut out = format!("ring R={},({names}),dp;\nshort=0;\n", f.p);
+    for k in 1..=depth {
+        let square = sum_terms((1..k).map(|i| format!("y{i}*y{}", k - i)));
+        writeln!(
+            out,
+            "poly y{k}={inv}*({}-({square}));",
+            expression(&rhs_terms(input, k, 6))
+        )
+        .unwrap();
+    }
+    let constraints = (depth + 1..=18)
+        .map(|k| expression(&direct_terms(input, k)))
+        .collect::<Vec<_>>();
+    writeln!(out, "ideal J={};", constraints.join(",\n")).unwrap();
+    writeln!(out,"print(\"{names}\");\nprint({});\nint i;\nfor(i=1;i<size(J);i++){{print(string(J[i])+\",\");}}\nprint(string(J[size(J)]));\nquit;",f.p).unwrap();
+    out
+}
+
 fn bytes(s: &str) -> Vec<u64> {
     s.split(|c: char| c.is_ascii_whitespace() || c == ',')
         .filter(|s| !s.is_empty())
@@ -387,6 +425,15 @@ pub(crate) fn run_cold(args: &[String]) {
     ));
     match (mode.as_str(), tail) {
         ("direct", []) => print!("{}", emit_direct(&input)),
+        ("partial", [depth]) => print!("{}", emit_partial(&input, depth.parse().unwrap())),
+        ("rur", [chart, output]) => println!(
+            "{}",
+            rur::replay(
+                &input,
+                chart.parse().unwrap(),
+                &std::fs::read_to_string(output).expect("read msolve output")
+            )
+        ),
         ("chart", [n, format]) => print!("{}", emit_chart(&input, n.parse().unwrap(), format)),
         ("verify", [chart, coords]) => {
             let values = bytes(coords);
