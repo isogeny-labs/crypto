@@ -1,0 +1,51 @@
+\newpage
+\tagline{04}
+\head{6. A single derivative relation reveals a plane}
+All hidden coordinates in this proof are used for analysis only.
+Write the mixture rows as $(a,b),(c,e)$. From the two arrays build
+the six-column coefficient matrix of
+\[
+ (q,r)\longmapsto D_qF+D_rG.
+\]
+In hidden coordinates set $Q=Tq,R=Tr$. A relation says that the
+derivative of $A$ along $aQ+cR$ plus the derivative of $B$ along
+$bQ+eR$ vanishes. Compare the coefficients of $YZ^{n-1}$ and
+$XZ^{n-1}$ first. Both third components vanish since $n\ne0$.
+Comparison of $X^n,Y^n,Z^n$ now gives precisely
+\[
+ [Q\ R] M =
+ \begin{pmatrix}0&-s\\s&0\\0&0\end{pmatrix}
+ \quad\text{for a scalar }s .
+\]
+Since $M$ and $T$ are invertible, the kernel is one-dimensional.
+For any nonzero relation the two components span the hidden plane
+$H=T^{-1}\{Z=0\}$ since the displayed minor is $s^2\ne0$.
+Write $h,k$ for these two basis vectors. Choose leftmost pivots,
+first available rows and a unit free coordinate throughout.
+
+Solve $DP(h)z=DP(k)z=0$. For $l\in H$, with $L=Tl$ and $C=Tz$,
+\[
+ DP(l)z=M(dL_1^n C_1,dL_2^n C_2)^{\mathrm T}.
+\]
+Thus $C_1=C_2=0$ since $h,k$ span. Choose a nonzero solution $z$.
+Rescale $T$ by a common scalar to make $Tz=(0,0,1)$, absorbing the
+degree-$d$ effect into an unknown invertible $N$ in place of $M$.
+
+\head{7. Separating axes without knowing the parameter}
+The restriction $J=DP(z)|_H$ takes hidden plane coordinates $(i,j)$
+to $N(j,i)^{\mathrm T}$. Solve the two systems on this plane
+\[
+ Jw=P(z),\qquad Ju=P(w).
+\]
+The right sides equal $N(0,v)^{\mathrm T}$ and $N(v^d,0)^{\mathrm T}$,
+respectively. Thus $w=(v,0)$ and $u=(0,v^d)$ in hidden coordinates.
+No extraction of $v$ is needed. With $S=[w\ u\ z]$, the ordered
+pair $P\circ S$ is $N$ times the column
+\[
+ \begin{pmatrix}v^d(X^d+YZ^n)\\
+ v(XZ^n+Z^d+v^{d^2-1}Y^d)\end{pmatrix}.
+\]
+This also explains why the nonzero hypothesis matters. At $v=0$
+the first evaluation vanishes and the member $A-B$ contains $X=Y$.
+The \src{proof/Crossed.lean}{Lean checks} cover the collision identity,
+the kernel minor and the axis equations from their written hypotheses.

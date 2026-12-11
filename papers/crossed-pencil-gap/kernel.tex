@@ -1,0 +1,50 @@
+\newpage
+\tagline{05}
+\head{8. Certificate and kernel}
+Check ranks, pivots, denominators and invertibility of $S$.
+Transform both arrays. Check equal coefficient columns for $X^d,YZ^n$
+and for $XZ^n,Z^d$. These two common vectors must be independent.
+Require the $Y^d$ column to be a nonzero multiple of the second and
+all other columns zero. Check the inverse of $S$ on both sides and
+reverse both arrays, comparing every coefficient. On any failure charge
+the attempt and retain the input. Sections 6--7 ensure success.
+
+Compute the Hilbert function of the base through $2d-2$. Below $d$ use
+ambient dimensions. In degree $m=d+k$, $0\le k\le d-2$, use
+$L_k=\binom{k+2}{2}$, $R_k=2L_k$, $W_k=\binom{m+2}{2}$.
+Insert the $L_k$ monomial multiples of the first form, then those
+of the second. Order columns and multipliers by descending lexicographic
+order $X>Y>Z$. Start fresh in each degree.
+
+At a new leading key invert its coefficient and scale each nonzero entry
+by the inverse, even for a unit. Store the normalized pivot. At an occupied
+key subtract the current leading coefficient times the pivot by sorted
+merge into a fresh row. Charge one multiplication and one subtraction
+per pivot entry, including the leader. Treat missing keys as zero, copy
+current-only entries and drop zeros. Check increasing keys, nonzero
+values, leading units, pivot positions, ranks and dimensions. The rows
+are independent since coprimality forces a nonzero relation to have
+multiplier degree at least $d$. Return $W_k-R_k$. This formula alone
+would give the answer if actual elimination were optional.
+
+\head{9. Why the two frames can differ}
+The recovered leading keys are governed by $X^d$ and $XZ^n$.
+Their least common multiple has degree $2d-1$, just beyond our range.
+If the first leads at $X^d$, a second row either leads at a multiple
+of $XZ^n$ or hits its matching first pivot once and becomes a multiple
+of the second template form by independence. If the first leads at
+$XZ^n$, the second leads at $X^d$. Thus each row pair costs at most
+$6+10+6=22$ operations including normalization.
+
+For the supplied frame put $X=1$, write $y=Y/X,z=Z/X$, and call the
+resulting polynomials $f,g$. Suppose $f(0)\ne0$. The first $L_k$
+columns are exactly the terms of total degree at most $k$ in $y,z$.
+Each has a distinct first pivot with support equal in size to that of $f$.
+On the second row with multiplier $X^iY^jZ^\ell$, $i+j+\ell=k$,
+the unique multiple of $f$ subtracted through that block has multiplier
+\[
+ Q=y^jz^\ell g/f \pmod{(y,z)^{k+1}}.
+\]
+Indeed $f$ is a unit modulo this ideal. Leading keys strictly advance,
+so each nonzero coefficient of $Q$ is exactly one hit, independent
+of pivot rescaling. No earlier second pivot lies in this block.

@@ -1,0 +1,14 @@
+A quartic gap with every pencil member integral
+Anonymous
+math.AC
+Keywords: polynomial pencils, projective rigidity, discriminants, sparse elimination
+
+For each degree d at least four we construct plane pencils with every
+geometric member integral. Outside an explicit exceptional set of constants,
+the unordered base is projectively rigid and the pencil has two unibranch
+singular members and d^2−1 one-node members. A relation among derivatives
+and two linear systems recover sparse coordinates without the parameter.
+Over prime fields of order p greater than 24d the field-work ratio for
+normalized sparse Macaulay elimination has order d^4 with probability at
+least 1−12d/p over uniform ambient and generator changes. The bound
+includes frame recovery and reversal.

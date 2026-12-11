@@ -1,0 +1,50 @@
+\newpage
+\tagline{02}
+\head{2. Why no member splits}
+Work over the algebraic closure. At $Z=1$ write $x=X/Z,y=Y/Z$.
+Each endpoint is an affine graph without a component at infinity,
+hence integral. Each has one singular point at infinity, respectively
+$[0:1:0]$ and $[1:0:0]$. Their local equations are
+$X^d+Z^n$ and $Y^d+Z^n(1+vZ)$. Taking a formal $n$th root of the
+unit in the second equation is valid since $p\nmid n$. Both give one
+branch of multiplicity $n$ since consecutive exponents are coprime.
+
+For $t\ne0$ write $f_t=A+tB$. At infinity its first two partials
+cannot vanish together. At an affine singularity one has
+\[
+ d x^n=-t,\qquad td y^n=-1,\qquad n(y+tx)+dtv=0.
+\]
+Indeed $d\cdot f_t(x,y)=n(y+tx)+dtv$ after substituting the first
+two equations. Both coordinates
+are nonzero. The Hessian has nonzero diagonal entries
+$dnx^{d-2},tdny^{d-2}$ and zero mixed term. Every singularity is
+an ordinary node.
+
+There can be at most $n-1$ nodes even before excluding any $v$.
+Substitute $y=-tx-dtv/n$ into $y^n+1/(td)$. Subtract
+$(-t)^n(x^n+t/d)$. The result has degree $n-1$ with leading
+coefficient $n(-t)^{n-1}(-dtv/n)\ne0$. A repeated component would
+give infinitely many singular points. If the reduced curve split
+into parts of degrees $j,d-j$, plane B\'ezout gives intersection
+length $j(d-j)\ge d-1$. Each intersection is a node of length one
+between the parts. This exceeds $n-1$, proving integrality.
+On a line through $d$ base points the two binary restrictions
+would be proportional, forcing a line component in a member.
+
+\head{3. Reduced base and rigidity}
+The base has no point at infinity. Its affine ring is obtained by
+putting $y=-x^d$ and imposing $b(x)=(-1)^d x^{d^2}+x+v=0$.
+The derivative excludes at most $d^2-1$ values of $v$. Otherwise
+the base is a transverse complete intersection. A degree-$d$ form
+vanishing there restricts to a polynomial divisible by $b$ of degree
+at most $d^2$. Subtract a constant multiple of $B$ to get zero on the
+graph. The exponents $i+dj$ for $i+j\le d$ repeat only for $x^d,y$,
+so the remainder is a multiple of $A$.
+
+Any projectivity preserving the unordered base preserves its pencil.
+Only the endpoints have multiplicity at least three at a point. Thus
+their singular pair and its joining line are preserved. The map is
+affine with diagonal or antidiagonal linear part. Comparing degree
+$d-1$ in the two endpoint equations kills both translations. Only $B$
+has nonzero constant, excluding a swap. For scales $\alpha,\beta$,
+comparison gives $\beta=\alpha^d$, $\alpha=\beta^d=1$, hence identity.
