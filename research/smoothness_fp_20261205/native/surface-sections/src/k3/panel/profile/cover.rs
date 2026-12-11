@@ -1,6 +1,7 @@
 //! Adaptive certificates for specialization minima and covering heights.
 use super::*;
 mod audit;
+pub(in crate::k3::panel) mod fibres;
 mod join;
 mod witness;
 mod words;
