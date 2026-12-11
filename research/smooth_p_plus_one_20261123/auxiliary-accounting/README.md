@@ -66,7 +66,7 @@ reported that disabled counter as zero and did not guard thread-local mode.
 Its original validation, archive and source remain unchanged. This affected
 diagnostic metadata; every prior total was already unknown and no actual F4
 collection experiment was part of that qualification. The correction receives
-its own integration identity and receipt.
+its own integration identity and [receipt](VALIDATION.counter-metadata.json).
 
 ## Immutable sources and reproduction
 
@@ -87,7 +87,9 @@ cargo +1.99.1 test --release --locked --manifest-path research/smooth_p_plus_one
 cargo +1.99.1 build --release --locked --manifest-path research/smooth_p_plus_one_20261123/auxiliary-accounting/Cargo.toml
 ```
 
-The qualified integration is `e0398031c4dac6ef0bc2b4ccb5f803bbb743273b`.
+The current qualified integration is
+`78d211c10f1b4cba8fbd4c37fd446e2f4661c6e3`. The original qualification
+remains bound to `e0398031c4dac6ef0bc2b4ccb5f803bbb743273b`.
 In a partial clone, `git archive` may request unrelated attribute objects. The
 recorded qualification instead copied the five inputs listed in `build.rs`
 with `git cat-file blob "$revision:$crate/$input"`; the guard checked their
@@ -118,6 +120,14 @@ controls. This records file provenance; it does not establish isolation from
 inherited Cargo or dynamic-loader configuration. The runtime admission flag
 remains false. No supported-target F4 experiment or baseline measurement is
 contained in this qualification.
+
+[VALIDATION.counter-metadata.json](VALIDATION.counter-metadata.json) binds the
+corrected source and binary to its separate
+[raw archive](evidence/counter-metadata-qualification.tar.xz). The same eight
+release tests passed, including unavailable-counter metadata, and release
+compilation passed. Process-wide mode input checking exited 0; thread-local
+mode was refused with exit 2 before collection. These controls made zero F4
+engine calls. Original qualification artifacts remain byte-for-byte unchanged.
 
 ## Controls and sources
 
