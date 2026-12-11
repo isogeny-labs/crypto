@@ -116,3 +116,57 @@ can therefore have different initial ideals even in their first degree.
 Generator mixing leaves the row space, hence all pivot sets, fixed.
 Changing the ordering or implementation, including using sparse updates,
 can change the cost theorem. No cryptographic complexity claim follows.
+
+## Quantitative bounds and review
+
+The [two-page note](gap.pdf) derives explicit asymptotic bounds on the
+worst ratio divided by d². Its lower limit is at least 2/27 and its upper
+limit at most 71/21. The [source](gap.typ) renders with Typst
+(`pdf_tags=False` in the Python binding). These constants follow from
+polynomial sums, independent of the empirical study.
+
+[verify.rs](verify.rs) builds dense suffix rows, tests the projective
+incidence correspondence and deliberately supplies an incorrect parameter
+map. [check.rs](check.rs) reads the retained streams. It expands a coordinate
+change directly by the multinomial theorem, uses sparse unnormalized pivot
+rows, and reconstructs dense suffix lengths from the ordered pivot events.
+It also checks the input families, the original projective witnesses,
+the centered grid formula and the first-block lower bound. Both
+implementations are by the same author. Independent external review is open.
+
+### Reproduction
+
+From this directory on 64-bit Linux with Rust 1.100.1, compile with
+
+```sh
+rustc --edition 2021 -Dwarnings -O verify.rs -o /tmp/pencil-producer
+rustc --edition 2021 -Dwarnings -O check.rs -o /tmp/pencil-checker
+rustc --edition 2021 -Dwarnings --test verify.rs -o /tmp/pencil-unit
+rustc --edition 2021 -Dwarnings --test check.rs -o /tmp/pencil-check-unit
+/tmp/pencil-unit
+/tmp/pencil-check-unit
+```
+
+For an admitted run, use a clean output directory and run the development
+commands first. Inspect the records and require successful review before
+applying the same commands with `holdout` in place of `development`.
+
+```sh
+timeout 120s /tmp/pencil-producer development > development.csv 2> development.txt
+/tmp/pencil-checker development > development-totals.csv
+```
+
+The CSV records setup and degree rows. The total column is add + mul + inv.
+The tests column counts zero scans and equality checks explicitly, including
+the pivot prefix and diagonal checks. An inversion is a field primitive.
+The diagnostic log records coefficients, dense certificate ranks and
+rank costs, site sets, maps, rejected artifacts and process high-water
+memory where Linux provides it. Rank slots count dense pivot data and the
+current row, excluding allocator overhead, input, and postprocessing.
+
+### Experimental status
+
+The two executables compiled and four arithmetic unit tests passed.
+The repository checkpoint gate failed at upload because its AWS profile
+and token were unavailable. Both cohorts await admission. There are no
+measured costs in this revision.
