@@ -113,10 +113,11 @@ satisfiable systems. Maximum F4 step degrees are identical across arms in BOTH r
 m = 2, B+8 at m = 3); map/interval row ratios are 1.000; map/control ratios at m = 3 are 1.000,
 0.8453, 0.9838 and do not grow; at m = 3 the map arm's matrix work exceeds the control's at
 B = 6, 8. S_4 was validated on 1,000 group-law decompositions and 100 exact generic-fibre
-comparisons. The surviving opening is therefore closed at the measured level for the cover-induced
-base: no cheaper decomposition algebra appeared. The only residual item is solver instrumentation
-(m = 3 real cells fail rational parametrization on non-generic staircases), tracked in
-`cover/RESULT.md`.
+comparisons, and an explicit reduced-Gröbner-basis recovery round (inputs byte-identical) recovered
+and group-law verified all 24 planted relations, including the nine m = 3 cells whose frozen
+`-c 0` rational parametrizations had failed on non-generic staircases, with every F4 degree and
+matrix sequence unchanged. The surviving opening is therefore closed at the measured level for the
+cover-induced base: no cheaper decomposition algebra appeared in either regime.
 
 ## 5. What not to spend time on
 

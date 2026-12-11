@@ -10,14 +10,15 @@ distinguished:
 - **Original random-target / unsuccessful-attempt cells:** negative; no map advantage.
 - **Planted satisfiable m=2 cells:** negative, with **12/12 planted relations recovered and
   group-law verified**; map, interval, and random have identical full F4 degree/matrix sequences.
-- **Planted satisfiable m=3 cells:** the F4/Gröbner comparison again shows no map degree advantage,
-  but the full successful-solve verdict is **inconclusive**.  All nine real systems computed a
-  Gröbner basis and then failed rational parametrization on a non-generic staircase under the frozen
-  `-c 0` protocol, so their recovery flags are no.  The three planted controls completed and recovered.
+- **Planted satisfiable m=3 cells:** negative, with the recovery gate now closed.  The original
+  `-c 0` rational parametrizations failed on non-generic staircases, but explicit reduced-GB recovery
+  in the unchanged original variable frame recovered and group-law verified **all nine real planted
+  relations** (and all three controls).  Complete F4 degree and matrix sequences are unchanged.
 
-Thus the barrier falsifier is not met, but the m=3 planted recovery failures are not silently
-converted into a completed negative full-cost measurement.  The detailed planted section follows
-the original report below.
+Thus the barrier falsifier is not met in either the unsuccessful or satisfiable regime.  All **24/24**
+planted relations are now explicitly recovered; the earlier instrumentation-only inconclusive status
+is superseded by the recovery-gate section below.  The detailed planted section follows the original
+report below.
 
 ### Original random-target / unsuccessful-attempt verdict
 

@@ -253,14 +253,23 @@ m base points; every planted input certified (points sum to the target, every po
 at the planted tuple). Maximum F4 degrees remain identical across arms in the satisfiable regime
 too (6, 8, 10 at m = 2; 12, 14, 16 at m = 3), and at m = 2 map, interval and random have identical
 full degree and matrix sequences. At m = 3, map and random are identical everywhere; map's matrix
-work EXCEEDS the control's at B = 6, 8, so the map arm avoids no work. Recovery: 12/12 at m = 2,
-3/3 controls at m = 3, and 0/9 real m = 3 cells — all computed Groebner bases but failed rational
-parametrization on non-generic staircases under the frozen solver flags. **Final cover verdict:
-negative for unsuccessful attempts and for completed satisfiable m = 2; no F4/Groebner advantage
-anywhere at m = 3; the m = 3 successful-solve cost is inconclusive only because of that solver-side
-parametrization failure**, which is an instrumentation limitation (a genericity/staircase issue),
-not evidence of a map advantage. A genericity transformation round to close the recovery gate is in
-the same directory. First-fall degree and field-multiplication counts remain NA from msolve.
+work EXCEEDS the control's at B = 6, 8, so the map arm avoids no work.
+
+**Recovery gate closed.** The frozen `-c 0` rational parametrization failed on non-generic
+staircases for all nine real m = 3 cells. An explicit reduced-Gröbner-basis recovery round
+(inputs byte-identical, msolve `-v2 -t1 -c2 -d4 -g2`; the reduced basis of the ORIGINAL m-variable
+system, before msolve's extra-variable repair) recovered and group-law verified **all 24 planted
+relations, including all nine real m = 3 cells** — recovery is by exact normal-form zero of every
+original input polynomial plus sign enumeration and a group-sum check against the original target,
+not by process exit status. Every F4 degree sequence and matrix sequence is unchanged
+(24/24 "same"), max 0.0486 s and 7,572 KiB.
+
+**Final cover verdict: negative in both regimes.** No map/cover-induced decomposition advantage at
+m = 2 or m = 3, successful or unsuccessful; the earlier "inconclusive at m = 3" is superseded. The
+one surviving opening from PRYM.md section 3 (a cheaper decomposition algebra at matched base size
+and arity) is therefore closed at the measured level for the cover-induced base. First-fall degree
+and field-multiplication counts remain NA from msolve. The genuine genus-2 Mumford/Cantor stretch
+was not attempted.
 
 ## Large-prime residual relations, measured (2026-12-11, `largeprime/` workstream)
 

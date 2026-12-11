@@ -1,0 +1,1 @@
+cells=24 solution_found=15 recovered=15 degree_sequence_changes=9 matrix_sequence_changes=9 max_external_seconds=0.099899 max_peak_rss_kb=9060
