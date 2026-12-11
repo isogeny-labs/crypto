@@ -1057,14 +1057,29 @@ mod tests {
                 }
             }
         }
-        let m = level2_nulls(t, tables, &_es, [0, 0, 0]);
+        // convention knobs (diagnostic): MU8_SHIFT=a,b,c and MU8_KVAN=n
+        // select the level-2 null shift and the free vanishing exponent; the
+        // default run is (shift=[0,0,0], kv=0). The filtered search is cheap
+        // (~24 s per convention), so the convention space is explored by
+        // rerunning with these env vars (session log 2026-12-11 ~00:20).
+        let shift: [usize; 3] = std::env::var("MU8_SHIFT")
+            .map(|s| {
+                let v: Vec<usize> =
+                    s.split(',').map(|x| x.trim().parse().expect("MU8_SHIFT usize")).collect();
+                assert_eq!(v.len(), 3);
+                [v[0], v[1], v[2]]
+            })
+            .unwrap_or([0, 0, 0]);
+        let m = level2_nulls(t, tables, &_es, shift);
         let z8 = t.z8().clone();
         let mut zp = vec![t.one()];
         for _ in 0..7 {
             zp.push(t.mul(zp.last().unwrap(), &z8));
         }
         let eight_inv = t.inv(&t.from_u64(8));
-        let kv = 0usize;
+        let kv: usize = std::env::var("MU8_KVAN")
+            .map(|s| s.trim().parse().expect("MU8_KVAN usize"))
+            .unwrap_or(0);
         let ts0: Vec<El> = (0..8)
             .map(|c| {
                 let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
@@ -1138,36 +1153,39 @@ mod tests {
         let hamming_r = &hamming;
         let phase_timing = std::env::var("MU8_PHASE_TIMING").is_ok();
         let phase_r = &phase_timing;
+        // theta_g filter (MU8_FILTER): the isogeny relation at x=0,
+        // D1^2 ~ H(null_A^2) with D1 = H(phi*ts0), is NECESSARY for the true
+        // solution. theta_g's null_A is DERIVED from theta_S0 by
+        // null_A^2 = H^{-1}(H(theta_S0)^2) (session log 2026-12-10 ~15:30,
+        // bridge identification), so H(null_A^2) = H(ts0)^2 -- the SQUARE OF
+        // THE HADAMARD (first version used H(ts0^2), the Hadamard of the
+        // square -- wrong, filtered everything out). Filter per lift:
+        // proj_eq(h0, dd2) (global scale) OR per-coordinate mu_8
+        // (dd2[c] = z8^j * h0[c]). A random lift hits it with probability
+        // ~ (8/(p^28-1))^8 -- sharp. Classes with no surviving lift skip the
+        // Zset entirely. Safety net: the unfiltered full-exhaust run (this
+        // same binary without MU8_FILTER) decides accept/reject regardless.
+        let filter_mode = std::env::var("MU8_FILTER").is_ok();
+        let h0: Vec<El> = if filter_mode {
+            sq_all(t, &hadamard(t, &ts0))
+        } else {
+            Vec::new()
+        };
+        let mu8h0: Vec<Vec<El>> = if filter_mode {
+            (0..8)
+                .map(|j| (0..8).map(|c| t.mul(&zp[j], &h0[c])).collect())
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let filter_r = &filter_mode;
+        let h0_r = &h0;
+        let mu8h0_r = &mu8h0;
         thread::scope(|s| {
             for chunk in &chunks {
                 s.spawn(move || {
                     for &key in chunk {
                         let pt0 = std::time::Instant::now();
-                        // psi = phi^2 from the key: psi[c] = zp[2*q(class(c))].
-                        let psi: Vec<El> =
-                            (0..8).map(|c| zp_r[key[hamming_r(c)] as usize].clone()).collect();
-                        // target(psi) = psi * (ts0 * H(psi*ts0^2) * ts0).
-                        let ts0psi: Vec<El> =
-                            (0..8).map(|c| t.mul(&psi[c], &ts0_r[c])).collect();
-                        let hpsi_ts0sq = hadamard(t, &sq_all(t, &ts0psi));
-                        let tgt0: Vec<El> = (0..8)
-                            .map(|c| t.mul(&t.mul(&ts0_r[c], &hpsi_ts0sq[c]), &ts0_r[c]))
-                            .collect();
-                        let target: Vec<El> = (0..8).map(|c| t.mul(&psi[c], &tgt0[c])).collect();
-                        if *phase_r {
-                            eprintln!("[{key:?}] target: {:.2}s", pt0.elapsed().as_secs_f64());
-                        }
-                        let pt1 = std::time::Instant::now();
-                        // Zset from target: Y^2 = H(target)/8; z^2 = H(Y)/8;
-                        // store H(z*) for all 256*256 sign combinations.
-                        let ht = hadamard(t, &target);
-                        let y2: Vec<El> = ht.iter().map(|v| t.mul(v, eight_r)).collect();
-                        let yroots: Vec<El> =
-                            y2.iter().map(|v| t.sqrt(v).expect("Y sqrt")).collect();
-                        if *phase_r {
-                            eprintln!("[{key:?}] yroots: {:.2}s", pt1.elapsed().as_secs_f64());
-                        }
-                        let pt2 = std::time::Instant::now();
                         // Per-lift data, precomputed once per class: lifts with a
                         // zero component of D = H(phi*ts0) are skipped (as in the
                         // per-lift formulation). den = u8*dd2; the +-1 check
@@ -1197,8 +1215,66 @@ mod tests {
                         if *phase_r {
                             eprintln!(
                                 "[{key:?}] lifts precompute: {:.2}s",
-                                pt2.elapsed().as_secs_f64()
+                                pt0.elapsed().as_secs_f64()
                             );
+                        }
+                        // theta_g filter: keep only lifts whose D1^2 is
+                        // proportional to H(ts0^2) (or per-coordinate mu_8).
+                        // No survivors => the class cannot contain the true
+                        // solution => skip the Zset entirely.
+                        if *filter_r {
+                            let n_before = lifts.len();
+                            lifts.retain(|(_a, _b, _g, _d, dd2, _den, _negden)| {
+                                let proj_hit = proj_eq(t, h0_r, dd2);
+                                let mu8_hit = (0..8)
+                                    .all(|c| (0..8).any(|j| dd2[c] == mu8h0_r[j][c]));
+                                proj_hit || mu8_hit
+                            });
+                            if *phase_r {
+                                eprintln!(
+                                    "[{key:?}] filter: {}/{} survivors",
+                                    lifts.len(),
+                                    n_before
+                                );
+                            }
+                            if lifts.is_empty() {
+                                let n = {
+                                    let mut dn = done_r.lock().unwrap();
+                                    *dn += 1;
+                                    *dn
+                                };
+                                if n % 16 == 0 {
+                                    eprintln!(
+                                        "mu8 symmetric: {n}/256 classes done in {:.0}s",
+                                        start_r.elapsed().as_secs_f64()
+                                    );
+                                }
+                                continue;
+                            }
+                        }
+                        // psi = phi^2 from the key: psi[c] = zp[2*q(class(c))].
+                        let psi: Vec<El> =
+                            (0..8).map(|c| zp_r[key[hamming_r(c)] as usize].clone()).collect();
+                        // target(psi) = psi * (ts0 * H(psi*ts0^2) * ts0).
+                        let ts0psi: Vec<El> =
+                            (0..8).map(|c| t.mul(&psi[c], &ts0_r[c])).collect();
+                        let hpsi_ts0sq = hadamard(t, &sq_all(t, &ts0psi));
+                        let tgt0: Vec<El> = (0..8)
+                            .map(|c| t.mul(&t.mul(&ts0_r[c], &hpsi_ts0sq[c]), &ts0_r[c]))
+                            .collect();
+                        let target: Vec<El> = (0..8).map(|c| t.mul(&psi[c], &tgt0[c])).collect();
+                        if *phase_r {
+                            eprintln!("[{key:?}] target: {:.2}s", pt0.elapsed().as_secs_f64());
+                        }
+                        let pt1 = std::time::Instant::now();
+                        // Zset from target: Y^2 = H(target)/8; z^2 = H(Y)/8;
+                        // store H(z*) for all 256*256 sign combinations.
+                        let ht = hadamard(t, &target);
+                        let y2: Vec<El> = ht.iter().map(|v| t.mul(v, eight_r)).collect();
+                        let yroots: Vec<El> =
+                            y2.iter().map(|v| t.sqrt(v).expect("Y sqrt")).collect();
+                        if *phase_r {
+                            eprintln!("[{key:?}] yroots: {:.2}s", pt1.elapsed().as_secs_f64());
                         }
                         let pt3 = std::time::Instant::now();
                         // Fused Zset+check: the 117 MB hzs table is NOT
@@ -1360,7 +1436,10 @@ mod tests {
             let theta_b0: Vec<El> =
                 (0..8).map(|c| t.mul(&phi[c], &ts0[c])).collect();
             let d = hadamard(t, &theta_b0);
-            let x0 = hadamard(t, &sq_all(t, &m));
+            // theta_g relation at x=0: D^2 ~ H(null_A^2), and theta_g's
+            // null_A is derived from theta_S0 by null_A^2 = H^{-1}(H(ts0)^2),
+            // so H(null_A^2) = H(ts0)^2 -- the SQUARE OF THE HADAMARD.
+            let x0 = sq_all(t, &hadamard(t, &ts0));
             let d2 = sq_all(t, &d);
             let hit = proj_eq(t, &x0, &d2);
             println!(
