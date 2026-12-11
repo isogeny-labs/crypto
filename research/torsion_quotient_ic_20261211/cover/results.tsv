@@ -1,0 +1,25 @@
+cell	m	B	arm	exit_code	rust_wall_seconds	time_wall_seconds	msolve_overall_seconds	peak_rss_kb	solution_status	max_step_degree	step_degrees	f4_rounds	selected_pairs_sum	max_matrix_rows	max_matrix_columns	msolve_max_matrix	pairs_reduced	rows_reduced	zero_reductions	gm_criterion	first_fall_degree	field_multiplications	note
+m2_B4_map	2	4	map	0	0.061523	0.030000	0.000000	7488	no_solution	6	6;5;4;3;2	5	23	17	21	17 x 15	23	47	11	82	NA	NA	all_round_dimensions_in_raw_log
+m2_B4_interval	2	4	interval	0	0.018914	0.010000	0.000000	7424	no_solution	6	6;5;4;3;2	5	23	17	21	17 x 15	23	47	11	82	NA	NA	all_round_dimensions_in_raw_log
+m2_B4_random	2	4	random	0	0.026606	0.020000	0.010000	7604	no_solution	6	6;5;4;3;2	5	23	17	21	17 x 15	23	47	11	82	NA	NA	all_round_dimensions_in_raw_log
+m2_B4_control	2	4	control	0	0.025017	0.020000	0.000000	7608	no_solution	6	6;5;4;3;2	5	23	17	21	17 x 15	23	47	11	82	NA	NA	all_round_dimensions_in_raw_log
+m3_B4_map	3	4	map	0	0.023753	0.010000	0.000000	7492	no_solution	12	12;10;9;8;7;6;5;4;3;2	10	187	76	125	62 x 125	187	375	123	2091	NA	NA	all_round_dimensions_in_raw_log
+m3_B4_interval	3	4	interval	0	0.017888	0.010000	0.000000	7584	no_solution	12	12;10;9;8;7;6;5;4;3;2	10	187	76	125	62 x 125	187	375	123	2091	NA	NA	all_round_dimensions_in_raw_log
+m3_B4_random	3	4	random	0	0.019477	0.010000	0.000000	7480	no_solution	12	12;10;9;8;7;6;5;4;3;2	10	187	76	125	62 x 125	187	375	123	2091	NA	NA	all_round_dimensions_in_raw_log
+m3_B4_control	3	4	control	0	0.014903	0.010000	0.000000	7536	no_solution	12	12;10;9;8;7;6;5;4;3;2	10	187	76	125	62 x 125	187	375	123	2091	NA	NA	all_round_dimensions_in_raw_log
+m2_B6_map	2	6	map	0	0.017095	0.010000	0.000000	7508	no_solution	8	8;7;6;5;4;3;2	7	39	21	33	21 x 27	39	79	19	214	NA	NA	all_round_dimensions_in_raw_log
+m2_B6_interval	2	6	interval	0	0.017671	0.010000	0.000000	7468	no_solution	8	8;7;6;5;4;3;2	7	39	21	33	21 x 27	39	79	19	214	NA	NA	all_round_dimensions_in_raw_log
+m2_B6_random	2	6	random	0	0.016588	0.010000	0.000000	7516	no_solution	8	8;7;6;5;4;3;2	7	39	21	33	21 x 27	39	79	19	214	NA	NA	all_round_dimensions_in_raw_log
+m2_B6_control	2	6	control	0	0.018778	0.010000	0.000000	7452	no_solution	8	8;7;6;5;4;3;2	7	39	21	33	21 x 27	39	79	19	214	NA	NA	all_round_dimensions_in_raw_log
+m3_B6_map	3	6	map	0	0.019822	0.010000	0.010000	7552	no_solution	14	14;13;12;12;11;10;9;8;7;6;5;4;3;2	14	513	153	281	122 x 259	513	1027	308	21199	NA	NA	all_round_dimensions_in_raw_log
+m3_B6_interval	3	6	interval	0	0.015937	0.010000	0.010000	7436	no_solution	14	14;13;12;12;11;10;9;8;7;6;5;4;3;2	14	513	153	281	122 x 259	513	1027	308	21199	NA	NA	all_round_dimensions_in_raw_log
+m3_B6_random	3	6	random	0	0.020838	0.010000	0.010000	7536	no_solution	14	14;13;12;12;11;10;9;8;7;6;5;4;3;2	14	513	153	281	122 x 259	513	1027	308	21199	NA	NA	all_round_dimensions_in_raw_log
+m3_B6_control	3	6	control	0	0.016652	0.010000	0.010000	7500	no_solution	14	14;13;13;12;11;10;9;8;7;6;5;4;3;2	14	607	166	299	162 x 259	607	1215	401	21338	NA	NA	all_round_dimensions_in_raw_log
+m2_B8_map	2	8	map	0	0.011728	0.000000	0.000000	7556	no_solution	10	10;9;8;7;6;5;4;3;2	9	55	25	45	25 x 39	55	111	27	410	NA	NA	all_round_dimensions_in_raw_log
+m2_B8_interval	2	8	interval	0	0.020475	0.010000	0.000000	7460	no_solution	10	10;9;8;7;6;5;4;3;2	9	55	25	45	25 x 39	55	111	27	410	NA	NA	all_round_dimensions_in_raw_log
+m2_B8_random	2	8	random	0	0.015094	0.010000	0.000000	7488	no_solution	10	10;9;8;7;6;5;4;3;2	9	55	25	45	25 x 39	55	111	27	410	NA	NA	all_round_dimensions_in_raw_log
+m2_B8_control	2	8	control	0	0.009369	0.000000	0.000000	7496	no_solution	10	10;9;8;7;6;5;4;3;2	9	55	25	45	25 x 39	55	111	27	410	NA	NA	all_round_dimensions_in_raw_log
+m3_B8_map	3	8	map	0	0.029819	0.020000	0.020000	7488	no_solution	16	16;15;14;14;13;14;14;14;14;14;12;12;11;11;11;10;10;10;9;9;8;8;8;8;7;7;7;6;6;5;4;5;6;7;8;9;10;11;9;9;9;7;7;6;6;5;4;2;3;4;5;6;7;8;9;10;11;6;5;4;3;2	62	480	286	504	198 x 498	480	973	159	54066	NA	NA	all_round_dimensions_in_raw_log
+m3_B8_interval	3	8	interval	0	0.033736	0.020000	0.020000	7480	no_solution	16	16;15;14;14;13;14;14;14;14;14;12;12;11;11;11;10;10;10;9;9;8;8;8;8;7;7;7;6;6;5;4;5;6;7;8;9;10;11;9;9;9;7;7;6;6;5;4;2;3;4;5;6;7;8;9;10;11;6;5;4;3;2	62	480	286	504	198 x 498	480	973	159	54066	NA	NA	all_round_dimensions_in_raw_log
+m3_B8_random	3	8	random	0	0.033542	0.030000	0.020000	7428	unfinished_nongeneric	16	16;15;14;14;13;14;14;14;14;14;12;12;11;11;11;10;10;10;9;9;8;8;8;8;7;7;7;6;6;5;6;7;8;9;10;11;9;9;9;7;7;6;6;5;5;4;3;4;5;4;6;7;8;9;10;11;6;5;4;3;3;2;7;8;12;13;15	67	571	521	524	521 x 524	571	1157	247	55040	NA	NA	GB_done_param_failed;msolve_exit_0_not_completion;all_round_dimensions_in_raw_log
+m3_B8_control	3	8	control	0	0.055474	0.050000	0.040000	7424	no_solution	16	16;15;15;14;14;14;14;14;13;12;10;9;9;9;7;7;7;3	18	492	223	499	187 x 499	492	989	79	86736	NA	NA	all_round_dimensions_in_raw_log

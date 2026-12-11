@@ -1,0 +1,10 @@
+p=2003 a=1962 b=78 c=0 #E=1964 r1=2 r2=39 r3=0
+random_base_seed=7640891576956012809 control_seed=13503953896175478587 validation_seed=4354685564936845355
+cover_map_points_checked=40 mismatches=0; sextic_squarefree_over_algebraic_closure=yes (r_i distinct, p odd)
+S3_total_degree=4 S3_per_variable=[2,2,2] S3_monomials=11
+S4_total_degree=12 S4_per_variable=[4,4,4,4] S4_monomials=345 primitive_normalized=yes
+S4_squarefree_slice_checks=32 max_gcd_degree=0 (generic-slice check)
+S3_random_group_decompositions=999 mismatches=0
+S4_random_group_decompositions=1000 mismatches=0
+S4_generic_x4_fibres_checked=100 mismatches=0 attempts=105
+generator_order491=(1214, 452) target_R=[17]G=(637, 849) target_order=491

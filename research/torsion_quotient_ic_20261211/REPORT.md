@@ -229,6 +229,33 @@ degree change. Branch-set Möbius stabilisers have orders 12 / 8 / 4 for j = 0 /
 at p = 109 and p = 157, as the lead predicted. Recommended disposition: closed_measured, with the
 fold constants recorded as the only content.
 
+## Cover-versus-Semaev experiment, executed (2026-12-11, `cover/` workstream)
+
+The PRYM.md section-4 cell was built and run on the genus-2 double cover
+`C : y^2 = (x^2-2)(x^2-39) x^2` of the full-2-torsion toy curve `E/F_2003` (`#E = 1964 = 4*491`),
+with `pi(x,y) = (x^2, y)`; forty sampled cover points map to E with zero mismatches. The induced
+map-image (squaring) base was compared with interval and random bases and a shape-matched random
+-system control, at m = 2, 3 and B = 4, 6, 8, using the direct membership presentation in every
+arm. S_4 was validated on 1,000 random group-law decompositions and 100 exact generic-fibre
+comparisons with zero mismatches; every membership polynomial was checked to have exactly its
+intended roots over F_2003.
+
+**Outcome: negative on the pre-registered ladder.** Maximum step degrees are identical in all four
+arms at every cell (B+2 at m = 2, B+8 at m = 3); map/interval row-count ratio is 1.000 at every
+(m, B); map/control row ratios at m = 3 are 1.000, 0.8453, 0.9838, so the one intermediate
+difference does not grow. All six controls produced nontrivial matrices, so the meter is validated
+and there is no map-specific degree drop to attribute to the A10 shared-factor mechanism. All 24
+cells finished in under 0.062 s and 7.6 MB; one random-arm cell completed its Groebner basis but
+failed rational parametrization on a non-generic staircase and is reported unfinished.
+
+**Limitation, and the follow-up it forced.** The fixed target had no map-arm relation on this
+ladder, so every system was unsatisfiable: these are UNSUCCESSFUL-attempt costs, and a degree or
+first-fall advantage could live specifically on satisfiable systems. A planted-relation round
+(targets constructed as sums of m base points, same bases and presentation, with recovery of the
+planted relation as the correctness gate) was therefore ordered and is reported in the same
+directory when it lands. First-fall degree and field-multiplication counts were unavailable from
+msolve and remain NA. No asymptotic speedup is claimed in either direction.
+
 ## Lead chase, 2026-12-11: the two unfenced directions
 
 ### LEAD-ICP-extension-field-embedding — closed, solver-independent (stronger than the recorded H6 obstruction)

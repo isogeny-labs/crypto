@@ -1,0 +1,9 @@
+m	arm	alpha_rows_reduced	alpha_rust_wall_with_process_overhead	mitm_reference	status_note
+2	map	1.242513	-2.441527	1	all_cells_finished
+2	interval	1.242513	0.095896	1	all_cells_finished
+2	random	1.242513	-0.840581	1	all_cells_finished
+2	control	1.242513	-1.370378	1	all_cells_finished
+3	map	1.448350	0.277300	2	all_cells_finished
+3	interval	1.448350	0.836527	2	all_cells_finished
+3	random	1.681827	0.743660	2	includes_GB_work_from_unfinished_parametrization
+3	control	1.497548	1.789715	2	all_cells_finished
