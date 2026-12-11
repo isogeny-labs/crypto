@@ -1,0 +1,54 @@
+\newpage
+\tagline{06}
+\head{10. Density over the whole matrix product}
+Write $A',B'$ for the dehomogenized inputs before mixing and
+$L=\binom{d+2}{2}$. First draw all thirteen entries independently.
+A nonzero polynomial of total degree $j$ vanishes with probability
+at most $j/p$. Indeed, in the last variable of degree $r$ the leading
+coefficient fails with probability at most $(j-r)/p$ by induction,
+and otherwise there are at most $r$ roots. The two determinant tests
+therefore retain probability at least $1-5/p$. Conditioning on both
+gives the desired distribution.
+
+Require nonzero constants of $A',f,g$ and two nonzero first derivatives
+of $B'/A'$ at the origin. Clearing the squared denominator gives five
+polynomial tests of degrees at most $d,d+1,d+1,2d,2d$.
+The substitution $(X,X+Y+Z,Z)$ with $M=I$ witnesses all five since
+the ratio begins $1+d(y+z)$. Each of the $L$ coefficients of $f$
+is a nonzero polynomial of degree at most $d+1$. Indeed, set the first
+linear form to $X+Y+Z$, the third to zero and the first mixing row
+to $(1,0)$. The multinomial coefficients survive since $p>d$.
+This singular substitution serves only to certify polynomial nonvanishing.
+
+Before conditioning, the expected number of missing coefficients is at
+most $L(d+1)/p$. Hence the probability of losing more than half is at
+most $2(d+1)/p$. Adding the five failure bounds and conditioning gives
+at most $(9d+4)/(p-5)$ for these exceptions.
+
+\head{11. How many hits survive?}
+Fix $T$ satisfying just the three tests involving $A'$ and the ratio.
+Write $r=(B'/A')(0)$, $D=B'/A'-r$, $h=a+br$.
+Condition on $h\ne0$, equivalent here to $f(0)\ne0$. Each
+$\beta=b/h$ has $p-1$ choices $(a,b)=h(1-r\beta,\beta)$ and
+$p^2-p$ completions. Thus $\beta$ is uniform. Through degree $d-2$,
+\[
+ \frac gf=\frac{c+er}{h}+\frac{ae-bc}{h^2}
+ \sum_{j=1}^{d-2}(-\beta)^{j-1}D^j \pmod{(y,z)^{d-1}} .
+\]
+For each monomial of degree $1\le m\le d-2$, its coefficient in the sum
+has degree $m-1$ in $\beta$. Up to sign the leading coefficient comes
+from the $m$th power of the linear part of $D$ and is nonzero.
+The prefactor never vanishes. Each potential positive-degree hit is
+therefore lost with probability at most $(d-3)/p$.
+
+Summing the possible coefficients of $Q$ gives
+\[
+ H=\sum_{k=0}^{d-2}\sum_{i=0}^k(k-i+1)\binom{i+2}{2}
+ =\sum_{k=0}^{d-2}\binom{k+4}{4}=\binom{d+3}{5},
+\]
+by two prefix sums and then one more. In expectation at most
+$H(d-3)/p$ positive-degree hits disappear. Losing more than $H/2$
+therefore costs at most $2(d-3)/p$ in probability. This bound on the
+joint event with the conditioning tests holds also after averaging
+over $T$. We never condition the slope count on dense support or
+$g(0)$. The latter test separately protects all constant terms.

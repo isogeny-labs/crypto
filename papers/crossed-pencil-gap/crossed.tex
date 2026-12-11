@@ -1,0 +1,76 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}COMPUTATIONAL ALGEBRA\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/a3a180e773c0802459cee15516eaf3619fb87518/research/pencil_crossed_20261211/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{A quartic gap with every pencil member integral}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries A quartic gap with every pencil member integral\par}
+\textit{Anonymous\hfill December 2026}
+
+A Cartesian grid has long lines of base points and pencil members
+that split into lines. Could this explain the cost gap in the
+\href{https://github.com/isogeny-labs/crypto/pull/7851}{full-coordinate study}?
+We remove both features. A single derivative relation still reveals
+a plane, and two evaluations separate its axes without access to the
+parameter. We retain the earlier sparse kernel and density argument.
+
+\head{1. Two probability spaces}
+Let $d\ge4$, $n=d-1$, $p>24d$ prime and $v\in\mathbf F_p^*$.
+Consider the pencil spanned by
+\[
+ A=X^d+YZ^n,\qquad B=Y^d+XZ^n+vZ^d .
+\]
+\textbf{Geometry.} Every member over the algebraic closure is integral
+for every such $v$. The generic member is smooth. Outside at most
+\[
+ E=(d^2-1)(1+(d-2)^2)
+\]
+values of $v$, the base is a reduced complete intersection with trivial
+geometric projective stabilizer. No line contains $d$ base points.
+The two endpoints have singularities of type $(d-1,d)$ and
+discriminant order $(d-1)(d-2)$ each. The other singular members
+are $d^2-1$ distinct one-node curves of discriminant order one.
+The exceptional fraction for uniform $v$ is at most $E/(p-1)$,
+less than half for $p>2E+1$.
+
+\textbf{Presentations.} Fix any certified $v$. Draw $T,M$ independently
+and uniformly from $\mathrm{GL}_3(\mathbf F_p),\mathrm{GL}_2(\mathbf F_p)$.
+Supply only $d,p$ and the dense coefficient arrays of
+$P=(F,G)^{\mathrm T}=M(A\circ T,B\circ T)^{\mathrm T}$.
+Measure field operations through degree $2d-2$ by the
+\src{QUESTION.md}{frozen rules}. Compare given work $C_g$ with
+work $C_r$ after a single inferred common change of variables,
+including discovery, verification and reversal.
+\par\smallskip
+\colorbox{sea!8}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\centering
+$\displaystyle \Pr\left[\frac{C_g}{C_r}\ge\frac{d^4}{3\,932\,160}\right]
+\ge 1-\frac{12d}{p}.$
+\par\smallskip
+On every sample recovery succeeds and $1/8192\le C_g/C_r\le6d^4$.}}
+\par
+All matrix pairs count. Neither policy changes the mixture. The
+probability concerns presentations, with no claim about prevalence
+among plane pencils. The argument measures the cost of actually
+computing pivots. The complete-intersection formula alone gives
+the dimensions more cheaply.
+
+\input{geometry}
+\input{discriminant}
+\input{recovery}
+\input{kernel}
+\input{density}
+\input{ledger}
+\end{document}

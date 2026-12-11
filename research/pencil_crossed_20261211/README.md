@@ -65,3 +65,22 @@ t=−1 give the line X=Y as a component.
 On the certified parameters the discriminant orders are n(n−1) at
 each endpoint and one at each interior singular member. They sum to
 3n². See [formal scope and replay](proof/README.md).
+
+## Full-coordinate result
+
+The two components of one nonzero relation among the six derivatives
+span the hidden plane. After normalizing a transverse vector z and
+writing J for the restricted Jacobian there, solve Jw=P(z), Ju=P(w).
+In the normalized hidden coordinates w=(v,0) and u=(0,v^d). The three
+columns w,u,z recover a sparse frame without v. Its leading keys after
+one possible cancellation are X^d and XZ^(d−1), disjoint in multiples
+through degree 2d−2.
+
+On each certified pencil the supplied/recovered field-work ratio for
+the frozen kernel is at least **d⁴/3,932,160** with probability at least
+**1−12d/p**, including setup and reversal. The universal ceiling is
+6d⁴. This is the full presentation distribution of one pencil at a
+time. Direct Hilbert formulas bypass the required computation.
+
+[Illustrated proof](../../papers/crossed-pencil-gap/crossed.pdf) ·
+[Build](../../papers/crossed-pencil-gap/README.md) · [Self-review](REVIEW.md)

@@ -1,0 +1,56 @@
+\newpage
+\tagline{03}
+\head{4. Counting interior parameters}
+At a singular point put $r=xy$. Substitution gives the reversible system
+\[
+ r^n=d^{-2},\qquad t=-dx^n,\qquad
+ H_r(x)=dnx^{d+1}+d^2vx^d-nr=0,\qquad y=r/x .
+\]
+Indeed $H_r(x)=-d\cdot x f_{t(x)}(x,r/x)$ along the critical locus.
+There are $n$ choices of $r$ and $d+1$ nonzero roots counted with
+multiplicity for each. This also proves generic smoothness.
+At a root the derivative of $H_r$ is $-d\cdot x B(x,r/x)t'(x)$ since
+both spatial derivatives vanish. A repeated root would force
+$B=A=0$ at a singularity, contradicting transversality in Section 3.
+
+Two distinct singular points at the same $t$ have coordinates
+$(x,y)$ and $(\alpha x,\beta y)$ with $\alpha^n=\beta^n=1$.
+Subtract their critical values and multiply by $x/n$ after clearing $d$.
+Then
+\[
+ d(\alpha-1)x^{d+1}=r(\beta-1).
+\]
+Both ratios differ from one. Thus at most $n(n-1)^2(d+1)$ tuples
+$(r,\alpha,\beta,x)$ suffice to enumerate collision values, since
+$H_r(x)=0$ fixes $v$. Adding the base exclusions gives $E$.
+The bound allows repetition and nonrational values.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[sea!6,rounded corners] (-.5,-.87) rectangle (13.2,1.05);
+\draw[ink,thick] (.7,0)--(12,0);
+\foreach \x in {.7,12}{\fill[rust] (\x,0) circle (3pt);
+\node[text=rust] at (\x,.57){$n(n-1)$};}
+\foreach \x in {3,3.6,4.2,8.5,9.1,9.7}{\fill[sea] (\x,0) circle (2pt);}
+\node[fill=sea!6] at (6.35,0){$\cdots$};
+\node at (6.35,.57){$d^2-1$ simple zeros};
+\node at (6.35,-.5){one node per interior singular member};
+\node at (.7,-.49){$A$};
+\node at (12,-.49){$B$};
+\end{tikzpicture}
+\end{center}
+
+\head{5. Discriminant orders}
+Use the homogeneous resultant of the three partials. Its degree in
+the pencil parameters is $3n^2$ by multihomogeneity. For $t\ne0$
+factor the first two partials into $n$ linear factors each with
+leading scalars $d,td$. By multiplicativity, up to a nonzero constant,
+\[
+ \Delta(1,t)=t^{n^2}\prod_{x^n=-t/d,\ y^n=-1/(td)} d\cdot f_t(x,y).
+\]
+Indeed the resultant of $X-xZ,Y-yZ$ and the last partial evaluates
+that partial at $(x,y,1)$, and Euler's identity gives $d\cdot f_t$ there.
+At zero each critical value has order $-1/n$ from $y$, giving order
+$n^2-n$. At infinity each has pole order $1+1/n$ from $tx$, giving
+degree $2n^2+n$ in $t$, hence homogeneous order $n^2-n$ at infinity.
+The remaining degree is $d^2-1$, exactly the distinct interior zeros.
