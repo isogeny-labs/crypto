@@ -1550,3 +1550,41 @@ question. The native tools (lookcnt_exec.rs) verified cost ≤ 38·T0+1 but did
 not isolate the Zc leaf cost.
 
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 70 addendum — the lookCnt cost structure RESOLVED: the bound is the tree traversal; the Zc leaf is the DP
+
+**Question (iteration 69).** Does lookCnt_spec's ≤38·T0+1 bound cover the tabCnt
+leaf's Zc computation, or is the Zc leaf accounted separately?
+
+**Resolution (from the Lean proof + native executor).**
+
+1. **The bound is the decision-tree traversal (source steps).** `lookCnt_spec`'s
+   proof (L115_Look.lean:31-36) bounds the cost via `dispatch_run ... (35*T0+1)`
+   and `dtree_run` — the dispatch descent (3/level) + the dtree traversal (5 per
+   probe level + 1 at the leaf). `tabCnt` is unfolded SEPARATELY (line 60) only to
+   show the RESULT `sc 3 = Zc`, not to bound its computation. The native executor
+   mirrors this: `st.sc[3 = f(&pattern); cost + 1` (lookcnt_exec.rs:184-185) — the
+   leaf evaluation `f(&pattern)` is performed, but the cost charged is the traversal.
+
+2. **The Zc leaf IS the iteration-48 DP.** lookcnt_exec.rs:23-24: "The tabCnt leaf
+   is the iteration-48 DP Zc (engine_count, validated 360/360)." So the leaf value
+   Zc is computed by the DP (the counting oracle), whose cost is the H1/ETH factor.
+
+**The refined per-call cost.** The lookCnt per-call cost has TWO components:
+- **Source steps (traversal):** ≤ 38·T1 r + 1 ~ L^2 — polynomial, what the engine
+  route charges (the Cmd.run cost).
+- **The Zc leaf (the DP):** the counting oracle's cost — the H1/ETH factor. For
+  FIXED m this is 2^{o(L)} (countingRate_all / the challenge theorem); for the
+  growing-m family the leaf's constant is the open question.
+
+**The Tier B status.** The m*(L) path split is settled (SHORT lookCnt runs), but
+the per-call cost is NOT simply ~L^2: the source-step cost is ~L^2, but the Zc
+leaf (the DP) is the real per-call factor, and its m-growth is the Tier B
+question. The engine-route total = Nd · (traversal + DP leaf). The traversal is
+~L^2 (subexponential); the DP leaf is 2^{o(L)} for fixed m but its growing-m
+constant is open. So Tier B reduces to: is the DP leaf's cost 2^{o(L)} at m*(L),
+i.e. does the counting oracle (the DP) have a subexponential constant at the
+growing arity? This is the ETH engine question (the "big piece"), now precisely
+located at the lookCnt Zc leaf.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
