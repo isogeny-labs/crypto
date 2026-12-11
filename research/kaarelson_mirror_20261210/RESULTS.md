@@ -1118,3 +1118,36 @@ found.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; the (2m-1)!! sums are O(m) log-space.
+
+## Iteration 62 addendum — H1 srcCost bridge (CCSpec→ZSpec), opened (partial)
+
+`T3_H1_Bridge.lean` + `t3_h1_bridge_lean.txt`: the first piece of the H1
+srcCost bridge (review finding #3 — "hT is not instantiated in Lean even at
+fixed m — cc_spec proves CCSpec for τ = pre x only, the driver needs extension
+queries, and the v2 tree has no ZSpec mention").
+
+- **What is proved:** `zc_withPre`: `Zc m (withPre x τ) τ' = Zc m x τ'` — the
+  withPre instantiation (because `withPre (withPre x τ) τ' = withPre x τ'`).
+  This is the key fact the bridge rests on: the driver's extension query
+  `Zc m x τ` (τ extending pre x) is answered by the counting engine run on the
+  re-instantiated instance `x' = withPre x τ` at its own prefix
+  (`Zc m x' (pre x') = Zc m x' τ = Zc m x τ`). `bridge_extension_query`:
+  `Zc m x τ = Zc m (withPre x τ) (pre (withPre x τ))` — the bridge's key
+  consequence. **Axioms: [propext, Classical.choice, Quot.sound], no sorryAx**
+  (both theorems). The CCSpec contract is restated with v1-tree dependencies
+  (`CCSpecV1`, using ECDLP.L77.Gx + ECDLP.L70.Conf), avoiding the cross-tree
+  import.
+- **What remains open (named, reported as partial per the Lean rules):**
+  (1) the count → bit extraction + the Keep condition — the ZSpec oracle
+  preserves the state (scalars < 10 except 3, arrays < 3), but the counting
+  engine `ccCmd` writes the count to array 2, so it is not directly a ZSpec
+  oracle; the bridge needs a decision command agreeing with the engine's count
+  positivity while respecting Keep; (2) the arbitrary-τ generalization — the v2
+  `cc_spec` proves the CCSpec for τ = pre x; the engine reads τ from the state,
+  so its behaviour for an okInst extension query is `Zc m x τ`, but the Lean
+  proof is stated only for τ = pre x; (3) the full-tree srcCost (cost ≤ T for
+  the complete ccCmd Cmd tree) + the TM2/cntLong construction (the engine net
+  for the long path) — the other two H1 pieces named by the review.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; partial formalization
+reported as partial; no pcc ids.
