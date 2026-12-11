@@ -47,6 +47,10 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   research/h115-frobenius-kummer-github-result-20261211, PR #7779).
   [pcc:unverified]
 - [x] Add snapshot-safe subgroup-state transfer composition and deterministic resumable sweep frontiers, with exact field/object joins, recovery multipliers, semantic/execution deduplication, standalone CLI verification, and an audit-plan update (Codex, started 2026-12-10 and completed 2026-12-11, branch `codex/typed-transfer-frontier-20261210`, PR #7734; exact-source hosted run 48716699165 passed assessment, Lean, Edwards, combined controls, the cumulative-scalar regression, the repaired five-row pilot over the 1,424-map extension population, and native plan replay; binary source custody remains producer `58296230` with 178 maps and 149/149 supported named-subgroup records with zero failures; the formatting/lint custody refresh is bound by odd producer `0eba829f`, corpus `10d594c6…`, and audit plan `53d8972a…`). No solver, computational-advantage, universal-coverage, general subgroup-preservation, or nonexistence claim.
+- [ ] Add atomic transfer-search provider v2 so each declared family coefficient
+  is a canonical resumable parameter with exact per-attempt accounting and
+  bounded-miss honesty (Codex, started 2026-12-11, branch
+  `codex/atomic-transfer-provider-v2-20261211`).
 - [x] Compose finite loaded accepted-index queries into a complete checked-infinity relation collection and connect the retained coefficient/tag rows to certified prime-order recovery under explicit collection-length, `relMat` layout, inverse, kernel, projection, and Howell-success premises; prove exact collection semantics/cost and a growing-prefix source-cost envelope without claiming unconditional subexponential ECDLP (Codex, started and completed 2026-12-11, branch `codex/accepted-collection-recovery-20261211`, PR #7777; focused build 9,788 jobs, full proof gate `PASS 3111 thm 0 trusted`) [pcc:unverified]
 - [x] Preregister and source-qualify a distinct H115 GitHub-custody successor,
   preserving the frozen Frobenius--Kummer producer, 648 predicates, 15 rows,
