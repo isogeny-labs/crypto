@@ -1,0 +1,84 @@
+Curve { p: 5, a: 1, b: 1, c: 4 } skipped=[0, 16, 18, 0] extension_moduli=[[0], [2, 0], [1, 1, 0]]
+counts=[6, 30, 159] r=149 affine=[(1, 1), (3, 1), (4, 0), (4, 2), (4, 3)]
+rows=10 rank=4 labels=[0, 1, 99, 146, 88, 64]
+ordered special=33 rejected=7 ordinary=183 accepted=209 support=52
+Curve { p: 7, a: 1, b: 2, c: 0 } skipped=[20, 5, 38, 0] extension_moduli=[[0], [1, 0], [2, 0, 0]]
+counts=[10, 38, 331] r=397 affine=[(0, 0), (1, 5), (2, 2), (3, 4), (3, 6), (4, 0), (5, 1), (5, 3), (6, 0)]
+rows=76 rank=8 labels=[0, 1, 293, 62, 10, 377, 76, 361, 18, 244]
+ordered special=125 rejected=7 ordinary=875 accepted=993 support=198
+Curve { p: 11, a: 0, b: 2, c: 8 } skipped=[0, 0, 29, 1] extension_moduli=[[0], [1, 0], [4, 1, 0]]
+counts=[8, 110, 1331] r=881 affine=[(0, 3), (1, 0), (4, 3), (7, 8), (9, 5), (9, 7), (9, 10)]
+rows=12 rank=6 labels=[0, 1, 589, 112, 550, 397, 752, 613]
+ordered special=41 rejected=7 ordinary=471 accepted=505 support=116
+audit p=5 r=149
+max_character_squared_units=1920762241877028 radius=3600000 cap=80
+display E_character=2313.1474 E0_over_E=65.7665
+E=586 E0_times_r=5742336 C0=140 C_nonzero=181124 C_all=200724 multiplicity=871822 CS=1005576 four=2400256 generic=3110731776
+W=3 pairs=10878 uniform_single=9544 point_single_range=[12572, 15535]
+uniform menu=[1, 55] mean=11246/148 peak2=899674 sum2=1326336 density=1326336 lag=1448992 sum=19088 scatter=120816
+display centered_ratio=1.03666 uncentered_ratio=1.24583 lag_ratio=1.30216
+uniform menu=[1, 55, 42, 41, 40, 24] mean=13738/148 peak2=1318958 sum2=3979008 density=3979008 lag=4346976 sum=57264 scatter=1572548
+display centered_ratio=1.10857 uncentered_ratio=1.76642 lag_ratio=1.84629
+point_best_including_one=17122
+point menu=[71, 74] mean=17272/209 peak2=1510406 sum2=2222502 density=9284352 lag=10142944 sum=29292 scatter=209962
+display centered_ratio=1.03973 uncentered_ratio=1.24782 lag_ratio=2.66571
+point menu=[74, 71, 10, 45, 73, 16] mean=21056/209 peak2=2211306 sum2=6160122 density=27853056 lag=30428832 sum=84028 scatter=2881182
+display centered_ratio=1.09944 uncentered_ratio=1.70409 lag_ratio=3.78739
+W=4 pairs=10878 uniform_single=14316 point_single_range=[18964, 22476]
+uniform menu=[1, 17] mean=16212/148 peak2=1855320 sum2=2916216 density=2916216 lag=3260232 sum=28632 scatter=165176
+display centered_ratio=1.03554 uncentered_ratio=1.28146 lag_ratio=1.35494
+uniform menu=[1, 17, 70, 36, 40, 8] mean=19458/148 peak2=2656934 sum2=8748648 density=8748648 lag=9780696 sum=85896 scatter=2374408
+display centered_ratio=1.09478 uncentered_ratio=1.84928 lag_ratio=1.95532
+point_best_including_one=24482
+point menu=[16, 74] mean=25005/209 peak2=3148919 sum2=4752597 density=20413512 lag=22821624 sum=43161 scatter=390299
+display centered_ratio=1.04365 uncentered_ratio=1.26041 lag_ratio=2.76197
+point menu=[50, 74, 7, 17, 43, 26] mean=30429/209 peak2=4665207 sum2=13844701 density=61240536 lag=68464872 sum=127215 scatter=4974397
+display centered_ratio=1.09169 uncentered_ratio=1.76778 lag_ratio=3.93115
+audit p=7 r=397
+max_character_squared_units=3707968607149980 radius=10000000 cap=112
+display E_character=8597.0297 E0_over_E=49.4556
+E=1530 E0_times_r=30039808 C0=511 C_nonzero=3001574 C_all=3262695 multiplicity=9440918 CS=10347824 four=25067520 generic=32487505920
+W=3 pairs=78210 uniform_single=64260 point_single_range=[152982, 180417]
+uniform menu=[1, 173] mean=75450/396 peak2=15130322 sum2=22555280 density=22555280 lag=24012592 sum=128520 scatter=1938652
+display centered_ratio=1.03530 uncentered_ratio=1.25260 lag_ratio=1.29243
+uniform menu=[1, 173, 115, 24, 55, 134] mean=91572/396 peak2=21862616 sum2=67665840 density=67665840 lag=72037776 sum=385560 scatter=26962824
+display centered_ratio=1.12228 uncentered_ratio=1.78760 lag_ratio=1.84444
+point_best_including_one=202358
+point menu=[14, 198] mean=202559/993 peak2=43504083 sum2=64284339 density=338329200 lag=360188880 sum=342515 scatter=6293171
+display centered_ratio=1.04060 uncentered_ratio=1.24731 lag_ratio=2.95249
+point menu=[198, 14, 16, 175, 19, 139] mean=242043/993 peak2=61617997 sum2=184300858 density=1014987600 lag=1080566640 sum=1000416 scatter=84427498
+display centered_ratio=1.13469 uncentered_ratio=1.76744 lag_ratio=4.27965
+W=5 pairs=78210 uniform_single=128520 point_single_range=[312856, 344865]
+uniform menu=[1, 173] mean=143304/396 peak2=53248360 sum2=86480336 density=86480336 lag=96050368 sum=257040 scatter=3612748
+display centered_ratio=1.02881 uncentered_ratio=1.29136 lag_ratio=1.36094
+uniform menu=[1, 173, 115, 48, 53, 67] mean=166814/396 peak2=71396390 sum2=259441008 density=259441008 lag=288151104 sum=771120 scatter=48442168
+display centered_ratio=1.07987 uncentered_ratio=1.92147 lag_ratio=2.02500
+point_best_including_one=376491
+point menu=[14, 198] mean=379079/993 peak2=149481011 sum2=240680897 density=1297205040 lag=1440755520 sum=676261 scatter=10871205
+display centered_ratio=1.02902 uncentered_ratio=1.28963 lag_ratio=3.15530
+point menu=[198, 14, 143, 148, 144, 172] mean=433973/993 peak2=193031481 sum2=681081389 density=3891615120 lag=4322266560 sum=1972059 scatter=153587551
+display centered_ratio=1.09274 uncentered_ratio=1.89501 lag_ratio=4.77384
+audit p=11 r=881
+max_character_squared_units=3914122347274096 radius=6400000 cap=176
+display E_character=23216.2641 E0_over_E=143.6123
+E=3238 E0_times_r=409679616 C0=363 C_nonzero=1204242 C_all=1336011 multiplicity=5379636 CS=6241440 four=20723200 generic=26857267200
+W=3 pairs=386760 uniform_single=52068 point_single_range=[26354, 45168]
+uniform menu=[1, 20] mean=67774/880 peak2=6141830 sum2=7899744 density=7899744 lag=9633936 sum=104136 scatter=1930132
+display centered_ratio=1.07231 uncentered_ratio=1.23023 lag_ratio=1.35856
+uniform menu=[1, 20, 200, 238, 38, 311] mean=95368/880 peak2=11171912 sum2=23699232 density=23699232 lag=28901808 sum=312408 scatter=27368876
+display centered_ratio=1.15243 uncentered_ratio=1.51428 lag_ratio=1.67225
+point_best_including_one=51541
+point menu=[1, 55] mean=51541/505 peak2=5870789 sum2=7289227 density=94796928 lag=115607232 sum=75935 scatter=2159405
+display centered_ratio=1.05700 uncentered_ratio=1.17715 lag_ratio=4.68798
+point menu=[1, 55, 311, 291, 209, 440] mean=65511/505 peak2=9019411 sum2=20221033 density=284390784 lag=346821696 sum=218101 scatter=23287625
+display centered_ratio=1.17179 uncentered_ratio=1.54253 lag_ratio=6.38829
+W=6 pairs=386760 uniform_single=130170 point_single_range=[68837, 91579]
+uniform menu=[1, 200] mean=155138/880 peak2=29578058 sum2=42843916 density=42843916 lag=60212100 sum=260340 scatter=5043060
+display centered_ratio=1.05376 uncentered_ratio=1.25161 lag_ratio=1.48376
+uniform menu=[1, 200, 20, 19, 380, 49] mean=195906/880 peak2=46010438 sum2=128531748 density=128531748 lag=180636300 sum=781020 scatter=68386860
+display centered_ratio=1.13113 uncentered_ratio=1.71672 lag_ratio=2.03515
+point_best_including_one=104521
+point menu=[1, 176] mean=104521/505 peak2=23804695 sum2=36305729 density=514126992 lag=722545200 sum=181137 scatter=2630893
+display centered_ratio=1.04088 uncentered_ratio=1.29548 lag_ratio=5.77929
+point menu=[176, 1, 218, 54, 434, 208] mean=131036/505 peak2=36841324 sum2=92726563 density=1542380976 lag=2167635600 sum=494347 scatter=62361393
+display centered_ratio=1.13348 uncentered_ratio=1.65142 lag_ratio=7.98451
