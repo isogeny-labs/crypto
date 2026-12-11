@@ -2309,3 +2309,184 @@ two centers uses 316 additions on that target and
 gives zero cold recoveries. The native marking
 arithmetic accounts for the remaining gap between
 this addition count and a cold arithmetic gain.
+
+### Exact-sign subfield calibration and cold seed rank
+
+Write the quartic field as $F_{p^2}(\eta)$ with
+$\eta^2=c$ and let $\bar z=z^{p^2}$. The legacy
+sampling exponent on a nonzero raw draw $R$ is
+$p^2-1$, so its norm-one image is $\bar R/R$.
+The same raw draws can therefore be reused with
+tower conjugation and inversion.
+
+For $x=u\bar R/R$, put $a=1+x$ and
+$N=a\bar a$. The legacy ordinate is $xw$ with
+$w=a^{(p^2+1)/2}$, so $w^2=N$. Translation by
+$T=(0,0)$ sends $(x,y)$ to
+$(u^2/x,-u^2y/x^2)$. The active condition
+$\pi^2 A=A+T$ is exactly $\bar w=-w$.
+Equivalently $N$ is nonsquare in $F_{p^2}$.
+Its quadratic character is the prime-field
+quadratic character of its norm to $F_p$. Thus
+the branch can be checked before computing an
+ordinate. The raw draw has nonzero norm, and
+$a$ has nonzero norm since $x=-1$ would force
+$u^2=1$.
+
+For the exact legacy sign, compute
+$$
+w=a(a^p a)^{(p-1)/2}.
+$$
+For a cheaper choice of either sign, take
+$w=\eta\sqrt{N/c}$ in the active branch.
+The replay tests both signs of this subfield
+root. It compares every norm-one input and
+admission with the legacy calculation and
+checks the exact-sign marking for equality.
+
+The paired seed replay uses the frozen 128
+targets per fiber. All four arms share a faster
+tower backend downstream. Quartic inversion
+uses one quadratic norm inversion, quadratic
+inversion reduces to prime-field inversion,
+and the Frobenius action on $\eta$ is
+multiplication by $c^{(p-1)/2}\eta$.
+The comparison charges this Frobenius setup,
+the known anchors, the calibration, and the
+seed and completion work through first rank
+or exhaustion. It reports extension construction
+separately and measures baby-step giant-step
+with prime-field arithmetic on the same curves.
+
+The original input convention starts from
+$Q=[3]P$ and computes $P=[3^{-1}]Q$. We also
+give the pencil $P$ directly. The same rows
+give three times the supplied target's log,
+so the division moves to the scalar field.
+Each baseline receives the actual target of
+its convention. The direct comparison omits
+the six targets already present in its known
+anchor set.
+
+| Calibration arm | Marking multiplications across fibers | Seeds | Recoveries | Direct recoveries | Direct path multiplications |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Legacy kernel | 139,425 | 521 | 44 | 39 | 22,618,280 |
+| Optimized exact sign | 7,062 | 521 | 44 | 39 | 5,757,612 |
+| Subfield root | 3,556 | 484 | 36 | 31 | 5,059,311 |
+| Opposite root | 3,556 | 514 | 43 | 39 | 5,268,784 |
+
+The marking column charges one calibration per
+fiber. The direct path totals charge the observed
+calibration and fixed setup for each cold target.
+The direct baseline uses 1,852,533 base-field
+multiplications over 1,018 targets. The least
+expensive measured direct seed path uses
+5,059,311 and recovers 31 targets. Adding
+cold fallback on the unresolved targets gives
+6,856,960. Even granting that arm free marking,
+tower setup, and known anchors leaves 3,935,627
+query multiplications.
+
+No recovered target beats its prime-field
+multiplication budget in either convention.
+The root agrees with the legacy choice on four
+fibers and has the opposite sign on the other
+four. The two orientations give different
+pencils even when the norm-one inputs agree.
+The exact-sign arm preserves all the original
+seed and recovery counts. The arithmetic
+optimization lowers calibration cost while
+the measured seed and completion work still
+exceeds the generic cost.
+
+The closest direct-input root cases use 1,907
+multiplications against 1,661 on the prime-field
+baseline. The positive case has internal target
+log $k$ with three rows $k=x+y$,
+$k=9-3x$, and $k=-6+y-3x$. Thus $4x=-6$
+and $2k=27$. The supplied target has log $k/3$,
+so the witness reduces to the known-anchor
+equation $2(k/3)=9$. The opposite case reduces
+to the equation with right-hand side $-9$.
+In the same three-row pattern with known
+constants $a\in K+K$ and $b\in K$, the supplied
+target's log satisfies $12(k/3)=4a-3b$. With an
+interval and one spread anchor this gives
+$O(\log r)$ candidate targets.
+
+### Fixed tower on the matched prime family
+
+Both matched primes satisfy $p\equiv3\bmod8$.
+For every such prime, take $\beta^2=-1$ and
+$c=1+\beta$. Its quadratic norm is two, which
+is nonsquare in $F_p$, so $\eta^2=c$ defines the
+quartic tower without a nonresidue search.
+Multiplication by $c$ is
+$(a,b)\mapsto(a-b,a+b)$. Since $c^4=-4$, the
+quartic Frobenius coefficient is
+$$
+c^{(p-1)/2}=(1+\beta)(-4)^{(p-3)/8}.
+$$
+
+A local equivalence check transports the supplied
+tower by mapping its quadratic generator through
+a square root of the ratio of the two nonsquares.
+It maps the quartic generator using the quadratic
+square root of the ratio of their tower constants.
+That transports all 21 marking draws and both
+active tests exactly, and preserves 64 checked
+rational pencil centers on the eight fibers.
+The priced replay above runs in the original
+basis. The fixed tower supplies a next paired
+arithmetic comparison with unchanged geometry.
+
+### Prime-field descent of the active pencil center
+
+Let $P$ be rational and $X=-A-P$ for an active
+marking. Then $\bar X=X+T$, with bar the
+$p^2$-Frobenius. The point $X$ cannot be the
+identity because its Frobenius orbit has length
+four. Write its affine coordinates as
+$x=x_0+\eta x_1$ and $y=y_0+\eta y_1$, with all
+four coefficients quadratic. The chord through
+$X$ and $\bar X$ has coefficients
+$$
+2\eta(x_1y_0-x_0y_1,\ y_1,\ -x_1).
+$$
+Discard the factor $2\eta$ and write the remaining
+quadratic triple as $a+\beta b$, with $a,b$
+prime-field triples and $\beta^p=-\beta$.
+Its cross product with its Frobenius conjugate
+is $2\beta(b\times a)$. The center is therefore
+the prime-field projective point $b\times a$.
+The cross product is nonzero. A rational chord
+would contain the four distinct Frobenius
+conjugates of $X$, whereas a line meets the
+smooth plane cubic in at most three points.
+
+This uses two quadratic products for the chord
+and six prime-field products for the cross
+product, followed by prime-field normalization.
+It avoids a group addition by $T$ and the
+quartic chord and intersection arithmetic.
+On every supplied target and marking sign,
+the replay checks the new center against the
+previous calculation before testing the seed.
+
+The shortcut preserves all seed and recovery
+counts across 3,072 center checks and saves
+335 to 338 base-field multiplications per
+query. The least costly direct path still
+uses 4,716,754 multiplications over the
+1,018 targets, versus 1,852,533 for cold
+prime-field baby-step giant-step. Its
+fallback total is 6,514,403.
+
+With the field constants supplied, the two
+root signs each recover one target within
+its multiplication cap. They are the anchor
+pair $\pm9/2$ on $(p,t,r)=(18979,2281,2393)$,
+at 1,572 multiplications versus 1,661.
+Both cases exceed the cap after charging
+the measured field construction. The
+rank witness for this pair is unchanged.

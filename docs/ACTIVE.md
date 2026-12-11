@@ -36,6 +36,10 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
+- [x] Test exact active-center descent and cold seed cost (Codex, started 2026-12-10, branch lane/elliptic-surface-active-center, PR #7739)
+
+- [x] Compare subfield calibration signs and priced seed-to-rank replay (Codex, started 2026-12-10, branch lane/elliptic-surface-subfield-calibration, PR #7735)
+
 - [x] Compare incremental Ulmer point-bank growth with restarted prefix completion (Codex, started 2026-12-10, branch lane/elliptic-surface-bank-growth, PR #7732)
 
 - [x] Compare direct completion of Ulmer point banks with a matched bank (Codex, started 2026-12-10, branch lane/elliptic-surface-point-bank, PR #7726)
