@@ -1,0 +1,88 @@
+
+--------------- INPUT DATA ---------------
+#variables                       7
+#equations                      10
+#invalid equations               0
+field characteristic          1021
+homogeneous input?               0
+signature-based computation      0
+monomial order                 DRL
+basis hash table resetting     OFF
+linear algebra option            2
+initial hash table size     131072 (2^17)
+max pair selection             ALL
+reduce gb                        1
+#threads                         1
+info level                       2
+generate pbm files               0
+------------------------------------------
+
+Legend for f4 information
+--------------------------------------------------------
+deg       current degree of pairs selected in this round
+sel       number of pairs selected in this round
+pairs     total number of pairs in pair list
+mat       matrix dimensions (# rows x # columns)
+density   density of the matrix
+new data  # new elements for basis in this round
+          # zero reductions during linear algebra
+time(rd)  time of the current f4 round in seconds given
+          for real and cpu time
+--------------------------------------------------------
+
+deg     sel   pairs        mat          density            new data         time(rd) in sec (real|cpu)
+------------------------------------------------------------------------------------------------------
+  6       1       9       4 x 46         67.39%        1 new       0 zero         0.00 | 0.00
+  7       1       9       7 x 73         45.60%        1 new       0 zero         0.00 | 0.00
+  8       1       9      12 x 114        36.77%        1 new       0 zero         0.00 | 0.00
+  9       1       9      20 x 170        29.41%        1 new       0 zero         0.00 | 0.00
+ 10       2       9     107 x 591         6.57%        1 new       1 zero         0.00 | 0.00
+ 11       2       9      88 x 744         7.99%        2 new       0 zero         0.00 | 0.00
+ 10       2      11      70 x 473        13.31%        2 new       0 zero         0.00 | 0.00
+ 10       2      13      98 x 634        11.26%        2 new       0 zero         0.00 | 0.00
+ 11       7      16     147 x 1039        9.86%        5 new       2 zero         0.00 | 0.00
+ 10       3      19     141 x 1032       10.51%        2 new       1 zero         0.00 | 0.00
+ 11      12      21     253 x 1387       10.00%        6 new       6 zero         0.00 | 0.00
+ 11      14      23     333 x 1752        9.94%        5 new       9 zero         0.00 | 0.00
+ 11      13      20     443 x 3229        6.14%        5 new       8 zero         0.00 | 0.00
+ 12      13      20     536 x 2691        7.51%        5 new       8 zero         0.00 | 0.00
+ 12       6      22     511 x 2665        7.31%        3 new       3 zero         0.00 | 0.00
+ 13      19      26     821 x 3954        6.37%        7 new      12 zero         0.01 | 0.01
+ 13      21      28    1271 x 5700        5.49%        6 new      15 zero         0.02 | 0.02
+ 14      17      24    2001 x 10698       3.64%        5 new      12 zero         0.03 | 0.03
+ 14      11      21    2779 x 12828       3.21%        3 new       8 zero         0.04 | 0.04
+ 15      12      19    5040 x 22140       2.24%        4 new       8 zero         0.09 | 0.09
+ 15       3      19    5136 x 22261       2.21%        1 new       2 zero         0.08 | 0.08
+ 16      12      19    9157 x 36107       1.59%        4 new       8 zero         0.21 | 0.21
+ 16       6      18    9691 x 45093       1.29%        2 new       4 zero         0.19 | 0.19
+ 17      10      17   18169 x 66314       1.03%        2 new       8 zero         0.54 | 0.50
+ 17       3      13   17331 x 69772       1.08%        1 new       2 zero         0.47 | 0.47
+ 18       6      13   22768 x 80084       0.97%        2 new       4 zero         0.64 | 0.64
+ 19       6      13   35526 x 115738      0.74%        2 new       4 zero         1.08 | 1.08
+ 20       6      13   53183 x 161923      0.58%        2 new       4 zero         2.26 | 2.26
+ 21       5      12   74137 x 216359      0.47%        1 new       4 zero         3.51 | 3.51
+ 21       2       9   79168 x 222951      0.45%        0 new       2 zero         3.87 | 3.87
+ 24       1       7    8109 x 18165       0.80%        1 new       0 zero         0.03 | 0.03
+ 14       4      10    1850 x 8913        4.06%        4 new       0 zero         0.02 | 0.02
+ 14      12      22    2812 x 12991       3.46%        9 new       3 zero         0.03 | 0.03
+ 14      14      41    3215 x 14648       3.23%       10 new       4 zero         0.04 | 0.04
+ 14      15      61    3253 x 14805       3.45%       11 new       4 zero         0.05 | 0.05
+ 15      74      83    5864 x 24896       3.00%       26 new      48 zero         0.22 | 0.22
+ 14       4     102    2522 x 14666       4.59%        3 new       1 zero         0.06 | 0.06
+ 14       3     108    2833 x 14975       4.32%        2 new       1 zero         0.04 | 0.04
+ 15      92     112    6427 x 33221       2.84%       38 new      54 zero         0.39 | 0.39
+ 15      62     156    7051 x 36715       2.75%       32 new      30 zero         0.47 | 0.47
+ 15      34     202    7305 x 34741       2.84%       14 new      20 zero         0.36 | 0.36
+ 15      17     218    7866 x 36052       2.71%        6 new      11 zero         0.37 | 0.37
+ 15       3     223    8394 x 36588       2.53%        2 new       1 zero         0.22 | 0.22
+ 16     215     228   16998 x 62483       2.46%       63 new     152 zero         2.11 | 2.11
+ 16     217     243   14103 x 60315       3.25%       67 new     150 zero         2.95 | 2.95
+ 16      51     282   13863 x 61731       2.92%       19 new      32 zero         1.45 | 1.45
+ 17     296     309   28563 x 97854       2.55%       64 new     232 zero         8.26 | 8.21
+ 17     178     261   23564 x 93452       3.30%       42 new     136 zero         7.46 | 7.46
+ 17      14     248   22191 x 92194       2.97%        8 new       6 zero         2.46 | 2.46
+ 18     255     266   45272 x 141557      2.32%       54 new     201 zero        17.05 | 17.03
+ 18      17     247   36654 x 134700      2.78%        4 new      13 zero         5.39 | 5.38
+ 19     237     246   65480 x 193799      2.05%       60 new     177 zero        29.85 | 29.83
+ 19      58     298   65745 x 196355      2.05%       16 new      42 zero        20.21 | 18.63
+ 20     300     306   95183 x 261546      1.83%

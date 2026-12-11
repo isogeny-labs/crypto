@@ -224,7 +224,7 @@ fn transform_quartic(f: Fp, coefficients: [u64; 5], ell_z: u64, ell_x: u64) -> [
 }
 
 enum Witness<'a> {
-    Odd(&'a Class),
+    Odd(&'a Class, bool),
     Difference,
 }
 
@@ -255,7 +255,10 @@ fn short_samples(
         assert_eq!(cubic.eval(&f, n), 0);
         let conjugate = group.third(p1, n);
         let point = match witness {
-            Witness::Odd(class) => group.add(specialize(&group, group.oo, class, &points), n),
+            Witness::Odd(class, use_conjugate) => group.add(
+                specialize(&group, group.oo, class, &points),
+                if use_conjugate { conjugate } else { n },
+            ),
             Witness::Difference => group.add(n, group.neg(conjugate)),
         };
         if let Some(pt) = pencil.map(s, point) {
@@ -404,7 +407,7 @@ pub(super) fn check_fixture(line: &str, out: &mut String) {
     )
     .unwrap();
     for (i, (h, witness)) in [
-        (Height(1), Witness::Odd(class)),
+        (Height(1), Witness::Odd(class, false)),
         (Height(2), Witness::Difference),
     ]
     .into_iter()
@@ -434,4 +437,104 @@ pub(super) fn check_fixture(line: &str, out: &mut String) {
         compare(&short, h, &samples, expected, out);
     }
     out.push_str("]}");
+}
+
+/// Cold search within the known rank-nine subgroup. Only construct polynomial
+/// coordinates after the matched class has been selected from the target.
+pub(crate) fn coordinate_control(
+    fixtures: &str,
+    p: u64,
+    a: &[u64],
+    b: &[u64],
+    target: Pt,
+) -> String {
+    let text = std::fs::read_to_string(fixtures).expect("read original fixtures");
+    let fixture = text
+        .lines()
+        .map(Fixture::parse)
+        .find(|row| row.seed == 20261205 && row.curve.f.p == p)
+        .expect("first original fixture at given prime");
+    let cover = plant(&fixture);
+    let pencil = Pencil::new(&fixture, &cover);
+    let short = pencil.short();
+    short.check_geometry();
+    assert_eq!(short.a, a);
+    assert_eq!(short.b, b);
+    let f = short.f;
+    let iso = f.mul(2, eval(f, &pencil.l[0], 0));
+    let map_point = |q: Pt| {
+        if q.inf {
+            q
+        } else {
+            Pt {
+                inf: false,
+                x: f.mul(f.pow(iso, 2), q.x),
+                y: f.mul(f.pow(iso, 3), q.y),
+            }
+        }
+    };
+    let search = Search::new(&short, Height(1), target);
+    let trace = trace_class();
+    let mut exact = 0;
+    let mut target_height_four = false;
+    let mut through = Vec::new();
+    let mut image = std::collections::HashSet::new();
+    let classes = enumerate_classes(20, 6);
+    for class in &classes {
+        let h = 2 * class.height as i64;
+        let specialized = inherited_point(&fixture, class);
+        if h <= 6 {
+            let point = map_point(specialized);
+            target_height_four |= h == 4 && point == target;
+            image.insert(point);
+        }
+        let odd = h + 2 * height_pairing(class, &trace) + 4;
+        if odd > 6 {
+            continue;
+        }
+        for (idx, q) in cover.residual.into_iter().enumerate() {
+            let value = map_point(fixture.curve.add(specialized, q));
+            image.insert(value);
+            target_height_four |= odd == 4 && value == target;
+            if odd == 6 {
+                exact += 1;
+                if value == target {
+                    through.push((class, idx != 0));
+                }
+            }
+        }
+    }
+    let mut witnesses = Vec::new();
+    for (class, conjugate) in through {
+        let samples = short_samples(
+            &fixture,
+            &cover,
+            &pencil,
+            &short,
+            Witness::Odd(class, conjugate),
+        );
+        assert_eq!((0, target), samples[0]);
+        let witness = reconstruct(f, Height(1), &samples);
+        assert!(search.replay(&witness));
+        witnesses.push(section_json(&witness));
+    }
+    let fibre = short.fibre(0);
+    let outside = (0..f.p)
+        .filter_map(|x| {
+            let y = f.sqrt(fibre.rhs(x))?;
+            let y = y.min(f.neg(y));
+            Some(Pt { inf: false, x, y })
+        })
+        .find(|pt| !image.contains(pt))
+        .expect("fixture has a point outside the planted height ball");
+    format!(
+        r#"{{"p":{},"target":[{},{}],"subgroup_height_six_candidates":{exact},"target_in_subgroup_height_four_image":{target_height_four},"subgroup_coverage_to_six":{},"outside_target":[{},{}],"witnesses":[{}]}}"#,
+        p,
+        target.x,
+        target.y,
+        image.len(),
+        outside.x,
+        outside.y,
+        witnesses.join(",")
+    )
 }

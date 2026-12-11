@@ -965,6 +965,10 @@ fn json_escape(s: &str) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|arg| arg == "--k3-cold") {
+        intrinsic::run_cold(&args[2..]);
+        return;
+    }
     if args.get(1).is_some_and(|arg| arg == "--k3-higher") {
         assert_eq!(args.len(), 3, "usage: surface-sections --k3-higher FIXTURES.tsv");
         intrinsic::run_higher(&args[2]);
