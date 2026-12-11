@@ -518,6 +518,43 @@ mod tests {
     use super::*;
 
     #[test]
+    fn later_affine_and_quadratic_charts_recover_primitive_sections() {
+        let f = Fp { p: 5 };
+        for alpha in [0, 1] {
+            // X=1+s^6, Y=2+s^9, Z=1, A=-3+alpha*s^5.
+            // Choose B from the identity so that a10=0 and a11=alpha/(2*y0).
+            let mut a = [0; 9];
+            a[0] = 2;
+            a[5] = alpha;
+            let mut b = [0; 13];
+            b[0] = 1;
+            b[5] = f.neg(alpha);
+            b[9] = 4;
+            b[11] = f.neg(alpha);
+            b[12] = 2;
+            let data = std::iter::once(5)
+                .chain(a)
+                .chain(b)
+                .chain([1, 2])
+                .collect::<Vec<_>>();
+            let input = Input::from_values(&data);
+            let mut x = [1, 0, 0, 0, 0, 0, 0];
+            let base = input.prefix(&x, 0, 11);
+            x[6] = 1;
+            let probe = input.prefix(&x, 0, 11);
+            assert_eq!(base[10], 0);
+            assert_eq!(probe[10], 0);
+            let a11 = f.sub(probe[11], base[11]);
+            let chart = if alpha != 0 { 11 } else { 12 };
+            let param = if alpha != 0 { f.inv(a11) } else { 1 };
+            let (actual, y, z) = input
+                .expand_coordinates(chart, &[0, 0, 0, 0, 0, 0, param])
+                .unwrap();
+            assert_eq!((actual, y, z), (x, [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], 0));
+        }
+    }
+
+    #[test]
     fn exported_system_agrees_with_native_polynomial_identity() {
         let input = Input::toy(0, 3);
         let args = [3, 1, 3, 4, 4, 1, 0, 4, 1, 3, 0, 0, 0, 2, 1, 1];

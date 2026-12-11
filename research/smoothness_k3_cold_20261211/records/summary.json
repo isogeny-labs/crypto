@@ -1,0 +1,114 @@
+{
+  "schema": "smoothness-fp.cold-height-six/v1",
+  "prime": 1021,
+  "positive_target": [
+    740,
+    786
+  ],
+  "outside_planted_target": [
+    0,
+    370
+  ],
+  "msolve": "0.7.5",
+  "singular": "4.4.1",
+  "arms": [
+    {
+      "arm": "direct",
+      "input_sha256": "429a33e5be325e18945c00f6131d7548a95c50624c0c14a09e256a080b7e0ab4",
+      "input_bytes": 4624,
+      "variables": 16,
+      "threads": 1,
+      "linalg": 2,
+      "wall_limit_seconds": 180,
+      "address_space_limit_gib": 6,
+      "exit_code": 124,
+      "max_reported_columns": 46573,
+      "degree_of_widest_reported_matrix": 6,
+      "rational_parametrization": false
+    },
+    {
+      "arm": "chart10",
+      "input_sha256": "29f71a96c8b966de66f11366a90171e38ee58005c16fecdf63100ff0b661458a",
+      "input_bytes": 3567747,
+      "variables": 7,
+      "threads": 1,
+      "linalg": 2,
+      "wall_limit_seconds": 180,
+      "address_space_limit_gib": 6,
+      "exit_code": 124,
+      "max_reported_columns": 160179,
+      "degree_of_widest_reported_matrix": 23,
+      "rational_parametrization": false
+    },
+    {
+      "arm": "chart11",
+      "input_sha256": "27d71d1f5f96a1484a69ec3a4325b61d93d2778a749788e1af6b1f66e48d527d",
+      "input_bytes": 5125675,
+      "variables": 7,
+      "threads": 1,
+      "linalg": 2,
+      "wall_limit_seconds": 180,
+      "address_space_limit_gib": 6,
+      "exit_code": 124,
+      "max_reported_columns": 261546,
+      "degree_of_widest_reported_matrix": 20,
+      "rational_parametrization": false
+    },
+    {
+      "arm": "chart12",
+      "input_sha256": "fc16c7c5331a5669ed0f5d3bec2864e27b8b12b92fa5a20bc4f0a866f1d65f5c",
+      "input_bytes": 272650,
+      "variables": 7,
+      "threads": 1,
+      "linalg": 2,
+      "wall_limit_seconds": 180,
+      "address_space_limit_gib": 6,
+      "exit_code": 124,
+      "max_reported_columns": 52819,
+      "degree_of_widest_reported_matrix": 13,
+      "rational_parametrization": false
+    },
+    {
+      "arm": "partial5",
+      "input_sha256": "377450d80c44e1ea0eb794142da3da468b13f9c5163b702630e7754c9e9d3fa4",
+      "input_bytes": 18754,
+      "variables": 11,
+      "threads": 1,
+      "linalg": 1,
+      "wall_limit_seconds": 240,
+      "address_space_limit_gib": 6,
+      "exit_code": 124,
+      "max_reported_columns": 91161,
+      "degree_of_widest_reported_matrix": 9,
+      "rational_parametrization": false
+    },
+    {
+      "arm": "primitive-positive",
+      "input_sha256": "38b7f7abea88160da279d86cfe11b4832dc834bec424ee2ea2776d2840933d3b",
+      "input_bytes": 4759,
+      "variables": 17,
+      "threads": 2,
+      "linalg": 1,
+      "wall_limit_seconds": 180,
+      "address_space_limit_gib": 6,
+      "exit_code": 124,
+      "max_reported_columns": 148423,
+      "degree_of_widest_reported_matrix": 7,
+      "rational_parametrization": false
+    },
+    {
+      "arm": "primitive-outside",
+      "input_sha256": "a83fc042cea7cf3cdca6d985f582bc361f7d0215f1a3cbc2f6571017f85d7cab",
+      "input_bytes": 4537,
+      "variables": 17,
+      "threads": 2,
+      "linalg": 1,
+      "wall_limit_seconds": 180,
+      "address_space_limit_gib": 6,
+      "exit_code": 124,
+      "max_reported_columns": 148423,
+      "degree_of_widest_reported_matrix": 7,
+      "rational_parametrization": false
+    }
+  ]
+}
