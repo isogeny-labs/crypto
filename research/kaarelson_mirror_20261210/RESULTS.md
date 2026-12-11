@@ -1085,3 +1085,36 @@ consolidation.
 4. The uniformity-in-m formalization in Lean (the native bound is done).
 
 All statements [pcc:unverified]; no pcc ids; no benchrec record.
+
+## Iteration 61 addendum — reconcile the Theorem-3 coverage constant (review finding #4)
+
+`t3_coverage_reconcile.rs` + `t3_coverage_reconcile.txt`: the reconciliation of
+the two unreconciled "Theorem-3 coverage constants" the review (T3-REVIEW.md)
+found.
+
+- **The two constants** (verified): check_cm.py's c_E = (2m-1)!!·2^m + 4^m·
+  D_{2m} (D_4=4, D_{2m}=(2m-1)·2^{2m-3}) — c_E(2) = 76 — used in the
+  iteration-34/53/54 panel + m* balance; the paper's authoritative c′_m =
+  Θ_m + 3·4^m·D′_{2m} (Θ_m = (2m-1)!!·4^m, D′_{2m} = (2m-1)·2^{2m-2}) —
+  c′_2 = 624 (paper p. 24) — used in the iteration-50 H2 verdict. Ratio 8.2x
+  (matches the review).
+- **Regenerated m* balance with both constants** (the 9-size panel): m*(c_E) →
+  m*(c′_m): 2→2, 3→3, 6→6, 11→10, 20→19, 38→37, 73→71, 141→136, 273→264
+  (m* shifts -0 to -9, a lower-order amount); log2(Nd): 26.2→29.3, ...,
+  7298.9→7567.2 (+2 to +270, lower-order); log2(Nd)/L still → 0 (1.83 →
+  0.00722).
+- **Robustness**: log2(1/c_m(1))/(m·log2 m) → const for both (c_E 2.194→1.565,
+  c′_m 2.444→1.688 at m=16..273) — the (2m-1)!! term dominates for large m, so
+  log2(1/c_m(1)) ~ m·log2(m) for both; the balance m* ~ sqrt(L/log L) and
+  log2(Nd(m*)) ~ sqrt(L·log L) = o(L) are UNCHANGED asymptotically. The
+  2^{o(L)} conclusion is robust.
+- **Reconciliation conclusion**: the paper's c′_m is authoritative (Theorem 3,
+  p. 24); the iteration-34/53/54 panel used check_cm.py's c_E (a lower-order
+  variant). The corrected panel (c′_m) is in this tool; the frozen iteration-53
+  data (t3_cost_data.txt) is preserved as-is (documented, not rewritten); the
+  fit/holdout shift by a lower-order amount (the conclusion is robust). The
+  review finding is RESOLVED (the discrepancy is documented + the corrected
+  panel provided + the robustness shown).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; the (2m-1)!! sums are O(m) log-space.
