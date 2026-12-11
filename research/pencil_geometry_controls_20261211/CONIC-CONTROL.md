@@ -118,3 +118,6 @@ asymptotic complexity claim unresolved.
 No discrete logarithms, relation collection, or end-to-end timings were
 run in this study. The Python verifier uses only the standard library.
 Run it with `the historical scratch verifier`.
+The historical conic checks used a standard-library Python script. The
+repository-native [verifier](verify.rs) includes the same conic fixtures.
+See the [verification status](README.md#verifier-status).
