@@ -760,7 +760,7 @@ The historical cryptanalysis implementation/custody head
 12-record source closure through crypto producer
 `5c6e43a6f0cffe0afc4c962ff54056716cf6437e`; it does not yet mirror current
 binary producer `5829623030e4b1a71b870b4cff25f99e846e2a37` or current odd producer
-`bd05bbb38754412533065c87a0f0401b8bc24999`.
+`0eba829f08dc2d1406f92de5e2d88cda33fc69c3`.
 The direct and composed transfer
 modules are byte-exact; the prime module omits only the unmirrored
 operation-pricing module, and the integration test changes only the crate path.
@@ -1243,13 +1243,13 @@ computational-advantage records.
 tool. Its command
 contract and fail-closed exit semantics are documented in
 [`ODD_SUBGROUP_TRANSFER_CERTIFICATES.md`](ODD_SUBGROUP_TRANSFER_CERTIFICATES.md).
-The current 2026-12-10 local successor is a 26,134,882-byte canonical corpus
+The current 2026-12-11 local successor is a 26,134,882-byte canonical corpus
 with SHA-256
-`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`.
+`10d594c6eaa7f04a0657a27464974afd95deb9c92de298415e3e928d0c91219f`.
 It records producer revision
-`bd05bbb38754412533065c87a0f0401b8bc24999` and length-framed producer-source
+`0eba829f08dc2d1406f92de5e2d88cda33fc69c3` and length-framed producer-source
 digest
-`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`.
+`4465277e1e45e1c14cbdfc9cfbe73dab17cd0c8c5cd5a460b8c967e1bfdf6f17`.
 The 33,766-map population contains 32,312 direct prime-field maps, 30
 normalized-target prime-field maps, 73 exact-basis quadratic maps, and 1,351
 higher-extension maps. Its 1,125 named bindings partition as 849 supported,
@@ -1260,16 +1260,22 @@ and 158 ramified repeated-support witnesses. A failed or unsupported row is
 not a nonexistence result. Canonical same-implementation replay exits `1` for
 the deliberately incomplete binding population and is recorded by the
 2,644-byte
-[`odd-transfer-catalog-canonical-replay-bd05bbb3.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json)
+[`odd-transfer-catalog-canonical-replay-0eba829f.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-0eba829f.json)
 at SHA-256
-`24f4d1fa65b181b4bcc286466c189e6bc52f26f83e0bd72020f283e3990a124e`.
+`65eb4cb7b7bee0fc4d5e768320fb438a29426b7b9fe95d8eecf7752d0adf270d`.
 Repository source replay binds 33 files plus the conditional proof artifact in
 the 798-byte
-[`odd-transfer-catalog-source-replay-bd05bbb3.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json)
+[`odd-transfer-catalog-source-replay-0eba829f.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-0eba829f.json)
 at SHA-256
-`9a29ba16ab1730627c71844b584f6b5ea04f06d24ad70870f8531cb0701d5c35`.
+`e7c24f029b3b4d2b32c8b26b79d429030b9ead9ca563961f19e4af1146dc1e18`.
 
 The immutable immediate source-custody predecessor is producer
+`bd05bbb38754412533065c87a0f0401b8bc24999`, with source digest
+`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`;
+its equal-inventory corpus SHA-256 is
+`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`.
+Its `bd05bbb3` receipts remain immutable. The older source-custody predecessor
+is producer
 `216248adc2f097ec045323a65a0e5afa5157e19b`, with source digest
 `78e5dde7af39d195508a399d032e383df6cfc45b5e5349b29850f460b59dc17a`;
 its corpus SHA-256 is

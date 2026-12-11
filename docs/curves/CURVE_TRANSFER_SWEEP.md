@@ -624,21 +624,21 @@ or 11 supported named bindings by inference. [pcc:unverified]
 Catalog-wide odd-map disposition is recorded separately in the canonical
 `odd-transfer-catalog` corpus, not inferred from a sweep result. The current
 26,134,882-byte artifact at SHA-256
-`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`
+`10d594c6eaa7f04a0657a27464974afd95deb9c92de298415e3e928d0c91219f`
 retains 33,766 maps and 1,125 named bindings: 849 supported, 259 proof-gated,
 16 higher-extension unsupported, and one invalid generator. For producer
-`bd05bbb38754412533065c87a0f0401b8bc24999`, with framed source digest
-`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`,
+`0eba829f08dc2d1406f92de5e2d88cda33fc69c3`, with framed source digest
+`4465277e1e45e1c14cbdfc9cfbe73dab17cd0c8c5cd5a460b8c967e1bfdf6f17`,
 exact canonical same-implementation verification returns the expected
 incomplete-corpus exit `1`, while the 33-file-plus-proof Git-tree source replay
 exits `0`. The saved receipts are
-[`odd-transfer-catalog-canonical-replay-bd05bbb3.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json)
+[`odd-transfer-catalog-canonical-replay-0eba829f.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-0eba829f.json)
 at SHA-256
-`24f4d1fa65b181b4bcc286466c189e6bc52f26f83e0bd72020f283e3990a124e`
+`65eb4cb7b7bee0fc4d5e768320fb438a29426b7b9fe95d8eecf7752d0adf270d`
 and
-[`odd-transfer-catalog-source-replay-bd05bbb3.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json)
+[`odd-transfer-catalog-source-replay-0eba829f.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-0eba829f.json)
 at SHA-256
-`9a29ba16ab1730627c71844b584f6b5ea04f06d24ad70870f8531cb0701d5c35`.
+`e7c24f029b3b4d2b32c8b26b79d429030b9ead9ca563961f19e4af1146dc1e18`.
 The local producer used `--no-default-features`; hosted default-feature replay
 remains pending. Neither replay turns this bounded family sweeper into a
 complete cover search, independent catalog-wide Jacobian oracle, relation
@@ -646,6 +646,13 @@ solver, or advantage result.
 [pcc:unverified]
 
 The immutable immediate source-custody predecessor is producer
+`bd05bbb38754412533065c87a0f0401b8bc24999`, whose equal-inventory corpus
+has SHA-256
+`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`
+and source digest
+`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`.
+Its immutable `bd05bbb3` receipts remain retained. The older source-custody
+predecessor is producer
 `216248adc2f097ec045323a65a0e5afa5157e19b`, whose 26,134,882-byte corpus
 had SHA-256
 `5f5a0fa59a9d16bb846bba41c81cc0f5a38aa2d6af3162a98944b1b60f8901f6`

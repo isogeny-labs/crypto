@@ -111,10 +111,10 @@ The checked-in corpus is
 Its raw artifact pins are:
 
 ```text
-CORPUS_SHA256=99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c
+CORPUS_SHA256=10d594c6eaa7f04a0657a27464974afd95deb9c92de298415e3e928d0c91219f
 CORPUS_BYTES=26134882
-PRODUCER_COMMIT=bd05bbb38754412533065c87a0f0401b8bc24999
-PRODUCER_SOURCE_SHA256=c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb
+PRODUCER_COMMIT=0eba829f08dc2d1406f92de5e2d88cda33fc69c3
+PRODUCER_SOURCE_SHA256=4465277e1e45e1c14cbdfc9cfbe73dab17cd0c8c5cd5a460b8c967e1bfdf6f17
 ```
 
 It retains 33,766 odd maps and 1,125 named-subgroup records. The maps split
@@ -140,15 +140,28 @@ neither replay supplies signed PCC standing or independent Jacobian evidence.
 [pcc:unverified]
 
 The exact local receipts are retained as
+[`odd-transfer-catalog-canonical-replay-0eba829f.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-0eba829f.json)
+and
+[`odd-transfer-catalog-source-replay-0eba829f.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-0eba829f.json).
+The canonical receipt is 2,644 bytes at SHA-256
+`65eb4cb7b7bee0fc4d5e768320fb438a29426b7b9fe95d8eecf7752d0adf270d`;
+the source receipt is 798 bytes at SHA-256
+`e7c24f029b3b4d2b32c8b26b79d429030b9ead9ca563961f19e4af1146dc1e18`.
+
+The immutable immediate source-custody predecessor is producer
+`bd05bbb38754412533065c87a0f0401b8bc24999`, whose 26,134,882-byte corpus has
+SHA-256
+`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`
+and framed source digest
+`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`.
+Its retained canonical and source receipts are
 [`odd-transfer-catalog-canonical-replay-bd05bbb3.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json)
 and
 [`odd-transfer-catalog-source-replay-bd05bbb3.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json).
-The canonical receipt is 2,644 bytes at SHA-256
-`24f4d1fa65b181b4bcc286466c189e6bc52f26f83e0bd72020f283e3990a124e`;
-the source receipt is 798 bytes at SHA-256
-`9a29ba16ab1730627c71844b584f6b5ea04f06d24ad70870f8531cb0701d5c35`.
+Deleting only the top-level `producer` object makes that corpus byte-for-byte
+equal to the current semantic population.
 
-The immutable immediate source-custody predecessor is producer
+The older source-custody predecessor is producer
 `216248adc2f097ec045323a65a0e5afa5157e19b`, whose 26,134,882-byte corpus has
 SHA-256
 `5f5a0fa59a9d16bb846bba41c81cc0f5a38aa2d6af3162a98944b1b60f8901f6`
@@ -158,7 +171,7 @@ Its retained canonical and source receipts are
 [`odd-transfer-catalog-canonical-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-216248ad.json)
 and
 [`odd-transfer-catalog-source-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-216248ad.json).
-The earlier source-custody predecessor is producer
+The still earlier source-custody predecessor is producer
 `7331422505ee752384d5a396d8535425915119e8`, whose 26,134,882-byte corpus
 had SHA-256
 `7c066a807ec0555a96c5fca13bd6d1336bbf08f8d141415dcd55864ea1c44ce1`
@@ -225,14 +238,13 @@ That historical metadata successor changed only the registry and cover-graph
 input digests; it did not change the producer revision, framed source digest,
 map population, named records, or disposition. [pcc:unverified]
 
-The locally built Rust 1.98.0 `odd-transfer-catalog` executable is 26,389,408
+The locally built Rust 1.98.0 `odd-transfer-catalog` executable is 1,255,123,944
 bytes at SHA-256
-`d4b85fd3b4c07322d2fe341e51e8cf47dca5c6ef01cba396bdc01004ec296085`.
-It was built at the recorded clean producer with `--no-default-features` under
-the local memory ceiling. These are local reproducibility records for the
-checks described above, not a published package, hosted default-feature run,
-or independent implementation. Hosted default-feature replay remains an
-acceptance gate.
+`096c1c9894762c9da7b33df755afd526a1845711a8891ed5e793f620eea18d34`.
+It is an unoptimized `--no-default-features` build from the recorded clean
+producer under the local memory ceiling. This is a local generation tool, not
+a published package, hosted default-feature run, or independent
+implementation. Hosted default-feature replay remains an acceptance gate.
 
 The prior 25,939,897-byte pre-quadratic corpus at SHA-256
 `fc6c144a1dffde21c0a25186d6cfcd607c2028660ada7afbaba33bb4fb928728`,

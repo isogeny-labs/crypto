@@ -61,10 +61,10 @@ not a catalog-wide Jacobian or solver claim.
 
 The tracked odd corpus covers 33,766 maps and 1,125 named bindings in
 26,134,882 bytes (SHA-256
-`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`).
-Clean producer commit `bd05bbb38754412533065c87a0f0401b8bc24999`
+`10d594c6eaa7f04a0657a27464974afd95deb9c92de298415e3e928d0c91219f`).
+Clean producer commit `0eba829f08dc2d1406f92de5e2d88cda33fc69c3`
 binds source digest
-`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`
+`4465277e1e45e1c14cbdfc9cfbe73dab17cd0c8c5cd5a460b8c967e1bfdf6f17`
 across 33 ordered source blobs; source replay also checks the recorded Lean
 artifact. Its exact named-record partition is 849 supported, 259 proof-gated,
 16 higher-extension-backend unsupported, one invalid generator, and zero

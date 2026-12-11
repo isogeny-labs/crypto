@@ -1512,7 +1512,7 @@ async function buildSourceArtifacts() {
       ),
     ),
     sourceArtifact(
-      "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json",
+      "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-0eba829f.json",
       "current odd transfer catalog canonical same-implementation replay receipt",
       freshness(
         "supported",
@@ -1520,20 +1520,20 @@ async function buildSourceArtifacts() {
         "The receipt records local same-implementation canonical replay with an intentionally incomplete named-subgroup status. Hosted staged-package replay of this successor remains pending; the receipt is not an independent catalog-wide Jacobian arithmetic oracle, build attestation, relation solver, or advantage result.",
         [
           "docs/curves/odd-subgroup-transfer-certificates.json",
-          "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json",
+          "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-0eba829f.json",
         ],
       ),
     ),
     sourceArtifact(
-      "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json",
+      "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-0eba829f.json",
       "current odd transfer producer Git-tree receipt",
       freshness(
         "supported",
-        "the odd corpus framed source digest c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb, reviewed 33-path closure, and one conditional Lean proof artifact at producer commit bd05bbb38754412533065c87a0f0401b8bc24999",
+        "the odd corpus framed source digest 4465277e1e45e1c14cbdfc9cfbe73dab17cd0c8c5cd5a460b8c967e1bfdf6f17, reviewed 33-path closure, and one conditional Lean proof artifact at producer commit 0eba829f08dc2d1406f92de5e2d88cda33fc69c3",
         "The receipt binds the saved source manifest and conditional proof-artifact bytes to the recorded Git tree. It does not attest a packaged executable, provide signed PCC standing, independently prove the concrete geometry or arithmetic, implement a relation solver, or establish computational advantage.",
         [
           "docs/curves/odd-subgroup-transfer-certificates.json",
-          "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json",
+          "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-0eba829f.json",
         ],
       ),
     ),

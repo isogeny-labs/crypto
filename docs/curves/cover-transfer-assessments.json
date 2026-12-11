@@ -63,7 +63,7 @@
     },
     {
       "path": "scripts/build_cover_transfer_assessments.mjs",
-      "sha256": "a99aa1d08fc9c4a5e6e811c4c1747084a99b10c1431266431aa9a08b580c816e",
+      "sha256": "b212db6737b9c4b3a4b6fe436b6c160a687977304be7337c39103782619f1955",
       "role": "deterministic catalog-wide ledger generator",
       "freshness": {
         "status": "supported",
@@ -447,7 +447,7 @@
     },
     {
       "path": "docs/curves/odd-subgroup-transfer-certificates.json",
-      "sha256": "99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c",
+      "sha256": "10d594c6eaa7f04a0657a27464974afd95deb9c92de298415e3e928d0c91219f",
       "role": "current odd named-subgroup transfer certificate corpus",
       "freshness": {
         "status": "supported",
@@ -459,8 +459,8 @@
       }
     },
     {
-      "path": "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json",
-      "sha256": "24f4d1fa65b181b4bcc286466c189e6bc52f26f83e0bd72020f283e3990a124e",
+      "path": "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-0eba829f.json",
+      "sha256": "65eb4cb7b7bee0fc4d5e768320fb438a29426b7b9fe95d8eecf7752d0adf270d",
       "role": "current odd transfer catalog canonical same-implementation replay receipt",
       "freshness": {
         "status": "supported",
@@ -468,21 +468,21 @@
         "rationale": "The receipt records local same-implementation canonical replay with an intentionally incomplete named-subgroup status. Hosted staged-package replay of this successor remains pending; the receipt is not an independent catalog-wide Jacobian arithmetic oracle, build attestation, relation solver, or advantage result.",
         "evidence_refs": [
           "docs/curves/odd-subgroup-transfer-certificates.json",
-          "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json"
+          "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-0eba829f.json"
         ]
       }
     },
     {
-      "path": "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json",
-      "sha256": "9a29ba16ab1730627c71844b584f6b5ea04f06d24ad70870f8531cb0701d5c35",
+      "path": "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-0eba829f.json",
+      "sha256": "e7c24f029b3b4d2b32c8b26b79d429030b9ead9ca563961f19e4af1146dc1e18",
       "role": "current odd transfer producer Git-tree receipt",
       "freshness": {
         "status": "supported",
-        "scope": "the odd corpus framed source digest c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb, reviewed 33-path closure, and one conditional Lean proof artifact at producer commit bd05bbb38754412533065c87a0f0401b8bc24999",
+        "scope": "the odd corpus framed source digest 4465277e1e45e1c14cbdfc9cfbe73dab17cd0c8c5cd5a460b8c967e1bfdf6f17, reviewed 33-path closure, and one conditional Lean proof artifact at producer commit 0eba829f08dc2d1406f92de5e2d88cda33fc69c3",
         "rationale": "The receipt binds the saved source manifest and conditional proof-artifact bytes to the recorded Git tree. It does not attest a packaged executable, provide signed PCC standing, independently prove the concrete geometry or arithmetic, implement a relation solver, or establish computational advantage.",
         "evidence_refs": [
           "docs/curves/odd-subgroup-transfer-certificates.json",
-          "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json"
+          "research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-0eba829f.json"
         ]
       }
     },
@@ -925,7 +925,7 @@
     },
     {
       "path": ".github/workflows/curve-covers.yml",
-      "sha256": "5c9b3d7b73fc198cbb4477466e3c2ac33300d689b0734fcce9404be709e94521",
+      "sha256": "a406cdc2577f8e62f020d16be3804386b75fe9638a4e3acbc91e6270b498c8b1",
       "role": "exact implementation-version dependency: .github/workflows/curve-covers.yml",
       "freshness": {
         "status": "supported",
@@ -938,7 +938,7 @@
     },
     {
       "path": ".github/workflows/release.yml",
-      "sha256": "5a7017abaaa351c90d6516526a8448002e1e473336ba59b49284cbcfa60edaa3",
+      "sha256": "8dbd5ddeb8013a26984f3ca802a85ecf7b12e9256a2d4b47581b297dc8a7c62a",
       "role": "exact implementation-version dependency: .github/workflows/release.yml",
       "freshness": {
         "status": "supported",
@@ -1016,7 +1016,7 @@
     },
     {
       "path": "src/cryptanalysis/mod.rs",
-      "sha256": "affd8682eb43e220ba7de9c047e7edb06113a89d594aaf79567ab287ee15e376",
+      "sha256": "afb6f973b5eb3e4a79764c9c1d2fb52cc71dd77cf09d5c53923d24ead01eb6bf",
       "role": "exact implementation-version dependency: src/cryptanalysis/mod.rs",
       "freshness": {
         "status": "supported",
@@ -1241,7 +1241,7 @@
     },
     {
       "path": "docs/curves/COVERS.md",
-      "sha256": "0bcd116152ce8c9edbb5c27e1e0be81202bd7d001f9fe6d034ddc8237bc8aaac",
+      "sha256": "1eaae3d4a40ffe92147a366947e9e75a37e0e0e390e122a754a43802f81bbc39",
       "role": "catalog geometry contract and proof boundary",
       "freshness": {
         "status": "supported",
@@ -1254,7 +1254,7 @@
     },
     {
       "path": "docs/curves/HYPERELLIPTIC_INFRASTRUCTURE.md",
-      "sha256": "29e4c9d7839c08231f4f5f318fee352eff8de7c5dc4cafb00e4cdfbf32f2d42c",
+      "sha256": "00f29c2c31587d750ef410e7e832a28058ceabdfb75bf9349bbbbb470eed8f12",
       "role": "standalone CLI and supported-model documentation",
       "freshness": {
         "status": "supported",

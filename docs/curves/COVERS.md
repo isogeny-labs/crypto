@@ -321,20 +321,20 @@ same-implementation corpus replay does not turn it into a catalog-wide oracle.
 
 The current `odd-transfer-catalog` corpus contains all 33,766 odd maps and
 1,125 named bindings. Its 26,134,882 canonical bytes have SHA-256
-`99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c`.
+`10d594c6eaa7f04a0657a27464974afd95deb9c92de298415e3e928d0c91219f`.
 It was generated from producer commit
-`bd05bbb38754412533065c87a0f0401b8bc24999` with framed source digest
-`c28cce450b1bb22806d4abb2e9deae4e73e4bf77eb26ca875530ffe808940ffb`.
+`0eba829f08dc2d1406f92de5e2d88cda33fc69c3` with framed source digest
+`4465277e1e45e1c14cbdfc9cfbe73dab17cd0c8c5cd5a460b8c967e1bfdf6f17`.
 Its named partition is 849 supported, 259 proof-gated, 16 higher-extension
 unsupported, and one invalid target generator. Exact canonical replay returns
 the expected incomplete status and exit `1`; its 2,644-byte
-[`canonical receipt`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json)
+[`canonical receipt`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-0eba829f.json)
 has SHA-256
-`24f4d1fa65b181b4bcc286466c189e6bc52f26f83e0bd72020f283e3990a124e`.
+`65eb4cb7b7bee0fc4d5e768320fb438a29426b7b9fe95d8eecf7752d0adf270d`.
 The 33-file-plus-proof source replay exits `0`; its 798-byte
-[`source receipt`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json)
+[`source receipt`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-0eba829f.json)
 has SHA-256
-`9a29ba16ab1730627c71844b584f6b5ea04f06d24ad70870f8531cb0701d5c35`.
+`e7c24f029b3b4d2b32c8b26b79d429030b9ead9ca563961f19e4af1146dc1e18`.
 
 The current binary corpus is 501,724 bytes at SHA-256
 `0aaea4299d875443611c0542603563e71f4b640c568585d11cea6020d1aa2d59`,
