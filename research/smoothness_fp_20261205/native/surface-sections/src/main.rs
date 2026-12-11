@@ -27,6 +27,7 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+mod intrinsic;
 mod k3;
 
 // ---------------------------------------------------------------- PRNG
@@ -964,6 +965,11 @@ fn json_escape(s: &str) -> String {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|arg| arg == "--k3-intrinsic") {
+        assert_eq!(args.len(), 2, "usage: surface-sections --k3-intrinsic");
+        intrinsic::run();
+        return;
+    }
     if args.get(1).is_some_and(|arg| arg == "--k3") {
         assert_eq!(args.len(), 3, "usage: surface-sections --k3 FIXTURES.tsv");
         k3::run(&args[2]);
