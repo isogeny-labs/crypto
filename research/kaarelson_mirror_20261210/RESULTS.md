@@ -957,3 +957,39 @@ tau != [].
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64; the prefix-constrained DP is engine_lexleast's validated zc.
+
+## Iteration 58 addendum — H1: the ccCmd top-level (the guarded count), bound to cc_spec
+
+`cccmd_exec.rs` + `cccmd_exec_out.txt`: the ccCmd top-level execution — the
+guarded count — the last substantive piece of the H1 counting chain.
+
+- **Native ccCmd semantics** (cccmd_exec.rs): ccCmd (r S) = seq(lenCmd(r+1),
+  ifZero 3 zeroOut (cntOra r S)) (L132_Cc.lean). The Good check gates the
+  count: Good (m) (x) tau = Gx x AND tau.length <= nlen m x (good_iff); Gx x
+  = p prime AND Delta != 0 AND R on the curve (nonsingular); nlen m x =
+  m·(Nat.size B + 1), B = least B with B^m >= p. For a Good instance the
+  count Zc m x (pre x) is computed by the prefix-constrained DP
+  (engine_lexleast's zc, iterations 51/57) and written as encodeNat(count)
+  (little-endian binary, Mathlib's encodeNum: [] for 0); for a non-Good
+  instance, zeroOut (the empty output; zc_zero_of_not_Gx: not Gx -> Zc = 0).
+  The path-by-path approach of iterations 56-57 (the full Cmd tree is
+  exponential via the dtree).
+- **Binding: 5/5, ALL OK** (cc_spec). Good instances (p=257/1009, m=2):
+  the native count == engine_count Zc (the independent, iteration-48-validated
+  binary — non-circular) and the output == encodeNat(count). Non-Good
+  instances: zeroOut (the empty output) for each rejection reason — Delta = 0
+  (p=257 a=0 b=0), R off the curve (p=257 R=(1,1)), tau.length > nlen
+  (p=257 m=2, tau.len 13 > nlen 12).
+- **H1 chain status:** Cmd interpreter bound to Lean's Cmd.run 17/17 (iter
+  55) + lookCnt 4/4 (iter 56) + prefix-constrained lookCnt 6/6 (iter 57) +
+  ccCmd guard + count 5/5 (iter 58). The counting chain is executable
+  natively + bound end-to-end.
+- **Remaining H1 (named):** the full srcCost binding (cost <= T for the
+  complete ccCmd Cmd tree — the frame machinery cost accounting:
+  lenCmd/checkC/frameW'/cntBr/cntShortG, each with its Lean bound) and the
+  TM2 construction (`call`/Program.run — the engine net, the long path
+  cntLong). The count semantics + result are bound; the full-tree cost
+  accounting is the remaining piece.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64; the prefix-constrained DP is engine_lexleast's validated zc.
