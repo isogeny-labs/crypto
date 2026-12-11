@@ -759,7 +759,7 @@ The historical cryptanalysis implementation/custody head
 `69b803d2a31f39737674e2a33da623197a304157` mirrors the exact/adapted
 12-record source closure through crypto producer
 `5c6e43a6f0cffe0afc4c962ff54056716cf6437e`; it does not yet mirror current
-binary producer `216248adc2f097ec045323a65a0e5afa5157e19b` or current odd producer
+binary producer `5829623030e4b1a71b870b4cff25f99e846e2a37` or current odd producer
 `bd05bbb38754412533065c87a0f0401b8bc24999`.
 The direct and composed transfer
 modules are byte-exact; the prime module omits only the unmirrored
@@ -1046,26 +1046,44 @@ caller-supplied metadata; a successful same-implementation replay is not an
 independent execution attestation or a claim of exact order where the record
 still says unknown.
 
-The current 2026-12-10 local successor corpus is 501,724 bytes with SHA-256
-`6b5fa817327b254acd0844672f9c4ee7192669e23ffa6fd5dabcb38a02308de6`.
+The current 2026-12-11 local successor corpus is 501,724 bytes with SHA-256
+`0aaea4299d875443611c0542603563e71f4b640c568585d11cea6020d1aa2d59`.
 It records producer revision
-`216248adc2f097ec045323a65a0e5afa5157e19b` and length-framed producer-source
+`5829623030e4b1a71b870b4cff25f99e846e2a37` and length-framed producer-source
 digest
-`95de16676f9a887f7cb9df3afdb86c335ad11912cf1c40cc113e36275a6deed7`.
+`a4a171e550b1d8a38e2bf26ae8dcb5cfdb979b9198377bbacde6961f29e34821`.
 Its bounded population is 178 binary maps: 146 maps carry 149 named-generator
 bindings and 32 have no named subgroup input. All 149 named bindings pass the
-recorded transfer obligations and none fail; this does not by itself establish
-the exact cardinality of a subgroup whose record lacks independent exact-order
-evidence. Canonical same-implementation replay is recorded by the 1,681-byte
-[`binary-transfer-catalog-canonical-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json)
+recorded transfer obligations and none fail. Generated-subgroup cardinality is
+`proved` for 101 records and remains `unknown` for 48; this does not by itself
+establish the exact cardinality of a subgroup whose record lacks independent
+exact-order evidence. Canonical same-implementation replay is recorded by the
+1,681-byte
+[`binary-transfer-catalog-canonical-replay-58296230.json`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json)
 at SHA-256
-`3c238ee590da3457453ad3a4d5c6a62af0b7d91926e00bfb08c9d49e0ad3a507`.
+`ad51e78b22066075b431c3b9b5ccb87e76042e1bce653f6e3de7df4a180cd3f4`.
 Repository source replay binds 21 files in the 4,959-byte
-[`binary-transfer-catalog-source-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json)
+[`binary-transfer-catalog-source-replay-58296230.json`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json)
 at SHA-256
-`62633fbc9e3ff06fdb044ea283b82595090ae07f718f51f95c71623a40926038`.
+`67c2b164751f9c1ec275fe8b1cdc3393ff358b99d634ce8b8050de64428309ac`.
+[pcc:unverified]
 
 The immutable immediate source-custody predecessor is producer
+`216248adc2f097ec045323a65a0e5afa5157e19b`: its 501,724-byte corpus has
+SHA-256
+`6b5fa817327b254acd0844672f9c4ee7192669e23ffa6fd5dabcb38a02308de6`
+and source digest
+`95de16676f9a887f7cb9df3afdb86c335ad11912cf1c40cc113e36275a6deed7`.
+Its retained canonical and source receipts are
+[`binary-transfer-catalog-canonical-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json)
+and
+[`binary-transfer-catalog-source-replay-216248ad.json`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json),
+at SHA-256
+`3c238ee590da3457453ad3a4d5c6a62af0b7d91926e00bfb08c9d49e0ad3a507`
+and
+`62633fbc9e3ff06fdb044ea283b82595090ae07f718f51f95c71623a40926038`.
+
+The next immutable source-custody predecessor is producer
 `7331422505ee752384d5a396d8535425915119e8`: its 501,724-byte corpus has
 SHA-256
 `86b6b3b3c80f36f0a53eaf533327ac0b013b07850dc880bb24060662f14f439d`
@@ -1080,8 +1098,10 @@ at SHA-256
 and
 `56bcab651eda89745f1ae24f8523d22565398cb0898da8a0102089b85959046c`.
 Canonical comparison after deleting only the top-level `producer` value
-verified identical maps, bindings, witnesses, and dispositions. The current
-corpus is therefore a source-custody refresh, not an inventory or status
+verified that the current corpus is identical to `216248ad`; the retained
+comparison from `216248ad` to `73314225` has the same result. Thus
+`58296230 -> 216248ad -> 73314225` is a source-custody chain with identical
+maps, bindings, witnesses, and dispositions, not an inventory or status
 expansion. [pcc:unverified]
 
 The older material-inventory predecessor is producer
@@ -1134,11 +1154,11 @@ and
 `dd75c0377a06a7b4244bd9f472bd7472b4dc1c8cd5e361bd8eaaf7d1c1939949`;
 these metadata inputs distinguish that package-head predecessor from the
 later source-custody successors. [pcc:unverified]
-The local corpus-producing `hyperelliptic-cover` executable is 27,532,112 bytes
+The local corpus-producing `hyperelliptic-cover` executable is 27,498,760 bytes
 at
 SHA-256
-`a87a9ba6079a4b9ff7c5e569a78e8d2464bd40425ac1adf08eee5e1b4d152447`.
-It was built from exact `216248ad` source with Rust 1.98.0 and
+`8b5519a5ec60890c683d5863edcbbb2324992ac8274fba763a98b2a91922b208`.
+It was built from exact `58296230` source with Rust 1.98.0 and
 `--no-default-features` under the local memory ceiling. These are local
 producer and same-implementation replay records; hosted default-feature
 replay, an independent arithmetic oracle, the cryptanalysis mirror, and

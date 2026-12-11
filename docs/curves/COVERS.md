@@ -337,32 +337,44 @@ has SHA-256
 `9a29ba16ab1730627c71844b584f6b5ea04f06d24ad70870f8531cb0701d5c35`.
 
 The current binary corpus is 501,724 bytes at SHA-256
-`6b5fa817327b254acd0844672f9c4ee7192669e23ffa6fd5dabcb38a02308de6`,
-from producer `216248adc2f097ec045323a65a0e5afa5157e19b`, with source digest
-`95de16676f9a887f7cb9df3afdb86c335ad11912cf1c40cc113e36275a6deed7`.
+`0aaea4299d875443611c0542603563e71f4b640c568585d11cea6020d1aa2d59`,
+from producer `5829623030e4b1a71b870b4cff25f99e846e2a37`, with source digest
+`a4a171e550b1d8a38e2bf26ae8dcb5cfdb979b9198377bbacde6961f29e34821`.
 It retains all 178 binary rows: 146 maps carry 149 named bindings and 32 have
 none. All 149 named records pass the recorded conditional transfer checks and
-none fail. This does not by itself prove that each declared annihilator is the
-exact subgroup order. Its 1,681-byte
-[`canonical receipt`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json)
+none fail. Generated-subgroup cardinality is `proved` for 101 records and
+remains `unknown` for 48. This does not by itself establish that each declared
+annihilator is the exact subgroup order. Its 1,681-byte
+[`binary-transfer-catalog-canonical-replay-58296230.json`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json)
 has SHA-256
-`3c238ee590da3457453ad3a4d5c6a62af0b7d91926e00bfb08c9d49e0ad3a507`,
+`ad51e78b22066075b431c3b9b5ccb87e76042e1bce653f6e3de7df4a180cd3f4`,
 and its 4,959-byte
-[`source receipt`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json)
+[`source receipt`](../../research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json)
 has SHA-256
-`62633fbc9e3ff06fdb044ea283b82595090ae07f718f51f95c71623a40926038`.
+`67c2b164751f9c1ec275fe8b1cdc3393ff358b99d634ce8b8050de64428309ac`.
+[pcc:unverified]
 
 These are local same-implementation and source-custody receipts, not an
 independent divisor-map oracle or hosted package replay. The exact clean
 producer executables at their respective recorded revisions were built with Rust 1.98.0 and
-`--no-default-features`: `hyperelliptic-cover` is 27,532,112 bytes at SHA-256
-`a87a9ba6079a4b9ff7c5e569a78e8d2464bd40425ac1adf08eee5e1b4d152447`,
+`--no-default-features`: `hyperelliptic-cover` is 27,498,760 bytes at SHA-256
+`8b5519a5ec60890c683d5863edcbbb2324992ac8274fba763a98b2a91922b208`,
 and `odd-transfer-catalog` is 26,389,408 bytes at SHA-256
 `d4b85fd3b4c07322d2fe341e51e8cf47dca5c6ef01cba396bdc01004ec296085`.
 Hosted default-feature replay remains an acceptance gate.
 
 The immutable immediate source-custody predecessor for the current binary
-corpus is producer `7331422505ee752384d5a396d8535425915119e8`. Its binary corpus was
+corpus is producer `216248adc2f097ec045323a65a0e5afa5157e19b`. Its binary corpus was
+501,724 bytes at SHA-256
+`6b5fa817327b254acd0844672f9c4ee7192669e23ffa6fd5dabcb38a02308de6`,
+with source digest
+`95de16676f9a887f7cb9df3afdb86c335ad11912cf1c40cc113e36275a6deed7`
+and canonical/source receipt hashes
+`3c238ee590da3457453ad3a4d5c6a62af0b7d91926e00bfb08c9d49e0ad3a507`
+and
+`62633fbc9e3ff06fdb044ea283b82595090ae07f718f51f95c71623a40926038`.
+The next predecessor for the binary corpus is producer
+`7331422505ee752384d5a396d8535425915119e8`. Its binary corpus was
 501,724 bytes at SHA-256
 `86b6b3b3c80f36f0a53eaf533327ac0b013b07850dc880bb24060662f14f439d`,
 with source digest
@@ -397,7 +409,8 @@ The retained `73314225` historical files remain
 and
 [`odd source`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-73314225.json).
 Canonical comparison after deleting only each top-level `producer` value
-verified that the current binary corpus preserves the `73314225` population
+verified that the current binary corpus preserves the `216248ad` population,
+which in turn preserves the `73314225` population,
 and the current odd corpus preserves the `216248ad` population; the latter in
 turn preserves the earlier `73314225` odd population. The current records are
 source-custody refreshes, not inventory or status expansions. [pcc:unverified]
@@ -448,9 +461,9 @@ and
 `5889d3a64c7154f2ce0ef6dd6dec0f01ba2cb486b486fcaa7734bc47dcde0607`.
 The transitions from those older producers to `9500a033` changed only
 producer/source-custody metadata. The transition from `9500a033` to
-`73314225` changed inventory, while the separately verified transitions from
-`73314225` to `216248ad` and from `216248ad` to the current `bd05bbb3`
-producer change source custody only.
+`73314225` changed inventory. The binary transitions
+`73314225 -> 216248ad -> 58296230` and the odd transitions
+`73314225 -> 216248ad -> bd05bbb3` change source custody only.
 [pcc:unverified]
 
 The package-head `801f034025306ef71ae13cb9356dd8584a1659c7` artifacts remain older

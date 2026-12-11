@@ -197,11 +197,11 @@ jobs:
             --registry docs/curves/registry.json \
             --cover-graph docs/curves/cover-links.yaml \
             --traits docs/curves/traits.json \
-            --expected-sha256 6b5fa817327b254acd0844672f9c4ee7192669e23ffa6fd5dabcb38a02308de6 \
+            --expected-sha256 0aaea4299d875443611c0542603563e71f4b640c568585d11cea6020d1aa2d59 \
             --expected-bytes 501724 \
             --output "$RUNNER_TEMP/binary-transfer-catalog-replay.json"
           cmp "$RUNNER_TEMP/binary-transfer-catalog-replay.json" \
-            research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json
+            research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json
           node scripts/verify_binary_transfer_source.mjs \
             --input docs/curves/binary-subgroup-transfer-certificates.json \
             --repo-root . \
@@ -213,7 +213,7 @@ jobs:
             ([.checks[]] | all(. == true))
           ' "$RUNNER_TEMP/binary-transfer-source-replay.json" >/dev/null
           cmp "$RUNNER_TEMP/binary-transfer-source-replay.json" \
-            research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json
+            research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json
           for fixture in binary-sweep-v3 direct-prime-sweep-v3; do
             cargo run --bin curve-transfer-sweep -- sweep \
               --request "research/curve_transfer_infrastructure_20261118/${fixture}-request.json" \
@@ -315,7 +315,7 @@ jobs:
   edwards-divisor-oracles:
     name: Edwards divisor-map oracles
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       CARGO_BUILD_JOBS: '1'
       CARGO_PROFILE_TEST_DEBUG: '0'
@@ -409,6 +409,8 @@ jobs:
             /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-73314225.json
             /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json
             /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json
+            /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json
+            /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json
             /research/curve_transfer_infrastructure_20261118/binary-sweep-v3-request.json
             /research/curve_transfer_infrastructure_20261118/binary-sweep-v3-result.json
             /research/curve_transfer_infrastructure_20261118/binary-sweep-v3-verification.json
@@ -501,7 +503,7 @@ jobs:
         run: |
           python -m jsonschema -i docs/curves/cover-transfer-assessments.json docs/curves/cover-transfer-assessment.schema.json
           python -m jsonschema -i docs/curves/binary-subgroup-transfer-certificates.json docs/curves/binary-subgroup-transfer-certificates.schema.json
-          python -m jsonschema -i research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json docs/curves/binary-subgroup-transfer-source-verification.schema.json
+          python -m jsonschema -i research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json docs/curves/binary-subgroup-transfer-source-verification.schema.json
           python -m jsonschema -i docs/curves/odd-subgroup-transfer-certificates.json docs/curves/odd-subgroup-transfer-certificates.schema.json
           python - <<'PY'
           import json

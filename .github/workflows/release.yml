@@ -165,6 +165,8 @@ jobs:
             /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-73314225.json
             /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json
             /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json
+            /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json
+            /research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json
             /research/curve_transfer_infrastructure_20261118/binary-sweep-v3-request.json
             /research/curve_transfer_infrastructure_20261118/binary-sweep-v3-result.json
             /research/curve_transfer_infrastructure_20261118/binary-sweep-v3-verification.json
@@ -275,7 +277,7 @@ jobs:
             ([.checks[]] | all(. == true))
           ' "$RUNNER_TEMP/binary-transfer-source-replay.json" >/dev/null
           cmp "$RUNNER_TEMP/binary-transfer-source-replay.json" \
-            research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json
+            research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json
       - name: Stage the archive tree
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.scope.outputs.release_rust != 'false'
         shell: bash
@@ -335,6 +337,8 @@ jobs:
              research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-73314225.json \
              research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json \
              research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json \
+             research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json \
+             research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json \
              research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-fcd3eb16.json \
              research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-fcd3eb16.json \
              research/curve_transfer_infrastructure_20261118/binary-sweep-v3-request.json \
@@ -430,6 +434,8 @@ jobs:
               research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-73314225.json \
               research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json \
               research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json \
+              research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json \
+              research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json \
               research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-fcd3eb16.json \
               research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-fcd3eb16.json \
               research/curve_transfer_infrastructure_20261118/binary-sweep-v3-request.json \
@@ -489,7 +495,7 @@ jobs:
               --registry docs/curves/registry.json \
               --cover-graph docs/curves/cover-links.yaml \
               --traits docs/curves/traits.json \
-              --expected-sha256 6b5fa817327b254acd0844672f9c4ee7192669e23ffa6fd5dabcb38a02308de6 \
+              --expected-sha256 0aaea4299d875443611c0542603563e71f4b640c568585d11cea6020d1aa2d59 \
               --expected-bytes 501724 \
               --output transfer-catalog-replay.json; then
               :
@@ -511,9 +517,9 @@ jobs:
               exit "$verify_code"
             fi
             node -e 'const fs=require("fs"); for(const file of ["verified-smoke.json","arithmetic-smoke.json"]){const r=JSON.parse(fs.readFileSync(file)); if(r.status!=="ok") process.exit(1)} const c=JSON.parse(fs.readFileSync("catalog-smoke.json")); if(c.schema_version!=="curve-covers/v1") process.exit(1);'
-            node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync("transfer-catalog-replay.json")); if(r.schema_version!=="binary-subgroup-transfer-catalog-verification/v1"||r.status!=="verified_complete"||r.checks.optional_raw_hash_and_size!==true||r.checks.canonical_bytes_equal!==true||r.corpus.sha256!=="6b5fa817327b254acd0844672f9c4ee7192669e23ffa6fd5dabcb38a02308de6"||r.corpus.bytes!==501724||r.summary.binary_maps!==178||r.summary.maps_with_named_subgroups!==146||r.summary.maps_without_named_subgroups!==32||r.summary.named_subgroup_records!==149||r.summary.supported_named_subgroup_records!==149||r.summary.failed_named_subgroup_records!==0) process.exit(1);'
-            cmp transfer-catalog-replay.json research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-216248ad.json
-            cmp "$RUNNER_TEMP/binary-transfer-source-replay.json" research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-216248ad.json
+            node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync("transfer-catalog-replay.json")); if(r.schema_version!=="binary-subgroup-transfer-catalog-verification/v1"||r.status!=="verified_complete"||r.checks.optional_raw_hash_and_size!==true||r.checks.canonical_bytes_equal!==true||r.corpus.sha256!=="0aaea4299d875443611c0542603563e71f4b640c568585d11cea6020d1aa2d59"||r.corpus.bytes!==501724||r.summary.binary_maps!==178||r.summary.maps_with_named_subgroups!==146||r.summary.maps_without_named_subgroups!==32||r.summary.named_subgroup_records!==149||r.summary.supported_named_subgroup_records!==149||r.summary.failed_named_subgroup_records!==0) process.exit(1);'
+            cmp transfer-catalog-replay.json research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json
+            cmp "$RUNNER_TEMP/binary-transfer-source-replay.json" research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json
             odd_corpus_sha256="99c9b6230fe6cb7334d49a49558bbfb5a73c748166278c2ad7278530bfd2bb3c"
             odd_corpus_bytes="26134882"
             actual_odd_sha256="$(sha256sum docs/curves/odd-subgroup-transfer-certificates.json | awk '{print $1}')"
