@@ -1,0 +1,29 @@
+extension-field embedding: subfield factor base versus DLP subgroup
+
+--- Z/8 Edwards (Weierstrass model) : p=3001 #E=3032 = 8 * 379 (prime: true) twist #E^t=2972 (identity ok)
+  n=2 : |F|=6001 (3001 x-values) l=379 beta=log|F|/log l=1.4652 | relations needed Omega(|F|)=6001 vs rho 19.5 : ratio 308.3 ; LA columns=6001 -> LA/rho exponent beta_LA=2.9304 ; verdict CLOSED: relation count alone exceeds rho
+  n=3 : |F|=3031 (3001 x-values) l=379 beta=log|F|/log l=1.3502 | relations needed Omega(|F|)=3031 vs rho 19.5 : ratio 155.7 ; LA columns=3031 -> LA/rho exponent beta_LA=2.7003 ; verdict CLOSED: relation count alone exceeds rho
+  n=4 : |F|=6001 (3001 x-values) l=379 beta=log|F|/log l=1.4652 | relations needed Omega(|F|)=6001 vs rho 19.5 : ratio 308.3 ; LA columns=6001 -> LA/rho exponent beta_LA=2.9304 ; verdict CLOSED: relation count alone exceeds rho
+--- prime-order toy : p=4093 #E=3967 = 1 * 3967 (prime: true) twist #E^t=4221 (identity ok)
+  n=2 : |F|=8186 (4093 x-values) l=3967 beta=log|F|/log l=1.0874 | relations needed Omega(|F|)=8186 vs rho 63.0 : ratio 130.0 ; LA columns=8186 -> LA/rho exponent beta_LA=2.1749 ; verdict CLOSED: relation count alone exceeds rho
+  n=3 : |F|=3966 (4093 x-values) l=3967 beta=log|F|/log l=1.0000 | relations needed Omega(|F|)=3966 vs rho 63.0 : ratio 63.0 ; LA columns=3966 -> LA/rho exponent beta_LA=1.9999 ; verdict CLOSED: relation count alone exceeds rho
+  n=4 : |F|=8186 (4093 x-values) l=3967 beta=log|F|/log l=1.0874 | relations needed Omega(|F|)=8186 vs rho 63.0 : ratio 130.0 ; LA columns=8186 -> LA/rho exponent beta_LA=2.1749 ; verdict CLOSED: relation count alone exceeds rho
+--- full 2-torsion toy : p=2003 #E=1964 = 4 * 491 (prime: true) twist #E^t=2044 (identity ok)
+  n=2 : |F|=4003 (2003 x-values) l=491 beta=log|F|/log l=1.3386 | relations needed Omega(|F|)=4003 vs rho 22.2 : ratio 180.7 ; LA columns=4003 -> LA/rho exponent beta_LA=2.6773 ; verdict CLOSED: relation count alone exceeds rho
+  n=3 : |F|=1963 (2003 x-values) l=491 beta=log|F|/log l=1.2236 | relations needed Omega(|F|)=1963 vs rho 22.2 : ratio 88.6 ; LA columns=1963 -> LA/rho exponent beta_LA=2.4473 ; verdict CLOSED: relation count alone exceeds rho
+  n=4 : |F|=4003 (2003 x-values) l=491 beta=log|F|/log l=1.3386 | relations needed Omega(|F|)=4003 vs rho 22.2 : ratio 180.7 ; LA columns=4003 -> LA/rho exponent beta_LA=2.6773 ; verdict CLOSED: relation count alone exceeds rho
+--- prime-order toy 2 : p=65497 #E=65449 = 1 * 65449 (prime: true) twist #E^t=65547 (identity ok)
+  n=2 : |F|=130994 (65497 x-values) l=65449 beta=log|F|/log l=1.0626 | relations needed Omega(|F|)=130994 vs rho 255.8 : ratio 512.0 ; LA columns=130994 -> LA/rho exponent beta_LA=2.1251 ; verdict CLOSED: relation count alone exceeds rho
+  n=3 : |F|=65448 (65497 x-values) l=65449 beta=log|F|/log l=1.0000 | relations needed Omega(|F|)=65448 vs rho 255.8 : ratio 255.8 ; LA columns=65448 -> LA/rho exponent beta_LA=2.0000 ; verdict CLOSED: relation count alone exceeds rho
+  n=4 : |F|=130994 (65497 x-values) l=65449 beta=log|F|/log l=1.0626 | relations needed Omega(|F|)=130994 vs rho 255.8 : ratio 512.0 ; LA columns=130994 -> LA/rho exponent beta_LA=2.1251 ; verdict CLOSED: relation count alone exceeds rho
+
+--- contrast: genuine Gaudry/Diem instance, DLP in the full group E(F_q^n) ---
+  q=101 n=2 : |F|=q=101 N~q^n=10201 beta=0.5000 |F|/sqrt(N)=1.0000 -> closed
+  q=101 n=3 : |F|=q=101 N~q^n=1030301 beta=0.3333 |F|/sqrt(N)=0.0995 -> feasible regime (Gaudry/Diem)
+  q=101 n=4 : |F|=q=101 N~q^n=104060401 beta=0.2500 |F|/sqrt(N)=0.0099 -> feasible regime (Gaudry/Diem)
+  q=1009 n=3 : |F|=q=1009 N~q^n=1027243729 beta=0.3333 |F|/sqrt(N)=0.0315 -> feasible regime (Gaudry/Diem)
+
+Criterion: beta < 1/2 is necessary from the relation count alone; beta <= 1/4 for sparse LA.
+Embedded prime-field instance: beta = 1 for every fixed n. Genuine extension instance: beta = 1/n.
+The obstruction is solver-independent: no decomposition exponent can repair it, since
+Omega(|F|) = Omega(l) relations are needed even at zero cost per relation.

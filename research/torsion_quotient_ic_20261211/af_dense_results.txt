@@ -1,0 +1,10 @@
+=== dense b=12 p=4093 N=3967 B=16 (B^4/N = 16.5 representations/target) ===
+[dense] plain: ops/target=398 relations=622 cost/relation=25.66
+[dense] top1bits M=2: ops/target=787 relations=212 retention=0.34084 (delta^2 null 0.25000) cost/relation=148.53 (plain 25.66) gain M*delta^2/retention=1.363
+[dense] top2bits M=4: ops/target=420 relations=36 retention=0.05788 (delta^2 null 0.06250) cost/relation=466.78 (plain 25.66) gain M*delta^2/retention=0.926
+[dense] top3bits M=8: ops/target=229 relations=34 retention=0.05466 (delta^2 null 0.01562) cost/relation=269.65 (plain 25.66) gain M*delta^2/retention=3.498
+=== dense b=16 p=65497 N=65449 B=40 (B^4/N = 39.1 representations/target) ===
+[dense] plain: ops/target=2435 relations=1900 cost/relation=51.28
+[dense] top1bits M=2: ops/target=4804 relations=522 retention=0.27474 (delta^2 null 0.25000) cost/relation=368.12 (plain 51.28) gain M*delta^2/retention=1.099
+[dense] top2bits M=4: ops/target=2393 relations=104 retention=0.05474 (delta^2 null 0.06250) cost/relation=920.46 (plain 51.28) gain M*delta^2/retention=0.876
+[dense] top3bits M=8: ops/target=1157 relations=32 retention=0.01684 (delta^2 null 0.01562) cost/relation=1446.50 (plain 51.28) gain M*delta^2/retention=1.078
