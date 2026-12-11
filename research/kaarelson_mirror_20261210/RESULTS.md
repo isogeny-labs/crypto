@@ -604,3 +604,50 @@ walk + the H2 acceptance-rate test over the models at m* are iteration 49+.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64 group law (p < 2^63); HashMap DP.
+
+## Iteration 49 addendum — native model-averaged coverage over dilations (H2 measurement object)
+
+`coverage_dilate.rs` + `coverage_dilate_out.txt`: the native port of the
+reference's coverage-over-dilations measurement (the H2 acceptance-rate
+test's measurement object), validated against the reference's committed
+output.
+
+- **Native measurement** (coverage_dilate.rs): for a fixed curve E/F_p
+  (cyclic G, |G| = n), for each dilation w = u² (the model E_u), the dilated
+  box Box_w = {P affine : w·x(P) mod p in [1,X]}, and the model coverage
+  cov(w) = |{g in G : g = b_1+...+b_m, b_i in Box_w}| / n (ordered m-tuples,
+  repetition allowed — the reference dilate.py ifft(fft(indicator)^m) > 0
+  semantics). The native port counts EXACTLY with a bitset DP over Z_n
+  (via the dlog table) instead of float FFT: reach[t] = union over box
+  points b of (reach[t-1] shifted by b on Z_n); cov = |reach[m]|/n.
+- **Cross-check: 5/5 reference configurations, every printed digit.**
+  p=30013 A=5 B=7: m=2 X=173 (mean f=172.5, cov mean=0.393 min=0.202,
+  w=1 f=172 cov=0.393), m=3 X=31 (mean f=30.9, cov mean=0.163 min=0.003,
+  w=1 f=32 cov=0.167), m=3 X=90 (mean f=89.7, cov mean=0.970 min=0.576,
+  w=1 f=98 cov=0.995); p=10009 A=0 B=5: m=2 X=100 (mean f=100.6, cov mean=
+  0.399 min=0.193, w=1 f=118 cov=0.507), m=3 X=22 (mean f=22.2, cov mean=
+  0.183 min=0.010, w=1 f=30 cov=0.335) — identical to the reference's
+  committed dilate_out.txt (float FFT) to every printed digit, plus a p=13
+  smoke test (mean f=5.5, cov 0.676/0.500, w=1 f=4 cov=0.500). This
+  validates the native box construction (w·x in [1,X] <=> x in w^{-1}[1,X])
+  + the exact DP counting.
+- **H2 status (honest):** this is the ALL m-sums coverage (the reference's
+  object). The engine's decomposition coverage is the GENERIC refinement
+  (partial sums affine, x-different — the engine_count filter); the
+  c_m(kappa) comparison (Theorem 3, within a factor 2) needs the paper's
+  kappa normalization (the energy-bound ratio + the asymptotic regime;
+  c_2(1) = 1/155648, c_3(1) = 1/87818240 from check_cm.py) — the finite-size
+  coverage (0.393 for m=2) is a different object, as ENGINE-SEARCH-SCOPE.md
+  §4 already noted. Iteration 50: the generic-decomposition coverage
+  (engine semantics) + the c_m(kappa) normalization from the paper's
+  Theorem 3 proof.
+
+Sources checked (KB): research-kb ready (revision d47bbc48, last refresh
+2026-11-20 — stale for this work; one search, no direct hit); primary
+sources: upstream_fast_ecdlp scripts/coverage/dilates/{dilate.py,dilate_out.txt},
+scripts/coverage/semaev/{check_cm.py,check_cm_out.txt}, lean/ECDLP/L49_Cover.lean,
+L49_Final.lean, docs/CLAIMS.md, README.md.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 (p < 2^63); cyclic group required (the reference's
+contract); bitset DP over Z_n via the dlog table.
