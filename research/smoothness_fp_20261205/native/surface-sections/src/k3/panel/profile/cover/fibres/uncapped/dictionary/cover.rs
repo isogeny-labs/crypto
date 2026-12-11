@@ -20,13 +20,6 @@ impl Set {
     fn empty(self) -> bool {
         self.0 == [0; N]
     }
-    fn count(self, b: Self) -> usize {
-        self.0
-            .iter()
-            .zip(b.0)
-            .map(|(x, y)| (x & y).count_ones() as usize)
-            .sum()
-    }
     fn contains(self, i: usize) -> bool {
         self.0[i / 64] >> (i % 64) & 1 != 0
     }
@@ -115,7 +108,7 @@ impl Problem {
         core
     }
 }
-pub(super) fn analyze(pool: &Pool, n: usize, id: usize, folder: &str) -> Vec<usize> {
+pub(super) fn analyze(pool: &Pool, n: usize, id: usize, folder: &str) -> (Vec<usize>, Vec<usize>) {
     let full = Set::make(&(0..n).collect::<Vec<_>>());
     let mut masks = pool
         .cols
@@ -124,6 +117,7 @@ pub(super) fn analyze(pool: &Pool, n: usize, id: usize, folder: &str) -> Vec<usi
         .map(|(i, c)| (i, Set::make(&c.hits)))
         .collect::<Vec<_>>();
     masks.sort_by_key(|(_, m)| std::cmp::Reverse(m.size()));
+    let mut used = std::collections::BTreeSet::new();
     let mut best = None;
     let mut proof = String::from("height\tminimum\tselected\tobstruction\n");
     for limit in [0, 4, 6, 8, 10, 12, 14, 16, 32] {
@@ -148,6 +142,7 @@ pub(super) fn analyze(pool: &Pool, n: usize, id: usize, folder: &str) -> Vec<usi
         let solution = (0..=n).find_map(|k| p.solve(full, k)).unwrap();
         let nodes = p.nodes;
         let ids = solution.iter().map(|&j| p.cols[j].0).collect::<Vec<_>>();
+        used.extend(ids.iter().copied());
         let k = ids.len();
         let core = if k == 0 {
             vec![]
@@ -156,11 +151,36 @@ pub(super) fn analyze(pool: &Pool, n: usize, id: usize, folder: &str) -> Vec<usi
         };
         let selected = ids.iter().map(|i| i + 1).collect::<Vec<_>>();
         println!("LIMIT {limit} cols={} minimum={k} solution={selected:?} core={core:?} search={nodes} extract={}",p.cols.len(),p.nodes-nodes);
-        writeln!(proof, "{limit}\t{k}\t{}\t{}", list(&selected), list(&core)).unwrap();
+        if k == 0 {
+            writeln!(proof, "{limit}\t0\t-\t-").unwrap()
+        } else {
+            writeln!(proof, "{limit}\t{k}\t{}\t{}", list(&selected), list(&core)).unwrap();
+        }
         if best.as_ref().is_none_or(|v: &Vec<usize>| v.len() > k) {
             best = Some(ids)
         }
     }
     std::fs::write(format!("{folder}/proof-{id}.tsv"), proof).unwrap();
-    best.unwrap()
+    (best.unwrap(), used.into_iter().collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn exact_budget_and_core() {
+        let all = Set::make(&[0, 1, 2, 3, 4, 5]);
+        let mut p = Problem::new(
+            vec![
+                (0, Set::make(&[0, 1, 2, 3])),
+                (1, Set::make(&[0, 1, 4])),
+                (2, Set::make(&[2, 3, 5])),
+            ],
+            6,
+        );
+        assert!(p.solve(all, 1).is_none());
+        assert_eq!(p.solve(all, 2).unwrap().len(), 2);
+        let core = p.obstruction(all, 1);
+        assert!(p.solve(Set::make(&core), 1).is_none());
+    }
 }

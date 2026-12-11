@@ -1,6 +1,7 @@
 //! Fixed extensions of the signed dictionary. Incidence is in the lattice.
 use super::*;
 mod cover;
+mod emit;
 
 struct Target {
     s: u64,
@@ -117,12 +118,17 @@ impl Pool {
         }
         let mut cols = vec![];
         let mut hist = BTreeMap::new();
+        let mut probes = 0usize;
         for (v, pair) in pairs {
             let h = lat.height(&v);
             let mut hits = vec![];
             for (i, t) in targets.iter().enumerate() {
                 if t.ties.iter().any(|w| {
-                    triples.contains_key(&minus(w, &v)) || triples.contains_key(&plus(w, &v))
+                    probes += 1;
+                    triples.contains_key(&minus(w, &v)) || {
+                        probes += 1;
+                        triples.contains_key(&plus(w, &v))
+                    }
                 }) {
                     hits.push(i)
                 }
@@ -136,7 +142,7 @@ impl Pool {
             }
         }
         println!(
-            "POOL {id} atoms={} triples={} targets={} ties={} by_height={hist:?}",
+            "POOL {id} probes={probes} atoms={} triples={} targets={} ties={} by_height={hist:?}",
             atoms.len(),
             triples.len(),
             targets.len(),
@@ -164,7 +170,17 @@ pub(in crate::k3::panel) fn run(
     assert!(lat.outside.is_none());
     let targets = recover(id, &g, e.as_ref(), &lat, rank, old);
     let pool = Pool::new(id, &lat, &targets);
-    cover::analyze(&pool, targets.len(), id, folder);
+    let (best, used) = cover::analyze(&pool, targets.len(), id, folder);
+    emit::write(
+        &g,
+        e.as_ref(),
+        &lat,
+        id,
+        folder,
+        &pool,
+        &targets,
+        (&best, &used),
+    );
     let mut out = String::new();
     for (i, c) in pool.cols.iter().enumerate() {
         writeln!(
