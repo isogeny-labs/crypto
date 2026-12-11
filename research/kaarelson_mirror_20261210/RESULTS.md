@@ -893,3 +893,35 @@ validated against the formal `Cmd.run` semantics.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; the interpreter models the registers the engine commands use.
+
+## Iteration 56 addendum — H1: the native lookCnt execution (the counting lookup)
+
+`lookcnt_exec.rs` + `lookcnt_exec_out.txt`: the native execution of the L92
+counting lookup (lookCnt) with the iteration-48 DP Zc leaf, bound to
+lookCnt_spec — the counting mechanism is now executable natively.
+
+- **Native lookCnt execution** (lookcnt_exec.rs): the L92 counting lookup
+  lookCnt (m T0) = dispatch (fun l => dtree (probesL l) (tabCnt m l)) T0
+  (L92_Look.lean / L92_Tree.lean / L72_Init.lean). The state (stOf r i, L72):
+  sc0 = i.len; arrays 0,1,2,4,5 = bitCells(p,a,b,xR,yR) (cell 1+j = bit j,
+  little-endian); 6 = pi; 9 = bitCells(pi.length). probesL probes arrays
+  0,1,2,4,5,9,6 at cells (a, 1..ell); bval is little-endian (head = LSB);
+  decode recovers (p,a,b,xR,yR,pi); the tabCnt leaf is the iteration-48 DP Zc
+  (engine_count's count_zc). The dtree Cmd tree is a full binary tree
+  (2^|P| leaves — infeasible for |P| = 7*i.len ~ 100+), so the executor is
+  path-by-path, implementing the PROVED behaviour (dtree_run: sc3 =
+  f(probeBits), cost 5|P|+1; dispatch_run: cost 3k + leaf; lookCnt_spec:
+  cost <= 38*T0+1).
+- **Binding: 4/4 instances, ALL OK** (p=257/1009, m=2/3): (1) the
+  encode/decode round-trip (the decoded instance == the original); (2) scalar
+  3 == engine_count's Zc (the independent, iteration-48-validated binary, run
+  as a subprocess — non-circular); (3) cost <= 38*T0+1 (lookCnt_spec). The
+  binding instances use p >= 256 (Nat.size p >= 9, so FrameIn holds per
+  reads72_stOf).
+- **Scope (honest):** tau = [] only (the prefix-constrained counting — Zc with
+  a nonempty prefix — needs engine_lexleast's zc; iteration 57+). The full
+  ccCmd top-level execution (checkC/frameW'/cntBr/cntShortG — the frame
+  machinery) is the next H1 step; the lookCnt execution is the counting core.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64; the path-by-path executor implements the proved behaviour.
