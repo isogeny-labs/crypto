@@ -90,6 +90,25 @@ holonomy index, candidate bit or scalar-label score. Append the exact first
 four outputs and their digest to this protocol in a source-gate commit before
 implementing or running the candidate.
 
+The frozen selector at source-gate commit `fb7b79e226` emitted the following
+first eligible rows twice, byte for byte:
+
+```text
+slug             p    A  B    r    trace  m    factors  j    nu  G        U=(x,c*u)
+h119-599-1-318   599  1  318  563  37     637  7^2*13   346  7   (0,133)  (4,41*u)
+h119-643-1-84    643  1  84   613  31     675  3^3*5^2  584  2   (1,27)   (0,148*u)
+h119-683-1-33    683  1  33   653  31     715  5*11*13  110  2   (1,214)  (2,276*u)
+h119-691-1-26    691  1  26   691  1      693  3^2*7*11 305  2   (0,59)   (3,277*u)
+```
+
+The SHA-256 of the exact TSV header and rows is
+`99ca2143a3ae8853e7c265be5038519cf945f3d138fab086a43418cd57e3b747`.
+The separately structured `h119_smooth_holonomy_panel_verify.rs` uses direct
+affine arithmetic on the base curve and on `nu*c^2=x^3+A*x+B`; it independently
+re-enumerates both groups, checks every displayed invariant, verifies exact
+orders and least generators, and binds this digest before candidate
+implementation. [pcc:unverified]
+
 ## Fiber section and complete index
 
 For every target `Q=[d]G`, `1<=d<r`, compute the rational half
