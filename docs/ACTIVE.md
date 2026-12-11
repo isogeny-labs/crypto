@@ -45,7 +45,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   not refit H119 pointwise bits or infer scalar recovery from association
   (Codex, started 2026-12-11, branch
   `research/h120-holonomy-cocycle-complexity-20261211`, stacked on ready PR
-  #7812). [pcc:unverified]
+  #7812, draft PR #7817). [pcc:unverified]
 - [x] Freeze and test H119 smooth anti-fixed holonomy index transfer on a
   fresh prime-field panel. Replace H118's single coefficient character by the
   complete discrete-log index of holonomy in a canonically generated smooth
