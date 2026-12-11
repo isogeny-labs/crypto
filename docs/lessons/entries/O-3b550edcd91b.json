@@ -1,0 +1,13 @@
+{
+  "applied": [],
+  "created": "2026-12-11T00:41:57Z",
+  "evidence": [
+    "PR #7704 merged as 09ca26e70664b79c4de5e3f3ed8e3303a3ded9a9; autonomy episode E-303a72553d8e"
+  ],
+  "kind": "outcome",
+  "note": "",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "opencode",
+  "task": "Guarded projective and affine-balanced split-PDP arms, with matched E2E cells and artifact migration"
+}

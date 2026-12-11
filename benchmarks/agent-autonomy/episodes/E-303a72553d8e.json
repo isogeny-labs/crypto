@@ -1,0 +1,20 @@
+{
+  "ci_green_at_merge": true,
+  "created": "2026-12-11T00:41:52.336950Z",
+  "ended": "2026-12-11T00:23:45Z",
+  "evidence": [
+    "PR #7704; docs/session-logs/2026-12-10.md; research/pdp_split_fp_dreg_20261209/README.md"
+  ],
+  "incidents": [],
+  "kind": "episode",
+  "merged": true,
+  "pr": 7704,
+  "result": "success",
+  "schema": "crypto.autonomy/v1",
+  "session": "opencode",
+  "started": "2026-12-10T17:07:00Z",
+  "task": "Prime-field split PDP: guarded projective, balanced and pair-lift encodings plus affine balanced m=4 mode, with matched E2E cells and artifact-store migration",
+  "task_class": "research",
+  "tokens": null,
+  "usd": null
+}
