@@ -1,11 +1,11 @@
 # Reproducing the sparse rank study
 
-Use a 64-bit Linux host with Rust 1.100.1. Both programs use only the
+Use a 64-bit Linux host with Rust 1.100.1. All three programs use only the
 standard library. The producer adapts the Taylor shifts and point
 enumeration of [#7831](https://github.com/isogeny-labs/crypto/pull/7831).
 The checker has no producer imports. It uses a different input construction,
 substitution, quotient expansion, rank representation, incidence enumeration
-and work reconstruction. Both programs have the same author.
+and work reconstruction. The three programs have the same author.
 
 ## Build and arithmetic tests
 
@@ -15,7 +15,7 @@ the tracked source tree until review.
 ```sh
 set -eu
 out=$(mktemp -d)
-for tool in producer checker
+for tool in producer checker control
 do
     rustc --edition 2021 -Dwarnings -O "$tool.rs" -o "$out/$tool"
     rustc --edition 2021 -Dwarnings --test "$tool.rs" -o "$out/$tool-tests"
@@ -30,45 +30,55 @@ directory above is still available. Preserve it even after a failed check.
 
 ## One cohort at a time
 
-Update the branch resume file with the absolute output directory, selected
-cohort, logs and commands before calling this function. It checks the
-checkpoint gate from the root. The run uses one logical CPU. Substitute
-an available CPU if CPU 0 is not in the affinity mask and record the choice.
+Before launch, fill in the repository checkpoint file for the current
+study. Check which branch it describes. An existing file from a different
+study can pass the repository's section checks. Include the literal path
+`research/pencil_sparse_gap_20261211/PROTOCOL.md`, the absolute value of
+`$out`, the cohort and the commands. Preserve any unrelated resume file.
+Use the repository's normal checkpoint setup. Keep credentials out of the
+resume file and the evidence directory.
+
+[collect.sh](collect.sh) calls the repository checkpoint gate before
+starting a cohort. It stops on any failed step except the deliberately
+altered replay, whose status and exact diagnostic must pass a separate
+check. Each process runs on logical CPU 0 with a 180-second timeout.
+Set `PENCIL_CPU` to a single available CPU index when needed.
 
 ```sh
-audit_cohort() (
-    set -eu
-    case "$1" in development|holdout) c=$1 ;; *) exit 2 ;; esac
-    root=$(git rev-parse --show-toplevel)
-    (cd "$root" && scripts/checkpoint.sh gate)
-    mkdir "$out/$c"
-    cd "$out/$c"
-    timeout 180s taskset -c 0 "$out/producer" "$c" > "$c.csv" 2> "$c.txt"
-    timeout 180s taskset -c 0 "$out/checker" "$c" "$c.csv" "$c.txt" \
-        > "$c-totals.csv" 2> "$c-review.txt"
-    # Change only the first positive visits1 field, preserving all other rows.
-    awk -F, 'BEGIN {OFS=","}
-        NR == 1 && $16 != "visits1" {exit 2}
-        NR > 1 && !changed && $16 > 0 {$16 += 1; changed=1; print NR > "row.txt"}
-        {print}
-        END {if (!changed) exit 3}' "$c.csv" > altered.csv
-    status=0
-    timeout 180s taskset -c 0 "$out/checker" "$c" altered.csv "$c.txt" \
-        > altered-totals.csv 2> altered-review.txt || status=$?
-    printf '%s\n' "$status" > altered-status.txt
-    test "$status" -eq 101
-    grep -Fq 'record differs' altered-review.txt
-    diff -u "$c.csv" altered.csv > altered.diff || test "$?" -eq 1
-)
-audit_cohort development
+bash collect.sh development "$out"
+(cd "$out/development" && sha256sum --check SHA256SUMS)
 ```
 
-Inspect the records, totals, every exclusion, two grid map failures, changed
-row and checker diagnostic before accepting development. Confirm the single
-change is an increment by one on the documented line. Update the checkpoint,
-retain all streams including failures, then invoke `audit_cohort holdout`.
-Preserve its entire output directory and update the checkpoint again.
-A new failure or timeout stops the protocol. Never replace a failed fixture.
+Inspect all development records, totals, exclusions, two grid map failures
+and the rejection receipt. Review the unchanged witness stream. The control
+program increments only the first positive visits1 entry. It compares the
+untouched prefix and suffix byte for byte and checks that the ordinary
+checker rejected precisely that row with the expected original and changed
+values. Timeouts, malformed rows, extra edits and unrelated panics fail this
+control. A negative result is recorded separately from ordinary replay.
+
+Preserve the evidence and update the checkpoint with the review before
+opening holdout. Only after accepting development, in the same shell run
+
+```sh
+bash collect.sh holdout "$out"
+(cd "$out/holdout" && sha256sum --check SHA256SUMS)
+```
+
+The holdout invocation rechecks the development file hashes and requires
+the same source and executable hashes. Each cohort creates a fresh
+subdirectory. Keep every stream and status file, even for a stopped
+cohort. Never replace a failed fixture. Update the checkpoint after the
+run. Keep the original evidence files or losslessly recoverable copies
+in the study PR. Executables can be rebuilt from the recorded revision,
+compiler and build flags.
+
+`run.txt` records the source revision, host architecture, Rust version,
+commands, UTC start and exit times, and process statuses. `SHA256SUMS`
+covers those records, the streams and the two hash lists. A digest detects
+changes relative to a saved copy. It does not certify the mathematics or
+replace the independent reconstruction. Timing here is for provenance only.
+
 
 ## Reading the records
 

@@ -295,7 +295,12 @@ fn list(w: &Work) -> String {
     w.iter().map(usize::to_string).collect::<Vec<_>>().join(",")
 }
 fn record(lines: &mut std::str::Lines, expected: String) {
-    assert_eq!(lines.next(), Some(expected.as_str()), "record differs");
+    let actual = lines.next();
+    if actual != Some(expected.as_str()) {
+        eprintln!("expected={expected}");
+        eprintln!("observed={}", actual.unwrap_or("<missing>"));
+        panic!("record differs");
+    }
 }
 struct Review<'a> {
     rows: std::str::Lines<'a>,

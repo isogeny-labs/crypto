@@ -135,7 +135,8 @@ The fixed-mixture construction makes no assumption about where a particular smal
 
 The [Lean proof map](proof/README.md) covers the discrete sums and a
 conditional lower bound. The sparse [producer](producer.rs) and dense
-[checker](checker.rs) compiled with warnings denied. Seven small arithmetic
+[checker](checker.rs) and [negative control](control.rs) compiled with warnings
+denied. Eleven small arithmetic
 and record-validation tests passed. See [instructions](REPRODUCE.md) for
 the ledger and both negative controls.
 
