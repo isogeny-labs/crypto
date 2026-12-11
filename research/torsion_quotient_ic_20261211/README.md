@@ -30,7 +30,11 @@ faster in summation-polynomial index calculus? Toy scale throughout (groups of a
    records remain unlocated and target attachment is the sole remaining structural obstruction.
 
 See `REPORT.md` for the full record, including the formal propositions and the AF-1 plan
-(`PLAN_AF.md`, predictions frozen before the data).
+(`PLAN_AF.md`, predictions frozen before the data). `PRYM.md` chases the Prym/cover direction:
+the measured Prym leads (Recillas/Smith's genus-3 exponent move, the Joux–Vitse weak-class cover
+base) live in full higher-genus groups over smaller base fields; for a prime-field instance only a
+cheaper decomposition algebra at matched base size and arity survives, with the relation-count
+wall, the genus-1 specialisation (an ordinary 2-isogeny), and the L07 exponent table against it.
 
 ## Reproduce
 
