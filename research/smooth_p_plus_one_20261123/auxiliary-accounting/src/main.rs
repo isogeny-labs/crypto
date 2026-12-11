@@ -107,6 +107,11 @@ fn read_request(reader: impl Read) -> Result<Request, String> {
     serde_json::from_slice(&bytes).map_err(|e| format!("request JSON: {e}"))
 }
 fn validate(r: &Request) -> Result<Arithmetic, String> {
+    // The pinned getter can silently become thread-local through this flag.
+    // This driver promises isolated process-wide deltas, including worker work.
+    if std::env::var("F4_FP_THREAD_OPS").as_deref() == Ok("1") {
+        return Err("F4_FP_THREAD_OPS=1 is unsupported; process-wide F4 counters required".into());
+    }
     if r.schema != "auxiliary-rr5-accounting-request/v1" {
         return Err("unsupported schema".into());
     }
@@ -244,11 +249,12 @@ fn coverage() -> Value {
       "runtime_provenance_complete":false,
       "parameter_setup":"generator and anchor are supplied public parameters; any search/selection cost needs an external charged receipt"})
 }
-fn f4_counts() -> [u64; 3] {
+fn f4_counts() -> [Option<u64>; 3] {
     [
-        f4_fp::field_ops_total(),
-        f4_fp::native_ops_total(),
-        f4_fp::norm_ops_total(),
+        Some(f4_fp::field_ops_total()),
+        Some(f4_fp::native_ops_total()),
+        // A disabled optional counter is unknown, not a measured zero.
+        crypto_lib::cryptanalysis::jv_bitops::enabled().then(f4_fp::norm_ops_total),
     ]
 }
 
@@ -347,7 +353,7 @@ fn run_with(
         let deltas = after
             .iter()
             .zip(before)
-            .map(|(a, b)| a.checked_sub(b))
+            .map(|(a, b)| (*a).zip(b).and_then(|(a, b)| a.checked_sub(b)))
             .collect::<Vec<_>>();
         calls += result.engine_calls;
         incomplete += usize::from(!result.is_complete());
@@ -359,6 +365,8 @@ fn run_with(
             json!({"schema":SCHEMA,"event":"collection","index":index,
             "budget_ns":nanos(limits.budget),"result":result,
             "f4_global_counter_delta":{"field_ops":deltas[0],"native_ops":deltas[1],"norm_ops":deltas[2],
+                "norm_ops_available":before[2].is_some() && after[2].is_some(),
+                "normalization_note":"null when the optional jv_bitops counter is disabled or the counter decreased",
                 "scope":"isolated process only; overlapping diagnostic counters"}}),
         )?;
         let mut receipts = Vec::new();
@@ -607,6 +615,8 @@ mod tests {
         });
         assert_eq!(code, 3);
         assert_eq!(e[3]["result"]["status"], "UnsupportedChart");
+        assert_eq!(e[3]["f4_global_counter_delta"]["norm_ops_available"], false);
+        assert!(e[3]["f4_global_counter_delta"]["norm_ops"].is_null());
         assert_eq!(e.last().unwrap()["engine_calls"], 0);
     }
     #[test]

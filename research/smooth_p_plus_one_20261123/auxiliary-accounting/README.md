@@ -56,6 +56,18 @@ adapter inversions include their exponentiation products; collector traversal
 figures overlap global F4 snapshots. Global snapshots assume an isolated process.
 There are no `counted:` markers or complete-work assertions for those omissions.
 
+The driver refuses `F4_FP_THREAD_OPS=1`, which changes the pinned field counter
+to thread-local scope. The optional normalization counter is reported as null
+with `norm_ops_available=false` when its `jv_bitops` tally is disabled. A numeric
+zero from a disabled counter is not evidence of zero normalization work.
+
+Counter-reporting correction: the original `e0398031c4` software snapshot
+reported that disabled counter as zero and did not guard thread-local mode.
+Its original validation, archive and source remain unchanged. This affected
+diagnostic metadata; every prior total was already unknown and no actual F4
+collection experiment was part of that qualification. The correction receives
+its own integration identity and receipt.
+
 ## Immutable sources and reproduction
 
 The dependency revision remains
