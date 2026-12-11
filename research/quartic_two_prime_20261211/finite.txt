@@ -1,0 +1,35 @@
+  bins=1 cells=4 L=4 M=4 LL=8 MM=8 overlap=0
+  bin_pairs=0 nonordinary=0 retained=0 var_lb=0 min_lb=0 marginal_lb=0
+  bins=1 cells=4 L=8 M=8 LL=16 MM=16 overlap=8
+  bin_pairs=16 nonordinary=0 retained=16 var_lb=16 min_lb=16 marginal_lb=8
+controls=ok
+quartic p=5 counts=[6, 30, 159] (a,b,c)=(0,2,11) order=149 twist=127 twist_prime=true criterion=false
+quartic p=7 counts=[10, 38, 331] (a,b,c)=(2,-4,-15) order=397 twist=227 twist_prime=true criterion=true
+quartic p=11 counts=[8, 110, 1331] (a,b,c)=(-4,2,13) order=881 twist=1831 twist_prime=true criterion=true
+p=257 H=1031 Q=1032 one=12 both=2 nonordinary=0
+  first=(a=2,b=-128,c=147) orders=(17073817,16809323)
+  plus distinct=2 peak=1 top=1 load=1
+  minus distinct=2 peak=1 top=1 load=1
+  retained_after_both_top_sets=0
+  bins=0
+p=521 H=2973 Q=2088 one=26497 both=4359 nonordinary=8
+  first=(a=2,b=-260,c=265) orders=(141828191,140741893)
+  plus distinct=3757 peak=3 top=38 load=103
+  minus distinct=3749 peak=3 top=38 load=97
+  retained_after_both_top_sets=4166
+  bins=58 cells=38976 L=9237 M=9010 LL=10065 MM=9806 overlap=1946
+  bin_pairs=2132 nonordinary=5 retained=2127 var_lb=0 min_lb=98 marginal_lb=0
+p=1153 H=9787 Q=4616 one=448258 both=42374 nonordinary=32
+  first=(a=2,b=-576,c=593) orders=(1534803287,1529484461)
+  plus distinct=37417 peak=4 top=375 load=935
+  minus distinct=37481 peak=4 top=375 load=968
+  retained_after_both_top_sets=40570
+  bins=228 cells=525312 L=105464 M=105341 LL=113014 MM=112995 overlap=19639
+  bin_pairs=21115 nonordinary=21 retained=21094 var_lb=0 min_lb=735 marginal_lb=0
+p=4099 H=65609 Q=16400 one=21548245 both=2213413 nonordinary=559
+  first=(a=2,b=8,c=-20487) orders=(68904198217,68837031983)
+  plus distinct=1609968 peak=6 top=16100 load=55957
+  minus distinct=1611353 peak=6 top=16114 load=55999
+  retained_after_both_top_sets=2102587
+  bins=1023 cells=6547200 L=2689384 M=2690382 LL=3372162 MM=3371692 overlap=867852
+  bin_pairs=1105341 nonordinary=269 retained=1105072 var_lb=0 min_lb=115037 marginal_lb=0
