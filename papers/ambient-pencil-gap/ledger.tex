@@ -1,0 +1,103 @@
+\newpage
+\tagline{05}
+\head{9. Field ledger and constants}
+The total exceptional fraction is at most
+\[
+ (9d+4)/(p-5)+2(d-3)/p\le12d/p
+\]
+since $(d+2)p>50d+30$. On the remaining samples at least $H/2$
+hits visit at least $L/2$ entries each. Thus
+$C_g\ge LH/2\ge d^7/960$, using $L\ge d^2/2$ and
+$H=(d-1)d(d+1)(d+2)(d+3)/120\ge d^5/240$.
+
+Count each field addition, subtraction, negation, multiplication and
+inversion once. Here are conservative ceilings including failed attempts.
+
+\textbf{Recognition.} Generate consecutive residues by addition.
+Test up to $2d$ candidates per constant by the critical-point test
+of Section 2 and repeated multiplication, at most $10d$ operations
+per candidate. Build six derivatives by coefficient scaling.
+For the tall six-column kernel, ordinary Gauss--Jordan elimination
+on at most $d^2$ rows takes at most $100d^2$ operations, with at most
+six pivot scalings and six rounds of row updates. Evaluate the six
+partials at $h,k,z$ and both forms at $z,w$ using stored univariate
+powers built from scratch. Each of these 22 evaluations takes at most
+$4L+3d$ operations. Allow another $20\,000$ operations for the small
+systems and certificates. This covers ten eliminations of at most
+$6\times 6$ including augmentations (at most $6(7+5\cdot12)$ each),
+basis extraction, the displayed vector formulas, matrix products
+and the five coefficient columns of the template. Check expected
+dimensions before proceeding. Recognition fits within $1024d^3$.
+
+\textbf{Conversion and rank.} Reduce $S$ to identity by at most six
+elementary shears, three scalings and three permutations. Reverse the
+factorization for substitution. A shear on binary slices costs
+$2\binom{d+2}{3}$ operations. On a degree-$j$ slice with coefficients
+$b_i$ indexed by the shifted power, expand Horner's expression by
+updating $b_i\gets b_i+\alpha b_{i+1}$ for $i=k-1,\ldots,j-1$
+in ascending order, for $k=j,\ldots,1$. A scaling takes at most
+$L+d$ operations using successive powers. Permutations move entries.
+Both forms in both directions cost at most
+$4(12\binom{d+2}{3}+3(L+d))$. Add $22\binom{d+1}{3}$ for the
+recovered kernel. Thus $C_r\le4096d^3$.
+
+Both arms pay at least $4\binom{d+1}{3}\ge d^3/2$ by normalization.
+Each given row hits each earlier pivot at most once, costing in total
+at most $R_k^2W_k+R_k$ per degree including normalization.
+Since $R_k\le d^2$ and $W_k\le2d^2$, $C_g\le3d^7$.
+Combining the high-cost lower bound with the recovery ceiling gives the denominator $960\cdot4096=3\,932\,160$. Dividing the all-sample inequalities gives both remaining bounds in Section 1.
+
+\newpage
+\tagline{06}
+\head{10. Support, comparisons and storage}
+Use sorted key vectors and a direct pivot table, releasing the previous
+degree. Test each of the $2L$ supplied coefficients in sparse conversion
+for the given arm. For the recovered arm scan the transformed arrays,
+compare all $2L$ entries to the template and all $2L$ reversed coefficients
+to the input. Derivative and elimination scans use $O(d^2)$ tests before
+conversion. All transformations including permutations and the dense
+slice updates use $O(d^3)$ array operations and $O(d^2)$ space.
+Index work is separate from arithmetic.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lrr}
+\hline
+Kernel quantity & Supplied & Recovered\\ \hline
+Row starts and normalizations & $\Theta(d^3)$ & $\Theta(d^3)$\\
+Leading cancellations and table probes & $O(d^5)$ & $O(d^3)$\\
+Key comparisons and coefficient tests & $O(d^7)$ & $O(d^3)$\\
+Writes, including copies & $O(d^7)$ & $O(d^3)$\\
+New keys from fill and all deletions & $O(d^7)$ & $O(d^3)$\\
+Peak live entries & $O(d^4)$ & $\Theta(d^2)$\\ \hline
+\end{tabular}
+\end{center}
+
+Creating a multiplier row copies and shifts its keys without sorting.
+A merge compares keys while both streams remain, tests each arithmetic
+result, and takes at most a constant times the width in support work.
+Check stored pivots once on insertion and check each dimension once.
+These facts and the hit bounds give the table. Every pivot visit writes
+an entry or cancels it, so writes plus deletions reach $\Omega(d^7)$
+on the high-cost event. There is no separate lower bound on fill alone.
+
+Even counting the current and output rows simultaneously, peak storage
+is bounded by $(R_k+2)W_k$ entries plus $O(d^2)$ table and setup slots.
+On the high-cost event the first $L_{d-2}$ pivots at the last degree
+each retain at least $L/2$ entries, attaining order $d^4$. In recovered
+coordinates the constant row support and the final rank give order $d^2$.
+
+\head{11. Transport and scope}
+At parameter column $v$ the equation is $v^{\mathrm T}P$.
+The maps to the original pencil are $x\mapsto Tx$ and
+$v\mapsto M^{\mathrm T}v$. The gradient transforms by $T^{\mathrm T}$,
+so the base and singular incidence schemes correspond, as do the
+projected discriminants. Recovery composes the point map with $S$.
+The graded coordinate automorphism and invertible generator mixture
+preserve every Hilbert dimension.
+
+The result concerns random presentations of one explicit pencil per
+field and degree. It gives neither prevalence among pencils nor a
+running-time prediction. It supplies no single-target complexity result.
+The \src{proof/Frame.lean}{formal component} concerns recognition.
+The geometry, polynomial probabilities and operation bounds are written proofs.

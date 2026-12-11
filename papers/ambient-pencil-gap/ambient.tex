@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}COMPUTATIONAL ALGEBRA\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/7fbe7b2e5d77a4ad55e4c475fef3a212fe0d24e7/research/pencil_ambient_20261211/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{A quartic gap under uniform ambient coordinates}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries A quartic gap under uniform ambient coordinates\par}
+\textit{Anonymous\hfill December 2026}
+
+Can one recover a cheap coordinate system from two scrambled coefficient
+arrays? The \href{https://github.com/isogeny-labs/crypto/pull/7844}{earlier shear result}
+left one coordinate chart visible. Here we hide all three axes. The key
+observation is that relations among the six derivatives recover a plane,
+and the same scalar inequality that forbids a symmetry separates its axes.
+
+\head{1. Theorem and sampling law}
+Let $d\ge4$ and let $p>24d$ be prime. For $h_c(t)=t^d-t-c$ choose
+the least positive residue $u$ giving a separable polynomial, then the
+least positive $v$ giving a separable polynomial with $u^{d-1}\ne v^{d-1}$.
+Homogenize $h_u(X),h_v(Y)$ with $Z$ to get $A,B$. Draw independently
+and uniformly $T\in{\rm GL}_3(\mathbf F_p)$ and
+$M=\left(\begin{smallmatrix}a&b\\c&e\end{smallmatrix}\right)\in{\rm GL}_2(\mathbf F_p)$.
+Supply only $d,p$ and the dense arrays of
+\[
+ P=(F,G)^{\mathrm T}=M(A\circ T,B\circ T)^{\mathrm T}.
+\]
+Use the \src{QUESTION.md}{frozen comparison}. Let $C_g,C_r$ count field
+work for the normalized sparse kernel of Section 5 as supplied and after
+the deterministic recovery of Sections 3--4, including setup and checks.
+\par\smallskip
+\colorbox{sea!8}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\centering
+$\displaystyle \Pr\left[\frac{C_g}{C_r}\ge\frac{d^4}{3\,932\,160}\right]
+ \ge 1-\frac{12d}{p}.$
+\par\smallskip
+On every sample recovery succeeds and $1/8192\le C_g/C_r\le 6d^4$.}}
+\par
+The probability counts all matrix pairs. We recover $T^{-1}$ up to a common
+scalar, keeping the two generators in their original order and mixture.
+
+\head{2. Geometry of the input}
+A multiple root requires $dt^{d-1}=1$ and $t=-dc/(d-1)$.
+At most $d-1$ constants fail and the power test excludes at most
+$d-1$ more. Thus both choices exist. The base is a transverse product
+of two simple root sets in $Z=1$, with no point at infinity. For
+transcendental $\tau$, an affine singularity of $A+\tau B$ would
+require both coordinates critical, hence algebraic over the constants.
+Then both values must vanish, contradicting simplicity. At infinity
+the two pure-power derivatives cannot both vanish.
+
+Over the algebraic closure an affine bijection between factors implies
+$h_v(\alpha t+\beta)=\alpha^d h_u(t)$. Comparing degrees $d-1,1,0$
+gives $\beta=0$, $\alpha^{d-1}=1$, $v=\alpha u$, impossible. On each
+factor a self-map forces $\alpha=1$. A slanted line through $d$ base points
+would induce the forbidden bijection. Thus rows and columns are all
+$d$-secants. Their two concurrency points are the only points on at least
+three such lines. A projectivity of the unordered base preserves the line
+joining these points and is affine with diagonal or antidiagonal linear
+part. The factor tests leave only the identity.
+
+\input{recovery}
+\input{kernel}
+\input{density}
+\input{ledger}
+\end{document}

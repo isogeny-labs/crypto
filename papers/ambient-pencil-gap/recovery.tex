@@ -1,0 +1,63 @@
+\newpage
+\tagline{02}
+\head{3. Reconstructing the plane and the transverse axis}
+We use hidden coordinates only in the proof. Write $e_1,e_2,e_3$ for
+their unit directions, pulled back by $T^{-1}$. Compute the nullspace
+of the six-column matrix of polynomial coefficients representing
+\[
+ (q,r)\longmapsto D_qF+D_rG.
+\]
+The four forms $A_X,A_Z,B_Y,B_Z$ are independent by the respective
+monomials $X^{d-1},XZ^{d-2},Y^{d-1},YZ^{d-2}$. Consequently a relation
+in hidden coordinates satisfies
+\[
+ aq_1+cr_1=bq_2+er_2=aq_3+cr_3=bq_3+er_3=0.
+\]
+Thus $q_3=r_3=0$. Two relations are $(ce_1,-ae_1)$ and
+$(ee_2,-be_2)$. Each contains a nonzero component along its axis.
+Taking the span of \emph{both} components of a kernel basis recovers
+$H=\langle e_1,e_2\rangle$. Using only the first components fails
+already at $T=M=I$, where they span just $\langle e_2\rangle$.
+
+For a basis $h,k$ of $H$ solve $DP(h)z=DP(k)z=0$. At $l\in H$,
+\[
+ DP(l)z=M(d\,l_1^{d-1}z_1,d\,l_2^{d-1}z_2)^{\mathrm T}.
+\]
+Since $h,k$ span, the common kernel is exactly the third axis.
+Use leftmost pivots, first available rows and free coordinate one
+to make each basis choice deterministic.
+
+\begin{center}
+\begin{tikzpicture}[scale=.91]
+\fill[sea!9] (-.3,-.2)--(4,-.2)--(5.5,1.7)--(1.2,1.7)--cycle;
+\draw[sea,thick,->] (1,.2)--(4,.2) node[right]{$x$};
+\draw[sea,thick,->] (1,.2)--(2.2,1.56) node[right]{$y$};
+\draw[rust,thick,->] (1,.2)--(1,2.36) node[above]{$z$};
+\draw[ink,->] (1,.2)--(3.6,1.1) node[right]{$w$};
+\draw[ink,->] (1,.2)--(2.86,1.39) node[right]{$t$};
+\node[sea] at (4.85,1.35){$H$};
+\node[anchor=west,text width=7.6cm,align=left] at (5.95,1.15)
+{\textbf{Recovery in three steps.} Derivative relations give the shaded
+plane. Two Jacobian tests find the transverse line. The two evaluation
+vectors in the plane separate its axes. The drawing shows linear
+incidence only.};
+\end{tikzpicture}
+\end{center}
+
+\head{4. Separating the axes without root extraction}
+Rescale the hidden coordinates by one common scalar so that $z=(0,0,1)$.
+Absorb its degree-$d$ effect into an unknown invertible matrix $N$.
+On $H$, $J=DP(z)|_H=-N$. Solve
+\[
+ Jw=P(z),\qquad Jt=-P(w).
+\]
+In the normalized hidden plane $w=(u,v)$ and $t=(u^d,v^d)$.
+Compute $U=u^{d-1}$ and $V=v^{d-1}$ from the public construction.
+The following vectors have hidden coordinates $(1,0)$ and $(0,1)$ respectively.
+\[
+ x=\frac{t-Vw}{u(U-V)},\qquad y=\frac{t-Uw}{v(V-U)} .
+\]
+Both denominators are nonzero. Thus $S=[x\ y\ z]$ satisfies $TS=\lambda I$
+for some $\lambda\ne0$. The \src{proof/Frame.lean}{Lean source}
+checks the kernel implications and the two axis formulas from these
+coordinate equations.
