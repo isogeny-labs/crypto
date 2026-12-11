@@ -651,3 +651,57 @@ L49_Final.lean, docs/CLAIMS.md, README.md.
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64 (p < 2^63); cyclic group required (the reference's
 contract); bitset DP over Z_n via the dlog table.
+
+## Iteration 50 addendum — generic decomposition coverage (the H2 acceptance object) + H2 verdict
+
+`coverage_gen.rs` + `crosscheck_coverage_gen.py` + `coverage_gen_validation.txt`
++ `coverage_gen_out.txt`: the native GENERIC decomposition coverage over
+dilations — the engine's acceptance object (Theorem 3's G_u) — with the H2
+verdict at the measured sizes.
+
+- **Native generic coverage** (coverage_gen.rs): G_u = the set of R in E(F_p)
+  such that phi_u(R) has a generic m-decomposition into points of the dilated
+  factor base F(u); the H2/Chernoff acceptance rate is |G_u|/n (the presented
+  point, uniform in G, is accepted by the decomposition oracle iff it has a
+  generic decomposition). Genericity (paper Theorem 3 proof + brute_force):
+  for each i in {2..m} the partial sum S_{i-1} is affine (not O) and
+  S_{i-1} != ±P_i (x(S_{i-1}) != x(P_i)); the final sum S_m = O is
+  non-generic (rg vanishes at O). Level DP over the dlog representation:
+  states_1 = Box_w; states_t = {S + b : x-condition} (reachability);
+  coverage = |states_m \ {O}|/n.
+- **Brute-force cross-check: 6/6** (p=13/37/101, m=2/3): native ==
+  independent enumeration of all generic m-tuples, every printed digit.
+- **Paper range check (m=2, X = floor(p^{1/2}), A=0 curves):** the paper
+  reports "over all dilations at p in {1009, 4099, 10007} the mean coverage
+  is 0.39-0.42". Native generic means: 0.364 (p=1009 B=11), 0.384
+  (p=4099 B=2), 0.390 (p=10007 B=1); all-sums: 0.385/0.394/0.396 (within
+  the range). Consistent within curve dependence (the paper's exact curves
+  are not specified; generic <= all-sums as expected).
+- **Generic <= all-sums at every reference config** (p=30013/10009):
+  0.390/0.162/0.969 vs 0.393/0.163/0.970 (m=2 X=173; m=3 X=31; m=3 X=90),
+  0.393/0.181 vs 0.399/0.183 — the non-generic tuples remove few distinct
+  R (the paper's "the truth is far better").
+- **H2 verdict (T3 obligation 3):** Theorem 3's bound |G_u|/n >=
+  f(u)^{2m}/(4 E_m) >= c_m(kappa) = 1/(8·16^m·kappa·c'_m), c'_m = Theta_m +
+  3·4^m·D'_{2m}; for m=2: c'_2 = 624, c_2(kappa) = 1/(1.28e6·kappa). At
+  kappa=4: c_2(4) = 1.95e-7; the measured generic coverage (0.364-0.390 at
+  the paper's sizes) exceeds the bound by ~2e6 — the bound holds at the
+  measured sizes with a large margin (the paper: "The truth is far better").
+  **Correction to ENGINE-SEARCH-SCOPE.md §5.3:** the "compare to c_m(kappa)
+  within a factor 2" framing was a scoping guess made before reading the
+  paper carefully; c_m(kappa) is a worst-case LOWER bound (Markov +
+  Cauchy-Schwarz + X^{2m} <= p^2), not an estimate — the H2 test verifies
+  the bound holds and records the measured/c_m slack, which is ~2e6 here.
+- **Remaining (named):** the asymptotic regime (X = p^{1/m} >= max(12m, 208),
+  kappa = 4, the Chernoff cap 2N_r/c_m(4)) at the mirror sizes needs the
+  ETH engine / DP scale-up; the lexLeast prefix walk (the search structure)
+  is still open.
+
+Sources checked (KB): research-kb ready (revision d47bbc48, last refresh
+2026-11-20 — stale for this work); primary sources: upstream_fast_ecdlp
+paper.pdf (Theorem 3, Section 5.3, extracted with pypdf 7.3.1),
+scripts/coverage/dilates/{dilate.py,dilate_out.txt}, lean/ECDLP/L49_Cover.lean,
+L49_Final.lean, docs/CLAIMS.md.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64; cyclic group required; level DP over dlog states.
