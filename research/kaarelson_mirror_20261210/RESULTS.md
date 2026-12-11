@@ -1588,3 +1588,44 @@ growing arity? This is the ETH engine question (the "big piece"), now precisely
 located at the lookCnt Zc leaf.
 
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 71 addendum — the ETH engine question: the native DP is EXPONENTIAL at mirror size; the ETH engine is the required reduction
+
+**Question (iteration 70).** Is the DP leaf's (counting oracle's) cost 2^{o(L)}
+at the growing arity m*(L), or does the tower re-emerge?
+
+**Finding (engine_count.rs header, the native DP).** The general-m decomposition
+count Zc(R) is computed by the DP over partial sums (count_zc), with cost
+**O(m·|G|·|F|)**, where |G| ~ p (the group order ~ 2^L) and |F| is the factor-base
+size. The header is explicit: "The DP is O(m*|G|*|F|) -- efficient for large m at
+moderate p. The mirror-size (p ~ 2^L) count still needs the ETH engine (the edge
+network value, p^{o(1)}, per edge_value / forced_value) -- the DP state space is
+|G| ~ p."
+
+**The cost at m*(L).** At m*(L) ~ sqrt(L/log L): the factor base is on E_u with
+|F| = p^{1/m} = 2^{L/m} = 2^{sqrt(L)}, and |G| ~ 2^L, so the native DP cost is
+O(m·|G|·|F|) = O(sqrt(L)·2^L·2^{sqrt(L)}) = O(2^{L + sqrt(L)}) — **EXPONENTIAL in
+L**, not subexponential. So the native DP alone does NOT give a subexponential
+per-call cost at m*(L).
+
+**The ETH engine is the required reduction.** The mirror-size count needs the ETH
+engine: the edge-network value (Zc = the network value, via EdgeNetValueF /
+edge_value / forced_value) computed at p^{o(1)} PER EDGE, instead of the DP's
+O(|G|) state space. L104 verifies the FORMAL value aggregation (EdgeNetValueF:
+the edge network's value = Zc mod every j>1) + cost (EngCostF). The NATIVE
+evaluation of the ETH engine (the edge-network value aggregation replacing the
+DP's |G|-state-space enumeration) is the "big piece", NOT YET STARTED.
+
+**The refined Tier B picture.** The per-call cost at m*(L) = traversal (~L²) +
+the counting. The native counting (DP) is O(2^{L+sqrt(L)}) — exponential. The
+ETH engine reduces it to p^{o(1)} per edge. So Tier B reduces to: does the ETH
+engine (the edge-network value aggregation) compute Zc at m*(L) in 2^{o(L)}
+total, i.e. is the edge count polynomial (so p^{o(1)} per edge × poly edges =
+p^{o(1)})? This is the decisive question, and it requires building the ETH engine
+natively (the edge-network value aggregation), which is not yet started.
+
+**Status.** Tier B is now precisely located: the native DP is exponential at
+mirror size, and the ETH engine (edge-network value aggregation at p^{o(1)} per
+edge) is the required reduction. The next step is to build/evaluate the ETH engine
+natively and check the edge count is polynomial. All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
