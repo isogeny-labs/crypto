@@ -1665,3 +1665,39 @@ is p^{o(1)} × 2^{o(L)} = 2^{o(L)} and Tier B closes (pending native binding); i
 it is exponential, the tower re-emerges. Next: analyze edgeNet's gate count, or
 build the value aggregation natively and measure. All statements
 [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 73 addendum — the edge count is polynomial: iteration 72's decisive question answered
+
+**Question (iteration 72).** Is the edge count of the edge network polynomial at
+the growing arity m*(L) (so p^{o(1)} per edge × poly edges = p^{o(1)})?
+
+**Finding (L65_Bridge2.lean `edge_bridge_gates`, L65_Fam.lean `nodesE`).** The
+edge network (any prefix, any numbering) has at most `nodesE r n` gates, where
+`nodesE r n = 828·(r+1)·Xs n²`, r+1 = m, and `Xs n = 2^(sOf n)` is the Rudich
+scale with `X^4 ≤ 4n+4` and `n ≤ 4X^4`, so `X ~ n^{1/4}`. n is the input length
+(`Nat.size p + 4 ≤ 4n`), so X ~ L^{1/4} and X² ~ √L. Hence:
+
+**gates ≤ 828·m·X² = O(m·√L).**
+
+At the family arity m*(L) ~ sqrt(L/log L) (r = m*(L) − 1): gates =
+O(m*(L)·√L) = O(L/√log L). **Polynomial in L.**
+
+**Answer to iteration 72.** Yes — the edge count is polynomial. Under the
+framing "per-call cost = (edge count) × p^{o(1)}", the per-call cost is
+p^{o(1)} × poly(L) = p^{o(1)} = 2^{o(L)}. The edge-count obstruction to Tier B
+is removed.
+
+**The formal cost bound (related).** The counting mechanism has a Lean-proved
+per-call cost bound: `countMF_cost'` (L104_Count.lean:20),
+`(Cmd.run (countM ...) st).2 ≤ 60·YB DB V ^ 3`, where
+`YB D V = (Wv V + 1)·PB D V`, `Wv V = 4·V²`,
+`PB D V = (64·(Wv V+1)³)^D` (L85_Base.lean:80-86). This bound is 2^{o(L)} iff
+the value bound V = p^{o(1)} (for the depth parameter DB). Pinning V at mirror
+size (whether V ~ the factor-base size B = p^{1/m} = p^{o(1)}, or V ~ p) is the
+remaining step.
+
+**Status.** The edge count is polynomial — iteration 72's decisive question is
+answered. Remaining: (1) pin the value bound V (p^{o(1)} vs p), (2) build the
+ETH engine natively (the value aggregation), (3) bind count-positivity to the
+decision oracle at mirror size. All statements [pcc:unverified]
+[SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
