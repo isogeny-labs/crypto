@@ -248,13 +248,19 @@ and there is no map-specific degree drop to attribute to the A10 shared-factor m
 cells finished in under 0.062 s and 7.6 MB; one random-arm cell completed its Groebner basis but
 failed rational parametrization on a non-generic staircase and is reported unfinished.
 
-**Limitation, and the follow-up it forced.** The fixed target had no map-arm relation on this
-ladder, so every system was unsatisfiable: these are UNSUCCESSFUL-attempt costs, and a degree or
-first-fall advantage could live specifically on satisfiable systems. A planted-relation round
-(targets constructed as sums of m base points, same bases and presentation, with recovery of the
-planted relation as the correctness gate) was therefore ordered and is reported in the same
-directory when it lands. First-fall degree and field-multiplication counts were unavailable from
-msolve and remain NA. No asymptotic speedup is claimed in either direction.
+**Planted-relation round (satisfiable systems).** 24 further cells with targets planted as sums of
+m base points; every planted input certified (points sum to the target, every polynomial vanishes
+at the planted tuple). Maximum F4 degrees remain identical across arms in the satisfiable regime
+too (6, 8, 10 at m = 2; 12, 14, 16 at m = 3), and at m = 2 map, interval and random have identical
+full degree and matrix sequences. At m = 3, map and random are identical everywhere; map's matrix
+work EXCEEDS the control's at B = 6, 8, so the map arm avoids no work. Recovery: 12/12 at m = 2,
+3/3 controls at m = 3, and 0/9 real m = 3 cells — all computed Groebner bases but failed rational
+parametrization on non-generic staircases under the frozen solver flags. **Final cover verdict:
+negative for unsuccessful attempts and for completed satisfiable m = 2; no F4/Groebner advantage
+anywhere at m = 3; the m = 3 successful-solve cost is inconclusive only because of that solver-side
+parametrization failure**, which is an instrumentation limitation (a genericity/staircase issue),
+not evidence of a map advantage. A genericity transformation round to close the recovery gate is in
+the same directory. First-fall degree and field-multiplication counts remain NA from msolve.
 
 ## Large-prime residual relations, measured (2026-12-11, `largeprime/` workstream)
 

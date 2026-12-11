@@ -106,6 +106,18 @@ arity m = 2, 3 against Semaev `S_{m+1}` on E at matched |F|, on a size ladder.
 - **Cost**: one to two days of harness work (Mumford/Cantor arithmetic plus the system builder);
   expected negative. Not run in this round.
 
+**Outcome (2026-12-11, `cover/` workstream).** The cell was built and run on the genus-2 double
+cover of the full-2-torsion toy curve over F_2003, with map-image, interval, random and
+shape-matched control arms at m = 2, 3 and B = 4, 6, 8, plus a planted-relation round on
+satisfiable systems. Maximum F4 step degrees are identical across arms in BOTH regimes (B+2 at
+m = 2, B+8 at m = 3); map/interval row ratios are 1.000; map/control ratios at m = 3 are 1.000,
+0.8453, 0.9838 and do not grow; at m = 3 the map arm's matrix work exceeds the control's at
+B = 6, 8. S_4 was validated on 1,000 group-law decompositions and 100 exact generic-fibre
+comparisons. The surviving opening is therefore closed at the measured level for the cover-induced
+base: no cheaper decomposition algebra appeared. The only residual item is solver instrumentation
+(m = 3 real cells fail rational parametrization on non-generic staircases), tracked in
+`cover/RESULT.md`.
+
 ## 5. What not to spend time on
 
 - Prym "witness" relation families without a target row: a target-free relation set has rank at

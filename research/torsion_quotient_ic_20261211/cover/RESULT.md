@@ -2,11 +2,28 @@
 
 Date: 2026-12-11.  Pre-registration: `PLAN.md` (written before any solver output was read).
 
-## Verdict
+## Overall verdict
+
+**No measured cover-induced decomposition advantage in either regime.**  The regimes must be
+distinguished:
+
+- **Original random-target / unsuccessful-attempt cells:** negative; no map advantage.
+- **Planted satisfiable m=2 cells:** negative, with **12/12 planted relations recovered and
+  group-law verified**; map, interval, and random have identical full F4 degree/matrix sequences.
+- **Planted satisfiable m=3 cells:** the F4/Gröbner comparison again shows no map degree advantage,
+  but the full successful-solve verdict is **inconclusive**.  All nine real systems computed a
+  Gröbner basis and then failed rational parametrization on a non-generic staircase under the frozen
+  `-c 0` protocol, so their recovery flags are no.  The three planted controls completed and recovered.
+
+Thus the barrier falsifier is not met, but the m=3 planted recovery failures are not silently
+converted into a completed negative full-cost measurement.  The detailed planted section follows
+the original report below.
+
+### Original random-target / unsuccessful-attempt verdict
 
 **Negative for the pre-registered toy-scale experiment.**  The squaring/map-image factor base
 shows **no consistent, growing, validated per-attempt degree or cost advantage** over the interval
-and random baselines and the shape-matched random-system control.  The barrier falsifier is not met.
+and random baselines and the shape-matched random-system control.
 
 The strongest simple statement is exact within these runs:
 
@@ -166,16 +183,157 @@ immediately: map equals interval everywhere, and map/control moves back toward 1
 High-resolution external wall-time slopes are dominated by process startup and timer noise at
 10–60 ms and are not evidence; they are retained in `slopes.tsv` for completeness.
 
+## Satisfiable / planted-relation cells
+
+The follow-up addendum `PLAN_PLANTED.md` was written before any planted solver output was generated
+or read.  It adds 24 new cells at the same `(m,B)` and with the same arms, original bases, direct
+membership polynomials, msolve 0.9.4 options, thread count, and resource limits.  Original cells and
+raw outputs were not modified.
+
+### Planting and correctness gate
+
+For each real cell, the canonical smaller-y point was attached to each base x-fibre.  The first
+lexicographic m-combination of distinct fibre indices with affine sum was selected, and the target
+was set to `R=P_1+...+P_m`.  Because `x(R)=x(-R)`, this plants a root of the original x-only Semaev
+convention.  For example, the nested map base uses `R=(225,1010)` at m=2 and `R=(1151,599)` at m=3
+for every B.  All selected points, indices, and targets are in `planted_systems.tsv` and
+`planted_validation.txt`.
+
+The satisfiable control uses the map cell's planted points, target, and unchanged membership
+polynomials.  Its target-specialized Semaev coefficients are random nonzero field elements with one
+coefficient deterministically adjusted to make the planted x-tuple a root, preserving the exact
+support and degrees.  This one-root conditioning is necessary: the original all-random control has
+no base-point relation that could be planted.  The two control regimes are therefore not conflated.
+
+All **24/24** planted inputs passed exact Rust certification: every planted point is on E and in the
+stated base, the signed group sum equals R, and every input polynomial vanishes at the planted
+x-tuple.  After solving, `solution_found=yes` requires a completed nonempty msolve solution
+representation; `recovered=yes` additionally requires the independent planted-root and group-law
+certificate.  A completed parametrization represents the whole input solution set, so it contains
+the certified planted rational root.  No claim is made to have decoded all parametrization
+coordinates by hand.
+
+Recovery results:
+
+- **m=2: 12/12 solution_found and recovered**, across map, interval, random, and control.
+- **m=3 controls: 3/3 solution_found and recovered.**
+- **m=3 real arms: 0/9 recovered under the frozen protocol.**  Every one computed a Gröbner basis
+  (`size of basis 3`, `#terms in basis 14`) and then reported `Staircase is not generic` and
+  `Computation failed`; output is empty and `solution_found=no`.  The planted relation remains
+  mathematically certified, but it was not recovered by a completed msolve solution representation.
+- Overall: **15/24 recovered**, 24/24 planted-certified.  There were no planted `No solution`
+  results, timeouts, or memory failures.  All process exit codes were 0, including the nine explicit
+  parametrization failures.
+
+### Pairwise comparison
+
+At **m=2**, map, interval, and random have identical full step-degree sequences and identical full
+F4 matrix sequences at every B.  The planted control has the same degree sequence and maximum
+matrix, with only two additional reduced rows and one additional reduced pair.  Values below are
+`rows / zero reductions / pairs / matrix work`, where auxiliary matrix work is the sum of
+`rows*columns` over F4 rounds (the final basis-reduction matrix is separately retained in the TSV).
+
+| B | dmax, all arms | map = interval = random | planted control | map/control rows |
+|---:|---:|---|---|---:|
+| 4 | 6 | 46 / 12 / 22 / 899 | 48 / 12 / 23 / 911 | 0.958333 |
+| 6 | 8 | 78 / 20 / 38 / 2409 | 80 / 20 / 39 / 2421 | 0.975000 |
+| 8 | 10 | 110 / 28 / 54 / 4879 | 112 / 28 / 55 / 4891 | 0.982143 |
+
+Thus there is no map advantage over either real baseline, and the small row difference against the
+control moves toward one rather than growing.
+
+At **m=3**, the maximum degree is again identical in every arm: 12, 14, 16 for B=4,6,8.  Map and
+random have identical complete degree and matrix sequences at every size.  Map and interval are
+identical at B=4,6; at B=8 their trajectories differ only in some final low-degree rounds, with
+matrix work differing by 136 entries out of about 1.75 million.  Recovery is shown separately so
+that the completed control cannot validate a full-cost claim for the unfinished real arms.
+
+| B | arm | dmax | rounds | rows | zero red. | pairs | matrix work | recovered |
+|---:|---|---:|---:|---:|---:|---:|---:|---|
+| 4 | map = interval = random | 12 | 10 | 353 | 117 | 175 | 44962 | no (parametrization) |
+| 4 | control | 12 | 10 | 377 | 124 | 187 | 45352 | yes |
+| 6 | map = interval = random | 14 | 19 | 1053 | 326 | 525 | 497582 | no (parametrization) |
+| 6 | control | 14 | 14 | 1215 | 402 | 606 | 291061 | yes |
+| 8 | map = random | 16 | 67 | 1157 | 247 | 571 | 1753781 | no (parametrization) |
+| 8 | interval | 16 | 67 | 1151 | 245 | 568 | 1753645 | no (parametrization) |
+| 8 | control | 16 | 31 | 1677 | 423 | 835 | 1614262 | yes |
+
+In particular, the smaller map row count against the control at B=6,8 is **not** a matrix-work
+advantage: map's matrix work is larger at both sizes.  Combined with identical map/random behavior,
+no map-specific degree or work drop survives.  Nevertheless, because the real m=3 parametrizations
+failed, these are F4/Gröbner comparisons, not completed successful-solve cost measurements.
+
+The descriptive row-count slopes are:
+
+| m | map | interval | random | control | recovery qualification |
+|---:|---:|---:|---:|---:|---|
+| 2 | 1.260724 | 1.260724 | 1.260724 | 1.224851 | all recovered |
+| 3 | 1.777158 | 1.770149 | 1.777158 | 2.201354 | all real arms unfinished at parametrization |
+
+Auxiliary matrix-work slopes at m=3 are map 5.327837, interval 5.327733, random 5.327837, and
+control 5.116251.  Three-point toy slopes and sub-second wall times are not asymptotic evidence;
+the m=3 real row slopes in particular do not satisfy the recovery requirement for a positive.
+
+### Every planted cell
+
+The table gives msolve's reported maximum matrix, external high-resolution wall time, msolve wall
+time, and peak RSS.  The **complete step-degree sequence and every F4 matrix dimension** for every
+cell are in `planted_results.tsv`; all six pairwise arm comparisons, including full-sequence equality,
+are in `planted_pairwise.tsv`.  First-fall degree and field multiplications remain `NA` because
+msolve does not expose them.
+
+| m | B | arm | status | recovered | dmax | rounds | max matrix | rows | zero red. | pairs | matrix work | ext s | msolve s | peak KiB |
+|---:|---:|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 4 | map | finite | yes | 6 | 5 | 17 x 15 | 46 | 12 | 22 | 899 | 0.077672 | 0.010000 | 7440 |
+| 2 | 4 | interval | finite | yes | 6 | 5 | 17 x 15 | 46 | 12 | 22 | 899 | 0.025046 | 0.000000 | 7328 |
+| 2 | 4 | random | finite | yes | 6 | 5 | 17 x 15 | 46 | 12 | 22 | 899 | 0.026707 | 0.000000 | 7540 |
+| 2 | 4 | control | finite | yes | 6 | 5 | 17 x 15 | 48 | 12 | 23 | 911 | 0.048005 | 0.000000 | 7520 |
+| 3 | 4 | map | unfinished_nongeneric | no | 12 | 10 | 62 x 125 | 353 | 117 | 175 | 44962 | 0.056503 | 0.000000 | 7496 |
+| 3 | 4 | interval | unfinished_nongeneric | no | 12 | 10 | 62 x 125 | 353 | 117 | 175 | 44962 | 0.035801 | 0.000000 | 7456 |
+| 3 | 4 | random | unfinished_nongeneric | no | 12 | 10 | 62 x 125 | 353 | 117 | 175 | 44962 | 0.027644 | 0.000000 | 7364 |
+| 3 | 4 | control | finite | yes | 12 | 10 | 62 x 125 | 377 | 124 | 187 | 45352 | 0.020984 | 0.000000 | 7424 |
+| 2 | 6 | map | finite | yes | 8 | 7 | 21 x 27 | 78 | 20 | 38 | 2409 | 0.022407 | 0.000000 | 7408 |
+| 2 | 6 | interval | finite | yes | 8 | 7 | 21 x 27 | 78 | 20 | 38 | 2409 | 0.024663 | 0.000000 | 7456 |
+| 2 | 6 | random | finite | yes | 8 | 7 | 21 x 27 | 78 | 20 | 38 | 2409 | 0.026458 | 0.000000 | 7500 |
+| 2 | 6 | control | finite | yes | 8 | 7 | 21 x 27 | 80 | 20 | 39 | 2421 | 0.025263 | 0.000000 | 7436 |
+| 3 | 6 | map | unfinished_nongeneric | no | 14 | 19 | 307 x 310 | 1053 | 326 | 525 | 497582 | 0.038887 | 0.010000 | 7480 |
+| 3 | 6 | interval | unfinished_nongeneric | no | 14 | 19 | 307 x 310 | 1053 | 326 | 525 | 497582 | 0.036961 | 0.010000 | 7404 |
+| 3 | 6 | random | unfinished_nongeneric | no | 14 | 19 | 307 x 310 | 1053 | 326 | 525 | 497582 | 0.035736 | 0.010000 | 7456 |
+| 3 | 6 | control | finite | yes | 14 | 14 | 162 x 259 | 1215 | 402 | 606 | 291061 | 0.033367 | 0.010000 | 7412 |
+| 2 | 8 | map | finite | yes | 10 | 9 | 25 x 39 | 110 | 28 | 54 | 4879 | 0.030403 | 0.000000 | 7492 |
+| 2 | 8 | interval | finite | yes | 10 | 9 | 25 x 39 | 110 | 28 | 54 | 4879 | 0.033563 | 0.000000 | 7400 |
+| 2 | 8 | random | finite | yes | 10 | 9 | 25 x 39 | 110 | 28 | 54 | 4879 | 0.018656 | 0.000000 | 7556 |
+| 2 | 8 | control | finite | yes | 10 | 9 | 25 x 39 | 112 | 28 | 55 | 4891 | 0.025355 | 0.010000 | 7572 |
+| 3 | 8 | map | unfinished_nongeneric | no | 16 | 67 | 521 x 524 | 1157 | 247 | 571 | 1753781 | 0.075149 | 0.040000 | 7448 |
+| 3 | 8 | interval | unfinished_nongeneric | no | 16 | 67 | 521 x 524 | 1151 | 245 | 568 | 1753645 | 0.160037 | 0.120000 | 7420 |
+| 3 | 8 | random | unfinished_nongeneric | no | 16 | 67 | 521 x 524 | 1157 | 247 | 571 | 1753781 | 0.033610 | 0.020000 | 7528 |
+| 3 | 8 | control | finite | yes | 16 | 31 | 439 x 437 | 1677 | 423 | 835 | 1614262 | 0.147521 | 0.120000 | 7428 |
+
+No planted cell exceeded **0.160037 seconds** external wall time or **7,572 KiB** peak RSS.  The
+20-minute/16-GiB stop rule was never approached.  No failed planted cell was rerun with genericity
+repair or altered mathematical input.
+
+**Satisfiable-regime verdict:** negative for completed m=2; no F4/Gröbner map advantage at m=3, but
+inconclusive for full m=3 successful-solve cost because all nine real recovery gates fail.  Combined
+with the original unsuccessful-attempt null, there is still no measured map-base speedup, while the
+m=3 parametrization limitation is explicit.
+
 ## Files and reproduction
 
-- `PLAN.md`: frozen hypothesis, cells, metrics, falsifier, and stop rule.
-- `cover.rs`: exact arithmetic, polynomial/resultant generation, validation, runner, parser,
-  relation diagnostic, and analysis.  No external crates.
-- `validation.txt`, `bases.tsv`, `systems.tsv`: setup and validation records.
-- `inputs/*.ms`, `logs/*.log`, `logs/*.status`, `time/*.time`, `outputs/*.out`: all raw cells.
-- `results.tsv`: complete parsed per-cell metrics, including full step-degree sequences.
-- `relation_counts.tsv`: post-run exact group-law diagnostic.
-- `ratios.tsv`, `slopes.tsv`: matched ratios and descriptive slopes.
+- `PLAN.md` and `PLAN_PLANTED.md`: frozen original and planted-relation protocols.
+- `cover.rs`: original exact arithmetic, polynomial/resultant generation, validation, runner,
+  parser, relation diagnostic, and analysis.  `planted.rs`: planted construction, conditioned
+  control, recovery verification, runner, parser, and pairwise analysis.  No external crates.
+- `validation.txt`, `bases.tsv`, `systems.tsv`: original setup and validation records.
+- `inputs/*.ms`, `logs/*.log`, `logs/*.status`, `time/*.time`, `outputs/*.out`: original raw cells.
+- `results.tsv`: original parsed metrics, including full step-degree sequences.
+- `relation_counts.tsv`: original post-run exact group-law diagnostic.
+- `ratios.tsv`, `slopes.tsv`: original matched ratios and descriptive slopes.
+- `planted_systems.tsv`, `planted_validation.txt`: planted points, targets, supports, and certificates.
+- `planted_inputs/`, `planted_logs/`, `planted_time/`, `planted_outputs/`: all 24 planted raw cells.
+- `planted_results.tsv`: planted metrics, recovery flags, full degree sequences, and full matrix
+  sequences.  `planted_pairwise.tsv`, `planted_ratios.tsv`, `planted_slopes.tsv`: matched analyses.
+  `planted_table.md` and `planted_run_summary.txt` are generated audit summaries.
 - `symbolic_check.py`, `symbolic_check.txt`: independent symbolic-check material; not used as an
   experiment implementation or solver.
 
@@ -188,8 +346,12 @@ rustc -O cover.rs -o cover
 ./cover parse
 ./cover relations
 ./cover analyze
+./cover planted-generate
+./cover planted-run
+./cover planted-parse
+./cover planted-analyze
 ```
 
-The runner refuses to overwrite existing cell logs.  The genuine genus-2 Mumford/Cantor stretch was
-**not attempted**; the primary induced-base experiment is complete and did not justify displacing
-it with the stretch.
+Both runners refuse to overwrite existing cell logs.  The genuine genus-2 Mumford/Cantor stretch was
+**not attempted**.  The original primary run and all planted F4/Gröbner computations are complete;
+the nine planted real m=3 rational parametrizations remain explicitly unfinished as documented.
