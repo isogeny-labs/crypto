@@ -67,6 +67,46 @@ command that computes the count into a scratch region (array >= 3 / scalar >=
 10) and writes only scalar 3. Which of the two the v2 tree provides is the
 next concrete bridge step.
 
+## The decision command EXISTS (iteration 64): lookCmd + flipCmd (v1)
+
+The iteration-63 resolution left "the next concrete bridge step" as constructing
+a decision command. Iteration 64 finds it already exists in the v1 tree:
+
+- `lookCmd` (L92_LookOk.lean:52): `dispatch (fun l => dtree (probesL l) (tabAns m l)) T0`
+  — a decision tree over the instance patterns, with the leaf `tabAns`
+  (L92_Look.lean:57) returning `[0 < Zc]` as a bit (`if 0 < Zc then 0 else 1`).
+- `look_spec` (L92_LookOk.lean:54): on a `FrameIn r (redInp x tau)` state with
+  `len < T0`, `lookCmd (r+1) T0` leaves `sc 3 = (if 0 < Zc (r+1) x tau then 0
+  else 1)` at cost `<= 38*T0 + 1` — for ARBITRARY tau (the extension queries),
+  not just tau = pre x.
+- `lookCmd` only READS the arrays (dtree uses `rd`; dispatch/dtree write only
+  scalars 3, 20, 21, 22 — all >= 10 except the answer scalar 3), so it
+  SATISFIES `Keep` (arrays 0,1,2 + scalars < 10 except 3 preserved).
+- `flipCmd` (L70_Wrap.lean): `ifZero 3 (setK 3 1) (setK 3 0)` — flips scalar 3,
+  turning the zero-test convention (`0 if 0 < Zc`) into the ZSpec convention
+  (`1 if 0 < Zc`).
+
+So `lookCmd` + `flipCmd` is a decision command that determines `0 < Zc m x tau`
+into scalar 3 at cost `<= 38*T0 + 3` (linear in L, hence subexponential — hT's
+cost bound is satisfiable) while respecting `Keep`.
+
+**The remaining piece — the state convention.** `lookCmd` runs on a `FrameIn`
+state (arrays 0,1,2,4,5,9,6 hold the instance components p,a,b,xR,yR,|tau|,tau,
+L72's layout, set up by checkC + frameW'), but the ZSpec contract runs on a
+`Conf` state (array 0 = startingMemory(encB x), array 1 = tau). The bridge must
+reconcile them: either the driver supplies a `FrameIn` state, or the oracle
+frames the `Conf` state (checkC + frameW') — and frameW' writes arrays 0..11,
+clobbering the Conf state's array 0 (encB x) and array 1 (tau), so the framing
+must preserve/restore them (or the framing is done once, outside the per-round
+oracle). Resolving this is the next concrete step.
+
+Note the v1/v2 split: the v1 tree has `lookCmd` (tabAns, the DECISION [0 < Zc]);
+the v2 tree has `lookCnt` (tabCnt, the COUNT Zc) used by the counting engine
+`ccCmd`. Both use the same `Zc m` — the decision (lookCmd) is the count's
+positivity, so they are consistent; the review's "the v2 tree has no ZSpec
+mention" is about the v2 counting engine, while the v1 `lookCmd` is the
+decision command the driver's ZSpec oracle needs.
+
 The CCSpec is restated below (`CCSpecV1`) with v1-tree dependencies (Gx, Conf,
 outOf, Zc, encodeNat are all v1/vendor).
 
