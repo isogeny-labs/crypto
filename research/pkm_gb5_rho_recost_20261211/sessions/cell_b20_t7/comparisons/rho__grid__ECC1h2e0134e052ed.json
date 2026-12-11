@@ -1,0 +1,332 @@
+{
+  "schema": "ecbench.comparison/v2",
+  "comparison_id": "ECC1h2e0134e052ed",
+  "priced_table_work": [
+    "table_insert_attempts"
+  ],
+  "resample_seed": 20261002,
+  "a": {
+    "session_id": "ECBS1h4a485b9e9e63",
+    "arm": "rho",
+    "method_id": "ECM1hefea4e0ebe79",
+    "method": "rho.negation",
+    "measured": 5,
+    "verified": 5,
+    "statuses": {
+      "verified": 5
+    },
+    "mean_s": 1.1882176404386668,
+    "mean_ratio_to_floor": 1.3407600314463783,
+    "lower_bound": true,
+    "deterministic": true,
+    "censored": 0,
+    "tail": {
+      "runs": 5,
+      "median_s": 1.2713775610263998,
+      "max_s": 2.217034346707809,
+      "max_over_median": 1.74380484182682,
+      "top_run_share": 0.37316974117457524,
+      "top_run_id": "ECM1hefea4e0ebe79W56d3b2443e55R1",
+      "heavy_tail": false
+    },
+    "unpriced_counts": {
+      "canonicalisations_uncharged": 4659
+    },
+    "table_work_counts": {
+      "jump_selections": 8711
+    }
+  },
+  "b": {
+    "session_id": "ECBS1h4a485b9e9e63",
+    "arm": "grid",
+    "method_id": "ECM1h768fa8c1eb67",
+    "method": "ic.pipeline",
+    "measured": 5,
+    "verified": 5,
+    "statuses": {
+      "verified": 5
+    },
+    "mean_s": 5.905454901257536,
+    "mean_ratio_to_floor": 6.6635922828010905,
+    "lower_bound": true,
+    "deterministic": true,
+    "censored": 0,
+    "tail": {
+      "runs": 5,
+      "median_s": 3.706451124644894,
+      "max_s": 10.405406440051802,
+      "max_over_median": 2.8073772161365596,
+      "top_run_share": 0.3523998274150235,
+      "top_run_id": "ECM1h768fa8c1eb67W7c6e74e3e616R1",
+      "heavy_tail": false
+    },
+    "unpriced_counts": {
+      "legendre_symbols_uncharged": 1528,
+      "pkm_grid_fp_mults_uncharged": 2554160768,
+      "row_ops_uncharged": 16858,
+      "solver_F_p_multiplications_(grid)_uncharged": 0,
+      "sqrt_solves_uncharged": 776,
+      "target_guard_probes_uncharged": 877,
+      "velu_evaluations_uncharged": 70
+    }
+  },
+  "workloads": [
+    {
+      "workload_id": "W2e86d247a706",
+      "slug": "icv1-fp20-t295-0b0b7f8b",
+      "r": 895709,
+      "floor_s": 0.8862269254527579,
+      "pairs": 1,
+      "a_mean_s": 0.47758971524595656,
+      "b_mean_s": 3.5776964066876302,
+      "ratio_b_over_a": 7.491150442477876,
+      "censored_pairs": 0
+    },
+    {
+      "workload_id": "W2ea0d070fd50",
+      "slug": "icv1-fp20-t1453-7d7dff22",
+      "r": 913279,
+      "floor_s": 0.8862269254527579,
+      "pairs": 1,
+      "a_mean_s": 1.2713775610263998,
+      "b_mean_s": 3.1747814980692155,
+      "ratio_b_over_a": 2.497119341563786,
+      "censored_pairs": 0
+    },
+    {
+      "workload_id": "W56d3b2443e55",
+      "slug": "icv1-fp20-t435-89c9ccdb",
+      "r": 804059,
+      "floor_s": 0.8862269254527579,
+      "pairs": 1,
+      "a_mean_s": 2.217034346707809,
+      "b_mean_s": 8.662939036834135,
+      "ratio_b_over_a": 3.9074446680080483,
+      "censored_pairs": 0
+    },
+    {
+      "workload_id": "W7c6e74e3e616",
+      "slug": "icv1-fp20-tm863-1878d1ef",
+      "r": 553447,
+      "floor_s": 0.8862269254527579,
+      "pairs": 1,
+      "a_mean_s": 0.5887570108180712,
+      "b_mean_s": 10.405406440051802,
+      "ratio_b_over_a": 17.67351598173516,
+      "censored_pairs": 0
+    },
+    {
+      "workload_id": "W9b5fb0edb531",
+      "slug": "icv1-fp20-tm441-2c0e8cb7",
+      "r": 1019819,
+      "floor_s": 0.8862269254527579,
+      "pairs": 1,
+      "a_mean_s": 1.386329568395098,
+      "b_mean_s": 3.706451124644894,
+      "ratio_b_over_a": 2.6735714285714285,
+      "censored_pairs": 0
+    }
+  ],
+  "curves": [
+    {
+      "slug": "icv1-fp20-t1453-7d7dff22",
+      "log2_r": 19.800696134676905,
+      "workloads": 1,
+      "pairs": 1,
+      "ratio_b_over_a": 2.497119341563786,
+      "ci95": null,
+      "ci_method": "within_t",
+      "indicative": true,
+      "censored_pairs": 0,
+      "ci95_bootstrap": [
+        2.497119341563786,
+        2.497119341563786
+      ]
+    },
+    {
+      "slug": "icv1-fp20-t295-0b0b7f8b",
+      "log2_r": 19.77267057675736,
+      "workloads": 1,
+      "pairs": 1,
+      "ratio_b_over_a": 7.491150442477876,
+      "ci95": null,
+      "ci_method": "within_t",
+      "indicative": true,
+      "censored_pairs": 0,
+      "ci95_bootstrap": [
+        7.491150442477876,
+        7.491150442477876
+      ]
+    },
+    {
+      "slug": "icv1-fp20-t435-89c9ccdb",
+      "log2_r": 19.6169418413689,
+      "workloads": 1,
+      "pairs": 1,
+      "ratio_b_over_a": 3.9074446680080483,
+      "ci95": null,
+      "ci_method": "within_t",
+      "indicative": true,
+      "censored_pairs": 0,
+      "ci95_bootstrap": [
+        3.9074446680080483,
+        3.9074446680080483
+      ]
+    },
+    {
+      "slug": "icv1-fp20-tm441-2c0e8cb7",
+      "log2_r": 19.95988169115444,
+      "workloads": 1,
+      "pairs": 1,
+      "ratio_b_over_a": 2.6735714285714285,
+      "ci95": null,
+      "ci_method": "within_t",
+      "indicative": true,
+      "censored_pairs": 0,
+      "ci95_bootstrap": [
+        2.6735714285714285,
+        2.6735714285714285
+      ]
+    },
+    {
+      "slug": "icv1-fp20-tm863-1878d1ef",
+      "log2_r": 19.078085640588675,
+      "workloads": 1,
+      "pairs": 1,
+      "ratio_b_over_a": 17.67351598173516,
+      "ci95": null,
+      "ci_method": "within_t",
+      "indicative": true,
+      "censored_pairs": 0,
+      "ci95_bootstrap": [
+        17.67351598173516,
+        17.67351598173516
+      ]
+    }
+  ],
+  "ops": {
+    "status": "ok",
+    "unit": "ecbench.gae",
+    "ratio_b_over_a": 4.970011132874071,
+    "ci95": [
+      1.9076879438151306,
+      12.948140046161514
+    ],
+    "ci_method": "linearised_t",
+    "pairs": 5,
+    "unpaired_runs": 0,
+    "same_seeds": true,
+    "same_session": true,
+    "pooled_curves": 5,
+    "bounded": true,
+    "resamples": 4000,
+    "workloads": 5,
+    "dof": 4.0,
+    "indicative": false,
+    "interval_scope": "workloads",
+    "ci95_bootstrap": [
+      2.9602568141427312,
+      10.60560562921119
+    ],
+    "ci_bootstrap_method": "cluster",
+    "censored_pairs": 0,
+    "verified_only_ratio": 4.970011132874071,
+    "band": {
+      "weights": [
+        0.0,
+        0.1,
+        1.0
+      ],
+      "ratio_b_over_a": [
+        4.970011132874071,
+        37764.33111756506,
+        137065.11090408085
+      ],
+      "order": "grid > rho at every weight",
+      "pairs": 5,
+      "note": "point ratios of totals; rank only where the order holds at every weight; counted table work priced in U with the unpriced counters: table_insert_attempts",
+      "priced_table_work": [
+        "table_insert_attempts"
+      ]
+    }
+  },
+  "wall": {
+    "status": "admitted",
+    "reasons": [
+      "no pair of arms runs one method: no A/A noise floor or bias correction"
+    ],
+    "required_level": "L0",
+    "pairs": 5,
+    "pairs_below_level": 0,
+    "median_ratio": 6121.564256689792,
+    "ci95": [
+      520.0522015218016,
+      3504.116292413986
+    ],
+    "aa_arms": null,
+    "aa_pairs": 0,
+    "aa_median_ratio": null,
+    "aa_ci95": null,
+    "outside_noise": null,
+    "ratio_b_over_a": 1349.9345881405907,
+    "ns_per_gae_a": 270.99799745130167,
+    "ns_per_gae_b": 365829.5700763478,
+    "ns_per_gae_upper_bound_arms": [
+      "rho",
+      "grid"
+    ],
+    "ci_method": "linearised_t_pairs",
+    "dof": 4.0,
+    "total_wall_ratio": 6309.033451073229,
+    "total_wall_ci95": [
+      5357.465792428545,
+      7429.614043082452
+    ],
+    "method_call_wall_ratio": 4434.626487021436,
+    "method_call_wall_ci95": [
+      3700.5202965451426,
+      5314.364063278468
+    ],
+    "method_call_wall_ci95_bootstrap": [
+      3922.997005889514,
+      4935.532095043824
+    ],
+    "process_wall_ratio": 376.760293737489,
+    "process_wall_ci95": [
+      252.12370377388206,
+      563.0106047643415
+    ],
+    "process_wall_ci95_bootstrap": [
+      298.54225771183604,
+      488.35795502648494
+    ],
+    "self_aa": false,
+    "legacy_ci95": [
+      6121.564256689792,
+      6121.564256689792
+    ]
+  },
+  "quality": {
+    "score": 0,
+    "rubric": "average paired isolation points (L0=0, L1=40, L2=75, L3=90); +10 only for an L2-or-higher A/A 95% interval containing 1 within [0.9,1.1]",
+    "paired_attempts": 5,
+    "verified_pairs": 5,
+    "admitted_pairs": 0,
+    "levels": {
+      "L0": 5
+    },
+    "p95_foreign_busy_percent": null,
+    "p95_run_queue_percent": 0.004596015620133099,
+    "contention_observed_runs": 0,
+    "notes": [
+      "A/A bonus unavailable: the spec permits wall runs below L2",
+      "contention telemetry is incomplete"
+    ]
+  },
+  "verdict": "ops (ok): grid / rho = 4.9700 [1.908, 12.948] (linearised_t, df 4) over 5 pairs on 5 workloads, 5 curve(s), diagnostic only (unpriced work; ratio does not bound full cost); band (w=0: 4.9700, w=0.1: 37764.3311, w=1: 137065.1109): grid > rho at every weight; wall: admitted ns/GAE grid/rho 1349.9346 [520.052, 3504.116], no admitted A/A: not corrected for bias, noise test unavailable; end-to-end wall 6309.0335 [5357.466, 7429.614]; ns/GAE of rho, grid is an upper bound on its cost per operation (GAE is a lower bound)",
+  "legacy_comparison_id": "ECC1h77cd72347e6f",
+  "a_session_status": "complete",
+  "b_session_status": "complete",
+  "allow_interrupted": false,
+  "admissible": true
+}

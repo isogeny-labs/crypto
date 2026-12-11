@@ -1,0 +1,8 @@
+{"schema":"ecbench.spec/v1","label":"gb5 cell_b20_t7","description":"GB-5 distance-to-rho: pkm-semaev vs rho.negation, complete solves",
+ "workloads":{"curves":[{"kind":"prime_search","bits":20,"seed":101},{"kind":"prime_search","bits":20,"seed":202},{"kind":"prime_search","bits":20,"seed":303},{"kind":"prime_search","bits":20,"seed":404},{"kind":"prime_search","bits":20,"seed":505}],"target_seed":20261211,"targets_per_curve":1},
+ "measurement":{"isolation_required":"L0","order":"alternate_measured","rounds":1,"seed":5,"timeout_seconds":1800,"warmup":0},
+ "arms":[
+  {"name":"rho","role":"reference","method":{"id":"rho.negation"}},
+  {"name":"grid","role":"candidate","method":{"id":"ic.pipeline","params":{"factor_base":"prime-isogeny:t=7,seed=0,aux=ordinary","oracle":"pkm-semaev:m=3,engine=exhaustive","targets":"walk","max_trials":"50000000","solver_budget_seconds":"0"}}},
+  {"name":"resgcd_hn","role":"candidate","method":{"id":"ic.pipeline","params":{"factor_base":"prime-isogeny:t=7,seed=0,aux=ordinary","oracle":"pkm-semaev:m=3,engine=resgcd,gcd=half,mul=ntt","targets":"walk","max_trials":"50000000","solver_budget_seconds":"0"}}}
+ ]}

@@ -1,0 +1,928 @@
+{
+ "weights": [
+  0.0,
+  0.1,
+  1.0
+ ],
+ "note": "distance to rho = S_arm(w) / S_rho(w); S is ecbench GAE cost vs the matched rho floor. w=0 gives pkm-semaev's oracle field-mults away free; w=1 prices them at 1 GAE each. All cells pre-asymptotic (log2 r < 2^25 calibrated range): S has not reached its constant.",
+ "per_curve": [
+  {
+   "curve": "icv1-fp14-t81-2080312b",
+   "bits": 14,
+   "log2_r": 13.988,
+   "arm": "grid",
+   "dist_w0": 11.623,
+   "dist_w0_1": 2080.154,
+   "dist_w1": 10848.464,
+   "s_arm": [
+    12.582,
+    2504.592,
+    24932.689
+   ],
+   "s_rho": [
+    1.082,
+    1.204,
+    2.298
+   ],
+   "native_sum_arm": 3176996,
+   "charged_sum_arm": 1604.0
+  },
+  {
+   "curve": "icv1-fp14-t99-3205a970",
+   "bits": 14,
+   "log2_r": 13.061,
+   "arm": "grid",
+   "dist_w0": 17.049,
+   "dist_w0_1": 1547.647,
+   "dist_w1": 9101.887,
+   "s_arm": [
+    18.815,
+    1848.569,
+    18316.361
+   ],
+   "s_rho": [
+    1.104,
+    1.194,
+    2.012
+   ],
+   "native_sum_arm": 1691212,
+   "charged_sum_arm": 1739.0
+  },
+  {
+   "curve": "icv1-fp14-tm137-d5303eea",
+   "bits": 14,
+   "log2_r": 13.817,
+   "arm": "grid",
+   "dist_w0": 7.477,
+   "dist_w0_1": 539.078,
+   "dist_w1": 2103.58,
+   "s_arm": [
+    20.353,
+    1769.417,
+    17510.995
+   ],
+   "s_rho": [
+    2.722,
+    3.282,
+    8.324
+   ],
+   "native_sum_arm": 2101135,
+   "charged_sum_arm": 2445.0
+  },
+  {
+   "curve": "icv1-fp14-tm167-be8b0234",
+   "bits": 14,
+   "log2_r": 13.78,
+   "arm": "grid",
+   "dist_w0": 6.583,
+   "dist_w0_1": 555.938,
+   "dist_w1": 2259.508,
+   "s_arm": [
+    14.761,
+    1483.797,
+    14705.123
+   ],
+   "s_rho": [
+    2.242,
+    2.669,
+    6.508
+   ],
+   "native_sum_arm": 1742589,
+   "charged_sum_arm": 1751.0
+  },
+  {
+   "curve": "icv1-fp14-tm65-12167ffe",
+   "bits": 14,
+   "log2_r": 13.839,
+   "arm": "grid",
+   "dist_w0": 43.426,
+   "dist_w0_1": 2398.459,
+   "dist_w1": 15335.851,
+   "s_arm": [
+    33.717,
+    1981.115,
+    19507.699
+   ],
+   "s_rho": [
+    0.776,
+    0.826,
+    1.272
+   ],
+   "native_sum_arm": 2357639,
+   "charged_sum_arm": 4082.0
+  },
+  {
+   "curve": "icv1-fp14-t81-2080312b",
+   "bits": 14,
+   "log2_r": 13.988,
+   "arm": "resgcd_hn",
+   "dist_w0": 11.623,
+   "dist_w0_1": 17099.49,
+   "dist_w1": 89533.382,
+   "s_arm": [
+    12.582,
+    20588.503,
+    205771.794
+   ],
+   "s_rho": [
+    1.082,
+    1.204,
+    2.298
+   ],
+   "native_sum_arm": 26231677,
+   "charged_sum_arm": 1604.0
+  },
+  {
+   "curve": "icv1-fp14-t99-3205a970",
+   "bits": 14,
+   "log2_r": 13.061,
+   "arm": "resgcd_hn",
+   "dist_w0": 17.049,
+   "dist_w0_1": 12660.987,
+   "dist_w1": 75064.941,
+   "s_arm": [
+    18.815,
+    15122.773,
+    151058.403
+   ],
+   "s_rho": [
+    1.104,
+    1.194,
+    2.012
+   ],
+   "native_sum_arm": 13960340,
+   "charged_sum_arm": 1739.0
+  },
+  {
+   "curve": "icv1-fp14-tm137-d5303eea",
+   "bits": 14,
+   "log2_r": 13.817,
+   "arm": "resgcd_hn",
+   "dist_w0": 7.477,
+   "dist_w0_1": 4405.477,
+   "dist_w1": 17348.789,
+   "s_arm": [
+    20.353,
+    14460.105,
+    144417.875
+   ],
+   "s_rho": [
+    2.722,
+    3.282,
+    8.324
+   ],
+   "native_sum_arm": 17346344,
+   "charged_sum_arm": 2445.0
+  },
+  {
+   "curve": "icv1-fp14-tm167-be8b0234",
+   "bits": 14,
+   "log2_r": 13.78,
+   "arm": "resgcd_hn",
+   "dist_w0": 6.583,
+   "dist_w0_1": 4548.886,
+   "dist_w1": 18634.734,
+   "s_arm": [
+    14.761,
+    12140.973,
+    121276.883
+   ],
+   "s_rho": [
+    2.242,
+    2.669,
+    6.508
+   ],
+   "native_sum_arm": 14384264,
+   "charged_sum_arm": 1751.0
+  },
+  {
+   "curve": "icv1-fp14-tm65-12167ffe",
+   "bits": 14,
+   "log2_r": 13.839,
+   "arm": "resgcd_hn",
+   "dist_w0": 43.426,
+   "dist_w0_1": 19502.324,
+   "dist_w1": 126399.909,
+   "s_arm": [
+    33.717,
+    16108.824,
+    160784.781
+   ],
+   "s_rho": [
+    0.776,
+    0.826,
+    1.272
+   ],
+   "native_sum_arm": 19461504,
+   "charged_sum_arm": 4082.0
+  },
+  {
+   "curve": "icv1-fp16-t17-b7475692",
+   "bits": 16,
+   "log2_r": 15.321,
+   "arm": "grid",
+   "dist_w0": 3.694,
+   "dist_w0_1": 1996.94,
+   "dist_w1": 8735.258,
+   "s_arm": [
+    6.92,
+    4362.651,
+    43564.236
+   ],
+   "s_rho": [
+    1.873,
+    2.185,
+    4.987
+   ],
+   "native_sum_arm": 8812475,
+   "charged_sum_arm": 1400.0
+  },
+  {
+   "curve": "icv1-fp16-t301-63ef3fb5",
+   "bits": 16,
+   "log2_r": 15.282,
+   "arm": "grid",
+   "dist_w0": 6.153,
+   "dist_w0_1": 1132.989,
+   "dist_w1": 5429.539,
+   "s_arm": [
+    9.495,
+    1986.416,
+    19778.697
+   ],
+   "s_rho": [
+    1.543,
+    1.753,
+    3.643
+   ],
+   "native_sum_arm": 3945380,
+   "charged_sum_arm": 1895.0
+  },
+  {
+   "curve": "icv1-fp16-t309-3a3224db",
+   "bits": 16,
+   "log2_r": 15.276,
+   "arm": "grid",
+   "dist_w0": 2.91,
+   "dist_w0_1": 605.306,
+   "dist_w1": 2486.669,
+   "s_arm": [
+    6.793,
+    1679.076,
+    16729.623
+   ],
+   "s_rho": [
+    2.335,
+    2.774,
+    6.728
+   ],
+   "native_sum_arm": 3330783,
+   "charged_sum_arm": 1353.0
+  },
+  {
+   "curve": "icv1-fp16-t77-de9dec7f",
+   "bits": 16,
+   "log2_r": 15.596,
+   "arm": "grid",
+   "dist_w0": 4.764,
+   "dist_w0_1": 1600.056,
+   "dist_w1": 7951.819,
+   "s_arm": [
+    6.164,
+    2331.403,
+    23258.549
+   ],
+   "s_rho": [
+    1.294,
+    1.457,
+    2.925
+   ],
+   "native_sum_arm": 5175262,
+   "charged_sum_arm": 1372.0
+  },
+  {
+   "curve": "icv1-fp16-tm1-881d0a11",
+   "bits": 16,
+   "log2_r": 15.591,
+   "arm": "grid",
+   "dist_w0": 6.379,
+   "dist_w0_1": 4148.095,
+   "dist_w1": 25233.194,
+   "s_arm": [
+    6.431,
+    4502.968,
+    44971.798
+   ],
+   "s_rho": [
+    1.008,
+    1.086,
+    1.782
+   ],
+   "native_sum_arm": 9990916,
+   "charged_sum_arm": 1429.0
+  },
+  {
+   "curve": "icv1-fp16-t17-b7475692",
+   "bits": 16,
+   "log2_r": 15.321,
+   "arm": "resgcd_hn",
+   "dist_w0": 3.694,
+   "dist_w0_1": 16468.441,
+   "dist_w1": 72128.75,
+   "s_arm": [
+    6.92,
+    35978.079,
+    359718.51
+   ],
+   "s_rho": [
+    1.873,
+    2.185,
+    4.987
+   ],
+   "native_sum_arm": 72776509,
+   "charged_sum_arm": 1400.0
+  },
+  {
+   "curve": "icv1-fp16-t301-63ef3fb5",
+   "bits": 16,
+   "log2_r": 15.282,
+   "arm": "resgcd_hn",
+   "dist_w0": 6.153,
+   "dist_w0_1": 9316.771,
+   "dist_w1": 44817.506,
+   "s_arm": [
+    9.495,
+    16334.644,
+    163260.979
+   ],
+   "s_rho": [
+    1.543,
+    1.753,
+    3.643
+   ],
+   "native_sum_arm": 32580432,
+   "charged_sum_arm": 1895.0
+  },
+  {
+   "curve": "icv1-fp16-t309-3a3224db",
+   "bits": 16,
+   "log2_r": 15.276,
+   "arm": "resgcd_hn",
+   "dist_w0": 2.91,
+   "dist_w0_1": 4980.206,
+   "dist_w1": 20524.971,
+   "s_arm": [
+    6.793,
+    13814.749,
+    138086.358
+   ],
+   "s_rho": [
+    2.335,
+    2.774,
+    6.728
+   ],
+   "native_sum_arm": 27502108,
+   "charged_sum_arm": 1353.0
+  },
+  {
+   "curve": "icv1-fp16-t77-de9dec7f",
+   "bits": 16,
+   "log2_r": 15.596,
+   "arm": "resgcd_hn",
+   "dist_w0": 4.764,
+   "dist_w0_1": 13182.132,
+   "dist_w1": 65648.704,
+   "s_arm": [
+    6.164,
+    19207.363,
+    192018.155
+   ],
+   "s_rho": [
+    1.294,
+    1.457,
+    2.925
+   ],
+   "native_sum_arm": 42735934,
+   "charged_sum_arm": 1372.0
+  },
+  {
+   "curve": "icv1-fp16-tm1-881d0a11",
+   "bits": 16,
+   "log2_r": 15.591,
+   "arm": "resgcd_hn",
+   "dist_w0": 6.379,
+   "dist_w0_1": 34213.969,
+   "dist_w1": 208361.699,
+   "s_arm": [
+    6.431,
+    37141.001,
+    371352.124
+   ],
+   "s_rho": [
+    1.008,
+    1.086,
+    1.782
+   ],
+   "native_sum_arm": 82509804,
+   "charged_sum_arm": 1429.0
+  },
+  {
+   "curve": "icv1-fp18-t255-5b3b363c",
+   "bits": 18,
+   "log2_r": 17.764,
+   "arm": "grid",
+   "dist_w0": 5.014,
+   "dist_w0_1": 16470.891,
+   "dist_w1": 62836.445,
+   "s_arm": [
+    7.801,
+    31256.473,
+    312494.516
+   ],
+   "s_rho": [
+    1.556,
+    1.898,
+    4.973
+   ],
+   "native_sum_arm": 147410619,
+   "charged_sum_arm": 3680.0
+  },
+  {
+   "curve": "icv1-fp18-t27-627b7c29",
+   "bits": 18,
+   "log2_r": 17.948,
+   "arm": "grid",
+   "dist_w0": 2.913,
+   "dist_w0_1": 5089.088,
+   "dist_w1": 19467.439,
+   "s_arm": [
+    4.321,
+    9197.552,
+    91936.628
+   ],
+   "s_rho": [
+    1.483,
+    1.807,
+    4.723
+   ],
+   "native_sum_arm": 46232994,
+   "charged_sum_arm": 2173.0
+  },
+  {
+   "curve": "icv1-fp18-tm113-0b47628b",
+   "bits": 18,
+   "log2_r": 17.272,
+   "arm": "grid",
+   "dist_w0": 4.484,
+   "dist_w0_1": 8290.228,
+   "dist_w1": 34074.154,
+   "s_arm": [
+    5.332,
+    11723.268,
+    117184.693
+   ],
+   "s_rho": [
+    1.189,
+    1.414,
+    3.439
+   ],
+   "native_sum_arm": 46611322,
+   "charged_sum_arm": 2121.0
+  },
+  {
+   "curve": "icv1-fp18-tm527-77744d60",
+   "bits": 18,
+   "log2_r": 17.212,
+   "arm": "grid",
+   "dist_w0": 4.733,
+   "dist_w0_1": 5008.093,
+   "dist_w1": 19654.344,
+   "s_arm": [
+    7.008,
+    8953.252,
+    89469.447
+   ],
+   "s_rho": [
+    1.481,
+    1.788,
+    4.552
+   ],
+   "native_sum_arm": 34864076,
+   "charged_sum_arm": 2731.0
+  },
+  {
+   "curve": "icv1-fp18-tm563-41f43711",
+   "bits": 18,
+   "log2_r": 17.406,
+   "arm": "grid",
+   "dist_w0": 5.093,
+   "dist_w0_1": 9216.392,
+   "dist_w1": 35869.456,
+   "s_arm": [
+    7.638,
+    16740.206,
+    167333.313
+   ],
+   "s_rho": [
+    1.5,
+    1.816,
+    4.665
+   ],
+   "native_sum_arm": 69727040,
+   "charged_sum_arm": 3183.0
+  },
+  {
+   "curve": "icv1-fp18-t255-5b3b363c",
+   "bits": 18,
+   "log2_r": 17.764,
+   "arm": "resgcd_hn",
+   "dist_w0": 5.014,
+   "dist_w0_1": 118996.782,
+   "dist_w1": 454060.559,
+   "s_arm": [
+    7.801,
+    225817.752,
+    2258107.307
+   ],
+   "s_rho": [
+    1.556,
+    1.898,
+    4.973
+   ],
+   "native_sum_arm": 1065222392,
+   "charged_sum_arm": 3680.0
+  },
+  {
+   "curve": "icv1-fp18-t27-627b7c29",
+   "bits": 18,
+   "log2_r": 17.948,
+   "arm": "resgcd_hn",
+   "dist_w0": 2.913,
+   "dist_w0_1": 36759.109,
+   "dist_w1": 140666.94,
+   "s_arm": [
+    4.321,
+    66435.043,
+    664311.538
+   ],
+   "s_rho": [
+    1.483,
+    1.807,
+    4.723
+   ],
+   "native_sum_arm": 334081810,
+   "charged_sum_arm": 2173.0
+  },
+  {
+   "curve": "icv1-fp18-tm113-0b47628b",
+   "bits": 18,
+   "log2_r": 17.272,
+   "arm": "resgcd_hn",
+   "dist_w0": 4.484,
+   "dist_w0_1": 59882.948,
+   "dist_w1": 246215.273,
+   "s_arm": [
+    5.332,
+    84680.888,
+    846760.887
+   ],
+   "s_rho": [
+    1.189,
+    1.414,
+    3.439
+   ],
+   "native_sum_arm": 336820372,
+   "charged_sum_arm": 2121.0
+  },
+  {
+   "curve": "icv1-fp18-tm527-77744d60",
+   "bits": 18,
+   "log2_r": 17.212,
+   "arm": "resgcd_hn",
+   "dist_w0": 4.733,
+   "dist_w0_1": 36164.14,
+   "dist_w1": 142012.957,
+   "s_arm": [
+    7.008,
+    64652.679,
+    646463.722
+   ],
+   "s_rho": [
+    1.481,
+    1.788,
+    4.552
+   ],
+   "native_sum_arm": 251928254,
+   "charged_sum_arm": 2731.0
+  },
+  {
+   "curve": "icv1-fp18-tm563-41f43711",
+   "bits": 18,
+   "log2_r": 17.406,
+   "arm": "resgcd_hn",
+   "dist_w0": 5.093,
+   "dist_w0_1": 66572.927,
+   "dist_w1": 259188.187,
+   "s_arm": [
+    7.638,
+    120919.825,
+    1209129.507
+   ],
+   "s_rho": [
+    1.5,
+    1.816,
+    4.665
+   ],
+   "native_sum_arm": 503858652,
+   "charged_sum_arm": 3183.0
+  },
+  {
+   "curve": "icv1-fp20-t1453-7d7dff22",
+   "bits": 20,
+   "log2_r": 19.801,
+   "arm": "grid",
+   "dist_w0": 2.497,
+   "dist_w0_1": 38409.021,
+   "dist_w1": 137670.504,
+   "s_arm": [
+    3.175,
+    60954.048,
+    609511.903
+   ],
+   "s_rho": [
+    1.271,
+    1.587,
+    4.427
+   ],
+   "native_sum_arm": 582480868,
+   "charged_sum_arm": 3034.0
+  },
+  {
+   "curve": "icv1-fp20-t295-0b0b7f8b",
+   "bits": 20,
+   "log2_r": 19.773,
+   "arm": "grid",
+   "dist_w0": 7.491,
+   "dist_w0_1": 87449.602,
+   "dist_w1": 369538.823,
+   "s_arm": [
+    3.578,
+    49240.232,
+    492370.119
+   ],
+   "s_rho": [
+    0.478,
+    0.563,
+    1.332
+   ],
+   "native_sum_arm": 465985070,
+   "charged_sum_arm": 3386.0
+  },
+  {
+   "curve": "icv1-fp20-t435-89c9ccdb",
+   "bits": 20,
+   "log2_r": 19.617,
+   "arm": "grid",
+   "dist_w0": 3.907,
+   "dist_w0_1": 23997.825,
+   "dist_w1": 83350.677,
+   "s_arm": [
+    8.663,
+    67240.975,
+    672331.78
+   ],
+   "s_rho": [
+    2.217,
+    2.802,
+    8.066
+   ],
+   "native_sum_arm": 602867682,
+   "charged_sum_arm": 7768.0
+  },
+  {
+   "curve": "icv1-fp20-tm441-2c0e8cb7",
+   "bits": 20,
+   "log2_r": 19.96,
+   "arm": "grid",
+   "dist_w0": 2.674,
+   "dist_w0_1": 32400.909,
+   "dist_w1": 115220.5,
+   "s_arm": [
+    3.706,
+    56240.968,
+    562376.32
+   ],
+   "s_rho": [
+    1.386,
+    1.736,
+    4.881
+   ],
+   "native_sum_arm": 567918103,
+   "charged_sum_arm": 3743.0
+  },
+  {
+   "curve": "icv1-fp20-tm863-1878d1ef",
+   "bits": 20,
+   "log2_r": 19.078,
+   "arm": "grid",
+   "dist_w0": 17.674,
+   "dist_w0_1": 65037.19,
+   "dist_w1": 277036.307,
+   "s_arm": [
+    10.405,
+    45031.384,
+    450220.194
+   ],
+   "s_rho": [
+    0.589,
+    0.692,
+    1.625
+   ],
+   "native_sum_arm": 334929154,
+   "charged_sum_arm": 7741.0
+  },
+  {
+   "curve": "icv1-fp20-t1453-7d7dff22",
+   "bits": 20,
+   "log2_r": 19.801,
+   "arm": "resgcd_hn",
+   "dist_w0": 2.497,
+   "dist_w0_1": 242483.916,
+   "dist_w1": 869176.026,
+   "s_arm": [
+    3.175,
+    384815.231,
+    3848123.74
+   ],
+   "s_rho": [
+    1.271,
+    1.587,
+    4.427
+   ],
+   "native_sum_arm": 3677480734,
+   "charged_sum_arm": 3034.0
+  },
+  {
+   "curve": "icv1-fp20-t295-0b0b7f8b",
+   "bits": 20,
+   "log2_r": 19.773,
+   "arm": "resgcd_hn",
+   "dist_w0": 7.491,
+   "dist_w0_1": 552077.513,
+   "dist_w1": 2333061.533,
+   "s_arm": [
+    3.578,
+    310858.187,
+    3108549.667
+   ],
+   "s_rho": [
+    0.478,
+    0.563,
+    1.332
+   ],
+   "native_sum_arm": 2941987207,
+   "charged_sum_arm": 3386.0
+  },
+  {
+   "curve": "icv1-fp20-t435-89c9ccdb",
+   "bits": 20,
+   "log2_r": 19.617,
+   "arm": "resgcd_hn",
+   "dist_w0": 3.907,
+   "dist_w0_1": 151493.381,
+   "dist_w1": 526227.192,
+   "s_arm": [
+    8.663,
+    424478.57,
+    4244707.731
+   ],
+   "s_rho": [
+    2.217,
+    2.802,
+    8.066
+   ],
+   "native_sum_arm": 3806193512,
+   "charged_sum_arm": 7768.0
+  },
+  {
+   "curve": "icv1-fp20-tm441-2c0e8cb7",
+   "bits": 20,
+   "log2_r": 19.96,
+   "arm": "resgcd_hn",
+   "dist_w0": 2.674,
+   "dist_w0_1": 204551.213,
+   "dist_w1": 727438.531,
+   "s_arm": [
+    3.706,
+    355056.649,
+    3550533.132
+   ],
+   "s_rho": [
+    1.386,
+    1.736,
+    4.881
+   ],
+   "native_sum_arm": 3585540775,
+   "charged_sum_arm": 3743.0
+  },
+  {
+   "curve": "icv1-fp20-tm863-1878d1ef",
+   "bits": 20,
+   "log2_r": 19.078,
+   "arm": "resgcd_hn",
+   "dist_w0": 17.674,
+   "dist_w0_1": 410530.803,
+   "dist_w1": 1749027.708,
+   "s_arm": [
+    10.405,
+    284249.219,
+    2842398.542
+   ],
+   "s_rho": [
+    0.589,
+    0.692,
+    1.625
+   ],
+   "native_sum_arm": 2114566758,
+   "charged_sum_arm": 7741.0
+  }
+ ],
+ "per_size_geomean": {
+  "grid_b14": {
+   "bits": 14,
+   "arm": "grid",
+   "n_curves": 5,
+   "dist_w0_geomean": 13.347,
+   "dist_w0.1_geomean": 1182.703,
+   "dist_w1_geomean": 5907.94
+  },
+  "grid_b16": {
+   "bits": 16,
+   "arm": "grid",
+   "n_curves": 5,
+   "dist_w0_geomean": 4.578,
+   "dist_w0.1_geomean": 1554.927,
+   "dist_w1_geomean": 7495.819
+  },
+  "grid_b18": {
+   "bits": 18,
+   "arm": "grid",
+   "n_curves": 5,
+   "dist_w0_geomean": 4.362,
+   "dist_w0.1_geomean": 7965.836,
+   "dist_w1_geomean": 31162.032
+  },
+  "grid_b20": {
+   "bits": 20,
+   "arm": "grid",
+   "n_curves": 5,
+   "dist_w0_geomean": 5.101,
+   "dist_w0.1_geomean": 44260.507,
+   "dist_w1_geomean": 168381.863
+  },
+  "resgcd_hn_b14": {
+   "bits": 14,
+   "arm": "resgcd_hn",
+   "n_curves": 5,
+   "dist_w0_geomean": 13.347,
+   "dist_w0.1_geomean": 9671.348,
+   "dist_w1_geomean": 48725.045
+  },
+  "resgcd_hn_b16": {
+   "bits": 16,
+   "arm": "resgcd_hn",
+   "n_curves": 5,
+   "dist_w0_geomean": 4.578,
+   "dist_w0.1_geomean": 12807.692,
+   "dist_w1_geomean": 61883.738
+  },
+  "resgcd_hn_b18": {
+   "bits": 18,
+   "arm": "resgcd_hn",
+   "n_curves": 5,
+   "dist_w0_geomean": 4.362,
+   "dist_w0.1_geomean": 57538.142,
+   "dist_w1_geomean": 225171.176
+  },
+  "resgcd_hn_b20": {
+   "bits": 20,
+   "arm": "resgcd_hn",
+   "n_curves": 5,
+   "dist_w0_geomean": 5.101,
+   "dist_w0.1_geomean": 279411.896,
+   "dist_w1_geomean": 1063065.543
+  }
+ },
+ "rank_verdicts_across_band": {
+  "grid vs resgcd_hn": {
+   "unresolved inside the band": 20
+  },
+  "grid vs rho": {
+   "rho < grid": 20
+  },
+  "resgcd_hn vs rho": {
+   "rho < resgcd_hn": 20
+  }
+ },
+ "best_engine": "grid (enumeration): grid <= resgcd_hn at every weight; strictly below once oracle mults are priced (resgcd+half+ntt overtakes the grid only near t~14, durable-host-blocked)."
+}
