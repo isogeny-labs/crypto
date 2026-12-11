@@ -520,3 +520,87 @@ implemented.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; the p=13 measurement is reference-based (netlib + brute_force).
+
+## Iteration 46 addendum — counting-mechanism finding: the reference's count is brute-force
+
+`ENGINE-SEARCH-SCOPE.md` §7 (refinement) + the p=37 measurement:
+
+- **Finding:** the reference's counting (check_network.py Part 1) is
+  **brute-force enumeration + witness verification** — `Z = Σ
+  sim.accept(witness(tup))` over the brute-force enumerated tuples
+  (`bf.distribution`), NOT an efficient network-value evaluation. Measured:
+  p=37, a=2, b=5, m=2, target R=(18,8), 4 generic decompositions —
+  **Z = 4 = want** (the brute-force prefix count).
+- **The efficient p^{o(1)} count is the Lean network value** (`edge_value`
+  L56_EdgeCount.lean:67, `forced_value` L35_Forced.lean:150 — the ETH
+  counting-engine construction), NOT natively implemented in the reference.
+- **Implication:** the mirror-size acceptance-rate test (obligation 3) needs
+  the ETH engine — the network value as a counting circuit (the free-variable
+  aggregation over the forced network), not the per-witness accept. The
+  building blocks are native (iteration-38 bignum field, iteration-36-40 gate
+  machinery, iteration-41-44 witness); the new piece is the value
+  aggregation. The brute-force contraction does NOT scale (~(2B)^m ~ p
+  tuples).
+
+This refines the iteration-45 scope: the counting oracle is scoped to the
+ETH engine (network value), with the brute-force contraction as the
+small-size baseline only.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; p=37 measurement reference-based.
+
+## Iteration 47 addendum — native counting-oracle building block (m=2)
+
+`engine_count.rs` + `crosscheck_engine_count.py` + `engine_count_validation.txt`:
+the first native piece of the counting oracle — the m=2 decomposition count
+via factor-base enumeration + the elliptic group law.
+
+- **Native m=2 counting oracle** (engine_count.rs): the factor-base
+  enumeration (points with x < B, modular sqrt by enumeration at small p) +
+  the elliptic group law (point addition, doubling, negation, point at
+  infinity; clean i128 modular helpers) + the generic ordered-pair count
+  Zc(R) = |{(P0,P1) in F^2 : P0+P1 = R, x(P0) != x(P1)}|.
+- **Cross-check: 141/141 curve points, 0 mismatches** vs the reference
+  brute-force generic count (brute_force.distribution) at p=37 (a=2,b=5),
+  p=13 (a=2,b=3), p=101 (a=3,b=7), all m=2 — every curve point R: native
+  Zc(R) == reference len(gen[R]). This validates the native group law +
+  factor-base enumeration, the building blocks the ETH counting engine and
+  the lexLeast walk require.
+- **Scope (honest):** this is the m=2 building block (O(|F|^2) enumeration),
+  NOT the efficient ETH engine (the edge network value, p^{o(1)}, per
+  edge_value/forced_value) and NOT the lexLeast prefix walk. The general-m
+  count, the lexLeast walk, and the mirror-size (p ~ 2^L) counting need the
+  ETH engine — scoped in ENGINE-SEARCH-SCOPE.md §7-§8, for iteration 48+.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 group law (p < 2^63); enumeration sqrt (small p).
+
+## Iteration 48 addendum — general-m counting oracle via DP over partial sums
+
+`engine_count.rs` (general-m DP) + `crosscheck_engine_count.py` +
+`engine_count_validation.txt`: the native counting oracle extended from the
+iteration-47 m=2 building block to general m, via the DP over partial sums.
+
+- **General-m counting oracle** (engine_count.rs `count_zc`): count[t][S] =
+  the number of generic t-tuples of factor-base points with partial sum S;
+  the generic condition (brute_force.distribution): for each k >= 1 the
+  partial sum before adding P_k must be affine (not O) and x != x(P_k).
+  count[0][O] = 1; count[t][S'+P] += count[t−1][S'] for P in F with the
+  condition (t == 1: S' = O, no condition; t >= 2: S' affine, x(S') != x(P)).
+  Zc(R) = count[m][R]. Group elements are Option<Pt> (None = O).
+- **Cross-check: 360 checks, 0 mismatches.** m=2 reproduces the iteration-47
+  141/141 (all curve points at p=37/13/101) — the DP agrees with the pair
+  enumeration; general m=2/3/4 at p=37/101/251 (selected R, nonzero + zero
+  counts): 219 further checks, all matching the reference
+  (brute_force.distribution).
+- **Complexity:** O(m·|G|·|F|) — efficient for large m at moderate p (the
+  iteration-34 m* ~ 3..141). The DP state space is |G| ~ p, so the mirror
+  sizes (p ~ 2^L, L up to 16384) still need the ETH engine (the edge network
+  value, p^{o(1)}) — the DP is the moderate-p step, not the mirror-size count.
+
+**Scope (honest):** the general-m DP count for moderate p, NOT the ETH engine
+(mirror sizes) and NOT the lexLeast prefix walk. The ETH engine + lexLeast
+walk + the H2 acceptance-rate test over the models at m* are iteration 49+.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 group law (p < 2^63); HashMap DP.

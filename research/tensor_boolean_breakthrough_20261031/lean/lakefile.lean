@@ -106,4 +106,10 @@ lean_lib TensorBoundaryBounds where
     `MachineRuntimeBlock, `MachineRuntimeWord, `MachineRuntimeQuery, `MachineRuntimeAddress, `MachineRuntimeWire, `MachineRuntimePrefix, `MachineRuntimeOperand, `MachineRuntimeGate,
     `MachineRuntimeTransfer, `MachineRuntimeStream, `MachineRuntimeNetlist, `MachineRuntimeOutput, `MachineRuntimeCompiled, `MachineRuntimeBlockReader, `MachineRuntimeInputLoader, `MachineRuntimeFlatExecutor,
     `MachineRuntimeMachine, `MachineRuntimePoint, `MachineRuntimePointSize,
+    `MachineRuntimeL76Root, `MachineRuntimeL76Compute,
+    `MachineRuntimeL76CheckPrimitives, `MachineRuntimeL76Check,
+    `MachineRuntimeL76Oracle, `MachineRuntimeL76Frame,
+    `MachineRuntimeL76OracleSpec, `MachineRuntimeL76Merge,
+    `MachineRuntimeL76Capstone, `MachineRuntimeL76Eng,
+    `MachineRuntimeL76Final, `MachineRuntimeL76Evidence,
     `ECDLPConcreteNetworkAdapter, `ECDLPFullEngineEnvelope]
