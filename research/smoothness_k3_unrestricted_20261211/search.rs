@@ -189,14 +189,11 @@ fn main() {
                     records.push((ids, first))
                 });
                 records.sort_unstable();
-                let mut data = String::from("dictionary\tfirst_miss\n");
-                for (ids, i) in &records {
-                    writeln!(
-                        data,
-                        "{}\t{i}",
-                        csv(&ids.iter().map(|&x| x as i32).collect::<Vec<_>>())
-                    )
-                    .unwrap();
+                // Both implementations enumerate the same lexicographically sorted
+                // subsets. Only one exclusion index per dictionary is needed.
+                let mut data = String::from("first_miss\n");
+                for (_, i) in &records {
+                    writeln!(data, "{i}").unwrap();
                 }
                 save(&format!("survivors-{k}"), data);
                 println!(

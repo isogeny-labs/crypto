@@ -161,14 +161,11 @@ fn verify_bound(k: usize, a: &[V], p: &[V], l: &[Vec<V>], solution: &[V]) {
     enumerate(&rows, &mut vec![], k, &mut survivors);
     let mut rejected = 0;
     let mut wins = 0;
-    for line in local(&format!("survivors-{k}")).lines().skip(1) {
-        let (ids, miss) = line.split_once('\t').unwrap();
-        let idx = nums(ids)
-            .into_iter()
-            .map(|v| v as usize)
-            .collect::<Vec<_>>();
+    let certificate = local(&format!("survivors-{k}"));
+    let mut misses = certificate.lines().skip(1);
+    for idx in survivors {
+        let miss = misses.next().expect("missing exclusion");
         assert_eq!(idx.len(), k);
-        assert!(survivors.remove(&idx));
         let d = idx.iter().map(|&i| p[i]).collect::<Vec<_>>();
         let i = miss.parse::<usize>().unwrap();
         if i == l.len() {
@@ -180,7 +177,7 @@ fn verify_bound(k: usize, a: &[V], p: &[V], l: &[Vec<V>], solution: &[V]) {
         assert!(!hit(&l[i], &d, &alphabet, &pairs));
         rejected += 1;
     }
-    assert!(survivors.is_empty());
+    assert!(misses.next().is_none());
     assert_eq!(wins, k - 3);
     println!(
         "VERIFIED k={k} clauses={} rejected={rejected} winners={wins}",
