@@ -893,3 +893,103 @@ validated against the formal `Cmd.run` semantics.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; the interpreter models the registers the engine commands use.
+
+## Iteration 56 addendum — H1: the native lookCnt execution (the counting lookup)
+
+`lookcnt_exec.rs` + `lookcnt_exec_out.txt`: the native execution of the L92
+counting lookup (lookCnt) with the iteration-48 DP Zc leaf, bound to
+lookCnt_spec — the counting mechanism is now executable natively.
+
+- **Native lookCnt execution** (lookcnt_exec.rs): the L92 counting lookup
+  lookCnt (m T0) = dispatch (fun l => dtree (probesL l) (tabCnt m l)) T0
+  (L92_Look.lean / L92_Tree.lean / L72_Init.lean). The state (stOf r i, L72):
+  sc0 = i.len; arrays 0,1,2,4,5 = bitCells(p,a,b,xR,yR) (cell 1+j = bit j,
+  little-endian); 6 = pi; 9 = bitCells(pi.length). probesL probes arrays
+  0,1,2,4,5,9,6 at cells (a, 1..ell); bval is little-endian (head = LSB);
+  decode recovers (p,a,b,xR,yR,pi); the tabCnt leaf is the iteration-48 DP Zc
+  (engine_count's count_zc). The dtree Cmd tree is a full binary tree
+  (2^|P| leaves — infeasible for |P| = 7*i.len ~ 100+), so the executor is
+  path-by-path, implementing the PROVED behaviour (dtree_run: sc3 =
+  f(probeBits), cost 5|P|+1; dispatch_run: cost 3k + leaf; lookCnt_spec:
+  cost <= 38*T0+1).
+- **Binding: 4/4 instances, ALL OK** (p=257/1009, m=2/3): (1) the
+  encode/decode round-trip (the decoded instance == the original); (2) scalar
+  3 == engine_count's Zc (the independent, iteration-48-validated binary, run
+  as a subprocess — non-circular); (3) cost <= 38*T0+1 (lookCnt_spec). The
+  binding instances use p >= 256 (Nat.size p >= 9, so FrameIn holds per
+  reads72_stOf).
+- **Scope (honest):** tau = [] only (the prefix-constrained counting — Zc with
+  a nonempty prefix — needs engine_lexleast's zc; iteration 57+). The full
+  ccCmd top-level execution (checkC/frameW'/cntBr/cntShortG — the frame
+  machinery) is the next H1 step; the lookCnt execution is the counting core.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64; the path-by-path executor implements the proved behaviour.
+
+## Iteration 57 addendum — H1: the prefix-constrained lookCnt (tau != [])
+
+`lookcnt_exec.rs` (extended) + `crosscheck_lookcnt_prefix.py` +
+`lookcnt_exec_out.txt`: the lookCnt counting lookup extended to the
+prefix-constrained count — the leaf now computes Zc(m, R, tau) via the
+iteration-51 prefix-constrained DP (engine_lexleast's zc), for tau = [] AND
+tau != [].
+
+- **Prefix-constrained leaf:** the tabCnt leaf computes Zc m (p,a,b,xR,yR,pi)
+  pi = the number of generic m-tuples whose ENCODING STRING starts with pi
+  (the instance's prefix), via the prefix-constrained per-level DP
+  (zc_prefix — engine_lexleast's zc, iteration 51, validated 20/20). For
+  tau = [] it reduces to the unconstrained count_zc (regression-checked: the
+  iteration-56 4/4 still pass).
+- **Binding: 6/6 tests, ALL OK.** (1) The tau = [] cases (p=257/1009, m=2/3):
+  sc3 == engine_count Zc (subprocess). (2) The tau != [] cases (p=257/1009,
+  m=2): tau = the full first encoding block (sizeB x-bits + sign bit), which
+  pins the first point exactly — the count DROPS from 2 (unconstrained) to 1
+  (discriminating: the prefix constraint bites), and sc3 == the brute-force
+  oracle (crosscheck_lookcnt_prefix.py: enumerate all generic m-tuples,
+  encode, filter by the prefix, count). Round-trip (the decoded prefix ==
+  tau) + cost <= 38*T0+1 in every case.
+- **Significance:** the lookCnt counting lookup is now validated for both
+  tau = [] and tau != [] — the counting core of the engine is executable
+  natively and bound (engine_count for tau = [], the brute-force oracle for
+  tau != []). The next H1 step: the ccCmd top-level execution
+  (checkC/frameW'/cntBr/cntShortG — the frame machinery) + the srcCost
+  binding (cc_spec).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64; the prefix-constrained DP is engine_lexleast's validated zc.
+
+## Iteration 58 addendum — H1: the ccCmd top-level (the guarded count), bound to cc_spec
+
+`cccmd_exec.rs` + `cccmd_exec_out.txt`: the ccCmd top-level execution — the
+guarded count — the last substantive piece of the H1 counting chain.
+
+- **Native ccCmd semantics** (cccmd_exec.rs): ccCmd (r S) = seq(lenCmd(r+1),
+  ifZero 3 zeroOut (cntOra r S)) (L132_Cc.lean). The Good check gates the
+  count: Good (m) (x) tau = Gx x AND tau.length <= nlen m x (good_iff); Gx x
+  = p prime AND Delta != 0 AND R on the curve (nonsingular); nlen m x =
+  m·(Nat.size B + 1), B = least B with B^m >= p. For a Good instance the
+  count Zc m x (pre x) is computed by the prefix-constrained DP
+  (engine_lexleast's zc, iterations 51/57) and written as encodeNat(count)
+  (little-endian binary, Mathlib's encodeNum: [] for 0); for a non-Good
+  instance, zeroOut (the empty output; zc_zero_of_not_Gx: not Gx -> Zc = 0).
+  The path-by-path approach of iterations 56-57 (the full Cmd tree is
+  exponential via the dtree).
+- **Binding: 5/5, ALL OK** (cc_spec). Good instances (p=257/1009, m=2):
+  the native count == engine_count Zc (the independent, iteration-48-validated
+  binary — non-circular) and the output == encodeNat(count). Non-Good
+  instances: zeroOut (the empty output) for each rejection reason — Delta = 0
+  (p=257 a=0 b=0), R off the curve (p=257 R=(1,1)), tau.length > nlen
+  (p=257 m=2, tau.len 13 > nlen 12).
+- **H1 chain status:** Cmd interpreter bound to Lean's Cmd.run 17/17 (iter
+  55) + lookCnt 4/4 (iter 56) + prefix-constrained lookCnt 6/6 (iter 57) +
+  ccCmd guard + count 5/5 (iter 58). The counting chain is executable
+  natively + bound end-to-end.
+- **Remaining H1 (named):** the full srcCost binding (cost <= T for the
+  complete ccCmd Cmd tree — the frame machinery cost accounting:
+  lenCmd/checkC/frameW'/cntBr/cntShortG, each with its Lean bound) and the
+  TM2 construction (`call`/Program.run — the engine net, the long path
+  cntLong). The count semantics + result are bound; the full-tree cost
+  accounting is the remaining piece.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64; the prefix-constrained DP is engine_lexleast's validated zc.
