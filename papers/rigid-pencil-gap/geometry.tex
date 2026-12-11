@@ -1,0 +1,53 @@
+\newpage
+\tagline{02}
+\head{3. Certifying rigidity over the algebraic closure}
+Write $h_w(T)=T^d-T-w$. Choose the least positive residue $u$ giving
+a separable $h_u$, then the least positive residue $v$ giving a separable
+$h_v$ with $(v/u)^{d-1}\ne1$. Each of at most $d-1$ geometric roots of
+$dT^{d-1}=1$ forbids one value $w=T^d-T$. At most $d-1$ further
+values fail the ratio test. Since $p-1>2(d-1)$, both choices exist.
+Equivalently, a nonzero $w$ fails separability exactly when
+$d(-dw)^{d-1}=(d-1)^{d-1}$, by substituting the only candidate
+$T=-dw/(d-1)$. No additional exceptional primes occur in our range.
+
+Homogenize $h_u(X),h_v(Y)$ to get $A(X,Z),B(Y,Z)$. In $Z=1$ their
+base is $S\times T$, the product of the two sets of $d$ distinct roots.
+The partial derivatives in $X,Y$ are independent there and there is
+no base point at infinity. For transcendental $t$, an affine singularity
+of $A+tB$ would require two critical points with coordinates algebraic
+over the constants. The equation would then force both values to vanish,
+contrary to separability. At infinity the $X,Y$ partials cannot both vanish.
+
+\textbf{Which lines have $d$ points?}
+An affine bijection $x\mapsto ax+b$ from $S$ to $T$ would imply
+$h_v(ax+b)=a^d h_u(x)$. The coefficient of $x^{d-1}$ forces $b=0$,
+then $a^{d-1}=1$ and $v=au$, a contradiction. For either set mapped to
+itself the constant comparison forces $a=1$. Thus a nonaxis line cannot
+contain $d$ base points since it would induce the forbidden bijection.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[sea!5,rounded corners] (-.35,-.32) rectangle (13.6,2.88);
+\foreach \x in {0.1,1.0,1.66,3.1}{\draw[sea!80] (\x,0)--(\x,2.53);}
+\foreach \y in {.14,.65,1.46,2.32}{
+\draw[ink!65] (-.12,\y)--(3.36,\y);
+\foreach \x in {0.1,1.0,1.66,3.1}{\fill[ink] (\x,\y) circle (2pt);}}
+\draw[rust,thick,dashed] (-.08,.037)--(3.42,2.021);
+\node[anchor=west,text=ink,text width=9cm,align=left] at (3.9,1.28)
+{\textbf{Recovering the affine chart.} Rows share one point at infinity.
+Columns share another. A slanted line meeting every column in a base
+point would match the two root sets. The coefficient test forbids it.
+This diagram illustrates incidence only.};
+\end{tikzpicture}
+\end{center}
+The only points incident to at least three $d$-secants are their two
+concurrency points. Any projectivity preserving the unordered base must
+preserve the line joining them. It is affine and its linear part is diagonal
+or antidiagonal. The preceding coefficient test kills both possibilities
+except the identity. Even scheme-theoretically the stabilizer has no
+infinitesimal kernel. Four corners form a projective frame and the
+reduced finite base has discrete permutations.
+
+\textbf{Control.} Take $v=u$ instead. Each affine factor remains rigid
+and diagonal symmetries are trivial. Yet swapping $X,Y$ preserves the
+base. A diagonal test by itself therefore misses a projective symmetry.

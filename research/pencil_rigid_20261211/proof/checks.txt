@@ -1,0 +1,24 @@
+'RigidPencil.massCap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RigidPencil.layerSum' depends on axioms: [propext, Quot.sound]
+'RigidPencil.halfSlopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RigidPencil.regularHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RigidPencil.acrossShears' depends on axioms: [propext, Quot.sound]
+'RigidPencil.quarterPresentations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RigidPencil.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RigidPencil.finiteCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+toolchain pin: leanprover/lean4:v4.34.1
+ok    RigidPencil.acrossShears  [propext, Quot.sound]
+ok    RigidPencil.density  [propext, Classical.choice, Quot.sound]
+ok    RigidPencil.finiteCost  [propext, Classical.choice, Quot.sound]
+ok    RigidPencil.halfSlopes  [propext, Classical.choice, Quot.sound]
+ok    RigidPencil.layerSum  [propext, Quot.sound]
+ok    RigidPencil.massCap  [propext, Classical.choice, Quot.sound]
+ok    RigidPencil.quarterPresentations  [propext, Classical.choice, Quot.sound]
+ok    RigidPencil.regularHalf  [propext, Classical.choice, Quot.sound]
+ok    RigidPencil.winners.eq_1  []
+audited 9 theorems in [Density]; 0 failing, 0 trusted (native_decide)
+PASS
+leanchecker --fresh -v Density
+replaying Density with --fresh
+exit status 0
+24a65a44f9de46ce8d023a3f56dff4bb1565b12c7971a4a40050647784715698  Density.lean

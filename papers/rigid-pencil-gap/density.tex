@@ -1,0 +1,106 @@
+\newpage
+\tagline{04}
+\head{6. A hit is a coefficient of a truncated quotient}
+
+Set $X=1$, write $y=Y/X,z=Z/X$ and let $f,g$ be the dehomogenizations
+of the given generators. In degree $d+k$ the first $L_k$ columns,
+the multiples of $X^d$, are exactly the terms of total $y,z$ degree
+at most $k$. Each first-generator row leads at a different key there.
+Through degree $d-2$, $f=a+b(r+y+sz)^d$.
+Every coefficient survives because $p>d$ and the presentation is
+regular. Thus every first pivot has support at least $B_*=\binom d2$.
+
+For multiplier $X^iY^jZ^\ell$ with $i+j+\ell=k$, clearing the first
+block of a second-generator row subtracts $Q f$ with
+\[
+ Q=y^jz^\ell g/f\bmod (y,z)^{k+1}.
+\]
+Indeed $f$ is a unit in this quotient. Leading keys strictly advance, so
+each nonzero coefficient of $Q$ corresponds to exactly one first pivot
+hit. Scaling pivots does not change support. Earlier second-generator
+pivots lie beyond the block and cannot interfere.
+
+\head{7. Counting surviving hits without independence}
+Write $h=a+b r^d$, $\beta=b r^d/h$,
+$t=(y+sz)/r$ and $P=(1+t)^d-1$. Through total degree $d-2$,
+\[
+  \frac gf = \frac{c+e r^d}{h}
+      +\frac{r^d(ae-bc)}{h^2}
+        \sum_{q=1}^{d-2}(-\beta)^{q-1}P^q
+        \pmod{(y,z)^{d-1}} .
+\]
+The constant survives. For $1\le m\le d-2$ the coefficient of $t^m$
+in the sum is a polynomial in $\beta$ of degree $m-1$ with leading
+coefficient $(-1)^{m-1}d^m$. Splitting $t^m$ gives $m+1$ nonzero
+factors since $r,s\ne0$ and $p>d$. Thus a given potential hit of
+degree $m$ vanishes for at most $m-1$ eligible slopes. The determinant
+prefactor cannot create another zero.
+
+Each multiplier has $\binom{i+2}{2}$ potential hits. Summing over the
+$j,\ell$ choices and over $k$ gives
+\[
+ H=\sum_{k=0}^{d-2}\sum_{i=0}^k(k-i+1)\binom{i+2}{2}
+   =\sum_{k=0}^{d-2}\binom{k+4}{4}=\binom{d+3}{5}.
+\]
+The inner sum is the double prefix sum of the triangular numbers.\par
+For a fixed nonzero shear, each row of the hit-by-slope incidence
+matrix misses at most $d-3$ of its $p-2$ columns. Hence at least
+half the columns retain at least $H/2$ hits. Otherwise more than
+$(p-2)H/4$ entries would be missing, exceeding $(d-3)H$.
+This argument permits arbitrary correlations among losses.
+\newpage
+\tagline{05}
+\head{8. Returning to the full sample space}
+A first row is a projective direction and a nonzero scale. For fixed
+nonzero $r,s$, excluding $a=0,b=0,h=0$ removes three distinct
+directions from $p+1$. The rest map bijectively to
+$\beta\in\mathbf F_p\setminus\{0,1\}$ via
+$[a:b]=[r^d(1-\beta):\beta]$. The second row avoids the first
+direction and the two distinct directions $e=0,c+er^d=0$. It has
+$(p-2)(p-1)$ choices, independently of the eligible slope. Thus
+\[
+ \frac{\#\text{regular}}{\#\text{all}}=
+ \frac{(p-1)^4(p-2)^2}{p^2(p^2-1)(p^2-p)}
+ \ \ge\ 1-\frac{4}{p}-\frac{3}{p+1}\ \ge\ \frac12 .
+\]
+The first inequality follows from the two shear tests, first direction
+test and conditional second direction test. Here $p\ge17$. Therefore
+at least a quarter of all presentations have at least $H/2$ hits.
+For these inputs
+\[
+ C_{\rm given}\ge B_*H\ge (d^2/4)(d^5/240)=d^7/960 .
+\]
+Combining with Section 5 proves the claim. Distinct samples give distinct
+ordered pairs. Equality of bases would make the relative shear a
+stabilizer and thus the identity. Independence then identifies the matrix.
+
+\head{9. Which quantities change?}
+An ambient isomorphism $T$ and left matrix $M$ take a member
+at parameter column $v$ to the old member at $M^{\mathsf T}v$ composed
+with $T$. Its gradient is pulled back and multiplied by $T^{\mathsf T}$.
+Hence the point and parameter maps identify singular incidence schemes
+and transport their projected discriminant loci. The base ideal is
+unchanged by generator mixing and pulled back by a graded automorphism.
+All graded dimensions agree. The first-block events reflect presentation.
+
+A merge visits each pivot entry and writes it or cancels it. Current-only
+entries are copied. Thus writes plus cancellations dominate visits.
+The centered arm has constant support per row, at most one merge per
+second row, and $O(d^3)$ total support work. In the given arm the early
+hits alone force $\Omega(d^7)$ writes plus cancellations. Each merge uses
+$O(W)$ comparisons and entries, so arbitrary later fill-in gives at most
+$O(d^7)$ support work. Setup conversion tests $2\binom{d+2}2$ coefficients
+and successful reversal checks the same number. Key and field checks
+are separate from the field counts.
+
+At the final degree, the first $B_*$ pivots alone retain $\Omega(d^4)$
+entries in the given frame. With the current and merge-output rows, all
+live entries still total $O(d^4)$. The centered peak is $\Theta(d^2)$.
+Direct pivot tables and dense setup use $O(d^2)$ additional slots.
+These bounds do not estimate resident bytes or running time.
+
+{\small\textbf{Sources and verification.}
+\href{https://arxiv.org/abs/1202.0085}{L\'opez, Renter\'ia-M\'arquez and Villarreal, \emph{Affine Cartesian codes}, Lemmas 2.2--2.3}
+give the grid ideal background. See the \src{proof/Density.lean}{Lean checks}
+for the conditional counting and cost inequalities. The geometric
+and polynomial arguments are written proofs.}

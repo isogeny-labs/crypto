@@ -1,0 +1,72 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}COMPUTATIONAL ALGEBRA\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/75fe592edcec4f4ee0e85bd0d45b5cd3912a37b8/research/pencil_rigid_20261211/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{A quartic presentation gap without projective symmetry}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries A quartic presentation gap without\\[2pt] projective symmetry\par}
+\textit{Anonymous\hfill December 2026}
+
+Does a large change in sparse elimination cost require a symmetric base
+or an exceptional choice of generators? We give one explicit plane
+pencil per field and degree for which neither is necessary. The density
+is relative to a specified family of presentations. No claim is made
+about the distribution of pencils in general.
+
+\head{1. Theorem and distribution}
+Let $d\ge4$ and let $p>4d$ be prime. There exist ordered ternary
+forms $A,B$ of degree $d$ over $\mathbf F_p$ with a reduced
+complete-intersection base, smooth geometric generic member and trivial
+projective stabilizer of the unordered base over $\overline{\mathbf F}_p$.
+Draw $(r,s)$ uniformly in $\mathbf F_p^2$ and independently draw
+$M=\left(\begin{smallmatrix}a&b\\c&e\end{smallmatrix}\right)$ uniformly
+in $\mathrm{GL}_2(\mathbf F_p)$. Put $U=Y+rX+sZ$ and supply the two forms
+\[
+       F=aA(X,Z)+bB(U,Z),\qquad G=cA(X,Z)+eB(U,Z).
+\]
+\colorbox{sea!8}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\centering
+$\displaystyle
+ \Pr\left[C_{\rm given}/C_{\rm center}\ge d^4/9600\right]\ge 1/4 .
+$
+\par\smallskip
+For every admissible input the ratio is at most $6d^4$.
+}}
+Both policies receive the same dense coefficient arrays. The generator
+matrix stays fixed between arms. All failed selections and zero shifts
+count in the probability space. These constants strengthen the
+\src{QUESTION.md}{frozen question}.
+
+\head{2. What is charged}
+The output is the base Hilbert function through degree $2d-2$. Keep the
+given pair or compute $q=d[Y^d]G$ and divide the coefficients of
+$XY^{d-1},ZY^{d-1}$ in $G$ by $q$. Use one shared inversion. On $q=0$
+charge the test and multiplication and use the input. Otherwise subtract
+the inferred linear form from $Y$ in both generators and check by reversing
+the shifts. Convert to ordered sparse rows, then apply Section 4.
+
+Count field operations at unit weight, including inversions. Record tests,
+support movement and storage separately. No hidden transformation is
+supplied to the selector. Constructing the input and certifying its geometric
+promises are outside this input-to-output metric. All bounds are analytic.
+
+The point of comparison is the fixed algorithm in
+\href{https://github.com/isogeny-labs/crypto/pull/7834}{the sparse rank study}.
+Its equal-factor witness admits a swap. We break that symmetry and count
+successful presentations over the full generator group.
+\input{geometry}
+\input{work}
+\input{density}
+\end{document}

@@ -72,3 +72,7 @@ rule is part of the claim. Returning dimensions from the complete
 intersection formula alone is cheaper. No time comparison or single-target
 complexity conclusion follows. The finite audit in [#7834](https://github.com/isogeny-labs/crypto/pull/7834)
 still requires checkpoint access. No research cohort is used here.
+
+[Paper and figure](../../papers/rigid-pencil-gap/rigid.pdf) ·
+[Build](../../papers/rigid-pencil-gap/README.md) ·
+[Self-review](REVIEW.md) · [Lean replay and scope](proof/README.md)

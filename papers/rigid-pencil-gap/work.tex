@@ -1,0 +1,51 @@
+\newpage
+\tagline{03}
+\head{4. The rank algorithm and its universal ceiling}
+
+In degree $n=d+k$, $0\le k\le d-2$, put $L_k=\binom{k+2}{2}$,
+$R=2L_k$, $W=\binom{n+2}{2}$. Insert all monomial multiples of the
+first form in descending lexicographic multiplier order $X>Y>Z$, then
+those of the second. Columns have the same order. Start fresh for each
+degree. At a new leading key invert the coefficient and multiply all stored
+entries by the inverse. At an occupied one subtract the leading coefficient
+times the normalized pivot by a sorted merge. Visit its entire nonzero
+support including the leading key, costing one multiplication and one
+subtraction per entry. Treat missing entries as zero and remove zeros.
+Check key ordering, leading units, ranks and dimensions.
+
+Coprimality implies row independence. In a relation $CF+DG=0$, $F$
+divides $D$ and $\deg D<d$, so both multipliers vanish. Return $W-R$
+and below degree $d$ return the ambient dimension. The promise actually
+makes these dimensions available directly. Our result concerns the
+specified algorithm alone.
+
+Every row pays at least two field operations. The total is therefore at
+least $4\binom{d+1}{3}\ge d^3/2$ in either arm. No row can hit an earlier
+pivot twice. The given arm uses at most $R^2W+R$ operations per degree
+since there are at most $\binom R2$ hits and $R$ normalizations.
+With $R\le d^2$ and $W\le2d^2$ this totals at most $3d^7$.
+
+\head{5. Cost of discovering the centered frame}
+Call a presentation regular when
+\[
+   r s a b e (a+b r^d)(c+e r^d)\ne0 .
+\]
+This is a sufficient condition for the calculation below. We do not
+condition the theorem on it. The three selector coefficients of $G$ are
+$e,der,des$ since $d\ge4$. Centering therefore replaces $U$ by $Y$.
+Both shifts and their inverses use the triangular Taylor algorithm on
+binary slices. A slice of degree $j$ takes $j(j+1)/2$ multiply-adds.
+For each $i=j,j-1,\ldots,1$, update $a_t\gets a_t+\lambda a_{t+1}$ for $t=i-1,\ldots,j-1$ in ascending order. Here $a_t$ indexes the power of $Y$ and $\lambda$ is the shift scalar. This expands the nested Horner expression at the shifted variable.
+The eight shifts cost $16\binom{d+2}{3}$ operations in all. Selection
+adds three multiplications, one inversion and two negations.
+
+The first centered generator leads at $X^d$ with support at most five.
+Its multiples cost at most six operations each. A multiple of the second
+generator hits its corresponding first pivot once if $c\ne0$, at cost at
+most ten. The residual is the same multiplier times $(e-cb/a)B$, nonzero
+by invertibility. Its leading multiples of $Y^d$ are distinct and outside
+the first block. Normalization costs four. The same residual formula
+holds for $c=0$ without a hit. Thus
+\[
+ C_{\rm center}\le16\binom{d+2}{3}+6+20\binom{d+1}{3}\le10d^3 .
+\]
