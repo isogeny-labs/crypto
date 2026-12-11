@@ -1505,3 +1505,48 @@ native tools (lookcnt_exec.rs, cccmd_exec.rs) verified the short path's bound
 (38·T0+1) but did not measure the long path or the path split at m*(L).
 
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 69 addendum — the ccCmd path split at m*(L): the SHORT lookCnt path runs
+
+**Question (iteration 68).** At m*(L), does ccCmd run the short `lookCnt` path
+(query length < T1 r) or the long `cntBr`/`cntLong` path (≥ T1 r)? This sets
+the per-call cost.
+
+**Findings (citable).**
+
+1. **Query length ~ 6·L.** `len_red_le` (L70_Red.lean:30) and its "key" step
+   (line 43): `(redInp x τ).len ≤ 5·Nat.size p + τ.length + 1`. `Nat.size p ~ L`
+   (the prime's bit-length); `τ.length ≤ nlen m x ~ L` (the decomposition string
+   length ~ m·(L/m + 1) = L + m). So the query length is ≤ 5·L + L + 1 ~ 6·L —
+   O(L), dominated by the five field elements (p, a%p, b%p, xR%p, yR%p).
+
+2. **T1 r ~ L^2 (quartic in r).** `T1 r = max(T0of r, 4·Uc r^4)`
+   (L92_Hr3.lean:68); `Uc r = 1544832·(r+1)` (L65_Fam.lean:19, linear);
+   `T0of r = 18·(r+1)² + ...` (L92_Count.lean:198, quadratic). So
+   `4·Uc r^4 ~ 2.3×10^25·r^4` dominates: T1 r ~ r^4. At the family arity
+   r = m*(L) - 1 ~ sqrt(L/log L), T1 r ~ L^2/(log L)^2.
+
+3. **The SHORT path runs at m*(L).** Query length (~6·L) < T1 r (~L^2) for every
+   large L. So ccCmd runs `lookCnt` (cost ≤ 38·T0 + 1, `lookCnt_spec`,
+   natively checked), NOT the long `cntLong` edge-network path. The long path
+   (cntLong, cost 200·YB(200,V)^4 + 64000·(V+1)^5, the tower-bearing path) is
+   for FIXED m with large L (where T1 r is a constant and L eventually exceeds
+   it) — the Tier A regime.
+
+**The reframing.** The iteration-67/68 tower bound describes the LONG path
+(engCmd/cntLong, the edge network). But at m*(L) (growing m) the SHORT path
+(lookCnt) runs, with per-call cost ≤ 38·T1 r + 1 ~ L^2 — POLYNOMIAL = 2^{o(L)},
+subexponential. So the growing-m family may NOT hit the tower at all: the tower
+is a long-path (fixed-m, large-L) phenomenon, while the m*(L) queries are short.
+
+**The cost-structure caveat (the open piece).** `lookCnt`'s leaf `tabCnt m ℓ bs`
+= `Zc m (decode ℓ bs)` (L115_Look.lean:19-21) COMPUTES Zc, and `lookCnt_spec`
+bounds the whole command at ≤ 38·T0 + 1. So either (a) the decision-tree
+traversal (depth ~ T0) is the cost and the Zc leaf is cheap because the tree has
+already pinned the frame pattern, or (b) the bound is the worst-case traversal
+and the Zc leaf computation is accounted separately. Clarifying which settles
+whether the m*(L) per-call cost is genuinely ~L^2 (short path) — the Tier B
+question. The native tools (lookcnt_exec.rs) verified cost ≤ 38·T0+1 but did
+not isolate the Zc leaf cost.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
