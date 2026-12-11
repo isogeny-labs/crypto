@@ -435,3 +435,6 @@ pub(super) fn check_fixture(line: &str, out: &mut String) {
     }
     out.push_str("]}");
 }
+
+#[cfg(test)]
+mod full;
