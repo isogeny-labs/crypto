@@ -71,3 +71,27 @@ for the kernel. The extra tests cost at most seven in degree.
 
 No measurements. The finite audit in [#7834](https://github.com/isogeny-labs/crypto/pull/7834)
 remains separate and pending checkpoint access.
+
+## Sharp costs
+
+For d ≥ 14, p > 2E prime and E=2N(N−1)+7, at most E/p of coefficient
+tuples are excluded. On every certified pencil and for every fixed
+invertible generator matrix, the following orders hold with probability
+at least 1−3d²/p over the uniform ambient matrix.
+
+| Policy | Field work | Supplied divided by policy |
+|---|---|---|
+| Supplied | Θ(d⁷) | 1 |
+| Recovered axes, both first-row entries nonzero | Θ(d⁴) | Θ(d³) |
+| Recovered axes, one first-row entry zero | Θ(d³) | Θ(d⁴) |
+| Recovered axes and ordered generators | Θ(d³) | Θ(d⁴) |
+
+The last three costs are deterministic on this orbit. Two of the p+1
+first directions are exceptional. In the identity control the quartic
+ratio needs only a coordinate change. For generic mixtures an extra
+power of d persists in the same recovered frame. This distinguishes the
+roles of the policies. No optimality over every possible frame is claimed.
+
+[Paper](../../papers/lefschetz-pencil-gap/lefschetz.pdf) ·
+[Build and sources](../../papers/lefschetz-pencil-gap/README.md) ·
+[Self-review](REVIEW.md) · [Proof boundary and receipts](proof/README.md)

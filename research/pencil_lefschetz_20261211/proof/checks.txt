@@ -1,0 +1,21 @@
+'Lefschetz.onePoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lefschetz.unwind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lefschetz.pivotRemainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+toolchain pin: leanprover/lean4:v4.34.1
+ok    Lefschetz.chain.eq_1  []
+ok    Lefschetz.chain.eq_2  []
+ok    Lefschetz.chain.eq_def  []
+ok    Lefschetz.firstStep  [propext, Classical.choice, Quot.sound]
+ok    Lefschetz.lastTerm  [propext, Classical.choice, Quot.sound]
+ok    Lefschetz.onePoint  [propext, Classical.choice, Quot.sound]
+ok    Lefschetz.pivotRemainder  [propext, Classical.choice, Quot.sound]
+ok    Lefschetz.residual.eq_1  []
+ok    Lefschetz.residual.eq_2  []
+ok    Lefschetz.residual.eq_def  []
+ok    Lefschetz.unwind  [propext, Classical.choice, Quot.sound]
+audited 11 theorems in [Lefschetz]; 0 failing, 0 trusted (native_decide)
+PASS
+leanchecker --fresh -v Lefschetz
+replaying Lefschetz with --fresh
+exit status 0
+b7ebad584f0fa9aff540a773bd3259f1e44bd27c49146e088ba1bea683fa7ec3  Lefschetz.lean

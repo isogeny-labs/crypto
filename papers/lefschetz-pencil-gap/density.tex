@@ -1,0 +1,49 @@
+\newpage
+\tagline{07}
+\head{12. Many expensive hits even at fixed generator order}
+We give a bound uniform in every fixed invertible $M$. Put $X=1$,
+write $y=Y/X,z=Z/X$, and call the supplied forms $f,g$ in this chart.
+Suppose $f(0)\ne0$. In degree $d+k$ the first $L_k$ columns comprise
+exactly the terms of total degree at most $k$ in $y,z$. The first
+pivots fill these columns, each with the entire support of $f$.
+
+For multiplier $X^iY^jZ^\ell$ the second row clears these columns by
+subtracting $f$ times
+\[
+ Q=y^jz^\ell g/f \pmod{(y,z)^{k+1}}.
+\]
+This multiplier is unique because $f$ is a unit in the truncated ring.
+Each nonzero coefficient forces one hit, since leading keys advance
+strictly, the first pivots are scaled monomial multiples and earlier
+second pivots lie beyond this block. The number of potential hits is
+\[
+ H=\sum_{k=0}^{d-2}\sum_{i=0}^k(k-i+1)\binom{i+2}{2}
+   =\sum_{k=0}^{d-2}\binom{k+4}{4}=\binom{d+3}{5}
+\]
+by repeated prefix summation.
+
+\head{13. Specialization without random slopes}
+Initially draw all nine entries of $T$ independently. Every one of the
+$L=\binom{d+2}{2}$ coefficients of $f$ is a nonzero polynomial in these
+entries of degree $d$. To see this, substitute for the three old variables
+$V,cV,0$, where $V=X+Y+Z$. The binary tails at
+$Z=0$ contribute $Y^d$ terms. Therefore choose $c$ avoiding
+all zeros of
+$a+bc+(a[Y^d]C+b[Y^d]D)c^d$, a nonzero polynomial.
+All multinomial coefficients survive since $p>d$.
+
+For a degree-$m$ coefficient of $g/f$, clearing $f(0)^{m+1}$
+gives a polynomial of degree at most $d(m+1)$ by truncated geometric
+expansion. We must also show that none vanishes identically, including
+when $M=I$. This requires a separate witness because the pure $Y^d$
+terms survive at $Z=0$.
+
+Choose over the algebraic closure a smooth nonbase point $P_0$ of
+the first mixed member and a transverse vector $V_0$. Along
+$P_0+sV_0$ the ratio has a simple pole $c/s$ plus a regular part,
+$c\ne0$. Substitute $X(P_0+sV_0)+(Y+Z)V_0$ for the old coordinates.
+The coefficient of $(y+z)^m$ in this univariate expansion is
+$(-1)^m c/s^{m+1}$ plus a series regular at zero. Each split
+coefficient is nonzero since $m<p$. Thus the cleared polynomials
+are nonzero. Both singular substitutions above are polynomial witnesses
+only. Neither is admitted as a sample.

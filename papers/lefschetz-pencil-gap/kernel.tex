@@ -1,0 +1,52 @@
+\newpage
+\tagline{05}
+\head{9. Three policies on identical arrays}
+The supplied policy uses $P$ directly. The frame policy puts the
+three recovered directions in the columns of $S$ and substitutes
+$S$ in both forms. Since $TS$ is diagonal, extracting the coefficient
+columns of $X^d,X^nY$ gives an invertible matrix $W$, equal to $M$
+times a nonsingular diagonal matrix. The full policy also left-multiplies
+by $W^{-1}$. The resulting ordered pair has the form
+\[
+ A_0=X^d+\lambda XZ^n+C_0(Y,Z),\qquad
+ B_0=X^nY+D_0(Y,Z)
+\]
+with $\lambda\ne0$, the prescribed supports and $[Y^d]D_0\ne0$.
+Here the subscripts on forms denote transformed tails.
+
+Verify ranks, all pivots, matrix inverses on both sides, sparse pattern
+and the specified nonzero and minor tests. For the frame policy one
+can check the template by two-by-two determinants against the columns
+of $W$ at each key, equivalently comparing coefficients after solving
+with $W$. The arrays used in its kernel are still the mixed ones.
+Both policies pay for verification, including this temporary solve
+and multiplying back. Reverse the substitutions and compare the
+original two arrays coefficientwise. On any failed test retain the
+input and charge the attempt. Section 7 implies success on all certified
+samples. In the identity control no generator transformation is needed.
+Check the diagonal pattern and test the tails directly up to scale.
+
+\head{10. The normalized sparse kernel}
+Compute the base Hilbert function through $2d-2$. Below $d$ return
+ambient dimensions. In degree $m=d+k$, $0\le k\le d-2$, set
+\[
+ L_k=\binom{k+2}{2},\qquad R_k=2L_k,\qquad W_k=\binom{m+2}{2}.
+\]
+Insert all monomial multiples of the first form then all multiples of
+the second. Use descending lexicographic order $X>Y>Z$ for multipliers
+and columns. Start fresh in each degree.
+
+For a new leading key invert the coefficient and multiply every nonzero
+entry by its inverse, even for units. Store the normalized pivot. At an
+occupied key subtract the leading coefficient times that pivot by sorted
+merge into a fresh vector, using one multiplication and one subtraction
+per pivot entry including the leader. Treat missing entries as zero,
+copy current-only entries and delete zeros. Check sorted keys, nonzero
+values, leading units, pivot positions, ranks and dimensions.
+
+Coprimality makes all rows independent since a relation would require
+multiplier degree at least $d$. Return $W_k-R_k$. All arms pay at least
+$4\binom{d+1}{3}\ge d^3/2$ field operations by normalization. A row
+never hits the same earlier pivot twice. Thus any kernel costs at most
+$R_k^2W_k+R_k$ per degree, at most $3d^7$ overall since $R_k\le d^2$
+and $W_k\le2d^2$.

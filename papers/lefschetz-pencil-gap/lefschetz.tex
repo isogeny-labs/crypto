@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}COMPUTATIONAL ALGEBRA\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/88fe6990e2614c3e34dd25ce7a8c2b92b630d89b/research/pencil_lefschetz_20261211/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{Frames and generators in sparse Lefschetz pencils}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries Frames and generators in sparse Lefschetz pencils\par}
+\textit{Anonymous\hfill December 2026}
+
+The \href{https://github.com/isogeny-labs/crypto/pull/7856}{crossed pencil}
+had two singularities of multiplicity $d-1$. Here all singular members
+have one ordinary node. We recover the axes from the input and find
+a cost distinction. After the axes are recovered, a generic mixture
+still causes an extra factor of order $d$ in field work.
+
+\head{1. Theorem}
+Let $d\ge14$, $n=d-1$, $N=3n^2$, $E=2N(N-1)+7$ and $p>2E$
+prime. In the following forms each binary tail has independent uniform
+coefficients in $\mathbf F_p$ for $Y^iZ^{d-i}$ with
+$i=0,\ldots,5$ or $i=d-5,\ldots,d$. All other tail coefficients vanish.
+\[
+ A=X^d+XZ^n+C(Y,Z),\qquad B=X^nY+D(Y,Z).
+\]
+With probability at least $1-E/p$ the tests below certify a transverse
+base with trivial geometric projective stabilizer and exactly $N$
+geometric singular members, each integral with one ordinary node.
+Every other member is smooth. Fix any certified choice.
+
+Draw $T$ uniformly in $\mathrm{GL}_3(\mathbf F_p)$.
+For every fixed invertible $M$ with first row $(a,b)$ give each
+policy only $d,p$ and the dense arrays of
+$P=M(A\circ T,B\circ T)^{\mathrm T}$. Follow the
+\src{QUESTION.md}{frozen comparison}. With probability at least
+$1-3d^2/p$ over $T$ the following orders hold simultaneously.
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lcc}
+\hline
+Policy & Field work & Supplied divided by policy\\ \hline
+As supplied & $\Theta(d^7)$ & $1$\\
+Recover axes, $ab\ne0$ & $\Theta(d^4)$ & $\Theta(d^3)$\\
+Recover axes, $ab=0$ & $\Theta(d^3)$ & $\Theta(d^4)$\\
+Recover axes and ordered forms & $\Theta(d^3)$ & $\Theta(d^4)$\\ \hline
+\end{tabular}
+\end{center}
+The recovered costs hold for every $T$. For independent uniform $M$,
+the exceptional event $ab=0$ has probability $2/(p+1)$. Thus given
+to fully recovered work has quartic order with the same probability
+bound. With $M=I$, changing coordinates alone gives quartic order.
+
+All bounds include recognition and inverse checks. The output is
+the Hilbert function through $2d-2$ computed by a specified normalized
+sparse pivot algorithm. A formula for dimensions would avoid that
+computation. The theorem concerns this kernel and these distributions.
+
+\input{geometry}
+\input{discriminant}
+\input{axes}
+\input{kernel}
+\input{mixture}
+\input{density}
+\input{ledger}
+\end{document}
