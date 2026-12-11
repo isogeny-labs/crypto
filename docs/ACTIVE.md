@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Test which pencil geometry observations survive equivalent representations (Codex, started 2026-12-11, branch codex/pencil-geometry-controls)
+- [ ] Test which pencil geometry observations survive equivalent representations (Codex, started 2026-12-11, branch codex/pencil-geometry-controls, PR #7801)
 - [x] Execute the merged H115 GitHub-custody workflow exactly once from `main`,
   import and independently verify every retained admission, source, build,
   producer, verifier, mutation and replay artifact, and report the candidate
