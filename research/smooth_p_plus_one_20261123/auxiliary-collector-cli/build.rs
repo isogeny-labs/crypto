@@ -5,6 +5,9 @@ const REVISION: &str = "bcd25017ba85f8926d9b9e2b6ce585bd9bcf2c91";
 const INPUTS: &[&str] = &[
     "src",
     "crates",
+    "examples/prime31_rr5_quartic.rs",
+    "research/prime31_f4_admission_20261121/RUN66_Y7_EXTRA168.csv",
+    "research/prime31_four_summand_20261122/scaling-b677/PROTOCOL.md",
     "research/prime31_ic_20261115/native",
     "research/prime31_four_summand_20261122/native",
     "research/smooth_p_plus_one_20261123/auxiliary-isogeny",

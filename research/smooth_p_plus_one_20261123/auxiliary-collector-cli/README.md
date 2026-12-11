@@ -26,12 +26,16 @@ git worktree add --no-checkout --detach "$rr5_build_root" bcd25017ba85f8926d9b9e
 git -C "$rr5_build_root" sparse-checkout init --no-cone
 git -C "$rr5_build_root" sparse-checkout set --no-cone \
   '/src/' '/crates/' \
+  '/examples/prime31_rr5_quartic.rs' \
+  '/research/prime31_f4_admission_20261121/RUN66_Y7_EXTRA168.csv' \
+  '/research/prime31_four_summand_20261122/scaling-b677/PROTOCOL.md' \
   '/research/smooth_p_plus_one_20261123/auxiliary-isogeny/' \
   '/research/smooth_p_plus_one_20261123/auxiliary-rr5/' \
   '/research/smooth_p_plus_one_20261123/auxiliary-collector/' \
   '/research/prime31_four_summand_20261122/native/' \
   '/research/prime31_ic_20261115/native/'
-git archive "$rr5_cli_revision" "$rr5_cli_path" | tar -x -C "$rr5_build_root"
+mkdir -p "$rr5_build_root/$rr5_cli_path"
+git archive "$rr5_cli_revision:$rr5_cli_path" | tar -x -C "$rr5_build_root/$rr5_cli_path"
 CARGO_TARGET_DIR="$rr5_build_root/target" cargo +1.99.1 build --release --locked \
   --manifest-path "$rr5_build_root/$rr5_cli_path/Cargo.toml"
 ```
@@ -75,7 +79,7 @@ An external timeout or truncated output supplies no complete-answer evidence.
 Software validation:
 
 ```sh
-CARGO_TARGET_DIR="$rr5_build_root/target" cargo +1.99.1 test --locked \
+CARGO_TARGET_DIR="$rr5_build_root/target" cargo +1.99.1 test --release --locked \
   --manifest-path "$rr5_build_root/$rr5_cli_path/Cargo.toml"
 ```
 
