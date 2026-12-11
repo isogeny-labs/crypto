@@ -925,3 +925,35 @@ lookCnt_spec — the counting mechanism is now executable natively.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64; the path-by-path executor implements the proved behaviour.
+
+## Iteration 57 addendum — H1: the prefix-constrained lookCnt (tau != [])
+
+`lookcnt_exec.rs` (extended) + `crosscheck_lookcnt_prefix.py` +
+`lookcnt_exec_out.txt`: the lookCnt counting lookup extended to the
+prefix-constrained count — the leaf now computes Zc(m, R, tau) via the
+iteration-51 prefix-constrained DP (engine_lexleast's zc), for tau = [] AND
+tau != [].
+
+- **Prefix-constrained leaf:** the tabCnt leaf computes Zc m (p,a,b,xR,yR,pi)
+  pi = the number of generic m-tuples whose ENCODING STRING starts with pi
+  (the instance's prefix), via the prefix-constrained per-level DP
+  (zc_prefix — engine_lexleast's zc, iteration 51, validated 20/20). For
+  tau = [] it reduces to the unconstrained count_zc (regression-checked: the
+  iteration-56 4/4 still pass).
+- **Binding: 6/6 tests, ALL OK.** (1) The tau = [] cases (p=257/1009, m=2/3):
+  sc3 == engine_count Zc (subprocess). (2) The tau != [] cases (p=257/1009,
+  m=2): tau = the full first encoding block (sizeB x-bits + sign bit), which
+  pins the first point exactly — the count DROPS from 2 (unconstrained) to 1
+  (discriminating: the prefix constraint bites), and sc3 == the brute-force
+  oracle (crosscheck_lookcnt_prefix.py: enumerate all generic m-tuples,
+  encode, filter by the prefix, count). Round-trip (the decoded prefix ==
+  tau) + cost <= 38*T0+1 in every case.
+- **Significance:** the lookCnt counting lookup is now validated for both
+  tau = [] and tau != [] — the counting core of the engine is executable
+  natively and bound (engine_count for tau = [], the brute-force oracle for
+  tau != []). The next H1 step: the ccCmd top-level execution
+  (checkC/frameW'/cntBr/cntShortG — the frame machinery) + the srcCost
+  binding (cc_spec).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64; the prefix-constrained DP is engine_lexleast's validated zc.
