@@ -738,3 +738,39 @@ counting oracle — validated 20/20 against brute-force enumeration.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64 (p < 2^63); the DP state space is |G| ~ p.
+
+## Iteration 52 addendum — the conditional subexponential engine-route theorem (T3 obligation 5, Lean)
+
+`T3_Conditional.lean` + `t3_conditional_lean.txt`: the Lean formalization of
+T3 obligation 5 — the conditional complexity theorem with the named
+heuristics' consequences as explicit hypotheses.
+
+- **Theorem** (`ECDLP.L61.engine_route_subexp`): given the H1 consequence
+  `hT` (per-call oracle cost `T L ≤ C_k·2^(L/k)` for every k ≥ 1, via the
+  `ZSpec` interface) and the H2+H3 consequence `hNd` (engine-route draw count
+  `Nd L ≤ C_N·2^(L/k)` for every k ≥ 1 — the iteration-34 call-structure
+  model, `m* ~ sqrt(L/log L)`, `log2 Nd(m*) ~ 2·sqrt(L·log L) = o(L)`), the
+  total engine-route time `Nd(L)·(per-call TM2 time L)` is subexponential:
+  for every k ≥ 1 there is C' with `Nd L · M.time L ≤ C'·2^(L/k)`, where M is
+  the `TM2ComputableInTime` machine for `lexLeast m` from `driver_subexp`.
+- **Proof:** `driver_subexp` (per-call time 2^{o(L)}) + `hNd` at 2k + floor
+  arithmetic `L/(2k) + L/(2k) ≤ L/k` (via `Nat.le_div_iff_mul_le` +
+  `Nat.div_add_mod` + nlinarith). Built on the landed chain
+  (`L61_Main.driver_subexp`/`driver_time_poly`/`driver_machine`).
+- **Axioms:** `engine_route_subexp` depends on [propext, Classical.choice,
+  Quot.sound] — the three standard axioms, NO sorryAx (same as the
+  `driver_subexp` chain). Build: `lake env lean` against the pinned
+  toolchain (leanprover/lean4:v4.35.0, the upstream project's 11G cached
+  build).
+- **What is partial (explicit, per the preregistration):** the uniformity-in-m
+  requirement (obligation 3) is NOT encoded — at fixed m the composition is
+  unconditional given hT/hNd; the growing-m family needs uniform bounds on
+  the machine size and the Q/k0/cc/C_k dependencies (open). The fixed-m
+  reading: Nd(m) = 2^{L/m+O(1)} (positive exponent L/m — the paper's m ≥ 5
+  rho-beating reading), NOT 2^{o(L)}; the subexponential conclusion needs the
+  growing-m call-structure model hNd. The H1/H2/H3 tests themselves are
+  finite/native (H1 gap open; H2 tested at the measured sizes in iterations
+  49-50; H3 finitely tested, iteration 32).
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; the hypotheses are
+paper-derived / measured elsewhere; partial formalization reported as partial.
