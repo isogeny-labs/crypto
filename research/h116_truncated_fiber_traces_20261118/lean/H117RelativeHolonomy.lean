@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Group.Subgroup.Defs
 import Mathlib.Tactic
+import H116FiberTrace
 
 /-!
 # H117 quadratic trace-fiber relative holonomy
@@ -70,6 +71,28 @@ theorem completeFiber_holonomy_factorization (sigma : A →+ A)
         (traceFiberEquivAntiFixed sigma R hR P).1 := by
   exact relativeHolonomy_eq_neg_two sigma hR P.2
 
+/-- Relative Frobenius holonomy is equivariant for point negation.  On an
+elliptic curve, taking an x-coordinate after this identity removes the sign. -/
+theorem relativeHolonomy_negation (sigma : A →+ A) (P : A) :
+    sigma (-P) - (-P) = -(sigma P - P) := by
+  simp [sub_eq_add_neg, add_comm]
+
+/-- A negation-equivariant holonomy followed by a negation-invariant
+character cannot decode scalar parity on an odd-order orbit.  The hypotheses
+leave the concrete coordinate selector and character explicit. -/
+theorem negEquivariantHolonomy_binaryDecoder_pair_failure
+    {G H B : Type*} [AddCommGroup G] [AddCommGroup H]
+    (P : G) (n k : ℕ) (holonomy : G → H) (character : H → B)
+    (decode : B → ℕ) (hn : n % 2 = 1) (hk : k ≤ n)
+    (hnP : n • P = 0) (hholonomy : ∀ Q, holonomy (-Q) = -holonomy Q)
+    (hcharacter : ∀ h, character (-h) = character h) :
+    decode (character (holonomy (k • P))) ≠ k % 2 ∨
+      decode (character (holonomy ((n - k) • P))) ≠ (n - k) % 2 := by
+  apply H116FiberTrace.negInvariant_binaryDecoder_pair_failure
+    P n k (fun Q => character (holonomy Q)) decode hn hk hnP
+  intro Q
+  rw [hholonomy Q, hcharacter]
+
 end H117RelativeHolonomy
 
 #print axioms H117RelativeHolonomy.traceFiber_to_antiFixed
@@ -77,3 +100,5 @@ end H117RelativeHolonomy
 #print axioms H117RelativeHolonomy.relativeHolonomy_eq_neg_two
 #print axioms H117RelativeHolonomy.traceFiberEquivAntiFixed
 #print axioms H117RelativeHolonomy.completeFiber_holonomy_factorization
+#print axioms H117RelativeHolonomy.relativeHolonomy_negation
+#print axioms H117RelativeHolonomy.negEquivariantHolonomy_binaryDecoder_pair_failure

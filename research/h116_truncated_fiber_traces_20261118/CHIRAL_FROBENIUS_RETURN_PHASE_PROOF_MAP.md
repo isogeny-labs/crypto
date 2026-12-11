@@ -72,6 +72,12 @@ fiber belongs to either class. [pcc:unverified]
 | `fixedCount_selects_twoClass` | conditional classifier | H116 study | arbitrary supplied class type | distinct two-class table, fixed counts 16/8, candidate membership |
 | `certifiedDivisionPoint` | generic bridge | H116 study | additive commutative group | `[r]Q=0`, explicit certificate `m*u=1+k*r` |
 | `rationalSubgroup_returnCocycle_isCoboundary` | generic obstruction | H116 study | additive commutative group and additive endomorphism | preceding certificate, fixed rational target, supplied division lift |
+| `traceFiber_to_antiFixed` | generic bridge | H117 study | additive commutative group and additive endomorphism | fixed rational half, supplied trace-fiber equation |
+| `antiFixed_to_traceFiber` | generic bridge | H117 study | additive commutative group and additive endomorphism | fixed rational half, supplied anti-fixed point |
+| `relativeHolonomy_eq_neg_two` | generic identity | H117 study | additive commutative group and additive endomorphism | fixed rational half, supplied trace-fiber equation |
+| `traceFiberEquivAntiFixed` | generic equivalence | H117 study | trace-fiber and anti-fixed subtypes | fixed rational half |
+| `relativeHolonomy_negation` | generic identity | H117 study | additive commutative group and additive endomorphism | none beyond structure |
+| `negEquivariantHolonomy_binaryDecoder_pair_failure` | conditional obstruction | H117 study | odd-order orbit, holonomy and character | holonomy negation equivariance and character negation invariance |
 
 No new generic law is introduced.  There is currently no upstream candidate.
 
@@ -128,6 +134,16 @@ representative required for the class in `coker(sigma-I)` to vanish. The Lean
 statement does not assume elliptic coordinates and does not prove the Rust
 implementation. [pcc:unverified]
 
+For H117, if `P+sigma(P)=R+R` and `sigma(R)=R`, subtracting `R` gives an
+anti-fixed point `T=P-R`. Conversely, every anti-fixed `T` gives trace-fiber
+point `P=T+R`; these maps are inverse. Direct subtraction gives the relative
+holonomy `sigma(P)-P=-T-T`. Holonomy commutes with negation, so any following
+character invariant under negation yields the same observation on `Q` and
+`-Q`. The existing odd-order pair theorem then forces at least one parity
+error in every scalar pair `d,r-d`. The concrete coefficient-major selector's
+negation equivariance is verified on all 1,394 Rust ledger rows rather than
+assumed by the generic Lean statement. [pcc:unverified]
+
 ## Cost and open obligations
 
 The theorem has no algorithmic cost claim.  In the frozen census, the reported
@@ -144,3 +160,7 @@ class-16/25 finite-field screen; prove the finite-table membership premise
 rather than importing it from enumeration; construct a non-rational relative
 holonomy that survives rational divisibility; and connect any surviving
 invariant to relation generation and decoding before making a complexity claim.
+The H117 extension adds a 3,165-job focused build and a six-theorem audit with
+zero failing and zero trusted declarations. Its measured negation hypothesis
+closes only the frozen x-character; signed y-data or a non-equivariant oriented
+section remains outside the theorem and requires a separately frozen test.
