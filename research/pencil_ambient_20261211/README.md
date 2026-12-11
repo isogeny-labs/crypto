@@ -90,3 +90,7 @@ layer. Adding the bounds gives ≤12d/p. Every surviving hit visits all
 entries of its first pivot at two operations each. This forces at
 least LH/2 ≥ d⁷/960 field operations. The recovery budget including
 the sparse kernel is 4096d³. Details and checks follow in the paper.
+
+[Illustrated paper](../../papers/ambient-pencil-gap/ambient.pdf) ·
+[Build and claim map](../../papers/ambient-pencil-gap/README.md) ·
+[Self-review](REVIEW.md) · [Formal scope and receipts](proof/README.md)

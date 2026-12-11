@@ -1,0 +1,13 @@
+A quartic gap under uniform ambient coordinates
+Anonymous
+math.AC
+Keywords: polynomial pencils, sparse elimination, frame recovery, finite fields
+
+For d at least four and primes p greater than 24d we study a rigid
+plane pencil after independent uniform changes of all variables and
+of its two generators. Relations among first derivatives recover a
+plane. Two Jacobian solves separate its axes without factoring. The
+resulting substitution recovers the original coordinates up to scale
+on every input. Including recovery and inverse checks, a normalized
+Macaulay kernel has a field-work ratio of order d^4 with probability
+at least 1−12d/p. The bound concerns presentations of this pencil.
