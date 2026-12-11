@@ -120,11 +120,17 @@ pub(crate) fn run() {
             [mode, dir] if mode == "rank" => {
                 model.rank(&rows(dir, i));
             }
+            [mode, dir, output] if mode == "cover" => {
+                let (rank, d) = model.rank(&rows(dir, i));
+                profile::cover::run(i, &model, rank, d, output);
+            }
             [mode, dir, output] if mode == "profiles" => {
                 let (rank, d) = model.rank(&rows(dir, i));
                 profile::record(i, &model, rank, d, output);
             }
-            _ => panic!("--k3-panel models | hunt | rank ROWS | profiles ROWS OUTPUT"),
+            _ => panic!(
+                "--k3-panel models | hunt | rank ROWS | profiles ROWS OUTPUT | cover ROWS OUTPUT"
+            ),
         }
     }
 }
