@@ -993,3 +993,161 @@ guarded count — the last substantive piece of the H1 counting chain.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64; the prefix-constrained DP is engine_lexleast's validated zc.
+
+## Iteration 59 addendum — obligation 3a: the uniformity-in-m bound
+
+`uniformity_bound.rs` + `uniformity_bound.txt`: the uniformity-in-m bound
+(T3-SUBEXPONENTIAL.md §5.3, obligation 3) — the machine family {M_m} is
+uniform: the driver program grows only linearly in m, and the m-dependence of
+the machine-time constant is absorbed into 2^{o(L)} at the call-structure
+balance m*(L).
+
+- **The driver's only m-dependence is `boundCmd m`** (L61_Driver.lean:
+  drvZ m c = seq(loop 0 1 parseBody)(seq c (ifZero 3 noneOut (seq(boundCmd m)
+  (seq(loop 9 1 (roundBody c)) someOut))))); boundCmd 0 = seq(setK 9 0)(incr 9)
+  [3 constructors], boundCmd (m+1) = seq(boundCmd m)(addL) [+2/level]. The
+  native construction + count (addL an opaque leaf): **lits(boundCmd m) = 2m+3
+  exactly, m = 0..16, 17/17 YES — LINEAR in m.**
+- **cc(m) = 2000·(lits(drvZ m c)+1) = O(m)** (the compile constant, tm_of_source
+  L61_Machine.lean: cc = 2000·(Sim.lits(wrapFn (drvZ m c) 2)+1)).
+- **The machine-time constant** (driver_time_poly's C, D(m) = 71(m+2)+100,
+  Q=1/k0=0 normalization): **C'_k(m) = cc(m)·((1+D(m))²+1)³+1 = O(m⁷)**
+  (log2(C'_k)/log2(m) → 7 asymptotically; the displayed values decrease
+  toward 7 — the constant term dominates at small m).
+- **Absorption at m*(L)** (iterations 34/53 balance m* ~ sqrt(L/log L)):
+  **log2(C'_k(m*))/L decreasing on the 9-size panel: 4.47, 1.14, 0.298,
+  0.078, 0.0206, 0.0054, 0.0014, 0.00038, 0.0001 → 0** — C'_k(m*) =
+  polylog(L) = 2^{o(L)}. The growing-family machine time = C'_k(m*)·2^{L/k}
+  = 2^{o(L)}·2^{L/k} — the m-dependence is ABSORBED.
+- **Uniformity conclusion (obligation 3a):** the machine family is uniform —
+  the driver program grows only linearly in m (sublinearly in L at m*), so the
+  Q/k0/cc/C_k dependencies are absorbed into 2^{o(L)}; the growing-family
+  algorithm is a single subexponential algorithm. Obligation 3a: the
+  uniform-in-m bound HOLDS (option (a) of the obligation; option (b) — fixed m
+  + positive L exponent — was already accepted in iterations 52-54).
+
+Labels: the m-independent lits placeholder C0 = 500 (labeled; the exact value
+does not affect the asymptotic O(m)/O(m⁷)); Q=1/k0=0 normalization
+(iteration 33); MODEL-DERIVED, not runtime.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host.
+
+## Iteration 60 addendum — obligation 7 (review, fallback): the claim-status record + the independent review
+
+`T3-CLAIM-STATUS.md` + `T3-REVIEW.md`: the obligation-7 review (the
+breakthrough-sibling agents — red-team-breakthrough/validator-breakthrough —
+are unavailable in this harness, so a general-subagent review + a documented
+claim-status/distance-remaining record are the fallback) and the claim-status
+consolidation.
+
+- **T3-CLAIM-STATUS.md** — the distance-remaining record: the obligation map
+  (1-7: obligations 2, 3, 4, 5, 6 DONE; obligation 1 PARTIAL — the counting
+  chain executable + bound, the full srcCost binding + the long-path TM2/ETH
+  engine open; obligation 7 IN PROGRESS — this iteration), the exact remaining
+  work, the standing blockers.
+- **T3-REVIEW.md** (316 lines, general-subagent independent review) — verdict:
+  (a) the claim is SOUND as a conditional statement (engine_route_subexp
+  correctly stated + proved, standard axioms, no sorryAx; the hT/hNd/
+  uniformity decomposition matches the preregistration); (b) NOT yet
+  "verified end-to-end" — no phase was executed on the engine at any size;
+  every obligation-2/6 number is a native evaluation of the paper-derived
+  closed form (the holdout is model-vs-model); the measured artifacts are
+  semantics-level validations only (360/360, 6/6, 5/5, 20/20, 17/17, 4/4, 6/6
+  — cross-checked across implementation boundaries, no circularity found);
+  (c) three hypotheses remain open — hT not instantiated in Lean even at fixed
+  m (cc_spec proves CCSpec for tau = pre x only; the driver needs extension
+  queries; the CCSpec->ZSpec bridge + full-tree srcCost + TM2/cntLong
+  construction are the H1 gap; note v2 L132_Final.lean:141
+  countingRate_all gives the exact count for fixed m at tau = pre x in
+  2^{o(L)}); hNd is a model whose key test (acceptance rate at m* = 38-273,
+  X >= 208 regime) is untested — H2 was verified only at p <= 30013;
+  uniformity is driver-side native with an oracle-size placeholder (C0=500)
+  and the oracle cost constant C_k(m) unbounded; (d) NEW FINDING — two
+  unreconciled "Theorem-3 coverage constants": check_cm.py's c_E(2)=76 (used
+  in the iterations 34/53/54 panel + m* balance) vs the paper's authoritative
+  c'_2=624 (paper p. 24; used in the iteration-50 H2 verdict) — 8.2x apart;
+  the 2^{o(L)} conclusion is robust (both grow ~m·log m) but the panel numbers
+  should be regenerated or reconciled; (e) distance to verified: ~2
+  construction pieces (ETH engine value aggregation; ZSpec/srcCost/TM2
+  binding), 1 testing campaign (H2 at m*), 1 formalization (uniformity in
+  Lean), plus a breakthrough-sibling review.
+
+### Follow-ups named by the review (iteration 61+)
+
+1. Reconcile the Theorem-3 coverage constant (check_cm.py c_E vs the paper's
+   c'_m) — regenerate the iteration-34/53/54 panel with the paper's constant
+   or document the discrepancy (the conclusion is robust; the numbers shift).
+2. The CCSpec->ZSpec bridge (the Lean-side extension-query coverage) + the
+   full-tree srcCost binding + the TM2/cntLong construction (H1 completion).
+3. The H2 acceptance-rate test at m* (the X >= 208 regime) — needs the ETH
+   engine / DP scale-up.
+4. The uniformity-in-m formalization in Lean (the native bound is done).
+
+All statements [pcc:unverified]; no pcc ids; no benchrec record.
+
+## Iteration 61 addendum — reconcile the Theorem-3 coverage constant (review finding #4)
+
+`t3_coverage_reconcile.rs` + `t3_coverage_reconcile.txt`: the reconciliation of
+the two unreconciled "Theorem-3 coverage constants" the review (T3-REVIEW.md)
+found.
+
+- **The two constants** (verified): check_cm.py's c_E = (2m-1)!!·2^m + 4^m·
+  D_{2m} (D_4=4, D_{2m}=(2m-1)·2^{2m-3}) — c_E(2) = 76 — used in the
+  iteration-34/53/54 panel + m* balance; the paper's authoritative c′_m =
+  Θ_m + 3·4^m·D′_{2m} (Θ_m = (2m-1)!!·4^m, D′_{2m} = (2m-1)·2^{2m-2}) —
+  c′_2 = 624 (paper p. 24) — used in the iteration-50 H2 verdict. Ratio 8.2x
+  (matches the review).
+- **Regenerated m* balance with both constants** (the 9-size panel): m*(c_E) →
+  m*(c′_m): 2→2, 3→3, 6→6, 11→10, 20→19, 38→37, 73→71, 141→136, 273→264
+  (m* shifts -0 to -9, a lower-order amount); log2(Nd): 26.2→29.3, ...,
+  7298.9→7567.2 (+2 to +270, lower-order); log2(Nd)/L still → 0 (1.83 →
+  0.00722).
+- **Robustness**: log2(1/c_m(1))/(m·log2 m) → const for both (c_E 2.194→1.565,
+  c′_m 2.444→1.688 at m=16..273) — the (2m-1)!! term dominates for large m, so
+  log2(1/c_m(1)) ~ m·log2(m) for both; the balance m* ~ sqrt(L/log L) and
+  log2(Nd(m*)) ~ sqrt(L·log L) = o(L) are UNCHANGED asymptotically. The
+  2^{o(L)} conclusion is robust.
+- **Reconciliation conclusion**: the paper's c′_m is authoritative (Theorem 3,
+  p. 24); the iteration-34/53/54 panel used check_cm.py's c_E (a lower-order
+  variant). The corrected panel (c′_m) is in this tool; the frozen iteration-53
+  data (t3_cost_data.txt) is preserved as-is (documented, not rewritten); the
+  fit/holdout shift by a lower-order amount (the conclusion is robust). The
+  review finding is RESOLVED (the discrepancy is documented + the corrected
+  panel provided + the robustness shown).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; the (2m-1)!! sums are O(m) log-space.
+
+## Iteration 62 addendum — H1 srcCost bridge (CCSpec→ZSpec), opened (partial)
+
+`T3_H1_Bridge.lean` + `t3_h1_bridge_lean.txt`: the first piece of the H1
+srcCost bridge (review finding #3 — "hT is not instantiated in Lean even at
+fixed m — cc_spec proves CCSpec for τ = pre x only, the driver needs extension
+queries, and the v2 tree has no ZSpec mention").
+
+- **What is proved:** `zc_withPre`: `Zc m (withPre x τ) τ' = Zc m x τ'` — the
+  withPre instantiation (because `withPre (withPre x τ) τ' = withPre x τ'`).
+  This is the key fact the bridge rests on: the driver's extension query
+  `Zc m x τ` (τ extending pre x) is answered by the counting engine run on the
+  re-instantiated instance `x' = withPre x τ` at its own prefix
+  (`Zc m x' (pre x') = Zc m x' τ = Zc m x τ`). `bridge_extension_query`:
+  `Zc m x τ = Zc m (withPre x τ) (pre (withPre x τ))` — the bridge's key
+  consequence. **Axioms: [propext, Classical.choice, Quot.sound], no sorryAx**
+  (both theorems). The CCSpec contract is restated with v1-tree dependencies
+  (`CCSpecV1`, using ECDLP.L77.Gx + ECDLP.L70.Conf), avoiding the cross-tree
+  import.
+- **What remains open (named, reported as partial per the Lean rules):**
+  (1) the count → bit extraction + the Keep condition — the ZSpec oracle
+  preserves the state (scalars < 10 except 3, arrays < 3), but the counting
+  engine `ccCmd` writes the count to array 2, so it is not directly a ZSpec
+  oracle; the bridge needs a decision command agreeing with the engine's count
+  positivity while respecting Keep; (2) the arbitrary-τ generalization — the v2
+  `cc_spec` proves the CCSpec for τ = pre x; the engine reads τ from the state,
+  so its behaviour for an okInst extension query is `Zc m x τ`, but the Lean
+  proof is stated only for τ = pre x; (3) the full-tree srcCost (cost ≤ T for
+  the complete ccCmd Cmd tree) + the TM2/cntLong construction (the engine net
+  for the long path) — the other two H1 pieces named by the review.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; partial formalization
+reported as partial; no pcc ids.
