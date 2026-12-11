@@ -43,7 +43,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   costs, use separate replay and corruption refusals, and formalize the
   conditional odd-orbit sign-decoder bridge without claiming scalar recovery
   or complexity from association (Codex, started 2026-12-11, branch
-  `research/h118-oriented-signed-holonomy-oos-20261211`, stacked on PR #7799).
+  `research/h118-oriented-signed-holonomy-oos-20261211`, draft PR #7806
+  stacked on PR #7799).
   [pcc:unverified]
 - [x] Freeze and test H117 non-rational relative Frobenius holonomy on explicit
   extension-field orbits, with a pre-data coordinate-only candidate, rational
