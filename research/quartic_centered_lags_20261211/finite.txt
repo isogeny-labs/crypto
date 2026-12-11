@@ -1,0 +1,30 @@
+target=1409/6300 k=18 residual=-13/226800 menu_log=1/18 work_log=1/70
+alpha=1/4 k=24 w=1223/4512 log=1/94
+alpha=3/10 k=60 w=7379/28560 log=1/238
+alpha=8/25 k=150 w=45449/179400 log=1/598
+alpha=33/100 k=600 w=721799/2877600 log=1/2398
+aligned r=17 L=2 eigenvalue=2
+r=149 W=3 primitive=2 shifts=[0, 1]
+  split=593 C2=597086464 H2=1045017344 max2=399819793240936 even2=399279497708504 radius=400000 aligned=None
+  point=false pair=(1, 55) mean=11246/148 all=140
+  point=true pair=(71, 74) mean=17272/209 all=140
+r=149 W=4 primitive=2 shifts=[0, 1, 87]
+  split=593 C2=597086464 H2=1606114944 max2=860301493793998 even2=860301493793998 radius=900000 aligned=None
+  point=false pair=(1, 17) mean=16212/148 all=193
+  point=true pair=(16, 74) mean=25005/209 all=193
+r=397 W=3 primitive=5 shifts=[0, 243]
+  split=2377 C2=61889415984 H2=133292744640 max2=400000000000000 even2=400000000000000 radius=400000 aligned=Some(44)
+  point=false pair=(1, 173) mean=75450/396 all=373
+  point=true pair=(14, 198) mean=202559/993 all=373
+r=397 W=5 primitive=5 shifts=[0, 243, 182, 90]
+  split=2377 C2=61889415984 H2=239863586688 max2=1583680737311492 even2=1535551168316140 radius=1600000 aligned=None
+  point=false pair=(1, 173) mean=143304/396 all=534
+  point=true pair=(14, 198) mean=379079/993 all=534
+r=881 W=3 primitive=3 shifts=[0, 416]
+  split=5281 C2=336128147520 H2=673033447680 max2=400000000000000 even2=400000000000000 radius=400000 aligned=Some(110)
+  point=false pair=(1, 20) mean=67774/880 all=175
+  point=true pair=(1, 55) mean=51541/505 all=175
+r=881 W=6 primitive=3 shifts=[0, 416, 1, 832, 62]
+  split=5281 C2=336128147520 H2=1678242843200 max2=2408761973359260 even2=2408761973359260 radius=2500000 aligned=None
+  point=false pair=(1, 200) mean=155138/880 all=483
+  point=true pair=(1, 176) mean=104521/505 all=483
