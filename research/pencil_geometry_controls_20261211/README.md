@@ -60,3 +60,66 @@ a nonzero status. Preserve partial output with any such failure.
 
 The single-target complexity question remains open. The research here
 uses polynomial incidence and exact field arithmetic on synthetic pencils.
+
+## Exact cost of rebasing a diagonal pencil
+
+These predictions come from the source of [verify.rs](verify.rs) at
+`7033e4e2c7`. They concern the **entire verifier workload** on one diagonal
+pencil over one field. Compare `basis − original` and `both − ambient`.
+Both differences replace the ordered generators `(F,G)` by `(F,F+G)`
+and match the inputs by `[s:t] ↦ [s−t:t]`. The second difference makes
+that comparison after the coordinate shear.
+
+| Degree | Prime | Extra additions, original coordinates | Extra multiplications, original coordinates | Extra additions, sheared coordinates | Extra multiplications, sheared coordinates | Extra inversions, either | Extra zero tests, either |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 5  | 674 | 841  | 6  | 18 | 6  | 7  |
+| 2 | 7  | 728 | 1027 | 8  | 22 | 8  | 9  |
+| 2 | 11 | 884 | 1567 | 12 | 30 | 12 | 13 |
+| 2 | 13 | 986 | 1921 | 14 | 34 | 14 | 15 |
+| 3 | 11 | 689 | 1376 | 22 | 44 | 12 | 13 |
+| 3 | 13 | 815 | 1754 | 24 | 48 | 14 | 15 |
+
+Write `P=p+1`, `N=p²+p+1`, `L=binom(d+2,2)`, and `S=L+P`.
+Let `b=gcd(d,p−1)²` be the rational base size. Subtractions count as
+additions. Every paired member changes by a nonzero scalar, so its zero
+pattern, initial monomial, evaluation short circuits and row-reduction
+pivots agree. The two dense linear combinations per coefficient use the
+same member-construction work in every frame. The following terms account
+for all differences.
+
+1. **Setup.** Forming the new generator uses L additions and 2L
+   multiplications. One subtraction, two multiplications and one inversion
+   per parameter cover conversion and normalization. Exactly one input has
+   `s−t=0`, so the first-nonzero search adds P+1 zero tests. The setup
+   difference is `(S,2S,P,P+1)` in the order of the CSV columns.
+2. **Base incidence.** In original coordinates the new second generator
+   gains the term `X^d`. Its value and one nonzero formal derivative cost
+   two additions and seven multiplications per projective point, even for
+   rejected points. After shearing, this term was already present and
+   its coefficient changes from one to two. Coefficient scans have the
+   same length throughout.
+3. **Hilbert ranks.** At each degree n from d through six let
+   `W=binom(n+2,2)` and `B=binom(n−d+2,2)`. The B multiples of F
+   have distinct pivots in the first B columns, exactly the monomials
+   divisible by `X^d`. For each multiplier m, the row for mG previously
+   skipped the pivot of mF in the original coordinates. Adding mF makes
+   elimination at that pivot necessary. It restores the old row, so the
+   subsequent reductions coincide. The extra additions and multiplications
+   each sum to `H = Σ (BW−B(B−1)/2)` over these degrees. The summands are
+   `6+27+75+165+315=588` for conics and `10+42+111+235=398` for
+   cubics. In sheared coordinates the pivot is already used. Both
+   presentations reduce there to the same row, incurring equal cost.
+4. **Verification.** At a base point the first gradient pivots on X and
+   the second reduces to a pivot on Y. In original coordinates the new
+   second gradient requires one extra width-three elimination per point.
+   In sheared coordinates its X entry changes from `dY^(d−1)` to
+   `d(Y^(d−1)+X^(d−1))`, using the original point coordinates.
+   The entry vanishes at exactly two conic base points with `Y=−X` and
+   at zero cubic base points, since −1 is not a cube root of unity here.
+   Each cancellation saves three additions and three multiplications.
+   Neither the pivot counts nor the zero-test counts change.
+
+Thus in original coordinates the added arithmetic is
+`(S+2N+H+3b, 2S+7N+H+3b)`. After shearing it is
+`(S−6,2S−6)` for conics and `(S,2S)` for cubics. The differences are
+specific to this choice of algorithm, ordering, and workload.
