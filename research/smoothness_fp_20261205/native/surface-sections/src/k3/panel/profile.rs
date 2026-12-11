@@ -1,4 +1,5 @@
 //! Exact low-height labels, pointwise audit and operation counts.
+pub(super) mod cover;
 use super::*;
 use std::collections::HashSet;
 
@@ -12,6 +13,7 @@ fn squarefree(d: i128) -> bool {
 }
 
 struct Lattice {
+    outside: Option<(i128, i128)>,
     norm: i32,
     cross: i32,
     g: [i32; 8],
@@ -23,6 +25,7 @@ impl Lattice {
         let d = product * (1 << k) / 256;
         assert_eq!(256 * d, product * (1 << k));
         let mut lat = Self {
+            outside: None,
             norm: 0,
             cross: 0,
             g: [0; 8],
@@ -30,6 +33,7 @@ impl Lattice {
         };
         if let Some(e) = extra {
             lat = Self {
+                outside: None,
                 norm: e.norm,
                 cross: e.cross,
                 g: e.g,
@@ -49,7 +53,7 @@ impl Lattice {
                             continue;
                         }
                         let possible = d / (m * m);
-                        if possible <= 16 * det {
+                        if m > 1 {
                             assert_eq!((det, e.norm, e.cross), (15, 4, -1));
                             for x in 0i128..3 {
                                 for y in 0..3 {
@@ -61,6 +65,7 @@ impl Lattice {
                             }
                         }
                     }
+                    lat.outside = Some((d, 2 * det));
                     println!("residual bound {d}/{}", 2 * det);
                 }
                 _ => panic!("unsupported rank"),
@@ -71,6 +76,7 @@ impl Lattice {
                 1 => assert_eq!(d, 4 * (d / 4).isqrt().pow(2)),
                 2 => {
                     assert!(squarefree(d) && d > 64);
+                    lat.outside = Some((d, 8));
                     println!("residual bound {d}/8");
                 }
                 _ => panic!("unsupported rank"),
@@ -93,11 +99,26 @@ impl Lattice {
         value / 9 + 4 * r * r + self.h * s * s + ns
     }
     fn ball(&self) -> Vec<Label> {
+        self.through(8)
+    }
+    fn through(&self, cap: i32) -> Vec<Label> {
+        if let Some((n, d)) = self.outside {
+            assert!(
+                n > d * i128::from(cap),
+                "unresolved complement at height {cap}"
+            );
+        }
+        let (nr, ns) = if self.norm == 0 {
+            ((cap / 2).isqrt(), 0)
+        } else {
+            let det = 4 * self.norm - self.cross * self.cross;
+            ((2 * self.norm * cap / det).isqrt(), (8 * cap / det).isqrt())
+        };
         let mut out = vec![];
-        for r in -2..=2 {
-            for s in if self.norm == 0 { 0..=0 } else { -2..=2 } {
+        for r in -nr..=nr {
+            for s in -ns..=ns {
                 let floor = 2 * r * r + self.cross * r * s + self.norm / 2 * s * s;
-                if floor > 8 {
+                if floor > cap {
                     continue;
                 }
                 let g: [i32; 8] = std::array::from_fn(|i| r * AN[i] + s * self.g[i]);
@@ -107,12 +128,13 @@ impl Lattice {
                 v[8] = r;
                 v[9] = s;
                 for residue in 0..3 {
-                    extend(&mut v, &shift, residue, 0, 18 * (8 - floor), 0, &mut out);
+                    extend(&mut v, &shift, residue, 0, 18 * (cap - floor), 0, &mut out);
                 }
             }
         }
         for v in &out {
-            assert!(matches!(self.height(v), 0 | 4 | 6 | 8));
+            let h = self.height(v);
+            assert!(h <= cap && h % 2 == 0 && (h >= 4 || *v == [0; 10]));
         }
         assert_eq!(out.iter().collect::<HashSet<_>>().len(), out.len());
         out
@@ -147,6 +169,20 @@ struct Fibre {
     third: i64,
 }
 impl Fibre {
+    fn new(g: &Geometry, extra: Option<&Extra>, order: u64) -> Self {
+        let f = g.short.f;
+        assert!(is_prime(order) && order > 3);
+        let third = (1..3).map(|k| order * k + 1).find(|n| n % 3 == 0).unwrap() / 3;
+        Self {
+            curve: g.short.fibre(0),
+            points: std::array::from_fn(|j| match j {
+                8 => value(f, &g.line, 0),
+                9 => extra.map_or(INF, |e| affine(f, &e.p, 0)),
+                _ => value(f, &g.roots[j], 0),
+            }),
+            third: third as i64,
+        }
+    }
     fn eval(&self, v: &Label, ops: &mut usize) -> Pt {
         let mut mul = |k: i64, q| {
             let n = k.unsigned_abs();
@@ -215,16 +251,7 @@ pub(super) fn record(i: usize, m: &Model, rank: usize, d: i128, folder: &str) {
     let extra = Extra::new(m, &g, i);
     let lat = Lattice::certify(rank, d, extra.as_ref());
     let order = m.fixture.order;
-    let third = (1..3).map(|k| order * k + 1).find(|n| n % 3 == 0).unwrap() / 3;
-    let fibre = Fibre {
-        curve: g.short.fibre(0),
-        points: std::array::from_fn(|j| match j {
-            8 => value(f, &g.line, 0),
-            9 => extra.as_ref().map_or(INF, |e| affine(f, &e.p, 0)),
-            _ => value(f, &g.roots[j], 0),
-        }),
-        third: third as i64,
-    };
+    let fibre = Fibre::new(&g, extra.as_ref(), order);
     let targets = fibre.targets();
     assert_eq!(targets.len(), order as usize);
     let labels = lat.ball();
