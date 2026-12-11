@@ -588,6 +588,15 @@ mod inherited {
         text.find(&needle)
             .ok_or_else(|| format!("H120 displayed sequence missing {slug}/{q}"))
     }
+    fn displayed_arm(text: &str, slug: &str, q: u64) -> Result<String, String> {
+        let start = displayed_start(text, slug, q)?;
+        let tag = "{\"arm\":\"";
+        let at = text[..start]
+            .rfind(tag)
+            .ok_or("H120 displayed arm missing")?
+            + tag.len();
+        Ok(text[at..].split('"').next().unwrap_or("").to_string())
+    }
     fn displayed_string(text: &str, slug: &str, q: u64, key: &str) -> Result<String, String> {
         let start = displayed_start(text, slug, q)?;
         let tag = format!("\"{key}\":\"");
@@ -769,7 +778,7 @@ mod inherited {
                     .join(",");
                 let displayed_generator = format!("{},0,0,{}", projection.vx, projection.vy);
                 if displayed_recurrence(&result_text, spec.slug, projection.q)? != recurrence
-                    || displayed_string(&result_text, spec.slug, projection.q, "arm")? != spec.arm
+                    || displayed_arm(&result_text, spec.slug, projection.q)? != spec.arm
                     || displayed_u64(&result_text, spec.slug, projection.q, "e")? != projection.e
                     || displayed_bool(&result_text, spec.slug, projection.q, "eligible")?
                         != spectrally_eligible(projection.q, projection.e, spec.r)

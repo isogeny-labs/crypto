@@ -8,11 +8,20 @@ gate, protocol and randomness before a scored `run` or `verify` entry point
 executes. It makes no scalar-recovery, complexity, generic-prime or ECDLP
 claim. [pcc:unverified]
 
+Verifier custody erratum after two byte-identical but unread producer triples:
+the first pushed verifier searched forward from each `slug` for an `arm` field,
+although the serialized `arm` immediately precedes `slug`. It therefore read
+the next object's arm at the control/stress boundary and refused the first
+qualified triple with `H120 displayed sequence mismatch`. Only the arm-field
+lookup and this hash/prose changed. The refused result, ledger and stream
+hashes are retained in the session log; no producer, panel, seed, candidate,
+statistic, control or output byte changed. [pcc:unverified]
+
 ## Frozen hashes
 
 ```text
 7774422a294e307bd01cf8657d4ef5756ac8c9ec9a5b8aa14c465a1bf68b0243  h120_holonomy_cocycle_spectral_shift.rs
-c49e21c2da73e67b3be9bc29fd2173fe38e322c0681d90af86098a37c4f9d04c  h120_holonomy_cocycle_spectral_shift_verify.rs
+1c35d59ff2a012ddc56c664108ab3355e2e0f07c98eb5f510255104eecbe203c  h120_holonomy_cocycle_spectral_shift_verify.rs
 12c9acfee66d525dff1e9756edb7aa3ea779e861a07ea11a38e4294e06cec458  h120_holonomy_cocycle_spectral_shift_mutate.rs
 14473a6360358d9e62b039acb34d5f4ec322eeb12b7ee25b65cb75238de959cf  h120_holonomy_cocycle_panel_select.rs
 2e4232facdc244fc755308118e781bfa2788ddf8857a2e7de823602d6ebbb5fd  h120_holonomy_cocycle_panel_verify.rs
@@ -54,9 +63,10 @@ descent step, exact-order power collision and calibrated spectral collision;
 the selector, recurrence, spectral factor and costs remain experimental
 premises. [pcc:unverified]
 
-The producer/verifier `run`/`verify` entry points have not executed. No
+Two producer `run` entry points emitted byte-identical triples, but no
 projected holonomy sequence, recurrence, match statistic, null outcome,
-operation total or verdict has been read. [pcc:unverified]
+operation total or verdict has been read. The first verifier refused those
+unread bytes for the arm lookup defect above. [pcc:unverified]
 
 ## Qualified execution rule
 
