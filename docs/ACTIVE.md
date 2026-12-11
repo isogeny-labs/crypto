@@ -41,6 +41,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   only after the custody workflow merges (Codex, started 2026-12-11, branch
   research/h115-frobenius-kummer-github-custody-20261211, PR #7775).
   [pcc:unverified]
+- [x] Formalize physical accepted-query input loading and the adaptive retry loop, proving exact successful-return semantics and a growing-prefix scheduled source-cost bound; complete collection and recovery remain separate (Codex, started and completed 2026-12-11, branch `codex/adaptive-query-retry-20261211`, PR #7774; focused build 9,786 jobs, full proof gate `PASS 3082 thm 0 trusted`) [pcc:unverified]
 - [x] Execute the merged, frozen Protocol 019 candidate/random kernel-incidence
   panel exactly once on `main`, import and independently verify every retained
   artifact, and publish the censored result report without fitting a replacement
