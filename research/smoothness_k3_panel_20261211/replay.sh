@@ -33,6 +33,13 @@ cmp discovery.txt "$work/discovery.txt"
 mkdir "$work/records"
 panel profiles "$rows" "$work/records" > "$work/profiles.txt"
 cmp profiles.txt "$work/profiles.txt"
-diff -r records "$work/records"
+(cd "$work" && sha256sum --quiet -c "$OLDPWD/POINTS.sha256")
+for file in records/*.tsv; do
+    cmp "$file" "$work/$file"
+done
+if [[ -n ${POINTS_DIR:-} ]]; then
+    mkdir -p "$POINTS_DIR"
+    cp "$work"/records/points-*.tsv "$POINTS_DIR/"
+fi
 cargo test --release --manifest-path "$crate/Cargo.toml" --target-dir "$work/build"
 echo 'Matched models, ranks, searches, profiles, points and witnesses.'
