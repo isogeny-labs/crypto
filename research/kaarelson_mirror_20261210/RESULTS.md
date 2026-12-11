@@ -993,3 +993,42 @@ guarded count — the last substantive piece of the H1 counting chain.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64; the prefix-constrained DP is engine_lexleast's validated zc.
+
+## Iteration 59 addendum — obligation 3a: the uniformity-in-m bound
+
+`uniformity_bound.rs` + `uniformity_bound.txt`: the uniformity-in-m bound
+(T3-SUBEXPONENTIAL.md §5.3, obligation 3) — the machine family {M_m} is
+uniform: the driver program grows only linearly in m, and the m-dependence of
+the machine-time constant is absorbed into 2^{o(L)} at the call-structure
+balance m*(L).
+
+- **The driver's only m-dependence is `boundCmd m`** (L61_Driver.lean:
+  drvZ m c = seq(loop 0 1 parseBody)(seq c (ifZero 3 noneOut (seq(boundCmd m)
+  (seq(loop 9 1 (roundBody c)) someOut))))); boundCmd 0 = seq(setK 9 0)(incr 9)
+  [3 constructors], boundCmd (m+1) = seq(boundCmd m)(addL) [+2/level]. The
+  native construction + count (addL an opaque leaf): **lits(boundCmd m) = 2m+3
+  exactly, m = 0..16, 17/17 YES — LINEAR in m.**
+- **cc(m) = 2000·(lits(drvZ m c)+1) = O(m)** (the compile constant, tm_of_source
+  L61_Machine.lean: cc = 2000·(Sim.lits(wrapFn (drvZ m c) 2)+1)).
+- **The machine-time constant** (driver_time_poly's C, D(m) = 71(m+2)+100,
+  Q=1/k0=0 normalization): **C'_k(m) = cc(m)·((1+D(m))²+1)³+1 = O(m⁷)**
+  (log2(C'_k)/log2(m) → 7 asymptotically; the displayed values decrease
+  toward 7 — the constant term dominates at small m).
+- **Absorption at m*(L)** (iterations 34/53 balance m* ~ sqrt(L/log L)):
+  **log2(C'_k(m*))/L decreasing on the 9-size panel: 4.47, 1.14, 0.298,
+  0.078, 0.0206, 0.0054, 0.0014, 0.00038, 0.0001 → 0** — C'_k(m*) =
+  polylog(L) = 2^{o(L)}. The growing-family machine time = C'_k(m*)·2^{L/k}
+  = 2^{o(L)}·2^{L/k} — the m-dependence is ABSORBED.
+- **Uniformity conclusion (obligation 3a):** the machine family is uniform —
+  the driver program grows only linearly in m (sublinearly in L at m*), so the
+  Q/k0/cc/C_k dependencies are absorbed into 2^{o(L)}; the growing-family
+  algorithm is a single subexponential algorithm. Obligation 3a: the
+  uniform-in-m bound HOLDS (option (a) of the obligation; option (b) — fixed m
+  + positive L exponent — was already accepted in iterations 52-54).
+
+Labels: the m-independent lits placeholder C0 = 500 (labeled; the exact value
+does not affect the asymptotic O(m)/O(m⁷)); Q=1/k0=0 normalization
+(iteration 33); MODEL-DERIVED, not runtime.
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host.
