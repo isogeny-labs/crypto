@@ -2,6 +2,7 @@
 use super::*;
 mod coset;
 mod kernel;
+pub(in crate::k3::panel) mod dictionary;
 mod length;
 use kernel::*;
 use std::io::Read;
