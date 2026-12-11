@@ -3646,7 +3646,9 @@ impl Drop for MmapRegion {
 /// with `lens[k]` entries. The file is removed when the store drops.
 struct DiskB {
     region: MmapRegion,
-    file: std::fs::File,
+    /// Held only to keep the fd open until after `region` munmaps; never
+    /// read.
+    _file: std::fs::File,
     path: std::path::PathBuf,
     offs: Vec<u64>,
     lens: Vec<u32>,
@@ -3700,7 +3702,7 @@ impl DiskB {
                 ptr,
                 len: (total * 4) as usize,
             },
-            file,
+            _file: file,
             path,
             offs,
             lens,
@@ -3904,9 +3906,11 @@ pub(crate) fn eliminate(
     let started = Instant::now();
     let n_piv = piv_leads.len();
     let record_reuse = st.reuse_path.is_some();
-    let reuse_hits: Vec<AtomicU64> = record_reuse
-        .then(|| (0..n_piv).map(|_| AtomicU64::new(0)).collect())
-        .unwrap_or_default();
+    let reuse_hits: Vec<AtomicU64> = if record_reuse {
+        (0..n_piv).map(|_| AtomicU64::new(0)).collect()
+    } else {
+        Vec::new()
+    };
     let mut order: Vec<u32> = (0..n_piv as u32).collect();
     order.sort_unstable_by_key(|&k| std::cmp::Reverse(piv_leads[k as usize]));
     let mut pos = vec![0u32; n_piv];
