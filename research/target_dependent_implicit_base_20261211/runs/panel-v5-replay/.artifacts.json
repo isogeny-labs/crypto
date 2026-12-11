@@ -1,0 +1,9 @@
+{
+ "schema": "artifacts.manifest/v1",
+ "files": {
+  "RESULTS.pdf": {"sha256": "6a64acfeda2614f69293c8d7e2cd9a7fdbd465a5a52b4cf1309013f75c9490a9", "bytes": 2469},
+  "RESULTS.png": {"sha256": "ce50018352e3978072024d535f2c9e08f45a1b0bbae40efc8fb0a949bb6714d9", "bytes": 73516},
+  "RESULTS.svg": {"sha256": "953eb5eba2ab41dccfe5557428ac1c32ba72533834d127249846356f973bda4d", "bytes": 1905},
+  "results.json": {"sha256": "5898c2085daac8f22859cc4217e2726da9e39677441985fe7bbdf3b94992e589", "bytes": 271870}
+ }
+}

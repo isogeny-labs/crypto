@@ -1,0 +1,6 @@
+{
+ "schema": "artifacts.manifest/v1",
+ "files": {
+  "panel-v2.stderr.log": {"sha256": "64ca0b2278b428ea7a56c523161225fcdb8367c66065bcdcc5a4d74ee3549f66", "bytes": 882}
+ }
+}

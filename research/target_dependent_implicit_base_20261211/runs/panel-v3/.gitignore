@@ -1,0 +1,7 @@
+# >>> artifacts: managed by tools/artifacts; bytes live in the store (see .artifacts.json)
+!.artifacts.json
+/RESULTS.pdf
+/RESULTS.png
+/RESULTS.svg
+/results.json
+# <<< artifacts
