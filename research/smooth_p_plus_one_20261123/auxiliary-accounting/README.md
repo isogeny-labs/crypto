@@ -75,6 +75,12 @@ cargo +1.99.1 test --release --locked --manifest-path research/smooth_p_plus_one
 cargo +1.99.1 build --release --locked --manifest-path research/smooth_p_plus_one_20261123/auxiliary-accounting/Cargo.toml
 ```
 
+The qualified integration is `e0398031c4dac6ef0bc2b4ccb5f803bbb743273b`.
+In a partial clone, `git archive` may request unrelated attribute objects. The
+recorded qualification instead copied the five inputs listed in `build.rs`
+with `git cat-file blob "$revision:$crate/$input"`; the guard checked their
+bytes independently. No dependency source guard was relaxed.
+
 Qualification uses `CARGO_BUILD_JOBS=2`, `RAYON_NUM_THREADS=1` and
 `RUSTFLAGS='-C target-cpu=x86-64'` on x86_64 Linux. These flags alone do not isolate
 inherited Cargo configuration or bind runtime shared-library contents. The
@@ -82,6 +88,24 @@ inherited Cargo configuration or bind runtime shared-library contents. The
 remains a runtime-admission requirement: bind effective configuration and
 library bytes or an immutable runtime image before performance experiments.
 Software tests and an executable `--check` do not grant that admission.
+
+## Recorded software qualification
+
+[VALIDATION.json](VALIDATION.json) binds the exact source, locked dependencies,
+binary and [raw archive](evidence/software-qualification.tar.xz). All eight
+release tests passed. The executable input check and explicit identity-target
+control exited 0 with zero engine calls; the identity control independently
+replayed scalar 0. Unknown scalar input exited 2, an output sink failure exited
+1, and an altered overlay fixture was rejected at build time (exit 101). The
+fixture was restored byte-for-byte. The archive retains the stalled export,
+build/test logs, original requests, JSONL, stderr and exits. Its member hashes
+can be replayed with `sha256sum -c SHA256SUMS` after extraction.
+
+The receipt also hashes the resolved shared-library files observed after the
+controls. This improves file provenance; it does not establish isolation from
+inherited Cargo or dynamic-loader configuration. The runtime admission flag
+remains false. No supported-target F4 experiment or baseline measurement is
+contained in this qualification.
 
 ## Controls and sources
 

@@ -1,0 +1,54 @@
+{
+  "schema": "auxiliary-rr5-accounting-software-validation/v1",
+  "recorded_at": "2026-12-11T22:45:29.972927+00:00",
+  "scope": "Single-target driver software controls and source custody; no actual F4 collection experiment or baseline measurement",
+  "dependency_revision": "bcd25017ba85f8926d9b9e2b6ce585bd9bcf2c91",
+  "integration_revision": "e0398031c4dac6ef0bc2b4ccb5f803bbb743273b",
+  "source_files_sha256": {
+    "Cargo.toml": "13b04c41bdf28cba1f6d4ba0da99fc73cfe89ea0aac7c212fb420305a07a2b37",
+    "Cargo.lock": "6275e0c2dfc46ca1b1648be3d07606cc99ce69411dcd5f23ddaa67d8c853a13d",
+    "build.rs": "3c4fdff0e4ebf69b10b40acd475794387e8b4b400fd1b15ba2fb3ca38d7d2e39",
+    "src/main.rs": "de54832daaa9fad8c34f52191249cc30fc9b0fa0efce862882704bcf12db6f66",
+    "fixture-f127.json": "35403e5791551d6584e6324d568cd9b90f44f82d17fd6b2327f34d85b0a2ef3b"
+  },
+  "binary_sha256": "19db5e692895e3a9f1250ba0e6313947fb32ff9dfe5ccb108a05d33f123e8eef",
+  "software_tests": {
+    "passed": 8,
+    "failed": 0,
+    "supported_target_engine_calls": 0
+  },
+  "controls": {
+    "input_check_exit": 0,
+    "explicit_identity_target_exit": 0,
+    "unknown_scalar_field_exit": 2,
+    "output_sink_failure_exit": 1,
+    "altered_integration_fixture_build_refusal_exit": 101
+  },
+  "positive_control_scope": "Injected unit test: Q=G, O=[n-1]G+Q, independently replayed scalar 1. Executable: explicit identity Q=O, independently replayed scalar 0. Neither is a collected relation.",
+  "source_guard": "exact dependency HEAD, clean dependency input paths, and all five integration inputs matched to immutable Git objects",
+  "full_root_library_gate": false,
+  "runtime_provenance_complete": false,
+  "costs_complete": false,
+  "total_bitop_work": null,
+  "solver_experiment_admitted": false,
+  "new_pcc_claims": 0,
+  "retained_failures": [
+    "stalled git archive export terminated before tests; explicit immutable blob copying succeeded",
+    "altered overlay fixture correctly refused by build guard; fixture restored",
+    "unknown input field and output sink controls correctly refused"
+  ],
+  "evidence": {
+    "archive": "evidence/software-qualification.tar.xz",
+    "archive_sha256": "edcc4ae149eb33770757b172dbbe3d385dca5ca69edc51a4c1b2e308b40f9125",
+    "archive_member_hashes": "SHA256SUMS inside archive",
+    "build_info": "evidence/build-info.json",
+    "build_info_sha256": "797a0343380075a1f05474ded0e2287199459f6c0773c1d7b28b0ab4ebd469a0"
+  },
+  "limitations": [
+    "Diagnostic phase timers are not operation prices. Missing primitive work leaves the total unknown.",
+    "Independent replay uses separate group arithmetic but full output-history verification still requires an external replay/receipt.",
+    "External cold parameter selection, runtime setup, final serialization and teardown are not fully priced.",
+    "Resolved library files are hashed, but inherited Cargo/loader configuration is not isolated.",
+    "No experiment reservation, budget or pool admission is supplied by software qualification."
+  ]
+}
