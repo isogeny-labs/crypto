@@ -110,6 +110,29 @@ four curves.  Run the selector twice and an independently structured direct
 affine checker.  Append exact rows and a complete TSV SHA-256 to this protocol
 in a pushed panel-lock commit before candidate implementation.
 
+The pushed selector at commit `b4247412b1` emitted the following rows twice,
+byte for byte:
+
+```text
+arm     slug                         p    A  B    r    trace  m    factors  j    nu  G         primary q/e
+control h120-control-463-1-5        463  1  5    457  7      471  3*157    32   3   (2,101)   157/114
+control h120-control-467-1-1        467  1  1    443  25     493  17*29    464  2   (0,1)     17/221
+control h120-control-479-1-88       479  1  88   467  13     493  17*29    306  13  (0,137)   17/233
+control h120-control-487-1-28       487  1  28   467  21     509  509      460  3   (1,70)    509/466
+stress  h120-stress-491-2-217       491  2  217  449  43     535  5*107    459  2   (1,165)   5/14
+stress  h120-stress-547-1-8         547  1  8    521  27     575  5^2*23   100  2   (1,253)   5/10
+stress  h120-stress-571-1-43        571  1  43   547  25     597  3*199    320  2   (0,155)   3/14
+stress  h120-stress-607-1-43        607  1  43   601  7      615  3*5*41   188  3   (0,154)   5/12
+```
+
+The exact machine TSV additionally records every factor exponent,
+`ord_r(q)`, eligibility and canonical order-`q` anti-fixed point. Its SHA-256
+is `ca71fe2ec0869d7f19ff5b9fb43b8415ee144acf691f9fb4058c7551a6692c95`.
+The independently structured direct-affine checker
+`h120_holonomy_cocycle_panel_verify.rs` re-enumerates both groups, verifies
+all displayed invariants, factor powers, exact point orders, spectral
+eligibility and canonical generators, then binds that digest. [pcc:unverified]
+
 ## Frozen recurrence candidate
 
 For every curve/factor pair construct one complete cycle
