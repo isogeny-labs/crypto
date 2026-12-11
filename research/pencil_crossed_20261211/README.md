@@ -52,3 +52,16 @@ This is an analytic argument for a specified family. There is no new
 cohort or single-target complexity conclusion. The separate finite audit
 in [#7834](https://github.com/isogeny-labs/crypto/pull/7834) is still
 pending checkpoint access.
+
+## Stronger integrality and discriminant result
+
+In fact no exclusions are needed for integrality when v is nonzero.
+Use y=−tx−dtv/n in y^n+1/(td) and subtract (−t)^n(x^n+t/d).
+The resulting polynomial of degree n−1 has leading coefficient
+n(−t)^(n−1)(−dtv/n), nonzero. This bounds even coincident nodes
+by d−2, still too few for a split. For a negative control v=0 and
+t=−1 give the line X=Y as a component.
+
+On the certified parameters the discriminant orders are n(n−1) at
+each endpoint and one at each interior singular member. They sum to
+3n². See [formal scope and replay](proof/README.md).

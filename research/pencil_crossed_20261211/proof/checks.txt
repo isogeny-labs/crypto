@@ -1,0 +1,16 @@
+'Crossed.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Crossed.plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Crossed.axes' depends on axioms: [propext, Classical.choice, Quot.sound]
+toolchain pin: leanprover/lean4:v4.34.1
+ok    Crossed.axes  [propext, Classical.choice, Quot.sound]
+ok    Crossed.cancel  [propext, Classical.choice, Quot.sound]
+ok    Crossed.collision  [propext, Classical.choice, Quot.sound]
+ok    Crossed.nz  []
+ok    Crossed.plane  [propext, Classical.choice, Quot.sound]
+ok    Crossed.powNZ  []
+audited 6 theorems in [Crossed]; 0 failing, 0 trusted (native_decide)
+PASS
+leanchecker --fresh -v Crossed
+replaying Crossed with --fresh
+exit status 0
+cd975dd89343c9f787f317e97f5dfc0d9fd06fa07758877f9454ec35fa84973f  Crossed.lean
