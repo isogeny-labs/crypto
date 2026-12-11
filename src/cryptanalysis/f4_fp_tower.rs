@@ -86,7 +86,7 @@
 
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
-use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering as AtomicOrdering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -1260,6 +1260,30 @@ pub struct TowerF4Options {
     /// and the leading monomials of the new elements. Costs nothing in
     /// multiply-adds; the result is [`TowerF4Report::learned`].
     pub record_trace: bool,
+    /// Measurement-only, for the disk-backed `B'` sizing: when set to a
+    /// path, every elimination that gets past `B'` construction appends one
+    /// JSONL line with the per-reducer gather counts — how many reductions
+    /// read each of its rows, the construction and the S-row passes
+    /// together. Adds one relaxed atomic increment per gather and changes
+    /// no key, row or count.
+    pub record_reuse: Option<String>,
+    /// Disk-backed `B'` (the enabler for the decisive cells): when set to
+    /// a directory, each elimination maps its `B'` block into a sparse
+    /// file there (MAP_SHARED) instead of holding it resident, and reads
+    /// and writes the rows through the mapping; the file is removed when
+    /// the elimination ends. A failed mapping falls back to the resident
+    /// block and says so on stderr. `None` keeps `B'` in memory.
+    pub disk_b: Option<String>,
+    /// Override for the reduce pass's rows-per-block size (`per_task`).
+    /// An algorithmic parameter, not measurement-only: the block size sets
+    /// the `full_rank_exit` skip granularity, so `muladds` and
+    /// `skipped_rows` may differ between values; the echelon, the pivots
+    /// and the verdict do not (pivots are never rewritten once found).
+    /// Larger blocks re-read a disk-backed `B'` fewer times per step (the
+    /// demand is about `B'` entries x S-rows / per_task) at the cost of
+    /// `per_task * nq * 8` bytes of accumulator per task. `None` keeps the
+    /// cache-sized default.
+    pub per_task: Option<usize>,
     /// Replay a learned trace on another specialisation of the same system
     /// shape: each step reduces only the recorded rows (and only the
     /// reducers they reach), and stops with a failure as soon as the new
@@ -2926,6 +2950,9 @@ impl TowerF4Options {
             on_sig_step: None,
             full_rank_exit: true,
             record_trace: false,
+            record_reuse: None,
+            disk_b: None,
+            per_task: None,
             replay: None,
             weights: None,
             omit_zero_top_pairs: 0,
@@ -3564,6 +3591,15 @@ pub(crate) struct ElimStats {
     pub(crate) useful: Vec<u32>,
     /// Output (when `record_deps`): `(q_lead_l, used_earlier_q_leads)` per entry in `useful`.
     pub(crate) useful_deps: Vec<(u32, Vec<u32>)>,
+    /// Input (`record_reuse`): append the gather-reuse histogram per
+    /// elimination to this path as one JSONL line.
+    pub(crate) reuse_path: Option<String>,
+    /// Input (`disk_b`): directory for the mapped `B'` files, or `None`
+    /// for the resident `B'`.
+    pub(crate) disk_b_dir: Option<String>,
+    /// Input (`per_task`): override for the reduce pass's rows-per-block
+    /// size.
+    pub(crate) per_task_override: Option<usize>,
 }
 
 impl ElimStats {
@@ -3583,8 +3619,177 @@ impl ElimStats {
     }
 }
 
+/// A read-write shared mapping of a file: the disk backing of `B'`. The
+/// kernel pages the rows between RAM and the file, so the block never has
+/// to be fully resident.
+struct MmapRegion {
+    ptr: *mut u8,
+    len: usize,
+}
+
+// SAFETY: the region outlives every reference taken from it (`DiskB`
+// drops it before the file), and the construction order gives each row a
+// single writer (the block's sequential pass) before any reader touches
+// it, so concurrent access is read-read or write-then-read.
+unsafe impl Send for MmapRegion {}
+unsafe impl Sync for MmapRegion {}
+
+impl MmapRegion {
+    fn as_u32(&self, off: usize, len: usize) -> &[u32] {
+        debug_assert!(off + len <= self.len / 4);
+        // SAFETY: the offsets lie inside the live mapping, which is
+        // 4-byte aligned (mmap returns page-aligned addresses).
+        unsafe { std::slice::from_raw_parts(self.ptr.add(off * 4) as *const u32, len) }
+    }
+    fn as_u32_mut(&mut self, off: usize, len: usize) -> &mut [u32] {
+        debug_assert!(off + len <= self.len / 4);
+        unsafe { std::slice::from_raw_parts_mut(self.ptr.add(off * 4) as *mut u32, len) }
+    }
+}
+
+impl Drop for MmapRegion {
+    fn drop(&mut self) {
+        // SAFETY: the mapping is live and page-aligned.
+        unsafe {
+            libc::munmap(self.ptr as *mut libc::c_void, self.len);
+        }
+    }
+}
+
+/// One step's `B'` mapped into a sparse file: row `k` lives at `offs[k]`
+/// with `lens[k]` entries. The file is removed when the store drops.
+struct DiskB {
+    region: MmapRegion,
+    /// Held only to keep the fd open until after `region` munmaps; never
+    /// read.
+    _file: std::fs::File,
+    path: std::path::PathBuf,
+    offs: Vec<u64>,
+    lens: Vec<u32>,
+}
+
+impl Drop for DiskB {
+    fn drop(&mut self) {
+        // Unlink while mapped is legal on Linux: the inode lives until
+        // the region drops and the file closes (both after this body).
+        let _ = std::fs::remove_file(&self.path);
+    }
+}
+
+impl DiskB {
+    fn new(dir: &str, step: usize, lens: Vec<u32>) -> std::io::Result<DiskB> {
+        std::fs::create_dir_all(dir)?;
+        let total: u64 = lens.iter().map(|&l| l as u64).sum();
+        let path = std::path::Path::new(dir).join(format!("pkm-b-{step}-{}.bin", std::process::id()));
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .read(true)
+            .write(true)
+            .truncate(true)
+            .open(&path)?;
+        file.set_len(total * 4)?;
+        let mut offs = Vec::with_capacity(lens.len());
+        let mut acc = 0u64;
+        for &l in &lens {
+            offs.push(acc);
+            acc += l as u64;
+        }
+        // SAFETY: a valid open fd; the mapping is unmapped in
+        // `MmapRegion::drop`, which runs before `file` closes.
+        use std::os::fd::AsRawFd;
+        let raw = unsafe {
+            libc::mmap(
+                std::ptr::null_mut(),
+                (total * 4) as usize,
+                libc::PROT_READ | libc::PROT_WRITE,
+                libc::MAP_SHARED,
+                file.as_raw_fd(),
+                0,
+            )
+        };
+        if raw == libc::MAP_FAILED {
+            return Err(std::io::Error::last_os_error());
+        }
+        let ptr = raw as *mut u8;
+        Ok(DiskB {
+            region: MmapRegion {
+                ptr,
+                len: (total * 4) as usize,
+            },
+            _file: file,
+            path,
+            offs,
+            lens,
+        })
+    }
+}
+
+/// The backing store of one step's `B'`: resident rows, or rows mapped
+/// from a file ([`TowerF4Options::disk_b`]). Row `j` is a contiguous
+/// `&[u32]` of the reducer's tail length in both stores; the disk store
+/// keeps the entries out of RAM and lets the kernel page them to the
+/// file. A row that was never stored reads as its tail length of zeros,
+/// which the gathers never do (the reachable closure covers every row
+/// they touch, and every reachable row is constructed).
+enum BStore {
+    Ram(Vec<Vec<u32>>),
+    Disk(DiskB),
+}
+
+impl BStore {
+    /// Row `j`, as the construction and reduce gathers read it.
+    fn row(&self, j: usize) -> &[u32] {
+        match self {
+            BStore::Ram(v) => &v[j],
+            BStore::Disk(d) => d.region.as_u32(d.offs[j] as usize, d.lens[j] as usize),
+        }
+    }
+    /// Store row `j`'s reduced entries.
+    fn store_row(&mut self, j: usize, vals: &[u32]) {
+        match self {
+            BStore::Ram(v) => v[j] = vals.to_vec(),
+            BStore::Disk(d) => {
+                let (off, len) = (d.offs[j] as usize, d.lens[j] as usize);
+                debug_assert_eq!(len, vals.len());
+                d.region.as_u32_mut(off, len).copy_from_slice(vals);
+            }
+        }
+    }
+}
+
 /// Forms row `k` of a set of rows on demand.
 pub(crate) type FormRow<'a> = &'a (dyn Fn(usize) -> Row + Sync);
+
+/// Appends one JSONL line of the per-reducer gather counts of an
+/// elimination to `path` (measurement-only; see
+/// [`TowerF4Options::record_reuse`]). `lens[k]` is the tail length of
+/// reducer `k`, so a reader can weight the counts in bytes. A failed open
+/// or write is ignored: the histogram never fails the run.
+fn dump_reuse_hits(
+    path: &str,
+    step: usize,
+    nq: usize,
+    piv_leads: &[u32],
+    q_start: &[u32],
+    dense: u64,
+    hits: &[AtomicU64],
+) {
+    use std::io::Write;
+    let Ok(file) = std::fs::OpenOptions::new().create(true).append(true).open(path) else {
+        return;
+    };
+    let mut w = std::io::BufWriter::new(file);
+    let counts: Vec<u64> = hits.iter().map(|h| h.load(AtomicOrdering::Relaxed)).collect();
+    let lens: Vec<u32> = piv_leads
+        .iter()
+        .map(|&c| (nq - q_start[c as usize] as usize) as u32)
+        .collect();
+    let _ = writeln!(
+        w,
+        "{{\"step\":{step},\"nq\":{nq},\"n_piv\":{piv_n},\"dense_entries\":{dense},\"lens\":{lens:?},\"reuse\":{counts:?}}}",
+        piv_n = piv_leads.len()
+    );
+}
 
 /// One step's matrix, eliminated in the manner of Faugère–Lachartre.
 ///
@@ -3714,13 +3919,36 @@ pub(crate) fn eliminate(
     //    pass over the block.
     let started = Instant::now();
     let n_piv = piv_leads.len();
+    let record_reuse = st.reuse_path.is_some();
+    let reuse_hits: Vec<AtomicU64> = if record_reuse {
+        (0..n_piv).map(|_| AtomicU64::new(0)).collect()
+    } else {
+        Vec::new()
+    };
     let mut order: Vec<u32> = (0..n_piv as u32).collect();
     order.sort_unstable_by_key(|&k| std::cmp::Reverse(piv_leads[k as usize]));
     let mut pos = vec![0u32; n_piv];
     for (i, &k) in order.iter().enumerate() {
         pos[k as usize] = i as u32;
     }
-    let mut bred: Vec<Vec<u32>> = vec![Vec::new(); n_piv];
+    let mut bred = {
+        let lens: Vec<u32> = piv_leads
+            .iter()
+            .map(|&c| (nq - q_start[c as usize] as usize) as u32)
+            .collect();
+        match st.disk_b_dir.as_deref() {
+            Some(dir) if !lens.is_empty() && lens.iter().map(|&l| l as u64).sum::<u64>() > 0 => {
+                match DiskB::new(dir, st.progress_step, lens) {
+                    Ok(d) => BStore::Disk(d),
+                    Err(e) => {
+                        eprintln!("disk-backed B': mapping failed ({e}); falling back to resident");
+                        BStore::Ram(vec![Vec::new(); n_piv])
+                    }
+                }
+            }
+            _ => BStore::Ram(vec![Vec::new(); n_piv]),
+        }
+    };
     // A replay forms `B'` only for the reducers its S-rows reach.
     let needed = if st.prune_reducers { reachable } else { None };
     const BLOCK: usize = 64;
@@ -3755,7 +3983,10 @@ pub(crate) fn eliminate(
                     let j = pivot_of[cu];
                     if pos[j as usize] < first {
                         let off = q_start[cu] as usize - s0;
-                        work += kern.sub(&mut acc[off..], u64::from(v), &bred[j as usize]);
+                        if record_reuse {
+                            reuse_hits[j as usize].fetch_add(1, AtomicOrdering::Relaxed);
+                        }
+                        work += kern.sub(&mut acc[off..], u64::from(v), bred.row(j as usize));
                     } else {
                         later.push((j, v));
                     }
@@ -3764,6 +3995,9 @@ pub(crate) fn eliminate(
             })
             .collect();
         if expired.load(AtomicOrdering::Relaxed) {
+            if let Some(p) = st.reuse_path.as_deref() {
+                dump_reuse_hits(p, st.progress_step, nq, piv_leads, &q_start, st.dense_entries, &reuse_hits);
+            }
             return Err(Stop::Deadline);
         }
         for (&k, (mut acc, later, work)) in block.iter().zip(partial) {
@@ -3771,9 +4005,13 @@ pub(crate) fn eliminate(
             let s0 = q_start[piv_leads[k as usize] as usize] as usize;
             for (j, v) in later {
                 let off = q_start[piv_leads[j as usize] as usize] as usize - s0;
-                st.muladds += kern.sub(&mut acc[off..], u64::from(v), &bred[j as usize]);
+                if record_reuse {
+                    reuse_hits[j as usize].fetch_add(1, AtomicOrdering::Relaxed);
+                }
+                st.muladds += kern.sub(&mut acc[off..], u64::from(v), bred.row(j as usize));
             }
-            bred[k as usize] = acc.iter().map(|&x| fp.reduce(x) as u32).collect();
+            let reduced: Vec<u32> = acc.iter().map(|&x| fp.reduce(x) as u32).collect();
+            bred.store_row(k as usize, &reduced);
         }
         if b % 16 == 0 || (b + 1) * BLOCK >= n_piv {
             st.emit("reducer", ((b + 1) * BLOCK).min(n_piv), n_piv);
@@ -3791,7 +4029,9 @@ pub(crate) fn eliminate(
     // A task reduces a block of rows together, one reducer at a time, so
     // that each dense row it reads is read once per block rather than once
     // per row. The block's accumulators are sized to stay in cache.
-    let per_task = ((1usize << 18) / (8 * nq.max(1))).clamp(4, 64);
+    let per_task = st
+        .per_task_override
+        .unwrap_or_else(|| ((1usize << 18) / (8 * nq.max(1))).clamp(4, 64));
     let chunk = per_task * 2 * rayon::current_num_threads().max(1);
     type Reduced = (Vec<(Option<Vec<u64>>, bool, Vec<u32>)>, u64);
     let all: Vec<usize> = (0..n_s).collect();
@@ -3840,11 +4080,11 @@ pub(crate) fn eliminate(
                         r as usize * nq + q_start[c as usize] as usize,
                         (r as usize + 1) * nq,
                     );
-                    work += kern.sub(
-                        &mut acc[off..end],
-                        u64::from(v),
-                        &bred[pivot_of[c as usize] as usize],
-                    );
+                    let j = pivot_of[c as usize] as usize;
+                    if record_reuse {
+                        reuse_hits[j].fetch_add(1, AtomicOrdering::Relaxed);
+                    }
+                    work += kern.sub(&mut acc[off..end], u64::from(v), bred.row(j));
                 }
                 let residual: Vec<bool> = (0..blk.len())
                     .map(|r| acc[r * nq..(r + 1) * nq].iter().any(|&x| fp.reduce(x) != 0))
@@ -3886,6 +4126,9 @@ pub(crate) fn eliminate(
             })
             .collect();
         if expired.load(AtomicOrdering::Relaxed) {
+            if let Some(p) = st.reuse_path.as_deref() {
+                dump_reuse_hits(p, st.progress_step, nq, piv_leads, &q_start, st.dense_entries, &reuse_hits);
+            }
             return Err(Stop::Deadline);
         }
         // What this chunk adds, reduced one row at a time by the pivots it
@@ -3943,6 +4186,10 @@ pub(crate) fn eliminate(
     }
     st.ms_residues = residues_started.elapsed().as_secs_f64() * 1e3;
     st.emit("eliminate_done", done, n_s);
+
+    if let Some(p) = st.reuse_path.as_deref() {
+        dump_reuse_hits(p, st.progress_step, nq, piv_leads, &q_start, st.dense_entries, &reuse_hits);
+    }
 
     Ok(Echelon {
         q_col,
@@ -4921,6 +5168,9 @@ fn f4_tower_cached(
         let mut st = ElimStats {
             prune_reducers: rstep.is_some(),
             record_deps: opts.record_trace,
+            reuse_path: opts.record_reuse.clone(),
+            disk_b_dir: opts.disk_b.clone(),
+            per_task_override: opts.per_task,
             progress: opts.on_progress,
             progress_step: rep.steps,
             progress_cols: n_cols,
@@ -5982,6 +6232,89 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn record_reuse_histograms_gathers_without_changing_the_run() {
+        use rand::SeedableRng;
+        let mut rng = rand::rngs::StdRng::seed_from_u64(20261211);
+        let p = 97u64; // 2^5 | 96
+        let t = 3usize;
+        let (r0, _) = kummer_block(p, t, 0);
+        let (r1, _) = kummer_block(p, t, t);
+        let ring = TowerRing {
+            p,
+            rules: [r0, r1].concat(),
+            n_free: 0,
+        };
+        let g = biquadratic(&mut rng, &ring, t, None);
+        let base = f4_tower(&[g.clone()], &ring, &TowerF4Options::new(64));
+        let path = std::env::temp_dir()
+            .join(format!("pkm_reuse_test_{}.jsonl", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let opts = TowerF4Options {
+            record_reuse: Some(path.to_str().unwrap().to_string()),
+            ..TowerF4Options::new(64)
+        };
+        let rec = f4_tower(&[g], &ring, &opts);
+        // The flag is measurement-only: the run must not change.
+        assert_eq!(base.muladds, rec.muladds, "recording reuse changed the run");
+        assert_eq!(base.inconsistent, rec.inconsistent);
+        assert_eq!(base.timed_out, rec.timed_out);
+        assert_eq!(base.solving_degree_max, rec.solving_degree_max);
+        let text = std::fs::read_to_string(&path).expect("the reuse file is written");
+        let _ = std::fs::remove_file(&path);
+        let lines: Vec<&str> = text.lines().filter(|l| !l.is_empty()).collect();
+        assert!(!lines.is_empty(), "at least one step ran");
+        let mut total = 0u64;
+        for l in lines {
+            let v: serde_json::Value = serde_json::from_str(l).expect("valid JSONL");
+            let reuse = v["reuse"].as_array().expect("reuse array");
+            let lens = v["lens"].as_array().expect("lens array");
+            assert_eq!(
+                reuse.len(),
+                v["n_piv"].as_u64().expect("n_piv") as usize,
+                "one counter per reducer"
+            );
+            assert_eq!(lens.len(), reuse.len(), "one length per reducer");
+            for len in lens {
+                assert!(len.as_u64().expect("len") <= v["nq"].as_u64().expect("nq"));
+            }
+            total += reuse.iter().map(|x| x.as_u64().expect("count")).sum::<u64>();
+        }
+        assert!(total > 0, "a biquadratic step gathers B' rows");
+    }
+
+    #[test]
+    fn disk_backed_b_is_identity_with_the_resident_one() {
+        use rand::SeedableRng;
+        let mut rng = rand::rngs::StdRng::seed_from_u64(20261212);
+        let p = 97u64; // 2^5 | 96
+        let t = 3usize;
+        let (r0, _) = kummer_block(p, t, 0);
+        let (r1, _) = kummer_block(p, t, t);
+        let ring = TowerRing {
+            p,
+            rules: [r0, r1].concat(),
+            n_free: 0,
+        };
+        let g = biquadratic(&mut rng, &ring, t, None);
+        let base = f4_tower(&[g.clone()], &ring, &TowerF4Options::new(64));
+        let dir = std::env::temp_dir().join(format!("pkm_diskb_test_{}", std::process::id()));
+        let opts = TowerF4Options {
+            disk_b: Some(dir.to_str().unwrap().to_string()),
+            ..TowerF4Options::new(64)
+        };
+        let rec = f4_tower(&[g], &ring, &opts);
+        // The mapping must not change a single counted thing.
+        assert_eq!(base.muladds, rec.muladds, "disk-backed B' changed the run");
+        assert_eq!(base.inconsistent, rec.inconsistent);
+        assert_eq!(base.timed_out, rec.timed_out);
+        assert_eq!(base.solving_degree_max, rec.solving_degree_max);
+        // DiskB::drop unlinks each step's file; the directory is left empty.
+        let left = std::fs::read_dir(&dir).map(|d| d.count()).unwrap_or(0);
+        let _ = std::fs::remove_dir(&dir);
+        assert_eq!(left, 0, "the mapped files are removed when the elimination ends");
     }
 
     // ── Weighted gradings (radix-2^k presentations of the same tower) ──
