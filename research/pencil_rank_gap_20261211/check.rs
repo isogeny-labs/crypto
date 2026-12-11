@@ -139,23 +139,33 @@ fn presentation(forms: &Pair, d: usize, p: usize, policy: &str) -> (Pair, [usize
 // Do not normalize pivot rows. Only update their nonzero entries, reconstructing
 // the lengths of the producer's dense suffixes from each collision and final pivot.
 fn replay(forms: &Pair, d: usize, p: usize, n: usize) -> (Vec<Powers>, [usize; 7]) {
-    if n < d {
-        return (Vec::new(), [0; 7]);
-    }
+    sparse_rank(&[(d, &forms[0]), (d, &forms[1])], p, n)
+}
+
+fn sparse_rank(forms: &[(usize, &Sparse)], p: usize, n: usize) -> (Vec<Powers>, [usize; 7]) {
     let columns: BTreeMap<_, _> = basis(n).enumerate().map(|(j, e)| (e, j)).collect();
     let width = columns.len();
     let mut pivots = BTreeMap::<Powers, Sparse>::new();
     let mut subtractions = 0;
     let mut collisions = 0;
     let mut first = 0;
-    for h in forms {
+    let mut dependent = 0;
+    let mut slots = 0;
+    for &(d, h) in forms {
+        if n < d {
+            continue;
+        }
         for multiplier in basis(n - d) {
+            slots = slots.max(width * (pivots.len() + 1));
             let mut row: Sparse = h
                 .iter()
                 .map(|(e, &c)| (std::array::from_fn(|i| e[i] + multiplier[i]), c))
                 .collect();
             loop {
-                let (&lead, &lc) = row.last_key_value().expect("dependent row");
+                let Some((&lead, &lc)) = row.last_key_value() else {
+                    dependent += 1;
+                    break;
+                };
                 let Some(pivot) = pivots.get(&lead) else {
                     pivots.insert(lead, row);
                     break;
@@ -174,7 +184,8 @@ fn replay(forms: &Pair, d: usize, p: usize, n: usize) -> (Vec<Powers>, [usize; 7
     }
     let rank = pivots.len();
     let suffix: usize = pivots.keys().map(|e| width - columns[e]).sum();
-    let tests = 2 * (rank * (width + 1) - suffix);
+    // A row reducing to zero scans every column but has no pivot to check.
+    let tests = 2 * (rank * (width + 1) - suffix) + dependent * width;
     (
         pivots.into_keys().collect(),
         [
@@ -184,9 +195,70 @@ fn replay(forms: &Pair, d: usize, p: usize, n: usize) -> (Vec<Powers>, [usize; 7
             tests,
             collisions,
             first,
-            width * rank,
+            slots,
         ],
     )
+}
+
+fn partial(form: &Sparse, axis: usize, p: usize) -> Sparse {
+    let mut result = Sparse::new();
+    for (&powers, &coefficient) in form {
+        let mut exponents = powers;
+        let exponent = exponents[axis];
+        if exponent > 0 {
+            exponents[axis] -= 1;
+            add(&mut result, exponents, coefficient * exponent, p);
+        }
+    }
+    result
+}
+
+fn admission(forms: &Pair, d: usize, p: usize) -> (String, bool) {
+    let derivatives: [Sparse; 3] = std::array::from_fn(|i| partial(&forms[0], i, p));
+    let (smooth, smooth_work) =
+        sparse_rank(&derivatives.each_ref().map(|h| (d - 1, h)), p, 3 * d - 5);
+
+    // Expand each determinant directly from pairs of input monomials.
+    let minors = [(0, 1), (0, 2), (1, 2)].map(|(i, j)| {
+        let mut minor = Sparse::new();
+        for (a, u) in &forms[0] {
+            for (b, v) in &forms[1] {
+                let det = (a[i] * b[j] + p - a[j] * b[i] % p) % p;
+                if det != 0 {
+                    let mut e = std::array::from_fn(|k| a[k] + b[k]);
+                    e[i] -= 1;
+                    e[j] -= 1;
+                    add(&mut minor, e, u * v * det, p);
+                }
+            }
+        }
+        minor
+    });
+    let mut system = vec![(d, &forms[0]), (d, &forms[1])];
+    system.extend(minors.iter().map(|minor| (2 * d - 2, minor)));
+    let (base, base_work) = sparse_rank(&system, p, 4 * d - 4);
+    let a = choose(3 * d - 3, 2);
+    let b = choose(4 * d - 2, 2);
+    let mut symmetries = 0;
+    for i in 0..3 {
+        for j in 0..3 {
+            if i == j || (i, j) == (0, 1) {
+                continue;
+            }
+            if forms.iter().all(|h| {
+                h.iter()
+                    .all(|(e, c)| h.get(&[e[i], e[j], e[3 - i - j]]) == Some(c))
+            }) {
+                symmetries += 1;
+            }
+        }
+    }
+    let work = |[add, mul, inv, tests, _, _, _]: [usize; 7]| format!("{add},{mul},{inv},{tests}");
+    let record = format!(
+        "certificate smooth={}/{a} base={}/{b} symmetries={symmetries} smooth_rank_work={} base_rank_work={}",
+        smooth.len(), base.len(), work(smooth_work), work(base_work)
+    );
+    (record, smooth.len() == a && base.len() == b)
 }
 
 fn jet(h: &Sparse, point: Powers, p: usize) -> [usize; 4] {
@@ -245,10 +317,9 @@ fn check_case(id: &str, rows: &mut Lines, log: &mut Lines) {
     let p = parts[2].parse::<usize>().unwrap();
     let input = read_input(log.next().unwrap(), id, d, p);
     if parts[0] == "dense" {
-        let cert = log.next().unwrap();
-        let a = choose(3 * d - 3, 2);
-        let b = choose(4 * d - 2, 2);
-        if !cert.starts_with(&format!("certificate smooth={a}/{a} base={b}/{b} ")) {
+        let (certificate, accepted) = admission(&input, d, p);
+        assert_eq!(log.next().unwrap(), certificate, "{id} admission");
+        if !accepted {
             assert_eq!(
                 log.next().unwrap(),
                 format!("excluded {id} inconclusive_certificate")
@@ -353,6 +424,13 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn dependent_certificate_row_has_a_full_scan_and_no_pivot() {
+        let h = Sparse::from([([1, 0, 0], 1)]);
+        let (pivots, counts) = sparse_rank(&[(1, &h), (1, &h)], 5, 1);
+        assert_eq!(pivots, [[1, 0, 0]]);
+        assert_eq!(counts, [3, 6, 1, 5, 1, 1, 6]);
+    }
     #[test]
     fn check_inclusive_cost_with_nonunit_pivots() {
         let f = Sparse::from([([1, 0, 0], 2)]);

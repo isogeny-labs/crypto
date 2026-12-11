@@ -131,7 +131,9 @@ map. [check.rs](check.rs) reads the retained streams. It expands a coordinate
 change directly by the multinomial theorem, uses sparse unnormalized pivot
 rows, and reconstructs dense suffix lengths from the ordered pivot events.
 It also checks the input families, the original projective witnesses,
-the centered grid formula and the first-block lower bound. Both
+the centered grid formula and the first-block lower bound. For every dense
+case it rebuilds the partials and Jacobian minors, then checks both
+certificate ranks and their costs before accepting an inclusion or exclusion. Both
 implementations are by the same author. Independent external review is open.
 
 ### Reproduction
@@ -166,7 +168,7 @@ current row, excluding allocator overhead, input, and postprocessing.
 
 ### Experimental status
 
-The two executables compiled and four arithmetic unit tests passed.
+The two executables compiled and five arithmetic unit tests passed.
 The repository checkpoint gate failed at upload because its AWS profile
 and token were unavailable. Both cohorts await admission. There are no
 measured costs in this revision.
