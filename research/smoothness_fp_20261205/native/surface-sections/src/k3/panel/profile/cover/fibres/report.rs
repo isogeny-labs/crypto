@@ -16,8 +16,8 @@ fn compact(row: &Row) -> String {
         n / 1296,
         n / 36 % 36,
         n % 36,
-        n / row.subgroup,
-        max(&row.heights),
+        n / row.subgroup + 10 * usize::from(row.branch),
+        max(&row.heights) + 10 * usize::from(row.heights.iter().sum::<usize>() < row.subgroup),
         max(&row.lengths),
         max(&row.pure),
     ] {
@@ -44,6 +44,7 @@ pub(super) fn census(
         String::from("s\tkind\torder\timage\tabove\toutside\theights\tlengths\tpure\timage_adds\n");
     let mut codes = String::new();
     let mut cases = BTreeMap::new();
+    let mut hard = vec![];
     let mut total = [0usize; 10];
     let mut counts = [0usize; 6];
     let mut pure = [0usize; 7];
@@ -107,6 +108,7 @@ pub(super) fn census(
             costs[1] += row.adds;
             costs[2] += row.order;
             costs[3] += row.bytes.len();
+            hard.extend(row.hard);
             for (k, v) in row.examples {
                 cases.entry(k).or_insert(v);
             }
@@ -143,4 +145,5 @@ pub(super) fn census(
     let verify = entries.iter().map(|v| v.word.len()).sum::<usize>() * smooth;
     println!("COST {id} partials={} orbits={} setup_add={} image_add={} queries={} bytes={} verify_add={verify}",plan.sums.len(),entries.len(),costs[0],costs[1],costs[2],costs[3]);
     println!("CASES {id} {cases:?}");
+    verify::witnesses(id, g, e, entries, folder, cases, hard);
 }

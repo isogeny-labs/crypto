@@ -104,7 +104,8 @@ pub(super) struct Row {
     pub heights: [usize; 10],
     pub lengths: [usize; 6],
     pub pure: [usize; 7],
-    pub examples: BTreeMap<(u8, u8), (u64, Pt, i32)>,
+    pub examples: verify::Cases,
+    pub hard: Vec<(u64, Pt, i32)>,
     pub bytes: Vec<u8>,
     pub zero: String,
 }
@@ -127,6 +128,7 @@ pub(super) fn scan(g: &Geometry, e: Option<&Extra>, plan: &Plan, entries: &[Entr
     row.adds = adds;
     let nodes = plan.nodes(c, basis);
     let atoms: Vec<_> = plan.atoms.iter().map(|v| point(f, v, s)).collect();
+    let mut images = Vec::with_capacity(entries.len());
     let mut hits = vec![MISS; p as usize + 1];
     for (k, (entry, &(a, b))) in entries.iter().zip(&plan.pairs).enumerate() {
         let q = plan.add(c, nodes[a], nodes[b]);
@@ -140,6 +142,7 @@ pub(super) fn scan(g: &Geometry, e: Option<&Extra>, plan: &Plan, entries: &[Entr
             check = plan.add(c, check, w);
         }
         assert_eq!(q, check, "s={s} orbit={k}");
+        images.push(check);
         let sign = if q.y > p / 2 { -1 } else { 1 };
         hits[key(q, p)].insert(entry, sign * (1 + k as i32));
     }
@@ -171,6 +174,9 @@ pub(super) fn scan(g: &Geometry, e: Option<&Extra>, plan: &Plan, entries: &[Entr
             row.heights[hit.h as usize / 2] += n;
             row.lengths[hit.len as usize] += n;
             row.pure[hit.pure.min(6) as usize] += n;
+            if hit.len > 3 {
+                row.hard.push((s, q, hit.best));
+            }
             if hit.len > 3 || hit.pure > 3 {
                 row.examples
                     .entry((hit.len, hit.pure))
@@ -195,6 +201,7 @@ pub(super) fn scan(g: &Geometry, e: Option<&Extra>, plan: &Plan, entries: &[Entr
             }
         }
     }
+    verify::packed(c, s, entries, &images, &seen, &row.bytes);
     assert_eq!(count, size);
     assert_eq!(row.order % size, 0);
     assert_eq!(row.bytes.len(), 16 * row.order);
