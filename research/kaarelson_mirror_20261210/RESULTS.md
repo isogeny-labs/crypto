@@ -774,3 +774,48 @@ heuristics' consequences as explicit hypotheses.
 
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; the hypotheses are
 paper-derived / measured elsewhere; partial formalization reported as partial.
+
+## Iteration 53 addendum — T3 obligation 2: the full-algorithm cost data (call-structure component)
+
+`t3_cost_data.rs` + `t3_cost_data.txt`: the obligation-2 cost data for the
+engine route's call-structure component — >= 8 sizes along the family, the
+explicit o(1) treatment, the exponential-competitor fit with window
+dependence, and the holdout.
+
+- **Panel: 9 sizes** L = 16, 64, 256, 1024, 4096, 16384, 65536, 262144,
+  1048576 (the iteration-34 model extended in both directions):
+  m* = 2, 3, 6, 11, 20, 38, 73, 141, 273 (growing ~ sqrt(L/log L));
+  log2(Nd(m*)) = 26.2, 48.7, 95.2, 187.2, 386.9, 808.3, 1686.8, 3512.9,
+  7298.9.
+- **o(1) treatment:** log2(Nd)/L decreasing on all 9 sizes: 1.64 -> 0.00696;
+  the effective exponent in the rho unit r = 2^{L/2},
+  alpha_eff = 2*log2(Nd)/L: 3.28 -> 0.0139 (decreasing toward 0; the finite
+  panel does not prove the limit — carried from iteration 34).
+- **Competitor fits (least squares, all 9 sizes):** form A
+  ln(Nd) = ln K + alpha*ln(r): alpha = 0.01364, K = 1.15e151, max|resid| =
+  8.5e2 (LN unit); form B (+ k*ln(ln r)): alpha = 0.01089, k = 128.1,
+  max|resid| = 4.2e2. Window dependence of form A: alpha = 0.01182 (largest
+  4) -> 0.01290 (6) -> 0.01346 (8) -> 0.01364 (9) — the fitted exponent
+  shrinks as the fit moves to larger sizes (the subexponential trend).
+- **Holdout:** L_h = 1048584 (>= 8 bits above the largest fitted 1048576):
+  the frozen form-B fit predicts log2(Nd) = 7450.1 vs the model exact
+  7298.9 — rel err 2.07e-2. The rho-exponent model (alpha = 1/2) would
+  predict log2 = 262146 — off by a factor 36 — so the holdout excludes the
+  rho-exponent model (the SUCCESS_CRITERIA T2 item-6 requirement, adapted to
+  the deterministic model: the holdout checks extrapolation consistency, not
+  statistical prediction — stated honestly).
+- **Composition (the T3 argument):** call structure log2(Nd(m*)) = o(L)
+  (above) + per-call engine cost 2^{o(L)} (Lean driver_subexp, given the H1
+  consequence) => total 2^{o(L)} (the iteration-52 theorem
+  engine_route_subexp). Fixed-m reading: Nd(m) = 2^{L/m+O(1)} (positive
+  exponent — the paper's m >= 5 rho-beating reading), NOT 2^{o(L)}; the
+  subexponential conclusion needs the growing-m call-structure model
+  (uniformity, obligation 3, open).
+
+Labels: MODEL-DERIVED (paper-derived call structure, evaluated natively),
+NOT measured runtime; the per-call and total costs are Lean-stated
+(2^{o(L)}), tested here only for the call-structure component (the component
+with the closed form).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host.
