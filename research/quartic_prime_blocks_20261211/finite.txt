@@ -1,0 +1,20 @@
+saving=1/12 residuals=-1/840,-1/4800 cap=29/72 gap=43/84
+R=64 k=7 L=3 primes=13 E=272835 total=274029113 additive=277667770 budget=12227100525 analytic=0 twice=0 largest=127:29594493 repeat=13/25
+R=64 k=8 L=2 primes=13 E=12870 total=14673284 additive=14840626 budget=253693440 analytic=0 twice=0 largest=127:1560116 repeat=13/25
+R=128 k=7 L=3 primes=23 E=272835 total=1078998771 additive=1085297524 budget=25637486445 analytic=0 twice=0 largest=251:63425781 repeat=23/45
+R=128 k=8 L=3 primes=23 E=2157759 total=8449996663 additive=8499971792 budget=325452632211 analytic=0 twice=0 largest=239:500248017 repeat=23/45
+R=256 k=7 L=4 primes=43 E=9717488 total=148453877676 additive=148872624764 budget=4617128378368 analytic=0 twice=0 largest=509:4751436648 repeat=43/85
+R=256 k=8 L=4 primes=43 E=136443904 total=2067075482928 additive=2072967309676 budget=152013790773248 analytic=0 twice=0 largest=503:67460358496 repeat=43/85
+R=512 k=7 L=5 primes=75 E=73000205 total=3788824245043 additive=3794364195346 budget=150687096161205 analytic=0 twice=0 largest=997:70765703651 repeat=75/149
+R=512 k=8 L=4 primes=75 E=136443904 total=7538200626176 additive=7548440351008 budget=259317643083776 analytic=0 twice=0 largest=1021:136319180864 repeat=75/149
+R=1024 k=7 L=6 primes=137 E=853096866 total=167808508420796 additive=167925658207004 budget=6682710413098752 analytic=0 twice=0 largest=2039:1660497474452 repeat=137/273
+R=1024 k=8 L=5 primes=137 E=1498274369 total=293437172309897 additive=293643439502386 budget=13892642709072301 analytic=0 twice=0 largest=1973:2912439398131 repeat=137/273
+R=2048 k=7 L=8 primes=255 E=15378960472 total=11005412616777400 additive=11009376500400680 budget=677292371947290624 analytic=0 twice=0 largest=4091:59953372790396 repeat=255/509
+R=2048 k=8 L=6 primes=255 E=25221291446 total=18989681929680856 additive=18996120122295874 budget=973850154882235904 analytic=0 twice=0 largest=4093:100390137073320 repeat=255/509
+panel order=149 L6=[10104, 88011] block_moments=[35596611, 276301611]
+panel order=397 L6=[27464, 1556480] block_moments=[3579689792, 49736818688]
+panel order=881 L6=[61344, 9072015] block_moments=[58145929415, 115775668224]
+box p=5 prime_values=23 max_multiplicity=1921 bound=3900
+box p=7 prime_values=56 max_multiplicity=2641 bound=4557
+box p=11 prime_values=168 max_multiplicity=3884 bound=5490
+progression total=1082551 additive=1099368 twice_mean_hits=[67]
