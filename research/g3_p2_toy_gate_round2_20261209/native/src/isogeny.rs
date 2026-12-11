@@ -1473,7 +1473,10 @@ mod tests {
     /// A pass gives the bridge up to the global scale sigma:
     ///   theta^B(0) = sigma * H^{-1}(W_eps);
     /// sigma is pinned by the study's normalization (ts0[c] /
-    /// H^{-1}(W_eps)[c] must be constant across c). Total ~2-3 s.
+    /// H^{-1}(W_eps)[c] must be constant across c). Total ~27 s per
+    /// convention; MU8_SWEEP_ALL=1 loops all 16 (8 kv x 2 shift) in one
+    /// process (~8 min). Result at (kv=0, shift=[0,0,0]): 65536 candidates,
+    /// 0 passes (2026-12-11).
     #[test]
     #[ignore]
     fn sigma_definitive_bridge_search() {
@@ -1489,25 +1492,38 @@ mod tests {
                 }
             }
         }
-        // convention knobs (same as the stage-2 search)
-        let shift: [usize; 3] = std::env::var("MU8_SHIFT")
-            .map(|s| {
-                let v: Vec<usize> =
-                    s.split(',').map(|x| x.trim().parse().expect("MU8_SHIFT usize")).collect();
-                assert_eq!(v.len(), 3);
-                [v[0], v[1], v[2]]
-            })
-            .unwrap_or([0, 0, 0]);
-        let kv: usize = std::env::var("MU8_KVAN")
-            .map(|s| s.trim().parse().expect("MU8_KVAN usize"))
-            .unwrap_or(0);
-        let m = level2_nulls(t, tables, &_es, shift);
+        // Convention knobs (same as the stage-2 search): MU8_SHIFT / MU8_KVAN
+        // select one convention; MU8_SWEEP_ALL=1 loops all 16 (8 kv x 2
+        // shift) in one process (ctx() paid once; each convention ~27 s).
         let z8 = t.z8().clone();
         let mut zp = vec![t.one()];
         for _ in 0..7 {
             zp.push(t.mul(zp.last().unwrap(), &z8));
         }
         let eight_inv = t.inv(&t.from_u64(8));
+        let sweep_all = std::env::var("MU8_SWEEP_ALL").is_ok();
+        let shifts: Vec<[usize; 3]> = if sweep_all {
+            vec![[0, 0, 0], [0, 1, 0]]
+        } else {
+            vec![std::env::var("MU8_SHIFT")
+                .map(|s| {
+                    let v: Vec<usize> =
+                        s.split(',').map(|x| x.trim().parse().expect("MU8_SHIFT usize")).collect();
+                    assert_eq!(v.len(), 3);
+                    [v[0], v[1], v[2]]
+                })
+                .unwrap_or([0, 0, 0])]
+        };
+        let kvs: Vec<usize> = if sweep_all {
+            (0..8).collect()
+        } else {
+            vec![std::env::var("MU8_KVAN")
+                .map(|s| s.trim().parse().expect("MU8_KVAN usize"))
+                .unwrap_or(0)]
+        };
+        for &kv in &kvs {
+        for &shift in &shifts {
+        let m = level2_nulls(t, tables, &_es, shift);
         let ts0: Vec<El> = (0..8)
             .map(|c| {
                 let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
@@ -1594,6 +1610,8 @@ mod tests {
             "definitive search: {} candidates, {} passes (shift={shift:?} kv={kv})",
             ncand, npass
         );
+        } // shift
+        } // kv (convention loop)
     }
 
     /// B-side = theta_B0 hypothesis (kernel-sign formulation, direct). The
@@ -1671,5 +1689,322 @@ mod tests {
             }
         }
         println!("b_side_theta_B0 passes: {}", passes.len());
+    }
+
+    /// theta_g relation scan over all codomain-null candidate sources. The
+    /// theta_B0 test rejected the 128 individual_thetas candidates via the
+    /// Zset relation but NEVER checked them against the theta_g isogeny
+    /// relation D^2 ~ H(null_A^2) = H(ts0)^2 (null_A^2 = H^{-1}(H(ts0)^2)).
+    /// The definitive all-phi search only covers theta^B(0) whose
+    /// D1/H(ts0) is constant -- the theta_B0 candidates can lie outside that
+    /// coverage, so their theta_g status is unknown. Scan (milliseconds):
+    ///   (1) 128 individual_thetas candidates x {b0, a0} indexings;
+    ///   (2) constant z8 phases of ts0 (sanity: theta_g passes trivially
+    ///       since D^2 picks up z8^{2j}; their eps status was decided by the
+    ///       definitive/mu_8 searches -- rejected).
+    #[test]
+    #[ignore]
+    fn theta_g_relation_candidate_scan() {
+        use crate::correspondence::level2_nulls;
+        use crate::theta::{even_chars, individual_thetas, load_riemann, theta_squares};
+        let (t, tables, es) = ctx();
+        let sols = solve_eps(tables);
+        assert!(!sols.is_empty());
+        let mut k = sols[0];
+        if k[5] == 6 {
+            for (i, v) in k.iter_mut().enumerate() {
+                if i != 7 {
+                    *v = (*v + 4) % 8;
+                }
+            }
+        }
+        let m = level2_nulls(t, tables, &es, [0, 0, 0]);
+        let z8 = t.z8().clone();
+        let mut zp = vec![t.one()];
+        for _ in 0..7 {
+            zp.push(t.mul(zp.last().unwrap(), &z8));
+        }
+        let ts0: Vec<El> = (0..8)
+            .map(|c| {
+                let e = if c == 7 { zp[0].clone() } else { zp[k[c]].clone() };
+                t.mul(&m[c], &e)
+            })
+            .collect();
+        // H(null_A^2) = H(ts0)^2.
+        let g_target = sq_all(t, &hadamard(t, &ts0));
+        // sanity: ts0 itself satisfies the relation trivially.
+        let d_ts0_sq = sq_all(t, &hadamard(t, &ts0));
+        println!(
+            "sanity ts0: theta_g relation {}",
+            proj_eq(t, &d_ts0_sq, &g_target)
+        );
+        // (1) individual_thetas candidates x {b0, a0} indexings.
+        let sq = theta_squares(t, tables, &es);
+        let rels = load_riemann(&tables.riemann_raw);
+        let cands = individual_thetas(t, &sq, &rels);
+        assert_eq!(cands.len(), 64);
+        let mut npass = 0;
+        for (ci, cand) in cands.iter().enumerate() {
+            for (tag, pick) in [("b0", false), ("a0", true)].iter() {
+                let mut tb0: Vec<El> = Vec::with_capacity(8);
+                let mut ok = true;
+                for c in 0..8 {
+                    let ch: Char = if *pick {
+                        ([0, 0, 0], [c & 1, (c >> 1) & 1, (c >> 2) & 1])
+                    } else {
+                        ([c & 1, (c >> 1) & 1, (c >> 2) & 1], [0, 0, 0])
+                    };
+                    match even_chars().iter().position(|x| *x == ch) {
+                        Some(idx) => tb0.push(cand.vals[idx].clone()),
+                        None => {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if !ok {
+                    continue;
+                }
+                let d = hadamard(t, &tb0);
+                if d.iter().any(|v| t.is_zero(v)) {
+                    continue;
+                }
+                let d2 = sq_all(t, &d);
+                if proj_eq(t, &d2, &g_target) {
+                    npass += 1;
+                    println!("THETA_G PASS: cand={ci} {tag}");
+                }
+            }
+        }
+        // (2) constant z8 phases of ts0 (sanity: must all pass).
+        let mut nphase = 0;
+        for j in 0..8 {
+            let tb: Vec<El> = (0..8).map(|c| t.mul(&zp[j], &ts0[c])).collect();
+            let d2 = sq_all(t, &hadamard(t, &tb));
+            if proj_eq(t, &d2, &g_target) {
+                nphase += 1;
+            }
+        }
+        println!(
+            "theta_g relation scan: {npass}/128 candidates pass; constant-phase sanity {nphase}/8"
+        );
+        println!("(null_A hypothesis scan continues below)");
+        // (3) null_A hypothesis scan: the derivation null_A^2 =
+        // H^{-1}(H(theta_S)^2) assumed theta^B(0) = theta_S; if that
+        // identification is wrong the target changes. Scan the three
+        // candidate targets g_target in {H(ts0)^2 (R1), H(ts0^2) (R2:
+        // null_A = ts0), H(M^2) (R3: null_A = M)} against all candidate
+        // sources: the 128 thB candidates, the 8 constant phases of ts0,
+        // and the 4096 mu_8 family phases (the full symmetric family).
+        let m_raw = level2_nulls(t, tables, &es, [0, 0, 0]);
+        let targets: [(&str, Vec<El>); 3] = [
+            ("R1 H(ts0)^2", g_target.clone()),
+            ("R2 H(ts0^2)", hadamard(t, &sq_all(t, &ts0))),
+            ("R3 H(M^2)", hadamard(t, &sq_all(t, &m_raw))),
+        ];
+        // candidate sources: thB candidates (128), constant phases (8),
+        // mu_8 symmetric-family phases (4096).
+        let mut src_cands: Vec<(String, Vec<El>)> = Vec::new();
+        for (ci, cand) in cands.iter().enumerate() {
+            for (tag, pick) in [("b0", false), ("a0", true)].iter() {
+                let mut tb0: Vec<El> = Vec::with_capacity(8);
+                let mut ok = true;
+                for c in 0..8 {
+                    let ch: Char = if *pick {
+                        ([0, 0, 0], [c & 1, (c >> 1) & 1, (c >> 2) & 1])
+                    } else {
+                        ([c & 1, (c >> 1) & 1, (c >> 2) & 1], [0, 0, 0])
+                    };
+                    match even_chars().iter().position(|x| *x == ch) {
+                        Some(idx) => tb0.push(cand.vals[idx].clone()),
+                        None => {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if ok {
+                    src_cands.push((format!("thB#{ci}{tag}"), tb0));
+                }
+            }
+        }
+        for j in 0..8 {
+            let tb: Vec<El> = (0..8).map(|c| t.mul(&zp[j], &ts0[c])).collect();
+            src_cands.push((format!("phase z8^{j}*ts0"), tb));
+        }
+        let e2_of = [0usize, 0, 1, 3];
+        let e3_of = [0usize, 0, 0, 1];
+        let hamming = |c: usize| (c & 1 + (c >> 1 & 1) + (c >> 2 & 1)) as usize;
+        for a in 0..8usize {
+            for b in 0..8usize {
+                for g in 0..8usize {
+                    for d in 0..8usize {
+                        let tb: Vec<El> = (0..8)
+                            .map(|c| {
+                                let w = hamming(c);
+                                let pe = (a * w + b * e2_of[w] + g * e3_of[w] + d) % 8;
+                                t.mul(&zp[pe], &ts0[c])
+                            })
+                            .collect();
+                        src_cands.push((
+                            format!("mu8 ({a},{b},{g},{d})*ts0"),
+                            tb,
+                        ));
+                    }
+                }
+            }
+        }
+        for (tname, target) in &targets {
+            let mut np = 0;
+            for (sname, cand) in &src_cands {
+                let d2 = sq_all(t, &hadamard(t, cand));
+                if proj_eq(t, &d2, target) {
+                    np += 1;
+                    println!("THETA_G PASS [{tname}]: {sname}");
+                }
+            }
+            println!("[{tname}]: {np}/{} candidate-source pairs pass", src_cands.len());
+        }
+    }
+
+    /// Remark 18 bridge search (Dartois 2024 Remark 18): when the 8-torsion
+    /// points T'' are unknown and only a 2-torsion kernel basis is known,
+    /// the codomain nulls compute from 2^g - 1 square roots of H(S(null_A))
+    /// with sign choices. Construction (null_A = ts0 by default, or M via
+    /// MU8_REMARK18_NULLA=M):
+    ///   G = H(null_A^2);  sqrtG[c] = sqrt(G[c]) (all components must be
+    ///   squares);  D1 = eps * sqrtG,  eps in {+-1}^8 (256 sign choices);
+    ///   theta^B(0) = H(D1)/8 = H(eps*sqrtG)/8.
+    /// signs^2 = 1 makes D1^2 = G EXACTLY, so the eps check
+    ///   H((D1*hz)^2) = +- (H(D1^2)/8)*D1^2
+    /// reduces (sign-independent) to the same linear-in-V = hz0^2 P-solve as
+    /// the definitive search:
+    ///   P(hz0):  H(G * hz0^2) = +- const,  const = (H(G)/8)*G.
+    /// Zset membership ties hz0 to eps: target(eps) = theta^B(0)^2 *
+    /// H(theta^B(0)^2) (componentwise; target depends only on theta^B(0)^2),
+    /// and the chain inversion z0 = H(hz0)/8, Y = H(z0^2),
+    /// target_req = H(Y^2) must equal target(eps). A pass gives the bridge
+    /// WITHOUT the theta_S identification (theta^B(0) = H(eps*sqrtG)/8, no
+    /// free scale). ~20 s. This construction is OUTSIDE the definitive
+    /// search's coverage (its D1/H(ts0) is not constant) and was not among
+    /// the R2/R3 scan candidates -- genuinely untested territory.
+    #[test]
+    #[ignore]
+    fn remark18_bridge_search() {
+        use crate::correspondence::level2_nulls;
+        let (t, tables, es) = ctx();
+        let sols = solve_eps(tables);
+        assert!(!sols.is_empty());
+        let mut k = sols[0];
+        if k[5] == 6 {
+            for (i, v) in k.iter_mut().enumerate() {
+                if i != 7 {
+                    *v = (*v + 4) % 8;
+                }
+            }
+        }
+        let m = level2_nulls(t, tables, &es, [0, 0, 0]);
+        let z8 = t.z8().clone();
+        let mut zp = vec![t.one()];
+        for _ in 0..7 {
+            zp.push(t.mul(zp.last().unwrap(), &z8));
+        }
+        let eight_inv = t.inv(&t.from_u64(8));
+        let ts0: Vec<El> = (0..8)
+            .map(|c| {
+                let e = if c == 7 { zp[0].clone() } else { zp[k[c]].clone() };
+                t.mul(&m[c], &e)
+            })
+            .collect();
+        let use_m = std::env::var("MU8_REMARK18_NULLA").as_deref() == Ok("M");
+        let null_a = if use_m { m.clone() } else { ts0.clone() };
+        let tag = if use_m { "M" } else { "ts0" };
+        // G = H(null_A^2); every component must be a square for sqrtG.
+        let g = sq_all(t, &hadamard(t, &null_a));
+        let mut sqrt_g: Vec<El> = Vec::with_capacity(8);
+        for c in 0..8 {
+            match t.sqrt(&g[c]) {
+                Some(r) => sqrt_g.push(r),
+                None => {
+                    println!("Remark18 [{tag}]: G[{c}] = H(null_A^2)[{c}] not a square -- construction impossible");
+                    return;
+                }
+            }
+        }
+        let hg = hadamard(t, &g);
+        let const_vec: Vec<El> =
+            (0..8).map(|c| t.mul(&t.mul(&hg[c], &eight_inv), &g[c])).collect();
+        let inv_g: Vec<El> = g.iter().map(|v| t.inv(v)).collect();
+        // 256 target(eps): theta^B(0) = H(eps*sqrtG)/8; target = tb^2 * H(tb^2).
+        let mut targets: Vec<Vec<El>> = Vec::with_capacity(256);
+        for emask in 0..256u32 {
+            let d1: Vec<El> = (0..8)
+                .map(|c| {
+                    if emask >> c & 1 == 1 {
+                        t.neg(&sqrt_g[c])
+                    } else {
+                        sqrt_g[c].clone()
+                    }
+                })
+                .collect();
+            let tb: Vec<El> = {
+                let h = hadamard(t, &d1);
+                h.iter().map(|x| t.mul(x, &eight_inv)).collect()
+            };
+            let tb2 = sq_all(t, &tb);
+            let htb2 = hadamard(t, &tb2);
+            let target: Vec<El> = (0..8).map(|c| t.mul(&tb2[c], &htb2[c])).collect();
+            targets.push(target);
+        }
+        eprintln!("Remark18 [{tag}]: 256 targets precomputed, P-solve starting");
+        let mut npass = 0usize;
+        let mut ncand = 0usize;
+        for sign_mask in 0..256u32 {
+            let rhs: Vec<El> = (0..8)
+                .map(|c| {
+                    if sign_mask >> c & 1 == 1 {
+                        t.neg(&const_vec[c])
+                    } else {
+                        const_vec[c].clone()
+                    }
+                })
+                .collect();
+            let hr = hadamard(t, &rhs);
+            let v: Vec<El> =
+                (0..8).map(|c| t.mul(&inv_g[c], &t.mul(&hr[c], &eight_inv))).collect();
+            if !(0..8).all(|c| t.is_square(&v[c])) {
+                continue;
+            }
+            let sqrt_v: Vec<El> = v.iter().map(|x| t.sqrt(x).expect("sqrt of square")).collect();
+            for sgn in 0..256u32 {
+                let hz0: Vec<El> = (0..8)
+                    .map(|c| {
+                        if sgn >> c & 1 == 1 {
+                            t.neg(&sqrt_v[c])
+                        } else {
+                            sqrt_v[c].clone()
+                        }
+                    })
+                    .collect();
+                ncand += 1;
+                let z0: Vec<El> = {
+                    let h = hadamard(t, &hz0);
+                    h.iter().map(|x| t.mul(x, &eight_inv)).collect()
+                };
+                let y = hadamard(t, &sq_all(t, &z0));
+                let target_req = hadamard(t, &sq_all(t, &y));
+                for (ei, target) in targets.iter().enumerate() {
+                    if (0..8).all(|c| target_req[c] == target[c]) {
+                        npass += 1;
+                        println!(
+                            "REMARK18 PASS [{tag}]: eps_mask={ei} sign_mask={sign_mask} sgn={sgn}"
+                        );
+                    }
+                }
+            }
+        }
+        println!(
+            "Remark18 [{tag}]: {ncand} candidates, {npass} passes"
+        );
     }
 }
