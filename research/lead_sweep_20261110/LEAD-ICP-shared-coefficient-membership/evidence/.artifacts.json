@@ -1,0 +1,7 @@
+{
+ "schema": "artifacts.manifest/v1",
+ "files": {
+  "native-census-replay-trials.jsonl": {"sha256": "3c95cb25944dff0d8ea22e59f60e905847724cea4bae2b34aed865f3c19522b1", "bytes": 39866066},
+  "native-census-trials.jsonl": {"sha256": "3c95cb25944dff0d8ea22e59f60e905847724cea4bae2b34aed865f3c19522b1", "bytes": 39866066}
+ }
+}
