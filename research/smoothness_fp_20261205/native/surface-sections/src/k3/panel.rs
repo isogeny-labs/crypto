@@ -120,6 +120,10 @@ pub(crate) fn run() {
             [mode, dir] if mode == "rank" => {
                 model.rank(&rows(dir, i));
             }
+            [mode, dir, output] if matches!(mode.as_str(), "labels" | "fibres") => {
+                let (rank, d) = model.rank(&rows(dir, i));
+                profile::cover::fibres::run(i, &model, rank, d, output, mode=="labels");
+            }
             [mode, dir, output] if mode == "cover" => {
                 let (rank, d) = model.rank(&rows(dir, i));
                 profile::cover::run(i, &model, rank, d, output);
@@ -129,7 +133,7 @@ pub(crate) fn run() {
                 profile::record(i, &model, rank, d, output);
             }
             _ => panic!(
-                "--k3-panel models | hunt | rank ROWS | profiles ROWS OUTPUT | cover ROWS OUTPUT"
+                "--k3-panel models | hunt | rank ROWS | profiles ROWS OUTPUT | cover ROWS OUTPUT | labels ROWS OUTPUT | fibres ROWS OUTPUT"
             ),
         }
     }
