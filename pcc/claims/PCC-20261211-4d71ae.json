@@ -1,0 +1,30 @@
+{
+ "claim_type": "data",
+ "created_at": "2026-12-11T04:35:06Z",
+ "id": "PCC-20261211-4d71ae",
+ "kind": "execution",
+ "producer": {
+  "commit": "3786c07a0c51d2a154df3fe39f43161529842966",
+  "model": "Kimi K3.1 Pro",
+  "session": "opencode-g3-p2-round2"
+ },
+ "proofs": [
+  {
+   "kind": "attestation",
+   "subject": {
+    "path": "research/g3_p2_toy_gate_round2_20261209/evidence/routeb_branch_structure_p47.log",
+    "sha256": "522f7abf8dcded44f3ac656dc709e9686a4c2ce453e53c294286fd7806a37ed3"
+   }
+  },
+  {
+   "kind": "attestation",
+   "subject": {
+    "path": "research/g3_p2_toy_gate_round2_20261209/native/src/routeb.rs",
+    "sha256": "f8151e229eb4ba093b0c0092f08df98c4ae07cc42c5795e7cf60699c93b3b77f"
+   }
+  }
+ ],
+ "schema": "pcc.claim/v1",
+ "scope": "Frozen synthetic p=47 instance; Rust test and source attestation, producer-run and not independently verified.",
+ "statement": "On the frozen p=47 genus-3 Route B instance, the native fx_branch_structure_diagnostic test verifies eight distinct branch values for the explicit f_x: four double values (b1,b2,k_d1,k_d2) and four simple values (three finite Weierstrass collisions and k_infinity=1), with actual double-root and fibre identities and Riemann-Hurwitz ramification total 12. Scope is this synthetic instance only; no correspondence, isogeny evaluation, ECDLP recovery, or speedup is asserted."
+}
