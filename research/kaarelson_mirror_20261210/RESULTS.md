@@ -1151,3 +1151,41 @@ queries, and the v2 tree has no ZSpec mention").
 
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; partial formalization
 reported as partial; no pcc ids.
+
+## Iteration 63 addendum — H1 srcCost bridge: the oracle-nature resolution
+
+`T3_H1_Bridge.lean` (docstring extended): the resolution of the review's
+finding #3 first sub-question — is the ZSpec oracle "the engine plus
+extraction" or "a separate decision command"?
+
+- **The structures resolve it: the ZSpec oracle is a SEPARATE decision command,
+  not the bare engine.**
+  - `Keep c` (L61_Rounds.lean:15) requires the oracle to PRESERVE arrays < 3
+    (arrays 0, 1, 2) and scalars < 10 except scalar 3.
+  - The counting engine `ccCmd` WRITES the count to array 2 (the CCSpec:
+    `outOf(ar 2) = encodeNat(Zc m x (pre x))`) — so `ccCmd` does NOT satisfy
+    `Keep` (it modifies array 2).
+  - The driver `drvZ` (L61_Driver.lean) runs the oracle `c` once per walk round
+    (`roundBody c` / `innerBody c`) and writes its OWN output to array 2 at the
+    end (`drvZ_spec`: `outOf((srcOut (drvZ m c) xs).ar 2) = encOut ...`) — array
+    2 is the driver's output register, preserved across the oracle calls by
+    `Keep`.
+  - So the oracle cannot be `ccCmd` itself; it is a decision command that
+    decides `0 < Zc m x τ` into scalar 3 while preserving arrays 0, 1, 2 (so
+    the walk's rounds can run repeatedly).
+- **The next concrete bridge step:** the bridge needs a decision command that
+  agrees with the engine's count positivity while respecting `Keep` — either
+  the engine run on a scratch copy of array 2 (restored afterwards), or a
+  decision command computing the count into a scratch region (array ≥ 3 /
+  scalar ≥ 10) writing only scalar 3. The v2 tree provides no ZSpec command
+  (the review's finding), so the bridge constructs one.
+- The remaining bridge pieces (named in the file): the decision-command
+  construction, the arbitrary-τ generalization of cc_spec, the full-tree
+  srcCost, the TM2/cntLong construction.
+
+The bridge file still compiles (zc_withPre + bridge_extension_query, axioms
+[propext, Classical.choice, Quot.sound], no sorryAx); the resolution is a
+docstring extension.
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis + scoping;
+no pcc ids.

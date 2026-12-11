@@ -41,6 +41,32 @@ below (reported as partial, per the preregistration).
    **the TM2/cntLong construction** (the engine net for the long path) — the
    other two H1 pieces named by the review.
 
+## Oracle-nature resolution (iteration 63)
+
+The review's finding #3 asks whether the ZSpec oracle is "the engine plus
+extraction" or "a separate decision command". The structures resolve it:
+
+- `Keep c` (L61_Rounds.lean:15) requires the oracle to PRESERVE arrays < 3
+  (arrays 0, 1, 2) and scalars < 10 except scalar 3.
+- The counting engine `ccCmd` WRITES the count to array 2 (`outOf(ar 2) =
+  encodeNat(Zc m x (pre x))`, the CCSpec). So `ccCmd` does NOT satisfy `Keep`
+  (it modifies array 2).
+- The driver `drvZ` (L61_Driver.lean) runs the oracle `c` once per walk round
+  (`roundBody c` / `innerBody c`, L61_Rounds.lean) and writes its OWN output to
+  array 2 at the end (`outOf((srcOut (drvZ m c) xs).ar 2) = encOut ...`,
+  `drvZ_spec`) -- array 2 is the driver's output register, preserved across the
+  oracle calls by `Keep`.
+
+**Resolution: the ZSpec oracle is a SEPARATE decision command, not the bare
+engine.** It decides `0 < Zc m x tau` into scalar 3 while preserving arrays 0,
+1, 2 (so the walk's rounds can run repeatedly) -- it cannot be `ccCmd` itself
+(which clobbers array 2). The bridge therefore needs a decision command that
+agrees with the engine's count positivity while respecting `Keep`: either the
+engine run on a scratch copy of array 2 (restored afterwards), or a decision
+command that computes the count into a scratch region (array >= 3 / scalar >=
+10) and writes only scalar 3. Which of the two the v2 tree provides is the
+next concrete bridge step.
+
 The CCSpec is restated below (`CCSpecV1`) with v1-tree dependencies (Gx, Conf,
 outOf, Zc, encodeNat are all v1/vendor).
 
