@@ -3,7 +3,10 @@
 use super::{is_prime, Curve, Fp, Pt};
 use std::fmt::Write;
 
+mod cold;
 mod higher;
+
+pub(super) use cold::run_cold;
 
 pub(super) use higher::run_higher;
 
