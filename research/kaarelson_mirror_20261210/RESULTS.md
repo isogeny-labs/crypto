@@ -1381,3 +1381,127 @@ C′_k(m)=O(m⁷)) to the Lean machine.
 new measurement or theorem. It narrows Tier B from "open" to "the absorption
 criterion + the USmall parameter's r-growth". All statements
 [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 67 addendum — Tier B obstruction identified: the per-call constant is a TOWER in m
+
+**Question (from iteration 66).** Does the challenge theorem extend to the
+growing-m family (m = m*(L) ~ sqrt(L/log L))? The absorption criterion was
+C_Z(m*(L),k) = o(L), hinging on the USmall parameter X(r,k)'s r-growth and the
+Z-bound constant C_Z's magnitude. This iteration pins both.
+
+**Findings (all from the Lean source, citable).**
+
+1. **The USmall parameter X ~ F.c + k ~ r + k (linear in r).** `small_zCG`
+   (L60_Exp3.lean:18-22): the zC USmall parameter is
+   `X1 + X2 + 2·F.c + 2·k·8017 + 4·k + 4·k·801`, where F.c = cE r = 10^7·(r+1)
+   for the edge family. So X grows linearly in r (for fixed k).
+
+2. **Kb is a TOWER.** `Kb(K0, d+1) = (3·Kb(K0,d)^8)² = 9·Kb(K0,d)^16`
+   (EngineGroup.lean:158) — so Kb(K0, X) ~ K0^(16^X), doubly-exponential in X.
+
+3. **The Z-bound constant's sum range is a tower in r.** `small_bound`
+   (UniExp.lean:64-67): C_Z(r,k) = ∑_{m < Kb(X)^40} Zof(ellOf m, m). The range
+   Kb(X)^40 is a tower in X ~ r. Zof is o(n) (USmall), each term ≤ m/k for
+   m ≥ X, so C_Z ≲ (Kb(X)^40)²/k ~ Kb(X)^80 ~ tower(r).
+
+4. **The per-call oracle constant is a tower in m.** `engRateF` (L104_Eng.lean
+   :19): the per-call cost bound is C_k·2^{len/k} with C_k = c·2^{E·(C_Z+1)},
+   E = 4808. Since C_Z ~ tower(r), **C_k(r) ~ 2^{tower(r)}**.
+
+**Implication (the Tier B obstruction).** At m = m*(L) ~ sqrt(L) (or ANY m
+growing with L), the per-call constant C_k(m*(L)) ~ 2^{tower(sqrt(L))} — e.g.
+Kb(X)^80 with X ~ 10^7·sqrt(L) is ~ K0^(80·16^{10^7 sqrt(L)}), astronomically
+large. So the challenge theorem's bound at m*(L) is NOT 2^{o(L)}: the engine
+route total Nd·Tc ~ 2^{tower} is not subexponential under this bound. **The
+challenge theorem's bound does not establish subexponential per-call cost (or
+engine-route total) for the growing-m family.** This is the obstruction to
+Tier B, and it explains the preregistration's "Tier B is open": the constants
+grow like a tower in m, too fast to absorb at m*(L).
+
+**What is unaffected.** Tier A (fixed m): C_k(m) is a constant for each fixed
+m, so M_m.time ≤ C_k(m)·2^{L/k} = 2^{o(L)} — the challenge theorem
+`subexponentialRate_all` (iteration 65) stands for each fixed m.
+
+**Status / next.** Tier B is obstructed by the tower constant. Resolving it
+needs EITHER a tighter bound on the per-call constant at growing m (the tower
+comes from the worst-case Z-bound sum; the actual engine at m*(L) may be far
+faster), OR a different Tier B route. The native-execution binding (run the
+engine at a mirror size and measure the actual per-call cost) could show
+whether the tower bound is tight or pessimistic. All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 68 addendum — ellOf L is double-logarithmic: the tower regime IS the m*(L) regime
+
+**Question (iteration 67).** Is the tower bound (C_Z ~ tower(m)) the relevant
+regime at m*(L) ~ sqrt(L), or pessimistic (with the asymptotic USmall bound
+Z L ≤ L/k applying instead)?
+
+**Finding (citable).** `ellOf n` is characterized by the Kb tower:
+- `le_ellOf` (UniExpChain.lean:76): `Kb(K0u, ℓ₀)^40 ≤ n → ℓ₀ ≤ ellOf n`.
+- `lt_Kb_ellOf` (UniExpChain.lean:60): `n < Kb(K0u, ellOf n + 1)^40`.
+- `Kb(K0, ℓ+1) = (3·Kb(K0,ℓ)^8)² = 9·Kb(K0,ℓ)^16` (EngineGroup.lean:158),
+  so Kb(ℓ) ~ K0^(16^ℓ) and Kb(ℓ)^40 ~ K0^(40·16^ℓ).
+
+Thus ellOf n is the largest ℓ with Kb(ℓ)^40 ≤ n, i.e. K0^(40·16^ℓ) ≤ n, i.e.
+ℓ ≤ log_16(log n / (40 log K0)) — **ellOf n ~ log(log n), double-logarithmic.**
+
+**Implication.** At m*(L) ~ sqrt(L), the USmall threshold X ~ F.c + k ~ sqrt(L)
+(small_zCG, L60_Exp3.lean:18-22, F.c = cE r) EXCEEDS ellOf L ~ log log L. The
+asymptotic USmall bound `Zof ℓ n ≤ n/k` (which requires ℓ ≥ X) therefore does
+NOT apply at m*(L): we are in the small-ℓ regime where `small_bound` gives
+Z L ≤ C_Z (the tower sum). **This confirms the tower bound (iteration 67) is
+the relevant regime at m*(L), not an artifact of small L** — the double-
+logarithmic ellOf is far below the sqrt(L) threshold for every large L.
+
+**Caveat (the open question).** C_Z is the worst-case upper bound. The actual
+per-call cost Tc(m*(L)) = c·(2^Z L + 1)^E (engRateF) depends on the actual
+Z L = Zof(ellOf L, L), which may be smaller than C_Z. Whether the ACTUAL
+per-call cost at m*(L) is subexponential (C_Z pessimistic) requires pinning
+Zof's magnitude or a native measurement — the obligation-6 charging left it
+"symbolic in that factor" (the H1/ETH gap).
+
+**Status.** Tier B remains obstructed via the worst-case bound. The refined
+open question: is the actual per-call cost at m*(L) subexponential, or does the
+double-logarithmic ellOf force the tower? Native measurement of the counting
+network's per-call cost at growing arity would settle it. All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 68 addendum (cont.) — the v1/v2 clarification: which oracle does the engine route charge?
+
+The preregistration (T3-SUBEXPONENTIAL.md §1) names the decomposition object
+as the **v2 source command `ccCmd`/`cntTop`**, and H1 is "extract/run
+`ccCmd`/`cntTop`". So the engine route's per-call oracle is the **counting**
+oracle `ccCmd` (v2), not the **decision** engine `engFullH` (v1) that the
+challenge theorem `subexponentialRate_all` and the iteration-67/68 tower bound
+describe.
+
+**The two engines are parallel structures over the same edge network:**
+- `engFullH r E gE btE = engBr r (T1 r) (engCmd r E gE btE)` (v1 decision):
+  `lookCmd` (short) / `engCmd` (long, edge network). The challenge theorem's
+  engine; the iteration-67 tower bound is its `engRateF` constant.
+- `ccCmd` (v2 counting): `lookCnt` (short, cost ≤ 38·T0+1 — `lookCnt_spec`,
+  natively verified in lookcnt_exec.rs) / `cntBr` (long, edge network). The
+  engine route's per-call oracle (cc_spec).
+
+**Consequence for the Tier B analysis.** The iteration-67/68 tower bound is
+about `engFullH` (the challenge theorem's engine, Tier A). The engine route's
+per-call cost is `ccCmd`'s, which has a SHORT path (`lookCnt`, cost ≤ 38·T1 r
++ 1 — LINEAR in the threshold T1 r) and a LONG path (`cntBr`, edge network).
+Which path runs at m*(L) depends on the query length `(redInp x τ).len` vs the
+threshold `T1 r`:
+- If the SHORT path runs at m*(L): the per-call cost is ≤ 38·T1 r + 1, LINEAR
+  in T1 r. If T1 r is polynomial in r ~ sqrt(L), the per-call cost is
+  polynomial = 2^{o(L)} — SUBEXPONENTIAL, and Tier B is achievable without
+  the tower.
+- If the LONG path runs: the cost is the edge-network evaluation (the H1/ETH
+  gap), where the tower bound may apply.
+
+**The refined open question (the real Tier B crux).** At m*(L), does the
+counting oracle run the short `lookCnt` path or the long `cntBr` path, and is
+the short path's table-construction cost (if any) subexponential? The
+double-logarithmic `ellOf` (iteration 68) governs the Z-bound regime, but the
+path split (short vs long) is what determines the actual per-call cost. The
+native tools (lookcnt_exec.rs, cccmd_exec.rs) verified the short path's bound
+(38·T0+1) but did not measure the long path or the path split at m*(L).
+
+All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
