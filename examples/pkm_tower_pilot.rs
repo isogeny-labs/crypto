@@ -2669,6 +2669,8 @@ fn measure_tower(
     max_nnz: Option<u64>,
     max_dense: Option<u64>,
     trace: bool,
+    reuse_out: Option<String>,
+    disk_b: Option<String>,
     full_rank_exit: bool,
     sig: Option<sig_fp_tower::SigOptions>,
     weights: TowerWeights,
@@ -2708,6 +2710,8 @@ fn measure_tower(
         opts = opts.with_max_dense(c);
     }
     opts.full_rank_exit = full_rank_exit;
+    opts.record_reuse = reuse_out;
+    opts.disk_b = disk_b;
     opts = opts.with_weights(weights);
     if trace {
         // Each step as it ends, so that a run that dies leaves its trace,
@@ -3065,6 +3069,12 @@ struct Args {
     max_dense: Option<u64>,
     /// `f4_fp_tower` only: print one line per F4 step.
     trace: bool,
+    /// `f4_fp_tower` only, measurement: append the per-step B'
+    /// gather-reuse histogram (JSONL) to this path.
+    reuse_out: Option<String>,
+    /// `f4_fp_tower` only: map each step's B' into a sparse file in this
+    /// directory (nvme) instead of holding it resident.
+    disk_b: Option<String>,
     /// `f4_fp_tower` only: skip a step's remaining S-rows once their
     /// echelon is full (on unless `--no-full-rank-exit`).
     full_rank_exit: bool,
@@ -3307,6 +3317,8 @@ fn parse_args() -> Args {
         max_nnz: None,
         max_dense: None,
         trace: false,
+        reuse_out: None,
+        disk_b: None,
         full_rank_exit: true,
         sig: sig_fp_tower::SigOptions::default(),
         targets: None,
@@ -3338,6 +3350,18 @@ fn parse_args() -> Args {
     while i < args.len() {
         if args[i] == "--trace" {
             a.trace = true;
+            i += 1;
+            continue;
+        }
+        if args[i] == "--reuse-out" {
+            i += 1;
+            a.reuse_out = Some(args[i].clone());
+            i += 1;
+            continue;
+        }
+        if args[i] == "--disk-b" {
+            i += 1;
+            a.disk_b = Some(args[i].clone());
             i += 1;
             continue;
         }
@@ -3829,6 +3853,8 @@ fn run_cell(cell: &Cell, a: &Args, sink: &mut Sink) -> bool {
                     a.max_nnz,
                     a.max_dense,
                     a.trace,
+                    a.reuse_out.clone(),
+                    a.disk_b.clone(),
                     a.full_rank_exit,
                     (a.engine == Engine::Sig).then_some(a.sig),
                     TowerWeights::radix_blocks(cell.m, cell.t, a.radix_k),
