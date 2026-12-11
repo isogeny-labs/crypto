@@ -1,0 +1,57 @@
+{
+  "schema": "ecbench.session/v1",
+  "session_id": "ECBS1h2a8a8dab13c4",
+  "label": "gb5 cell_b16_t5",
+  "spec_id": "ECS1h2594ada587bf",
+  "spec_sha256": "2594ada587bfd1aae9588f28809abc3a18ddaa594a43a17a6f1065b9cb95e0c6",
+  "env_class_id": "ECBENV3h5f4b0b25f70d",
+  "host_sha256": "18b122dc6c3d80419ec1b7d1fd438ee08336fc9cf9e8a3a61ff1793cd74a2195",
+  "plan_sha256": "cafac2b3268a60ee8a6f37594a0a88ed2de38a3507fb907cdfa2c829aa63b485",
+  "binary_sha256": "7025df2570c70dd64a4e29ab20b6919846c54a0c5318b27da938a8d971bbf154",
+  "git_commit": "0488b069a54f0d35fffcff2249560b7b39250b39",
+  "git_dirty": false,
+  "options": {
+    "cpus": "none",
+    "lock_path": "/tmp/crypto-bench.lock",
+    "wait_for_lock": false,
+    "allow_busy": true,
+    "thresholds": {
+      "settle_seconds": 2.0,
+      "max_other_cpu": 0.1,
+      "max_psi": 5.0,
+      "max_preemptions_per_second": 50.0
+    },
+    "exe": "/proc/self/exe"
+  },
+  "cpu_plan": null,
+  "preflight": null,
+  "eviction": null,
+  "runner_on_run_cpu": false,
+  "runner_cpus": null,
+  "ticks_per_second": 100,
+  "grading_version": 3,
+  "accounting_versions": {
+    "f6_ic_tree": 2,
+    "inherited_f4_specialise": 2
+  },
+  "child_env_sha256": "2987c15d496fd541002eb2ef05707d89c4869d22ba52a41f1495152c193e1f56",
+  "child_env": {
+    "HOME": "/root",
+    "LC_ALL": "C",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/root/.claude/rm-guard/d8cfad0077b826e289006e58ee98a4a6/refuse:/nix/var/nix/profiles/default/bin:/root/.local/bin:/root/.cargo/bin:/usr/local/go/bin:/opt/node22/bin:/opt/maven/bin:/opt/gradle/bin:/opt/rbenv/bin:/root/.bun/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "RAYON_NUM_THREADS": "1",
+    "RUST_BACKTRACE": "0",
+    "RUST_MIN_STACK": "8388608"
+  },
+  "started_unix_ms": 1797019715828,
+  "finished_unix_ms": 1797019717482,
+  "status": "complete",
+  "executions_planned": 15,
+  "records_written": 15,
+  "records_sha256": "8aa541c3a7a1cc7eabbce7c88c6ec4473f7f10b95ef4efd8791b275ec000ba36",
+  "status_counts": {
+    "verified": 15
+  },
+  "last_seq": 14
+}

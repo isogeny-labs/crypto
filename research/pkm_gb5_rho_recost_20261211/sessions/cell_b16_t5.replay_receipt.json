@@ -1,0 +1,137 @@
+{
+  "schema": "ecbench.audit/v1",
+  "session_id": "ECBS1h2a8a8dab13c4",
+  "session_status": "complete",
+  "records_bound": true,
+  "ok": true,
+  "problems": [],
+  "checks": {
+    "arms": true,
+    "env_class": true,
+    "executions": true,
+    "executions_planned": true,
+    "host_hash": true,
+    "last_seq": true,
+    "plan_hash": true,
+    "record_count": true,
+    "records": true,
+    "records_hash": true,
+    "regraded": true,
+    "replays": true,
+    "session_build": true,
+    "session_complete": true,
+    "session_id": true,
+    "spec_id": true,
+    "status_counts": true,
+    "workloads": true
+  },
+  "records": 15,
+  "verified_records": 15,
+  "planned_executions": 15,
+  "regraded": true,
+  "replays": [
+    {
+      "seq": 0,
+      "record_id": "ECR1hcd0fa8361981",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 1,
+      "record_id": "ECR1h94bcbc44124d",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 2,
+      "record_id": "ECR1hb8a1356e79e3",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 3,
+      "record_id": "ECR1hbd0221663173",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 4,
+      "record_id": "ECR1h92f233463217",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 5,
+      "record_id": "ECR1hf4316b7381a0",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 6,
+      "record_id": "ECR1h2adbb793c79f",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 7,
+      "record_id": "ECR1h24fa1853efe9",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 8,
+      "record_id": "ECR1h9f572db13167",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 9,
+      "record_id": "ECR1h3be1e7be2923",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 10,
+      "record_id": "ECR1hd3eb279ad529",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 11,
+      "record_id": "ECR1h174666dc41ad",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 12,
+      "record_id": "ECR1h9605574dede2",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 13,
+      "record_id": "ECR1hc0ad884ed4ed",
+      "reproduced": true,
+      "detail": "identical"
+    },
+    {
+      "seq": 14,
+      "record_id": "ECR1h6259a8da7662",
+      "reproduced": true,
+      "detail": "identical"
+    }
+  ],
+  "replay_selection": "all",
+  "replay_candidates": 15,
+  "files": {
+    "host.json": "18b122dc6c3d80419ec1b7d1fd438ee08336fc9cf9e8a3a61ff1793cd74a2195",
+    "plan.json": "cafac2b3268a60ee8a6f37594a0a88ed2de38a3507fb907cdfa2c829aa63b485",
+    "records.jsonl": "8aa541c3a7a1cc7eabbce7c88c6ec4473f7f10b95ef4efd8791b275ec000ba36",
+    "session.json": "b1bc2f15ca5b2c8ee2352c7e99decfb0ebb231b0cad762e2e8c11cd746af5cc1",
+    "spec.json": "6e74caf40ea61a03380fe757b5489468400b32f1d25b64fb34e05dc928f21325"
+  },
+  "auditor_binary_sha256": "7025df2570c70dd64a4e29ab20b6919846c54a0c5318b27da938a8d971bbf154",
+  "auditor_env_class_id": "ECBENV3h5f4b0b25f70d",
+  "auditor_hardware_class_id": "ECBHW1he9e33daae9e7",
+  "audited_unix_ms": 1797019720647
+}
