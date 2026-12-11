@@ -1254,7 +1254,7 @@
     },
     {
       "path": "docs/curves/HYPERELLIPTIC_INFRASTRUCTURE.md",
-      "sha256": "bb9962339ecd199f78129de36ee43a1d2dbc527f622c7fe6c600c61baeac203c",
+      "sha256": "29e4c9d7839c08231f4f5f318fee352eff8de7c5dc4cafb00e4cdfbf32f2d42c",
       "role": "standalone CLI and supported-model documentation",
       "freshness": {
         "status": "supported",
