@@ -195,6 +195,40 @@ E/C) and the rigidity lemma (no isogeny is lossy on the prime-order subgroup), t
 torsion/isogeny/filter family is closed for breaking the prime-field barrier. The two unfenced
 directions that remain are extension-field embedding and non-decomposition relation constructors.
 
+## Odd-order Stage 1, completed (2026-12-11, `odd.rs` / `odd_results.txt`)
+
+The full fibre identity now covers odd torsion orders with explicitly computed target curves.
+For `C = <T>` of odd prime order k, the quotient map is computed with the group law alone:
+`x' = x + sum_{Q in C*} (x(P+Q) - x_Q)`, `y' = y + sum_{Q in C*} (y(P+Q) - y_Q)` (x' even and
+C-invariant, y' odd and C-invariant), and the target `y'^2 = x'^3 + a2 x'^2 + a4 x' + a6` is fitted
+from three images and verified on EVERY point of E(F_p). No recalled Velu coefficient formula is
+used: an initial attempt with the remembered `a' = a - 5 sum t_Q`, `b' = b - 7 sum w_Q` coefficients
+failed the isogeny point-count identity (#E' = 339 against #E = 297) and was discarded.
+
+| k | p | #E | fitted target (a2, a4, a6) | images off target | #E' = #E | homomorphism | fibre pairs | mismatches |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 307 | 297 | (0, 182, 157) | 0 / 294 | yes | 900/900 | 1,225 | 0 |
+| 5 | 307 | 310 | (0, 193, 267) | 0 / 305 | yes | 900/900 | 465 | 0 |
+| 7 | 307 | 301 | (0, 94, 33) | 0 / 294 | yes | 900/900 | 231 | 0 |
+
+Relation fibre sizes are at most 2 in every case (deck orders 6, 10, 14), so the per-variable
+degree is `2^(m-2)` and the relation polynomial is Semaev's on the fitted target. The
+torsion-quotient identity is now verified for |C| = 1,2,3,4,5,7,8, cyclic and non-cyclic.
+
+## Special-j lead, measured (2026-12-11, `specialj/` workstream)
+
+LEAD-ICP-xline-symmetry-special-j is a **measured null**: 78/78 cells completed (max 0.121 s,
+max RSS 6.8 MB), across matched primes 1021, 10093, 100129. j = 0, j = 1728, generic and
+exact-support random controls show IDENTICAL complete F4 degree and matrix sequences (m = 2:
+max degrees 6, 8, 10 at B = 4, 6, 8; m = 3: 12, 12, 13 at B = 3, 4, 5), including 18
+planted-relation cells in the correct large-prime subgroups. Target-specialised monomial supports
+are identical across arms (9 at m = 2, 125 at m = 3), so no coefficient-support confound explains
+the null. Exact point-column folds are 6U -> U at j = 0 and 4U -> U at j = 1728 (on x-coordinates
+alone, 3U -> U and 2U -> U since negation is already quotiented): a constant column factor, never a
+degree change. Branch-set Möbius stabilisers have orders 12 / 8 / 4 for j = 0 / j = 1728 / generic
+at p = 109 and p = 157, as the lead predicted. Recommended disposition: closed_measured, with the
+fold constants recorded as the only content.
+
 ## Lead chase, 2026-12-11: the two unfenced directions
 
 ### LEAD-ICP-extension-field-embedding — closed, solver-independent (stronger than the recorded H6 obstruction)
