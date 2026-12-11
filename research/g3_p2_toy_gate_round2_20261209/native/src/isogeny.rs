@@ -1451,6 +1451,151 @@ mod tests {
         assert!(any_pass, "theta_g consistency failed for both shift knobs");
     }
 
+    /// Definitive all-phi bridge search. Assumes the theta_g relation
+    /// D1^2 ~ H(ts0)^2 (necessary for a valid isogeny: isogeny_g returns
+    /// None otherwise) and solves for (epsilon, hz0) directly instead of
+    /// searching phi over mu_8. Derivation (session log 2026-12-11 ~00:30):
+    ///   theta^B(0) = sigma * H^{-1}(W_eps),  W_eps = eps * H(ts0),
+    ///     eps in {+-1}^8 (mod global sign: 128), sigma in F*;
+    ///   D1 = H(theta^B(0)) = sigma * W_eps;  hz = sigma * hz0 with
+    ///     hz0 in Zset(eps, 1) (the Zset scales by sigma: target ~ sigma^4);
+    ///   the eps check H((D1*hz)^2) = +-den reduces (sigma^4 cancels;
+    ///   W_eps^2 = H(ts0)^2 for every eps since eps^2 = 1) to
+    ///     P(hz0):  H(G * hz0^2) = +-const,  G = H(ts0)^2,
+    ///     const = (H(G)/8) * G,
+    ///   which is LINEAR in V = hz0^2: V_sign = invG * H(sign*const)/8 for
+    ///   the 256 coordinate signs; hz0 = sqrt(V) needs V all-square (Euler
+    ///   test ~1.6 s for 256; generically ~1 sign yields squares).
+    ///   Zset membership: invert the chain from hz0 --
+    ///     z0 = H(hz0)/8;  Y = H(z0^2);  target0_req = H(Y^2)
+    ///   -- and match against the 128 precomputed
+    ///     target0(eps) = U^2 * H(U^2),  U = H(W_eps)/8.
+    /// A pass gives the bridge up to the global scale sigma:
+    ///   theta^B(0) = sigma * H^{-1}(W_eps);
+    /// sigma is pinned by the study's normalization (ts0[c] /
+    /// H^{-1}(W_eps)[c] must be constant across c). Total ~2-3 s.
+    #[test]
+    #[ignore]
+    fn sigma_definitive_bridge_search() {
+        use crate::correspondence::level2_nulls;
+        let (t, tables, _es) = ctx();
+        let sols = solve_eps(tables);
+        assert!(!sols.is_empty());
+        let mut k = sols[0];
+        if k[5] == 6 {
+            for (i, v) in k.iter_mut().enumerate() {
+                if i != 7 {
+                    *v = (*v + 4) % 8;
+                }
+            }
+        }
+        // convention knobs (same as the stage-2 search)
+        let shift: [usize; 3] = std::env::var("MU8_SHIFT")
+            .map(|s| {
+                let v: Vec<usize> =
+                    s.split(',').map(|x| x.trim().parse().expect("MU8_SHIFT usize")).collect();
+                assert_eq!(v.len(), 3);
+                [v[0], v[1], v[2]]
+            })
+            .unwrap_or([0, 0, 0]);
+        let kv: usize = std::env::var("MU8_KVAN")
+            .map(|s| s.trim().parse().expect("MU8_KVAN usize"))
+            .unwrap_or(0);
+        let m = level2_nulls(t, tables, &_es, shift);
+        let z8 = t.z8().clone();
+        let mut zp = vec![t.one()];
+        for _ in 0..7 {
+            zp.push(t.mul(zp.last().unwrap(), &z8));
+        }
+        let eight_inv = t.inv(&t.from_u64(8));
+        let ts0: Vec<El> = (0..8)
+            .map(|c| {
+                let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                t.mul(&m[c], &e)
+            })
+            .collect();
+        // G = H(ts0)^2; const = (H(G)/8)*G; invG.
+        let g = sq_all(t, &hadamard(t, &ts0));
+        let hg = hadamard(t, &g);
+        let const_vec: Vec<El> =
+            (0..8).map(|c| t.mul(&t.mul(&hg[c], &eight_inv), &g[c])).collect();
+        let inv_g: Vec<El> = g.iter().map(|v| t.inv(v)).collect();
+        // 128 eps (mod global sign): eps[0] = +1, eps[1..8] in {+-1}^7.
+        let hts0 = hadamard(t, &ts0);
+        let mut target0s: Vec<Vec<El>> = Vec::with_capacity(128);
+        for mask in 0..128u32 {
+            let w: Vec<El> = (0..8)
+                .map(|c| {
+                    let neg = c > 0 && mask >> (c - 1) & 1 == 1;
+                    if neg { t.neg(&hts0[c]) } else { hts0[c].clone() }
+                })
+                .collect();
+            let u: Vec<El> = {
+                let h = hadamard(t, &w);
+                h.iter().map(|x| t.mul(x, &eight_inv)).collect()
+            };
+            let u2 = sq_all(t, &u);
+            let hu2 = hadamard(t, &u2);
+            let target0: Vec<El> = (0..8).map(|c| t.mul(&u2[c], &hu2[c])).collect();
+            target0s.push(target0);
+        }
+        eprintln!("definitive search: shift={shift:?} kv={kv}, 128 targets precomputed");
+        // P-solve + membership.
+        let mut npass = 0usize;
+        let mut ncand = 0usize;
+        for sign_mask in 0..256u32 {
+            let rhs: Vec<El> = (0..8)
+                .map(|c| {
+                    if sign_mask >> c & 1 == 1 {
+                        t.neg(&const_vec[c])
+                    } else {
+                        const_vec[c].clone()
+                    }
+                })
+                .collect();
+            let hr = hadamard(t, &rhs);
+            let v: Vec<El> =
+                (0..8).map(|c| t.mul(&inv_g[c], &t.mul(&hr[c], &eight_inv))).collect();
+            // all components must be squares (Euler test) for hz0 to exist
+            if !(0..8).all(|c| t.is_square(&v[c])) {
+                continue;
+            }
+            let sqrt_v: Vec<El> = v.iter().map(|x| t.sqrt(x).expect("sqrt of square")).collect();
+            for sgn in 0..256u32 {
+                let hz0: Vec<El> = (0..8)
+                    .map(|c| {
+                        if sgn >> c & 1 == 1 {
+                            t.neg(&sqrt_v[c])
+                        } else {
+                            sqrt_v[c].clone()
+                        }
+                    })
+                    .collect();
+                ncand += 1;
+                // invert the Zset chain: z0 = H(hz0)/8; Y = H(z0^2);
+                // target0_req = H(Y^2).
+                let z0: Vec<El> = {
+                    let h = hadamard(t, &hz0);
+                    h.iter().map(|x| t.mul(x, &eight_inv)).collect()
+                };
+                let y = hadamard(t, &sq_all(t, &z0));
+                let target0_req = hadamard(t, &sq_all(t, &y));
+                for (ei, target0) in target0s.iter().enumerate() {
+                    if (0..8).all(|c| target0_req[c] == target0[c]) {
+                        npass += 1;
+                        println!(
+                            "DEFINITIVE PASS: sign_mask={sign_mask} sgn={sgn} eps_index={ei}"
+                        );
+                    }
+                }
+            }
+        }
+        println!(
+            "definitive search: {} candidates, {} passes (shift={shift:?} kv={kv})",
+            ncand, npass
+        );
+    }
+
     /// B-side = theta_B0 hypothesis (kernel-sign formulation, direct). The
     /// Zset sigma-search rejected theta^B(0) = sigma*theta_S0 (sigma in
     /// {+-1}^8); the period argument 2*Omega_B = tau+S assumed the study's

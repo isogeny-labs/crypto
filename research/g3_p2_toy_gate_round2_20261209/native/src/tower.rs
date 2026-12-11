@@ -276,6 +276,19 @@ impl Tower {
         panic!("nonsquare not found in the cascade");
     }
 
+    /// Square test: a is a square in F_q (q = 47^28 odd) iff
+    /// a^{(q-1)/2} = 1 (Euler). ~230 field mults (pow_bits over the
+    /// (q-1)/2 bit vector).
+    pub fn is_square(&self, a: &El) -> bool {
+        if self.is_zero(a) {
+            return true;
+        }
+        let qm1 = self.bits_q_minus_1();
+        let half = shift_right_1_bits(&qm1);
+        let e = self.pow_bits(a, &half);
+        self.eq(&e, &self.one())
+    }
+
     /// Tonelli-Shanks square root (q = 47^28; q - 1 = 47^28 - 1 has 2-adic
     /// valuation 6 by LTE for even n: v_2(47^28 - 1) = v_2(46) + v_2(48) +
     /// v_2(28) - 1 = 1 + 4 + 2 - 1 = 6).
