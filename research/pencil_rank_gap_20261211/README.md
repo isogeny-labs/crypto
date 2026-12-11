@@ -15,6 +15,56 @@ For a promised complete intersection the dimensions themselves follow
 from the degrees alone. The kernel is interesting because it also exposes
 the initial ideal and precisely where a presentation incurs extra work.
 
+[Proof](gap.pdf) · [Measured results](results.pdf) · [Run report](reports/run-20261211T2106Z/run.pdf) · [Development totals](development-totals.csv) · [Holdout totals](holdout-totals.csv)
+
+## What changed on the frozen inputs
+
+Centering reduced field operations on all nine grids and increased them on all
+four line controls and all five admitted dense controls. All seven holdouts
+passed admission. Of the 12 development inputs, dense-5-17-401 reached
+66/66 for the partials and 152/153 for the base certificate. We retained
+this inconclusive result without replacement. A deficient certificate alone
+does not establish singularity.
+
+| Holdout | Given | Center | Rebase | Degrees with changed pivots after centering |
+| --- | ---: | ---: | ---: | ---: |
+| Grid, d=6, p=13 | 25,811 | 3,373 | 25,867 | 5 |
+| Grid, d=10, p=17 | 775,646 | 34,513 | 775,778 | 9 |
+| Grid, d=18, p=23 | 40,329,770 | 594,801 | 40,330,150 | 17 |
+| Lines, d=6, p=17 | 2,471 | 3,373 | 6,083 | 0 |
+| Dense, d=3, p=17, seed 503 | 306 | 368 | 326 | 2 |
+| Dense, d=4, p=19, seed 601 | 1,922 | 2,024 | 1,952 | 0 |
+| Dense, d=6, p=23, seed 701 | 27,899 | 28,043 | 24,399 | 0 |
+
+The three cost columns count field operations, including setup. On the
+degree-18 grid the ratio given/center is 67.80. Centering includes 18,246
+setup operations. Zero and equality tests rose from 485,500 to 800,775.
+Every policy reached 192,780 logical rank slots on that input. A field
+count alone does not determine wall time.
+
+### Diagnostic for a new pencil
+
+1. Exhibit invertible coordinate and generator maps. Transport the base
+   and singular witnesses to a common frame. As a negative control,
+   withhold the generator map. On each grid this introduced a discrepancy
+   at parameter [0:1] and point [1:−1:0]. All nine errors were detected.
+   Rational point agreement alone cannot certify scheme equivalence.
+2. Compare graded dimensions, then pivot sets in the same order. All 18
+   admitted inputs preserved the former in all frames. All nine grids
+   changed the latter in every degree from d to 2d−2 after centering.
+   Rebasing preserved every pivot set, yet changed costs even on seed 701.
+3. Compare work from the original arrays. On these grids the first-block
+   hit counts and the centered cost agreed with the formulas below. The
+   geometry is isomorphic. The hit count measures the interaction of a
+   chosen presentation with a particular elimination procedure.
+
+The checker matched 402 [development](development.csv) and 318
+[holdout](holdout.csv) setup and degree records. The diagnostic logs for
+[development](development.txt) and [holdout](holdout.txt) include
+certificate work and witnesses. Each case counts once, regardless of
+the number of policies or replays. The controls give no sampling estimate.
+The single-target end-to-end comparison with generic algorithms remains open.
+
 ## The universal bound
 
 Put S = K[X,Y,Z]. In degree n=d+k, 0 ≤ k ≤ d−2, let
@@ -154,8 +204,8 @@ commands first. Inspect the records and require successful review before
 applying the same commands with `holdout` in place of `development`.
 
 ```sh
-timeout 120s /tmp/pencil-producer development > development.csv 2> development.txt
-/tmp/pencil-checker development > development-totals.csv
+timeout 120s taskset -c 0 /tmp/pencil-producer development > development.csv 2> development.txt
+timeout 120s taskset -c 0 /tmp/pencil-checker development > development-totals.csv 2> development-review.txt
 ```
 
 The CSV records setup and degree rows. The total column is add + mul + inv.
@@ -166,9 +216,21 @@ rank costs, site sets, maps, rejected artifacts and process high-water
 memory where Linux provides it. Rank slots count dense pivot data and the
 current row, excluding allocator overhead, input, and postprocessing.
 
-### Experimental status
+### Report provenance
 
-The two executables compiled and five arithmetic unit tests passed.
-The repository checkpoint gate failed at upload because its AWS profile
-and token were unavailable. Both cohorts await admission. There are no
-measured costs in this revision.
+Run 20261211T2106Z used a single CPU on a shared host. The configured
+checkpoint upload was unavailable. The user authorized a one-time local
+exception for this study, including holdouts and checks. All eight streams
+are retained, including [development review](development-review.txt) and
+the [empty holdout review](holdout-review.txt). Both programs compiled
+with warnings denied. All five arithmetic tests passed.
+
+[Report source](report.typ) reads the CSV directly for the charts. From
+this directory with the Typst Python package installed, render both PDFs with
+
+```python
+import typst
+typst.compile("report.typ", output="results.pdf", pdf_tags=False)
+typst.compile("report.typ", output="reports/run-20261211T2106Z/run.pdf",
+              sys_inputs={"mode": "run"}, pdf_tags=False)
+```
