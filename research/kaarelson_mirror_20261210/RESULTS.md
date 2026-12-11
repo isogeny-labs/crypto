@@ -1326,3 +1326,58 @@ v1 decision oracle (the actual ZSpec oracle).
 The formal core is now solid: the paper's audit statement is kernel-checked
 with no sorryAx. All statements [pcc:unverified][SCRATCH-UNCERTIFIED];
 analysis; no pcc ids.
+
+## Iteration 66 addendum — Tier B structural analysis: the edge family's r-dependence and the absorption criterion
+
+**Question.** The challenge theorem `subexponentialRate_all : ∀ m,
+SubexponentialRateStmt m` (iteration 65) is for each FIXED m. For the ECDLP
+family (m = m*(L) ~ sqrt(L/log L) growing with L), the total time is
+C_k(m*(L))·2^{L/k}; it is 2^{o(L)} iff the per-call constant C_k(m*(L)) =
+2^{o(L)}. This iteration traces the r-dependence of the L104 constants to pin
+what Tier B needs.
+
+**Findings (all from the Lean source, citable).**
+
+1. **The edge family's size constants are LINEAR in r.** `cE r = 10000000 *
+   (r + 1)` (L65_Fam.lean:25); `nodesE r n = 828 * (r + 1) * Xs n ^ 2`
+   (L65_Fam.lean:31); `Xs n = 2^{sOf n}` with `Xs n ^ 4 ≤ 4n + 4`
+   (Xs_X4_le, L65_Fam.lean:84), so `Xs n ~ n^{1/4}` (independent of r). Every
+   size bound is linear in r: `total_le_E` (K²·LtopE ≤ cE r·Xs n⁴ +
+   cE r·g·Xs n³), `eFam_le_E`, `nodes_le_E` (nodesE r n ≤ cE r·Xs n⁴)
+   (L65_Fam.lean:86-108). `edgeFamily_spec` (L65_Spec.lean:63) is the Spec.
+
+2. **The L104 per-call constant.** `engRateF` (L104_Eng.lean:19) gives, for
+   each fixed r, `(Cmd.run eng s).2 ≤ C_k · 2^{len/k}` with
+   `C_k = c · 2^{E·(C_Z(r,k)+1)}`, where c, E come from `EngCostF`
+   (`engCost_longHF`: E = 24·200+8 = 4808, fixed) and C_Z(r,k) is the Z-bound
+   constant. The value bound is `2^Z n` with `Z n ≤ n/k + C_Z` (`uniReq_expG`,
+   L60_Main.lean:26, from `uni_exp_gen`, L60_Exp3.lean:156).
+
+3. **The Z-bound constant is a finite sum over the USmall parameter.**
+   `small_bound` (vendor rudich-factoring UniExp.lean:64):
+   `C_Z(r,k) = ∑_{m < Kb(K0u, max X 1)^40} Zof(ellOf m, m)`, where X = X(r,k)
+   is the USmall parameter (`USmall F.Zof` from `small_ZofG` = small_add of
+   small_zTG/zCG/zPG, each from the Spec, L60_Exp3.lean). Zof = zT + zC + zP.
+
+4. **The absorption criterion.** At m*(L) ~ sqrt(L/log L):
+   `C_k(m*(L))·2^{L/k} = c·2^{E·(C_Z(m*(L),k)+1) + L/k}`. Since L/k = o(L)
+   and c (if polynomial in r) is 2^{o(L)}, the total is 2^{o(L)} iff
+   `E·C_Z(m*(L),k) = o(L)`, i.e. `C_Z(m*(L),k) = o(L)`. So Tier B absorption
+   holds iff the USmall parameter's range `Kb(X(m*(L),k))^40` and the Zof sum
+   grow sub-linearly along m*(L). If X(r,k) is bounded in r, the sum is over a
+   bounded range with each Zof ~ r, giving C_Z(m*(L),k) ~ m*(L) ~ sqrt(L) =
+   o(L) — absorbed. If X grows with r, C_Z grows and the criterion must be
+   checked.
+
+**Status.** Tier B remains OPEN, now narrowed: the absorption reduces to the
+USmall parameter X(r,k)'s growth for the edge family. The linear-in-r family
+sizes are the structural prerequisite (they keep the per-cluster sizes small);
+the exact absorption requires pinning X(r,k). The remaining piece: derive the
+USmall parameter's r-dependence from the edge family's Spec (small_zTG/zCG/zPG
+on edgeFamily_spec), or transfer the native driver's uniform-in-m bound (#7785,
+C′_k(m)=O(m⁷)) to the Lean machine.
+
+**Note on scope.** This is a structural analysis (citable Lean source), not a
+new measurement or theorem. It narrows Tier B from "open" to "the absorption
+criterion + the USmall parameter's r-growth". All statements
+[pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
