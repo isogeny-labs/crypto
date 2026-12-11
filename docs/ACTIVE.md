@@ -41,7 +41,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   replay, rejection mutations and a Lean obstruction or bridge theorem; keep
   scalar decoding and complexity claims outside scope unless the frozen
   evaluator actually establishes them (Codex, started 2026-12-11, branch
-  `research/h117-relative-holonomy-oos-20261211`, stacked on PR #7787).
+  `research/h117-relative-holonomy-oos-20261211`, stacked PR #7799 on PR
+  #7787).
   [pcc:unverified]
 - [x] Freeze and test the H116 point-level kernel-valued Frobenius return-phase
   signature on an unchanged out-of-sample cohort, with a pre-data candidate,
