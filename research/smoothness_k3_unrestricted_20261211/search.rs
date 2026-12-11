@@ -235,3 +235,66 @@ fn main() {
         emit(id, &best, &a, &l);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn unit(i: usize, n: i32) -> V {
+        let mut v = [0; 10];
+        v[i] = n;
+        v
+    }
+    #[test]
+    fn repetitions_and_padding() {
+        let a = [unit(0, 1), unit(0, -1)];
+        let w = Words::new(&a, 1);
+        for (target, least) in [(5, 1), (6, 2), (7, 3), (8, 4), (-8, -4)] {
+            let (c, _, _) = w.hits(&[unit(0, 2)], &[unit(0, target)]).unwrap();
+            assert_eq!(c[0], least);
+        }
+        assert!(w.hits(&[unit(0, 2)], &[unit(0, 9)]).is_none());
+    }
+    #[test]
+    fn neither_generator_works_alone() {
+        let a = [unit(0, 1), unit(0, -1), unit(1, 1), unit(1, -1)];
+        let d = [unit(0, 2), unit(1, 2)];
+        let v = add(unit(0, 4), unit(1, -4));
+        let one = Words::new(&a, 1);
+        assert!(d.iter().all(|&x| one.hits(&[x], &[v]).is_none()));
+        let (c, _, _) = Words::new(&a, 2).hits(&d, &[unit(2, 1), v]).unwrap();
+        assert_eq!(c, [2, -2, 0, 0]);
+    }
+    #[test]
+    fn real_mixed_word_and_sign() {
+        let a = atoms(4);
+        let p = pairs(&a);
+        let d = [p[365], p[1142], p[2342], p[2696]];
+        let v = add(add(d[1], neg(d[3])), add(a[39], a[162]));
+        assert_eq!(h(v), 42);
+        let i = file("ties-4")
+            .lines()
+            .skip(1)
+            .position(|l| l.starts_with("710\t990\t247\t"))
+            .unwrap();
+        let row = &labels(4)[i];
+        assert!(row.contains(&v));
+        let w = Words::new(&a, 4);
+        for sign in [1, -1] {
+            let r = row.iter().map(|x| x.map(|y| y * sign)).collect::<Vec<_>>();
+            let (c, _, _) = w.hits(&d, &r).unwrap();
+            assert_eq!(c.iter().map(|i| i.abs()).sum::<i32>(), 2);
+            assert_eq!(c.iter().filter(|&&i| i != 0).count(), 2);
+        }
+    }
+    #[test]
+    fn pivot_partition_including_ties() {
+        let mut found = vec![];
+        sieve::filter(&[vec![0, 1], vec![1, 2], vec![0, 2]], 3, 2, |path| {
+            let mut s = path.to_vec();
+            s.sort_unstable();
+            found.push(s)
+        });
+        found.sort_unstable();
+        assert_eq!(found, vec![vec![0, 1], vec![0, 2], vec![1, 2]]);
+    }
+}
