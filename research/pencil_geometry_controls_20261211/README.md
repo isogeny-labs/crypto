@@ -48,7 +48,15 @@ rustc --edition=2021 -Dwarnings -O verify.rs -o /tmp/verify-pencil
 
 Once the repository checkpoint gate passes, run the verifier with
 `conic` and `cubic` from the checkpointed checkout and retain the
-resulting CSV streams. The modes use deterministic fixtures.
+CSV stream on standard output and the tab-separated audit on standard
+error. The audit records the base point indices and Hilbert dimensions
+for each arm. Each member row records the original and transported
+parameters, the leading monomial exponent triple before dehomogenizing,
+the rational singular point indices, and the Hilbert dimensions. Point
+indices start at zero in this order: `[0:0:1]`, then `[0:1:z]`,
+then `[1:y:z]`, with residues increasing and `z` varying fastest.
+An assertion prints its diagnostic to the same audit stream and returns
+a nonzero status. Preserve partial output with any such failure.
 
 The single-target complexity question remains open. The research here
 uses polynomial incidence and exact field arithmetic on synthetic pencils.

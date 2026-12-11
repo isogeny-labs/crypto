@@ -317,6 +317,12 @@ struct Incidence {
 }
 
 fn run_arm(family: Family, p: u32, ambient: bool, rebase: bool) -> Incidence {
+    let frame = match (ambient, rebase) {
+        (false, false) => "original",
+        (true, false) => "ambient",
+        (false, true) => "basis",
+        (true, true) => "both",
+    };
     let degree = family.degree();
     let terms = monomials(degree);
     let mut setup = Field::new(p);
@@ -361,14 +367,15 @@ fn run_arm(family: Family, p: u32, ambient: bool, rebase: bool) -> Incidence {
             base.push(index);
         }
     }
-    assert_eq!(base.len(), family.base_count(p));
     let hilbert_base = hilbert(&mut hilbert_cost, &terms, &basis, degree);
     let expected_base = if degree == 2 {
         [1, 3, 4, 4, 4, 4, 4]
     } else {
         [1, 3, 6, 8, 9, 9, 9]
     };
-    assert_eq!(hilbert_base, expected_base);
+    eprintln!("base\t{family:?}\t{p}\t{frame}\t{base:?}\t{hilbert_base:?}");
+    assert_eq!(base.len(), family.base_count(p), "{family:?} F_{p} {frame}");
+    assert_eq!(hilbert_base, expected_base, "{family:?} F_{p} {frame}");
 
     for old_parameter @ [s, t] in params {
         let parameter = if rebase {
@@ -396,29 +403,29 @@ fn run_arm(family: Family, p: u32, ambient: bool, rebase: bool) -> Incidence {
             })
             .collect();
         let expected = family.expected(&mut verify, old_parameter, ambient);
-        assert_eq!(
-            (!singular_points.is_empty(), *leading),
-            expected,
-            "{family:?} F_{p} parameter {old_parameter:?}, ambient={ambient}, rebase={rebase}"
-        );
-        singular.push(singular_points);
         let dimensions = hilbert(&mut hilbert_cost, &terms, &[form], degree);
         let expected_dims = if degree == 2 {
             [1, 3, 5, 7, 9, 11, 13]
         } else {
             [1, 3, 6, 9, 12, 15, 18]
         };
-        assert_eq!(dimensions, expected_dims);
+        eprintln!(
+            "member\t{family:?}\t{p}\t{frame}\t{old_parameter:?}\t{parameter:?}\t{leading:?}\t{singular_points:?}\t{dimensions:?}"
+        );
+        assert_eq!(
+            (!singular_points.is_empty(), *leading),
+            expected,
+            "{family:?} F_{p} parameter {old_parameter:?} in {frame}"
+        );
+        assert_eq!(
+            dimensions, expected_dims,
+            "{family:?} F_{p} parameter {old_parameter:?} in {frame}"
+        );
+        singular.push(singular_points);
         hilbert_fibers.push(dimensions);
     }
 
     let num_singular = singular.iter().filter(|s| !s.is_empty()).count();
-    let frame = match (ambient, rebase) {
-        (false, false) => "original",
-        (true, false) => "ambient",
-        (false, true) => "basis",
-        (true, true) => "both",
-    };
     for (phase, counts) in [
         ("setup", setup.counts),
         ("members", build.counts),
@@ -454,7 +461,10 @@ fn main() {
         for &p in primes {
             let reference = run_arm(family, p, false, false);
             for (ambient, rebase) in [(true, false), (false, true), (true, true)] {
-                assert_eq!(run_arm(family, p, ambient, rebase), reference);
+                assert_eq!(
+                    run_arm(family, p, ambient, rebase), reference,
+                    "paired incidence or Hilbert mismatch for {family:?} F_{p}, ambient={ambient}, rebase={rebase}"
+                );
             }
         }
     }
