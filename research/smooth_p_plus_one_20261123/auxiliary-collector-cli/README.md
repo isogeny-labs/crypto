@@ -86,7 +86,7 @@ CARGO_TARGET_DIR="$rr5_build_root/target" cargo +1.99.1 test --release --locked 
 `fixture-distinct-f31.json` uses the target curve y²=x³+16x, obtained from
 the auxiliary curve by (x,y) → (4x,8y). Its geometry control checks the supplied
 generator and order on this public toy fixture and checks that the eight
-auxiliary x-coordinates filter to three target points. It is an input-check
+auxiliary x-coordinates filter to four target points. It is an input-check
 control, not an admitted collection experiment or a general subgroup check.
 
 The tests cover strict and bounded input, matched and distinct base serialization, invalid

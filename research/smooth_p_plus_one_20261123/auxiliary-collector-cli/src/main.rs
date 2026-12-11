@@ -285,9 +285,9 @@ mod tests {
             input["presentation"] = json!(form);
             let (record, code) = execute(request(input.clone()), Mode::Check).unwrap();
             assert_eq!(code, 0);
-            assert_eq!(record.base.points, vec![(6, 8), (13, 7), (17, 15)]);
+            assert_eq!(record.base.points, vec![(6, 8), (11, 9), (13, 7), (17, 15)]);
             assert_eq!(record.base.full_fiber_polynomial.len(), 9);
-            assert_eq!(record.base.target_lifted_polynomial.len(), 4);
+            assert_eq!(record.base.target_lifted_polynomial.len(), 5);
             let output = serde_json::to_value(record).unwrap();
             assert_eq!(output["request"], input);
             assert_eq!(
