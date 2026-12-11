@@ -1,0 +1,39 @@
+{
+  "ci_green_at_merge": true,
+  "created": "2026-12-11T22:33:46.768607Z",
+  "ended": "2026-12-11T22:22:35Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/7840",
+    "https://github.com/isogeny-labs/crypto/actions/runs/48886746547/job/150342447079",
+    "research/smooth_p_plus_one_20261123/auxiliary-accounting/evidence/pr7840-coverage.json"
+  ],
+  "incidents": [
+    {
+      "kind": "sparse-format-resolution",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "additive-journal-conflicts",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "dirty-merge-bundle-race",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "prose-lint",
+      "recovery": "SELF"
+    }
+  ],
+  "kind": "episode",
+  "merged": true,
+  "pr": 7840,
+  "result": "success",
+  "schema": "crypto.autonomy/v1",
+  "session": "codex-auxiliary-recovery-20261211",
+  "started": "2026-12-11T21:47:51.762345Z",
+  "task": "Qualify bounded auxiliary RR5 recovery and source-pinned bundle",
+  "task_class": "docs-tooling",
+  "tokens": null,
+  "usd": null
+}

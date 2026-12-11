@@ -1,0 +1,37 @@
+{
+  "schema": "auxiliary-rr5-accounting-build-info/v1",
+  "recorded_at": "2026-12-11T22:45:29.860742+00:00",
+  "dependency_revision": "bcd25017ba85f8926d9b9e2b6ce585bd9bcf2c91",
+  "integration_revision": "e0398031c4dac6ef0bc2b4ccb5f803bbb743273b",
+  "source_files_sha256": {
+    "Cargo.toml": "13b04c41bdf28cba1f6d4ba0da99fc73cfe89ea0aac7c212fb420305a07a2b37",
+    "Cargo.lock": "6275e0c2dfc46ca1b1648be3d07606cc99ce69411dcd5f23ddaa67d8c853a13d",
+    "build.rs": "3c4fdff0e4ebf69b10b40acd475794387e8b4b400fd1b15ba2fb3ca38d7d2e39",
+    "src/main.rs": "de54832daaa9fad8c34f52191249cc30fc9b0fa0efce862882704bcf12db6f66",
+    "fixture-f127.json": "35403e5791551d6584e6324d568cd9b90f44f82d17fd6b2327f34d85b0a2ef3b"
+  },
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1\n",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)\nrelease: 1.99.1\ncommit-hash: 5f94df4789f005f9a352888e8355ffc645b7ed0e\ncommit-date: 2026-08-27\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Debian 13.0.0 (trixie) [64-bit]\n",
+  "compile_configuration": {
+    "cargo_build_jobs": 2,
+    "rayon_num_threads": 1,
+    "rustflags": "-C target-cpu=x86-64",
+    "release": true,
+    "locked": true,
+    "target": "default host x86_64-unknown-linux-gnu",
+    "inherited_configuration_isolated": false
+  },
+  "binary_sha256": "19db5e692895e3a9f1250ba0e6313947fb32ff9dfe5ccb108a05d33f123e8eef",
+  "runtime_libraries": {
+    "/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+    "/lib64/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+    "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+  },
+  "runtime_library_observation": "resolved files hashed after software controls, not an immutable runtime image or loader-isolation receipt",
+  "runtime_provenance_complete": false,
+  "commands_file": "commands.txt",
+  "test_exit": 0,
+  "build_exit": 0,
+  "full_root_library_gate": false,
+  "actual_experiment_admitted": false
+}

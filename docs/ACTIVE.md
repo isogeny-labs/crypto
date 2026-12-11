@@ -40,6 +40,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 - [x] Remove the cutoff on the four full section lattices (Codex, started 2026-12-11, branch codex/k3-uncapped-20261211, PR #7846)
 - [x] Check minimum factor counts across the rational K3 bases (Codex, started 2026-12-11, branch codex/k3-all-fibres-20261211, PR #7842)
 
+- [x] Auxiliary RR5 single-target attempt accounting and recovery integration, PR #7850 (Codex, started 2026-12-11, branch lane/smooth-p-plus-one-accounting-20261211)
+
 - [x] Prime-order recovery controls and source-pinned auxiliary RR5 payload (Codex, started 2026-12-11, branch lane/smooth-p-plus-one-recovery-20261211, PR #7840). Software component qualified; full-cost solver comparison remains open.
 - [x] Certify minimum heights and covering on all eight K3 fibres (Codex, started 2026-12-11, branch codex/k3-covering-heights-20261211, PR #7838)
 - [x] Certify the eight K3 height profiles and two-factor criterion (Codex, started 2026-12-11, branch codex/k3-height-panel-20261211, PR #7832)

@@ -1,0 +1,11 @@
+{
+  "check": "excluded",
+  "created": "2026-12-11T22:34:18.226971Z",
+  "episode": "E-efd3643b2f99",
+  "evidence": [
+    "research/smooth_p_plus_one_20261123/auxiliary-accounting/evidence/pr7840-coverage.json"
+  ],
+  "kind": "check",
+  "schema": "crypto.autonomy/v1",
+  "value": true
+}

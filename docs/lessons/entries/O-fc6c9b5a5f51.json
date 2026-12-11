@@ -1,0 +1,14 @@
+{
+  "applied": [],
+  "created": "2026-12-11T22:33:46Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/7840",
+    "research/smooth_p_plus_one_20261123/auxiliary-recovery/VALIDATION.json"
+  ],
+  "kind": "outcome",
+  "note": "Component merged with gate/size/artifacts successful. Fourteen software controls; no supported-target F4 experiment. End-to-end goal remains active.",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "auxiliary-rr5-recovery",
+  "task": "Qualify bounded recovery and immutable auxiliary RR5 payload, PR 7840"
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "auxiliary-rr5-accounting-request/v1",
+  "curve": {"p": 127, "a": 1, "b": 7, "n": 109, "g": [1, 3]},
+  "auxiliary": {"generator": [3, 41], "anchor": [3, 41], "depth": 4},
+  "target": [11, 98],
+  "presentation": "chained",
+  "seed": 0,
+  "limits": {"total_budget_ms": 1000, "query_budget_ms": 100, "max_attempts": 4, "max_terms": 20000, "max_assignments": 16}
+}

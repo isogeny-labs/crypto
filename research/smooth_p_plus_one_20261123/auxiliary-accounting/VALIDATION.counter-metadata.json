@@ -1,0 +1,53 @@
+{
+  "schema": "auxiliary-counter-metadata-validation/v1",
+  "recorded_at": "2026-12-11T23:02:27.492768+00:00",
+  "integration_revision": "78d211c10f1b4cba8fbd4c37fd446e2f4661c6e3",
+  "dependency_revision": "bcd25017ba85f8926d9b9e2b6ce585bd9bcf2c91",
+  "supersedes_diagnostic_reporting_of": "e0398031c4dac6ef0bc2b4ccb5f803bbb743273b",
+  "original_evidence_unchanged": true,
+  "source_files_sha256": {
+    "Cargo.toml": "13b04c41bdf28cba1f6d4ba0da99fc73cfe89ea0aac7c212fb420305a07a2b37",
+    "Cargo.lock": "6275e0c2dfc46ca1b1648be3d07606cc99ce69411dcd5f23ddaa67d8c853a13d",
+    "build.rs": "3c4fdff0e4ebf69b10b40acd475794387e8b4b400fd1b15ba2fb3ca38d7d2e39",
+    "src/main.rs": "355eabcdd7b3150cab49e133fcfe3f3f0eee8ff3cc6496354ff26ba7927aad82",
+    "fixture-f127.json": "35403e5791551d6584e6324d568cd9b90f44f82d17fd6b2327f34d85b0a2ef3b"
+  },
+  "binary_sha256": "31262e655053531af522d644529cbf9db76a7eb7273ee4270b03e92e8207c4ba",
+  "software_tests": {
+    "passed": 8,
+    "failed": 0,
+    "engine_calls": 0
+  },
+  "controls": {
+    "process_counter_mode_check_exit": 0,
+    "thread_local_counter_mode_refusal_exit": 2,
+    "disabled_normalization_counter": "unit test requires JSON null plus availability false"
+  },
+  "release_build_exit": 0,
+  "full_root_library_gate": false,
+  "costs_complete": false,
+  "total_bitop_work": null,
+  "actual_experiment_admitted": false,
+  "runtime_provenance_complete": false,
+  "changes": [
+    "disabled optional normalization counter is unavailable, not measured zero",
+    "reject inherited F4_FP_THREAD_OPS=1 before collection to preserve process-wide delta scope"
+  ],
+  "limitations": [
+    "This correction does not complete F4 or whole-run primitive coverage.",
+    "All source guards are unchanged; qualified historical snapshots stay reproducible.",
+    "Thread-local refusal is an input/environment guard, not a measured native-solver result."
+  ],
+  "evidence": {
+    "archive": "evidence/counter-metadata-qualification.tar.xz",
+    "archive_sha256": "6fa0cabce464a96106b78579406835469e8e1b8dd365cf9cf27b8e49e9684c1f",
+    "archive_member_hashes": "SHA256SUMS inside archive",
+    "previous_validation_unchanged": "VALIDATION.json",
+    "previous_validation_sha256": "3106540b081bf9033df3f3096e8b83dd90cc1ccfaa981d0ab4ac05dad7c51835",
+    "previous_qualification_archive_sha256": "edcc4ae149eb33770757b172dbbe3d385dca5ca69edc51a4c1b2e308b40f9125"
+  },
+  "archive_member_replay": {
+    "passed": true,
+    "recorded_at": "2026-12-11T23:05:04.249617+00:00"
+  }
+}
