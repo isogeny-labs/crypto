@@ -58,9 +58,22 @@ unpriced setup, parsing/IO, inherited operations and independent replay.
 Collection has not occurred. In particular, these counts cannot supply the
 goal's cold end-to-end comparison. The next integration must charge all setup,
 failed collection attempts, replay, rank/linear algebra and scalar recovery,
-and pair complete solves on identical targets against the applicable baselines.
+and compare complete methods on identical targets against the applicable baselines.
 
 The construction and total-cost requirements follow Petit–Kosters–Messeng,
 [PKC 2016, sections 3.2/3.4](https://people.maths.ox.ac.uk/petit/files/16PKC_primeECDLP.pdf),
 the existing `../auxiliary-rr5` adapter, and the pinned native
 `relation_adapter.rs`. Low-degree auxiliary-isogeny chains are prior work.
+
+The December 11 [software receipt](VALIDATION.json) binds the exact integration,
+CLI and dependency commits: eight collector CLI tests and six recovery tests
+passed in the bundle build. Executable controls produced the documented input,
+incomplete, rejection and successful known-answer statuses. Replacement and
+wrong-snapshot controls were refused. Raw logs, requests, outputs and source
+inventories are preserved in `evidence/software-qualification.tar.xz`, with
+member hashes in `SHA256SUMS`. No supported-target F4 call occurred.
+
+`evidence/pr7744-coverage.json` and `pr7744-manifest.json` are unchanged historical
+closeout records. Their original local-publication wording describes when they
+were created. This PR carries the append-only ledger entries; the newer
+exclusion check links the repository copy of the incomplete-coverage evidence.
