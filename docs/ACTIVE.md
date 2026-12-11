@@ -48,7 +48,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   Result: `CALIBRATED_NONEXACT`; 622/1,242 candidate matches, all 4,096
   pair-preserving null statistics at least observed (`p=1`), zero pair-law or
   alternate-basis mismatches, two byte-identical producers, two independent
-  verifier passes and three semantic mutation refusals. Result commit pending.
+  verifier passes and three semantic mutation refusals. Result commit
+  `81e82d8a9b`.
   [pcc:unverified]
 - [x] Freeze and test H117 non-rational relative Frobenius holonomy on explicit
   extension-field orbits, with a pre-data coordinate-only candidate, rational
