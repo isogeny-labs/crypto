@@ -94,6 +94,13 @@ geometry/limits, identity and target-in-base refusal, and flushed JSON output.
 They make no F4 calls on a supported target. The original supplied-witness
 collector tests remain separately recorded under `auxiliary_collector_v1`.
 
+The December 11 software qualification is recorded in [VALIDATION.json](VALIDATION.json):
+eight tests passed, the release build passed, both fixture input checks exited 0
+with zero engine calls, and a wrong-snapshot build-guard control was rejected.
+The receipt binds the exact CLI and collector commits, lockfile, binary hash,
+native source inventory and raw outputs. Earlier setup failures and the corrected
+distinct-target fixture failure remain in `evidence/`.
+
 Sources: the existing `../AUXILIARY_COLLECTOR.md` protocol, `../auxiliary-collector`
 and `../auxiliary-rr5` source, and Petit–Kosters–Messeng, PKC 2016 sections 3.2/3.4.
 This is a transport interface for established auxiliary-isogeny/RR5 machinery.
