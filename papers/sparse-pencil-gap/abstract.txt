@@ -1,0 +1,19 @@
+Title: A quartic presentation gap for sparse Macaulay ranks
+Author: Anonymous
+Keywords: Macaulay matrices, Hilbert function, plane pencils, sparse elimination
+Category: math.AC
+Status: analytic draft, external review pending
+
+For homogeneous plane pencils with a reduced complete-intersection base
+and smooth generic member, we compare three deterministic policies for
+computing the base Hilbert function through degree 2d-2. A prescribed
+sparse normalized rank algorithm has a worst-case field-operation ratio
+of order d^4 over primes above the degree. A generator mixture makes
+the first pivots dense, while a shear recovered from the same input
+restores constant support. Truncated division counts the forced pivot
+events. Primes of polynomial size suffice for the fixed mixture.
+Averaging over mixtures also yields the quartic order for every
+prime above the degree when the input may depend on the field. These
+results concern a fixed elimination kernel. The worst ratio for writes
+plus deletions is quartic, while the peak logical support ratio is
+quadratic. Finite audits are pending.

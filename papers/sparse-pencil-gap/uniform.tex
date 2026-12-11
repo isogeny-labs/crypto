@@ -1,0 +1,75 @@
+\newpage
+\topline{04}
+\head{9. A uniform bound for every prime above the degree}
+Fix $p>d$ and write $Q_{d,p}$ for the same worst-case ratio restricted
+to this field. A fixed mixture can lose terms modulo $p$. We now allow
+the witness to depend on $p$, keeping the policies fixed. Then
+\[
+ \frac{1}{780}-O(1/d) \ \le\ Q_{d,p}/d^4\ \le\
+ \frac{71}{140}+O(1/d)
+\]
+with absolute implied constants. The construction also excludes
+nonidentity diagonal base symmetries in the centered frame.
+
+\textbf{Choosing a simple base.}
+In both forms $A,G$ of Section 4 use the same nonzero constant $c$ in
+the term $-c Z^d$. At most $d-1$ choices of $c$ in the field give a
+repeated root of $T^d-T-c$ over the algebraic closure. Each root of
+$dT^{d-1}=1$ forbids at most its single value $c=T^d-T$.
+There are $p-1>d-1$ candidates. With any remaining choice, the geometry
+and diagonal symmetry argument of Section 4 apply. The two root sets
+can now be interchanged, so the full stabilizer is nontrivial.
+
+\textbf{Counting omissions across mixtures.}
+Use $F=A+\lambda G$ for $\lambda\ne 0,-1$. Write
+$\beta=\lambda/(1+\lambda)$, ranging bijectively over the $p-2$
+values outside $\{0,1\}$. As in Section 6, take $u=y+z$ and
+$B=(1+u)^d-1$. Through degree $N=d-2$ the terms involving $Z^{d-1}$
+or $Z^d$ do not enter, so
+\[
+ \frac{g}{f}=(1-\beta)\frac{1+B}{1+\beta B}
+  =(1-\beta)+(1-\beta)^2\sum_{i=1}^{N}(-\beta)^{i-1}B^i
+ \pmod{(y,z)^{N+1}}.
+\]
+For $1\le m\le N$ the coefficient of $u^m$ in the sum is a polynomial
+in $\beta$ of degree $m-1$ with leading coefficient $(-1)^{m-1}d^m$.
+At most $m-1$ mixtures lose the entire layer of $m+1$ terms in $y,z$.
+No other loss within the layer is possible since $m<p$.
+The constant term survives every mixture.
+
+\textbf{Double counting.}
+A potential hit for multiplier $X^aY^bZ^r$ of degree $k$ and term
+$y^i z^j$ of degree $m\le a$ corresponds bijectively to
+$(i,j,b,r,a-m,N-k)$, a weak composition of $N$ into six parts.
+There are $H=\binom{N+5}{5}$ such tuples. By symmetry each coordinate
+sums to $NH/6$ over all tuples. Each tuple is lost in at most $m=i+j$
+mixtures, so the sum of losses over all mixtures is at most $NH/3$.
+Since $p-2>N$, some mixture keeps at least $2H/3$ hits.
+
+Each first pivot has at least $\binom d2$ entries by $\lambda\ne 0,-1$.
+Centering costs $16\binom{d+2}{3}+6+10\binom{d+1}{3}$ since the centered
+forms have five and three terms. The leading ratio is bounded below
+by $(2/3)(1/120)/(26/6)=1/780$. For a deterministic witness take the least positive admissible $c$ and then
+the least residue $\lambda$ meeting the hit threshold. The mixture is part of the common
+input. No policy searches for one. The fixed finite audit in Section 8
+does not sample this new family.
+
+\medskip
+{\setlength{\fboxsep}{6pt}
+\colorbox{ink!6}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{
+\textbf{One possible pivot hit, six nonnegative coordinates}\par
+\smallskip
+\centering
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}cccccc@{}}
+\multicolumn{2}{c}{\color{accent}Quotient term} &
+\multicolumn{2}{c}{Multiplier tail} & \multicolumn{2}{c}{Remaining degree}\\
+\color{accent}$i$ & \color{accent}$j$ & $b$ & $r$ & $a-m$ & $N-k$\\
+\hline
+\multicolumn{2}{c}{\color{accent}$m$} &
+\multicolumn{2}{c}{$k-a$} & \multicolumn{2}{c}{$N-k+a-m$}
+\end{tabular*}\par
+\raggedright\small
+The six entries sum to $N$. Across all potential hits, the two highlighted
+coordinates contribute one third of the total by symmetry. Their sum
+bounds the number of mixtures that lose a hit. This is an analytic count.
+}}}
