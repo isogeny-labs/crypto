@@ -317,6 +317,20 @@ fn point_text(point: Point) -> String {
     }
 }
 
+fn parse_point_text(text: &str) -> Result<Point, String> {
+    if text == "O" {
+        return Ok(Point::Infinity);
+    }
+    let (x, y) = text.split_once(',').ok_or("serialized point lacks comma")?;
+    let x = x
+        .parse::<u64>()
+        .map_err(|error| format!("serialized x: {error}"))?;
+    let y = y
+        .parse::<u64>()
+        .map_err(|error| format!("serialized y: {error}"))?;
+    Ok(Point::Affine { x, y })
+}
+
 fn control_probe(p: u64, a: u64, b: u64, q: Point, level: u32, preimages: usize) -> String {
     format!(
         "{{\"p\":{p},\"a\":{a},\"b\":{b},\"q\":\"{}\",\"level\":{level},\"preimages\":{preimages},\"class\":\"{}\"}}",
@@ -351,6 +365,7 @@ fn scientific_result(cohort_path: &Path, oos_path: &Path) -> Result<(String, Cou
     }
 
     let mut setup_cost = Counter::default();
+    let mut input_generation_cost = Counter::default();
     let mut evaluator_cost = Counter::default();
     let mut independent_cost = Counter::default();
     let mut control_cost = Counter::default();
@@ -431,8 +446,14 @@ fn scientific_result(cohort_path: &Path, oos_path: &Path) -> Result<(String, Cou
             let mut level_decoder_zero = 0_usize;
             let mut level_decoder_one = 0_usize;
             for scalar in 1..spec.r {
-                let q = curve.scalar_mul(scalar, generator, &mut evaluator_cost)?;
+                let q = curve.scalar_mul(scalar, generator, &mut input_generation_cost)?;
+                if parse_point_text(&point_text(q))? != q {
+                    return Err("coordinate input serialization round-trip failed".to_string());
+                }
                 let evaluation = evaluate(curve, spec.r, q, level, inverse, &mut evaluator_cost)?;
+                if parse_point_text(&point_text(evaluation.preimage))? != evaluation.preimage {
+                    return Err("preimage serialization round-trip failed".to_string());
+                }
                 let q_index = *indices
                     .get(&q)
                     .ok_or("coordinate input escaped enumeration")?;
@@ -550,6 +571,7 @@ fn scientific_result(cohort_path: &Path, oos_path: &Path) -> Result<(String, Cou
     }
 
     let mut producer_total = setup_cost;
+    producer_total.add_assign(input_generation_cost);
     producer_total.add_assign(evaluator_cost);
     producer_total.add_assign(independent_cost);
     producer_total.add_assign(control_cost);
@@ -565,7 +587,7 @@ fn scientific_result(cohort_path: &Path, oos_path: &Path) -> Result<(String, Cou
             "  \"curve_levels\":[{}],\n",
             "  \"even_order_control\":{{\"primes\":4,\"models\":{},\"cells\":{},\"zero_classes\":{},\"nonzero_classes\":{},\"probes\":[{}],\"histogram\":[{}]}},\n",
             "  \"affine_control\":{{\"class23_fixed_points\":{},\"class27_fixed_points\":{}}},\n",
-            "  \"cost\":{{\"setup\":{},\"coordinate_evaluator\":{},\"independent_division_maps\":{},\"even_order_control\":{},\"scalar_mod_multiplications\":{},\"producer_total\":{}}}\n",
+            "  \"cost\":{{\"setup\":{},\"input_generation\":{},\"coordinate_evaluator\":{},\"independent_division_maps\":{},\"even_order_control\":{},\"scalar_mod_multiplications\":{},\"producer_total\":{}}}\n",
             "}}\n"
         ),
         PROTOCOL,
@@ -587,6 +609,7 @@ fn scientific_result(cohort_path: &Path, oos_path: &Path) -> Result<(String, Cou
         class23_fixed,
         class27_fixed,
         setup_cost.json(),
+        input_generation_cost.json(),
         evaluator_cost.json(),
         independent_cost.json(),
         control_cost.json(),
