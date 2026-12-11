@@ -3,6 +3,10 @@
 use super::{is_prime, Curve, Fp, Pt};
 use std::fmt::Write;
 
+mod higher;
+
+pub(super) use higher::run_higher;
+
 const PRIMES: [u64; 2] = [13, 29];
 const RHS_LEN: usize = 13;
 type X = [u64; 5];
