@@ -102,7 +102,7 @@ build/test logs, original requests, JSONL, stderr and exits. Its member hashes
 can be replayed with `sha256sum -c SHA256SUMS` after extraction.
 
 The receipt also hashes the resolved shared-library files observed after the
-controls. This improves file provenance; it does not establish isolation from
+controls. This records file provenance; it does not establish isolation from
 inherited Cargo or dynamic-loader configuration. The runtime admission flag
 remains false. No supported-target F4 experiment or baseline measurement is
 contained in this qualification.
