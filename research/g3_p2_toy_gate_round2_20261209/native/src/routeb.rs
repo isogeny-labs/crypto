@@ -770,6 +770,220 @@ pub fn canonical_hyperelliptic_construct(
     }
 }
 
+/// Fraction-free determinant for a matrix whose entries are polynomials in u.
+fn upoly_determinant(t: &Tower, mut a: Vec<Vec<Vec<El>>>) -> Vec<El> {
+    let n = a.len();
+    assert!(n > 0 && a.iter().all(|row| row.len() == n));
+    let mut previous = vec![t.one()];
+    let mut sign = t.one();
+    for k in 0..n - 1 {
+        if poly_is_zero(t, &a[k][k]) {
+            let pivot_row = (k + 1..n).find(|&i| !poly_is_zero(t, &a[i][k]));
+            if let Some(i) = pivot_row {
+                a.swap(k, i);
+                sign = t.neg(&sign);
+            } else {
+                return vec![t.zero()];
+            }
+        }
+        let pivot = a[k][k].clone();
+        for i in k + 1..n {
+            for j in k + 1..n {
+                let num = poly_sub_t(
+                    t,
+                    &poly_mul(t, &a[i][j], &pivot),
+                    &poly_mul(t, &a[i][k], &a[k][j]),
+                );
+                a[i][j] = if k == 0 {
+                    num
+                } else {
+                    poly_div_exact(t, &num, &previous)
+                };
+            }
+            a[i][k] = vec![t.zero()];
+        }
+        previous = pivot;
+    }
+    poly_scale(t, &a[n - 1][n - 1], &sign)
+}
+
+/// Resultant in k for two polynomials whose coefficients are polynomials in u.
+fn upoly_resultant(t: &Tower, q: &[Vec<El>], r: &[Vec<El>]) -> Vec<El> {
+    let m = q.len() - 1;
+    let n = r.len() - 1;
+    let size = m + n;
+    let qd: Vec<Vec<El>> = q.iter().rev().cloned().collect();
+    let rd: Vec<Vec<El>> = r.iter().rev().cloned().collect();
+    let mut matrix = vec![vec![vec![t.zero()]; size]; size];
+    for i in 0..n {
+        for j in 0..=m {
+            matrix[i][i + j] = qd[j].clone();
+        }
+    }
+    for i in 0..m {
+        for j in 0..=n {
+            matrix[n + i][i + j] = rd[j].clone();
+        }
+    }
+    upoly_determinant(t, matrix)
+}
+
+/// Raw symmetric functions of the two values of the pi-discriminant over a
+/// hyperelliptic fibre. If delta_1,delta_2 are those values, then
+/// `norm = a2^4*delta_1*delta_2` and `trace = a2^4*(delta_1+delta_2)`.
+pub fn bigonal_trace_norm_raw(
+    t: &Tower,
+    fx: &GenericFxData,
+    h: &HyperellipticTData,
+) -> [Vec<El>; 3] {
+    let q = generic_fx_q_coeffs(t, fx);
+    let b = poly_mul(t, &q[0], &q[4]);
+    let mut delta: Vec<Vec<El>> = (0..5)
+        .map(|i| {
+            let c = b.get(i).cloned().unwrap_or_else(|| t.zero());
+            vec![t.mul(&t.from_u64(43), &c)]
+        })
+        .collect();
+    let u = vec![t.zero(), t.one()];
+    let u2 = poly_mul(t, &u, &u);
+    delta[0] = poly_add_t(t, &delta[0], &vec![t.mul(&h.c0, &h.c0)]);
+    delta[1] = poly_add_t(
+        t,
+        &delta[1],
+        &poly_scale(t, &u, &t.mul(&t.from_u64(2), &h.c0)),
+    );
+    delta[2] = poly_add_t(
+        t,
+        &delta[2],
+        &poly_add_t(t, &vec![t.mul(&t.from_u64(2), &t.mul(&h.c0, &h.cinf))], &u2),
+    );
+    delta[3] = poly_add_t(
+        t,
+        &delta[3],
+        &poly_scale(t, &u, &t.mul(&t.from_u64(2), &h.cinf)),
+    );
+    delta[4] = poly_add_t(t, &delta[4], &vec![t.mul(&h.cinf, &h.cinf)]);
+    let a = [h.a[0].clone(), h.a[1].clone(), h.a[2].clone()];
+    let norm = upoly_resultant(t, &a, &delta);
+    delta[0] = poly_sub_t(t, &delta[0], &vec![t.one()]);
+    let norm_minus_one = upoly_resultant(t, &a, &delta);
+    let mut a2_pow = vec![t.one()];
+    for _ in 0..4 {
+        a2_pow = poly_mul(t, &a2_pow, &h.a[2]);
+    }
+    let trace = poly_sub_t(t, &poly_add_t(t, &norm, &a2_pow), &norm_minus_one);
+    [norm, trace, a2_pow]
+}
+
+/// Explicit bigonal output. On the frozen instance the normalized equations are
+///   nu T':    z^2 = quotient_branch(u),
+///   nu T~':   Y^2 = section_constant(u) + 2*section_linear(u)*z,
+/// over nu T'. Their normalizations have genera 1 and 4 respectively.
+#[derive(Clone, Debug)]
+pub struct BigonalData {
+    pub quotient_branch: Vec<El>,
+    pub section_constant: Vec<El>,
+    pub section_linear: Vec<El>,
+    pub section_branch: Vec<El>,
+    pub norm_square: Vec<El>,
+    pub section_square: Vec<El>,
+    pub norm_raw: Vec<El>,
+    pub trace_raw: Vec<El>,
+    pub denominator: Vec<El>,
+}
+
+/// Construct and certify the bigonal trace/norm model. The raw invariants are
+/// N=norm/a2^4 and S=trace/a2^4. Here norm=H^2*B and
+/// trace^2-4*a2^4*norm=W^2*D. Thus z=(a2^2/H)*z_old gives z^2=B, while
+/// Y=a2^2*y_old gives Y^2=trace+2*a2^2*H*z. The remaining gcd and degree
+/// assertions prove that the second cover has no extra ramification at a2=0,
+/// at infinity, or at simultaneous zeros of its two quadratic factors.
+pub fn bigonal_construct(t: &Tower, fx: &GenericFxData, h: &HyperellipticTData) -> BigonalData {
+    let [norm_raw, trace_raw, denominator] = bigonal_trace_norm_raw(t, fx, h);
+    let norm_square = poly_gcd(t, &norm_raw, &poly_derivative(t, &norm_raw));
+    assert_eq!(
+        norm_square.len(),
+        5,
+        "unexpected bigonal norm square degree"
+    );
+    let h_squared = poly_mul(t, &norm_square, &norm_square);
+    let quotient_branch = poly_div_exact(t, &norm_raw, &h_squared);
+    assert_eq!(quotient_branch.len(), 5, "nu T' branch is not quartic");
+    assert_eq!(
+        poly_gcd(t, &quotient_branch, &poly_derivative(t, &quotient_branch),).len(),
+        1,
+        "nu T' branch is not squarefree"
+    );
+    let a2_squared = poly_mul(t, &h.a[2], &h.a[2]);
+    let section_linear = poly_mul(t, &a2_squared, &norm_square);
+
+    let ramification = poly_sub_t(
+        t,
+        &poly_mul(t, &trace_raw, &trace_raw),
+        &poly_scale(t, &poly_mul(t, &denominator, &norm_raw), &t.from_u64(4)),
+    );
+    let section_square = poly_gcd(t, &ramification, &poly_derivative(t, &ramification));
+    assert_eq!(
+        section_square.len(),
+        10,
+        "unexpected bigonal section square degree"
+    );
+    let w_squared = poly_mul(t, &section_square, &section_square);
+    let section_branch = poly_div_exact(t, &ramification, &w_squared);
+    assert_eq!(section_branch.len(), 7, "nu T~' branch is not sextic");
+    assert_eq!(
+        poly_gcd(t, &section_branch, &poly_derivative(t, &section_branch)).len(),
+        1,
+        "nu T~' branch is not squarefree"
+    );
+    let scale_index = h.discriminant.iter().position(|c| !t.is_zero(c)).unwrap();
+    let branch_scale = t.mul(
+        &section_branch[scale_index],
+        &t.inv(&h.discriminant[scale_index]),
+    );
+    assert!(
+        poly_is_zero(
+            t,
+            &poly_sub_t(
+                t,
+                &section_branch,
+                &poly_scale(t, &h.discriminant, &branch_scale),
+            ),
+        ),
+        "bigonal section branch differs from the hyperelliptic discriminant"
+    );
+
+    // At a2=0 both trace and B have simple zeros. These are branch points of
+    // nu T', so u has a zero of order two in the local coordinate z. The
+    // section right-hand side therefore has an even zero of order two there,
+    // not an additional ramification point. At infinity deg(trace)=12
+    // dominates deg(section_linear*z)=8+2, giving an even pole of order 12.
+    let trace_over_a2 = poly_div_exact(t, &trace_raw, &h.a[2]);
+    let branch_over_a2 = poly_div_exact(t, &quotient_branch, &h.a[2]);
+    assert_eq!(poly_gcd(t, &trace_over_a2, &h.a[2]).len(), 1);
+    assert_eq!(poly_gcd(t, &branch_over_a2, &h.a[2]).len(), 1);
+    assert_eq!(trace_raw.len(), 13);
+    assert_eq!(section_linear.len(), 9);
+    // At each root of D, exactly one of Y^2=trace +/- 2*linear*z vanishes.
+    // The first gcd excludes a simultaneous zero; the second makes u a local
+    // coordinate on nu T'. Since D occurs to power one in the product of the
+    // two factors, each of the six resulting ramification points is simple.
+    assert_eq!(poly_gcd(t, &trace_raw, &section_branch).len(), 1);
+    assert_eq!(poly_gcd(t, &quotient_branch, &section_branch).len(), 1);
+
+    BigonalData {
+        quotient_branch,
+        section_constant: trace_raw.clone(),
+        section_linear,
+        section_branch,
+        norm_square,
+        section_square,
+        norm_raw,
+        trace_raw,
+        denominator,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1112,5 +1326,177 @@ mod tests {
             "canonical adjoint hyperelliptic: {} branch values in F_47^7",
             roots.len()
         );
+    }
+
+    /// Inspect the raw bigonal trace/norm before choosing a normalized model.
+    #[test]
+    #[ignore]
+    fn bigonal_trace_norm_diagnostic() {
+        let t = Tower::new();
+        let orbit = orbit_roots(&t);
+        let sigma = compute_sigma_l0();
+        let slot_x = |j: usize| orbit[sigma[j]].clone();
+        let e_alpha = vec![slot_x(0), slot_x(1), slot_x(2), slot_x(4)];
+        let fx = generic_fx_construct(&t, &e_alpha, &orbit).unwrap();
+        let tt = trigonal_t_construct(&t, &fx);
+        let h = canonical_hyperelliptic_construct(&t, &fx, &tt);
+        let [norm, trace, denominator] = bigonal_trace_norm_raw(&t, &fx, &h);
+        println!(
+            "bigonal raw degrees: a={}/{}/{}, norm={}, trace={}, denominator={}",
+            h.a[0].len() - 1,
+            h.a[1].len() - 1,
+            h.a[2].len() - 1,
+            norm.len() - 1,
+            trace.len() - 1,
+            denominator.len() - 1
+        );
+        let repeated = poly_gcd(&t, &norm, &poly_derivative(&t, &norm));
+        println!(
+            "bigonal norm: repeated-factor degree {}, gcd(norm,a2) degree {}",
+            repeated.len() - 1,
+            poly_gcd(&t, &norm, &h.a[2]).len() - 1
+        );
+        let norm_roots = linear_roots_fp7(&t, &norm);
+        println!("bigonal norm: {} distinct rational roots", norm_roots.len());
+        for (i, root) in norm_roots.iter().enumerate() {
+            let factor = [t.neg(root), t.one()];
+            let mut rest = norm.clone();
+            let mut multiplicity = 0;
+            while poly_is_zero(&t, &poly_mod(&t, &rest, &factor)) {
+                rest = poly_div_exact(&t, &rest, &factor);
+                multiplicity += 1;
+            }
+            println!(
+                "bigonal norm root {i}: multiplicity {multiplicity}, prefix {:?}",
+                &root[..2]
+            );
+        }
+        let h_squared = poly_mul(&t, &repeated, &repeated);
+        let branch = poly_div_exact(&t, &norm, &h_squared);
+        println!(
+            "bigonal normalized quotient: branch degree {}, squarefree gcd degree {}",
+            branch.len() - 1,
+            poly_gcd(&t, &branch, &poly_derivative(&t, &branch)).len() - 1
+        );
+        let ramification = poly_sub_t(
+            &t,
+            &poly_mul(&t, &trace, &trace),
+            &poly_scale(&t, &poly_mul(&t, &denominator, &norm), &t.from_u64(4)),
+        );
+        let w = poly_gcd(&t, &ramification, &poly_derivative(&t, &ramification));
+        println!(
+            "bigonal section discriminant: degree {}, repeated-factor degree {}",
+            ramification.len() - 1,
+            w.len() - 1
+        );
+        let w_squared = poly_mul(&t, &w, &w);
+        let section_branch = poly_div_exact(&t, &ramification, &w_squared);
+        let scale_index = h.discriminant.iter().position(|c| !t.is_zero(c)).unwrap();
+        let branch_scale = t.mul(
+            &section_branch[scale_index],
+            &t.inv(&h.discriminant[scale_index]),
+        );
+        println!(
+            "bigonal section branch cofactor: degree {}, hyperelliptic disc up to scalar: {}",
+            section_branch.len() - 1,
+            poly_is_zero(
+                &t,
+                &poly_sub_t(
+                    &t,
+                    &section_branch,
+                    &poly_scale(&t, &h.discriminant, &branch_scale),
+                )
+            )
+        );
+        let q = generic_fx_q_coeffs(&t, &fx);
+        let b = poly_mul(&t, &q[0], &q[4]);
+        let mut checked = 0;
+        for n in 1..P {
+            let u = t.from_u64(n);
+            let a2u = poly_eval(&t, &h.a[2], &u);
+            if t.is_zero(&a2u) {
+                continue;
+            }
+            let ak: Vec<El> = h.a.iter().map(|c| poly_eval(&t, c, &u)).collect();
+            let roots = linear_roots_fp7(&t, &ak);
+            if roots.len() != 2 {
+                continue;
+            }
+            let deltas: Vec<El> = roots
+                .iter()
+                .map(|k| {
+                    let z = t.add(&t.add(&h.c0, &t.mul(&h.cinf, &t.mul(k, k))), &t.mul(&u, k));
+                    t.sub(
+                        &t.mul(&z, &z),
+                        &t.mul(&t.from_u64(4), &poly_eval(&t, &b, k)),
+                    )
+                })
+                .collect();
+            let den = t.pow(&a2u, 4);
+            let actual_norm = t.mul(&poly_eval(&t, &norm, &u), &t.inv(&den));
+            let actual_trace = t.mul(&poly_eval(&t, &trace, &u), &t.inv(&den));
+            assert_eq!(actual_norm, t.mul(&deltas[0], &deltas[1]));
+            assert_eq!(actual_trace, t.add(&deltas[0], &deltas[1]));
+            checked += 1;
+            if checked == 8 {
+                break;
+            }
+        }
+        assert_eq!(checked, 8);
+        println!("bigonal raw trace/norm: {checked} split fibres checked");
+    }
+
+    /// Certified bigonal output: an elliptic quotient and a genus-4 section
+    /// curve, with explicit equations and exactly six simple branch points.
+    #[test]
+    fn bigonal_genus_diagnostic() {
+        let t = Tower::new();
+        let orbit = orbit_roots(&t);
+        let sigma = compute_sigma_l0();
+        let slot_x = |j: usize| orbit[sigma[j]].clone();
+        let e_alpha = vec![slot_x(0), slot_x(1), slot_x(2), slot_x(4)];
+        let fx = generic_fx_construct(&t, &e_alpha, &orbit).unwrap();
+        let tt = trigonal_t_construct(&t, &fx);
+        let h = canonical_hyperelliptic_construct(&t, &fx, &tt);
+        let b = bigonal_construct(&t, &fx, &h);
+        assert_eq!(linear_roots_fp7(&t, &b.quotient_branch).len(), 4);
+        assert_eq!(linear_roots_fp7(&t, &b.section_branch).len(), 6);
+        for u in linear_roots_fp7(&t, &b.section_branch) {
+            let z = t
+                .sqrt(&poly_eval(&t, &b.quotient_branch, &u))
+                .expect("section branch point is not on the quotient model");
+            let constant = poly_eval(&t, &b.section_constant, &u);
+            let linear = poly_eval(&t, &b.section_linear, &u);
+            let evaluate = |z: &El| t.add(&constant, &t.mul(&t.from_u64(2), &t.mul(&linear, z)));
+            let plus_zero = t.is_zero(&evaluate(&z));
+            let minus_zero = t.is_zero(&evaluate(&t.neg(&z)));
+            assert_ne!(
+                plus_zero, minus_zero,
+                "not exactly one section branch point"
+            );
+        }
+        let reconstructed_norm = poly_mul(
+            &t,
+            &poly_mul(&t, &b.norm_square, &b.norm_square),
+            &b.quotient_branch,
+        );
+        assert_eq!(reconstructed_norm, b.norm_raw);
+        let reconstructed_ramification = poly_mul(
+            &t,
+            &poly_mul(&t, &b.section_square, &b.section_square),
+            &b.section_branch,
+        );
+        let ramification = poly_sub_t(
+            &t,
+            &poly_mul(&t, &b.trace_raw, &b.trace_raw),
+            &poly_scale(
+                &t,
+                &poly_mul(&t, &b.denominator, &b.norm_raw),
+                &t.from_u64(4),
+            ),
+        );
+        assert_eq!(reconstructed_ramification, ramification);
+        println!("bigonal nu T': squarefree quartic, genus 1");
+        println!("bigonal nu T~': six simple ramification points, genus 4");
     }
 }

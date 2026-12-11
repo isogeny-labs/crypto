@@ -1,7 +1,7 @@
 # Genus-3 P2 toy gate ROUND 2 — native Rust toy implementation
 
 Status: **increment 1 of 5 landed** (counting/zeta infrastructure, natively
-re-verified). Every number `[pcc:unverified]` pending validator + replay.
+rechecked). Every number `[pcc:unverified]` pending validator + replay.
 Toy/synthetic scope only (public toy instance, no operational target, no
 challenge instance). Protocol:
 [`../g3_p2_toy_gate_20261206/PROTOCOL.md`](../g3_p2_toy_gate_20261206/PROTOCOL.md)
@@ -13,10 +13,10 @@ Kill obstruction **O5 / P2** of
 [`../../g3_affine_isogeny_points_20261202/OBSTRUCTION.md`](../../g3_affine_isogeny_points_20261202/OBSTRUCTION.md):
 evaluate the degree-8 affine `(2,2,2)` isogeny `Φ : J(C) → B = J/K` on the two
 target classes as **concrete divisors on the plane quartic `X`** (where
-`B = Jac(X)`), so Diem's line sieve can consume the image DL — and prove the
-evaluation is not a fake (round-1 gate T1–T6, fake-resistant).
+`B = Jac(X)`), so Diem's line sieve can consume the image DL — and check that
+the evaluation is not a fake (round-1 gate T1–T6, fake-resistant).
 
-## Frozen toy instance (P1-verified)
+## Frozen toy instance (P1-checked)
 
 The lab's p = 47 affine-(2,2,2) example
 ([`../../g3_affine_isogeny_20261123/RESULTS.md`](../../g3_affine_isogeny_20261123/RESULTS.md),
@@ -48,7 +48,7 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
    owed when the gate runs (increment 5).
 2. **[landed 2a/2b, `3eb73aeb19`/`14f0dfa7a4`]** `J(C)(F_47)` via the
    divisor-class lattice quotient `Div^0(C(F_47))/Lambda` (SNF coset solver;
-   index 30 derived from the verified orders; J-congruence
+   index 30 derived from the checked orders; J-congruence
    `n = n' iff 30*(n-n') in Lambda_gen`); explicit kernel K: slot frame
    `L_subsets` -> Fano Lagrangian V -> sigma_l0 = `[0,1,2,3,6,7,5,4]` ->
    `K = {class(sigma(U)) : U in V}` (8 elements, Frobenius-stable, isotropic,
@@ -202,8 +202,9 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       reverse-trigonal resolvent cubic was built explicitly, all three
       pairing roots were checked on a split fibre, and its discriminant
       agrees with `Disc_x(Q_k)` up to a nonzero scalar. This is the expected
-      genus-2 normalization gate for `T` by Riemann–Hurwitz; `T~`, the
-      bigonal step, `C' ~ X`, and evaluation remain open. Evidence:
+      genus-2 normalization gate for `T` by Riemann–Hurwitz. `T~` and the
+      bigonal output are constructed below; `C' ~ X` and evaluation remain
+      open. Evidence:
       `evidence/routeb_generic_fx_p47.log`,
       `evidence/routeb_trigonal_t_p47.log`; producer execution claim
       `PCC-20261211-532eaf` [pcc:unverified]. Full crate suite after these
@@ -222,8 +223,27 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       Evidence `evidence/routeb_hyperelliptic_p47.log`, producer execution
       claim `PCC-20261211-69e187` [pcc:unverified]. Full crate suite:
       **77 passed, 0 failed, 11 ignored** [pcc:unverified]. The ordered-pair
-      cover `V^2-Z V+q0*q4=0` models `T~ -> T`; bigonal output and the
-      remaining chain remain open.
+      cover `V^2-Z V+q0*q4=0` models `T~ -> T`.
+      **Bigonal output (2026-12-11)**: for `delta=Z^2-4*q0*q4`, exact
+      resultants give its fibre trace `S` and norm `N`. If `v_i^2=delta_i`,
+      the section coordinates `z=v_1*v_2`, `y=v_1+v_2` satisfy `z^2=N` and
+      `y^2=S+2z`; complementary selection fixes `z` and negates `y`.
+      `bigonal_construct` normalizes these to `nu T': z^2=B(u)` with `B` a
+      squarefree quartic, and `nu T~': Y^2=trace(u)+2*a2^2*H(u)*z` over
+      `nu T'`. The second cover has exactly six simple ramification points,
+      so the normalizations have genera 1 and 4. The constructor also checks
+      the artificial `a2=0` charts and the even pole at infinity. Evidence:
+      `evidence/routeb_bigonal_p47.log` (two tests, including eight split
+      fibres) and `evidence/routeb_bigonal_full_suite.log`; full crate suite
+      **78 passed, 0 failed, 12 ignored** [pcc:unverified]. No new PCC claim
+      was minted because the branch is over the current unverified-debt cap.
+      The generic algebraic section/complement/discriminant identities and
+      the numerical Riemann–Hurwitz consequences are in `lean/Bigonal.lean`;
+      `lake build Bigonal` passed with only standard axioms
+      [pcc:unverified]. The geometric curve/ramification interface remains
+      open, as documented in `lean/PROOF_MAP.md`. Next: choose the
+      `K/<alpha>` pairing, construct the quadric ruling and `C'`, and verify
+      `C' ~ X`.
       The odd-vanishing check's vacuity is now a checked Lean theorem:
       CryptoLean.Group.OddVanishing.odd_vanishes (crypto-lean PR #54, build +
       axiom audit clean, session log 2026-12-10 ~10:15).

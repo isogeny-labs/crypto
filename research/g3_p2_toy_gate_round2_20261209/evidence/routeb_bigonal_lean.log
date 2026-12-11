@@ -1,0 +1,11 @@
+⚠ [9056/9057] Built Bigonal (25s)
+warning: Bigonal.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: Bigonal.lean:64:0: 'G3P2Round2.Bigonal.section_product_sq' depends on axioms: [propext]
+info: Bigonal.lean:65:0: 'G3P2Round2.Bigonal.section_sum_sq' depends on axioms: [propext]
+info: Bigonal.lean:66:0: 'G3P2Round2.Bigonal.complement_product' depends on axioms: [propext]
+info: Bigonal.lean:67:0: 'G3P2Round2.Bigonal.complement_sum' depends on axioms: [propext]
+info: Bigonal.lean:68:0: 'G3P2Round2.Bigonal.complement_complement' depends on axioms: [propext]
+info: Bigonal.lean:69:0: 'G3P2Round2.Bigonal.section_factors_product' depends on axioms: [propext, Quot.sound]
+info: Bigonal.lean:70:0: 'G3P2Round2.Bigonal.genus_one_of_quartic_double_cover' depends on axioms: [propext, Quot.sound]
+info: Bigonal.lean:71:0: 'G3P2Round2.Bigonal.genus_four_of_six_point_double_cover' depends on axioms: [propext, Quot.sound]
+Build completed successfully (9057 jobs).
