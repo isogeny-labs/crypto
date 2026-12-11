@@ -1233,3 +1233,96 @@ The bridge file still compiles (zc_withPre + bridge_extension_query, no
 sorryAx); the finding is a docstring extension.
 
 All statements [pcc:unverified][SCRATCH-UNCERTIFIED]; analysis; no pcc ids.
+
+## Iteration 65 addendum — the audit statement is Lean-verified (no sorryAx): subexponentialRate_all
+
+**Discovery (the formal core of the paper).** The paper's audit statement —
+the challenge theorem `ECDLP.subexponentialRate` stated in
+`upstream_fast_ecdlp/lean/Challenge.lean` (a verbatim copy of `L35_Challenge`,
+importing Mathlib only) and proved in `Solution.lean` — is now **Lean-verified
+unconditionally**. `Solution.lean` proves it in one line by
+`ECDLP.L104R.subexponentialRate_all : ∀ m, ECDLP.SubexponentialRateStmt m`
+(`L104_Final.lean:76`, "THE AUDIT STATEMENT, no hypotheses"). The original
+`Solution.lean` proof was a `sorry` (`L35_Challenge.lean:8`); L104 fills it.
+
+**Statement.** `SubexponentialRateStmt (m)` (`L35_Challenge.lean:72`): for
+every fixed `m`, one `TM2ComputableInTime enc encOut (lexLeast m)` machine
+with finite stack alphabets whose time is `≤ C_k * 2^(L/k)` for every `k ≥ 1`
+— i.e. time `p^{o(1)}`. `lexLeast m x` is the lexicographically least string
+of a generic decomposition `R = P₁ + … + P_m` with `x(P_i) < ⌈p^{1/m}⌉` that
+begins with the prefix `π` (or `none`); the Challenge.lean title is "A fast
+algorithm for elliptic-curve discrete logarithms."
+
+**Axiom check (replayed this iteration).** `T3_Axiom_Check.lean` (new, this
+directory), built with `lake env lean` from the Lean project dir (pinned
+toolchain v4.35.0):
+```
+'ECDLP.L104R.subexponentialRate_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104R.subexp_ge2'              depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.subexponentialRate_engF'  depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.engFullHF_val'            depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.engFullHF_cost'           depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.oracleF_spec'             depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECDLP.L104.mergeF_data'              depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+**No `sorryAx`, no user axioms** — only the standard Lean foundations. The
+whole chain from the engine to the audit statement is kernel-checked.
+
+**The chain (L104 tree).** `EdgeCoreF P 200 r E gE btE` (the frame-restricted
+edge core, L96) + `RealRep r E gE` (realization) → `EdgeNetValueF r C`
+(L104_Engine.lean:13: the edge-network value `(C.D m len 0 s.ar).inner.value`
+equals `(Zc (r+1) x τ : ZMod m)` — the value aggregation, via
+`rNet_value` + `edgeCount_real_eq_Zc`) → `engFullHF_val` / `engFullHF_cost`
+(the concrete engine `engFullH r E gE btE = engBr r (T1 r) (engCmd r E gE btE)`,
+L92_Hr3.lean:80, satisfies `EngVal'` + `EngCostF`) → `oracleF_spec`
+(L104_Eng.lean:33: `ESpec (r+1) (oraC1 (r+1) S engFullH) Tc` with `Tc`
+subexponential) → `mergeF_data` (`GateSpec Gx G fl Tg ∧ ZSpecAt Gx (r+1) c T`,
+both subexponential) → `subexponentialRate_engF` → `subexp_ge2` →
+`subexponentialRate_all` (m=0: L77; m=1: L102; m≥2: subexp_ge2).
+
+**What this subsumes.**
+- **The H1 consequence (hT):** `driver_subexp` (L61_Main.lean) shows the
+  machine time `M.time L ≤ C·((L+1)^6·(T L+1)^6)` is subexponential whenever
+  the per-call oracle cost `T` is; `oracleF_spec` verifies `T` subexponential
+  for the decision engine. So the decomposition machine (including its ~L
+  oracle calls) is `p^{o(1)}` — the per-call cost bound is verified, not
+  assumed.
+- **The H1 bridge (iterations 62-64):** the ZSpec oracle is the v1 decision
+  engine `engFullH` (lookCmd for short inputs, engCmd for long), wrapped by
+  `oraC1` (L92_Orc.lean:17: `checkC` + `frameW'` + `eng.shift S` + copyback —
+  the Conf→FrameIn state convention) + the guard `gate_hook'`. The
+  "state convention" and "decision-command construction" that iterations 63-64
+  left open are resolved by this existing chain.
+
+**The v1/v2 distinction (clarified).** The ZSpec contract (`L61_Final.lean:24`)
+is a DECISION oracle (`0 < Zc`), so the ZSpec oracle is the v1 decision engine
+(`engFullH`), which L104 verifies. The v2 counting oracle (`ccCmd`/`lookCnt`,
+counting `Zc`) is the object of the `countingRate_all` theorem (Tier A of the
+preregistration) and of the mirror's native tools — a related but separate
+object. The preregistration's H1 (about `ccCmd`/`cntTop`) and the claim-status
+"remaining work" items 1-2 (v2 srcCost binding, ETH-engine native value
+aggregation) concern the v2 counting oracle; the L104 discovery verifies the
+v1 decision oracle (the actual ZSpec oracle).
+
+**Remaining distance to T3 "verified subexponential end-to-end" (updated).**
+1. **Tier B (growing m):** the challenge theorem is for each FIXED m; the
+   full ECDLP family (`m = m*(L) ~ sqrt(L/log L)`) needs the machine's
+   constants `C_k(m)` uniform (absorbed at m*). Obligation-3 option (a)
+   (#7785) bounded the NATIVE driver (`boundCmd m = 2m+3`, `C′_k(m)=O(m⁷)`),
+   not the challenge theorem's Lean machine constants. Open for the Lean
+   machine; the engine-route composition (`engine_route_subexp`) uses the
+   native driver's uniform-in-m bound.
+2. **Native execution binding:** the review's "no phase was executed on the
+   engine at any size". The mirror's native tools (counting network) + the
+   binding of the native count's positivity to the v1 decision oracle + a run
+   at a mirror size. Open.
+3. **ETH engine native evaluation:** L104 verifies the FORMAL value
+   aggregation (`EdgeNetValueF`) + cost (`EngCostF`) for the v1 engine; the
+   native evaluation (running the edge network at mirror sizes, the claim
+   status's "big piece") is separate. Open natively.
+4. **The review** (obligation 7): the formal breakthrough-sibling review
+   (agent-dependent). Open.
+
+The formal core is now solid: the paper's audit statement is kernel-checked
+with no sorryAx. All statements [pcc:unverified][SCRATCH-UNCERTIFIED];
+analysis; no pcc ids.

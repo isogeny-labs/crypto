@@ -107,6 +107,52 @@ positivity, so they are consistent; the review's "the v2 tree has no ZSpec
 mention" is about the v2 counting engine, while the v1 `lookCmd` is the
 decision command the driver's ZSpec oracle needs.
 
+## The state convention + the full chain RESOLVED (iteration 65): L104
+
+The iteration-64 "remaining piece — the state convention" and the whole
+decision-command construction are resolved by the existing L104 chain, which
+builds the ZSpec oracle and verifies the audit statement:
+
+- **The state convention** is `oraC1` (L92_Orc.lean:17):
+  `oraC1 m S eng = checkC m; frameW' S; eng.shift S; copy scalar (S+3) -> 3`
+  (with the cost bookkeeping) — it decodes the Conf state (array 0 = encB x,
+  array 1 = tau) into a `FrameIn` state at offset S (`pre_frame'`), runs the
+  engine shifted to S, and copies the answer scalar back. `oraC1_keep`
+  (L92_Orc.lean:20) proves `Keep (oraC1 m S eng)` for `1400 <= S`. So the
+  Conf-vs-FrameIn reconciliation is the framing inside `oraC1`; the driver's
+  arrays 0,1,2 are preserved (the engine runs at offset S, not on 0,1,2).
+- **The decision engine** is `engFullH r E gE btE = engBr r (T1 r) (engCmd r
+  E gE btE)` (L92_Hr3.lean:80): `lookCmd` for short inputs (len < T1 r),
+  `engCmd` (the edge-network engine) for long inputs. This is the concrete
+  engine satisfying `EngVal'` + `EngCostF`.
+- **The value aggregation** is `EdgeNetValueF r C` (L104_Engine.lean:13): the
+  edge-network value `(C.D m len 0 s.ar).inner.value` equals
+  `(Zc (r+1) x tau : ZMod m)` — proven from `EdgeCoreF` (L96) + `RealRep` via
+  `rNet_value` + `edgeCount_real_eq_Zc`. This is the formal "big piece"
+  (edge_value = the count).
+- **The chain:** `EdgeCoreF` + `RealRep` -> `EdgeNetValueF` ->
+  `engFullHF_val`/`engFullHF_cost` (L104_Engine.lean:92,100) ->
+  `oracleF_spec` (L104_Eng.lean:33: `ESpec (r+1) (oraC1 (r+1) S engFullH) Tc`,
+  `Tc` subexponential) -> `mergeF_data` (L104_Eng.lean:107: `GateSpec Gx G fl
+  Tg /\ ZSpecAt Gx (r+1) c T`, both subexponential) -> `subexponentialRate_engF`
+  (L104_Eng.lean:126) -> `subexp_ge2` -> `subexponentialRate_all`
+  (L104_Final.lean:76: `forall m, SubexponentialRateStmt m`, no hypotheses).
+- **The audit statement is Lean-verified, no sorryAx** (iteration 65 axiom
+  check, `T3_Axiom_Check.lean`): `subexponentialRate_all` and the whole chain
+  depend only on `[propext, Classical.choice, Quot.sound]`. For every fixed m,
+  one finite-alphabet TM2 machine outputs `lexLeast m` (the lexicographically
+  least generic decomposition `R = P_1 + ... + P_m`, `x(P_i) < ceil(p^{1/m})`)
+  in `C_k * 2^{L/k}` steps — time `p^{o(1)}`. The original `Solution.lean`
+  proof was a `sorry` (L35_Challenge.lean:8); L104 fills it.
+
+So the H1 bridge's open items (state convention, decision-command
+construction) are closed by this existing chain; the ZSpec oracle is `oraC1`
+wrapping `engFullH` + the guard, and its per-call cost is verified
+subexponential. The remaining T3 distance is the native-execution binding
+(the mirror's counting network + a run at a mirror size), the growing-m Lean
+machine uniformity (Tier B), and the review — see `T3-CLAIM-STATUS.md`
+(iteration-65 update).
+
 The CCSpec is restated below (`CCSpecV1`) with v1-tree dependencies (Gx, Conf,
 outOf, Zc, encodeNat are all v1/vendor).
 
