@@ -1,0 +1,13 @@
+nonordinary p=521 a=2 b=-284 c=-521 r=141814877
+Phi9 binary_irreducible=true root_order=9 S8_excluded=true
+quartic p=5 counts=[6, 30, 159] (a,b,c)=(0,2,11) order=149 twist=127 twist_prime=true criterion=false
+quartic p=7 counts=[10, 38, 331] (a,b,c)=(2,-4,-15) order=397 twist=227 twist_prime=true criterion=true
+quartic p=11 counts=[8, 110, 1331] (a,b,c)=(-4,2,13) order=881 twist=1831 twist_prime=true criterion=true
+p=257 range=[17007682,17073859] primes=3992 skipped_a=3986 empty=0 nonordinary=0 classes=12 min=2 max=2
+  first (r,a,b,c,twist)=Some((17073803, 2, -128, 133, 16809337))
+p=521 range=[141614379,142001613] primes=20663 skipped_a=11361 empty=0 nonordinary=27 classes=26497 min=1 max=3
+  first (r,a,b,c,twist)=Some((141828191, 2, -262, 1309, 140739805))
+p=1153 range=[1534219241,1537040566] primes=133347 skipped_a=27603 empty=0 nonordinary=365 classes=448258 min=3 max=5
+  first (r,a,b,c,twist)=Some((1534803287, 2, -578, 2901, 1529479845))
+p=4099 range=[68904198205,68971430016] primes=2693883 skipped_a=0 empty=0 nonordinary=5358 classes=21548245 min=7 max=9
+  first (r,a,b,c,twist)=Some((68904198217, 2, -4, 28713, 68836933583))
