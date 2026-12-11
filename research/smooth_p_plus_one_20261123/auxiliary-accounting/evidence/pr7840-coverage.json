@@ -1,0 +1,21 @@
+{
+  "schema": "local-episode-coverage/v1",
+  "pr": 7840,
+  "merge_commit": "64edf32ffe2582e507c4e2b8a15c6cea6ea05b2e",
+  "head": "c5303fbbca9289e0338449edf65b2b31f6ee03b8",
+  "task_started": "2026-12-11T21:47:51.762345Z",
+  "task_start_source": "local Conductor T-2 creation; precise initiating user-message timestamp not exposed",
+  "ended": "2026-12-11T22:22:35Z",
+  "checked_at": "2026-12-11T22:33:46.710025+00:00",
+  "checks": {
+    "gate": "success",
+    "size": "success",
+    "artifacts": "success"
+  },
+  "unresolved_review_threads": 0,
+  "conductor_task": "T-2",
+  "conductor_status": "done",
+  "intervention_coverage": "Full raw session transcript/timestamps not exposed in resumed context; no zero-intervention claim. Automated continuation/environment messages are not human redirects.",
+  "exclude_from_autonomy_rate": true,
+  "revert_check_due": "2026-12-25T22:22:35Z"
+}

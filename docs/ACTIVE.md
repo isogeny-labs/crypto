@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Auxiliary RR5 single-target attempt accounting and recovery integration (Codex, started 2026-12-11, branch lane/smooth-p-plus-one-accounting-20261211)
+- [ ] Auxiliary RR5 single-target attempt accounting and recovery integration, PR #7850 (Codex, started 2026-12-11, branch lane/smooth-p-plus-one-accounting-20261211)
 
 - [x] Prime-order recovery controls and source-pinned auxiliary RR5 payload (Codex, started 2026-12-11, branch lane/smooth-p-plus-one-recovery-20261211, PR #7840). Software component qualified; full-cost solver comparison remains open.
 - [x] Certify minimum heights and covering on all eight K3 fibres (Codex, started 2026-12-11, branch codex/k3-covering-heights-20261211, PR #7838)
