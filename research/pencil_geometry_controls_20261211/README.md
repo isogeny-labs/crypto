@@ -1,5 +1,33 @@
 # Pencil geometry controls
 
+An invertible shear changed the affine lexicographic leading monomial on
+**22 of 120** field-specific members, including eight smooth conics.
+Rebasing alone changed it on **zero** matched members. The full cost of
+rebasing still varied with the ambient coordinates. For the diagonal cubic
+over F₁₃ it added 1,754 multiplications in the original frame and 48 after
+shearing. The sheared frame itself cost more, as the totals below show.
+
+![Field multiplication totals for both diagonal families over F13](reports/run-20261211T2032Z/multiplications.svg)
+
+[Results PDF](results.pdf) · [Run record](reports/run-20261211T2032Z/run.pdf) ·
+[All 48 cost totals](totals.csv) · [Conic phases](conic.csv) · [Cubic phases](cubic.csv)
+
+| Family | Primes in order | Members | Rational base counts | Singular members per field | Leading monomial changes under shear |
+| --- | --- | ---: | --- | --- | ---: |
+| Mixed conic | 5, 7, 11, 13 | 40 | 2, 4, 2, 4 | 1, 3, 1, 3 | 8 |
+| Diagonal conic | 5, 7, 11, 13 | 40 | 4, 4, 4, 4 | 3, 3, 3, 3 | 8 |
+| Diagonal cubic | 11, 13 | 26 | 1, 9 | 3, 3 | 4 |
+| Hesse cubic | 5, 7 | 14 | 3, 9 | 2, 4 | 2 |
+
+Compare the leading exponents in the original and ambient rows at each
+old parameter. In both diagonal families the exception moved from
+`[0:1]` to `[1:−1]`. In the Hesse pencil it stayed at `[0:1]` and the
+leading monomial changed from `xy` to `x²`. All six cubic changes in
+these surveys were on singular members. The smooth cubic example below
+uses a separate map. The four frames are paired observations, and the
+80 historical conic members count once. These structured families
+supply no frequency estimate for generic pencils.
+
 The [conic control](CONIC-CONTROL.md) records the previous 80-member survey.
 The [frozen protocol](PROTOCOL.md) specifies the independent cubic fixtures,
 predictions, program boundary, and proof of covariance.
@@ -22,14 +50,26 @@ The Hilbert functions and smoothness agree by the covariance argument.
 Therefore detecting a drop from `x³` in a fixed lexicographic chart
 can identify a presentation effect even for a smooth plane cubic.
 
-## Verifier status
+## Execution and review
 
-`verify.rs` uses only the Rust standard library. It compiles with warnings
-denied. Two unit tests passed, covering modular elimination and
-projective normalization with their operation counters. The conic and
-cubic survey modes await the repository checkpoint gate. The gate
-attempt reported that the upload token and AWS profile were unavailable.
-There are no new survey rows or measured cost tables yet.
+Run `20261211T2032Z` used commit `ce40d70f9f` on local x86-64 Linux
+with Rust 1.100.1. The user authorized a one-time local exception after
+the S3 checkpoint upload failed for lack of credentials. Both modes
+exited zero under a 30-second limit each. There were no exclusions or
+retries. These are deterministic operation counts. No time or throughput
+comparison was performed.
+
+The [record checker](review.rs) reads the saved outputs without importing
+the producer. It reconstructs the sets of rational witnesses by formula
+and checks the order, transported parameters, leading terms and Hilbert
+dimensions of all 480 member rows and 48 base rows. For example, when
+`s=1` and `t³=1`, the mixed singular point is `[t:−2t²:1]` and the
+Hesse singular points are `[1:r:1/(rt)]` for each rational `r³=1`.
+At Hesse infinity the witnesses are the three coordinate vertices.
+The checker also sums the five phase rows of each arm separately and
+checks the 12 predicted differences below. This was a second implementation
+of the witness checks by the same author. The original survey supplied
+the counters, with the diagonal differences checked analytically.
 
 The verifier's inversion counter prices one inversion as one operation in a
 separate column. Its internal search is an implementation of that primitive.
@@ -37,19 +77,28 @@ The other columns count explicit field operations at the declared boundary.
 The incidence phase uses the same value-and-gradient evaluator throughout,
 including for base membership, so its work is charged in each arm. Matched
 incidence sets use old-frame point indices and exact equality. Those integer
-comparisons add zero field operations. The cost table measures this
-specified verifier workload.
+comparisons add zero field operations. The tables exclude enumeration, integer
+bookkeeping and file I/O. Every point is evaluated, including each failed membership test.
 
 ```sh
 rustc --edition=2021 -Dwarnings --test verify.rs -o /tmp/pencil-unit-tests
 /tmp/pencil-unit-tests
-rustc --edition=2021 -Dwarnings -O verify.rs -o /tmp/verify-pencil
+rustc --edition=2021 -Dwarnings review.rs -o /tmp/review-pencil
+/tmp/review-pencil > /tmp/pencil-totals.csv
+cmp /tmp/pencil-totals.csv totals.csv
 ```
 
-Once the repository checkpoint gate passes, run the verifier with
-`conic` and `cubic` from the checkpointed checkout and retain the
-CSV stream on standard output and the tab-separated audit on standard
-error. The audit records the base point indices and Hilbert dimensions
+To reproduce the original execution in an admitted environment, run from
+this study directory and compare the resulting files with the saved streams.
+
+```sh
+rustc --edition=2021 -Dwarnings -O verify.rs -o /tmp/verify-pencil
+timeout 30s /tmp/verify-pencil conic > /tmp/conic.csv 2> /tmp/conic.tsv
+timeout 30s /tmp/verify-pencil cubic > /tmp/cubic.csv 2> /tmp/cubic.tsv
+```
+
+The CSV streams contain the phase ledgers. The [conic audit](conic.tsv)
+and [cubic audit](cubic.tsv) capture standard error. The audit records the base point indices and Hilbert dimensions
 for each arm. Each member row records the original and transported
 parameters, the leading monomial exponent triple before dehomogenizing,
 the rational singular point indices, and the Hilbert dimensions. Point
@@ -63,7 +112,8 @@ uses polynomial incidence and exact field arithmetic on synthetic pencils.
 
 ## Exact cost of rebasing a diagonal pencil
 
-These predictions come from the source of [verify.rs](verify.rs) at
+These predictions were committed in `ce40d70f9f` before execution and
+matched every recorded difference. They come from the source of [verify.rs](verify.rs) at
 `7033e4e2c7`. They concern the **entire verifier workload** on one diagonal
 pencil over one field. Compare `basis − original` and `both − ambient`.
 Both differences replace the ordered generators `(F,G)` by `(F,F+G)`
@@ -83,8 +133,8 @@ Write `P=p+1`, `N=p²+p+1`, `L=binom(d+2,2)`, and `S=L+P`.
 Let `b=gcd(d,p−1)²` be the rational base size. Subtractions count as
 additions. Every paired member changes by a nonzero scalar, so its zero
 pattern, initial monomial, evaluation short circuits and row-reduction
-pivots agree. The two dense linear combinations per coefficient use the
-same member-construction work in every frame. The following terms account
+pivots agree. Constructing each member coefficient uses two multiplications
+and one addition in every frame. The following terms account
 for all differences.
 
 1. **Setup.** Forming the new generator uses L additions and 2L
