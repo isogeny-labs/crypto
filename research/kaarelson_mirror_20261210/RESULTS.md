@@ -705,3 +705,36 @@ L49_Final.lean, docs/CLAIMS.md.
 
 All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
 single host; u64; cyclic group required; level DP over dlog states.
+
+## Iteration 51 addendum — the lexLeast prefix walk (the engine search structure)
+
+`engine_lexleast.rs` + `crosscheck_lexleast.py` + `lexleast_validation.txt`:
+the native engine search — the lexLeast prefix walk + the prefix-constrained
+counting oracle — validated 20/20 against brute-force enumeration.
+
+- **Native lexLeast walk** (engine_lexleast.rs): the reference structure
+  (L35_Challenge.lean `strings`, L61_Final.lean stepF/walk_inv): B = least B
+  with B^m >= p; the factor base = affine points with x < B; the string of a
+  tuple = for each point, the Nat.size B bits of x (big-endian) + the sign
+  bit [(p-1)/2 < y]; lexLeast = the lexicographically least generic
+  decomposition string. The walk fixes bits one by one (false first),
+  querying the counting oracle Zc(m, R, tau) > 0 — the number of generic
+  m-tuples whose encoding has prefix tau — via the per-level DP generalized
+  to per-level constrained boxes (the prefix fixes the leading encoding bits:
+  fully fixed points become single-point boxes; partially fixed points get
+  an x-interval box; the genericity filter applies as in engine_count).
+  Decode + verify (on-curve, x < B, sum = R, genericity).
+- **Cross-check: 20/20 cases, ALL OK** vs brute-force lexLeast enumeration
+  (all generic m-tuples, encoded, lexicographic minimum): p=13 (the four
+  decomposable R + the none case + the m=3 tiny-box none), p=37 (all six
+  base-point R + the none case + the m=3 box where every pair is
+  x-colliding -> none), p=101 (five curve-point R + m=3). The native string
+  AND the decoded decomposition match the oracle everywhere.
+- **Significance:** the engine search is now complete at moderate p: the
+  walk + the counting oracle + decode + verify. The mirror-size search needs
+  the ETH engine (the network value, p^{o(1)}) in place of the DP — scoped
+  in ENGINE-SEARCH-SCOPE.md §7-§8; the walk structure carries over (the
+  oracle call is the only component that changes).
+
+All numbers [pcc:unverified][SCRATCH-UNCERTIFIED]; toy/development tier;
+single host; u64 (p < 2^63); the DP state space is |G| ~ p.
