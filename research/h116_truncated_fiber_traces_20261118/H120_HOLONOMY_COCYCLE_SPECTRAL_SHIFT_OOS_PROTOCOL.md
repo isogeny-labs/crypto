@@ -254,8 +254,8 @@ Add an imported Lean module, without a standalone gate, that states explicit
 hypotheses and establishes:
 
 - on a finite cyclic domain, if the domain order acts injectively on the
-  codomain, a terminating positive finite-difference tower forces a function
-  to be constant;
+  codomain, a constant forward difference must vanish (the exact terminal
+  descent step needed by any separately justified finite-difference tower);
 - if `omega` has exact order `r`, then `omega^d=omega^d'` implies equality of
   exponents modulo `r`; and
 - a nonzero calibrated spectral value `c*omega^d` reduces recovery of `d` to
