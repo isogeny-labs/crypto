@@ -774,3 +774,18 @@ sets, two independent verifier passes and rejection of all three frozen
 mutations.  The named reciprocal fixed-subgroup rule is therefore
 `CALIBRATED_NONEXACT` on this panel; no replacement rule, scalar decoder or
 ECDLP claim is inferred. [pcc:unverified]
+
+The frozen [rational-subgroup return-cohomology OOS
+experiment](CHIRAL_FROBENIUS_RETURN_COHOMOLOGY_OOS_EXPERIMENT.md) then tests
+the basis-independent Kummer class of the return displacement rather than an
+arbitrary lift label. All 11,152 coordinate target/level cells on four
+different-`j`, odd-prime-order OOS curves have one rational division point and
+zero canonical class; the two singleton-output parity maps each match exactly
+5,576/11,152. An exhaustive 15,840-cell even-order control contains 9,326
+zero and 6,514 nonzero classes, both independent verifier executions pass, and
+all three mutations are rejected. Two integrated Lean theorems prove the
+all-level mechanism: a coprime scalar certificate constructs a rational
+division point, and every return displacement is then a Frobenius
+coboundary. The next distinct lead is relative holonomy on a non-rational
+Frobenius orbit or simultaneous extension-field orbit, where rational
+division does not annihilate the relative class. [pcc:unverified]

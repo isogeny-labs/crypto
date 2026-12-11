@@ -70,6 +70,8 @@ fiber belongs to either class. [pcc:unverified]
 | `class16Linear_fixed_card` | finite endpoint | H116 study | `Fin 2 → ZMod 4` | identity representative |
 | `class25Linear_fixed_card` | finite endpoint | H116 study | `Fin 2 → ZMod 4` | shear representative `(x,y) ↦ (x,2x+y)` |
 | `fixedCount_selects_twoClass` | conditional classifier | H116 study | arbitrary supplied class type | distinct two-class table, fixed counts 16/8, candidate membership |
+| `certifiedDivisionPoint` | generic bridge | H116 study | additive commutative group | `[r]Q=0`, explicit certificate `m*u=1+k*r` |
+| `rationalSubgroup_returnCocycle_isCoboundary` | generic obstruction | H116 study | additive commutative group and additive endomorphism | preceding certificate, fixed rational target, supplied division lift |
 
 No new generic law is introduced.  There is currently no upstream candidate.
 
@@ -89,6 +91,8 @@ No new generic law is introduced.  There is currently no upstream candidate.
 | modulus-four ring and addition | existing `ZMod 4` commutative-ring instance |
 | sixteen-vector and eight-vector decisions | kernel-reduced `decide`, not `native_decide` |
 | class selection | supplied two-class disjunction and distinctness hypotheses |
+| scalar multiplication laws | existing natural scalar action on an additive commutative group |
+| Frobenius additivity | supplied `AddMonoidHom sigma` |
 
 ## Proof chain
 
@@ -113,6 +117,17 @@ is class 16 or class 25. The incompatible fixed-count equality reduces to
 `16 = 8` or `8 = 16`; the compatible branch is immediate. Thus the formal
 claim begins only after the finite-table membership premise has been supplied.
 
+For the rational-subgroup return-cohomology obstruction, an explicit natural
+number equality `m*u=1+k*r` replaces an imported modular-inverse interface.
+Natural-scalar associativity changes `[m]([u]Q)` into `[m*u]Q`; the order
+premise kills `[k*r]Q`. Since an additive Frobenius endomorphism fixes `Q`, it
+also fixes `R=[u]Q`. Any supplied division point `beta` differs from `R` by
+`m`-torsion, and direct subtraction gives
+`sigma(beta)-beta=sigma(beta-R)-(beta-R)`. This is exactly the coboundary
+representative required for the class in `coker(sigma-I)` to vanish. The Lean
+statement does not assume elliptic coordinates and does not prove the Rust
+implementation. [pcc:unverified]
+
 ## Cost and open obligations
 
 The theorem has no algorithmic cost claim.  In the frozen census, the reported
@@ -120,9 +135,12 @@ The theorem has no algorithmic cost claim.  In the frozen census, the reported
 total operation count.  Conjugator applications and wall time are reported
 separately. The modulus-four census and rational-two-torsion successor now have
 byte-identical third producers and second independent recomputations.
-[pcc:unverified] Remaining obligations are: formalize the general restriction
+[pcc:unverified] The rational-subgroup return-cohomology successor now has two
+generic Lean endpoints and a separately replayed 11,152-cell OOS realization.
+The focused build completes 1,290 jobs; the new declarations contain only
+standard kernel axioms. Remaining obligations are: formalize the general restriction
 from a linear `Z/8` action to its affine fiber; independently replay the
 class-16/25 finite-field screen; prove the finite-table membership premise
-rather than importing it from enumeration; and connect any surviving
-invariant to relation generation and decoding before making a complexity
-claim.
+rather than importing it from enumeration; construct a non-rational relative
+holonomy that survives rational divisibility; and connect any surviving
+invariant to relation generation and decoding before making a complexity claim.
