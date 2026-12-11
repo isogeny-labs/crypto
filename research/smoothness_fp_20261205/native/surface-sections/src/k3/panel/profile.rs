@@ -51,11 +51,11 @@ impl Lattice {
                         let possible = d / (m * m);
                         if possible <= 16 * det {
                             assert_eq!((det, e.norm, e.cross), (15, 4, -1));
-                            for x in 0..3 {
+                            for x in 0i128..3 {
                                 for y in 0..3 {
                                     assert_ne!(
                                         possible % 3,
-                                        (-4 * x * x - 2 * x * y - 4 * y * y as i128).rem_euclid(3)
+                                        (-4 * x * x - 2 * x * y - 4 * y * y).rem_euclid(3)
                                     );
                                 }
                             }

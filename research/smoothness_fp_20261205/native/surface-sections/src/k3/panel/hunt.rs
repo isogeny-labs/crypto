@@ -250,7 +250,7 @@ impl Form {
             let co = self.at(f, t);
             for u in 0..f.p {
                 let u2 = (u * u) % f.p;
-                if (co[0] + u * co[1] + u2 * co[2] + u2 * u2) % f.p != 0 {
+                if !(co[0] + u * co[1] + u2 * co[2] + u2 * u2).is_multiple_of(f.p) {
                     continue;
                 }
                 let du = f.add(
@@ -513,4 +513,21 @@ pub(super) fn lift(m: &Model, g: &Geometry, i: usize) -> Triple {
         }
     }
     certificate(&g.short, h, &samples)
+}
+
+#[test]
+fn trace_cosets_have_short_representatives() {
+    let mut classes = std::collections::BTreeMap::new();
+    classes.insert(0, [0; 8]);
+    for (norm, count) in [(2, 121), (4, 256)] {
+        reps(&mut [0; 8], 0, 9 * norm, 0, &mut classes);
+        assert_eq!(classes.len(), count);
+        for (id, k) in &classes {
+            assert_eq!(mask(k), *id);
+            assert!(k.iter().all(|v| (v - k[0]) % 3 == 0));
+            assert!(
+                k.iter().map(|x| x * x).sum::<i32>() + k.iter().sum::<i32>().pow(2) <= 9 * norm
+            );
+        }
+    }
 }

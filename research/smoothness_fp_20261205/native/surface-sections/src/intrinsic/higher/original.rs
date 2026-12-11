@@ -446,5 +446,9 @@ pub(crate) fn certificate(short: &Short, height: usize, samples: &[(u64, Pt)]) -
     let h = Height((height - 4) / 2);
     let result = reconstruct(short.f, h, samples);
     assert!(Search::new(short, h, samples[0].1).replay(&result));
-    [result.x[..=h.x()].to_vec(), result.y[..=h.y()].to_vec(), result.z[..=h.0].to_vec()]
+    [
+        result.x[..=h.x()].to_vec(),
+        result.y[..=h.y()].to_vec(),
+        result.z[..=h.0].to_vec(),
+    ]
 }

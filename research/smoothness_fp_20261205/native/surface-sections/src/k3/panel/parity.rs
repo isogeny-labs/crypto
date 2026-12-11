@@ -62,7 +62,7 @@ pub(super) fn measure(g: &Geometry) -> Vec<u64> {
         }
         let start = points.len();
         for x in 0..p {
-            if (x * x * x + curve.a * x + curve.b) % p != 0 {
+            if !(x * x * x + curve.a * x + curve.b).is_multiple_of(p) {
                 continue;
             }
             let id = points.len();
