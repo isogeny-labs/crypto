@@ -35,6 +35,17 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 - [x] Investigate genus-7 point-splitting and hyperelliptic curve index calculus leads in native Rust (Antigravity, completed 2026-12-05, branch codex/hecdlp-point-splitting-g7-20261204, PR #6929): standalone pure-Rust crate `research/hecdlp_point_splitting_g7_20261204/` (`14/14` tests, `0` clippy warnings, `295/295` coordinate-only `[d_hat]D_1==D_2` recoveries across `p in {31, 61, 151, 181, 211}` + general dense shifted curves; `G7-L2-PencilSieve` reaches `42,164,263 FPM` at `p=181` [`40.58x` below `Baseline-IC-Deg1`] and `20,847,114 FPM` at `p=211` [`25.46x` below `Baseline-IC-Deg1`, `8,106.2x` below full-`#J` `O(p^{3.5})` Rho]; `G7-L3-Tuple8-Zeta15` folds `FB_1` `15x` to `2..8` cols reaching `27,107,099 FPM` at `p=151` [`22.07x` below `Deg1`, `1.61x` below live `Rho-Neg`]; `G7-L1-Quad2LP` cuts `Deg1` `2.00x..4.27x` while avoiding `Dense-B2`'s `945..11,197`-col explosion; `G7-L4` slope-collision degree-drop cuts descent `14.76x..23.85x` with zero-fill Implicit 2-Core; A/A `0.9647`, `12/12` negatives rejected, `10/10` bitwise replays) [pcc:unverified].
 
 ## Active items
+- [x] Freeze and test H117 non-rational relative Frobenius holonomy on explicit
+  extension-field orbits, with a pre-data coordinate-only candidate, rational
+  and non-rational controls, complete field/point operation costs, independent
+  replay, rejection mutations and a Lean obstruction or bridge theorem; keep
+  scalar decoding and complexity claims outside scope unless the frozen
+  evaluator actually establishes them (Codex, started 2026-12-11, branch
+  `research/h117-relative-holonomy-oos-20261211`, stacked PR #7799 on PR
+  #7787; completed 2026-12-11: 1,384/1,394 non-rational selections, frozen
+  x-holonomy character 697/1,394, `p=1`, two verifier passes, three mutation
+  rejections and six audited Lean theorems; signed successor remains separate).
+  [pcc:unverified]
 - [x] Freeze and test the H116 point-level kernel-valued Frobenius return-phase
   signature on an unchanged out-of-sample cohort, with a pre-data candidate,
   matched label-blind controls, exact point/field semantics, independent replay,

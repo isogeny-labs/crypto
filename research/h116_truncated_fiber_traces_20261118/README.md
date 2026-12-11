@@ -789,3 +789,19 @@ division point, and every return displacement is then a Frobenius
 coboundary. The next distinct lead is relative holonomy on a non-rational
 Frobenius orbit or simultaneous extension-field orbit, where rational
 division does not annihilate the relative class. [pcc:unverified]
+
+The frozen [H117 quadratic trace-fiber relative-holonomy
+experiment](CHIRAL_FROBENIUS_QUADRATIC_TRACE_HOLONOMY_OOS_EXPERIMENT.md)
+then constructs that non-rational successor explicitly over `F_(p^2)`. Its
+coefficient-major section chooses a non-rational point on 1,384/1,394 targets,
+but the frozen x-character of `F(P)-P` matches scalar parity exactly
+697/1,394; all 4,096 shuffle replicates meet the zero observed statistic and
+the rescaled, cyclic-placebo and rational-section controls also score exact
+half. The complete holonomy spectrum is target-independent on every curve.
+The ledger has zero exceptions to `s(-Q)=-s(Q)`, so holonomy negates while its
+x-character stays fixed and the paired odd-order scalars have opposite parity.
+Six audited Lean theorems formalize the trace-fiber/anti-fixed equivalence,
+holonomy negation and the conditional parity obstruction. This closes the
+frozen negation-invariant x-character, not signed relative holonomy; the next
+distinct test must retain the erased sign or break selector equivariance.
+[pcc:unverified]
