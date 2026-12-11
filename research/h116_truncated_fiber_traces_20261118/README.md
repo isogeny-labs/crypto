@@ -820,3 +820,18 @@ This removes H117's forced one-correct-per-pair obstruction but supplies no
 coordinate-derived global orientation; a distinct successor must freeze such
 a reference or a multi-target relative phase on a new panel.
 [pcc:unverified]
+
+The fresh [H119 smooth holonomy-index transfer
+experiment](CHIRAL_FROBENIUS_SMOOTH_HOLONOMY_INDEX_TRANSFER_EXPERIMENT.md)
+retains the complete index in canonically generated smooth anti-fixed groups.
+After public calibration-pair phasing, index LSB scores 1,294/2,508 with paired
+null `p=1082/4097`, centered index scores 1,250/2,508 with
+`p=3849/4097`, and their frozen Holm family rule is false. The exact affine
+model recovers 2/2,508 point-checked held-out scalars. All selector/index/bit
+pair laws, basis reconstructions and complete spectra pass; two independent
+verifiers reconstruct all 2,516 nonzero targets and four semantic mutations
+are rejected. Three audited Lean theorems formalize both index-bit complement
+laws and show that a coprime periodic affine transfer has zero slope. A
+distinct successor should test a preregistered multi-target cocycle or finite
+difference on a fresh train/validation split rather than fit another pointwise
+bit to these labels. [pcc:unverified]

@@ -35,6 +35,20 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 - [x] Investigate genus-7 point-splitting and hyperelliptic curve index calculus leads in native Rust (Antigravity, completed 2026-12-05, branch codex/hecdlp-point-splitting-g7-20261204, PR #6929): standalone pure-Rust crate `research/hecdlp_point_splitting_g7_20261204/` (`14/14` tests, `0` clippy warnings, `295/295` coordinate-only `[d_hat]D_1==D_2` recoveries across `p in {31, 61, 151, 181, 211}` + general dense shifted curves; `G7-L2-PencilSieve` reaches `42,164,263 FPM` at `p=181` [`40.58x` below `Baseline-IC-Deg1`] and `20,847,114 FPM` at `p=211` [`25.46x` below `Baseline-IC-Deg1`, `8,106.2x` below full-`#J` `O(p^{3.5})` Rho]; `G7-L3-Tuple8-Zeta15` folds `FB_1` `15x` to `2..8` cols reaching `27,107,099 FPM` at `p=151` [`22.07x` below `Deg1`, `1.61x` below live `Rho-Neg`]; `G7-L1-Quad2LP` cuts `Deg1` `2.00x..4.27x` while avoiding `Dense-B2`'s `945..11,197`-col explosion; `G7-L4` slope-collision degree-drop cuts descent `14.76x..23.85x` with zero-fill Implicit 2-Core; A/A `0.9647`, `12/12` negatives rejected, `10/10` bitwise replays) [pcc:unverified].
 
 ## Active items
+- [x] Freeze and test H119 smooth anti-fixed holonomy index transfer on a
+  fresh prime-field panel. Replace H118's single coefficient character by the
+  complete discrete-log index of holonomy in a canonically generated smooth
+  anti-fixed subgroup; test the preregistered index-parity decoder and exact
+  affine transfer model against pair-preserving nulls and closed H118/H117
+  controls, charging subgroup-index recovery and retaining independent replay,
+  corruptions and an explicit formal conditional bridge (Codex, started
+  2026-12-11, branch
+  `research/h119-smooth-holonomy-index-transfer-20261211`, draft PR #7812).
+  Result: two frozen complete-index bits score `1294/2508`
+  (`p=1082/4097`) and `1250/2508` (`p=3849/4097`), the Holm family rule is
+  false, and exact affine recovery is `2/2508`; all pair/basis/spectrum,
+  replay, planted and four mutation controls pass, with three audited Lean
+  theorems (Codex, completed 2026-12-11). [pcc:unverified]
 - [x] Freeze and test H118 oriented signed relative Frobenius holonomy on a
   fresh `p = 3 mod 4` OOS panel. Replace H117's negation-invariant
   x-character by a coordinate-only orientation of the anti-fixed holonomy
