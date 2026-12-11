@@ -1,0 +1,37 @@
+{
+ "claim_type": "data",
+ "created_at": "2026-12-11T05:14:14Z",
+ "id": "PCC-20261211-532eaf",
+ "kind": "execution",
+ "producer": {
+  "commit": "607cb27d48b1e7adf357313614ec660eed7832a9",
+  "model": "Kimi K3.1 Pro",
+  "session": "opencode-g3-p2-round2"
+ },
+ "proofs": [
+  {
+   "kind": "attestation",
+   "subject": {
+    "path": "research/g3_p2_toy_gate_round2_20261209/evidence/routeb_generic_fx_p47.log",
+    "sha256": "00ffb52829b723c0293cc0e0625e148803b9007301b79ab20971a4b47d218006"
+   }
+  },
+  {
+   "kind": "attestation",
+   "subject": {
+    "path": "research/g3_p2_toy_gate_round2_20261209/evidence/routeb_trigonal_t_p47.log",
+    "sha256": "5acf260131b88c97ebd00cfad018f5889e93acbbb0969ab5e579e1585a577f18"
+   }
+  },
+  {
+   "kind": "attestation",
+   "subject": {
+    "path": "research/g3_p2_toy_gate_round2_20261209/native/src/routeb.rs",
+    "sha256": "cfa029f9c21a6ee5af76bcb691affb1363e705b070606893d8586dcd0e9e19dd"
+   }
+  }
+ ],
+ "schema": "pcc.claim/v1",
+ "scope": "Frozen synthetic p=47 instance; producer-run Rust tests and source attestation, not independently verified. Earlier Weierstrass-branch interpretation is explicitly excluded.",
+ "statement": "On the frozen p=47 genus-3 Route B instance, native Rust tests construct a noncanonical compatible g^1_4 at u=6 and its reverse-trigonal resolvent cubic. Checks include exact residual factorization F-u^2 A^2=A B C, both evaluation forms, Q_0=-B^2, Disc_x(Q_k)=k^2 S with squarefree monic degree-8 S and degree 10, three explicit pairing roots on a split fibre, and equality of the fibre and resolvent discriminants up to a nonzero scalar. One of S's eight roots is in F_47^7; the others remain extension values. This supports the genus-2 normalization of T by Riemann-Hurwitz but does not assert C' isomorphism, correspondence evaluation, ECDLP recovery, or a speedup."
+}

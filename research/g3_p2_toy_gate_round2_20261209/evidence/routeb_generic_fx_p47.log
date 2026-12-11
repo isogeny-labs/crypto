@@ -1,0 +1,305 @@
+warning: unused import: `ThetaSquare`
+  --> src/model.rs:35:24
+   |
+35 |     Char, LabelAction, ThetaSquare, even_chars, frobenius_label_action, individual_thetas,
+   |                        ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `x_terms`
+   --> src/model.rs:734:27
+    |
+734 |     use crate::instance::{x_terms, EXPECTED_COUNTS, EXPECTED_J_ORDER};
+    |                           ^^^^^^^
+
+warning: unused import: `crate::ff::PrimeField`
+  --> src/jacx.rs:30:5
+   |
+30 | use crate::ff::PrimeField;
+   |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `XPoint`
+  --> src/jacx.rs:33:35
+   |
+33 | use crate::quartic::{QuarticData, XPoint};
+   |                                   ^^^^^^
+
+warning: unnecessary parentheses around type
+  --> src/quartic.rs:32:20
+   |
+32 | pub const BASIS4: [((u64, u64, u64)); 14] = [
+   |                    ^               ^
+   |
+   = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+   |
+32 - pub const BASIS4: [((u64, u64, u64)); 14] = [
+32 + pub const BASIS4: [(u64, u64, u64); 14] = [
+   |
+
+warning: unused label
+   --> src/tower.rs:266:9
+    |
+266 |         'search: for a in 0..3u64 {
+    |         ^^^^^^^
+    |
+    = note: `#[warn(unused_labels)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `poly_mod`
+  --> src/lattice.rs:38:29
+   |
+38 | use crate::poly::{poly_gcd, poly_mod, poly_mul, poly_powmod_x, trim};
+   |                             ^^^^^^^^
+
+warning: unused import: `crate::correspondence::level2_nulls`
+   --> src/isogeny.rs:202:9
+    |
+202 |     use crate::correspondence::level2_nulls;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `even_chars`, `individual_thetas`, `load_riemann`, and `theta_squares`
+   --> src/isogeny.rs:205:24
+    |
+205 |     use crate::theta::{even_chars, individual_thetas, load_riemann, theta_squares};
+    |                        ^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> src/ff.rs:504:13
+    |
+504 |         let mut z2 = f.mul(&z, &z);
+    |             ----^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expect`
+   --> src/ff.rs:508:13
+    |
+508 |         let expect = El3([m[0], m[1], m[2]]);
+    |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_expect`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `pt`
+   --> src/quartic.rs:173:26
+    |
+173 |     fn chart_poly(&self, pt: &XPoint, chart: (u8, u64, u64)) -> [[u64; 5]; 5] {
+    |                          ^^ help: if this is intentional, prefix it with an underscore: `_pt`
+
+warning: unused variable: `pt`
+   --> src/quartic.rs:351:35
+    |
+351 |     fn chart_poly_monomial(&self, pt: &XPoint, chart: (u8, u64, u64), gexp: (u64, u64, u64)) -> [[u64; 5]; 5] {
+    |                                   ^^ help: if this is intentional, prefix it with an underscore: `_pt`
+
+warning: variable does not need to be mutable
+   --> src/tower.rs:313:13
+    |
+313 |         let mut m = m_bits.clone();
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `t`
+   --> src/correspondence.rs:395:14
+    |
+395 |         let (t, tables, _es) = ctx();
+    |              ^ help: if this is intentional, prefix it with an underscore: `_t`
+
+warning: method `c0` is never used
+  --> src/ff.rs:19:18
+   |
+18 | impl El3 {
+   | -------- method in this implementation
+19 |     pub const fn c0(&self) -> u64 {
+   |                  ^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `deg` is never used
+   --> src/ff.rs:190:12
+    |
+172 | impl ExtField {
+    | ------------- method in this implementation
+...
+190 |     pub fn deg(&self) -> usize {
+    |            ^^^
+
+warning: field `direction` is never read
+   --> src/model.rs:632:9
+    |
+628 | pub struct BuiltX {
+    |            ------ field in this struct
+...
+632 |     pub direction: String,
+    |         ^^^^^^^^^
+    |
+    = note: `BuiltX` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `qd`, `gens`, and `index` are never read
+   --> src/jacx.rs:94:9
+    |
+ 93 | pub struct JXModel {
+    |            ------- fields in this struct
+ 94 |     pub qd: QuarticData,
+    |         ^^
+...
+100 |     gens: IMat,
+    |     ^^^^
+...
+103 |     pub index: i64,
+    |         ^^^^^
+
+warning: method `pf` is never used
+  --> src/tower.rs:66:12
+   |
+50 | impl Tower {
+   | ---------- method in this implementation
+...
+66 |     pub fn pf(&self) -> &PrimeField {
+   |            ^^
+
+warning: function `gcd` is never used
+  --> src/lattice.rs:50:4
+   |
+50 | fn gcd(a: i64, b: i64) -> i64 {
+   |    ^^^
+
+warning: function `extgcd` is never used
+  --> src/lattice.rs:60:4
+   |
+60 | fn extgcd(a: i64, b: i64) -> (i64, i64) {
+   |    ^^^^^^
+
+warning: fields `idx` and `gens` are never read
+   --> src/lattice.rs:195:5
+    |
+181 | pub struct JModel {
+    |            ------ fields in this struct
+...
+195 |     idx: std::collections::HashMap<(u64, u64), usize>,
+    |     ^^^
+196 |     /// Generator matrix (40 x G) in the Div^0 basis.
+197 |     gens: IMat,
+    |     ^^^^
+
+warning: method `num_gens` is never used
+   --> src/lattice.rs:269:12
+    |
+207 | impl JModel {
+    | ----------- method in this implementation
+...
+269 |     pub fn num_gens(&self) -> usize {
+    |            ^^^^^^^^
+
+warning: function `build_gens` is never used
+   --> src/lattice.rs:282:8
+    |
+282 | pub fn build_gens(f: &[u64]) -> IMat {
+    |        ^^^^^^^^^^
+
+warning: function `b_coordinate_nulls` is never used
+  --> src/isogeny.rs:74:8
+   |
+74 | pub fn b_coordinate_nulls(cand_vals: &[El]) -> Vec<El> {
+   |        ^^^^^^^^^^^^^^^^^^
+
+warning: variable `A` should have a snake case name
+   --> src/model.rs:198:13
+    |
+198 |     let mut A: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn::<El, 3, _>(|_| t.zero()));
+    |             ^ help: convert the identifier to snake case: `a`
+    |
+    = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variable `sT` should have a snake case name
+   --> src/theta.rs:449:9
+    |
+449 |     let sT: Vec<El> = theta_diag.iter().map(|v| t.pow(v, 47)).collect();
+    |         ^^ help: convert the identifier to snake case: `s_t`
+
+warning: variable `sT_ref4` should have a snake case name
+   --> src/theta.rs:452:9
+    |
+452 |     let sT_ref4 = t.pow(&sT[cref], 4);
+    |         ^^^^^^^ help: convert the identifier to snake case: `s_t_ref4`
+
+warning: variable `L` should have a snake case name
+  --> src/jacx.rs:65:21
+   |
+65 | fn line_local_table(L: &Line, chart: (u8, u64, u64)) -> [[u64; 5]; 5] {
+   |                     ^ help: convert the identifier to snake case: `l`
+
+warning: variable `G` should have a snake case name
+  --> src/jacx.rs:68:13
+   |
+68 |     let mut G = [[0u64; 5]; 5];
+   |             ^ help: convert the identifier to snake case: `g`
+
+warning: variable `L` should have a snake case name
+   --> src/jacx.rs:116:13
+    |
+116 |         for L in all_lines() {
+    |             ^ help: convert the identifier to snake case: `l`
+
+warning: method `eval_F` should have a snake case name
+  --> src/quartic.rs:79:12
+   |
+79 |     pub fn eval_F(&self, pt: &XPoint) -> u64 {
+   |            ^^^^^^ help: convert the identifier to snake case (notice the capitalization): `eval_f`
+
+warning: variable `H` should have a snake case name
+   --> src/quartic.rs:176:17
+    |
+176 |         let mut H = [[0u64; 5]; 5];
+    |                 ^ help: convert the identifier to snake case: `h`
+
+warning: variable `Gt` should have a snake case name
+   --> src/quartic.rs:243:13
+    |
+243 |         let Gt = self.chart_poly_monomial(pt, chart, gexp);
+    |             ^^ help: convert the identifier to snake case: `gt`
+
+warning: variable `Gt` should have a snake case name
+   --> src/quartic.rs:251:56
+    |
+251 |     pub fn multiplicity_with_local(&self, pt: &XPoint, Gt: &[[u64; 5]; 5]) -> Option<u64> {
+    |                                                        ^^ help: convert the identifier to snake case: `gt`
+
+warning: variable `Gt` should have a snake case name
+   --> src/quartic.rs:253:17
+    |
+253 |         let mut Gt = *Gt;
+    |                 ^^ help: convert the identifier to snake case: `gt`
+
+warning: variable `H` should have a snake case name
+   --> src/quartic.rs:255:17
+    |
+255 |         let mut H = self.chart_poly(pt, chart);
+    |                 ^ help: convert the identifier to snake case: `h`
+
+warning: variable `Gt` should have a snake case name
+   --> src/quartic.rs:355:17
+    |
+355 |         let mut Gt = [[0u64; 5]; 5];
+    |                 ^^ help: convert the identifier to snake case: `gt`
+
+warning: function `b_side_theta_B0_check` should have a snake case name
+    --> src/isogeny.rs:1629:8
+     |
+1629 |     fn b_side_theta_B0_check() {
+     |        ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `b_side_theta_b0_check`
+
+warning: `g3p2round2` (bin "g3p2round2" test) generated 40 warnings (run `cargo fix --bin "g3p2round2" -p g3p2round2 --tests` to apply 14 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests src/main.rs (/tmp/opencode/g3p2-calib/release/build/g3p2round2/a577f0239f46dabf/out/g3p2round2-a577f0239f46dabf)
+
+running 1 test
+generic f_u: u[0] = 6, simple branch polynomial degree = 8
+generic f_u: 1 of 8 simple branch values are in F_47^7
+generic f_u: exact residual, fibre, zero, and evaluation identities OK
+test routeb::tests::generic_fx_construction_diagnostic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 86 filtered out; finished in 0.36s
+

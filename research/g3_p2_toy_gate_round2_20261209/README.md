@@ -186,6 +186,34 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       scale mu cancels (mu^4/mu^4); the eps search collapses to a direct solve
       eps = H(U*^2)/(u8_1*D1^2) in {+-1}^8 with U* = D1*H(z*), D1 = H(sigma*ts0).
       Search status (2026-12-11): **BRIDGE COMPREHENSIVELY REJECTED.** sigma in {+-1}^8 x Zset REJECTED (0/16.7M); theta^B(0) = theta_B0 (study B constants at tau_B) REJECTED (0/128, 51.5 min); kernel-sign validation REJECTED (0/65536, diagnostic); definitive all-phi search REJECTED -- theta_g-relation reduction (theta^B(0) = sigma*H^{-1}(W_eps); eps check P(hz0): H(G*hz0^2) = +-const linear in V = hz0^2; Zset membership via chain inversion): 0 passes at ALL 16 kv/shift conventions (~27 s each); theta_g relation scan REJECTED (0/128 thB candidates; null_A hypotheses R2 H(ts0^2) and R3 H(M^2): 0/4232 each); Remark 18 sqrt-construction theta^B(0) = H(eps*sqrt(H(null_A^2)))/8 REJECTED (0 passes, null_A = ts0 and M). No theta^B(0) relating to the study's theta data via theta_g passes the eps check under any candidate source, null_A hypothesis, or convention. Route A as formulated is dead on the frozen instance; Omega^-1/Aronhold basis-transformation rescue staged but deprioritized; **pivot to Route B (correspondence over F_p, THEORY.md §3) -- explicit reference FOUND: Donagi-Livne 1997 "The arithmetic-geometric mean and isogenies for curves of higher genus" (arXiv:alg-geom/9712027, reachable: arXiv HTML + KB KN-LIT-2379/KN-LIT-39d9ed); §5 (paired-difference/tractable kernels) REJECTED natively: 0/105 pairings of the 8 Weierstrass slots have difference kernel == K (kernel.rs diagnostic) -- consistent with no Galois-stable 4-pair partition; §6 (generic genus 3, ANY Lagrangian L, Theorem 5: Jac(C)/L ~ Jac(C'), valid char > 3, p=47 OK) APPLIES: f = h*pi1 (h degree 2 over {b1,b2}) is a degree-4 map with alpha(f) in K (K has size-4 even subsets), C' = X by Torelli, the study's Hilbert-90 descent = the F_p descent of the construction; THEORY.md §3's "explicit F_p-rational Z not in reachable literature" is OUT OF DATE. Route B implementation plan: (1) compatible (f, w1..w6 pairing) for K; (2) construction chain over F_47 (trigonal/bigonal/quadric ruling), verify C' ~ X; (3) correspondence Z; (4) eval Phi + gate**; Tooling landed: Tower sqrt nonsquare cache (~65x), fused Zset+check loop, definitive/Remark18 searches, Tower::is_square; suite 71/71 green.
+      **Route B construction status (2026-12-11, `routeb.rs`)**: the first
+      Weierstrass-pair `f_x` was checked and has four double branch values;
+      Donagi–Livne §6 identifies this as the hyperelliptic degeneration, so
+      it is not the generic genus-2 `nu T` input. A noncanonical compatible
+      map was then constructed at `u=6`: with `A=prod_{i in alpha}(x-e_i)`
+      and `R_u=F/A-u^2 A=B C`,
+      `f_u=B(y+uA)/(C(y-uA))=(y+uA)^2/(A C^2)` has the required
+      `alpha`-divisor relation. The correct ramification test is
+      `Disc_x(Q_k)`, `Q_k=4 k u^2 A-(B-k C)^2` (the finite Weierstrass
+      points of this map are unramified; an earlier Weierstrass-value test
+      was withdrawn). Native checks give `Disc_x(Q_k)=k^2 S`, with `S`
+      monic, squarefree and degree 8, and total degree 10; one root of `S`
+      is in `F_{47^7}` and the others are extension values. The
+      reverse-trigonal resolvent cubic was built explicitly, all three
+      pairing roots were checked on a split fibre, and its discriminant
+      agrees with `Disc_x(Q_k)` up to a nonzero scalar. This is the expected
+      genus-2 normalization gate for `T` by Riemann–Hurwitz; `T~`, the
+      bigonal step, `C' ~ X`, and evaluation remain open. Evidence:
+      `evidence/routeb_generic_fx_p47.log`,
+      `evidence/routeb_trigonal_t_p47.log`; producer execution claim
+      `PCC-20261211-532eaf` [pcc:unverified]. Full crate suite after these
+      additions: **76 passed, 0 failed, 11 ignored** [pcc:unverified].
+      Proof map: the exact finite-field identities and discriminant
+      computation are executable attestations, not Lean-verified theorems.
+      A faithful general Lean formalization of the divisor identity and
+      reverse-trigonal correspondence is not yet present; the missing
+      dependency is a hyperelliptic divisor/Riemann–Roch interface in
+      crypto-lean, so no Lean verification is claimed [pcc:unverified].
       The odd-vanishing check's vacuity is now a checked Lean theorem:
       CryptoLean.Group.OddVanishing.odd_vanishes (crypto-lean PR #54, build +
       axiom audit clean, session log 2026-12-10 ~10:15).

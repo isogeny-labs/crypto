@@ -46,7 +46,9 @@
 //! != 5 has x-coordinate orbit_roots[sigma[j]].
 
 use crate::ff::Field;
-use crate::tower::{El, Tower};
+use crate::instance::C_F;
+use crate::poly::{poly_eval, poly_gcd, poly_mod, poly_mul, poly_powmod_x, trim};
+use crate::tower::{El, Tower, P};
 
 /// The explicit compatible g^1_4 data for one alpha-decomposition.
 #[derive(Clone, Debug)]
@@ -228,6 +230,407 @@ pub fn fx_branches(t: &Tower, fx: &FxData, roots_f: &[El]) -> FxBranches {
     }
 }
 
+// ---------------------------------------------------------------- generic Z_alpha
+
+const Q7: u64 = 506_623_120_463; // 47^7
+
+fn poly_is_zero(t: &Tower, a: &[El]) -> bool {
+    a.len() == 1 && t.is_zero(&a[0])
+}
+
+fn poly_add_t(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
+    let n = a.len().max(b.len());
+    let mut r = Vec::with_capacity(n);
+    for i in 0..n {
+        let ai = a.get(i).cloned().unwrap_or_else(|| t.zero());
+        let bi = b.get(i).cloned().unwrap_or_else(|| t.zero());
+        r.push(t.add(&ai, &bi));
+    }
+    trim(t, &mut r);
+    r
+}
+
+fn poly_sub_t(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
+    poly_add_t(t, a, &poly_scale(t, b, &t.neg(&t.one())))
+}
+
+fn poly_scale(t: &Tower, a: &[El], c: &El) -> Vec<El> {
+    let mut r: Vec<El> = a.iter().map(|x| t.mul(x, c)).collect();
+    trim(t, &mut r);
+    r
+}
+
+fn poly_div_exact(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
+    assert!(!poly_is_zero(t, b));
+    if poly_is_zero(t, a) {
+        return vec![t.zero()];
+    }
+    let mut rem = a.to_vec();
+    trim(t, &mut rem);
+    let db = b.len() - 1;
+    let inv_lead = t.inv(b.last().unwrap());
+    let mut q = vec![t.zero(); a.len().saturating_sub(db)];
+    while rem.len() > db && !poly_is_zero(t, &rem) {
+        let shift = rem.len() - 1 - db;
+        let c = t.mul(rem.last().unwrap(), &inv_lead);
+        q[shift] = c.clone();
+        for i in 0..=db {
+            rem[shift + i] = t.sub(&rem[shift + i], &t.mul(&c, &b[i]));
+        }
+        trim(t, &mut rem);
+    }
+    assert!(poly_is_zero(t, &rem), "polynomial division is not exact");
+    trim(t, &mut q);
+    q
+}
+
+fn poly_derivative(t: &Tower, a: &[El]) -> Vec<El> {
+    if a.len() <= 1 {
+        return vec![t.zero()];
+    }
+    let mut d: Vec<El> = a
+        .iter()
+        .enumerate()
+        .skip(1)
+        .map(|(i, c)| t.mul(c, &t.from_u64(i as u64)))
+        .collect();
+    trim(t, &mut d);
+    d
+}
+
+fn poly_powmod(t: &Tower, a: &[El], mut e: u64, m: &[El]) -> Vec<El> {
+    let mut r = vec![t.one()];
+    let mut base = poly_mod(t, a, m);
+    while e > 0 {
+        if e & 1 == 1 {
+            r = poly_mod(t, &poly_mul(t, &r, &base), m);
+        }
+        base = poly_mod(t, &poly_mul(t, &base, &base), m);
+        e >>= 1;
+    }
+    r
+}
+
+/// Roots of a polynomial already known to split into distinct linear factors
+/// over F_{47^7}. Quadratic factors use the quadratic formula; higher degrees
+/// use deterministic Cantor-Zassenhaus shifts.
+fn split_linear_roots(t: &Tower, f: &[El]) -> Vec<El> {
+    match f.len() {
+        0 | 1 => return Vec::new(),
+        2 => {
+            let inv = t.inv(&f[1]);
+            return vec![t.neg(&t.mul(&f[0], &inv))];
+        }
+        3 => {
+            // Monic-normalise, then solve x^2 + b x + c.
+            let inv = t.inv(&f[2]);
+            let b = t.mul(&f[1], &inv);
+            let c = t.mul(&f[0], &inv);
+            let disc = t.sub(&t.mul(&b, &b), &t.mul(&t.from_u64(4), &c));
+            let s = t
+                .sqrt(&disc)
+                .expect("linear-factor quadratic has no square discriminant");
+            let inv2 = t.inv(&t.from_u64(2));
+            let nb = t.neg(&b);
+            return vec![t.mul(&t.add(&nb, &s), &inv2), t.mul(&t.sub(&nb, &s), &inv2)];
+        }
+        _ => {}
+    }
+    for shift in 0..64u64 {
+        let a = vec![t.from_u64(shift), t.one()];
+        let r = poly_powmod(t, &a, (Q7 - 1) / 2, f);
+        let h = poly_gcd(t, f, &poly_sub_t(t, &r, &[t.one()]));
+        if h.len() > 1 && h.len() < f.len() {
+            let other = poly_div_exact(t, f, &h);
+            let mut roots = split_linear_roots(t, &h);
+            roots.extend(split_linear_roots(t, &other));
+            return roots;
+        }
+    }
+    panic!("deterministic Cantor-Zassenhaus shifts did not split a linear-factor polynomial");
+}
+
+/// All F_{47^7}-rational roots of a squarefree polynomial represented in the
+/// degree-28 tower. The coefficients of the Route B residual lie in F_{47^7}.
+fn linear_roots_fp7(t: &Tower, f: &[El]) -> Vec<El> {
+    let xq = poly_powmod_x(t, Q7, f);
+    let xq_minus_x = poly_sub_t(t, &xq, &[t.zero(), t.one()]);
+    let g = poly_gcd(t, f, &xq_minus_x);
+    if g.len() <= 1 {
+        Vec::new()
+    } else {
+        split_linear_roots(t, &g)
+    }
+}
+
+/// A noncanonical point of Z_alpha and its explicit g^1_4. With
+/// A=prod_{i in alpha}(x-e_i), R_u=F/A-u^2 A=B C, the map
+///   f_u = B(y+uA)/(C(y-uA)) = (y+uA)^2/(A C^2)
+/// has divisor 2D1-2D2 with D1-D2=alpha. `b` and `c` are the exact
+/// quadratic factors of the residual quartic `residual`.
+#[derive(Clone, Debug)]
+pub struct GenericFxData {
+    pub u: El,
+    pub a: Vec<El>,
+    pub b: Vec<El>,
+    pub c: Vec<El>,
+    pub residual: Vec<El>,
+    /// Monic degree-8 polynomial whose distinct roots are the simple branch
+    /// values (the double fibres at 0 and infinity are excluded).
+    pub branch_polynomial: Vec<El>,
+}
+
+/// The reduced fibre quartic Q_k=4 k u^2 A-(B-k C)^2.
+pub fn generic_fx_fibre_q(t: &Tower, fx: &GenericFxData, k: &El) -> Vec<El> {
+    let u2 = t.mul(&fx.u, &fx.u);
+    let left = poly_scale(t, &fx.a, &t.mul(&t.from_u64(4), &t.mul(k, &u2)));
+    let b_minus_kc = poly_sub_t(t, &fx.b, &poly_scale(t, &fx.c, k));
+    poly_sub_t(t, &left, &poly_mul(t, &b_minus_kc, &b_minus_kc))
+}
+
+/// Evaluate f_u at a point where its reduced expression has nonzero
+/// denominator (removable Weierstrass/residual points are excluded).
+pub fn generic_fx_eval(t: &Tower, fx: &GenericFxData, x: &El, y: &El) -> El {
+    let a = poly_eval(t, &fx.a, x);
+    let b = poly_eval(t, &fx.b, x);
+    let c = poly_eval(t, &fx.c, x);
+    let ua = t.mul(&fx.u, &a);
+    let num = t.mul(&b, &t.add(y, &ua));
+    let den = t.mul(&c, &t.sub(y, &ua));
+    t.mul(&num, &t.inv(&den))
+}
+
+/// Coefficients of Q_k in x, each represented as a polynomial in k.
+fn generic_fx_q_coeffs(t: &Tower, fx: &GenericFxData) -> [Vec<El>; 5] {
+    let q0x = poly_scale(t, &poly_mul(t, &fx.b, &fx.b), &t.neg(&t.one()));
+    let q1x = poly_add_t(
+        t,
+        &poly_scale(t, &poly_mul(t, &fx.b, &fx.c), &t.from_u64(2)),
+        &poly_scale(t, &fx.a, &t.mul(&t.from_u64(4), &t.mul(&fx.u, &fx.u))),
+    );
+    let q2x = poly_scale(t, &poly_mul(t, &fx.c, &fx.c), &t.neg(&t.one()));
+    let coeff = |a: &[El], i: usize| a.get(i).cloned().unwrap_or_else(|| t.zero());
+    let mut q: [Vec<El>; 5] = std::array::from_fn(|_| Vec::new());
+    for (i, qi) in q.iter_mut().enumerate() {
+        *qi = vec![coeff(&q0x, i), coeff(&q1x, i), coeff(&q2x, i)];
+        trim(t, qi);
+    }
+    q
+}
+
+/// Disc_x(Q_k), a polynomial in the base coordinate k.
+pub fn generic_fx_discriminant(t: &Tower, fx: &GenericFxData) -> Vec<El> {
+    let q = generic_fx_q_coeffs(t, fx);
+    let mut dq = Vec::with_capacity(4);
+    for i in 1..5 {
+        dq.push(poly_scale(t, &q[i], &t.from_u64(i as u64)));
+    }
+    let resultant = poly_resultant(t, &q, &dq);
+    poly_div_exact(t, &resultant, &q[4])
+}
+
+/// Try one nonzero parameter. `e_alpha` contains the four finite Weierstrass
+/// x-coordinates of alpha; `roots_f` contains all seven finite roots.
+pub fn generic_fx_try_u(
+    t: &Tower,
+    e_alpha: &[El],
+    roots_f: &[El],
+    u: &El,
+) -> Option<GenericFxData> {
+    assert_eq!(e_alpha.len(), 4);
+    assert_eq!(roots_f.len(), 7);
+    if t.is_zero(u) {
+        return None;
+    }
+    let f_poly: Vec<El> = C_F.iter().map(|&c| t.from_u64(c)).collect();
+    let mut a = vec![t.one()];
+    for e in e_alpha {
+        a = poly_mul(t, &a, &[t.neg(e), t.one()]);
+    }
+    let u2 = t.mul(u, u);
+    let h = poly_sub_t(t, &f_poly, &poly_scale(t, &poly_mul(t, &a, &a), &u2));
+    if !poly_is_zero(t, &poly_mod(t, &h, &a)) {
+        return None;
+    }
+    let residual = poly_div_exact(t, &h, &a);
+    if residual.len() != 5 || poly_gcd(t, &residual, &f_poly).len() != 1 {
+        return None;
+    }
+    if poly_gcd(t, &residual, &poly_derivative(t, &residual)).len() != 1 {
+        return None;
+    }
+    let roots = linear_roots_fp7(t, &residual);
+    if roots.len() < 2 {
+        return None;
+    }
+    let b = poly_mul(
+        t,
+        &[t.neg(&roots[0]), t.one()],
+        &[t.neg(&roots[1]), t.one()],
+    );
+    let c = poly_div_exact(t, &residual, &b);
+    let fx = GenericFxData {
+        u: u.clone(),
+        a,
+        b,
+        c,
+        residual,
+        branch_polynomial: Vec::new(),
+    };
+
+    // Generic §6 type: Disc_x(Q_k) has a double root at the marked zero
+    // fibre and eight distinct remaining roots. Degree 10 (two below the
+    // generic upper bound 12) gives the matching double fibre at infinity.
+    let discriminant = generic_fx_discriminant(t, &fx);
+    if discriminant.len() != 11
+        || !t.is_zero(&discriminant[0])
+        || !t.is_zero(&discriminant[1])
+        || t.is_zero(&discriminant[2])
+    {
+        return None;
+    }
+    let branch_polynomial = poly_div_exact(t, &discriminant, &[t.zero(), t.zero(), t.one()]);
+    if branch_polynomial.len() != 9
+        || poly_gcd(
+            t,
+            &branch_polynomial,
+            &poly_derivative(t, &branch_polynomial),
+        )
+        .len()
+            != 1
+    {
+        return None;
+    }
+    let lead_inv = t.inv(branch_polynomial.last().unwrap());
+    let branch_polynomial = branch_polynomial
+        .iter()
+        .map(|c| t.mul(c, &lead_inv))
+        .collect();
+    Some(GenericFxData {
+        branch_polynomial,
+        ..fx
+    })
+}
+
+/// Deterministically search the nonzero base-field parameters.
+pub fn generic_fx_construct(t: &Tower, e_alpha: &[El], roots_f: &[El]) -> Option<GenericFxData> {
+    (1..P).find_map(|n| generic_fx_try_u(t, e_alpha, roots_f, &t.from_u64(n)))
+}
+
+/// Fraction-free Bareiss determinant for a matrix of polynomials in k.
+fn poly_determinant(t: &Tower, mut a: Vec<Vec<Vec<El>>>) -> Vec<El> {
+    let n = a.len();
+    assert!(n > 0 && a.iter().all(|row| row.len() == n));
+    let mut previous = vec![t.one()];
+    let mut sign = t.one();
+    for k in 0..n - 1 {
+        if poly_is_zero(t, &a[k][k]) {
+            let pivot_row = (k + 1..n).find(|&i| !poly_is_zero(t, &a[i][k]));
+            if let Some(i) = pivot_row {
+                a.swap(k, i);
+                sign = t.neg(&sign);
+            } else {
+                return vec![t.zero()];
+            }
+        }
+        let pivot = a[k][k].clone();
+        for i in k + 1..n {
+            for j in k + 1..n {
+                let num = poly_sub_t(
+                    t,
+                    &poly_mul(t, &a[i][j], &pivot),
+                    &poly_mul(t, &a[i][k], &a[k][j]),
+                );
+                a[i][j] = if k == 0 {
+                    num
+                } else {
+                    poly_div_exact(t, &num, &previous)
+                };
+            }
+            a[i][k] = vec![t.zero()];
+        }
+        previous = pivot;
+    }
+    poly_scale(t, &a[n - 1][n - 1], &sign)
+}
+
+/// Sylvester resultant of two polynomials in x; their coefficients are
+/// polynomials in k.
+fn poly_resultant(t: &Tower, q: &[Vec<El>], r: &[Vec<El>]) -> Vec<El> {
+    let m = q.len() - 1;
+    let n = r.len() - 1;
+    let size = m + n;
+    let qd: Vec<Vec<El>> = q.iter().rev().cloned().collect();
+    let rd: Vec<Vec<El>> = r.iter().rev().cloned().collect();
+    let mut matrix = vec![vec![vec![t.zero()]; size]; size];
+    for i in 0..n {
+        for j in 0..=m {
+            matrix[i][i + j] = qd[j].clone();
+        }
+    }
+    for i in 0..m {
+        for j in 0..=n {
+            matrix[n + i][i + j] = rd[j].clone();
+        }
+    }
+    poly_determinant(t, matrix)
+}
+
+/// Reverse-trigonal pairing curve. `cubic` contains coefficients of
+/// 1,Z,Z^2,Z^3, each a polynomial in k; its roots are the fibre pairings.
+#[derive(Clone, Debug)]
+pub struct TrigonalTData {
+    pub cubic: [Vec<El>; 4],
+    pub discriminant: Vec<El>,
+}
+
+/// Resolvent cubic of Q_k. If Q_k=q4*x^4+...+q0 and
+/// Z=q4*(r1*r2+r3*r4), then
+/// Z^3-q2 Z^2+(q3*q1-4*q0*q4)Z-(q3^2*q0+q1^2*q4-4*q2*q0*q4)=0.
+pub fn trigonal_t_construct(t: &Tower, fx: &GenericFxData) -> TrigonalTData {
+    let q = generic_fx_q_coeffs(t, fx);
+    let r3 = vec![t.one()];
+    let r2 = poly_scale(t, &q[2], &t.neg(&t.one()));
+    let r1 = poly_sub_t(
+        t,
+        &poly_mul(t, &q[3], &q[1]),
+        &poly_scale(t, &poly_mul(t, &q[0], &q[4]), &t.from_u64(4)),
+    );
+    let r0 = poly_scale(
+        t,
+        &poly_add_t(
+            t,
+            &poly_add_t(
+                t,
+                &poly_mul(t, &poly_mul(t, &q[3], &q[3]), &q[0]),
+                &poly_mul(t, &poly_mul(t, &q[1], &q[1]), &q[4]),
+            ),
+            &poly_scale(
+                t,
+                &poly_mul(t, &poly_mul(t, &q[2], &q[0]), &q[4]),
+                &t.neg(&t.from_u64(4)),
+            ),
+        ),
+        &t.neg(&t.one()),
+    );
+
+    // Cubic discriminant: 18bcd-4b^3d+b^2c^2-4c^3-27d^2 (a=1).
+    let bcd = poly_mul(t, &poly_mul(t, &r2, &r1), &r0);
+    let b3d = poly_mul(t, &poly_mul(t, &poly_mul(t, &r2, &r2), &r2), &r0);
+    let b2c2 = poly_mul(t, &poly_mul(t, &r2, &r2), &poly_mul(t, &r1, &r1));
+    let c3 = poly_mul(t, &poly_mul(t, &r1, &r1), &r1);
+    let d2 = poly_mul(t, &r0, &r0);
+    let mut discriminant = poly_scale(t, &bcd, &t.from_u64(18));
+    discriminant = poly_sub_t(t, &discriminant, &poly_scale(t, &b3d, &t.from_u64(4)));
+    discriminant = poly_add_t(t, &discriminant, &b2c2);
+    discriminant = poly_sub_t(t, &discriminant, &poly_scale(t, &c3, &t.from_u64(4)));
+    discriminant = poly_sub_t(t, &discriminant, &poly_scale(t, &d2, &t.from_u64(27)));
+    TrigonalTData {
+        cubic: [r0, r1, r2, r3],
+        discriminant,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -354,5 +757,196 @@ mod tests {
         let ramification = 2 * (2 + br.k_double_root.len()) + br.k_weierstrass.len() + 1;
         assert_eq!(ramification, 12);
         println!("f_x branch structure: 8 distinct values; 4 double + 4 simple; RH total 12");
+    }
+
+    /// Construct a noncanonical Z_alpha point and certify the generic §6
+    /// branch type: exactly two double fibres and eight simple values given
+    /// by the squarefree degree-8 fibre-discriminant cofactor.
+    #[test]
+    fn generic_fx_construction_diagnostic() {
+        let t = Tower::new();
+        let orbit = orbit_roots(&t);
+        let sigma = compute_sigma_l0();
+        let slot_x = |j: usize| orbit[sigma[j]].clone();
+        let e_alpha = vec![slot_x(0), slot_x(1), slot_x(2), slot_x(4)];
+        let fx = generic_fx_construct(&t, &e_alpha, &orbit)
+            .expect("no generic base-field u produced a split residual");
+        println!(
+            "generic f_u: u[0] = {}, simple branch polynomial degree = 8",
+            fx.u[0]
+        );
+
+        let f_poly: Vec<El> = C_F.iter().map(|&c| t.from_u64(c)).collect();
+        let u2 = t.mul(&fx.u, &fx.u);
+        let h = poly_sub_t(
+            &t,
+            &f_poly,
+            &poly_scale(&t, &poly_mul(&t, &fx.a, &fx.a), &u2),
+        );
+        assert_eq!(h, poly_mul(&t, &fx.a, &fx.residual));
+        assert_eq!(fx.residual, poly_mul(&t, &fx.b, &fx.c));
+
+        // Q_0=-B^2 is the marked double zero fibre. Away from k=1/u^2,
+        // Q_k is quartic with leading coefficient -(1-k u^2)^2.
+        let q0 = generic_fx_fibre_q(&t, &fx, &t.zero());
+        assert_eq!(
+            q0,
+            poly_scale(&t, &poly_mul(&t, &fx.b, &fx.b), &t.neg(&t.one()))
+        );
+        for n in [1u64, 2, 3, 5, 7] {
+            let k = t.from_u64(n);
+            if k == t.inv(&u2) {
+                continue;
+            }
+            let q = generic_fx_fibre_q(&t, &fx, &k);
+            assert_eq!(q.len(), 5);
+            let one_minus = t.sub(&t.one(), &t.mul(&k, &u2));
+            assert_eq!(q[4], t.neg(&t.mul(&one_minus, &one_minus)));
+        }
+        let dq = generic_fx_discriminant(&t, &fx);
+        assert_eq!(dq.len(), 11);
+        let scaled_branch = poly_scale(
+            &t,
+            &poly_mul(&t, &fx.branch_polynomial, &[t.zero(), t.zero(), t.one()]),
+            &dq[10],
+        );
+        assert_eq!(dq, scaled_branch);
+        let branch_roots = linear_roots_fp7(&t, &fx.branch_polynomial);
+        println!(
+            "generic f_u: {} of 8 simple branch values are in F_47^7",
+            branch_roots.len()
+        );
+        for k in branch_roots {
+            let q = generic_fx_fibre_q(&t, &fx, &k);
+            let collision = poly_gcd(&t, &q, &poly_derivative(&t, &q));
+            assert_eq!(
+                collision.len(),
+                2,
+                "simple branch value must have exactly one double root"
+            );
+        }
+
+        // The two B-roots give the residual points; their hyperelliptic
+        // involutions are the two double zeros of f_u.
+        for r in split_linear_roots(&t, &fx.b) {
+            let ar = poly_eval(&t, &fx.a, &r);
+            let y = t.neg(&t.mul(&fx.u, &ar));
+            assert!(t.is_zero(&generic_fx_eval(&t, &fx, &r, &y)));
+        }
+
+        // Cross-check the reduced and squared evaluation forms at generic
+        // base-field points of C.
+        let mut checked = 0;
+        for n in 0..P {
+            let x = t.from_u64(n);
+            let fv = poly_eval(&t, &f_poly, &x);
+            let Some(y) = t.sqrt(&fv) else { continue };
+            let a = poly_eval(&t, &fx.a, &x);
+            let c = poly_eval(&t, &fx.c, &x);
+            let ua = t.mul(&fx.u, &a);
+            let den1 = t.mul(&c, &t.sub(&y, &ua));
+            let den2 = t.mul(&a, &t.mul(&c, &c));
+            if t.is_zero(&den1) || t.is_zero(&den2) {
+                continue;
+            }
+            let v1 = generic_fx_eval(&t, &fx, &x, &y);
+            let v2 = t.mul(&t.mul(&t.add(&y, &ua), &t.add(&y, &ua)), &t.inv(&den2));
+            assert_eq!(v1, v2);
+            checked += 1;
+            if checked == 3 {
+                break;
+            }
+        }
+        assert_eq!(checked, 3);
+        println!("generic f_u: exact residual, fibre, zero, and evaluation identities OK");
+    }
+
+    /// The reverse-trigonal resolvent cubic: check its pairing roots on a
+    /// split fibre and its discriminant's complete branch/singularity pattern.
+    #[test]
+    fn trigonal_t_resolvent_diagnostic() {
+        let t = Tower::new();
+        let orbit = orbit_roots(&t);
+        let sigma = compute_sigma_l0();
+        let slot_x = |j: usize| orbit[sigma[j]].clone();
+        let e_alpha = vec![slot_x(0), slot_x(1), slot_x(2), slot_x(4)];
+        let fx = generic_fx_construct(&t, &e_alpha, &orbit).unwrap();
+        let tt = trigonal_t_construct(&t, &fx);
+        assert_eq!(tt.cubic[3], vec![t.one()]);
+
+        // On a split fibre Q_k(x)=q4*prod(x-r_i), each of the three
+        // pairings gives a root Z=q4*(r_i*r_j+r_k*r_l) of the cubic.
+        let mut split_checked = false;
+        for n in 1..P {
+            let k = t.from_u64(n);
+            let q = generic_fx_fibre_q(&t, &fx, &k);
+            if q.len() != 5 {
+                continue;
+            }
+            let roots = linear_roots_fp7(&t, &q);
+            if roots.len() != 4 {
+                continue;
+            }
+            let d_poly = poly_sub_t(&t, &fx.b, &poly_scale(&t, &fx.c, &k));
+            let n_poly = poly_scale(
+                &t,
+                &poly_mul(
+                    &t,
+                    &fx.a,
+                    &poly_add_t(&t, &fx.b, &poly_scale(&t, &fx.c, &k)),
+                ),
+                &t.neg(&fx.u),
+            );
+            let f_poly: Vec<El> = C_F.iter().map(|&c| t.from_u64(c)).collect();
+            for x in &roots {
+                let y = t.mul(
+                    &poly_eval(&t, &n_poly, x),
+                    &t.inv(&poly_eval(&t, &d_poly, x)),
+                );
+                assert_eq!(t.mul(&y, &y), poly_eval(&t, &f_poly, x));
+                assert_eq!(generic_fx_eval(&t, &fx, x, &y), k);
+            }
+            for (i, j, l, m) in [(0usize, 1usize, 2usize, 3usize), (0, 2, 1, 3), (0, 3, 1, 2)] {
+                let pair1 = t.mul(&roots[i], &roots[j]);
+                let pair2 = t.mul(&roots[l], &roots[m]);
+                let z = t.mul(&q[4], &t.add(&pair1, &pair2));
+                let mut value = t.zero();
+                for coeff in tt.cubic.iter().rev() {
+                    value = t.add(&t.mul(&value, &z), &poly_eval(&t, coeff, &k));
+                }
+                assert!(
+                    t.is_zero(&value),
+                    "resolvent does not contain a pairing root"
+                );
+            }
+            split_checked = true;
+            break;
+        }
+        assert!(split_checked, "no base-field fibre split into four roots");
+
+        // The resolvent and fibre discriminants must agree up to a nonzero
+        // scalar. Both have eight simple roots and a double root at zero;
+        // degree 10 gives the matching double root at infinity.
+        let dq = generic_fx_discriminant(&t, &fx);
+        assert_eq!(tt.discriminant.len(), dq.len());
+        let scale_index = dq.iter().position(|c| !t.is_zero(c)).unwrap();
+        let scale = t.mul(&tt.discriminant[scale_index], &t.inv(&dq[scale_index]));
+        assert_eq!(tt.discriminant, poly_scale(&t, &dq, &scale));
+        let expected = poly_mul(&t, &fx.branch_polynomial, &[t.zero(), t.zero(), t.one()]);
+        assert_eq!(dq.len(), 11);
+        assert_eq!(dq, poly_scale(&t, &expected, &dq[10]));
+        for k in linear_roots_fp7(&t, &fx.branch_polynomial) {
+            assert!(t.is_zero(&poly_eval(&t, &tt.discriminant, &k)));
+            assert!(!t.is_zero(&poly_eval(&t, &poly_derivative(&t, &tt.discriminant), &k)));
+        }
+        let d0 = poly_eval(&t, &tt.discriminant, &t.zero());
+        let d1 = poly_eval(&t, &poly_derivative(&t, &tt.discriminant), &t.zero());
+        let d2 = poly_eval(
+            &t,
+            &poly_derivative(&t, &poly_derivative(&t, &tt.discriminant)),
+            &t.zero(),
+        );
+        assert!(t.is_zero(&d0) && t.is_zero(&d1) && !t.is_zero(&d2));
+        println!("trigonal T: 3 pairing roots checked; disc = k^2 * prod_8(k-k_i), degree 10");
     }
 }
