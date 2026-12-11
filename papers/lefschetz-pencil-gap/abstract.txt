@@ -1,0 +1,13 @@
+Frames and generators in sparse Lefschetz pencils
+Anonymous
+math.AC
+Keywords: Lefschetz pencils, discriminants, sparse elimination, apolarity
+
+We construct a bounded-support family of plane pencils with trivial
+geometric projective stabilizer and only simple nodal singular fibres.
+Third derivatives identify the ordered coordinate axes. In this frame
+a generic generator mixture raises the field work for a normalized
+Macaulay kernel from cubic to quartic in the degree. In uniform ambient
+coordinates the field work has order seven with high probability for
+each fixed invertible generator matrix. Explicit finite-field bounds
+include verification and transformation costs.

@@ -1,0 +1,103 @@
+\newpage
+\tagline{08}
+\head{14. Finite bounds}
+Before conditioning on invertibility the probability of losing the first
+constant is at most $d/p$. The expected numbers of absent support
+entries and zero cleared hit coefficients are at most $Ld/p$ and
+$Hd(d-1)/p$. Counting every occurrence, even repeated losses of the
+same coefficient, bounds the probability of losing over half in either
+list by twice the respective fraction. The determinant loses at most
+$3/p$. Thus conditional failure is at most
+\[
+ (d+2d+2d(d-1))/(p-3)\le3d^2/p .
+\]
+On success the supplied arm costs at least $2(L/2)(H/2)\ge d^7/960$
+since $L\ge d^2/2$ and $H\ge d^5/240$. This argument needs no
+independence of hits. Averaging over $M$ gives the same bound.
+Two out of $p+1$ equiprobable first directions have $ab=0$.
+
+\head{15. Charging the recovery}
+Count additions, subtractions, negations, multiplications and inversions
+at unit weight. Build residues through $d$ by addition. The twenty
+third derivatives cost at most $100d^2$ operations by coefficient
+scaling. The stacked kernel has at most $d^2$ rows and ten columns.
+Ten pivot scalings and ten elimination rounds cost at most $300d^2$.
+All further linear systems have at most twenty rows and columns
+including augmentation. For example the linear relations require
+fifteen equations in nine variables, and comparison with all three
+minors requires at most thirty equations in three variables, for
+which one may use a single nonzero minor (ten equations) and check
+the rest. Check expected dimensions before proceeding.
+
+Allow $10^6$ operations for the small systems and checks. This covers
+forty eliminations at $20(21+19\cdot40)$ each, plus coefficient
+products, determinants and verification. The latter use fewer than
+one hundred polynomial products on at most fifteen entries per factor,
+at most $450$ operations each, and fewer than one hundred matrix
+products of size at most ten. The array template checks and both
+generator operations cost at most $50L$ by two-by-two multiplication.
+
+Reduce $S$ to identity by at most six shears, three scalings and three
+swaps. Reverse these operations to substitute. Each shear costs
+$2\binom{d+2}{3}$ by binary slices. On a slice of degree $j$ with
+coefficients $b_i$ indexed by the shifted power, take $k=j,\ldots,1$
+and update $b_i\gets b_i+\alpha b_{i+1}$ for $i=k-1,\ldots,j-1$
+in ascending order. This is nested Horner expansion. Each scaling
+costs at most $L+d$ including powers. Swaps move keys. All four
+conversions, both directions on both arrays, cost at most
+$4(12\binom{d+2}{3}+3(L+d))$. Even an unsuccessful attempt fits
+within $2048d^3$. Geometric promise validation and sampling are external.
+
+\newpage
+\tagline{09}
+\head{16. The extra power of the degree}
+Each initial pivot has at most 27 entries and $U$ has at most 27.
+The fully recovered pair and the two exceptional first directions
+cost at most 200 field operations per row pair, including two possible
+hits and both normalizations. With setup these arms lie between
+$d^3/2$ and $4096d^3$. For $ab\ne0$ the first hits alone cost at least
+\[
+ 2\sum_{k=0}^{d-2}\sum_{i=0}^k i(k-i+1)
+ =2\binom{d+1}{4}\ge d^4/24.
+\]
+Per row pair there are at most $d$ first hits, at most one hit on
+an $R_m$ pivot of support at most $27(m+1)$ and at most $d$ hits
+on shifts of $U$. Including normalizations this costs at most $400d$
+per pair. The total with setup is at most $5000d^4$.
+The row-pair count is $\binom{d+1}{3}$. Thus on the stated event the
+quartic ratios are at least $d^4/(960\cdot4096)$ and the cubic ratio
+is at least $d^3/(960\cdot5000)$. Universal ceilings are $6d^4$ and
+$72d^3$ respectively.
+
+\head{17. What else is charged?}
+Use sorted vectors, direct pivot tables and fresh rows, releasing each
+degree before starting the next. The bounds below are upper orders
+for the kernel. The middle column retains a generic mixture.
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lccc}
+\hline
+Quantity & Supplied & Frame only & Ordered or exceptional\\ \hline
+Probes and leading cancellations & $d^5$ & $d^4$ & $d^3$\\
+Field tests, insertions, deletions & $d^7$ & $d^4$ & $d^3$\\
+Key comparisons and writes & $d^7$ & $d^5$ & $d^3$\\
+Peak logical entries & $d^4$ & $d^2$ & $d^2$\\ \hline
+\end{tabular}
+\end{center}
+Every visit writes or cancels a key. The supplied high-cost event
+therefore forces order $d^7$ writes plus deletions and order $d^4$
+peak entries from the final first block. A merge costs linear support
+work in both inputs. In the mixed frame each intermediate row has
+$O(d)$ entries by the recurrence and partial sums. Only $O(d)$
+pivots per degree can be this large, one per group. All others
+are bounded. Include current and output vectors and $O(d^2)$ table
+and setup slots. Scan both arrays in conversion and reversal.
+Construction, verification and transformations add $O(d^3)$ tests
+and moves. These bounds concern logical entries, not resident bytes.
+
+For parameter column $v$ the old parameter is $M^{\mathrm T}v$
+and the point map is $T$. Compose with $S$ and, in the full arm,
+$W^{-\mathrm T}$ on the parameter side. The gradient chain rule
+identifies singular incidences and their projected discriminants.
+The graded substitution and generator operations preserve the base
+dimensions. No running-time or single-target conclusion follows.

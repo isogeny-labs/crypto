@@ -1,0 +1,53 @@
+\newpage
+\tagline{04}
+\head{7. Recovering three distinguished axes}
+Require the coefficients $C_0,C_1,D_d$ indexed by powers of $Y$ to
+be nonzero. Also require a nonzero determinant for the four binary
+third derivatives of $D$ projected onto powers $0,1,2,3$ of $Y$.
+The latter polynomial is nonzero by taking $D=Y^3Z^{d-3}$. These
+tests add degree seven. The product with the preceding test is nonzero.
+Its probability of vanishing is at most $E/p$ by the polynomial root
+bound. Indeed, for last-variable degree $j$, the leading coefficient
+fails with probability at most $(E-j)/p$ by induction, and otherwise
+there are at most $j$ bad choices.
+
+From both supplied arrays compute the common kernel $K$ of cubic
+constant-coefficient differential operators. It is intrinsic under
+generator mixing and transforms by the chain rule under coordinate
+changes. Denote the hidden $X,Y,Z$ directions by $u,h,w$ in the
+symmetric algebra of directions. Then
+\[
+ K=\langle u^2w,uhw,uh^2\rangle .
+\]
+Indeed the $B$ component separates the four binary operators by the
+minor, and separates $u^3,u^2h$ by distinct positive $X$ powers.
+The $A$ component then separates $uw^2$ by $Z^{d-3}$. The three
+displayed operators annihilate both forms.
+
+For a basis of $K$ find the linear relations by coefficient comparison.
+In the displayed basis the matrix of relation columns is
+\[
+ \begin{pmatrix}h&0\\-u&h\\0&-w\end{pmatrix}.
+\]
+These span by comparing monomials in a general linear relation.
+Their signed maximal minors give the ordered basis divided by $u$.
+In any basis the minors vector is proportional over the fraction
+field to the original cubic vector. After dividing the latter by $u$
+its entries remain coprime as a collection. Thus the proportionality
+to this quadratic vector is polynomial and, by degree, constant.
+Solve for the common linear multiplier to recover the line $u$.
+
+Let $Q$ be the span of the minors. Solving $uL\in Q$ for a linear $L$
+gives precisely the line $w$. Solving $wL\in Q$ gives the plane spanned
+by $u,h$. Its symmetric square meets $Q$ in the line $h^2$.
+Any nonzero first derivative of this square yields the direction $h$.
+Use leftmost pivots and first available rows, normalizing lines at
+the first nonzero entry. No roots or hidden parameters enter.
+
+\head{8. Full projective rigidity}
+Any projectivity preserving the unordered base preserves its degree-$d$
+ideal part, the pencil itself by the complete-intersection resolution.
+Thus it fixes the three recovered lines, so is diagonal in this frame.
+The $X^d,X^nY$ coefficients force separate preservation of $A,B$.
+Comparing $C_0,C_1$ forces the $Y,Z$ scales equal. Comparing $XZ^n$
+with $Z^d$ forces the $X$ scale equal too. This holds geometrically.
