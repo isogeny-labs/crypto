@@ -1,0 +1,6 @@
+scale 1000000000, v in (2628929307,2628929312), w in (652902078,652902081)
+transition slack > 401009 ppm
+transition slack > 386555 ppm
+ratio 625/1000, support slack > 1070 ppm
+ratio 629/1000, support slack > 1291 ppm
+misplaced switches and old velocity rejected

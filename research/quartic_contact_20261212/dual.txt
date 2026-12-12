@@ -1,0 +1,3 @@
+dual block P([0, 8, -8, 2]) P([4, 0, 4, 0]) P([-8, 8, -2, 0]), kernel and two stress identities exact
+21609 rational trace-free comparisons
+forbidden slope 862/1000, half-form numerator -263224
