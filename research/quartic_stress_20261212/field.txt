@@ -1,0 +1,2 @@
+reference half-angle pairs=528 including equal, axis and origin
+C in (3049863,3049864) / 1000000, u in (780776,780777) / 1000000; wall and contact tests passed
