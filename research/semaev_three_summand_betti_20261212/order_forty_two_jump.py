@@ -93,6 +93,13 @@ def verify_exterior_rank(residue):
     print(f"Verified the universal exterior rank in residues {residue} and {20-residue}.", flush=True)
 
 
+def verify_origin_cancellations():
+    level = primitive_level()
+    for residue in (4, 5, 6):
+        assert not pole_numerator(residue) % level
+        print(f"Verified origin pole cancellation in residue {residue}.", flush=True)
+
+
 def verify_scalar_jumps():
     field = fq_default_ctx(modulus=fmpz_mod_poly_ctx(73)([5]+[0]*6+[1]+[0]*34+[1]), var="z")
     x = field([34, 41, 68, 42, 52, 9, 7, 48, 70, 59, 27, 34, 10, 40, 12, 37, 9, 69,
@@ -107,8 +114,13 @@ def verify_scalar_jumps():
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--residue", type=int, choices=(7, 8), nargs="+", default=(7, 8))
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--residue", type=int, choices=(7, 8), nargs="+", default=(7, 8))
+    modes.add_argument("--origin-only", action="store_true", help="check the three remaining origin paths")
     args = parser.parse_args()
-    for residue in args.residue:
-        verify_exterior_rank(residue)
-    verify_scalar_jumps()
+    if args.origin_only:
+        verify_origin_cancellations()
+    else:
+        for residue in args.residue:
+            verify_exterior_rank(residue)
+        verify_scalar_jumps()

@@ -327,7 +327,7 @@ Every cusp can be tested with the Tate parameter \(q=t^{3N}\) and level point re
 \[
 x(w)=\sum_{\ell\in\mathbb Z}\frac{q^\ell w}{(1-q^\ell w)^2}-2\sum_{\ell\ge1}\frac{\ell q^\ell}{1-q^\ell}.
 \]
-The common second sum drops from all differences. In the first sum use \(z/(1-z)^2=\sum_{k\ge1}kz^k\) on positive-valuation arguments and invert negative-valuation arguments first. At a unit argument the \(\ell=0\) contribution is the exact constant \(w/(1-w)^2\). None of the unit torsion terms used here has \(w=1\), since the origin case in \(F_C\) is handled separately.
+The common second sum drops from all differences. In the first sum use \(z/(1-z)^2=\sum_{k\ge1}kz^k\) on positive-valuation arguments and invert negative-valuation arguments first. At a unit argument the \(\ell=0\) contribution is the exact constant \(w/(1-w)^2\). None of the unit torsion terms used here has \(w=1\), since the origin case in \(F_C\) is handled separately. In a cyclotomic field of unit order (e), the checker multiplies every abscissa series by (e^2). For a nontrivial (e)-th root (u), the identity ((1-u)(-sum_{k=1}^{e-1} k u^k)=e) makes the rescaled constant coefficient integral. All higher coefficients are already integral. Each transport ratio has the same number of abscissa differences above and below, so the common factor cancels. The truncated recurrence therefore uses integer polynomials reduced by the monic cyclotomic polynomial.
 
 For a Tate representative of exponent \(e\) with \(0<e<3N\), the leading abscissa exponent is \(\min(e,3N-e)\) after removal of the common constant, unless the two terms at equal distance cancel. For \(w_i,w_i^2\), the distance is nonzero modulo three and hence not tied with the distances of either torsion abscissa. The only possible equal-distance cancellation in a torsion abscissa is at distance \(3N/2\), where the other argument has strictly smaller distance. Thus each needed difference has leading exponent the smaller of its two distances. This determines the numerator and denominator orders of every \(q_i\) algebraically.
 
@@ -350,6 +350,8 @@ The certificate was checked at every level from two through thirty. Residues wit
 | Checks | 650 | 567 | 495 | 1000 | 780 | 825 | 1053 | 1248 | 798 | 1755 |
 
 The reduced replays certify every doubled order from thirty-one through forty-one. The reductions leave 152 cusp and residue pairs at order thirty-six, 180 at order thirty-eight, 380 at order thirty-nine, 189 at order forty and 420 at order forty-one. The trace is two at order thirty-six and differs from two at each other order in this range, where it excludes slope-one defects in every admissible characteristic.
+
+Doubled order forty-four passed 230 cusp and residue checks. Its trace differs from two in every admissible characteristic, so it has no slope-one defects.
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -868,3 +870,6 @@ After discarding that factor from the pole numerators, their resultants with the
 Thus all fourteen middle and dual lines of doubled order forty-two are universally trivial. For (7le jle13) and (28le jle34), the exact formula is (delta_{42k+j}=k+1).
 
 On the same characteristic-seventy-three fixture, the Koszul square maps in base degrees eleven, fourteen, seventeen and twenty have full ranks 36, 45, 54 and 63. The four initial defects \(\delta_3,\delta_4,\delta_5,\delta_6\) therefore vanish on a nonempty open of the characteristic-zero level curve by prime-to-characteristic lifting and openness of full rank. The remaining calculation for the generic table is the low-residue transport rank. [Four exact square-map fixtures](extra-fixtures.csv) · [Replay](replay.rs).
+
+
+For residues four, five and six the potential pole at the origin cancels. The reflected path between the two simple poles gives the same numerator as in the exterior calculation, and the primitive order-forty-two polynomial divides all three numerators over the integers. Thus only the odd-half paths remain to test for these transport products. Run `python3 order_forty_two_jump.py --origin-only` to check these three divisibilities.

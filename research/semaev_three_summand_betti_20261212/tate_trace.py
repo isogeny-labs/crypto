@@ -4,21 +4,21 @@ from functools import lru_cache
 from math import gcd, prod
 from sys import argv
 
-from flint import fmpq_poly
+from flint import fmpz_poly
 from sympy import Poly, cyclotomic_poly, factorint, symbols
 
 
 def verify_level(level):
     variable = symbols("w")
-    zero, one = fmpq_poly(), fmpq_poly([1])
-    root = fmpq_poly([0, 1])
+    zero, one = fmpz_poly(), fmpz_poly([1])
+    root = fmpz_poly([0, 1])
     prime_powers = [(int(prime), int(prime**power)) for prime, power in factorint(level).items()]
     period = 3 * level
 
     @lru_cache(maxsize=None)
     def root_field(root_order):
         cyclotomic = Poly(cyclotomic_poly(root_order, variable), variable)
-        defining_polynomial = fmpq_poly([int(value) for value in reversed(cyclotomic.all_coeffs())])
+        defining_polynomial = fmpz_poly([int(value) for value in reversed(cyclotomic.all_coeffs())])
         powers = [one]
         for _ in range(1, root_order):
             powers.append((powers[-1] * root) % defining_polynomial)
@@ -27,24 +27,22 @@ def verify_level(level):
     def field_product(left, right):
         return (left * right) % modulus
 
-    @lru_cache(maxsize=None)
-    def inverse(coefficients):
-        g, numerator, _ = fmpq_poly(list(coefficients)).xgcd(modulus)
-        assert g == one
-        return numerator % modulus
-
     def pack(series):
+        if block == 1:
+            return fmpz_poly([coefficient[0] for coefficient in series])
         # Leave enough room for multiplying field coefficients before reduction.
         result = [0] * (block * len(series))
         for i, coefficient in enumerate(series):
             offset = i * block
             result[offset:offset + len(coefficient)] = coefficient.coeffs()
-        return fmpq_poly(result)
+        return fmpz_poly(result)
 
     def series_product(left, right, precision):
         packed = (pack(left[:precision+1]) * pack(right[:precision+1])).truncate((precision + 1) * block)
         coefficients = packed.coeffs()
-        return [fmpq_poly(coefficients[i * block:(i + 1) * block]) % modulus for i in range(precision + 1)]
+        if block == 1:
+            return [fmpz_poly([value]) for value in coefficients] + [zero]*(precision + 1-len(coefficients))
+        return [fmpz_poly(coefficients[i * block:(i + 1) * block]) % modulus for i in range(precision + 1)]
 
     def add(left, right):
         return [a + b for a, b in zip(left, right)]
@@ -53,21 +51,22 @@ def verify_level(level):
         return [a - b for a, b in zip(left, right)]
 
     @lru_cache(maxsize=None)
-    def abscissa(unit, power, exponent, precision):
-        """Tate x-series for unit * root**power * t**exponent, up to a common constant."""
+    def abscissa(power, exponent, precision):
+        """Tate x-series for root**power * t**exponent, scaled by root_order**2."""
         exponent %= period
-        element = unit * roots[power % len(roots)]
+        element = roots[power % root_order]
         result = [zero] * (precision + 1)
         if exponent == 0:
             assert element != one
-            result[0] = field_product(element, inverse(tuple(((one - element)**2 % modulus).coeffs())))
-        sides = ((exponent, element), ((period - exponent) % period, inverse(tuple(element.coeffs()))))
-        for first, leading in sides:
+            # (1-element) times this sum is the integer root_order.
+            scaled_inverse = -sum((k * roots[(k*power) % root_order] for k in range(1, root_order)), zero)
+            assert field_product(one-element, scaled_inverse) == root_order*one
+            result[0] = field_product(element, field_product(scaled_inverse, scaled_inverse))
+        sides = ((exponent, power), ((period - exponent) % period, -power))
+        for first, leading_power in sides:
             for step in range(first or period, precision + 1, period):
-                power_value = one
                 for k in range(1, precision // step + 1):
-                    power_value = field_product(power_value, leading)
-                    result[step * k] += k * power_value
+                    result[step * k] += (k*root_order**2) * roots[(k*leading_power) % root_order]
         return result
 
     def distance(exponent):
@@ -82,9 +81,7 @@ def verify_level(level):
         winding_gcd = gcd(winding, level)
         root_order = prod(power for prime, power in prime_powers if winding_gcd % prime == 0)
         modulus, roots = root_field(root_order)
-        root_power = 1
         block = 2 * modulus.degree() - 1
-        inverse.cache_clear()
         abscissa.cache_clear()
         # At even level the weights agree for j, j+h and h-1-j, where h=N/2.
         last_residue = (level - 2) // 4 if level % 2 == 0 else level // 2
@@ -113,9 +110,9 @@ def verify_level(level):
             precision = determinant_order // 2
             # Each abscissa difference has order at most half a period.
             abscissa_precision = precision + period // 2
-            alpha_x = abscissa(1, root_power, alpha_exponent, abscissa_precision)
+            alpha_x = abscissa(1, alpha_exponent, abscissa_precision)
             center_x = None if center_is_origin else abscissa(
-                1, center_multiple * root_power, center_multiple * alpha_exponent, abscissa_precision
+                center_multiple, center_multiple * alpha_exponent, abscissa_precision
             )
             identity = [one] + [zero] * precision
             blank = [zero] * (precision + 1)
@@ -123,8 +120,8 @@ def verify_level(level):
             determinant_leading = one
             for i, (numerator_order, denominator_order) in enumerate(valuations):
                 exponent = 1 - i * alpha_exponent
-                x = abscissa(1, -i * root_power, exponent, abscissa_precision)
-                doubled = abscissa(1, -2 * i * root_power, 2 * exponent, abscissa_precision)
+                x = abscissa(-i, exponent, abscissa_precision)
+                doubled = abscissa(-2 * i, 2 * exponent, abscissa_precision)
                 x_val, doubled_val = distance(exponent), distance(2 * exponent)
                 x_alpha_order = min(x_val, alpha_distance)
                 doubled_alpha_order = min(doubled_val, alpha_distance)
