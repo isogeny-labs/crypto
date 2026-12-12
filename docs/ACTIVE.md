@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Classify the exact three-summand Semaev certificate threshold (Codex, started 2026-12-12, branch codex/semaev-three-summand-threshold-20261212)
+- [ ] Classify the exact three-summand Semaev certificate threshold (PR #7890, Codex, started 2026-12-12, branch codex/semaev-three-summand-threshold-20261212)
 
 - [x] Bound the first nonzero full-chart Semaev certificate degree (PR #7888, Codex, started 2026-12-12, branch codex/semaev-multivariate-row-slopes-20261212)
 
