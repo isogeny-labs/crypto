@@ -361,6 +361,8 @@ Use `--grid-checkpoint grid.sqlite` to carry completed slices across runs. The c
 
 At position \(j=828\), the \((2,1)\)-weight bound gives \(\lfloor(1513-j)/2\rfloor=342\) as an upper bound for the degree in \(b\) of the specialized quotient after removing the earlier factors in \(d\). The three local orders then supply \(343\) linear factors counted with multiplicity. Thus all 686 positions in \([828,1514)\) need only the local order checks. A worker can certify those orders independently, and the full interpolation proof uses them after the earlier positions pass. Run `python3 fourth_square.py --grid-status grid.sqlite` to read the verified and pending index ranges and count the determinant evaluations in a checkpoint. [Grid coverage and local-only replay](fourth_square.py)
 
+The checkpoint over \(\mathbb F_{65537}\) contains the complete prefix \([0,188)\) and a separate window of local orders \([828,974)\). These 334 positions used 1,002 local order checks and 26,696 determinant evaluations. The prefix alone proves that the normalized determinant difference has the linear factor in \(d\) from every position in that prefix, with the local-only window available for later steps of the same interpolation. [Checkpointed grid replay](fourth_square.py)
+
 The first four square maps exhibit the same pattern in exact local controls over \(\mathbb F_{65537}\). The calculation uses both roots of the discriminant at \(d=2,5\), corresponding to \(s=5,7\) on \(8d+9=s^2\). For the \(n\)-th square presentation, the successive nullities are \(4n^2,4(n-1)^2,\ldots,4,0\). Equivalently, the number of local Smith exponents at least \(j\) is \(4(n-j+1)^2\) in these controls. Summing them gives the local determinant orders \(4,20,56,120\). This records the individual rank drops behind the first four discriminant powers at the tested points. Run `python3 fourth_square.py --nodal-profiles` to reproduce the comparison. [Nodal profile replay](fourth_square.py).
 
 ### Translation invariance and doubled order two
@@ -1280,6 +1282,8 @@ The initial square maps in base degrees 14, 17 and 20 have full ranks 45, 54 and
 | Defect \(\delta_n\) | \(2k\) | \(2k+1\) | \(2k+1\) | \(2k+2\) |
 
 Run `python3 initial_row_replay.py --sweep 113 120 14 17 20` to repeat the exhaustive rank checks. [Initial-rank replay](initial_row_replay.py)
+
+The initial-rank sweep orders the marked parameters lexicographically by \((b,d)\). A worker can verify a contiguous zero-based interval with `--window START COUNT`. For instance, `python3 initial_row_replay.py --sweep 113 120 23 26 29 --window 175 17` checks those three bases on the last 17 marked targets. An entire stratum requires coverage of every index at each requested base. [Windowed rank replay](initial_row_replay.py)
 
 The fourth square presentation is also nonsingular at all 128 rational order-120 points over \(\mathbb F_{127}\) and all 720 over \(\mathbb F_{239}\). Since the rational transport already has rank two, the residue-four formula and its three symmetry partners in the table apply over both fields. Run `python3 quadratic_sweep.py --prime-field --fourth-order 120 127 239` to replay the determinant checks. [Prime-field determinant replay](quadratic_sweep.py)
 
