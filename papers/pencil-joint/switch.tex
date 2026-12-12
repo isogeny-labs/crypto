@@ -1,0 +1,45 @@
+\page{35}
+\head{35. Pack and restore without a dense table}
+Every first exit buying $b$ follows at least $p(f+d+a_0)$
+draws, even on the exceptional timeout. All groups are active
+on the last $p(f+a_0)$ draws of this deterministic prefix.
+The missing product count on those draws has mean at most
+$p\mu e^{-a_0}$ and variance at most the mean by §3.
+Later additions can only help. This counts all $p$ slots,
+even constants giving no usable edge, ignoring endpoint flags.
+
+Declare terminal failure before packing if the missing count
+exceeds a threshold $M_0=(2+o(1))p\mu e^{-a_0}$.
+Chebyshev charges $O(e^{a_0}/(p\mu))=o(\eta\delta/L)$ for
+fixed $a_0$. Compute the integer bound by rounding up twice
+the estimate of $p\sqrt A e^{-a_0}/L$ using §30 precision.
+Use bisection for the root and the reciprocal of the first $P$
+Taylor terms for $e^{a_0}$. Relative error vanishes and these
+rational operations cost polynomially many bits and steps in $J$.
+
+\head{One sorted stream}
+Enumerate missing addresses in order from the packed dictionary.
+Store $\ell=\lfloor\log_2(p/M_0)\rfloor$ low bits per address
+and unary gaps of high parts starting from zero, with one
+delimiter per item, as in
+\href{https://arxiv.org/abs/1206.4300}{Vigna §4}.
+High gaps telescope to at most $p/2^\ell\le2M_0$.
+Include the count, thresholds, first sum, flags, time and layout.
+Erase the dictionary, directory and lookup table before the
+switch. Even for an empty list or a timeout,
+\[
+ S\le M_0(\ell+3)+O(\log p)\le C_4 e^{-a_0}\mathcal H .
+\]
+Here $\ell\sim\log_2(1/\mu)$ for every fixed $a_0$, so $C_4$
+can be absolute.
+
+\head{Restore at the final group ages}
+After the switch enumerate addresses in order, merging with
+the decoded missing list. Rewind the packed list for another pass
+to rebuild flags and then payload as in §§31--32. The sampler
+only rereads its own bits. The number of holes in each group
+has not increased since its last rebuild. Its detailed pieces
+therefore still fit. Rebuild the lookup table. Charge $O(p)$
+work including clearing, movement and bit writes.
+Even during coexistence the extra list costs $o(p/d)$ bits
+for fixed $d,a_0$. No dense intermediate bitmap is used.

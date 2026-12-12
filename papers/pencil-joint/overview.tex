@@ -1,0 +1,48 @@
+\page{22}
+\head{22. Two ways to spend the allowance}
+We construct a family with integer startup length $d\ge1$
+in units of $p$ draws per stream, and an optional additional
+first delay $a_0\ge0$ in the same units. In the construction
+$d$ is unrelated to the interval radius of §5.
+For fixed choices the following bounds hold, with absolute
+space factors and some $D_0$ independent of the choices.
+\[
+ M=O(p/d),\quad
+ W\le3h+gp(F+B+D_0+3d+a_0).
+\]
+The path cap and failure bound remain the ones in §1.
+The sampler keeps selected receipts during startup, then adds
+all later receipts. The first edge touching each prescribed
+endpoint in each color is always retained if it appears.
+
+\begin{center}
+\begin{tikzpicture}[x=.86cm,y=.82cm]
+\foreach \y/\w/\lab in {2/6.5/first,1/5.2/second,0/8/third}{
+\node[anchor=east] at (-.2,\y) {\lab};
+\fill[sea!20] (0,\y-.25) rectangle (2,\y+.25);
+\draw[ink] (0,\y-.25) rectangle (\w,\y+.25);
+\draw[ink] (2,\y-.25)--(2,\y+.25);
+\node at (1,\y) {$dp$};
+\node at (3.6,\y) {full suffix};}
+\node[align=left,anchor=west] at (8.4,1) {Endpoints kept\\from draw one};
+\end{tikzpicture}
+
+\small Startup affects which other coupons are remembered.
+\end{center}
+
+\head{Three allocations}
+For sufficiently large fixed $D$ reserve $D_0$ first, then
+split the remaining units between $3d$ and $a_0$.
+
+\textbf{Peak only.} Choose $d=\lfloor(D-D_0)/3\rfloor$
+and $a_0=0$. This gives the matching peak scale in §21.
+
+\textbf{Switch only.} Choose $d=1$ and
+$a_0=\lfloor D-D_0-3\rfloor$. Section 35 gives a switch
+cap of order at most $\mathcal H e^{-D}$ with linear peak.
+
+\textbf{Joint.} Take $d$ proportional to $b_*$ with a
+sufficiently large multiplier, then spend the balance on $a_0$.
+We must now pack and restore the missing constants without
+ever creating a full $p$-bit array. Sections 35--36 show that
+this is possible and give the resulting exponential cost.

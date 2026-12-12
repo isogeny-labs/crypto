@@ -1,0 +1,39 @@
+\page{13}
+\head{13. Remove arbitrary early evidence}
+Let $R_*$ contain both labels of each edge in $D_*$, so
+$|R_*|\le2p/10^7$. It is fixed before the suffix, and may
+have any structure. We need two different exception estimates.
+
+\head{Slopes and rows}
+Call a nonzero slope damaged if more than $r/4$ of
+$s-j\lambda$, $1\le j\le r$, are in $R_*$. There are at most
+$4|R_*|$ such slopes. For each $j$ the map is injective, so
+the total losses are at most $r|R_*|$. Each undamaged slope
+offers at least $r/4$ distinct nonloop coupons outside $D_*$
+eventually, even after losing one loop and a factor two.
+
+For $v\ne s$ take the $r^2$ pairs $1\le i,j\le r$ and put
+\[
+ \lambda_i=(v-s)/i,\qquad w_{ij}=s-(j/i)(v-s).
+\]
+Call $v$ damaged if more than $r^2/32$ of these opposite labels
+are in $R_*$. The set $J_*$ of damaged rows has size at most
+$32|R_*|$, since each pair acts injectively on $v$.
+Both counts instantiate \texttt{Pruning.exceptions}. They hold
+pointwise after any selection of the early set.
+
+\head{Distinct coupons for a surviving row}
+For any template $Z$ of §12 put $v\ne s$ in $K(Z)$ if at least
+$r/8$ of its $\lambda_i$ lie in $Z$. Then $|K(Z)|\le8|Z|$.
+For $v$ outside $J_*\cup K(Z)$ keep only coprime pairs.
+At least $r^2/4$ pairs qualify since
+$\sum_{n\ge2}n^{-2}\le1/4+\int_2^\infty t^{-2}dt=3/4$.
+Their opposite labels are distinct as $r^2<p$.
+Delete hits on $R_*$, slopes in $Z$ and loops.
+These tests remove at most $r^2/32,r^2/8,1$ respectively.
+Each remaining coupon occurs at most twice, once per orientation.
+Thus at least $r^2/32$ distinct coupons survive for $r\ge8$,
+by \texttt{Pruning.survivors}. Choose one representative per
+coupon and group by $i$, obtaining disjoint lists of size at
+most $r$. This step keeps the exceptional rows fixed by the
+early evidence even when the template is chosen much later.

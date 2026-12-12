@@ -1,0 +1,46 @@
+\page{18}
+\head{18. Choose the cut only after bounding its errors}
+Let $\mathcal H=p\mu\log(1/\mu)$,
+$v_*=(\log A)/10$ and $c=1/4000$.
+For every fixed integer $k\ge0$ and deterministic $|u|\le v_*$
+we have
+\[
+ \Pp\left\{ kM\le\kappa p,\ X\le k+F+u,\
+       S<c e^{-u}\mathcal H\right\}=O_{D,k}(A^{-1/10}).
+\]
+Indeed leaving the first stream before $kp$ draws costs
+$O_D(1/A)$ by §8, and no switch costs $o(1/A)$ by §3.
+On the peak event the early states are short, so §10 grants
+$|D_*|<p/10^7$ outside an exponentially small exception.
+For $k=0$ this is automatic. The remaining exceptions in
+§§14--17 have the displayed rate, uniformly in $u$, since
+$m_0=p r^{-1+o(1)}$ and $\log r\sim\log(1/\mu)$.
+In particular $c e^{-u}\mathcal H\le m_0\log_2 r/100$
+eventually.
+
+\head{Post-selection}
+Fix any integer $K_0\ge1$. For the proof alone, take an integer
+$R$ between zero and $K_0$ with $RM\le\kappa p$ on every history.
+It may depend on the entire outcome. Union the preceding
+bounds over the fixed cuts. Even for this choice we have
+\[
+ \Pp\{X-R\le F+u,\ S<c e^{-u}\mathcal H\}
+ \le \rho_p,\qquad \rho_p=O_{D,K_0}(A^{-1/10}).\tag{6}
+\]
+The uniformity is for each deterministic real $u$, sufficient
+for integrating probabilities. We never condition a tape on a
+realized peak. That event could depend on all the later draws.
+
+\begin{center}
+\begin{tikzpicture}[scale=.88]
+\fill[sea!20] (0,0) rectangle (3,1);
+\draw[ink] (0,0) rectangle (10,1);
+\draw[ink] (3,0)--(3,1);
+\node at (1.5,.5) {$k$ full blocks};
+\node at (6.5,.5) {test the next $p(F+u)$ draws};
+\node[below] at (3,0) {fixed cut};
+\node[below] at (10,0) {fixed horizon};
+\end{tikzpicture}
+
+\small Test each cut on extended tapes before selecting $R$.
+\end{center}

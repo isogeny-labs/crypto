@@ -1,0 +1,45 @@
+\page{16}
+\head{16. A small residual list}
+Take a considered switch with $X\le k+F+u$. Require the
+simultaneous events of §§14--15, no fallback and
+$|\mathcal B|\le p A^{-9/10}$. Require at most $p/r^3$
+available edges outside $D_*$ absent on the actual suffix.
+The last two exceptions have unconditional probability
+$O((1+D)A^{-1/10})+r^3\epsilon$ by §11 and Markov.
+
+Add to $\mathcal B$ the slopes marked by members of $Q$
+available outside $D_*$. This gives $\mathcal B'$ of size at
+most $p A^{-9/10}+2p/r^2$, since one coupon affects at most
+$2r$ slopes. Every marked slope with $n_\lambda>0$ now lies
+in $\mathcal B'$. Indeed the sample excludes $D_*$, so unless
+its marking edge is available, $s-j\lambda\in H_0$ and
+$n_{-\lambda}>0$.
+
+\head{Charge heavy and light columns separately}
+For the template $Z$ chosen from the enhanced record in §12
+all marks inside $Z$ belong to $\mathcal B'\cup E$. Therefore
+$|Z|<p/10000$. Otherwise §14 forces at least
+$p\gamma/160000$ marks, more than the two sets allow.
+Put
+\[
+ V=H_0\setminus(J_*\cup K(Z)).
+\]
+Give each $v\in V$ a hit at each marked $\lambda_i$ outside
+$Z$. There are at most $pr^{-1/10}$ rows with fewer than $d_0$
+hits by §15. Nonempty columns are in $\mathcal B'$.
+Every column has at most $r$ hits and outside $E$ at most
+$\lceil 2r\theta\rceil$, by §12. Counting first by rows then
+by columns gives
+\[
+ |V|d_0\le pr^{-1/10}d_0+
+ |\mathcal B'|\lceil2r\theta\rceil+|E|r .
+\]
+This is the residual count of the
+\href{https://github.com/isogeny-labs/crypto/pull/7966}{earlier scan paper}.
+Since $d_0\asymp r\gamma$, $|E|\le16pr^{-1/10}$,
+$\theta=r^{-1/20}$ and every fixed power of $A$ is $r^{o(1)}$,
+we get $|V|\le p r^{-1/25}$ eventually.
+
+Crucially the record defines $V$ without knowing $Q$.
+Poor rows remain in the list. Their identification by the
+hidden suffix is used only to bound its size.

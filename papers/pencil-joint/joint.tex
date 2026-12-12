@@ -1,0 +1,110 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/e26d252bd6e32a4bbe00bf7e927c94cf04f8a73d/research/pencil_joint_20261212/#1}{#2}}
+\title{The cost of saving memory twice}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries The cost of saving memory twice\par}
+\textit{Anonymous\hfill December 2026}
+
+In a synthetic model of index-calculus relation collection,
+a sampler must certify one fixed incidence difference. We price
+both peak memory $M$ and the bits $S$ passed from the first
+stream to the next. Reducing the peak forces more information
+to survive the switch, even for policies with only a mean peak
+constraint.
+
+\head{1. Joint theorem}
+Use §2 with the terminal scan, odd prime field size $p$,
+installation price $h$, receipt price $g$ and local costs in
+§§30--36. For fixed rational $\beta>1$ and $0<C<6/2^{4/3}$,
+with natural logs unless marked, put
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad A=\log L,
+ \quad\eta=q^{-\beta},\quad T=\beta L+\log 2,\quad\delta=\eta^{1/3}.
+\]
+Take $g\delta/L\to\infty$. Require failure at most $\eta$,
+every bill at most $3h+gp(T+C\delta)$ and unconditional mean
+at most $3h+gp(2A-\tfrac32\log A+D)$.
+Put $\mu=\sqrt A/L$, $\mathcal H=p\mu\log(1/\mu)$.
+
+For sufficiently large fixed $D$ and fixed $1\le b_*\le c_0D$,
+for all sufficiently large $p$ we obtain
+\[
+ \boxed{\begin{aligned}
+ \E M\le p/b_* &\ \Longrightarrow\
+ \E S\ge c_1\mathcal H\exp(-D+c_2 b_*),\\
+ \text{one policy has}\quad M&\le p/b_*,\quad
+ S\le C_1'\mathcal H\exp(-D+C_2' b_*)\quad\text{always}.
+ \end{aligned}}
+\]
+All factors are positive and independent of $D,b_*$. The onset
+may depend on both. This brackets both the optimal mean switch
+size and the best switch cap for either peak constraint.
+The logarithmic penalty is sharp in order only.
+
+\head{Proof guide}
+We combine and extend the early transcripts of
+\href{https://github.com/isogeny-labs/crypto/pull/7973}{the peak study}
+and the missing-set argument of
+\href{https://github.com/isogeny-labs/crypto/pull/7966}{the scan study}.
+Sections 11--20 handle structured early evidence and correlated
+budgets. We reproduce the timing and storage arguments for
+completeness and combine the constructions in §§35--36.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Pruning.lean}{Lean proof}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Replay}
+\input{access}
+\input{lower}
+\input{controls}
+\input{trap}
+\input{deficits}
+\input{unseen}
+\input{combine}
+\input{transcript}
+\input{short}
+\input{posterior}
+\input{spectrum}
+\input{deletion}
+\input{sample}
+\input{marks}
+\input{residual}
+\input{count}
+\input{randomcut}
+\input{integrated}
+\input{mixture}
+\input{strict}
+\input{overview}
+\input{safeguards}
+\input{policies}
+\input{lift}
+\input{exposure}
+\input{span}
+\input{risk}
+\input{means}
+\input{ledger}
+\input{pipeline}
+\input{directory}
+\input{traverse}
+\input{output}
+\input{switch}
+\input{tradeoff}
+\end{document}

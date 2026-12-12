@@ -1,0 +1,41 @@
+\page{17}
+\head{17. Count codes after fixing the early transcript}
+Fix $a$, coins and an eligible early transcript as in §14.
+For each template of size below $p/10000$, the union
+$J_*\cup K(Z)$ has size at most
+$64p/10^7+8p/10000<p/1000$ by §13. Thus fewer than
+$p/1000$ first edges have a label there.
+The expected number of these edges in $Q$ is below $m_0/100$.
+A swap changes the count by at most one. By §14 the chance of
+more than $m_0/4$ is $\exp(-\Omega(m_0))$. The same bound
+holds simultaneously over the templates after changing the
+constant in the exponent.
+
+On the events in §16 at most $p/r^3=o(m_0)$ sample edges
+are available. Every other one has its labels in $H_0$ except
+possibly $s$. Allowing for that label, at least $m_0/2$ sample
+edges have a label in $V$. A list of size at most $p r^{-1/25}$
+determined by the enhanced record must therefore cover them.
+
+\head{Why no charge for enumerating the early transcript?}
+With the early transcript fixed, the suffix used to draw $Q$
+is fresh. List every possible switch length and binary state,
+skipping impossible records and lists exceeding the size bound.
+For any one list the probability of hitting at least half the
+sample on this fresh tape is at most
+\[
+ 2^{m_0}(3r^{-1/25})^{m_0/2}
+\]
+by specifying slots in a uniform sample without replacement
+from $P\ge .49p$ items. The counting law is unconditional on
+the switch record. By §3 there are $O(1+pq)$ possible lengths.
+Multiply by that number and by $2^{1+m_0\log_2 r/100}$ for
+all short messages, even allowing free boundaries.
+The product is $\exp(-\Omega(m_0\log r))$.
+
+This bound and the simultaneous estimates are uniform in the
+fixed early transcript. Average over transcripts, then coins
+and sum. There is no need to transmit the transcript or union
+over its values. Only §10 paid for pairs of short states.
+Granting the decoder the actual hidden prefix instead would
+destroy the distinction between lucky hits and reliable ones.
