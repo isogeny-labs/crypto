@@ -232,7 +232,13 @@ The discriminant is \((v-1)^4(v^2+4v-4)\). Since \(c_R\ne0\), the equation rules
 v=\frac{h+8/h}{2}-2,\qquad z=\frac{h-8/h}{2},\qquad
 c_R=\frac{v^3-v+(v-1)^2z}{2},\qquad b_R=v c_R.
 \]
-Every such target occurs on this integral parameter line after excluding the singular parameters. Over its coefficient ring with two and three inverted, regularity of the evaluation maps at the generic conductor point gives the transport as a rational family whose entries specialize at generic \(B\) for each admissible parameter. The identity \(\operatorname{tr}^2=4\) on the integral family therefore makes the trace a single constant, and the certified F7 specialization fixes the sign at plus two. The nonscalar product has a one-dimensional fixed space. The half-period symmetry gives the rank in residue four, and the other four ranks come from residue zero and duality. This classifies all generic ranks at doubled order six. The initial defects can still vary in principle, and the complete formulas below concern the certified fixtures.
+Every such target occurs on this integral parameter line after excluding the singular parameters. Over its coefficient ring with two and three inverted, regularity of the evaluation maps at the generic conductor point gives the transport as a rational family whose entries specialize at generic \(B\) for each admissible parameter. The identity \(\operatorname{tr}^2=4\) on the integral family therefore makes the trace a single constant, and the certified F7 specialization fixes the sign at plus two. The nonscalar product has a one-dimensional fixed space. The half-period symmetry gives the rank in residue four, and the other four ranks come from residue zero and duality. This classifies all generic ranks at doubled order six. The initial defects in residues two and three remain to be classified across targets.
+
+### The first order-six defect
+
+For \(N=6\) the initial defect in residue one is universally one. The certificate uses the parameter \(h\) of the order-twelve family above. It gives a primitive vector of polynomials in \(h\), partitioned into three degree-four coefficient rows of base degree five. The verifier checks the three norm-annihilation identities and the sum of their products by the three coordinates, all over \(\mathbb Z[h]\) after clearing the Tate parameter denominators. The norm used here is the product over the two ordinates of \(uX^2+vX+w(y-b_R)\), divided by \(X\), with the target at \(X=0\). This is the target-conditioned cubic norm in the Tate section coordinates.
+
+Primitivity means that the vector is nonzero over the function field of the parameter line in every characteristic. The degree-four and degree-five kernel dimensions are constant on the nonsingular order-twelve locus, so those kernel spaces form vector bundles there. Rank of their multiplication map can only drop on specializing \(h\). The generic witness gives \(\delta_1\ge1\) everywhere, and \(r_1=1\) gives the upper bound. The half-period injection also gives \(\delta_4=1\). Hence \(\mathcal E_1\) and \(\mathcal E_4\) are trivial lines for every target of doubled order six. This proves \(\delta_{1+6k}=\delta_{4+6k}=k+1\) universally. [Integral witness verifier](order_six_initial.py) · [Factored witness](order_six_witness.json).
 
 ## Complete examples over F7, F11 and F13
 
@@ -266,6 +272,7 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     python3 endpoint.py
     python3 order_five.py
     python3 order_six.py
+    python3 order_six_initial.py
     python3 sweep.py | /tmp/semaev-betti --square-sweep > /tmp/semaev-square.csv
     python3 transport.py
     /tmp/semaev-betti --square-sweep < order-panel-fixtures.csv > /tmp/semaev-order-panel.csv
