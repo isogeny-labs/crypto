@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty and thirty-six. The transport trace is universal at doubled orders two through forty-five and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty, thirty-six and forty-two. The transport trace is universal at doubled orders two through forty-six and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -367,7 +367,7 @@ The certificate was checked at every level from two through thirty. Residues wit
 
 The reduced replays certify every doubled order from thirty-one through forty-one. The reductions leave 152 cusp and residue pairs at order thirty-six, 180 at order thirty-eight, 380 at order thirty-nine, 189 at order forty and 420 at order forty-one. The trace is two at order thirty-six and differs from two at each other order in this range, where it excludes slope-one defects in every admissible characteristic.
 
-Doubled orders forty-three, forty-four and forty-five passed 462, 230 and 506 cusp and residue checks, respectively. Their traces differ from two in every admissible characteristic, so these orders have no slope-one defects.
+Doubled orders forty-three through forty-six passed 462, 230, 506 and 264 cusp and residue checks, respectively. Their traces differ from two in every admissible characteristic, so these orders have no slope-one defects.
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -894,4 +894,17 @@ For residues four, five and six the potential pole at the origin cancels. The re
 
 At an odd half, take \([2]B=\alpha\) and set \(U=B-[11]\alpha\). Then \([2]U=T=[21]\alpha\). In the same normalized model, write \(s=x(U)\) and \(Y=y(U)y(\alpha)\). The duplication formula gives \(s^2=b\) and \(Y^2=b(a+2s)(1+a+b)\). For residue \(j\), the steps from \(j+2\) through \(20-j\) lie between two zero weights. Evaluate their regular product on \((-1,1)^{\mathsf T}\) using the abscissae of \(U+[11-i]\alpha\) and of their doubles. The two zero-weight matrices make the arc vanish if the resulting first coordinate vanishes. The other arc has the same vanishing after translation by \(T\). Each adjacent pole pair has at most a simple pole, so both arcs cancel the corresponding orders.
 
-The exact odd-half replay clears denominators and works in the two-element basis \(1,Y\), reducing products by the ordinate equation. It verifies divisibility of each coefficient of the first coordinate by the primitive order-forty-two polynomial after substituting \(b=s^2\). The weight denominators are units at the indicated regular steps. In residues five and six the verified vanishing removes every possible pole. The transport product is constant on the complete curve and commutes with the nonconstant family of step matrices. Its trace two and determinant one force the identity. These two residues and their half-period and dual partners therefore have rank two in every admissible characteristic. The exact odd-half check in residue four is in progress. [Odd-half replay](order_forty_two_odd.py)
+The exact odd-half replay clears denominators and works in the two-element basis \(1,Y\), reducing products by the ordinate equation. Reflection reverses the weights and sends \(Y\) to \(-Y\). Separate the path matching polynomial according to whether a matching uses the central edge. If \(u,v\) are the two consecutive values for the first half and \(n_0,d_0\) are the middle weight's numerator and denominator, the cleared expression is
+\[
+d_0\,u(Y)u(-Y)-n_0\,v(Y)v(-Y).
+\]
+The replay checks its divisibility by the primitive order-forty-two polynomial after substituting \(b=s^2\). The weight denominators are units at the indicated regular steps. The three verified vanishing identities remove the remaining poles in residues four, five and six. The transport product is constant on the complete curve and commutes with the nonconstant family of step matrices. Its trace two and determinant one force the identity. Reflection and half-period symmetry now give all ranks at every admissible doubled-order-forty-two target. [Odd-half replay](order_forty_two_odd.py).
+
+The four initial square checks above give generic vanishing in residues three through six. Together with the universal vanishing in residues zero through two, the paired-bundle bounds give \(\mathcal E_j=\mathcal O(-1)^2\) and \(\mathcal E_{41-j}=\mathcal O^2\) for \(0\le j\le6\) on the generic characteristic-zero level. The half-period modification gives \(\mathcal O\oplus\mathcal O(-1)\) at their half-period partners. Combining these splittings with the trivial middle lines gives, for \(n=42k+j\), the generic table
+\[
+\begin{array}{c|cccccc}
+j&0\!-\!6&7\!-\!13&14\!-\!20&21\!-\!27&28\!-\!34&35\!-\!41\\
+\delta_n&2k&k+1&2k+1&2k+1&k+1&2k+2.
+\end{array}
+\]
+Upper semicontinuity and the universal rank-two bound make the upper dual bundles trivial everywhere. Thus only residues \(3,4,5,6,24,25,26,27\) can differ at a special target. For each \(j=3,4,5,6\), the initial defect \(\delta_j\), and when positive the defect \(\delta_{j+42}\), distinguish the possible rank-two changes by the paired-residue and half-period formulas above.

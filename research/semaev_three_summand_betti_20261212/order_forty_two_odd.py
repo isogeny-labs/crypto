@@ -45,18 +45,19 @@ def verify(residues):
         r0, r1 = right
         return l0*r0 + ordinate_product_square*l1*r1, l0*r1 + l1*r0
 
+    def norm(value):
+        even, odd = value
+        return even**2 - ordinate_product_square*odd**2
+
     level = substitute_b(primitive_level())
     for residue in residues:
         center_numerator, center_denominator = abscissa(2*residue+1)
-        first, second = (-one, zero), (one, zero)
-        for index in range(residue+2, 21-residue):
-            offset = 11-index
+
+        def weight(offset):
             if offset == 0:
                 x_even, x_odd, x_denominator = s, zero, one
             else:
-                (x_marked, x_marked_denominator), (rho, rho_denominator) = point(abs(offset))
-                if offset < 0:
-                    rho = -rho
+                (x_marked, x_marked_denominator), (rho, rho_denominator) = point(offset)
                 # The ordinate of the translating point is rho times the marked ordinate.
                 slope_denominator = rho_denominator**2*(s*x_marked_denominator-x_marked)**2
                 slope_even = b*(a+2*s)*rho_denominator**2 + marked_ordinate_square*rho**2
@@ -71,11 +72,19 @@ def verify(residues):
             denominator = ((x_even*center_denominator-x_denominator*center_numerator)*below,
                            x_odd*center_denominator*below)
             common = reduce(lambda left, right: left.gcd(right), numerator+denominator, zero)
-            numerator = tuple(entry//common for entry in numerator)
-            denominator = tuple(entry//common for entry in denominator)
+            return tuple(entry//common for entry in numerator), tuple(entry//common for entry in denominator)
+
+        first, second = (-one, zero), (one, zero)
+        for offset in range(9-residue, 0, -1):
+            numerator, denominator = weight(offset)
             left, right = multiply(denominator, first), multiply(numerator, second)
             first, second = tuple(-x-y for x, y in zip(left, right)), left
-        assert all(not entry % level for entry in first), residue
+        # Reflection reverses the weights and conjugates the ordinate product.
+        # Split the path matching polynomial by the use of its middle edge.
+        (middle_numerator, numerator_odd), (middle_denominator, denominator_odd) = weight(0)
+        assert not numerator_odd and not denominator_odd
+        condition = middle_denominator*norm(first) - middle_numerator*norm(second)
+        assert not condition % level, residue
         print(f"Verified the exact odd-half path in residue {residue}.", flush=True)
 
 
