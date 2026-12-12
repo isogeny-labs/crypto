@@ -1,0 +1,11 @@
+terms=16 denominator=16 assignments=177147 sparse=101088 diagonal=2048
+means_times_256=[65536, 491520, 1474560, 2211840, 1658880, 497664] uncentered_empty_times_256=344064
+counterexample x=[0, 3, 0, 0] reciprocal=77367/747881 response=44/128
+counterexample x=[1, 1, 1, 0] reciprocal=89995/747881 response=56/128
+counterexample x=[0, 1, 3, 0] reciprocal=86428/747881 response=52/128
+counterexample x=[1, 1, 0, 1] reciprocal=88023/747881 response=56/128
+counterexample x=[0, 0, 3, 1] reciprocal=78880/747881 response=60/128
+counterexample x=[0, 1, 0, 3] reciprocal=80512/747881 response=52/128
+counterexample x=[0, 0, 1, 3] reciprocal=74936/747881 response=60/128
+panels=256 failures=161 low=22 low_failures=7
+supplement inclusion_checks=15 fail_four=9 retained=4 failures=0
