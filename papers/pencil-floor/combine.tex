@@ -1,0 +1,49 @@
+\page{08}
+\head{8. What an early switch costs}
+For $B\le x\le F$, the event $X\le x$ depends only on private
+randomness, the first coefficient and the first tape. We can pad
+unused tapes and define $X$ even if the policy finishes at once.
+Intersect this event with the count bound of §7. The second
+coefficient is still uniform, so with probability at least
+\[
+ c_3 r^2 e^{-2x}\big(\Pp(X\le x)-\varepsilon_p\big)
+\]
+the first block is that short and both gaps remain for the actual
+second coefficient. This uses a fixed longer prefix, never a coupon
+law conditional on the length. On a valid interval such gaps trap
+the component even after completing the second matching.
+Charging invalid intervals, early completion and (2) separately,
+we obtain
+\[
+ \Pp(Y>H)+\varepsilon_p\ \ge\
+ c_4 e^{-2(x-B)}\Pp(X\le x). \tag{4}
+\]
+Here and below negligible errors may increase. Equation (4) trades
+shorter first blocks against longer second ones. For example,
+leaving by $B$ with constant probability forces order $A$ expected
+extra second draws in units of $p$ above $B$ on long histories.
+
+\head{Integrating the penalty}
+Take $x=F-z$, $0\le z\le\Delta$. Since $e^{2\Delta}=A$ and
+$\Pp(Y>H)\le P_F/(9A)$, (4) gives
+\[
+ \Pp(X\le F-z)\le \min\{1,C(1+P_F)e^{-2z}\}.
+\]
+Integrating in $z$ costs at most $O(1)+\tfrac12\log(1+P_F)$
+by splitting at half the logarithm of the prefactor. This bounds
+$\E[(F-X)_+-(B-X)_+]$. The estimate needs no simultaneous
+concentration over a continuum of times.
+
+Take $G=F$ for our information rule.
+By (1), the total normalized excess is at least $\E[X+Y]-o(1)$.
+Expand around $G,B$, use (3) and charge the additional deficit
+above only for ordinary access. Thus
+\[
+ \frac{W-3h}{gp}\ge
+ G+B+\tfrac89 P_G-\tfrac12\log(1+P_G)-O(1).
+\]
+The surplus function is bounded below and tends to infinity.
+This proves the mean lower bound uniformly even if the
+long histories carry substantial conditional expenditure.
+Any policy within $O(gp)$ of the prescribed bound must have
+$P_G=O(1)$ and hence $\E[|X-G|+|Y-B|]=O(1)$.

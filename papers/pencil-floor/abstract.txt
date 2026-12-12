@@ -1,0 +1,14 @@
+Title: Peak memory for one relation under a deadline
+Author: Anonymous
+Category: math.PR
+Keywords: relation collection, space bounds, sequential sampling, finite fields
+
+A sampler must certify one incidence difference using observed rows
+from random matchings. It commits the edges before a paid terminal
+scan by an independent verifier. Under simultaneous reliability and
+deadline constraints we derive matching orders for expected and
+worst-case peak sampler space. We obtain a uniform interpolation
+when a separate mean work constraint is added. The converse prices
+unsupported claims after accounting for untouched endpoints. The
+construction retains endpoint hits while activating groups of
+constants in stages.

@@ -1,0 +1,52 @@
+\page{12}
+\head{12. Expose the two sums in order}
+Write $a(x)=a-x$ and likewise for $b,c$. Let $W_1$ include all
+labels incident to first grants and $t$. Define $W_2$ from the
+second grants in the same way. Set $U=\{s,a(s)\}$ and
+$V=U\cup b(U)$. Assume $a(s)\ne t$.
+If $b\notin U+W_1$, then $b(U)$ misses $W_1$, so $V$ excludes $t$
+and is closed under the first grants and even the full second
+matching. If also $c\notin V+(W_1\cup W_2)$, the set
+$V\cup c(V)$ excludes $t$ and is closed under both old grants
+and the complete last matching. Indeed $c(V)$ meets neither old
+support. Thus no certificate using just these grants can succeed.
+
+\begin{center}
+\begin{tikzpicture}[scale=.85]
+\draw[sea,very thick] (0,0)--(1.7,0);
+\draw[ink] (0,0)--(-1.7,0) (1.7,0)--(3.4,0);
+\foreach \x in {-1.7,0,1.7,3.4}{
+\draw[rust,thick] (\x,0)--(\x,1.6);
+\fill[ink] (\x,0) circle (2.8pt);
+\fill[rust] (\x,1.6) circle (2.8pt);}
+\node[below] at (0,0) {$s$};
+\node[below] at (1.7,0) {$a(s)$};
+\node[right] at (4,1.6) {$c(V)$ has no old edges};
+\node[right] at (4,0) {$V$ uses at most four labels};
+\end{tikzpicture}
+
+\small Possible moves with distinct labels. Coincidences only shrink the sets.
+\end{center}
+
+The \src{proof/Reflection.lean}{Lean proof} checks the reachability
+implication for arbitrary supported moves and counts the two
+exceptional lists, allowing repetitions. The first has length
+$2|W_1|$ and can be fixed before $b$, the second length
+$4(|W_1|+|W_2|)$ before $c$. For this exposure define grants
+locally on each record even if a later sum will be bad.
+
+\head{A quantitative lower tail}
+On $M\le B_0$ outside §10's exception each support has size
+at most $w=5+2\lceil n/p\rceil m$. Bound the first exceptional sum
+together with $|W_1|\le w$ before seeing $b$. Bound the second
+together with both size tests before seeing $c$. Their total
+probability is at most $10w/p$. The size tests use only records
+already available. For instance an allocation of extra scratch space
+on just one final sum could bias that sum conditional on a peak test. We never assume a fresh sum conditional on
+$M\le B_0$. By §§3 and 11, uniformly in $B_0$ and policy,
+\[
+ \boxed{\Pp(M\le B_0)\le O_\beta\big(L(B_0+\log^2 p)/p\big)
+          +O(q^{-\beta(4/3-\log 3)}) .}\tag{6}
+\]
+Taking $B_0$ a sufficiently small constant times $p/L$ gives
+$\E M=\Omega(p/L)$. This includes mixtures and early failure.

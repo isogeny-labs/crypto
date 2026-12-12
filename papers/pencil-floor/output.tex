@@ -1,0 +1,44 @@
+\page{29}
+\head{29. Reconstruct and commit once}
+At a scheduled check start depth-first search at the chunk or
+singleton of $s$. Mark on first visit. Advance the current
+cursor before descending to an unvisited neighbor and store
+the reverse port there. Upon exhausting a vertex, use its
+incoming port to return to its parent, or finish at the root.
+This realizes the usual next-neighbor search of
+\href{https://arxiv.org/abs/1810.07259}{Choudhari, Gupta and
+Sharma, §2} using implicit neighbors. Cursors never decrease,
+so each check costs $O(p)$ steps including clearing.
+No recursion or separate stack of labels is used.
+
+\head{From the target to the source}
+Upon finding the target vertex, begin at the original $t$.
+Within the current chunk follow its internal path to the stored
+entry label, then traverse the parent edge backwards. Continue
+until reaching the root, where the internal destination is $s$.
+A singleton needs no internal step. This also covers $s,t$ in
+one chunk. Emit each traversed edge in reverse orientation,
+with sign relative to representative order. Each term is
+$e_{\rm next}-e_{\rm current}$ on the backwards walk, so
+the sum is $e_s-e_t$. The parent chain is simple and its chunks
+are disjoint. At most $p-1$ terms are emitted in $O(p)$ work.
+
+Output begins only upon irrevocable success of the internal
+test. Use a constant number of word registers and a write-only
+stream ending with a delimiter. Count movement of every term.
+If the sampler must buffer the explicit list of label pairs,
+add $O(l\log p)$ bits for $l$ terms, up to $O(p\log p)$.
+If encoded buffering is permitted the starting label and a
+sequence of colors suffice in $O(l+\log p)$ bits. These are
+implementation bounds. The peak converse already applies
+before output in either variant.
+
+\head{Independent checker}
+Store the frozen list and requests by color and product.
+Check labels, sum, distinct roots, sign and coefficients.
+Scan the trace once, supplying matching positions and rejecting
+any unfilled request. Check the accumulated vector at all labels.
+For our simple path this uses $O(p+N)$ work, $O(p)$ verifier
+words and $O(1+N)$ sealed trace words including installations.
+Bill the trace writes, verifier storage and independent check.
+None is accessible as scratch space to the sampler.
