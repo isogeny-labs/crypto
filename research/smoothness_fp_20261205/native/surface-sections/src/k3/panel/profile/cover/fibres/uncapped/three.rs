@@ -4,6 +4,7 @@ mod emit;
 mod recover;
 mod split;
 pub(in crate::k3::panel) mod two;
+pub(in crate::k3::panel) mod triples;
 
 fn weight(q: Pt) -> usize {
     if q.y == 0 {
