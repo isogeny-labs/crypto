@@ -8,7 +8,7 @@ coordinate-only predictors, and a precomputed batch decomposition table, all wit
 and exact group-law checks.
 
 - `REPORT.md` — mechanisms, matched measurements, falsification, and the remaining gap.
-- `native/` — Rust crate; `cargo test --release` 10/10, `cargo run --release` all hard checks pass.
+- `native/` — Rust crate; `cargo test --release` 11/11, `cargo run --release` all hard checks pass.
 - `native/runs/` — raw JSON and complete console output.
 - `pipeline.svg` — visual summary.
 

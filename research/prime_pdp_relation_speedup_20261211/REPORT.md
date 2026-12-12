@@ -115,10 +115,10 @@ higher-coverage box or a lower per-entry setup average. The next discriminating 
 
 ## 3. Evidence and reproduction
 
-Native crate: `research/prime_pdp_relation_cost reduction_20261211/native/`.
+Native crate: `research/prime_pdp_relation_speedup_20261211/native/`.
 
 ```
-cargo test --release   # 10/10 arithmetic/oracle tests pass
+cargo test --release   # 11/11 arithmetic/oracle tests pass
 cargo run --release    # all hard checks pass
 ```
 
