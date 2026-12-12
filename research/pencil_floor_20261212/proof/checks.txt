@@ -1,0 +1,7 @@
+PASS                      8 thm   0 trusted  research/pencil_floor_20261212/proof/Reflection.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Reflection.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reflection.prices' depends on axioms: [propext]
+replaying Reflection with --fresh
+leanchecker --fresh -v Reflection exited 0
+53081545816c6a95ec19c1bbf7df2d539fe79c2252d192b4b7c5b0e5a598fb3b  Reflection.lean
