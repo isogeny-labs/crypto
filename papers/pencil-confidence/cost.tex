@@ -1,0 +1,50 @@
+\page{12}
+\head{12. What is cheaper at the same confidence?}
+Use immutable sequential polynomial receipts. Exact independent
+constant draws cost $g\ge1$ each. Drawing and installing a fresh
+coefficient costs $h\ge1$ each, even on a repeated value. These
+are external prices. A word holds a field element, counter or address
+for the horizon. Charge unit arithmetic, comparisons, tests, branches
+and word traffic. The direct policy at cap $m$ takes all $m$ receipts.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{ll}
+\hline
+Stage & Charge or bound\\ \hline
+Sampling & $gm+h\lceil m/L\rceil$ reused, $(g+h)m$ fresh\\
+Setup & $O(p)$ square table, inverse of two, arrays and queue\\
+Scan & $O(m)$ reads, bounds, schedule and root checks\\
+Graph & $O(m+p)$ arc writes, traversal, rank and parents\\
+Output & $O(p)$ reconstruction, rereads and independent check\\
+Peak & $O(m+p)$ words including source receipts\\ \hline
+\end{tabular}
+\end{center}
+Store $v$ at square index $v^2$ for every label, with empty flags.
+Reject zero or absent discriminants $b^2-4u$. Otherwise use
+$(b\pm v)/2$, check order, sum and product, and write both arcs
+with signs and indices. Search all components by breadth first traversal
+starting with $s$. Count components for rank. Trace the parent path,
+reread original receipts, check indices and distinct roots again,
+accumulate signed differences independently and compare all coordinates.
+Charge failures even if nothing is returned. No earlier prefix can
+exceed the success of the whole prefix.
+
+For an explicit price comparison assign the same fixed positive
+word-service prices $d$ per scanned record and $v$ per valid edge
+including both arcs and their full traversal. This is a declared
+billing model for these bounded operations. The remaining per-vertex,
+setup and output charges are $O(p)$ at fixed rates. Since validity
+is independent Bernoulli $q$, put $b_*=g+d+qv$. At fixed prices
+the expected capped totals are $b_*m+h\lceil m/L\rceil+O(p)$ and
+$(b_*+h)m^{\rm fr}+O(p)$. For hard charges replace $q$ by one
+in the edge bill. All-valid prefixes are possible.
+
+Let $\beta=\lim m/(p\log p)$ from §1 and §9 and let
+$\alpha=a$ for the fresh target, $1+a$ for fresh full rank.
+Reuse wins to leading order exactly for $h>b_*(\beta/\alpha-1)$
+under the expected billing model. Reverse the inequality for a loss.
+At equality retain the actual difference of the displayed bills,
+including setup and output if within $O(p)$. For example at $a=1/2$
+the target threshold is $3b_*$. A positive refresh saving per
+accepted row can still lose on total cost.

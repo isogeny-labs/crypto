@@ -1,0 +1,52 @@
+\page{13}
+\head{13. Stopping early and interpreting the budgets}
+The following diagram orders the regimes at exponent one. Positions
+are schematic, since both thresholds depend on the chosen goal.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[rust!10] (0,0) rectangle (4,1.2);
+\fill[sea!10] (4,0) rectangle (9.2,1.2);
+\fill[ink!7] (9.2,0) rectangle (15,1.2);
+\node at (2,.6) {fourth block};
+\node at (6.6,.6) {late third block};
+\node at (12.1,.6) {early third block};
+\draw[thick,->] (0,0)--(15.55,0);
+\foreach \x/\lab in {0/0,4/H,9.2/A}{\draw (\x,-.1)--(\x,1.22);
+\node at (\x,-.38) {$\lab$};}
+\node at (14,-.42) {allowed $c$};
+\end{tikzpicture}
+\end{center}
+For example $H_T<c<H_F$ forces a fourth block under the full
+requirement, while a target-only procedure suffices within three.
+The two policies have the same one-draw valid fraction.
+
+For an early-stopping comparison keep the matched cap, testing at
+$p,2p,4p,\ldots$ up to that cap and at the cap itself. Retain the
+prefix and charge every repeated search. The success event is
+unchanged by monotonicity, and total search work is linear in $p$
+plus the final consumed prefix by geometric summation.
+If $N$ attempts are taken, expected draw cost is
+$g\E N+h\E\lceil N/L\rceil$ under reuse or $(g+h)\E N$ fresh.
+These expectations also have exact finite formulas: charge each
+increment between successive checkpoints, including coefficient
+increments, times the previous unfinished mass from §11.
+
+At fixed prices both reused goals require expected order $p\log p$
+under this policy, since the first block fails with probability
+at least $1-1/p$. Fresh full rank also has this order: at half
+$p\log p$ the expected isolated count diverges and its variance
+divided by the squared mean vanishes by §11. Fresh target search
+instead costs expected order $p$. Indeed expected rank increments
+equal $q\,\Pp(T>i)$ after $i$ draws by symmetry and independence,
+so summing gives $\E T=(p-1)/q=2p$. Doubling takes at most $p+2T$.
+An endpoint remains isolated through $p$ draws with probability
+bounded below. No leading price threshold for adaptive work is
+inferred from the fixed-cap threshold.
+
+The proofs concern an abstract incidence certificate. No transfer
+to cryptographic recovery, measured running time or a generic
+discrete-logarithm comparison follows.
+
+\small Background on Poisson splitting: A. Frieze and M. Karoński,
+\href{https://www.math.cmu.edu/~af1p/BOOK.pdf}{\emph{Introduction to Random Graphs}},
+Lemma 10.2. All fixed-horizon comparisons charge the actual budget.

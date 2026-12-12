@@ -1,0 +1,49 @@
+\page{04}
+\head{4. Why only nearby shifts matter on ordinary configurations}
+After two distinct coefficients call the $K$ missing edges cuts and
+the resulting $K+1$ path components pieces. For any nonempty proper
+union $S$ of pieces let $m=\min(|S|,p-|S|)$ and
+$d_b=|S\setminus(b-S)|$. A new attempt bridges this partition with
+probability $d_b/p$. A failed target test is equivalent to survival
+of some separating union with no bridge. For full rank allow all
+proper unions. This follows by taking the component containing one
+unconnected vertex. The equivalence holds after any number of draws.
+
+Fix an integer $R\ge1$, $R=o(p)$. Call a list ordinary if every
+residue boundary gap in §2 from the missing cuts is separated from
+every other by more than $100R$, and two distinct unordered pairs
+of distinct boundary gaps have sums more than $20R$ apart in circular
+distance, with one exception. Sums from two natural twin pairs
+$(e-h)/2,(e+h)/2$ need not be separated. For $k$ missing cuts the
+probability of exception conditional on their color counts is
+$O((k+1)^4R/p)$ for $k\le p/8$. Indeed after doubling, each forbidden
+comparison constrains a nonconstant linear form of the positions
+with coefficients of size at most two. Only two twin sums cancel
+identically. Expose all positions but one with nonzero coefficient.
+On the remaining parity grid each allowed location has probability
+$O(1/p)$. The proximity condition allows $O(R)$ positions, since
+$p$ is odd. Union bound gives the estimate.
+
+For a union its boundary consists precisely of the twin pairs for
+the cuts across which membership changes. Suppose $d_b\le R$.
+The two indicators on the residue circle differ at most $2R$ times
+under reflection. In the $2R+1$ labels on either side of each boundary
+the old indicator is constant on each side with opposite values.
+The reflected sequence must exhibit a jump in this strip, since
+otherwise at least $2R+1$ labels would disagree.
+The \src{proof/Budget.lean}{Lean theorem} \texttt{reflectedBoundary}
+checks this implication on an integer lift. Hence reflecting each
+boundary lands within $2R$ of another boundary. By separation this
+induces an involution. It cannot fix a boundary: reflection reverses
+the direction of its jump, and each half-strip contains an agreeing
+label. Thus the paired sums are within $2R$ of $b$. With only two
+boundaries they are twins. With more, the sum condition forces every
+pair to be twins. Consequently $b$ lies within $2R$ of zero or one.
+
+For signed representatives $|b|\le4R$ no edge can skip a cut and
+cross another one: all prefixes are nested intervals and reflecting
+moves each boundary relative to its twin by $|b-e|$, within disjoint
+strips. Exactly $|b-e|$ unordered pairs cross that cut by interval
+overlap. These disjoint bridge lists determine connectivity by
+collection of all required cuts. A zero list leaves a permanent gap
+within the block.
