@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/49aec2c60a3daff08a6859398dde7ad060012927/research/pencil_commitment_20261212/#1}{#2}}
+\title{The price of leaving the first pencil}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries The price of leaving the first pencil\par}
+\textit{Anonymous\hfill December 2026}
+
+For one synthetic index-calculus certificate, how many draws
+should be bought before the next pencil is known? The first and
+second blocks have the same leading length. Their next terms differ.
+Leaving the first too early can force a long second block even
+with fully adaptive decisions.
+
+\head{1. Joint price theorem}
+Fix a pair of distinct labels in an odd prime field of size $p$.
+Each pencil costs $h$ and each quadratic receipt costs $g$.
+Distinct roots supply a signed incidence row. Return a checked
+combination for the difference of the two prescribed labels.
+Minimize expected complete work with almost sure success.
+Put
+\[
+ q=h/(gp)\to\infty,\qquad q=o(\log p),\qquad
+ L=\log q,\quad A=\log L,\quad g=\Omega(A)
+\]
+in logical word units. Logarithms are natural.
+Under ordinary access the optimal expected bill is
+\[
+ \boxed{3h+gp\left(2A-\tfrac32\log A+O(1)\right).}
+\]
+The earlier \href{https://github.com/isogeny-labs/crypto/pull/7934}{first-order comparison}
+left a remainder $o(gpA)$. The new bound identifies a diverging
+correction and localizes both lengths for every policy within
+$O(gp)$ of optimal work.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{lll}
+\hline
+Information when leaving & First draws divided by $p$ & Second draws divided by $p$\\ \hline
+Ordinary & $A-\tfrac12\log A$ & $A-\log A$\\
+Paid preview control & $A-\log A$ & $A-\log A$\\ \hline
+\end{tabular}
+\end{center}
+Entries are centers with bounded mean absolute error.
+In the control both pencils are paid for up front, revealing the
+second coefficient before any draws. The optimal bill there is
+$3h+gp(2A-2\log A+O(1))$. Thus the missing information costs
+$\tfrac12 gp\log A+O(gp)$. Preview is outside ordinary access.
+
+The proof counts gaps on both sides of an endpoint before the
+second coefficient is seen. A matching policy uses whichever
+side offers the longer path. The result concerns only the
+specified incidence certificate and prices.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Commitment.lean}{Lean inequalities}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Replay record}
+\input{access}
+\input{trap}
+\input{deficits}
+\input{unseen}
+\input{combine}
+\input{walks}
+\input{lift}
+\input{contours}
+\input{ledger}
+\input{limits}
+\end{document}
