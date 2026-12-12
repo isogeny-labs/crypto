@@ -1,6 +1,6 @@
 # Lower-degree polynomial projection on Semaev section pencils
 
-**Standing** Written proof. Exact replay and independent review pending. [pcc:unverified]
+**Standing** Written proof and exact producer replay. Independent review and Lean formalization remain pending. [pcc:unverified]
 
 For \(m\ge3\), fix a nonsingular elliptic curve and a finite non-2-torsion target over a prime field of characteristic greater than three. Let \(b\ge m\), \(r=b-m+1\), and \(d=2r\). On a basepoint-free pencil of target-conditioned sections transverse to the monic-chart boundary, a polynomial unimodular change gives the universal remainder certificate a maximum row degree \(e_{\rm pencil}\) satisfying
 \[
@@ -41,3 +41,18 @@ c_2(G(e)) =
 The last class is nonzero for \(m\ge3\). Thus no such basis attains the integral average on the full chart. Larger degrees, methods with auxiliary variables, and costs of locating sufficient pencils remain open.
 
 The norm and residue input are from the preceding drafts. Polynomial row-reduced bases, vector-bundle splitting on the projective line, and Chern classes are classical. The result applies those tools to the target-conditioned norm quotient. Publication priority remains unverified. [Semaev norm](https://github.com/isogeny-labs/crypto/pull/7869) · [Projection pole](https://github.com/isogeny-labs/crypto/pull/7885).
+
+## Exact replay
+
+The dependency-free Rust checker selects four deterministic basepoint-free pencils over the synthetic model \(y^2=x^3+x+1\) with target \((0,1)\). A coprimality check of the two endpoint norms certifies basepoint freeness. It builds \(R_b\) by multiplication in the monic quotient and row-reduces by the algorithm above, without any roots as input. Across 36 arity/base cases it verifies the certificate transformation and its invertibility at every affine field point of each pencil. For split norm specializations it also constructs exact squarefree hit/miss pairs and compares with independent monic division. The measured maximum equals \(\lceil d/m\rceil\) in all 36 cases. At \(m=6,b=14\), it drops from 18 to 3. [pcc:unverified] [Pencil results](replay.csv).
+
+The multivariate diagnostic constructs the full homogeneous coefficient matrix for \(H^0(G(e))\) at the integral average in four small cases and solves its kernel exactly. In these fixtures the kernel itself is zero. The general Chern argument proves that there is no full basis at that degree. It allows nonzero rows in other parameters. [pcc:unverified] [Multivariate results](multivariate.csv).
+
+    rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes -D warnings replay.rs -o /tmp/semaev-pencil
+    /tmp/semaev-pencil > /tmp/semaev-pencil.csv
+    /tmp/semaev-pencil --global > /tmp/semaev-pencil-global.csv
+    diff -u replay.csv /tmp/semaev-pencil.csv
+    diff -u multivariate.csv /tmp/semaev-pencil-global.csv
+
+![Maximum raw coefficient degree before and after root-free polynomial row reduction on the six-summand fixture.](regularity.svg)
+
