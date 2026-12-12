@@ -1,0 +1,51 @@
+\page{02}
+\head{2. What the collector can do}
+Work over $\F$ for odd prime $p$. Before seeing any data fix
+distinct labels $s,t$. Pay $h$ to install a pencil and reveal its
+independent uniform coefficient $b$. Pay $g$ for each fresh uniform
+constant $u$ at the active pencil, yielding a receipt
+$X^2-bX+u$. Pay for the first purchase, failures and repetitions.
+No preview, choice of coefficient or return to an earlier pencil
+is allowed. Old receipts remain usable.
+
+A split receipt with distinct roots $i,j$ gives $e_i-e_j$ oriented
+by representative order. All other receipts fail. Since $i+j=b$
+and $ij=u$, the possible edges are the matching under
+$x\mapsto b-x$, excluding the fixed point. Each has a distinct
+constant, hence probability $1/p$ per draw. A valid output lists
+observed indices and signed contributions whose sum is independently
+checked against $e_s-e_t$. A path telescopes to this vector.
+Conversely a component indicator excludes any disconnected pair.
+Removing leaves shows that a spanning forest gives independent
+rows, hence rank equals $p$ minus component count. Full rank first
+means additionally requiring connectivity of the entire graph.
+
+\head{Three classes, one deadline}
+Adaptive policies choose draws and installations using the observed
+prefix and private coins. Precommitted schedules fix their sequence
+of block lengths independently of the stream. This includes mixtures,
+unequal, zero and infinite lengths. For a separate paid preview control,
+buy both first sums up front, learning both before any draws.
+Use them in their original order, with no return. The third
+sum remains hidden until purchased. All classes can stop early on
+success or report terminal failure at any time. A failed policy
+cannot resume. Require a deterministic work bound on every history
+and failure probability at most $\eta=q^{-\beta}$.
+The mean averages over \emph{all} histories. Prices $g,h\ge1$
+include the external source of uniform elements and immutable
+receipts. Internal word work is additional (§15).
+
+\head{What the deadline changes}
+The task is to minimize unconditional expected total work $W$
+for each information rule, subject to both constraints in §1.
+Use $I,N$ for the number of installations and draws. Count all
+purchases including discarded ones. Any retry must fit inside
+the same cap. For example, a rule waiting until one prescribed
+coupon appears has finite mean waiting time $p$, yet has positive
+probability of exceeding every finite draw allowance.
+
+Our proofs use independent tapes for the installation sums and
+each block of constants, filling unused tapes when necessary.
+A fixed prefix on such a tape has the ordinary coupon law.
+A prefix stopped on the first hit, even conditional on length $p$,
+already contains that coupon with certainty.

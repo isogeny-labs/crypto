@@ -1,0 +1,57 @@
+\page{06}
+\head{6. The common cost of filling gaps}
+Set
+\[
+ B=A-\log A,\qquad F=A-\tfrac12\log A,\qquad
+ \Delta=F-B=\tfrac12\log A .
+\]
+For any $0\le z\le B$ consider the first
+$\lfloor p(B-z)\rfloor$ draws from one of the first two streams,
+say the second. On each side of $s$ in a valid interval $U$
+there are at least $\lfloor d/2\rfloor$ edges of this color.
+The expected missing count among them is at least
+\[
+ \lfloor d/2\rfloor(1-1/p)^{\lfloor p(B-z)\rfloor}
+ \ge c_0 e^z
+\]
+for an absolute $c_0>0$, uniformly in $z$, because $e^B=L/A$.
+The variance bound in §3 shows that the probability of either
+side having no such gap is at most $2e^{-z}/c_0$.
+
+If the actual length $Y$ is at most $B-z$ and these gaps occur,
+the component of $s$ cannot leave $U$ even when every first-color
+edge is granted. Thus by (2)
+\[
+ \Pp(Y\le B-z)\le C e^{-z}+\Pp(X>H)+\varepsilon_p ,
+\]
+with a uniform negligible error $\varepsilon_p$.
+This argument also works with $X,Y$ interchanged, since it
+looks at fixed prefixes, regardless of which of $a,b$ the policy
+knew when switching. It applies even with preview.
+
+A stopped length cannot be inserted into the fixed-prefix formula.
+For example, stop at the first hit of a specified coupon. Given
+length $p$, that coupon is present with certainty. At a fixed
+length $p$ its absence probability tends to $e^{-1}$.
+
+\head{A quantitative balance}
+Let $D$ denote either $F$ or $B$ and put
+\[
+ P_D=\E[(X-D)_++(Y-B)_+],\qquad
+ M_B=\E[(B-X)_++(B-Y)_+] ,
+\]
+where $u_+=\max(u,0)$. Integrating both tail bounds gives
+\[
+ M_B\le O(1)+B(\Pp(X>H)+\Pp(Y>H))
+       \le O(1)+P_D/9. \tag{3}
+\]
+Here $H-D,H-B\ge9A$ eventually. The bound is uniform over
+policies. A scheme that economizes by spending far more on
+the other tape pays for that choice on exactly the histories
+where it happens.
+
+For preview, (3) already controls deficits at both target lengths.
+For ordinary access it remains to bound the extra deficit between
+$B$ and $F$. We next count, before revealing $b$, the proportion
+of possible second sums that leave gaps on \emph{both} sides
+of $s$ at a specified first length.

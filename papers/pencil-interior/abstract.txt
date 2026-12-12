@@ -1,0 +1,13 @@
+Title: Low mean work inside the deadline gap
+Author: Anonymous
+Category: math.PR
+Keywords: relation collection, adaptive sampling, optimal stopping, percolation
+
+In a model of purchased random matchings, one prescribed incidence
+difference must be certified by a deadline that excludes independent
+schedules. We identify the optimal adaptive mean through its second
+diverging correction. Waiting for one first-color edge at each
+endpoint restricts the horizontal span of any later separating
+circuit, protecting a cutoff even when a longer walk is incomplete.
+A separate advance-information control quantifies the cost of
+leaving before the next sum is known.
