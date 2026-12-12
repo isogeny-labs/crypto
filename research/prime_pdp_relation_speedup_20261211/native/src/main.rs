@@ -16,6 +16,37 @@ enum Model {
     Shift(u64),
 }
 
+/// First-hit shifted-box search. A box crossing p is evaluated as the two
+/// disjoint canonical intervals [shift,p) and [0,(shift+b0)%p), never as raw
+/// noncanonical abscissae.
+fn find_shift(curve: &Curve, r: Pt, m: usize, b0: u64, shift: u64) -> (bool, Stats) {
+    let p = curve.p;
+    let end = shift + b0;
+    let e = Engine::with_b(*curve, end.min(p));
+    let mut all = Stats::default();
+    let first = BoxSpec {
+        lo: shift,
+        hi: end.min(p),
+        sign: None,
+    };
+    let (found, st) = e.find_first_boxes(r, m, &vec![first; m]);
+    all.add(&st);
+    if found.is_some() {
+        return (true, all);
+    }
+    if end > p {
+        let second = BoxSpec {
+            lo: 0,
+            hi: end % p,
+            sign: None,
+        };
+        let (found2, st2) = e.find_first_boxes(r, m, &vec![second; m]);
+        all.add(&st2);
+        return (found2.is_some(), all);
+    }
+    (false, all)
+}
+
 fn eval_model_full(
     curve: &Curve,
     m: usize,
@@ -27,31 +58,25 @@ fn eval_model_full(
     let mut relations = 0u64;
     let mut all = Stats::default();
     for &r in targets {
-        let (count, st) = match model {
+        let (found, st) = match model {
             Model::Base => {
                 let e = Engine::with_b(*curve, b0);
-                e.count_general_semaev(r, m, &[])
+                let (ans, st) = e.find_first_general(r, m, &[]);
+                (ans.is_some(), st)
             }
             Model::Dilate(u) => {
                 let cu = dilated_curve(curve, u);
                 let ru = dilate_point(curve, u, r);
                 let e = Engine::with_b(cu, b0);
-                e.count_general_semaev(ru, m, &[])
+                let (ans, st) = e.find_first_general(ru, m, &[]);
+                (ans.is_some(), st)
             }
-            Model::Shift(shift) => {
-                let e = Engine::with_b(*curve, shift + b0);
-                let spec = BoxSpec {
-                    lo: shift,
-                    hi: shift + b0,
-                    sign: None,
-                };
-                e.count_general_boxes(r, m, &vec![spec; m])
-            }
+            Model::Shift(shift) => find_shift(curve, r, m, b0, shift),
         };
         all.add(&st);
-        relations += count;
-        if count > 0 {
+        if found {
             cov += 1;
+            relations += 1; // one first-hit relation per found target
         }
     }
     (cov, relations, all)
@@ -66,9 +91,9 @@ fn min_b(curve: &Curve, r: Pt, m: usize, bs: &[u64]) -> (Option<u64>, Stats) {
     let mut total = Stats::default();
     for &b in bs {
         let e = Engine::with_b(*curve, b);
-        let (count, st) = e.count_general_semaev(r, m, &[]);
+        let (ans, st) = e.find_first_general(r, m, &[]);
         total.add(&st);
-        if count > 0 {
+        if ans.is_some() {
             return (Some(b), total);
         }
     }
@@ -81,16 +106,9 @@ fn min_b_shift(curve: &Curve, r: Pt, m: usize, shift: u64, bs: &[u64]) -> (Optio
         if shift + b > curve.p {
             continue;
         }
-        let e = Engine::with_b(*curve, shift + b);
-        let spec = BoxSpec {
-            lo: shift,
-            hi: shift + b,
-            sign: None,
-        };
-        let boxes = vec![spec; m];
-        let (count, st) = e.count_general_boxes(r, m, &boxes);
+        let (found, st) = find_shift(curve, r, m, b, shift);
         total.add(&st);
-        if count > 0 {
+        if found {
             return (Some(b), total);
         }
     }
@@ -237,9 +255,9 @@ fn main() {
             let mut base_st = Stats::default();
             for &r in &targets {
                 let e = Engine::with_b(c, b0);
-                let (count, st) = e.count_general_semaev(r, m, &[]);
+                let (ans, st) = e.find_first_general(r, m, &[]);
                 base_st.add(&st);
-                if count > 0 {
+                if ans.is_some() {
                     base_cov += 1;
                 }
             }
@@ -252,9 +270,9 @@ fn main() {
                 for &r in &targets {
                     let ru = dilate_point(&c, u, r);
                     let e = Engine::with_b(cu, b0);
-                    let (count, st) = e.count_general_semaev(ru, m, &[]);
+                    let (ans, st) = e.find_first_general(ru, m, &[]);
                     st_all.add(&st);
-                    if count > 0 {
+                    if ans.is_some() {
                         cov += 1;
                     }
                 }
@@ -271,15 +289,9 @@ fn main() {
                 let mut cov = 0u64;
                 let mut st_all = Stats::default();
                 for &r in &targets {
-                    let e = Engine::with_b(c, shift + b0);
-                    let spec = BoxSpec {
-                        lo: shift,
-                        hi: shift + b0,
-                        sign: None,
-                    };
-                    let (count, st) = e.count_general_boxes(r, m, &vec![spec; m]);
+                    let (found, st) = find_shift(&c, r, m, b0, shift);
                     st_all.add(&st);
-                    if count > 0 {
+                    if found {
                         cov += 1;
                     }
                 }
@@ -522,6 +534,8 @@ fn main() {
             }
             let mut found = 0u64;
             let mut lookup_ok = true;
+            let mut lookup_adds = 0u64;
+            let mut same_found = true;
             let mut oracle_adds = 0u64;
             let mut oracle_quads = 0u64;
             let mut oracle_relations = 0u64;
@@ -531,16 +545,18 @@ fn main() {
                     let mut sum = None;
                     for &p in tuple {
                         sum = c.add(sum, Some(p));
+                        lookup_adds += 1;
                     }
                     lookup_ok &= sum == Some(r);
                 }
                 let fresh = Engine::new(c, m);
-                let (count, st) = fresh.count_general_semaev(r, m, &[]);
+                let (ans, st) = fresh.find_first_general(r, m, &[]);
                 oracle_adds += st.group_adds;
                 oracle_quads += st.quadratic_solves;
-                oracle_relations += count;
+                oracle_relations += ans.is_some() as u64;
+                same_found &= ans.is_some() == table.map.contains_key(&r);
             }
-            hard_ok &= lookup_ok && same_keys && dp_witness_ok;
+            hard_ok &= lookup_ok && same_keys && dp_witness_ok && same_found;
             let _ = writeln!(
                 report,
                 "batch p={} m={}: table entries={} build adds={} tuples={} | 8 targets found={} lookup_ok={} | per-target oracle adds={} quads={}",
@@ -556,6 +572,12 @@ fn main() {
                 same_keys,
                 dp_witness_ok
             );
+            let matched_table_adds = table_dp.stats.group_adds + lookup_adds;
+            let matched_ratio = if matched_table_adds > 0 {
+                Some(oracle_adds as f64 / matched_table_adds as f64)
+            } else {
+                None
+            };
             let table_cost = if table.map.is_empty() {
                 None
             } else {
@@ -577,8 +599,15 @@ fn main() {
                     .unwrap_or_else(|| "null".into()),
                 oracle_relations
             );
+            let _ = writeln!(
+                report,
+                "  matched batch (8 targets, one relation per found target): direct adds={} table DP+lookup adds={} ratio={} found-set-equal={}",
+                oracle_adds, matched_table_adds,
+                matched_ratio.map(|v| format!("{:.3}", v)).unwrap_or_else(|| "null".into()),
+                same_found
+            );
             batch_json.push(format!(
-                "{{\"p\":{},\"m\":{},\"table_entries\":{},\"build_group_adds\":{},\"tuples_enumerated\":{},\"targets\":8,\"found\":{},\"lookup_ok\":{},\"oracle_group_adds\":{},\"oracle_quadratic_solves\":{},\"oracle_relations\":{},\"table_cost_per_entry\":{},\"oracle_cost_per_relation\":{},\"dp_table_entries\":{},\"dp_table_group_adds\":{},\"dp_table_transitions\":{},\"dp_same_keys\":{},\"dp_witness_ok\":{}}}",
+                "{{\"p\":{},\"m\":{},\"table_entries\":{},\"build_group_adds\":{},\"tuples_enumerated\":{},\"targets\":8,\"found\":{},\"lookup_ok\":{},\"oracle_group_adds\":{},\"oracle_quadratic_solves\":{},\"oracle_relations\":{},\"table_cost_per_entry\":{},\"oracle_cost_per_relation\":{},\"dp_table_entries\":{},\"dp_table_group_adds\":{},\"dp_table_transitions\":{},\"dp_same_keys\":{},\"dp_witness_ok\":{},\"matched_table_group_adds\":{},\"matched_direct_group_adds\":{},\"matched_ratio\":{},\"matched_found_set_equal\":{}}}",
                 p, m, table.map.len(), table.stats.group_adds, table.stats.tuples_enumerated,
                 found, lookup_ok, oracle_adds, oracle_quads, oracle_relations,
                 table_cost.map(|v| v.to_string()).unwrap_or_else(|| "null".into()),
@@ -587,8 +616,59 @@ fn main() {
                 table_dp.stats.group_adds,
                 table_dp.stats.dp_transitions,
                 same_keys,
-                dp_witness_ok
+                dp_witness_ok,
+                matched_table_adds,
+                oracle_adds,
+                matched_ratio.map(|v| v.to_string()).unwrap_or_else(|| "null".into()),
+                same_found
             ));
+        }
+    }
+
+    // Matched batch scaling: identical target prefixes, one first-hit relation
+    // per found target, DP setup plus counted lookup verification.
+    let mut scaling_json = Vec::new();
+    for (p, a, b) in curves {
+        let c = Curve::new(p, a, b);
+        let pts: Vec<Pt> = (0..p).flat_map(|x| c.points_with_x(x)).collect();
+        for m in [2usize, 3] {
+            let e = Engine::new(c, m);
+            let table = build_decomposition_table_dp(&e, m);
+            let mut direct_prefix = 0u64;
+            let mut lookup_prefix = 0u64;
+            let mut found_equal = true;
+            for (i, &r) in pts.iter().take(64).enumerate() {
+                let fresh = Engine::new(c, m);
+                let (ans, st) = fresh.find_first_general(r, m, &[]);
+                direct_prefix += st.group_adds;
+                if let Some(tuple) = table.map.get(&r) {
+                    lookup_prefix += tuple.len() as u64;
+                }
+                found_equal &= ans.is_some() == table.map.contains_key(&r);
+                let n = i + 1;
+                if [1usize, 2, 4, 8, 16, 32, 64].contains(&n) {
+                    let table_total = table.stats.group_adds + lookup_prefix;
+                    let ratio = if table_total > 0 {
+                        Some(direct_prefix as f64 / table_total as f64)
+                    } else {
+                        None
+                    };
+                    let _ = writeln!(
+                        report,
+                        "batch-scale p={} m={} N={}: direct={} table={} direct/table={} found-equal={}",
+                        p, m, n, direct_prefix, table_total,
+                        ratio.map(|v| format!("{:.3}", v)).unwrap_or_else(|| "null".into()),
+                        found_equal
+                    );
+                    scaling_json.push(format!(
+                        "{{\"p\":{},\"m\":{},\"N\":{},\"direct_group_adds\":{},\"table_group_adds\":{},\"direct_over_table\":{},\"found_set_equal\":{}}}",
+                        p, m, n, direct_prefix, table_total,
+                        ratio.map(|v| v.to_string()).unwrap_or_else(|| "null".into()),
+                        found_equal
+                    ));
+                }
+            }
+            hard_ok &= found_equal;
         }
     }
 
@@ -652,7 +732,7 @@ fn main() {
     println!("{}", report);
     println!("HARD CHECKS: {}", if hard_ok { "PASS" } else { "FAIL" });
     let json = format!(
-        "{{\n  \"schema\": \"prime-pdp-relation-speedup/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"selection_panel\": [{}],\n  \"coverage_panel\": [{}],\n  \"holdout_panel\": [{}],\n  \"predictor_panel\": [{}],\n  \"tradeoff_panel\": [{}],\n  \"batch_panel\": [{}],\n  \"rank_panel\": [{}],\n  \"notes\": [\"direct PDP box-selection and batch-table measurements; no external asymptotic papers; no speed or asymptotic claim\"]\n}}\n",
+        "{{\n  \"schema\": \"prime-pdp-relation-speedup/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"selection_panel\": [{}],\n  \"coverage_panel\": [{}],\n  \"holdout_panel\": [{}],\n  \"predictor_panel\": [{}],\n  \"tradeoff_panel\": [{}],\n  \"batch_panel\": [{}],\n  \"batch_scaling_panel\": [{}],\n  \"rank_panel\": [{}],\n  \"notes\": [\"direct PDP box-selection and batch-table measurements; no external asymptotic papers; no speed or asymptotic claim\"]\n}}\n",
         hard_ok,
         selection_json.join(",\n    "),
         coverage_json.join(",\n    "),
@@ -660,6 +740,7 @@ fn main() {
         predictor_json.join(",\n    "),
         tradeoff_json.join(",\n    "),
         batch_json.join(",\n    "),
+        scaling_json.join(",\n    "),
         rank_json.join(",\n    ")
     );
     std::fs::create_dir_all("runs").expect("runs dir");

@@ -15,11 +15,11 @@
 //! Toy tier only; no attack, speed, or asymptotic claim.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 pub type U = u64;
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct Pt {
     pub x: U,
     pub y: U,
@@ -412,6 +412,7 @@ impl Engine {
     /// Engine with an explicitly enlarged factor-base bound (used by the
     /// end-to-end fixture when the minimal-coverage box is too small).
     pub fn with_b(curve: Curve, b: U) -> Self {
+        let b = b.min(curve.p); // canonical field representatives only
         let ell = std::cmp::max(1, 64 - b.leading_zeros() as usize); // mirror Nat.size B
         let mut by_x = vec![Vec::new(); b as usize];
         for x in 0..b {
@@ -731,6 +732,181 @@ impl Engine {
         }
     }
 
+    /// First-hit relation finding with the algebraic chain. Stops at the
+    /// first exactly verified generic tuple instead of enumerating all
+    /// relations. This is the operation counted in the matched PDP panels.
+    pub fn find_first_general(&self, r: Pt, m: usize, prefix: &[bool]) -> (Option<Vec<Pt>>, Stats) {
+        let boxes = boxes_for_prefix(m, self.ell, self.b, prefix);
+        self.find_first_boxes(r, m, &boxes)
+    }
+
+    /// First-hit search with arbitrary per-level intervals, including the
+    /// non-wrapping pieces of a shifted box.
+    pub fn find_first_boxes(&self, r: Pt, m: usize, boxes: &[BoxSpec]) -> (Option<Vec<Pt>>, Stats) {
+        assert!(m >= 2);
+        let mut st = Stats {
+            oracle_calls: 1,
+            ..Default::default()
+        };
+        let mut chosen = Vec::with_capacity(m);
+        let mut intermediates = Vec::with_capacity(m.saturating_sub(2));
+        let mut found = None;
+        for x1 in boxes[0].lo..boxes[0].hi.min(self.b) {
+            chosen.push(x1);
+            if self.chain_rec_first(
+                r,
+                m,
+                &boxes,
+                1,
+                x1,
+                &mut chosen,
+                &mut intermediates,
+                &mut st,
+                &mut found,
+            ) {
+                chosen.pop();
+                break;
+            }
+            chosen.pop();
+        }
+        (found, st)
+    }
+
+    fn chain_rec_first(
+        &self,
+        r: Pt,
+        m: usize,
+        boxes: &[BoxSpec],
+        level: usize,
+        x_prev: U,
+        chosen: &mut Vec<U>,
+        intermediates: &mut Vec<U>,
+        st: &mut Stats,
+        found: &mut Option<Vec<Pt>>,
+    ) -> bool {
+        if found.is_some() {
+            return true;
+        }
+        if level == m - 1 {
+            let roots = self.solve_cached(x_prev, r.x, st);
+            for x in roots {
+                if x < boxes[level].lo || x >= boxes[level].hi.min(self.b) {
+                    continue;
+                }
+                chosen.push(x);
+                if let Some(pts) = self.verify_chain_first(r, chosen, intermediates, boxes, st) {
+                    *found = Some(pts);
+                    return true;
+                }
+                chosen.pop();
+            }
+            return false;
+        }
+        for x in boxes[level].lo..boxes[level].hi.min(self.b) {
+            let roots = self.solve_cached(x_prev, x, st);
+            for x_new in roots {
+                chosen.push(x);
+                intermediates.push(x_new);
+                if self.chain_rec_first(
+                    r,
+                    m,
+                    boxes,
+                    level + 1,
+                    x_new,
+                    chosen,
+                    intermediates,
+                    st,
+                    found,
+                ) {
+                    return true;
+                }
+                intermediates.pop();
+                chosen.pop();
+            }
+        }
+        false
+    }
+
+    fn verify_chain_first(
+        &self,
+        r: Pt,
+        xs: &[U],
+        intermediates: &[U],
+        boxes: &[BoxSpec],
+        st: &mut Stats,
+    ) -> Option<Vec<Pt>> {
+        let mut variants: Vec<Vec<Pt>> = Vec::with_capacity(xs.len());
+        for (i, &x) in xs.iter().enumerate() {
+            let mut v = Vec::new();
+            for &p in &self.by_x[x as usize] {
+                if boxes[i]
+                    .sign
+                    .map_or(true, |s| sign_bit(self.curve.p, p.y) == s)
+                {
+                    v.push(p);
+                }
+            }
+            if v.is_empty() {
+                return None;
+            }
+            variants.push(v);
+        }
+        let mut indices = vec![0usize; xs.len()];
+        loop {
+            st.tuples_enumerated += 1;
+            let mut sum: Option<Pt> = None;
+            let mut ok = true;
+            for (i, v) in variants.iter().enumerate() {
+                let p = v[indices[i]];
+                if i > 0 {
+                    let Some(s) = sum else {
+                        ok = false;
+                        break;
+                    };
+                    if s.x == p.x {
+                        ok = false;
+                        break;
+                    }
+                }
+                st.group_adds += 1;
+                sum = self.curve.add(sum, Some(p));
+                if sum.is_none() && i + 1 < xs.len() {
+                    ok = false;
+                    break;
+                }
+                if i >= 1 && i + 1 < xs.len() {
+                    if let Some(s) = sum {
+                        if s.x != intermediates[i - 1] {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+            }
+            if ok && sum == Some(r) {
+                return Some(
+                    variants
+                        .iter()
+                        .enumerate()
+                        .map(|(i, v)| v[indices[i]])
+                        .collect(),
+                );
+            }
+            let mut pos = xs.len();
+            loop {
+                if pos == 0 {
+                    return None;
+                }
+                pos -= 1;
+                indices[pos] += 1;
+                if indices[pos] < variants[pos].len() {
+                    break;
+                }
+                indices[pos] = 0;
+            }
+        }
+    }
+
     /// Reference DP over partial sums (the mirror's engine_count mechanism).
     pub fn count_dp(&self, r: Pt, m: usize, prefix: &[bool]) -> (u64, Stats) {
         let mut st = Stats {
@@ -1027,6 +1203,37 @@ pub fn prime_order_curve(p: U) -> Option<(Curve, U, Pt)> {
     None
 }
 
+/// Largest prime-order subgroup and a generator, by exact toy enumeration.
+/// This lets the rank control use the same curves as the batch panel.
+pub fn prime_subgroup(curve: &Curve) -> Option<(U, Pt)> {
+    let n_all = curve.order_by_enumeration();
+    let mut rest = n_all;
+    let mut best = 1u64;
+    let mut d = 2u64;
+    while d * d <= rest {
+        while rest % d == 0 {
+            best = d;
+            rest /= d;
+        }
+        d += 1;
+    }
+    if rest > 1 {
+        best = rest;
+    }
+    if best < 2 || !is_prime(best) {
+        return None;
+    }
+    for x in 0..curve.p {
+        for p in curve.points_with_x(x) {
+            let g = curve.mul(n_all / best, Some(p));
+            if g.is_some() && curve.mul(best, g).is_none() {
+                return Some((best, g.unwrap()));
+            }
+        }
+    }
+    None
+}
+
 pub fn is_prime(n: U) -> bool {
     if n < 2 {
         return false;
@@ -1160,13 +1367,13 @@ pub fn solve_toy(curve: &Curve, g: Pt, n: U, m: usize, seed: u64) -> (bool, Stri
 /// This is a batch relation-collection structure: setup enumerates the generic
 /// tuples once; each later target is a hash lookup plus exact verification.
 pub struct DecompositionTable {
-    pub map: HashMap<Pt, Vec<Pt>>,
+    pub map: BTreeMap<Pt, Vec<Pt>>,
     pub stats: Stats,
 }
 
 pub fn build_decomposition_table(engine: &Engine, m: usize) -> DecompositionTable {
     let mut stats = Stats::default();
-    let mut map: HashMap<Pt, Vec<Pt>> = HashMap::new();
+    let mut map: BTreeMap<Pt, Vec<Pt>> = BTreeMap::new();
     let all: Vec<Pt> = (0..engine.b)
         .flat_map(|x| engine.by_x[x as usize].clone())
         .collect();
@@ -1178,7 +1385,7 @@ pub fn build_decomposition_table(engine: &Engine, m: usize) -> DecompositionTabl
         level: usize,
         sum: Option<Pt>,
         current: &mut Vec<Pt>,
-        map: &mut HashMap<Pt, Vec<Pt>>,
+        map: &mut BTreeMap<Pt, Vec<Pt>>,
         stats: &mut Stats,
     ) {
         if level == levels.len() {
@@ -1247,12 +1454,12 @@ pub fn build_decomposition_table_dp(engine: &Engine, m: usize) -> DecompositionT
     let all: Vec<Pt> = (0..engine.b)
         .flat_map(|x| engine.by_x[x as usize].clone())
         .collect();
-    let mut states: HashMap<Pt, Vec<Pt>> = HashMap::new();
+    let mut states: BTreeMap<Pt, Vec<Pt>> = BTreeMap::new();
     for &p in &all {
         states.entry(p).or_insert_with(|| vec![p]);
     }
     for _level in 1..m {
-        let mut next: HashMap<Pt, Vec<Pt>> = HashMap::new();
+        let mut next: BTreeMap<Pt, Vec<Pt>> = BTreeMap::new();
         for (s, wit) in &states {
             for &p in &all {
                 stats.dp_transitions += 1;
