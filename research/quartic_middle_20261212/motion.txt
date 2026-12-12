@@ -1,0 +1,12 @@
+prime=101 labels=3 three=0 four=1 six=7
+prime=101 labels=5 three=0 four=1 six=11
+prime=101 labels=7 three=0 four=1 six=15
+prime=101 side=2 torus=[1, 2, 1] separate=8
+prime=101 side=3 torus=[1, 2, 1] separate=18
+prime=101 side=5 torus=[1, 2, 1] separate=50
+prime=1009 labels=3 three=0 four=1 six=7
+prime=1009 labels=5 three=0 four=1 six=11
+prime=1009 labels=7 three=0 four=1 six=15
+prime=1009 side=2 torus=[1, 2, 1] separate=8
+prime=1009 side=3 torus=[1, 2, 1] separate=18
+prime=1009 side=5 torus=[1, 2, 1] separate=50
