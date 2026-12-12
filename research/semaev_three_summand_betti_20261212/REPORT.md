@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through twenty-six and in residues one and two at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through twenty-eight and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -227,7 +227,7 @@ Clear the smaller of those two orders in each matrix. If the resulting product h
 
 The characteristic-zero conclusion specializes to every admissible target in characteristic greater than three. For level prime to the characteristic, use a smooth lift and the finite étale torsion subgroup for the level point and its half. If the level is divisible by the characteristic, the existence of the required geometric torsion point implies ordinarity. The canonical Serre--Tate lift over Witt vectors has split connected and étale parts of its ordinary \(p\)-divisible group, and lifts the étale primary point along with the prime-to-characteristic part. At a regular conductor point of the special fiber all transport evaluations lift as units, so their traces specialize. This applies to the trace value and hence the no-fixed-vector conclusion whenever \(6\nmid N\). [Exact Tate cusp verifier](tate_trace.py).
 
-The certificate was checked at every level from two through twenty-six. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
+The certificate was checked at every level from two through twenty-eight. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
 
 | Doubled order | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -237,9 +237,9 @@ The certificate was checked at every level from two through twenty-six. Residues
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Checks | 160 | 150 | 195 | 315 | 288 | 264 | 441 | 333 | 576 |
 
-| Doubled order | 21 | 22 | 23 | 24 | 25 | 26 |
-|---|---:|---:|---:|---:|---:|---:|
-| Checks | 650 | 567 | 495 | 1000 | 780 | 825 |
+| Doubled order | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Checks | 650 | 567 | 495 | 1000 | 780 | 825 | 1053 | 1248 |
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -308,6 +308,28 @@ The determinant of the two columns divided by \(\zeta-\zeta^2\) has limit at the
 \frac{x_2^8 y_3^3 y_6}{4y_2^3(x_3-x_2)^4}.
 \]
 The exact replay computes the leading terms and checks that the leading denominator remains a unit whenever \(D\), \(y_2\) and \(x_3-x_2\) are nonzero. Thus for every \(6\mid N\), \(N\ge18\), the residue-two product is the identity. At order twelve the nonscalar calculation below gives rank one, and at order six the residue has rank two. Outside multiples of six the trace excludes a fixed vector. Duality and the half-period symmetry transfer these ranks to the paired residues.
+
+### Pole equations in higher residues
+
+For a generic translating point \(\alpha\), prescribe the poles of \(f_\zeta\) to be \([i]\alpha\) for \(0\le i\le2j\) and \(H-[k]\alpha\) for \(0\le k<j\), where \([2]H=-\alpha\). All poles are simple. If the residues at the first set are \(\zeta^i p_i\), the interior pole equations reduce to
+\[
+ p_{i-1}+p_i+q_j([i]\alpha)p_{i+1}=0.
+\]
+Start with \(p_{2j+1}=0\) and a free \(p_{2j}\), run the recurrence backward through \(i=2\), and scale to \(p_1=-1\). At the origin \(q_j(O)=1\) and at \(\alpha\) it has a zero, so \(p_0=1\) is consistent with both local equations. For the second pole set write the residues as \(\zeta^{1-k}c_k(H)\). Each interior equation becomes
+\[
+ c_{k+1}(H)+c_k(H)+q_j(H-[k]\alpha)c_{k-1}(H)=0.
+\]
+Take \(c_j(H)=0\) and write \(c_{j-1}(H)=S(x(H))\) for a cubic \(S\) in the halfpoint algebra. Backward substitution determines all other \(c_k(H)\) linearly from the four coefficients of \(S\).
+
+Use the sum of the lines \(\ell_Q\) with these residues. Subtract its value at \(-[2j]\alpha\) to cancel the pole of the recurrence at \(-[2j+1]\alpha\). Requiring the sum of finite-pole residues to be minus one and canceling the positive-center pole at \([2j+1]\alpha\) give two equations over the cubic-root field, hence four equations over the base field. At the positive center the condition is
+\[
+ \operatorname{res}_{[2j+1]\alpha}(q_j)\, f_\zeta([2j+2]\alpha)
+ =-\zeta^{2j+2}p_{2j}
+\]
+with residues taken in the invariant parameter. These steps reduce the search to a four-by-four boundary system. They leave the possible simple poles of the recurrence at \(H\) and \(H+\alpha\); checking the entire recurrence also removes any constant residual. The verifier performs this final check as a polynomial identity in the generic elliptic function field. The four boundary equations can be dependent, as occurs in the initial residues, for which the explicit witnesses above apply. [Construction and full recurrence check](residue_chains.py).
+
+For \(j=3\) the exact boundary system has full rank, and both rational recurrence coefficients vanish in the generic elliptic function field. This gives the same primitive cubic multipliers. The valuation argument of residue two applies to the specialization of either solution, including when \([7]\alpha=O\), so the physical trace is \(\zeta_6^N+\zeta_6^{-N}\) in residue three at every admissible order. In particular rank is zero if \(6\nmid N\) and at least one if \(6\mid N\). Determining when both specialized solution columns are independent at multiples of six requires additional information.
+
 
 ### Doubled order five
 

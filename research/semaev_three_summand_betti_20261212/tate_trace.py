@@ -149,5 +149,5 @@ def verify_level(level):
 
 
 if __name__ == "__main__":
-    for level in (map(int, argv[1:]) if len(argv) > 1 else range(2, 27)):
+    for level in (map(int, argv[1:]) if len(argv) > 1 else range(2, 29)):
         verify_level(level)
