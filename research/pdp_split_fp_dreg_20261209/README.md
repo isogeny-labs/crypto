@@ -521,6 +521,58 @@ affine-left.  This replicates the stage advantage at `t = 3` as well as at
 large solves, and the band remains unresolved at `w = 0`.  No total-cost or
 matched-rho speedup is claimed.
 
+## 3t. Calibrated-price band resolution of the frozen cells (2026-12-11)
+
+The §5a band left every IC-vs-IC pair "unresolved inside the band" because at
+`w = 0` all arms tie exactly: the charged phase is identical (562 GAE at t=2)
+and the entire solver cost sits in unpriced native counters. Per AGENTS.md §5a
+(owner, 2026-11-12) the field-arithmetic counters are priced at a host-
+measured calibrated weight `w_cal` as well as at the band.
+
+**Measurement.** `ecbench wcal` on this host, best-of-N timing (30 rounds ×
+200,000 ops, core-pinned, load average ~184 from other sessions' cells;
+labelled `best-of-N timing`, never perf-ipc), on the frozen cells' curve
+`icv1-fp10-t19-93f72902` (`y² = x³ + 2x + 5` over `F_769`): one mulmod is
+2.878 ns and one group addition 27.449 ns, so **`w_cal` = 0.10487 GAE per
+field multiplication**. Cross-check: the 2026-11-12 positive control
+(`research/ic_positive_control_20261112/RESULTS.md`) measured `w_rel ≈ 0.005`
+on its own group-op unit (a ~1 µs Cantor addition). The difference is the
+group-addition unit, not a contradiction: `w_cal` is host- and unit-specific,
+and this reading uses the ecbench group addition that defines the cells' GAE.
+
+**Re-read.** The two frozen sessions (`m4-affine-balanced-l0-v2`, t=2;
+`m4-t3-all-nnz40m-l0`, t=3) were re-read with
+`ecbench band/compare --w-cal 0.10487 --w-cal-method "best-of-N timing"
+--w-cal-host wrx90`; no arm was re-run and counts are load-insensitive.
+Ratios `S(affine-balanced)/S(other)` at (field = `w_cal`, other = 0.1):
+
+| pair | m=4, t=2 | t=3 |
+|---|---:|---:|
+| affine-chain | 0.13434 | 0.05269 |
+| projective-balanced | 0.78482 | 0.94900 |
+| pairlift-qquu | 0.25762 | 0.37834 |
+
+At 10·`w_cal` the ratios are identical to five decimals; at field = 0 they are
+exactly 1.0000 for every other weight. The tie at field = 0 is structural: the
+charged phase and the non-field native counters (legendre 4, row_ops 43,
+sqrt 3, target-guard probes 32) are identical between arms, so no strict order
+exists there. Consequently the tool's strict flag `ranked_at_calibrated_price`
+is **false** for every IC-vs-IC pair and the band verdict stays "unresolved
+inside the band"; both are reported exactly as the tool states them.
+
+**What the reading establishes.** `w_cal ≈ 0.1049 ≈ the band midpoint 0.1`,
+and the field class is more than 99.99 % of the unpriced work, so the
+`S(w=0.1)` ratios quoted in §3l–§3s **are** calibrated-price ratios to within
+0.01 % (0.13434 vs 0.13435 against affine-chain at t=2). The affine-balanced
+ordering is strict and unchanged at both calibrated field weights in both
+cells, with every counter now priced: at calibrated price the cell's cost is
+complete within the `w`-model, not merely a lower bound. `rho-neg` remains
+below every IC arm at every weight (toy size, `log2 r = 9.55`), as before.
+
+Evidence: `calibrated_band_20261211/` (the `wcal` reading, both band JSONs,
+six `compare` JSONs). All numbers remain `[pcc:unverified]`; nothing here is a
+total-cost or matched-rho speedup claim.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4
