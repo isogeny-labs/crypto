@@ -734,6 +734,9 @@ At special targets only residues three and fifteen can depart from the generic t
 
 In the remaining pair the half-period degree increase forces \(\deg\mathcal E_3\le-1\), while duality with \(\mathcal E_{20}\) gives \(\deg\mathcal E_3\ge-2\). Hence \(\delta_3\) is zero or one and the determinant of \(M_3\) distinguishes them. If it is zero the generic table applies. If it is one, \(\delta_{27}=2\) gives \(\mathcal E_3=\mathcal O\oplus\mathcal O(-2)\) and the generic splitting in residue fifteen, while \(\delta_{27}=3\) gives \(\mathcal E_3=\mathcal O\oplus\mathcal O(-1)\) and \(\mathcal E_{15}=\mathcal O^2\). The two cases follow from the splitting-degree bounds and the half-period degree increase. Thus at any doubled-order-twenty-four target, at most two exact square maps distinguish every possible change to the displayed table.
 
+
+The exact sweep of the primitive order-forty-eight Tate factor gives \(\delta_3=0\) at all 4,728 rational points in the 44 prime fields from 37 through 257. The replay regenerates the monic factor from the ordinate of \([24]R\). Its degree-eight companion in that numerator comes from the ordinate of \([8]R\), which cannot vanish at a target of order forty-eight. The replay checks the exact order of each rational fixture before evaluating \(M_3\). Run `python3 order_twenty_four.py --third-sweep PRIME ...` with the chosen characteristics. [Order-forty-eight sweep](order_twenty_four.py).
+
 ### An exact order-twenty-four check
 
 Take \(E:y^2=x^3+x+36\) over \(\mathbb F_{37}\) and \(R=(4,17)\). The normalized recurrence certificate over the quartic field defined by \(u^4+u+2\) gives ranks \((2,2,2,2,1,1,1,1,2,2,2,2)\) in the first half period. The initial square defects in residues zero through seven are \((0,0,0,0,1,1,1,1)\). The paired-bundle bounds and half-period modification then give the full slope-one Betti table for this target, with each residue in the order-six formula repeated four times. Equivalently for \(n=24k+j\), \(0\le j<24\), the defects are
@@ -743,3 +746,14 @@ Take \(E:y^2=x^3+x+36\) over \(\mathbb F_{37}\) and \(R=(4,17)\). The normalized
 | Defect \(\delta_n\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
 
 [Transport certificate](transport.py) · [Exact square fixtures](extra-fixtures.csv).
+
+
+### Middle splittings at doubled order thirty
+
+For \(N=2h\) with odd \(h\ge5\), the centers \(\pm[h-2]\alpha\) also force nonidentity at the origin. Their two simple-pole steps have three regular intervening steps. The lower-left entry of that intervening product is \(1-q_h\), with
+\[
+ q_h=\frac{x([h]\alpha)-x(\alpha)}{x([h]\alpha)-x(C)}.
+\]
+It is a unit and differs from one since \(x(C)\ne x(\alpha)\). Combining the two leading pole terms with the invertible first-order origin block gives a genuine simple pole. When \(h\) is even and \(h\ge4\), the corresponding argument for the pair of centers \(\pm[h-1]\alpha\) has one intervening step, whose lower-left entry is one. These calculations prove rank one in the stated central residues whenever the trace is two.
+
+At doubled order thirty take \(E:y^2=x^3+x+7\) over \(\mathbb F_{53}\) with \(R=(0,22)\). The exact replay supplies one regular difference point over \(\mathbb F_{53^{30}}\) with identity transport and a nonzero invariant derivative in residues five, six and seven. Reversing the centers gives the same checks in residues nine and eight. The generic rank is one in all five cases. The simple-rank-jump argument proves triviality of the five lines and their five dual partners on the generic level. Thus all ten initial defects are at least one at every admissible doubled-order-thirty target by upper semicontinuity and prime-to-characteristic lifting. The origin pole calculations make the rank-one statement universal for residues six through eight and their dual partners twenty-one through twenty-three, so these six lines are trivial everywhere. [Simple rank-jump replay](order_thirty.py).
