@@ -4031,6 +4031,7 @@ pub(crate) fn eliminate(
     // per row. The block's accumulators are sized to stay in cache.
     let per_task = st
         .per_task_override
+        .map(|t| t.max(1))
         .unwrap_or_else(|| ((1usize << 18) / (8 * nq.max(1))).clamp(4, 64));
     let chunk = per_task * 2 * rayon::current_num_threads().max(1);
     type Reduced = (Vec<(Option<Vec<u64>>, bool, Vec<u32>)>, u64);

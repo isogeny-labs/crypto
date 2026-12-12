@@ -1,88 +1,121 @@
-# Resume: crypto @ codex/ghs-high-top-durable-resume-20261208 (draft PR #7328)
+# Resume: crypto @ opencode/prime-field-pkm-exponent-20261211 (draft PR #7809)
 
 ## Goal
-Complete the two missing q=2,097,091 and q=4,194,271 cells of the frozen
-restricted-GHS `E0/F_{q^3}` matched IC/strong-rho grid. Preserve every raw
-outcome and determine whether the family-specific IC exception remains below
-matched optimized rho. This continuation is L0 diagnostic only and cannot
-replace the required EKS L2 result or enter the leaderboard.
+
+Find the cube-root index-calculus algorithm on generic prime-field curves
+F_p (no rho/BSGS, no special curves j=1728/0, not the E(F_{p^6}) weak cover
+of PR #7790). Route of record (owner, 2026-12-11): attack the exponent via
+the PKM-tower m>=4 exponent route — total ~ r^(2/(m+1)), so m=5 gives the
+cube root r^(1/3), resting on the F4 solving degree being bounded or
+o(N/log N).
 
 ## Lead / hypothesis
-The frozen strong-rho protocol and retained low/mid results leave the
-restricted GHS-weak family as the only observed IC-led exception. H1 survives
-only if every measured size passes correctness, exact-census, source, rho-step
-and clustered-interval gates. Missing or excluded sizes keep the verdict
-limited; no extrapolation is allowed.
+
+H1a (viability): the F4 solving degree D of the PKM-tower Kummer/Dickson
+systems is bounded or grows o(N/log N). Evidence so far [pcc:unverified]:
+m=4, D did not rise N=12 -> N=16 (note 12.9); m=2 line: D=5 through N=18,
+D=6 at N=20, stays 6 at N=22 (note 11.7 / round 2), and this session added
+D=6 at N=24 — no rise over three sizes. The running m=2 N=28 cell (T=130,
+disk-backed) tests whether D rises by N=28 (bounded per A1(a): one rise per
+>10 N; a second rise at N=28 = 8 N past the N=20 one would sharpen growth).
 
 ## Spec
-Parent protocol:
-`research/quartic_ghs_strong_rho_20261114/PROTOCOL.md`.
-Original high/top freeze:
-`research/ghs_frontier_3_7_20261119/ws5_matched_ghs/local_bypass_20261130/PLAN_HIGH_TOP.json`.
-Pre-outcome durability/isolation amendment:
-`research/ghs_frontier_3_7_20261119/ws5_matched_ghs/local_bypass_20261130/PLAN_HIGH_TOP_RESUME_20261208.json`.
-It retains q=2,097,091/4,194,271, seeds 1/2/3, indices 0..2,
-`ic-repeat`, `strong-b8-mul5-walker-table`, deadlines 7,200/10,800 seconds,
-fixed weights 0/0.1/1, the [0.75,1.15] rho-step gate and 10,000 SplitMix64
-seed-cluster bootstraps.
+
+- Note: research/notes/index-calculus/RESEARCH_PKM_TOWER_ORACLE.md
+  (exponent formula 3.7; B' sizing 16.8; decisive-cell projections 17;
+  round 9 = section 18, written this session with the N=28 degree pending).
+- Runner: examples/pkm_tower_pilot.rs (CLI: --p, --engine tower, --kinds
+  kummer, --m, --t-min/--max-t, --planted/--random, --budget, --seed, --out,
+  --disk-b DIR, --per-task N, --reuse-out PATH).
+  Default seed 0x504B4D54 = 1347112276 (deterministic; no seed-freeze gap).
+- Engine: src/cryptanalysis/f4_fp_tower.rs (sparse tower F4; B' reducer
+  block dominates memory ~93% of peak per 16.8; disk-backed B' via BStore).
 
 ## State
-Branch `codex/ghs-high-top-durable-resume-20261208`, draft PR #7328 (successor
-to auto-merged tracking PR #7321). No resumed scientific cell has run. The
-previous executor disappeared before retaining a
-complete high/top cell; its one chat-visible q=2,097,091 seed-1 walk is not
-evidence because its raw cell was lost. The durable grid therefore still ends
-at q=1,048,507, which is step-gate-excluded; q=2,097,091 and q=4,194,271 are
-missing.
 
-The exact six source files at revision
-`1132a0eb649ad49894eb2390a7cfc063af84004b` were rebuilt with rustc 1.100.1
-and `GHS_SOURCE_REVISION` bound. The retained ignored runner has SHA-256
-`8d22ab667eb76d55bd6e7133ecb969319d61c72a2e2f1acbf64bedf4fd5e4e57`
-and passes `SELFTEST OK`. The superseded ignored binary (`97f18e35...`) was
-lost and did not reproduce byte-for-byte from its retained receipt; the new
-hash was frozen before resumed outcomes without changing science.
+Branch opencode/prime-field-pkm-exponent-20261211 off origin/main; draft PR
+#7809 open (tracking record, body updated). Session log:
+docs/session-logs/2026-12-11.md (this session's entries from 08:03Z).
 
-Native `ghs-local-cell-check` and the isolated one-cell/campaign launchers are
-implemented. Its two unit tests and strict Clippy pass. The local checker
-binary SHA-256 is
-`578956df21e8738ac3687325eff267851343e400a905d672747518c1a3490e86`.
+Landed and verified this session:
+- N=24 cell completed: D=6, inconsistent refutation, 30 steps, muladds
+  42,213,401,164,349, B' peak 1.36e9 entries, 2303 s wall (64 threads).
+  Evidence: research/pkm_m2_n24_20261211/rows.jsonl.
+- Disk-backed B' phases 1+2 (mmap sparse file per elimination, identity
+  unit tests) + per_task override + reuse histogram; clippy clean.
+- N=24 disk rerun #1 (T=4): muladds EXACT match to the RAM reference
+  (identity at scale). Rerun #2 (T=130): verdict D=6/inconsistent match.
+  Evidence: research/pkm_m2_n24_20261211/rows_disk*.jsonl.
+- N=28 T=4 attempt killed at the thrash onset (3.6 GB/s device reads under
+  3-cell contention; 27-dump histogram kept: reuse.jsonl). Relaunched at
+  T=130, budget 48 h (pid 1247051).
+- GAG protocol frozen + merged (PR #7822, 81782b7101); run blocked-on
+  vault KEY + compute window (ACTIVE.md line split accordingly).
 
-Launch remains blocked before measurement: this executor has no
-`CHECKPOINT_UPLOAD_TOKEN`, token file, AWS credential binding, outbound
-identity or AWS CLI. `scripts/checkpoint.sh list` reports
-`scripts/checkpoint.sh: line 73: aws: command not found`.
+Decisive m>=4 cells exceed this host resident: m=3 N=21 ~130-150 GB, m=4
+N=20 ~240-380 GB (note 17); host 91 GB total, ~36 GB tmpfs pinned by other
+sessions' lane artifacts, no EKS/AWS credentials. The enabler is the
+disk-backed B' on the 1.8 TB free nvme (/dev/nvme0n1p2).
+
+S3 checkpoint push is blocked from this host: no CHECKPOINT_UPLOAD_TOKEN, no
+token file, no AWS profile; RESUME.md and the session log (in-repo, branch
+pushed) are the durable record.
 
 ## Next steps
-1. Supply an authorized checkpoint upload token plus an artifact-store upload
-   route and AWS CLI, without changing the local-compute route.
-2. If either ignored binary is absent, run
-   `research/ghs_frontier_3_7_20261119/ws5_matched_ghs/local_bypass_20261130/build_high_top_resume.sh`.
-3. From `/workspace/crypto-results`, run
-   `scripts/checkpoint.sh push --force && scripts/checkpoint.sh gate`.
-4. Confirm benchmark record
-   `benchmarks/records/20261208T0633Z-restricted-ghs-high-top-resume-20261208.json`
-   is open, committed and pushed on PR #7328.
-5. Run
-   `research/ghs_frontier_3_7_20261119/ws5_matched_ghs/local_bypass_20261130/resume_high_top.sh "$BENCHREC"`.
-   It runs one isolated cell at a time, uploads every extant raw file and
-   checkpoint-pushes before advancing.
-6. After six cells, run the native repricer/reducer, independent validation,
-   render SVG/PNG/PDF, close the benchmark record and update the bounded
-   frontier report. Never promote local wall time or this L0 route.
+
+1. Collect the m=2 N=28 T=130 cell result (running; see Runs in flight):
+   the solving degree. A rise at N=28 breaks the bounded-D pace (A1(a));
+   no rise extends the line to 8 N. Then patch the degree into note 18.2.
+2. Launch the decisive m=3 N=21 cell after N=28 lands:
+   `./target/release/examples/pkm_tower_pilot --p 3221225473 --engine tower
+   --kinds kummer --m 3 --controls tower --t-min 7 --max-t 7 --planted 0
+   --random 1 --budget 604800 --disk-b target/pkm_diskb --per-task 64
+   --reuse-out research/pkm_m3_n21_20261211/reuse.jsonl
+   --out research/pkm_m3_n21_20261211/rows.jsonl`
+   T=64 by the RAM bound: chunk residues (T*128*nq*8 ~ 8.5 GB at nq~130K)
+   + accumulators (~4.3 GB) + rows/basis (~10 GB) fit the ~35 GB headroom;
+   T=130 would sit at ~36 GB (reclaim risk -> thrash creep). Measure its
+   /proc/io device-read rate and per-step wall on heavy steps; ladder:
+   raise T toward the RAM bound if I/O dominates and RSS allows, then the
+   loop-interchange restructure if still device-bound.
+3. Then the m=4 N=20 cell with the backing the N=21 measurement settles.
+4. Confirm the phase-1 unit tests pass on the post-clippy-fix source
+   (deferred; the fixes are behavior-preserving and clippy-clean).
 
 ## Runs in flight
-None.
+
+- m=2 N=28 disk-backed at T=130 (pid 1247051, launched 04:52 local,
+  budget 172800 s = 48 h): step 28 in progress at 08:15 local (step 27
+  took ~55 min; 0 MB/s device reads — cache-transparent; RSS 26 GB,
+  avail ~27 GB). Outputs: research/pkm_m2_n28_20261211/rows_t130.jsonl
+  (lands at completion), reuse_t130.jsonl (per-step dumps), run_t130.log.
+  Monitor: `ps aux | grep pkm_tower_pilot`; RSS via /proc/<pid>/status;
+  I/O via /proc/<pid>/io; B' files via `ls target/pkm_diskb`.
+- N=24 verification reruns: BOTH PASSED (identity at scale; T=130 verdict).
+- Shared-host rules: another session runs msolve cells from
+  /home/adamburan/work/crypto (hornerquad_t_scaling_20261210); postgres is
+  resident; /tmp/opencode holds 36 GB of other sessions' lane artifacts on
+  tmpfs (= RAM) — not touched. At most ONE thrashing-size cell at a time;
+  keep concurrent runs' B' working sets inside the page cache (the 3-cell
+  overlap produced the 3.6 GB/s storm); no heavy compiles next to a cell
+  (the 01:10:39Z OOM was cell + test-build rustc).
 
 ## Stop and success conditions
-Zero automatic retries. Stop on correctness/native-validation failure, source
-or binary mismatch, timeout, artifact-upload failure, checkpoint failure or
-resource exhaustion. Success requires exactly one instance row, one
-600-triple calibration row and three verified authoritative rho rows at every
-cell, then the frozen full-grid statistical gates. A missing/excluded cell
-cannot support an IC-over-rho conclusion.
+
+Zero automatic retries. Stop conditions: cell exits with a row (degree
+recorded), OOM (record RSS trajectory), or container reclaim (relaunch with
+the same frozen command; determinism makes reruns valid). Success for the
+N=28 cell: a solving_degree number extending the bounded-D line; it is
+mechanism-line evidence, not the decisive m>=4 result.
 
 ## Open questions
-Whether the two high/top sizes pass the rho-step gate and retain an IC/rho
-95% upper interval below one at all weights is unmeasured. The AWS-independent
-compute request is preserved; only durability/artifact storage is blocked.
+
+- Does D rise at m=2 N=28 (second rise, 8 N past the N=20 one) or stay <= 6
+  (bounded line to 8 N)?
+- What per_task value survives the m=3 N=21 RAM bound AND the device-read
+  budget (the ladder in Next steps 2)?
+- Can a disk-backed B' keep m=4 N=20 (~240-380 GB projected) within nvme
+  throughput and the engine's one-pass reduce structure?
+- T=130's ~4-5x per-step slowdown vs T=4 (gather-side, 26 cores active):
+  how much of it is chunk-residue pressure vs cache hierarchy? (The N=21
+  run at T=64 will separate the two.)
