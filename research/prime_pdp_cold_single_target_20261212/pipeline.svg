@@ -23,8 +23,8 @@
   <text x="626" y="133" font-size="11.5" fill="#333">full split:  construction 1680 + query 9  = cold 1689</text>
   <text x="626" y="153" font-size="13" font-weight="bold" fill="#196f3d">right-lazy: construction 840 + query 25 = cold 865 (1.94x lower)</text>
   <text x="626" y="173" font-size="11.5" fill="#333">direct k-SUM: query median 24798 (dominated 29x)</text>
-  <text x="626" y="193" font-size="11.5" fill="#333">lazy beats full on 200/200 targets; found 200/200 both arms;</text>
-  <text x="626" y="210" font-size="11.5" fill="#333">every witness re-checked by exact group law</text>
+  <text x="626" y="193" font-size="11.5" fill="#333">follow-up: on-demand 2+1+1 cold 378; both-lazy bounded cold 303</text>
+  <text x="626" y="210" font-size="11.5" fill="#333">(2.85x below right-lazy); found 200/200 every arm, witnesses re-checked</text>
   <text x="626" y="233" font-size="11.5" fill="#333">miss case (b=10, m=3, d=0.05): lazy 160 vs full 120 — flips</text>
   <text x="626" y="256" font-size="11" fill="#666">derived crossover (labeled): lazy wins for hit density d &gt; ~0.39</text>
 

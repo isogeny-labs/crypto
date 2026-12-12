@@ -44,6 +44,10 @@ fn main() {
     let mut lazy_found = 0usize;
     let mut split_found = 0usize;
     let mut direct_found = 0usize;
+    let mut ondemand_q = Vec::new();
+    let mut bothlazy_q = Vec::new();
+    let mut ondemand_found = 0usize;
+    let mut bothlazy_found = 0usize;
     let mut verified = true;
     for &r in &targets {
         let (a, st) = split.query(r);
@@ -53,6 +57,37 @@ fn main() {
         lazy_q.push(st2.group_adds);
         lazy_found += b.is_some() as usize;
         if let Some(wit) = b {
+            let mut tot: Option<Pt> = None;
+            for &q in &wit {
+                tot = match tot {
+                    None => Some(q),
+                    Some(acc) => c.add(Some(acc), Some(q)),
+                };
+            }
+            if tot != Some(r) {
+                verified = false;
+            }
+        }
+        let in_box: std::collections::HashSet<Pt> = box_points.iter().copied().collect();
+        let (o, st4) = ondemand_211_query(&c, &box_points, &in_box, r);
+        ondemand_q.push(st4.group_adds);
+        ondemand_found += o.is_some() as usize;
+        if let Some(wit) = o {
+            let mut tot: Option<Pt> = None;
+            for &q in &wit {
+                tot = match tot {
+                    None => Some(q),
+                    Some(acc) => c.add(Some(acc), Some(q)),
+                };
+            }
+            if tot != Some(r) {
+                verified = false;
+            }
+        }
+        let (bl, st5) = lazy_both_query(&c, &box_points, m, r);
+        bothlazy_q.push(st5.group_adds);
+        bothlazy_found += bl.is_some() as usize;
+        if let Some(wit) = bl {
             let mut tot: Option<Pt> = None;
             for &q in &wit {
                 tot = match tot {
@@ -111,6 +146,20 @@ fn main() {
     );
     let _ = writeln!(
         report,
+        "  on-demand 2+1+1: no construction + query median {} (found {}/{})",
+        med(&ondemand_q),
+        ondemand_found,
+        targets.len()
+    );
+    let _ = writeln!(
+        report,
+        "  both-lazy: no construction + query median {} (found {}/{})",
+        med(&bothlazy_q),
+        bothlazy_found,
+        targets.len()
+    );
+    let _ = writeln!(
+        report,
         "  direct k-SUM: query median {} (found {}/{})",
         med(&direct_q),
         direct_found,
@@ -131,10 +180,12 @@ fn main() {
             .count()
     );
     panels.push(format!(
-        "{{\"fixture\":\"p=4093,b=30,m=4\",\"targets\":{},\"split_construction\":{},\"split_query_median\":{},\"split_found\":{},\"lazy_construction\":{},\"lazy_query_median\":{},\"lazy_found\":{},\"direct_query_median\":{},\"direct_found\":{},\"cold_total_full\":{},\"cold_total_lazy\":{},\"verified\":{}}}",
+        "{{\"fixture\":\"p=4093,b=30,m=4\",\"targets\":{},\"split_construction\":{},\"split_query_median\":{},\"split_found\":{},\"lazy_construction\":{},\"lazy_query_median\":{},\"lazy_found\":{},\"ondemand_query_median\":{},\"ondemand_found\":{},\"bothlazy_query_median\":{},\"bothlazy_found\":{},\"direct_query_median\":{},\"direct_found\":{},\"cold_total_full\":{},\"cold_total_lazy\":{},\"cold_total_ondemand\":{},\"cold_total_bothlazy\":{},\"verified\":{}}}",
         targets.len(), split_constr, med(&split_q), split_found,
-        left_constr, med(&lazy_q), lazy_found, med(&direct_q), direct_found,
-        full_total, lazy_total, verified
+        left_constr, med(&lazy_q), lazy_found,
+        med(&ondemand_q), ondemand_found, med(&bothlazy_q), bothlazy_found,
+        med(&direct_q), direct_found,
+        full_total, lazy_total, med(&ondemand_q), med(&bothlazy_q), verified
     ));
 
     // ---- sparse fixture miss case: b=10, m=3 ------------------------------
@@ -148,6 +199,7 @@ fn main() {
     let mut miss = 0usize;
     let mut lazy_miss_cost = Vec::new();
     let mut split_miss_cost = Vec::new();
+    let mut bothlazy_miss_cost = Vec::new();
     for &r in &sparse_targets {
         let (a, st) = split2.query(r);
         if a.is_none() {
@@ -155,20 +207,24 @@ fn main() {
             split_miss_cost.push(st.group_adds);
             let (_, st2) = lazy_right_query(&left2, &c, &box2, 3, r);
             lazy_miss_cost.push(st2.group_adds);
+            let (_, st3) = lazy_both_query(&c, &box2, 3, r);
+            bothlazy_miss_cost.push(st3.group_adds);
         }
     }
     let _ = writeln!(
         report,
-        "sparse fixture (b=10, m=3): misses {}/200 | lazy miss query median {} vs split miss query median {}",
-        miss,
-        med(&lazy_miss_cost),
-        med(&split_miss_cost)
-    );
-    panels.push(format!(
-        "{{\"fixture\":\"p=4093,b=10,m=3\",\"misses\":{},\"lazy_miss_query_median\":{},\"split_miss_query_median\":{},\"lazy_construction\":{},\"split_construction\":{}}}",
+        "sparse fixture (b=10, m=3): misses {}/200 | miss query medians: lazy {} split {} both-lazy {}",
         miss,
         med(&lazy_miss_cost),
         med(&split_miss_cost),
+        med(&bothlazy_miss_cost)
+    );
+    panels.push(format!(
+        "{{\"fixture\":\"p=4093,b=10,m=3\",\"misses\":{},\"lazy_miss_query_median\":{},\"split_miss_query_median\":{},\"bothlazy_miss_query_median\":{},\"lazy_construction\":{},\"split_construction\":{}}}",
+        miss,
+        med(&lazy_miss_cost),
+        med(&split_miss_cost),
+        med(&bothlazy_miss_cost),
         lst2.group_adds,
         split2.stats.group_adds
     ));

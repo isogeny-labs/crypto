@@ -2474,3 +2474,311 @@ mod cold_tests {
         assert!(tested > 0);
     }
 }
+
+/// On-demand 2+1+1 decomposition for m=4: right 2-sums generated in index
+/// order; for each right sum, the complement is tested against the box by
+/// subtracting every box point and checking membership (no left table).
+/// The full DP rule chain is re-checked before returning.
+pub fn ondemand_211_query(
+    curve: &Curve,
+    box_points: &[Pt],
+    in_box: &std::collections::HashSet<Pt>,
+    r: Pt,
+) -> (Option<Vec<Pt>>, Stats) {
+    assert!(box_points.len() >= 2);
+    let mut st = Stats::default();
+    let n = box_points.len();
+    // right pairs (i3, i4), i3 <= i4, lexicographic index order
+    let mut i3 = 0usize;
+    let mut i4 = 0usize;
+    loop {
+        let a = box_points[i3];
+        let b = box_points[i4];
+        let mut ok = true;
+        let mut s: Option<Pt> = None;
+        if a.x != b.x {
+            st.group_adds += 1;
+            s = curve.add(Some(a), Some(b));
+        } else {
+            ok = false;
+        }
+        if ok {
+            if let Some(sum) = s {
+                let neg = curve.neg(Some(sum));
+                let c = match neg {
+                    Some(nn) => curve.add(Some(r), Some(nn)),
+                    None => None,
+                };
+                st.group_adds += 1;
+                if let Some(c) = c {
+                    for &p1 in box_points {
+                        st.group_adds += 1;
+                        let d = match curve.neg(Some(p1)) {
+                            Some(nn) => curve.add(Some(c), Some(nn)),
+                            None => continue,
+                        };
+                        if let Some(d) = d {
+                            if in_box.contains(&d) {
+                                let wit = vec![p1, d, a, b];
+                                if rule_chain_ok(curve, &wit, r, &mut st) {
+                                    return (Some(wit), st);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // next right pair
+        i4 += 1;
+        if i4 >= n {
+            i4 = 0;
+            i3 += 1;
+            if i3 >= n {
+                return (None, st);
+            }
+        }
+    }
+}
+
+/// Both-lazy bounded: interleave right-pair scanning with left-state
+/// generation; each newly generated left state is complemented and looked up
+/// in the scanned-right set. When the left generation is exhausted, fall
+/// back to the standard right-table scan (regenerating right sums on the
+/// fly). Every witness passes the full rule chain and exact verification.
+pub fn lazy_both_query(
+    curve: &Curve,
+    box_points: &[Pt],
+    m: usize,
+    r: Pt,
+) -> (Option<Vec<Pt>>, Stats) {
+    let k = m / 2;
+    let mut st = Stats::default();
+    let n = box_points.len();
+    // scanned right sums with their index witnesses
+    let mut r_seen: Vec<(Pt, Vec<usize>)> = Vec::new();
+    let mut r_idx = vec![0usize; m - k];
+    let mut l_idx = vec![0usize; k];
+
+    // phase 1: interleave
+    loop {
+        // scan one right pair (or advance past same-x pairs)
+        let mut r_sum: Option<(Pt, Vec<usize>)> = None;
+        loop {
+            let mut s: Option<Pt> = None;
+            let mut ok = true;
+            for &i in &r_idx {
+                let p = box_points[i];
+                s = match s {
+                    None => Some(p),
+                    Some(acc) => {
+                        if acc.x == p.x {
+                            ok = false;
+                            break;
+                        }
+                        st.group_adds += 1;
+                        curve.add(Some(acc), Some(p))
+                    }
+                };
+            }
+            if ok {
+                r_sum = s.map(|v| (v, r_idx.clone()));
+            }
+            if !next_idx(&mut r_idx, n) {
+                break;
+            }
+            if r_sum.is_some() {
+                break;
+            }
+        }
+        let Some((rs, r_wit_idx)) = r_sum else { break };
+        r_seen.push((rs, r_wit_idx));
+        // check r - rs against previously seen left states? none yet in
+        // phase 1 ordering; the left complement check happens below on the
+        // left-generation side.
+        // generate one left state
+        let mut ls: Option<Pt> = None;
+        let mut l_wit: Vec<Pt> = Vec::new();
+        let mut ok = true;
+        for &i in &l_idx {
+            let p = box_points[i];
+            l_wit.push(p);
+            ls = match ls {
+                None => Some(p),
+                Some(acc) => {
+                    if acc.x == p.x {
+                        ok = false;
+                        break;
+                    }
+                    st.group_adds += 1;
+                    curve.add(Some(acc), Some(p))
+                }
+            };
+        }
+        if !ok {
+            if !next_idx(&mut l_idx, n) {
+                // left exhausted: fall through to phase 2
+                break;
+            }
+            continue;
+        }
+        let Some(ls) = ls else { continue };
+        // complement lookup: r - ls against scanned right sums
+        let neg = curve.neg(Some(ls));
+        let comp = match neg {
+            Some(nn) => curve.add(Some(r), Some(nn)),
+            None => None,
+        };
+        st.group_adds += 1;
+        if let Some(comp) = comp {
+            if let Some(pos) = r_seen.iter().position(|(s, _)| *s == comp) {
+                let rw: Vec<Pt> = r_seen[pos].1.iter().map(|&i| box_points[i]).collect();
+                let mut wit: Vec<Pt> = l_wit.clone();
+                wit.extend(rw);
+                if rule_chain_ok(curve, &wit, r, &mut st) {
+                    return (Some(wit), st);
+                }
+            }
+        }
+        if !next_idx(&mut l_idx, n) {
+            break;
+        }
+    }
+
+    // phase 2: left table conceptually complete; regenerate right sums and
+    // check each complement against the left states generated in phase 1.
+    // Rebuild the left set (deterministic regeneration) and scan.
+    let mut l_set: BTreeMap<Pt, Vec<Pt>> = BTreeMap::new();
+    let mut l_idx2 = vec![0usize; k];
+    loop {
+        let mut s: Option<Pt> = None;
+        let mut ok = true;
+        let mut w: Vec<Pt> = Vec::new();
+        for &i in &l_idx2 {
+            let p = box_points[i];
+            w.push(p);
+            s = match s {
+                None => Some(p),
+                Some(acc) => {
+                    if acc.x == p.x {
+                        ok = false;
+                        break;
+                    }
+                    st.group_adds += 1;
+                    curve.add(Some(acc), Some(p))
+                }
+            };
+        }
+        if ok {
+            if let Some(v) = s {
+                l_set.entry(v).or_insert(w);
+            }
+        }
+        if !next_idx(&mut l_idx2, n) {
+            break;
+        }
+    }
+    let mut r_idx2 = vec![0usize; m - k];
+    loop {
+        let mut s: Option<Pt> = None;
+        let mut ok = true;
+        for &i in &r_idx2 {
+            let p = box_points[i];
+            s = match s {
+                None => Some(p),
+                Some(acc) => {
+                    if acc.x == p.x {
+                        ok = false;
+                        break;
+                    }
+                    st.group_adds += 1;
+                    curve.add(Some(acc), Some(p))
+                }
+            };
+        }
+        if ok {
+            if let Some(sum) = s {
+                let neg = curve.neg(Some(sum));
+                let comp = match neg {
+                    Some(nn) => curve.add(Some(r), Some(nn)),
+                    None => None,
+                };
+                st.group_adds += 1;
+                if let Some(comp) = comp {
+                    if let Some(lw) = l_set.get(&comp) {
+                        let rw: Vec<Pt> = r_idx2.iter().map(|&i| box_points[i]).collect();
+                        let mut wit: Vec<Pt> = lw.clone();
+                        wit.extend(rw);
+                        if rule_chain_ok(curve, &wit, r, &mut st) {
+                            return (Some(wit), st);
+                        }
+                    }
+                }
+            }
+        }
+        if !next_idx(&mut r_idx2, n) {
+            return (None, st);
+        }
+    }
+}
+
+#[cfg(test)]
+mod cold_tests2 {
+    use super::*;
+    use std::collections::HashSet;
+
+    /// On-demand 2+1+1 and both-lazy must agree with the split query on the
+    /// found rate, and every witness must sum exactly to the target.
+    #[test]
+    fn new_cold_mechanisms_match_split_found_rate() {
+        let c = Curve::new(1019, 5, 11);
+        let e = Engine::with_b(c, 20);
+        let m = 4;
+        let split = build_split_table(&e, m);
+        let (left, _) = build_left_half(&e, m);
+        let box_points: Vec<Pt> = (0..e.b).flat_map(|x| e.by_x[x as usize].clone()).collect();
+        let in_box: HashSet<Pt> = box_points.iter().copied().collect();
+        let mut pts = Vec::new();
+        for x in 0..c.p {
+            pts.extend(c.points_with_x(x));
+        }
+        let mut s_found = 0usize;
+        let mut o_found = 0usize;
+        let mut b_found = 0usize;
+        for &r in &pts {
+            if split.query(r).0.is_some() {
+                s_found += 1;
+            }
+            let (o, _) = ondemand_211_query(&c, &box_points, &in_box, r);
+            if let Some(wit) = o {
+                o_found += 1;
+                let mut tot: Option<Pt> = None;
+                for &q in &wit {
+                    tot = match tot {
+                        None => Some(q),
+                        Some(acc) => c.add(Some(acc), Some(q)),
+                    };
+                }
+                assert_eq!(tot, Some(r), "ondemand witness does not sum to target");
+                assert_eq!(wit.len(), m);
+            }
+            let (bq, _) = lazy_both_query(&c, &box_points, m, r);
+            if let Some(wit) = bq {
+                b_found += 1;
+                let mut tot: Option<Pt> = None;
+                for &q in &wit {
+                    tot = match tot {
+                        None => Some(q),
+                        Some(acc) => c.add(Some(acc), Some(q)),
+                    };
+                }
+                assert_eq!(tot, Some(r), "both-lazy witness does not sum to target");
+                assert_eq!(wit.len(), m);
+            }
+            let _ = left;
+        }
+        assert_eq!(s_found, o_found, "ondemand found rate must agree");
+        assert_eq!(s_found, b_found, "both-lazy found rate must agree");
+        assert!(s_found > 0);
+    }
+}
