@@ -6,12 +6,36 @@ import numpy as np
 from flint import nmod_mat, nmod_mpoly_ctx, nmod_poly
 from scipy.sparse import csr_matrix
 
-from first_square import RING, ZERO, multiplication_kernel_constraints, normalize, reduce_by_units
+from first_square import B, ONE, RING, ZERO, multiplication_kernel_constraints, normalize, reduce_by_units
 from second_square import order_twenty_four_factor, remove_parameter_units
 
 PRIMES = (65537, 65539, 65543, 65551, 65557, 65563, 65579, 65581, 65587, 65599)
 WEIGHT_BOUND = 46
 INTEGRAL_SCALE = 36232562696134089043305
+
+
+def square_rows(matrix):
+    # Each left coefficient is invertible on the admissible Tate family.
+    relations = (
+        (34, ONE, 31, -ONE, 32, 48*ONE),
+        (36, 48*ONE, 33, ONE, 35, -ONE),
+        (41, 3*ONE, 39, ONE, 40, -B**2),
+        (63, 3*B, 61, ONE, 62, -ONE),
+        (66, 3*B, 64, ONE, 65, ONE),
+        (77, ONE, 75, ONE, 76, -48*B**3),
+        (80, ONE, 78, ONE, 79, 144*B**3),
+        (83, ONE, 81, ONE, 82, -192*B**2),
+        (88, 384*B**2, 85, -ONE, 86, ONE),
+        (100, ONE, 98, ONE, 99, -144*B**3),
+        (103, ONE, 101, ONE, 102, -288*B**3),
+        (106, ONE, 104, ONE, 105, -48*B**2),
+    )
+    for row, scalar, first, left, second, right in relations:
+        assert [scalar*entry for entry in matrix[row]] == [
+            left*a + right*b for a, b in zip(matrix[first], matrix[second])
+        ]
+    omitted = {relation[0] for relation in relations}
+    return [row for i, row in enumerate(matrix) if i not in omitted]
 
 
 def residual_matrix():
@@ -154,6 +178,7 @@ def reconstruct_witness(rows, level):
 
 def verify(modular=False):
     polynomials = residual_matrix()
+    assert len(square_rows(polynomials)) == len(polynomials[0])
     rows = [[[(tuple(map(int, exponents)), int(value)) for exponents, value in p.terms()]
              for p in row] for row in polynomials]
     level = order_twenty_four_factor()
