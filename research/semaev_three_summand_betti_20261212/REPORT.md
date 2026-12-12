@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve and order-eighteen fixtures. The transport trace is universal at doubled orders two through twenty-four and in residue one at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through twenty-six and in residue one at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -227,7 +227,7 @@ Clear the smaller of those two orders in each matrix. If the resulting product h
 
 The characteristic-zero conclusion specializes to every admissible target in characteristic greater than three. For level prime to the characteristic, use a smooth lift and the finite étale torsion subgroup for the level point and its half. If the level is divisible by the characteristic, the existence of the required geometric torsion point implies ordinarity. The canonical Serre--Tate lift over Witt vectors has split connected and étale parts of its ordinary \(p\)-divisible group, and lifts the étale primary point along with the prime-to-characteristic part. At a regular conductor point of the special fiber all transport evaluations lift as units, so their traces specialize. This applies to the trace value and hence the no-fixed-vector conclusion whenever \(6\nmid N\). [Exact Tate cusp verifier](tate_trace.py).
 
-The certificate was checked at every level from two through twenty-four. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
+The certificate was checked at every level from two through twenty-six. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
 
 | Doubled order | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -237,11 +237,24 @@ The certificate was checked at every level from two through twenty-four. Residue
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Checks | 160 | 150 | 195 | 315 | 288 | 264 | 441 | 333 | 576 |
 
-| Doubled order | 21 | 22 | 23 | 24 |
-|---|---:|---:|---:|---:|
-| Checks | 650 | 567 | 495 | 1000 |
+| Doubled order | 21 | 22 | 23 | 24 | 25 | 26 |
+|---|---:|---:|---:|---:|---:|---:|
+| Checks | 650 | 567 | 495 | 1000 | 780 | 825 |
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
+
+### A determinant function for every residue
+
+For any residue \(j\), the first-order equation \(W(P-\alpha)=q_j(P)W(P)\) has a nonzero elliptic solution. On a Tate curve an explicit representative for it is
+\[
+ W_j(w)=\prod_{k=1}^{2j}\frac{\theta(wa^{k+1})}{\theta(wa^{-k})}
+ \prod_{\ell=0}^{j-1}\frac{\theta(w^2a^{-2\ell-1})}{\theta(w^2a^{2\ell+3})},
+\]
+where \(a\) represents \(\alpha\). The theta multipliers under \(w\mapsto qw\) are \(a^{-4j(j+1)}\) and \(a^{4j(j+1)}\) for the two products. Under \(w\mapsto w/a\) both products telescope. The first contributes the inverse of the ratio of theta abscissa differences with centers \(C,\alpha\) at \(w\). The second contributes that ratio at \(w^2\), and the center-dependent constants cancel. This gives exactly \(q_j(P)\). If \(C=O\), the same identity specializes using the normalizing convention \(F_O=1\).
+
+The divisor of this product can also be used away from the Tate family. Its first sum consists of the zeros \(-(k+1)\alpha\) and poles \(k\alpha\), and its second sum consists of the doubling pullbacks of the zeros \((2\ell+1)\alpha\) and poles \(-(2\ell+3)\alpha\). The sums have opposite divisor-sum classes and total degree zero. Thus the combined divisor is principal. Normalizing its function at a point away from the support defines it rationally over the level curve. The identity of its shift ratio with \(q_j\) holds on the level curve by the Tate calculation, then specializes by the same lifting argument. The normalization point can be chosen away from the moving support on both fibers, since the curve is smooth. In particular the claim also holds when some listed points coincide and their divisor multiplicities combine.
+
+If two meromorphic solutions with constant multipliers whose product is one have determinant function \(W\), then \(W/W_j\) is invariant under translation by \(\alpha\). For a nontorsion translating point this ratio is constant, and for a torsion point it descends to the conductor elliptic quotient. This separates the divisor contribution from the remaining coefficient when testing independence of the solutions.
 
 ### Residue one at arbitrary order
 
@@ -467,3 +480,14 @@ The square-map replay gives \((0,0,0,1,1,1)\) in the first six residues, includi
 | Defect \(\delta_n\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
 
 This gives every slope-one row of the minimal Betti table for this target. [Exact square fixtures](extra-fixtures.csv) · [Square-map replay](replay.rs).
+
+
+### The order-twenty-four fixture
+
+Take \(E:y^2=x^3+x+36\) over \(\mathbb F_{37}\) and \(R=(4,17)\). The same normalized recurrence certificate over the quartic field defined by \(u^4+u+2\) gives ranks \((2,2,2,2,1,1,1,1,2,2,2,2)\) in the first half period. The initial square defects in residues zero through seven are \((0,0,0,0,1,1,1,1)\). The paired-bundle bounds and half-period modification then give the full slope-one Betti table for this target, with each residue in the order-six formula repeated four times. Equivalently for \(n=24k+j\), \(0\le j<24\), the defects are
+
+| Residue \(j\) | 0–3 | 4–7 | 8–11 | 12–15 | 16–19 | 20–23 |
+|---|---:|---:|---:|---:|---:|---:|
+| Defect \(\delta_n\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
+
+[Transport certificate](transport.py) · [Exact square fixtures](extra-fixtures.csv).

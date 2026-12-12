@@ -334,37 +334,25 @@ def check_order_nine_sign():
         print(f"p=11, order 9 residue {residue}: transport trace -2")
 
 
-def check_order_eighteen():
+def check_normalized_case(prime, curve_a, curve_b, x, y, modulus, ranks, witnesses):
     global P, CURVE_A, CURVE_B, MODULUS_CONSTANT
-    P, CURVE_A, CURVE_B, MODULUS_CONSTANT = 29, 1, 28, 5
+    P, CURVE_A, CURVE_B, MODULUS_CONSTANT = prime, curve_a, curve_b, modulus
     F.inverse.cache_clear()
     i = symbols("i")
     assert Poly(i**4 + i + MODULUS_CONSTANT, i, modulus=P).is_irreducible
-    alpha = multiple(2, (F(1), F(1)))
-    order = 18
+    assert (y*y - x*x*x - CURVE_A*x - CURVE_B) % P == 0
+    assert (4*CURVE_A**3 + 27*CURVE_B**2) % P != 0
+    alpha = multiple(2, (F(x), F(y)))
+    order = 2 * len(ranks)
     assert multiple(order, alpha) is O
-    assert all(multiple(k, alpha) is not O for k in (6, 9))
+    assert all(multiple(k, alpha) is not O for k in range(1, order))
     offsets = [multiple(-k, alpha) for k in range(order)]
     abscissa = alpha[0]
     centers = [multiple(2 * j + 1, alpha)[0] for j in range(order // 2)]
     # Eleven disjoint translation orbits give more than 10 * order zeros.
     # Each entry of the normalized product has poles bounded by the sum
     # of the step pole divisors, each of degree at most 2 + 4 * 2.
-    witnesses = (
-        ((0, 0, 0, 26), (0, 24, 13, 25)),
-        ((0, 0, 1, 12), (2, 14, 16, 15)),
-        ((0, 0, 1, 17), (2, 1, 5, 28)),
-        ((0, 0, 2, 23), (1, 21, 0, 26)),
-        ((0, 0, 4, 3), (1, 24, 17, 12)),
-        ((0, 0, 5, 5), (0, 27, 9, 23)),
-        ((0, 0, 6, 10), (1, 19, 22, 23)),
-        ((0, 0, 6, 18), (0, 20, 9, 26)),
-        ((0, 0, 7, 3), (1, 21, 23, 12)),
-        ((0, 0, 8, 1), (2, 2, 22, 26)),
-        ((0, 0, 8, 22), (2, 1, 24, 11)),
-    )
     seen = set()
-    ranks = (2, 2, 2, 1, 1, 1, 2, 2, 2)
     zero, one = F(0), F(1)
     for witness_index, (x_coefficients, y_coefficients) in enumerate(witnesses):
         x, y = F(*x_coefficients), F(*y_coefficients)
@@ -389,6 +377,38 @@ def check_order_eighteen():
     print(f"p={P}, order {order}: first half-period ranks {ranks}", flush=True)
 
 
+def check_normalized_fixtures():
+    order_eighteen = (
+        ((0, 0, 0, 26), (0, 24, 13, 25)),
+        ((0, 0, 1, 12), (2, 14, 16, 15)),
+        ((0, 0, 1, 17), (2, 1, 5, 28)),
+        ((0, 0, 2, 23), (1, 21, 0, 26)),
+        ((0, 0, 4, 3), (1, 24, 17, 12)),
+        ((0, 0, 5, 5), (0, 27, 9, 23)),
+        ((0, 0, 6, 10), (1, 19, 22, 23)),
+        ((0, 0, 6, 18), (0, 20, 9, 26)),
+        ((0, 0, 7, 3), (1, 21, 23, 12)),
+        ((0, 0, 8, 1), (2, 2, 22, 26)),
+        ((0, 0, 8, 22), (2, 1, 24, 11)),
+    )
+    order_twenty_four = (
+        ((0, 0, 0, 6), (0, 30, 14, 10)),
+        ((0, 0, 0, 25), (1, 3, 7, 29)),
+        ((0, 0, 0, 28), (1, 11, 30, 18)),
+        ((0, 0, 0, 36), (0, 29, 18, 26)),
+        ((0, 0, 1, 7), (0, 26, 10, 18)),
+        ((0, 0, 1, 26), (0, 19, 27, 3)),
+        ((0, 0, 1, 30), (1, 19, 34, 15)),
+        ((0, 0, 2, 10), (1, 36, 30, 18)),
+        ((0, 0, 2, 36), (1, 7, 13, 25)),
+        ((0, 0, 3, 24), (0, 30, 1, 35)),
+        ((0, 0, 4, 9), (1, 22, 27, 27)),
+    )
+    check_normalized_case(29, 1, 28, 1, 1, 5, (2, 2, 2, 1, 1, 1, 2, 2, 2), order_eighteen)
+    ranks = (2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2)
+    check_normalized_case(37, 1, 36, 4, 17, 2, ranks, order_twenty_four)
+
+
 def main():
     cases = (
         (7, 3, 1, 2, 1, 1, (2, 1, 2)),
@@ -401,7 +421,7 @@ def main():
     check_zero_center()
     check_half_period_branch()
     check_order_nine_sign()
-    check_order_eighteen()
+    check_normalized_fixtures()
 
 
 if __name__ == "__main__":
