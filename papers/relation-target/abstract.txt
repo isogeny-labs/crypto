@@ -1,0 +1,11 @@
+Title: How many relations does one target need?
+Author: Anonymous
+Category: math.PR
+Keywords: incidence matrices, random graphs, rank, stopping times, certificates
+
+In a finite-field stream of uniform incidence rows with independent
+failures, expected prefix rank determines the truncated mean waiting
+time for a prescribed difference. We derive finite recursions, sharp
+asymptotic quantiles and the change from a logarithmic to a constant
+full-rank penalty as the success requirement rises. A direct certificate
+comparison distinguishes necessary sampling from optional processing.

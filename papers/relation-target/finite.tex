@@ -1,0 +1,46 @@
+\page{03}
+\head{3. Exact rank balance and finite laws}
+Given component sizes $b_i$, a fresh uniform pair is disconnected with
+probability $D=1-\sum_i\binom{b_i}{2}/M$. By symmetry of the prefix,
+$\E D=\Pp(T>m)$ for our fixed pair. Independence of the next attempt
+now gives
+\[
+ \E(R_{m+1}-R_m)=q\,\Pp(T>m),\qquad
+ \E R_m=q\,\E\min(T,m).
+\]
+Eventually even the edges of a fixed spanning tree have all appeared
+almost surely, by a union bound of $(n-1)(1-q/M)^m$. Taking limits gives
+$\E T=(n-1)/q$. The expected number of valid rows through $T$ is
+$n-1$ by summing the probabilities of a valid draw at each reached
+attempt. This includes duplicates and all dependent rows.
+
+The Lean theorem \texttt{balance} sums the finite identity for $q=1$
+over every word of a given length. A vertex permutation carrying any
+edge to the target preserves the alphabet and maps the disconnection
+test to the target test. These are precisely its symmetry hypotheses.
+See the \src{proof/README.md}{proof map} for the boundary of the check.
+
+\head{A finite recursion including self-loops in the state process}
+Use a partition $\pi$ of the labelled vertices, initially singletons.
+For each pair of distinct blocks $i<j$ put $p_{ij}=qb_i b_j/M$,
+$\lambda=\sum_{i<j}p_{ij}$ and let $\pi_{ij}$ merge them.
+For either goal $G$ define $H_0(\pi)$ to be one when unfinished
+and zero otherwise. On finished states all tails and means are zero.
+On unfinished states the exact remaining tail and mean satisfy
+\[
+ H_{m+1}(\pi)=(1-\lambda)H_m(\pi)+\sum_{i<j}p_{ij}H_m(\pi_{ij}),
+ \qquad
+ L(\pi)=\frac{1+\sum_{i<j}p_{ij}L(\pi_{ij})}{\lambda}.
+\]
+Indeed a failed, duplicate or internal attempt leaves the partition
+unchanged. Conditioning on one attempt proves both recursions.
+Here $\lambda>0$ and the mean is finite by the tree bound.
+These formulas determine every finite quantile and the exact mean of
+$F$ without enumeration of random streams. As a check, for $n=2$
+both times are geometric with parameter $q$, including the point mass
+at one when $q=1$.
+
+Among independent trials fresh prefixes have the above law, so their
+success indicators at budget $m$ have variance $H_m(1-H_m)$ and
+zero covariance. Two equivalent presentations on a shared stream
+have identical indicators. Their agreement provides only one trial.

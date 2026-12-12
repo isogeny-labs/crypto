@@ -1,0 +1,50 @@
+\page{07}
+\head{7. From feasibility to a checked answer}
+In the \src{PROTOCOL.md}{direct baseline}, an attempt costs $g\ge1$
+word units for the external draw and its immutable receipt, including
+on failure. The source supplies exact independent draws. We do not
+assume that arbitrarily precise random sampling is a single instruction.
+Charge a unit per word read, write, comparison, index operation, branch
+or field operation. A label, field element, counter or address up to
+the chosen horizon fits a word. For unbounded stopping use the same
+logical cost per operation with words sized for the realized trace.
+There is no second target to share setup.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{llr}
+\hline
+Stage & What is charged & Work through $m$\\ \hline
+Setup & label, queue, parent and head arrays & $\Theta(n)$\\
+Source & all attempts and receipts & $gm$\\
+Validation & status, bounds, orientation, receipt index & $\Theta(m)$\\
+Storage & both arcs of all $L$ valid edges & $O(L)$\\
+Search & queue, visited bits, all adjacency reads & $O(n+L)$\\
+Output & reconstruct, reread, sum, compare & $O(n)$\\ \hline
+\end{tabular}
+\end{center}
+Use linked arrays with two entries per valid row and store its index
+on both arcs. Breadth-first search records the discovery edge of each
+vertex. For full rank also require that every vertex was reached.
+On success trace parents from $t$ to $s$, reversing order and signs
+as needed. The simple path has at most $n-1$ edges. A separate checker
+rereads the cited original receipts, validates their indices, status and
+endpoints, recomputes the two signed updates per term into a fresh zero
+vector, then compares all coordinates with the target. Reject any
+mismatch. The model gives valid receipts, so this check adds no
+probability of loss. On failure charge the entire prefix and search.
+Peak working storage is $O(n+L)$ plus $O(m)$ source receipts.
+This search replaces general elimination by the exact criterion in §2.
+
+No algorithm with access to at most $m$ attempts can certify more often
+than $\Pp(T\le m)$, since every earlier certificate survives extension.
+At either target quantile $m_*$ of §1, the baseline costs
+$\Theta(n+gm_*)=\Theta(gm_*)$, matching the unavoidable worst-case
+draw budget up to constants. The same argument applies within policies
+requiring full rank, with $F$ replacing $T$.
+
+For eventual success one may inspect at $n,2n,4n,\ldots$ using the
+stored prefix. The final budget is at most $n+2T$, and the sum of
+all search sizes is linear in that budget by geometric summation.
+Thus expected work is $\Theta(gn/q)$ by the mandatory lower bound
+$g\E T$. Replacing $T$ by $F$ gives $\Theta(gn\log n/q)$ for full rank.

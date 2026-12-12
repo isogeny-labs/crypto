@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION ACCOUNTING\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/070d2b14634be7c7e2d2fa63da803867e9043aea/research/relation_target_20261212/#1}{#2}}
+\title{How many relations does one target need?}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries How many relations does one target need?\par}
+\textit{Anonymous\hfill December 2026}
+
+A useful relation can increase rank without resolving the target.
+Conversely a single row can resolve the target long before the matrix
+has full rank. We price the difference in a synthetic model for
+auditing index-calculus comparisons. In this model a direct graph
+search attains the optimal order at a fixed success probability.
+Cheaper optional algebra cannot improve that order.
+
+\head{1. Stream and results}
+Fix $n\ge2$ labels, a finite field, and distinct labels $s,t$.
+Independently on each attempt, with probability $1-q$ get a failure,
+otherwise a uniformly chosen unordered pair from $M=\binom n2$ possibilities,
+with replacement. Here $0<q\le1$ may vary with $n$. Pair $i<j$ supplies
+$e_i-e_j$. Return a checked linear combination of observed rows giving
+$e_s-e_t$. Write $T$ for first feasibility and $F$ for first rank $n-1$.
+All times count attempts. Verification is priced separately.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{lcc}
+\hline
+In units of $n/(2q)$ & One target & Full rank\\ \hline
+Mean & $2-2/n$ exactly & $\log n+\gamma+o(1)$\\
+Success $p$ & $-\log(1-\sqrt p)/\sqrt p+o(1)$ &
+$\log n-\log(-\log p)+o(1)$\\
+Success $1-n^{-a}$ & $a\log n+\log 2+o(1)$ &
+$(1+a)\log n+o(1)$\\ \hline
+\end{tabular}
+\end{center}
+Here $0<p<1$ and $a>0$ are fixed, $\gamma$ is Euler's constant,
+and each budget is the smallest integer attaining the stated success.
+At fixed confidence full rank wastes a logarithmic factor. At polynomially
+small failure the ratio tends to $(1+a)/a$. Thus the choice of success
+criterion can change even the order of the comparison.
+
+Our \src{PROTOCOL.md}{frozen comparison} charges rejected attempts,
+dependencies, certificates and setup. The
+\src{proof/Relation.lean}{formal component} checks a path criterion
+and a finite counting identity. The distribution and cost proofs are
+written arguments. No relation source for a cryptographic problem is
+assumed, constructed or measured.
+
+\input{span}
+\input{finite}
+\input{typical}
+\input{tails}
+\input{full}
+\input{work}
+\input{prices}
+\input{scope}
+\end{document}
