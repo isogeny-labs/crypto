@@ -2,12 +2,13 @@
 
 from argparse import ArgumentParser
 from functools import cache
-from math import gcd
+from itertools import product
+from math import gcd, prod
 
 from flint import fmpz_mat, fmpz_poly, nmod_poly
 
 from first_square import B, ONE, ZERO, multiplication_kernel_constraints, normalize, reduce_by_units
-from third_determinant import determinant_degree_bound, specialize
+from third_determinant import determinant_degree_bound, determinant_degree_bounds, specialize
 from third_square import sparse_evaluator
 
 
@@ -115,13 +116,73 @@ def verify_tate_line(matrix):
     print("Verified the fourth determinant factorization on d=0 in characteristic 65537.")
 
 
+def valuation_at_zero(polynomial):
+    return next(i for i, coefficient in enumerate(polynomial.coeffs()) if coefficient)
+
+
+def verify_integer_tate_line(matrix):
+    specialized = [[specialize(entry) for entry in row] for row in matrix]
+    row_degrees, column_degrees = determinant_degree_bounds(specialized)
+    degree = sum(row_degrees) + sum(column_degrees)
+    assert degree == 2034
+
+    valuations = [[valuation_at_zero(entry) if entry else degree for entry in row] for row in specialized]
+    row_orders = [min(row) for row in valuations]
+    column_orders = [min(order - row_order for order, row_order in zip(column, row_orders))
+                     for column in zip(*valuations)]
+    stripped_power = sum(row_orders) + sum(column_orders)
+    assert stripped_power == 1374
+    constant = fmpz_mat([[entry[row_orders[i]+column_orders[j]] for j, entry in enumerate(row)]
+                         for i, row in enumerate(specialized)])
+    rank = constant.rank()
+    assert rank == 87
+    # Independent constant row operations give one extra factor of b for each
+    # row of the stripped matrix that vanishes at zero.
+    common_power = stripped_power + len(specialized) - rank
+
+    # Homogenize each entry to its row-plus-column degree. Every determinant term
+    # then acquires the same denominator power at a rational abscissa.
+    entries = [[[(k, row_degrees[i]+column_degrees[j]-k, int(value))
+                 for k, value in enumerate(entry.coeffs()) if value]
+                for j, entry in enumerate(row)] for i, row in enumerate(specialized)]
+    largest_degree = max(k+l for row in entries for entry in row for k, l, _ in entry)
+    level_factors = [primitive_level(order) for order in (12, 24, 36, 48)]
+    degree_gap = degree - (1697 + 120 + sum(f.degree() for f in level_factors))
+    assert degree_gap == 97
+
+    points = sorted(((p, q) for p, q in product(range(-50, 51), range(1, 51)) if gcd(p, q) == 1),
+                    key=lambda point: (max(abs(point[0]), point[1]), point[1], point[0]))
+    abscissae = [(p, q) for p, q in points if p][:degree-common_power+1]
+    assert len(abscissae) == degree-common_power+1
+    for p, q in abscissae:
+        powers_p = [p**k for k in range(largest_degree+1)]
+        powers_q = [q**k for k in range(largest_degree+1)]
+        powers = [[p_power*q_power for q_power in powers_q] for p_power in powers_p]
+        evaluated = [[sum(c*powers[k][l] for k, l, c in entry) for entry in row]
+                     for row in entries]
+        row_content = [gcd(*row) or 1 for row in evaluated]
+        divided = [[value//common for value in row] for row, common in zip(evaluated, row_content)]
+        column_content = [gcd(*column) or 1 for column in zip(*divided)]
+        primitive = [[value//common for value, common in zip(row, column_content)] for row in divided]
+        actual = int(fmpz_mat(primitive).det()) * prod(row_content) * prod(column_content)
+        expected = 2**2106 * 3**879 * p**1697 * (16*p-27*q)**120 * q**degree_gap
+        for factor in level_factors:
+            expected *= sum(int(value)*p**i*q**(factor.degree()-i) for i, value in enumerate(factor.coeffs()))
+        assert actual == expected, (p, q)
+    print(f"Verified the integer fourth determinant at {len(abscissae)} nonzero rational abscissae.")
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--tate-line", action="store_true", help="factor the d=0 determinant modulo 65537")
+    line = parser.add_mutually_exclusive_group()
+    line.add_argument("--tate-line", action="store_true", help="factor the d=0 determinant modulo 65537")
+    line.add_argument("--integer-line", action="store_true", help="factor the d=0 determinant over the integers")
     args = parser.parse_args()
     matrix = square_rows(residual_matrix())
     if args.tate_line:
         verify_tate_line(matrix)
+    elif args.integer_line:
+        verify_integer_tate_line(matrix)
     else:
         verify_generic_rank(matrix)
         print("Verified the fourth square presentation and generic rank in every admissible characteristic.")

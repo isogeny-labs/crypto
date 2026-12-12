@@ -5,19 +5,19 @@ from math import gcd
 from sys import argv
 
 from flint import fmpq_poly
-from sympy import Poly, cyclotomic_poly, divisors, symbols
+from sympy import Poly, cyclotomic_poly, symbols
 
 
 def verify_level(level):
     variable = symbols("w")
     cyclotomic = Poly(cyclotomic_poly(level, variable), variable)
-    modulus = fmpq_poly([int(value) for value in reversed(cyclotomic.all_coeffs())])
-    block = 2 * modulus.degree() - 1
+    cyclotomic_modulus = fmpq_poly([int(value) for value in reversed(cyclotomic.all_coeffs())])
+    rational_modulus = fmpq_poly([0, 1])
     zero, one = fmpq_poly(), fmpq_poly([1])
     root = fmpq_poly([0, 1])
     roots = [one]
     for _ in range(1, level):
-        roots.append((roots[-1] * root) % modulus)
+        roots.append((roots[-1] * root) % cyclotomic_modulus)
     period = 3 * level
 
     def field_product(left, right):
@@ -70,81 +70,83 @@ def verify_level(level):
         return min(exponent % period, -exponent % period)
 
     checks = 0
-    root_representatives = [0] + list(divisors(level))[:-1]
     for winding in range(level):
         alpha_exponent = 3 * winding
-        for root_power in root_representatives:
-            if gcd(gcd(winding, root_power), level) != 1:
+        # Galois conjugation and t -> zeta_(3N)^ell t act on the unit exponent
+        # by k -> u*k + ell*winding, with u a unit modulo the level.
+        root_power = int(gcd(winding, level) != 1)
+        modulus = cyclotomic_modulus if root_power else rational_modulus
+        block = 2 * modulus.degree() - 1
+        inverse.cache_clear()
+        abscissa.cache_clear()
+        for residue in range(1, level // 2 + 1):
+            center_multiple = 2 * residue + 1
+            if center_multiple % level in (1, level - 1):
                 continue
-            abscissa.cache_clear()
-            for residue in range(1, level // 2 + 1):
-                center_multiple = 2 * residue + 1
-                if center_multiple % level in (1, level - 1):
-                    continue
-                center_is_origin = center_multiple % level == 0
-                alpha_distance = distance(alpha_exponent)
-                center_distance = distance(center_multiple * alpha_exponent)
-                valuations = []
-                for i in range(level):
-                    exponent = 1 - i * alpha_exponent
-                    x_val, doubled_val = distance(exponent), distance(2 * exponent)
-                    # These are in different classes from the torsion abscissae.
-                    assert x_val % 3 and doubled_val % 3
-                    if center_is_origin:
-                        numerator = min(x_val, alpha_distance)
-                        denominator = min(doubled_val, alpha_distance)
-                    else:
-                        numerator = min(doubled_val, center_distance) + min(x_val, alpha_distance)
-                        denominator = min(doubled_val, alpha_distance) + min(x_val, center_distance)
-                    valuations.append((numerator, denominator))
+            center_is_origin = center_multiple % level == 0
+            alpha_distance = distance(alpha_exponent)
+            center_distance = distance(center_multiple * alpha_exponent)
+            valuations = []
+            for i in range(level):
+                exponent = 1 - i * alpha_exponent
+                x_val, doubled_val = distance(exponent), distance(2 * exponent)
+                # These are in different classes from the torsion abscissae.
+                assert x_val % 3 and doubled_val % 3
+                if center_is_origin:
+                    numerator = min(x_val, alpha_distance)
+                    denominator = min(doubled_val, alpha_distance)
+                else:
+                    numerator = min(doubled_val, center_distance) + min(x_val, alpha_distance)
+                    denominator = min(doubled_val, alpha_distance) + min(x_val, center_distance)
+                valuations.append((numerator, denominator))
 
-                determinant_order = sum(abs(a - b) for a, b in valuations)
-                precision = determinant_order // 2
-                # Each abscissa difference has order at most half a period.
-                abscissa_precision = precision + period // 2
-                alpha_x = abscissa(1, root_power, alpha_exponent, abscissa_precision)
-                center_x = None if center_is_origin else abscissa(
-                    1, center_multiple * root_power, center_multiple * alpha_exponent, abscissa_precision
+            determinant_order = sum(abs(a - b) for a, b in valuations)
+            precision = determinant_order // 2
+            # Each abscissa difference has order at most half a period.
+            abscissa_precision = precision + period // 2
+            alpha_x = abscissa(1, root_power, alpha_exponent, abscissa_precision)
+            center_x = None if center_is_origin else abscissa(
+                1, center_multiple * root_power, center_multiple * alpha_exponent, abscissa_precision
+            )
+            identity = [one] + [zero] * precision
+            blank = [zero] * (precision + 1)
+            a00, a01, a10, a11 = identity, blank, blank, identity
+            determinant_leading = one
+            for i, (numerator_order, denominator_order) in enumerate(valuations):
+                exponent = 1 - i * alpha_exponent
+                x = abscissa(1, -i * root_power, exponent, abscissa_precision)
+                doubled = abscissa(1, -2 * i * root_power, 2 * exponent, abscissa_precision)
+                x_val, doubled_val = distance(exponent), distance(2 * exponent)
+                x_alpha_order = min(x_val, alpha_distance)
+                doubled_alpha_order = min(doubled_val, alpha_distance)
+                x_alpha = subtract(x, alpha_x)[x_alpha_order:x_alpha_order+precision+1]
+                doubled_alpha = subtract(doubled, alpha_x)[doubled_alpha_order:doubled_alpha_order+precision+1]
+                if center_is_origin:
+                    numerator, denominator = x_alpha, doubled_alpha
+                else:
+                    x_center_order = min(x_val, center_distance)
+                    doubled_center_order = min(doubled_val, center_distance)
+                    x_center = subtract(x, center_x)[x_center_order:x_center_order+precision+1]
+                    doubled_center = subtract(doubled, center_x)[doubled_center_order:doubled_center_order+precision+1]
+                    numerator = series_product(doubled_center, x_alpha, precision)
+                    denominator = series_product(doubled_alpha, x_center, precision)
+                assert numerator[0] and denominator[0]
+                determinant_leading = field_product(determinant_leading, field_product(numerator[0], denominator[0]))
+                shift = min(numerator_order, denominator_order)
+                numerator = ([zero] * (numerator_order-shift) + numerator)[:precision+1]
+                denominator = ([zero] * (denominator_order-shift) + denominator)[:precision+1]
+                a00, a01, a10, a11 = (
+                    [-a-b for a, b in zip(series_product(denominator, a00, precision), series_product(numerator, a10, precision))],
+                    [-a-b for a, b in zip(series_product(denominator, a01, precision), series_product(numerator, a11, precision))],
+                    series_product(denominator, a00, precision),
+                    series_product(denominator, a01, precision),
                 )
-                identity = [one] + [zero] * precision
-                blank = [zero] * (precision + 1)
-                a00, a01, a10, a11 = identity, blank, blank, identity
-                determinant_leading = one
-                for i, (numerator_order, denominator_order) in enumerate(valuations):
-                    exponent = 1 - i * alpha_exponent
-                    x = abscissa(1, -i * root_power, exponent, abscissa_precision)
-                    doubled = abscissa(1, -2 * i * root_power, 2 * exponent, abscissa_precision)
-                    x_val, doubled_val = distance(exponent), distance(2 * exponent)
-                    x_alpha_order = min(x_val, alpha_distance)
-                    doubled_alpha_order = min(doubled_val, alpha_distance)
-                    x_alpha = subtract(x, alpha_x)[x_alpha_order:x_alpha_order+precision+1]
-                    doubled_alpha = subtract(doubled, alpha_x)[doubled_alpha_order:doubled_alpha_order+precision+1]
-                    if center_is_origin:
-                        numerator, denominator = x_alpha, doubled_alpha
-                    else:
-                        x_center_order = min(x_val, center_distance)
-                        doubled_center_order = min(doubled_val, center_distance)
-                        x_center = subtract(x, center_x)[x_center_order:x_center_order+precision+1]
-                        doubled_center = subtract(doubled, center_x)[doubled_center_order:doubled_center_order+precision+1]
-                        numerator = series_product(doubled_center, x_alpha, precision)
-                        denominator = series_product(doubled_alpha, x_center, precision)
-                    assert numerator[0] and denominator[0]
-                    determinant_leading = field_product(determinant_leading, field_product(numerator[0], denominator[0]))
-                    shift = min(numerator_order, denominator_order)
-                    numerator = ([zero] * (numerator_order-shift) + numerator)[:precision+1]
-                    denominator = ([zero] * (denominator_order-shift) + denominator)[:precision+1]
-                    a00, a01, a10, a11 = (
-                        [-a-b for a, b in zip(series_product(denominator, a00, precision), series_product(numerator, a10, precision))],
-                        [-a-b for a, b in zip(series_product(denominator, a01, precision), series_product(numerator, a11, precision))],
-                        series_product(denominator, a00, precision),
-                        series_product(denominator, a01, precision),
-                    )
-                trace = add(a00, a11)
-                trace_order = next(i for i, coefficient in enumerate(trace) if coefficient)
-                expected = 4 if level % 3 == 0 else 1
-                assert 2 * trace_order == determinant_order
-                assert field_product(trace[trace_order], trace[trace_order]) == expected * determinant_leading
-                checks += 1
+            trace = add(a00, a11)
+            trace_order = next(i for i, coefficient in enumerate(trace) if coefficient)
+            expected = 4 if level % 3 == 0 else 1
+            assert 2 * trace_order == determinant_order
+            assert field_product(trace[trace_order], trace[trace_order]) == expected * determinant_leading
+            checks += 1
     print(f"order {level}: {checks} exact cyclotomic cusp and residue checks", flush=True)
 
 

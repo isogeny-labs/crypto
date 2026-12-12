@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six and twelve and closed formulas on order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through thirty and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. All transport ranks are known at doubled order eighteen. Its remaining splitting degrees occur only in rank-one residues. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six and twelve and closed formulas on order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through thirty-one and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. All transport ranks are known at doubled order eighteen. Its remaining splitting degrees occur only in rank-one residues. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -208,12 +208,14 @@ In base degree fourteen the preimage basis has 4,320 columns. Unit pivots elimin
 
 The three integer determinants at \((b,d)=(1,0),(1,1),(1,2)\) have greatest common divisor \(2^{2106}3^{879}\). Every prime greater than three therefore leaves at least one nonzero evaluation. This proves that \(\det M_4\) is a nonzero polynomial over every admissible prime field and over characteristic zero, so the fourth defect vanishes on a dense open in each characteristic. [Fourth square-map replay](fourth_square.py).
 
-On \(d=0\) in characteristic 65537 the full determinant factors as
+On \(d=0\) the full determinant factors over the integers as
 \[
  \det M_4(b,0)=2^{2106}3^{879}b^{1697}(16b-27)^{120}
              F_{12}(b)F_{24}(b)F_{36}(b)F_{48}(b).
 \]
-Here \(F_m\) is obtained by evaluating the generalized Weierstrass division-polynomial quotient \(\psi_m\psi_{m/6}/(\psi_{m/2}\psi_{m/3})\) at the Tate target and removing its power of \(b\). The quotient isolates the primitive level because the four indices have prime factors only two and three. The four factors have respective degrees \(4,16,36,64\), and their product is squarefree in this characteristic. The replay checks the full polynomial identity at 2,035 distinct abscissae against a certified degree bound of 2,034. At an admissible root of a level factor the determinant has a simple zero. Nullity at least two makes all cofactors vanish, which forces the first derivative to vanish. The fourth defect is exactly one at those roots and zero elsewhere on the admissible line. Run `python3 fourth_square.py --tate-line` to replay the identity. [Fourth determinant replay](fourth_square.py).
+Here \(F_m\) is obtained by evaluating the generalized Weierstrass division-polynomial quotient \(\psi_m\psi_{m/6}/(\psi_{m/2}\psi_{m/3})\) at the Tate target and removing its power of \(b\). The quotient isolates the primitive level because the four indices have prime factors only two and three. The four factors have respective degrees \(4,16,36,64\). Row and column powers contribute \(b^{1374}\) to the determinant. After removing them, the constant matrix at \(b=0\) has rank 87. A constant row basis change puts 135 rows in the kernel of evaluation at zero, giving another factor \(b^{135}\). The two sides have degree at most 2,034, so their difference divided by \(b^{1509}\) has degree at most 525. Exact comparison at 526 distinct nonzero rational abscissae proves the identity over the integers. The same factorization specializes in every characteristic greater than three.
+
+The product of the four level factors is squarefree in characteristic 65537, by the independent 2,035-point replay in that characteristic. The leading coefficients are units at 65537, so squarefreeness holds over the rationals as well. At an admissible root of a level factor in either characteristic the determinant has a simple zero. Nullity at least two makes all cofactors vanish, which forces the first derivative to vanish. The fourth defect is exactly one at those roots and zero elsewhere on the admissible line. Run `python3 fourth_square.py --integer-line` for the integer proof or `python3 fourth_square.py --tate-line` for the prime-field proof. [Fourth determinant replay](fourth_square.py).
 
 ### Translation invariance and doubled order two
 
@@ -298,7 +300,7 @@ To evaluate the trace at this cusp, choose \(B\) of valuation strictly between z
 
 The branch theorem makes the trace a rational function of the target parameter alone. It is regular on the open modular curve: at every smooth geometric parameter one may evaluate it on the open set of regular conductor points and compute the trace using evaluation maps of line bundles. Translation of all summands by a 2-torsion point leaves the difference coordinate unchanged and conjugates transport, so this function descends to the curve with level point \(\alpha\). In characteristic zero, it remains to check the cusps of the proper integral modular curve \(X_1(N)\).
 
-Every cusp can be tested with the Tate parameter \(q=t^{3N}\) and level point represented by \(a=\zeta_N^k t^{3m}\) with \(0\le m,k<N\) and \(\gcd(m,k,N)=1\). The cusp representatives need not be distinct. Cyclotomic conjugacy permits retaining just \(k=0\) and the proper positive divisors of \(N\). Choose \(B\) represented by \(t\). At vertex \(i\) its representative is \(w_i=t/a^i\), and the doubled representative is \(w_i^2\). Compute the recurrence weights from the exact Tate abscissa series
+Every cusp can be tested with the Tate parameter \(q=t^{3N}\) and level point represented by \(a=\zeta_N^k t^{3m}\) with \(0\le m,k<N\) and \(\gcd(m,k,N)=1\). For each \(m\), a Galois conjugation and a change \(t\mapsto\zeta_{3N}^{\ell}t\) act on \(k\) by \(k\mapsto uk+m\ell\) for \(u\) a unit modulo \(N\). Let \(g=\gcd(m,N)\). When \(g=1\), a change of uniformizer gives \(k=0\). Otherwise \(\gcd(k,g)=1\), so a Galois conjugation gives \(uk=1\bmod g\), and a uniformizer change gives \(k=1\bmod N\). These operations preserve the valuation of the trace. The uniformizer change also changes the representative for \(B\), which is allowed by constancy along the conductor. Hence each winding needs only one unit exponent, and the calculation uses rational coefficients when \(k=0\). Choose \(B\) represented by \(t\). At vertex \(i\) its representative is \(w_i=t/a^i\), and the doubled representative is \(w_i^2\). Compute the recurrence weights from the exact Tate abscissa series
 \[
 x(w)=\sum_{\ell\in\mathbb Z}\frac{q^\ell w}{(1-q^\ell w)^2}-2\sum_{\ell\ge1}\frac{\ell q^\ell}{1-q^\ell}.
 \]
@@ -310,7 +312,7 @@ Clear the smaller of those two orders in each matrix. If the resulting product h
 
 The characteristic-zero conclusion specializes to every admissible target in characteristic greater than three. For level prime to the characteristic, use a smooth lift and the finite étale torsion subgroup for the level point and its half. If the level is divisible by the characteristic, the existence of the required geometric torsion point implies ordinarity. The canonical Serre--Tate lift over Witt vectors has split connected and étale parts of its ordinary \(p\)-divisible group, and lifts the étale primary point along with the prime-to-characteristic part. At a regular conductor point of the special fiber all transport evaluations lift as units, so their traces specialize. This applies to the trace value and hence the no-fixed-vector conclusion whenever \(6\nmid N\). [Exact Tate cusp verifier](tate_trace.py).
 
-The certificate was checked at every level from two through thirty. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
+The certificate was checked at every level from two through thirty. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table records the original check counts before the uniformizer reduction.
 
 | Doubled order | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -323,6 +325,8 @@ The certificate was checked at every level from two through thirty. Residues wit
 | Doubled order | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Checks | 650 | 567 | 495 | 1000 | 780 | 825 | 1053 | 1248 | 798 | 1755 |
+
+The reduced replay additionally checks 465 cusp and residue pairs at doubled order thirty-one. The trace there is one in every admissible characteristic. With determinant one, this excludes fixed vectors and hence all slope-one defects at every order-thirty-one target.
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -674,7 +678,7 @@ The square-map replay gives \((0,0,0,1,1,1)\) in the first six residues, includi
 This gives every slope-one row of the minimal Betti table for this target. [Exact square fixtures](extra-fixtures.csv) · [Square-map replay](replay.rs).
 
 
-The same table holds for every \(\mathbb F_{29}\)-rational target of doubled order eighteen. The primitive order-thirty-six Tate factor gives exactly 24 admissible parameter pairs over \(\mathbb F_{29}\). Independent enumeration of nonsingular pointed short Weierstrass curves up to scaling gives the same 24 classes. The square-map replay found one generator and one first syzygy in the middle degree of each of the 72 checks in base degrees eleven, fourteen and seventeen. The universal bundle bounds and half-period injection then give the displayed formula for all base degrees on these targets. To regenerate the inputs for the Rust checker, run `python3 order_thirty_six.py --fixtures 29 | /tmp/semaev-betti --square-sweep` with the executable compiled as above. [Fixture generator](order_thirty_six.py) · [Square-map replay](replay.rs).
+The same table holds for every rational target of doubled order eighteen over \(\mathbb F_{29}\) and \(\mathbb F_{31}\). The primitive order-thirty-six Tate factor gives 24 admissible parameter pairs over \(\mathbb F_{29}\) and 18 over \(\mathbb F_{31}\), agreeing with independent enumeration of nonsingular pointed short Weierstrass curves up to scaling. The square-map replay found one generator and one first syzygy in the middle degree of each of the 126 checks in base degrees eleven, fourteen and seventeen. The universal bundle bounds and half-period injection then give the displayed formula for all base degrees on these targets. To regenerate the inputs for the Rust checker, run `python3 order_thirty_six.py --fixtures 29 | /tmp/semaev-betti --square-sweep` with the executable compiled as above. [Fixture generator](order_thirty_six.py) · [Square-map replay](replay.rs).
 
 
 ### The order-twenty-four fixture

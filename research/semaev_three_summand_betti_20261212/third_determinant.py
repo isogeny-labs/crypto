@@ -17,7 +17,7 @@ def specialize(polynomial):
     return fmpz_poly(coefficients)
 
 
-def determinant_degree_bound(matrix):
+def determinant_degree_bounds(matrix):
     weights = [[entry.degree() for entry in row] for row in matrix]
     # Use a negative sentinel for zero entries when finding a full matching.
     weights = [[weight if weight >= 0 else -1000 for weight in row] for row in weights]
@@ -34,7 +34,12 @@ def determinant_degree_bound(matrix):
         for i, row in enumerate(matrix) for j, entry in enumerate(row)
         if (degree := entry.degree()) >= 0
     )
-    return sum(row_bounds) + sum(column_bounds)
+    return row_bounds, column_bounds
+
+
+def determinant_degree_bound(matrix):
+    rows, columns = determinant_degree_bounds(matrix)
+    return sum(rows) + sum(columns)
 
 
 def verify(matrix):
