@@ -3,3 +3,6 @@ affine-balanced	4	6	6	4	6	212490711	1
 projective-balanced	4	8	10	6	6	270711814	1
 pairlift-qquu	4	10	12	4	5	824772828	1
 affine-left	4	6	6	4	6	1582029575	1
+m5-affine-left	5	13	14	4	6	278107159	1
+m5-affine-balanced-221	5	12	13	12	10	94506017832	1
+m5-projective-left	5	16	20	6	6	85891035410	1

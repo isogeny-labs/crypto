@@ -573,6 +573,71 @@ Evidence: `calibrated_band_20261211/` (the `wcal` reading, both band JSONs,
 six `compare` JSONs). All numbers remain `[pcc:unverified]`; nothing here is a
 total-cost or matched-rho speedup claim.
 
+## 3u. Five-summand balanced `2+2+1` tree: the m=4 win does not generalise (2026-12-12)
+
+The m=4 affine balanced pair/join tree is the cheapest split at t=2 and t=3
+after calibrated pricing (§3t). This arm asks whether the same balanced shape
+pays at five summands: two independent `S₃` pair links plus one
+`S₄(u₀, x₄, u₁, x_R)` join (`pkm-semaev:m=5,mode=chain,tree=2+2+1`, layout
+`x₀..x₄, u₀, u₁`). The join must be `S₄` because it consumes three legs plus
+the target; `S₃` expresses only a three-term sum.
+
+**First cell was censored, and it diagnosed the caps.** Session
+`ECBS1hcfd797049bf6` (`degree=8`, `max_nnz=1000000`): every arm reported
+`budget_exceeded` on every solver call (16/16 and 26/26) and recovered through
+the exhaustive fallback (scalars 632, 647). The stop flags separate two
+refusals, neither a refutation (`refutations = 0`):
+
+| arm | stop flag | count | cause |
+|---|---|---|---|
+| `m5-affine-balanced-221` | `pairs_above_bound` | 48, 78 | `S₄` join has degree 12 > `degree=8` |
+| `m5-affine-chain`, `m5-projective-chain` | `oversize` | 16/16, 26/26 | dense elimination entries > `max_dense` (defaults to `max_nnz` = 10⁶) |
+
+Observed `max_nnz` was only 221,789 and 75,791, so the chain refusals were the
+dense-fill cap, not the matrix-size cap. The cell is preserved as record
+`20261212T0633Z-split-pdp-m5-bal-221-l0` and is used for no cost comparison.
+
+**Retry at `degree=14`, `max_nnz=40,000,000`** (spec
+`m5-affine-balanced-221-deg14-nnz40m.json`) completes on every arm: zero
+`oversize`, zero `budget_exceeded`, zero `pairs_above_bound`, and 13 / 22
+honest refutations. Session `ECBS1h556464e1c8d9`; a repeat
+(`ECBS1h5da04c0c2f67`) reproduced every arm's operation count, solving degree
+and recovered scalar **bitwise**, so the numbers below are deterministic.
+
+| arm | solver ops, target 1 | solver ops, target 2 | `sd_max` | `S(w=0.1)` | ratio |
+|---|---:|---:|---:|---:|---:|
+| **m5-affine-chain** | **36.33B** | **56.32B** | **6** | **169 051 790** | 1.000 |
+| m5-projective-chain | 85.89B | 107.11B | 6 | 352 181 370 | 2.083 |
+| m5-affine-balanced-221 | 94.51B | 148.81B | **10** | 443 946 070 | 2.626 |
+
+- **The affine left chain is cheapest at m=5, the opposite of m=4**, where
+  affine-balanced cost 0.134× the chain. The balanced tree costs 2.63× the
+  chain and 1.26× the projective chain.
+- **Mechanism.** The balanced arm's forced `S₄` join has degree 12 and raises
+  the measured solving degree from 6 to 10; the chain's three `S₃` links stay
+  at degree 6. The projective chain pays a wider variable set (16 vs 13) but
+  keeps solving degree 6.
+- **Why this is structural, not a tuning artefact.** A binary tree over five
+  leaves has an internal node of size 4, and combining four leaves needs an
+  `S₄` (degree 12) link. `m = 4` is the only arity whose balanced join is an
+  `S₃`, so it is the only arity at which the balanced topology carries no
+  solving-degree penalty. The m=4 result is therefore a property of that
+  arity, not a general win for divide-and-conquer encodings.
+- Since both cells tie at field weight 0 (identical charged phase and identical
+  non-field counters) the tool's `ranked_at_calibrated_price` is again false and
+  the band verdict is "unresolved inside the band"; the calibrated reading
+  (`w_cal` = 0.10487) leaves the ordering unchanged. `rho-neg` stays below
+  every IC arm (3.56 against 169.05M at `w = 0.1`, toy size).
+
+Evidence: `sessions/m5-affine-balanced-221-l0` (censored),
+`sessions/m5-affine-balanced-221-deg14-nnz40m-l0{,-v2}` (completed and replay),
+`calibrated_band_20261211/band_m5_221_deg14_v2_wcal_20261212.json`, bench
+records `20261212T0633Z-…` (censored) and `20261212T0651Z-…` (measured).
+Report `REPORT-m5-20261212.pdf` with `m5_e2e_solving_degree.svg`; browsing
+copies under `benchmarks/20261212-split-pdp-m5-221/`. No `benchmarks/README.md`
+row: there is no replay certificate, validator report or matched-rho reference,
+so the entry cannot pass the validation gate. All values `[pcc:unverified]`.
+
 ## 4. What this does and does not establish
 
 - Establishes, at toy size and with gates: point splitting lowers the F4

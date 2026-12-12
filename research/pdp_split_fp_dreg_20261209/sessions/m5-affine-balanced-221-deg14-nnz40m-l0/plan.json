@@ -1,0 +1,236 @@
+{
+  "schema": "ecbench.plan/v1",
+  "spec_id": "ECS1hc051395e9d37",
+  "curve_policy": {
+    "mode": "diagnostic",
+    "off_panel_reason": "reuses the frozen m=4 split fixture (same curve, tower and target) so the only changed variable is the m=5 encoding"
+  },
+  "arms": [
+    {
+      "name": "rho-neg",
+      "role": "reference",
+      "method": {
+        "id": "rho.negation",
+        "family": "rho",
+        "params": {
+          "cap_multiple": "64"
+        },
+        "method_id": "ECM1hefea4e0ebe79",
+        "method_sha256": "efea4e0ebe79dadfedeb75106dab92e25fc26bfe282155ee0326380d4184e995",
+        "entry": "ic_boundary::rho_walk_with(NegationClasses, RhoWalk::negation())"
+      }
+    },
+    {
+      "name": "m5-affine-chain",
+      "role": "baseline",
+      "method": {
+        "id": "ic.pipeline",
+        "family": "ic",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000",
+          "oracle": "pkm-semaev:m=5,mode=chain,engine=f4,degree=14,trace=0,descent=1,grid_crossover=0,max_nnz=40000000",
+          "solver": "",
+          "solver_budget_seconds": "0",
+          "targets": "walk"
+        },
+        "method_id": "ECM1h46ac044018e7",
+        "method_sha256": "46ac044018e7826d1e44fb71cef439029061c64422c83bd71addaf7920dd3c17",
+        "entry": "ic_framework::run_pipeline"
+      }
+    },
+    {
+      "name": "m5-affine-balanced-221",
+      "role": "candidate",
+      "method": {
+        "id": "ic.pipeline",
+        "family": "ic",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000",
+          "oracle": "pkm-semaev:m=5,mode=chain,tree=2+2+1,engine=f4,degree=14,trace=0,descent=1,grid_crossover=0,max_nnz=40000000",
+          "solver": "",
+          "solver_budget_seconds": "0",
+          "targets": "walk"
+        },
+        "method_id": "ECM1h28003e5a2666",
+        "method_sha256": "28003e5a26665d4e9407913e021eb4475ecd26eabd2efe6ff9f10b9962f44a1b",
+        "entry": "ic_framework::run_pipeline"
+      }
+    },
+    {
+      "name": "m5-projective-chain",
+      "role": "candidate",
+      "method": {
+        "id": "ic.pipeline",
+        "family": "ic",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000",
+          "oracle": "pkm-semaev:m=5,mode=projective,engine=f4,degree=14,trace=0,descent=1,grid_crossover=0,max_nnz=40000000",
+          "solver": "",
+          "solver_budget_seconds": "0",
+          "targets": "walk"
+        },
+        "method_id": "ECM1h629f0eddd28b",
+        "method_sha256": "629f0eddd28b9a797526bc98437f426172b6a080748a624b552bfc587c33ecea",
+        "entry": "ic_framework::run_pipeline"
+      }
+    }
+  ],
+  "workloads": [
+    {
+      "workload_id": "W8a2fc8832383",
+      "workload_sha256": "8a2fc8832383f10b88a0dfbe2a68f8ac48d44b6c8b495c9886fe063ef60036e1",
+      "curve_spec": {
+        "kind": "prime_explicit",
+        "p": 769,
+        "a": 2,
+        "b": 5,
+        "group_order": 751,
+        "r": 751,
+        "gx": 0,
+        "gy": 92
+      },
+      "curve": {
+        "slug": "icv1-fp10-t19-93f72902",
+        "icv1": "ICV1:fp-769:19:751:150:unk:unk:r:93f7290268d6",
+        "family": "prime",
+        "construction": "PrimeCurve { p: 769, a: 2, b: 5 } (explicit)",
+        "field_degree": null,
+        "field_bits": 10,
+        "group_order": 751,
+        "r": 751,
+        "cofactor": 1,
+        "generator": [
+          "0x0",
+          "0x5c"
+        ],
+        "automorphisms_available": 2,
+        "registered": false,
+        "ec1": null,
+        "curve_uid": null
+      },
+      "target_law": "hash_to_subgroup_v1",
+      "target_seed": 20261212,
+      "target_index": 0,
+      "target": [
+        "0x2dc",
+        "0x214"
+      ],
+      "planted": null,
+      "target_counter": 0
+    },
+    {
+      "workload_id": "W22a1c09f0b16",
+      "workload_sha256": "22a1c09f0b16e65d141655b6a0a7feee1b82f5b5078549455d360744502cf2f6",
+      "curve_spec": {
+        "kind": "prime_explicit",
+        "p": 769,
+        "a": 2,
+        "b": 5,
+        "group_order": 751,
+        "r": 751,
+        "gx": 0,
+        "gy": 92
+      },
+      "curve": {
+        "slug": "icv1-fp10-t19-93f72902",
+        "icv1": "ICV1:fp-769:19:751:150:unk:unk:r:93f7290268d6",
+        "family": "prime",
+        "construction": "PrimeCurve { p: 769, a: 2, b: 5 } (explicit)",
+        "field_degree": null,
+        "field_bits": 10,
+        "group_order": 751,
+        "r": 751,
+        "cofactor": 1,
+        "generator": [
+          "0x0",
+          "0x5c"
+        ],
+        "automorphisms_available": 2,
+        "registered": false,
+        "ec1": null,
+        "curve_uid": null
+      },
+      "target_law": "hash_to_subgroup_v1",
+      "target_seed": 20261212,
+      "target_index": 1,
+      "target": [
+        "0x2ad",
+        "0xed"
+      ],
+      "planted": null,
+      "target_counter": 0
+    }
+  ],
+  "executions": [
+    {
+      "seq": 0,
+      "round": 0,
+      "warmup": false,
+      "arm": 0,
+      "workload": 0,
+      "algorithm_seed": 1298913286135265066
+    },
+    {
+      "seq": 1,
+      "round": 0,
+      "warmup": false,
+      "arm": 1,
+      "workload": 0,
+      "algorithm_seed": 1298913286135265066
+    },
+    {
+      "seq": 2,
+      "round": 0,
+      "warmup": false,
+      "arm": 2,
+      "workload": 0,
+      "algorithm_seed": 1298913286135265066
+    },
+    {
+      "seq": 3,
+      "round": 0,
+      "warmup": false,
+      "arm": 3,
+      "workload": 0,
+      "algorithm_seed": 1298913286135265066
+    },
+    {
+      "seq": 4,
+      "round": 0,
+      "warmup": false,
+      "arm": 0,
+      "workload": 1,
+      "algorithm_seed": 17448986605753616712
+    },
+    {
+      "seq": 5,
+      "round": 0,
+      "warmup": false,
+      "arm": 1,
+      "workload": 1,
+      "algorithm_seed": 17448986605753616712
+    },
+    {
+      "seq": 6,
+      "round": 0,
+      "warmup": false,
+      "arm": 2,
+      "workload": 1,
+      "algorithm_seed": 17448986605753616712
+    },
+    {
+      "seq": 7,
+      "round": 0,
+      "warmup": false,
+      "arm": 3,
+      "workload": 1,
+      "algorithm_seed": 17448986605753616712
+    }
+  ]
+}

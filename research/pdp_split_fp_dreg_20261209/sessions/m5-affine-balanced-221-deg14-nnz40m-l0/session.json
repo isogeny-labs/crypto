@@ -1,0 +1,62 @@
+{
+  "schema": "ecbench.session/v1",
+  "session_id": "ECBS1h556464e1c8d9",
+  "label": "Split-PDP m=5: affine balanced 2+2+1 tree vs chains, degree=14, max_nnz=40M",
+  "spec_id": "ECS1hc051395e9d37",
+  "spec_sha256": "c051395e9d3728691821de5b1f011ad9eac8f8e5ddcf0403c34b7783c0ca6380",
+  "env_class_id": "ECBENV3h933e07bdafe4",
+  "host_sha256": "50d0c56ad1433dea49fef335ab30086c16f62f286588d72d4aa6f4136f8f34e8",
+  "plan_sha256": "401349649f00b03d27f636ce987f1a62147bda0e3592dc2c772206599ca47858",
+  "binary_sha256": "8bd707454a351b89b4c43dbe272b4101085fdf51448d1ebfddabc4ba64048fa8",
+  "git_commit": "ab89598775378629996d4df3f3ed2227d5eb2546",
+  "git_dirty": true,
+  "options": {
+    "cpus": "none",
+    "lock_path": "/tmp/crypto-bench.lock",
+    "wait_for_lock": false,
+    "allow_busy": true,
+    "thresholds": {
+      "settle_seconds": 2.0,
+      "max_other_cpu": 0.1,
+      "max_psi": 5.0,
+      "max_preemptions_per_second": 50.0
+    },
+    "exe": "/proc/self/exe",
+    "w_cal": {
+      "w_cal": 0.10486668228345639,
+      "method": "best-of-N timing",
+      "host": "wrx90"
+    }
+  },
+  "cpu_plan": null,
+  "preflight": null,
+  "eviction": null,
+  "runner_on_run_cpu": false,
+  "runner_cpus": null,
+  "ticks_per_second": 100,
+  "grading_version": 3,
+  "accounting_versions": {
+    "f6_ic_tree": 2,
+    "inherited_f4_specialise": 2
+  },
+  "child_env_sha256": "bf600d733520f84dffaf6b97ba3189d8cb922aaed2b30c05cbf6f877d0acaa45",
+  "child_env": {
+    "HOME": "/home/adamburan",
+    "LC_ALL": "C",
+    "OMP_NUM_THREADS": "1",
+    "PATH": "/home/adamburan/.elan/bin:/home/adamburan/.local/bin:/home/adamburan/bin:/home/adamburan/miniconda3/bin:/home/adamburan/miniconda3/condabin:/home/adamburan/.opencode/bin:/home/adamburan/.local/bin:/home/adamburan/.cargo/bin:/home/adamburan/.local/bin:/home/adamburan/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/adamburan/.cache/opencode/bin/ripgrep/16.0.0-a60f4ad2206cb023",
+    "RAYON_NUM_THREADS": "1",
+    "RUST_BACKTRACE": "0",
+    "RUST_MIN_STACK": "8388608"
+  },
+  "started_unix_ms": 1797057278619,
+  "finished_unix_ms": 1797058056929,
+  "status": "complete",
+  "executions_planned": 8,
+  "records_written": 8,
+  "records_sha256": "ef959dc5d01dc407a67b5831349a509d231c83bb7fb91e262c7cb15a0c642b02",
+  "status_counts": {
+    "verified": 8
+  },
+  "last_seq": 7
+}
