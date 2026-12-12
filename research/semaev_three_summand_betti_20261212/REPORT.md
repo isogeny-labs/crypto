@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at doubled orders six, twelve, eighteen and twenty-four and generic tables at doubled orders thirty, thirty-six, forty-two and forty-eight. The transport trace is universal at doubled orders two through fifty-one, at doubled order fifty-four, and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first three initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at doubled orders six, twelve, eighteen and twenty-four and generic tables at doubled orders thirty, thirty-six, forty-two and forty-eight. The transport trace is universal at doubled orders two through fifty-four and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first three initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -405,6 +405,9 @@ At doubled order forty-nine, 22 windings passed all 528 cusp and residue checks.
 At doubled order fifty, all four winding shards passed, with 84, 84, 72 and 72 cusp and residue checks. The squared normalized trace is one in every residue, so every admissible target of doubled order fifty has zero slope-one defect. Replay with `python3 tate_trace.py 50 --shards 4 --shard I` for the four shard indices. [Order-fifty trace replay](tate_trace.py)
 
 At doubled order fifty-one, the four winding shards passed 175, 175, 150 and 150 checks. The squared trace ratio is four, and the unit-cusp sign gives physical trace \(-2\). Its fixed space is zero in every admissible characteristic. The slope-one defects therefore vanish for every doubled-order-fifty-one target. Replay with `python3 tate_trace.py 51 --shards 4 --shard I` for the four shard indices. [Order-fifty-one trace replay](tate_trace.py)
+
+At doubled orders fifty-two and fifty-three the exact cusp replay passed all 324 and 702 checks, respectively. The squared normalized trace is one, excluding slope-one defects on every admissible target at both orders. Replay either level with `python3 tate_trace.py LEVEL --shards 4 --shard I` and the four shard indices. [Trace replay](tate_trace.py)
+
 
 
 
@@ -1028,6 +1031,8 @@ For the slope-one class \(r=3n\), the minimal resolution on the generic level is
  \longrightarrow S(-4n)^{3n+3}\oplus S(-4n-1)^{\delta_n}
  \longrightarrow M\longrightarrow0 .
 \]
+
+The fourth initial defect vanishes at all 896 doubled-order-forty-eight targets enumerated over \(\mathbb F_{13^2}\), \(\mathbb F_{17^2}\) and \(\mathbb F_{19^2}\). The respective counts are 128, 384 and 384. The replay enumerates the nonsingular Tate parameters and uses the group law to select marked points of exact order 96. It evaluates the 222-row fourth square presentation by restriction of scalars. Run `python3 quadratic_sweep.py --fourth-order-96 13 17 19` to repeat these finite checks. [Quadratic special-target replay](quadratic_sweep.py)
 
 ### A low-residue control at doubled order fifty-four
 
