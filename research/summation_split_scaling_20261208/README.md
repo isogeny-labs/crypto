@@ -12,7 +12,7 @@ The command builds the existing Rust differential checker, algebraic checker and
 
 [`extract_helpers.rs`](extract_helpers.rs) reads the repository's primality, inverse, ordering, Barrett arithmetic and normalization definitions directly. The script pins the assembled Rust by SHA-256 before linking it. It replaces the inactive visitor and JV accounting observers with empty functions and treats accounting overflow as fatal. The active grid and interpolation counters come from the unchanged [instrumenter](instrument.rs). This standalone build covers the numerical paths used here. It does not exercise the full crate's accounting sessions or replace the F4 integration tests.
 
-The [local replay receipt](reports/run-20261212T0208Z/receipt.txt) records 12 matching basis comparisons, two complete grid checks, a rejected mutation and six identical operation-count rows. [pcc:unverified]
+The [local replay receipt](reports/run-20261212T0208Z/receipt.txt) records 12 matching basis comparisons, two complete grid checks, a rejected mutation and six identical operation-count rows. Its script hash refers to revision `f7dc1a8096`, before the additional formula check described below. [pcc:unverified]
 
 ## Inputs and baseline
 
@@ -55,7 +55,9 @@ The script checks `source-scaled.sha256` and the fixed helper hash, compiles Rus
 
 ## Operation accounting
 
-`instrument.rs` makes counter-only copies from the actual production source and the enlarged-cap original baseline. `count.rs` compares complete bases and counts grid-stage field multiplications, additions and remainders; interpolation counts are computed from instrumented cell updates and the exact normalization-loop length. Counts include coefficient loading and power generation for the grid, but exclude branch and memory costs, primality, inversion, matrix construction, and output. They are not hardware instructions, elapsed time, or complete-solver costs. [pcc:unverified]
+`instrument.rs` adds counters to copies of the production solver and the baseline with larger caps. `count.rs` compares complete bases and counts grid multiplications, additions and remainders, including coefficient loading and powers. It computes interpolation charges from cell updates and pivot lengths. This partial accounting excludes branches, memory, primality, inversion, matrix construction and output. [pcc:unverified]
+
+The final step runs [`check_counts.rs`](check_counts.rs). It reconstructs the grid columns without calling either solver. For width `w`, the baseline contracts `25w + 5w² + w³` output cells with five products each. The candidate forms coefficients for `w(w+1)/2` pairs and uses four Horner steps on each of `w(w+1)(w+2)/6` triples. The checker reads the coefficient support from the fixed generator. It also sums pivot lengths, checks the bounds on saved cells and recomputes the interpolation totals using the measured update counts. The candidate's exact number of skipped cells still comes from instrumentation. The command writes the six comparisons to `accounting.txt` and prints them.
 
 | field | width | cells | points | baseline grid operations | candidate grid operations | baseline elimination operations | candidate elimination operations |
 |---:|---:|---:|---:|---:|---:|---:|---:|
