@@ -1,9 +1,11 @@
 """Verify the square presentation of the fourth multiplication defect."""
 
 from argparse import ArgumentParser
+from array import array
 from functools import cache
 from itertools import product
 from math import gcd, lcm, prod
+from subprocess import run
 
 from flint import fmpz_mat, fmpz_poly, nmod_mat, nmod_poly
 from sympy import isprime
@@ -23,6 +25,7 @@ from third_square import sparse_evaluator
 
 DETERMINANT_BOUNDS = (2078, 3026, 4701, 6693)
 PROVED_BOUNDARY = (1448, 13)
+EXPECTED_BOUNDARY = (1577, 120)
 
 
 def residual_matrix():
@@ -170,6 +173,12 @@ def proved_quotient_bounds():
     return quotient_bounds(removed_b, 4*discriminant+180, 2*removed_b)
 
 
+def remaining_boundary_degree():
+    parameter, discriminant = EXPECTED_BOUNDARY
+    proved_parameter, proved_discriminant = PROVED_BOUNDARY
+    return parameter-proved_parameter+2*(discriminant-proved_discriminant)
+
+
 def estimate_bivariate_replay(matrix):
     scales = (2106, 879)
     b_order = 1577
@@ -195,10 +204,13 @@ def estimate_bivariate_replay(matrix):
     nodal_grid = grid_size(b_order+240, 480, 2*b_order+480)
     full_grid = grid_size(b_order+360, 660, 2*b_order+720)
     bounds = proved_quotient_bounds()
-    proved_grid = sum(quotient_slice_size(bounds, d) for d in range(bounds[1]+1))
+    slice_sizes = [quotient_slice_size(bounds, d) for d in range(bounds[1]+1)]
+    proved_grid = sum(slice_sizes)
+    local_grid = sum(max(0, count-remaining_boundary_degree()) for count in slice_sizes)
     assert len(primes) == 101 and (short_grid, level_grid, nodal_grid, full_grid) == (
         521853, 350373, 207693, 93813)
     assert proved_grid == 495809
+    assert local_grid == full_grid
     print(f"After removing 2^{content[0]} * 3^{content[1]}, the coefficient bound needs {len(primes)} primes.")
     print(f"After certifying b^{b_order}, each prime needs {matrix_bounds[1]+1} valuations "
           f"and {short_grid} evaluations.")
@@ -206,6 +218,7 @@ def estimate_bivariate_replay(matrix):
     print(f"Also certifying the discriminant power would leave {nodal_grid} evaluations per prime.")
     print(f"Removing both the level factors and the discriminant power leaves {full_grid} evaluations per prime.")
     print(f"Removing the proved boundary and level factors leaves {proved_grid} evaluations per prime.")
+    print(f"Certifying both remaining boundary orders on each slice leaves {local_grid} evaluations per prime.")
 
 
 def local_determinant_valuation(matrix, prime, b_value, d_value):
@@ -543,7 +556,7 @@ def verify_bivariate_controls(matrix):
         print(f"Verified the proposed product over the integers at b={b}, d={d}.", flush=True)
 
 
-def verify_modular_slices(matrix, prime, parameters):
+def verify_modular_slices(matrix, prime, parameters, native=None, check_local=False):
     shifted, extracted = strip_parameter_power(matrix)
     levels = [bivariate_level(order) for order in (12, 24, 36, 48)]
     bounds = proved_quotient_bounds()
@@ -568,26 +581,51 @@ def verify_modular_slices(matrix, prime, parameters):
         discriminant = specialize_slice(DISCRIMINANT_FACTOR, parameter)
         level_product = prod(specialize_slice(level, parameter) for level in levels)
         excluded = b*discriminant*level_product
-        expected = scale*b**(1577-extracted)*discriminant**120*level_product
-        specialized = [[specialize_slice(entry, parameter) for entry in row] for row in shifted]
-        longest = max(len(entry) for row in specialized for entry in row)
-        if longest and (prime-1)**2*longest < 2**63:
-            entries = [[[((i, 0), int(value)) for i, value in enumerate(entry.coeffs()) if value]
-                        for entry in row] for row in specialized]
-            evaluate = sparse_evaluator(entries, prime)
-        else:
-            def evaluate(value, _):
-                return nmod_mat([[int(entry(value)) for entry in row] for row in specialized], prime)
-        checked = 0
-        for value in range(prime):
-            if not excluded(value):
+        parameter_order, nodal_order = EXPECTED_BOUNDARY
+        expected = scale*b**(parameter_order-extracted)*discriminant**nodal_order*level_product
+        if check_local:
+            roots = [int(root) for root, multiplicity in discriminant.roots() if multiplicity == 1]
+            if len(roots) != 2 or not all(roots) or not all(level_product(x) for x in (0, *roots)):
+                raise ValueError(f"Slice d={parameter} requires disjoint and split boundary factors.")
+            order, _ = local_determinant_valuation(shifted, prime, 0, parameter)
+            assert order+extracted >= parameter_order, (prime, parameter, order)
+            for root in roots:
+                order, _ = local_determinant_valuation(shifted, prime, root, parameter)
+                assert order >= nodal_order, (prime, parameter, root, order)
+            remaining = max(0, remaining-remaining_boundary_degree())
+            if remaining == 0:
+                print(f"F{prime}: verified the entire slice d={parameter} by its local orders.", flush=True)
                 continue
-            assert evaluate(value, 0).det() == expected(value), (prime, value, parameter)
-            checked += 1
-            if checked == remaining:
-                break
-        assert checked == remaining
-        print(f"F{prime}: verified the entire slice d={parameter} with {checked} evaluations.", flush=True)
+        samples = []
+        for value in range(prime):
+            if excluded(value):
+                samples.append((value, int(expected(value))))
+                if len(samples) == remaining:
+                    break
+        assert len(samples) == remaining
+        specialized = [[specialize_slice(entry, parameter) for entry in row] for row in shifted]
+        if native is not None:
+            packed = array("Q", (prime, len(specialized), len(samples)))
+            for row in specialized:
+                for entry in row:
+                    coefficients = list(map(int, entry.coeffs()))
+                    packed.append(len(coefficients))
+                    packed.extend(coefficients)
+            for point in samples:
+                packed.extend(point)
+            run([native], input=packed.tobytes(), check=True)
+        else:
+            longest = max(len(entry) for row in specialized for entry in row)
+            if longest and (prime-1)**2*longest < 2**63:
+                entries = [[[((i, 0), int(value)) for i, value in enumerate(entry.coeffs()) if value]
+                            for entry in row] for row in specialized]
+                evaluate = sparse_evaluator(entries, prime)
+            else:
+                def evaluate(value, _):
+                    return nmod_mat([[int(entry(value)) for entry in row] for row in specialized], prime)
+            for value, determinant in samples:
+                assert evaluate(value, 0).det() == determinant, (prime, value, parameter)
+        print(f"F{prime}: verified the entire slice d={parameter} with {len(samples)} evaluations.", flush=True)
 
 
 def verify_integer_tate_line(matrix):
@@ -648,6 +686,9 @@ if __name__ == "__main__":
     line.add_argument("--modular-slices", type=int, nargs="+", metavar="D",
                       help="verify complete determinant slices at the given d-values")
     parser.add_argument("--slice-prime", type=int, default=65537, help="prime for the modular slice checks")
+    parser.add_argument("--native-slices", metavar="EXECUTABLE", help="use the compiled FLINT slice evaluator")
+    parser.add_argument("--slice-boundaries", action="store_true",
+                        help="verify local orders on each split slice to shorten its interpolation")
     line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
     line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
     line.add_argument("--nodal-bound", type=int, nargs="?", const=2, metavar="RELATIONS",
@@ -671,6 +712,8 @@ if __name__ == "__main__":
             parser.error("modular slice checks require a prime above 608")
         if len({value % prime for value in args.modular_slices}) != len(args.modular_slices):
             parser.error("modular slice parameters must be distinct in the field")
+    elif args.native_slices or args.slice_boundaries:
+        parser.error("--native-slices and --slice-boundaries require --modular-slices")
     if args.level_factors:
         verify_level_factors()
         raise SystemExit(0)
@@ -687,7 +730,8 @@ if __name__ == "__main__":
     elif args.bivariate_controls:
         verify_bivariate_controls(matrix)
     elif args.modular_slices:
-        verify_modular_slices(matrix, args.slice_prime, args.modular_slices)
+        verify_modular_slices(matrix, args.slice_prime, args.modular_slices, args.native_slices,
+                              check_local=args.slice_boundaries)
     elif args.local_controls:
         verify_local_controls(matrix)
     elif args.nodal_bound is not None:
