@@ -1,0 +1,47 @@
+\page{16}
+\head{16. The role of the sampling floor}
+The constant $100$ is conservative. The same lower proof works
+with $40p$ per color on success. Replace $99$ by $39$ in §6.
+The one-rectangle failure bound is then less than $.06$,
+since $8e^{-39/6}<.013$. The two crossings succeed with
+probability at least $.88$. Markov still gives a positive chance
+of half the marks. In §10 the second moment ratio remains
+eventually above $1/2$. The construction already meets this
+weaker requirement.
+
+More generally if the chance of success without all three
+$40p$ prefixes is $o(1)$, add it to the failure allowance
+in §§7--10. Those arguments need only a vanishing loss against
+a positive constant event. They use the draw cap on three-purchase
+successes, which is unchanged.
+
+\head{What can fail without exposure?}
+With only the first two matchings the complete graph of possible
+moves is the path in §3 when the sums differ. Even observing
+all of it allows only one simple route between the targets.
+At cap $P_*=o(p)$ at most $P_*$ rows are visible. This geometric example
+would fail the reliability requirement.
+A short third tape offers no uniform exponential estimate like
+§6 for missing third-color links. A policy could also allocate
+fewer draws on the very triples in $\mathcal G$. Ruling out
+such behavior or finding a different source of visibility
+is needed for an unrestricted lower bound.
+
+\head{Why the path language matters}
+A signed combination can test a row by appending opposite
+terms, as in the \href{https://github.com/isogeny-labs/crypto/pull/8005}{signed-list study}.
+A simple path cannot do this. Even a simple path in the
+two-copy lift of §21 can lose a mark. For $p\ge11$ take
+sums $1,3,4$. From black $0$ follow labels
+\[
+             0,\ 1,\ 2,\ 2,\ 1,\ 3,\ -2 .
+\]
+The third move is a stay at label $2$. On each side separately
+the labels are distinct. After projection, deleting the stay
+and the cycle $1,2,1$ loses the marked row $\{1,2\}$.
+Sections 4--7
+exclude this loss before projecting. The sampler itself only
+needs one path, so §34 may erase cycles.
+
+All results concern synthetic incidence evidence. No empirical
+or cryptographic improvement is inferred.
