@@ -65,7 +65,7 @@ def remove_common_b(row):
     return {j: entry // B**exponent for j, entry in row.items()}
 
 
-def reduce_by_units(rows, column_count):
+def reduce_by_units(rows, column_count, primitive=False):
     pivots_used = 0
     while pivots_used < column_count:
         sizes = Counter(column for row in rows for column in row)
@@ -92,7 +92,12 @@ def reduce_by_units(rows, column_count):
             }
             new_row = {j: entry for j, entry in new_row.items() if entry}
             if new_row:
-                reduced_rows.append(remove_common_b(new_row))
+                new_row = remove_common_b(new_row)
+                if primitive:
+                    content = reduce(gcd, (int(entry.content()) for entry in new_row.values()))
+                    scale = content // prime_to_six(content)
+                    new_row = {j: entry // scale for j, entry in new_row.items()}
+                reduced_rows.append(new_row)
         rows = reduced_rows
         pivots_used += 1
     return rows, pivots_used

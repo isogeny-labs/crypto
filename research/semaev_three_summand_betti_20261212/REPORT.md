@@ -159,6 +159,18 @@ For doubled order \(N>6\), the denominator is nonzero because it is proportional
 
 For \(6\mid N\), \(N\ge12\), the rank-two formula in residue one and the paired degree bound now give \(\mathcal E_1=\mathcal O(-1)^2\) and \(\mathcal E_{N-2}=\mathcal O^2\). The rank-two half-period modification gives \(\mathcal O\oplus\mathcal O(-1)\) in residues \(h+1\) and \(h-2\). This settles all rank-two splittings at order twelve.
 
+### A full-size minor for the second square map
+
+In base degree eight the monomial-preimage construction leaves \(9(3\binom{10}{2}-\binom{11}{2})=720\) columns. Unit elimination removes 679 of them. The remaining equations reduce to 45 rows on 41 columns after removing duplicate rows and dividing row or column factors supported on the discriminant, \(b\), two or three. Of the four rows outside the chosen minor, two are polynomial combinations of its rows. The other two are retained in the residual system.
+
+Write \(G\) for the first square-map factor above and \(H_{24}\) for the monic degree-sixteen factor in \(b\) of the completed-square ordinate numerator of \([12]R\). The 41-row minor has the following factorization in characteristic 65537:
+\[
+ -2^{51}3^{20}b^{70}D_b^{20}G H_{24}.
+\]
+The verifier checks a row and column degree bound of 245 in \(d\) for the selected determinant. Each nonzero entry satisfies \(\deg_d M_{ij}\le a_i+b_j\), and the sum of the bounds is 245. Evaluating at 246 distinct values of \(d\) therefore proves equality as a polynomial in both parameters. The calculation in this characteristic passed. The same verifier can use exact integer-polynomial evaluation in shards to check the characteristic-zero identity. [Second square-map minor replay](second_square.py).
+
+For targets in characteristic 65537 this certifies \(\delta_2=0\) outside doubled orders six and twelve. At higher orders the denominator of the ordinate of \([12]R\) is regular on the nonsingular Tate family, and \(H_{24}=0\) forces \([12]R\) to be nonzero two-torsion. The lower orders are covered by their universal tables. At doubled order twelve, vanishing of the chosen minor alone does not decide the rank of the remaining rows, so the all-target value of the defect at that order remains open.
+
 ### Translation invariance and doubled order two
 
 For any \(T\in E[2]\), simultaneous translation of the three summands by \(T\) sends sum \(R\) to sum \(R+T\). Translation by \(T\) commutes with negation and induces a projective automorphism of the abscissa line. It also identifies the section planes by a linear isomorphism of the complete linear systems. Consequently the two norm surfaces are identified by a product of projective automorphisms, preserving the twists, row modules and Betti ranks. In particular fixing \([2]R\) fixes the Betti ranks among its lifts. If \(N\) is odd, a lift of order \(N\) can be used by taking \(T=[N]R\).
