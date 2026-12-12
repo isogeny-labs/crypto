@@ -1,0 +1,47 @@
+\page{14}
+\head{14. Exact fallback and the two kinds of peak}
+If the recorder must also handle arbitrary tapes, implement
+the following fallback. Only upon receiving the first draw of
+an epoch whose mask would exceed the arena, hold that draw in
+a word and convert this installation to §10's direct format.
+Decode all prior masks once into a packed first-block array,
+retaining a marker for absence. Resume with the pending draw
+and update that array for future first hits. Keep other
+installations unchanged. There is one conversion at most per
+installation. If the input ends just before that draw, remain
+in the small format.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[draw] (s) at (0,0) {last closed mask};
+\node[draw] (a) at (4.7,.85) {freeze and abort};
+\node[draw] (b) at (4.7,-.85) {hold next draw};
+\node[draw] (c) at (8.4,-.85) {convert};
+\draw[->,sea] (s)--node[above,sloped]{guard}(a);
+\draw[->,rust] (s)--node[below,sloped]{other tape}(b);
+\draw[->] (b)--(c);
+\end{tikzpicture}
+
+\small At a full arena the two scenarios share the same past.
+\end{center}
+
+No external capacity is reserved for the direct format on
+the guarded paths. If allocation must be fully provisioned for
+arbitrary inputs in advance, use the last column of §1.
+Alternatively a recorder whose domain is just the guarded
+histories needs only the small implementation on that domain.
+There is no overflow signal, communication or erasure of a
+failed history.
+
+\head{Cost including temporary storage}
+With $k$ epochs, encoding and decoding each cost
+$O(p(1+k)+N)$ word operations, including scanning the missing
+columns, resetting snapshots, copying fields, transmission and
+clearing. On the standalone horizon and all constructed histories,
+$k=O(1+N/p)=O(L)$. Doubling field widths after conversion can
+cost $O(p)$ work per growth, at most once per new epoch if
+sized for that epoch's last block. Every field occupies $O(1)$
+words. During conversion even simultaneous arrays cost
+$O(p\log(1+pL/w))$ bits. The guarded policy never executes this
+conversion, so the combined recorder and sampler use $O(pU_w)$
+bits including all copies. The next section includes the verifier.

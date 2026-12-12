@@ -1,0 +1,42 @@
+\page{04}
+\head{4. Lossless replay on a random horizon}
+At a cut after $m$ aggregate receipts, the ordered products form
+a word of probability $p^{-m}$ on the extended tree, with the
+three sums and all coins fixed. This is an upper bound on the
+mass of any one word reaching the cut. A state supporting
+lossless replay distinguishes those words. This is true even
+for a terminal decoder by §9. Give away the three lengths and
+purchase count, at most $(m+4)^4$ possibilities.
+Consequently
+\[
+ \Pp(N\ge m,\ M\le b)\le (m+4)^4 2^{\lfloor b\rfloor+1} p^{-m}.
+\]
+One may mark the cut just after processing receipt $m$, before
+any subsequent action that could discard information. A terminal
+step must still let the verifier use the frozen archive.
+
+\head{Some histories are long}
+Take $m=\lfloor pT/2\rfloor$. On good sums as in §3, the event
+that the first endpoint is untouched through these $m$ draws,
+padding even an early stop, has probability $(1-1/p)^m$.
+A history in this event with $N<m$ must fail. Thus
+\[
+ \Pp(N\ge m)\ge (1-O(1/p))(1-1/p)^m-\eta
+                =\Omega(\sqrt\eta).
+\]
+Taking $b=m\log_2 p/2$ in the count gives a smaller probability.
+This forces a reachable peak of order at least $pL\log p$.
+Using only the mean horizon for capacity would miss this cost.
+
+\head{Most histories reach a shorter cut}
+Section 6 gives $N\ge\lfloor pA/2\rfloor$ with probability
+$1-o(1)$. Use this cut in the same count for the mean peak lower
+bound $\Omega(pA\log p)$. No comparison of two expected lengths
+under different stopping rules is needed.
+
+The upper bound writes one word per draw in order with constant
+headers per installation. Double capacity as needed, moving and
+clearing old storage at geometric sizes. This gives
+$O((1+N)\log p)$ bits even during moves and $O(1+N)$ work.
+The sampler and verifier add $O(p)$ bits in §§15 and 25--34.
+The construction caps $N$ at $O(pL)$ and has $\E N=O(pA)$.

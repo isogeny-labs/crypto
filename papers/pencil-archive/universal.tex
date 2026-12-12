@@ -1,0 +1,44 @@
+\page{10}
+\head{10. Capacity for arbitrary inputs}
+For a standalone recorder allow up to three installations and
+$n=\lfloor p(T+C\delta)\rfloor$ total receipts whether or not the
+policy would buy them. This is the three-purchase horizon.
+Let $K=\lfloor n/w\rfloor$ complete blocks. Put
+$m=(p-1)/2$ and use one fixed installation. Place each usable
+product exactly once, filling other positions with the repeated-root
+constant. A vector of assigned blocks must be recoverable.
+
+Assign the products in fixed order, excluding full blocks.
+At every choice at most $m/w$ blocks are full, so at least
+$K/2$ are available eventually, uniformly since $n/p\to\infty$.
+Within each block take the first free position. At least $(K/2)^m$
+different vectors result, each with a unique correct answer per
+product. Thus peak capacity in bits is at least
+\[
+ m\log_2(K/2)-1=\Omega(p\log(1+pL/w)).
+\]
+The subtraction permits variable lengths. Presence alone
+distinguishes $2^m$ subsets by including the selected products
+once. Full replay distinguishes $p^n$ input words.
+
+\head{Direct storage}
+Record a presence marker and the first local block per product
+and installation. This uses $O(p\log(1+pL/w))$ bits, including
+addressable packed fields and headers. The other rules use one
+bit per product or an ordered tape respectively. A product can
+be stored without testing whether the corresponding polynomial
+splits. The verifier requests only products of distinct labels
+with the right sum.
+
+If the final horizon is unknown, grow the field width by doubling
+its bit count as the largest block index requires. Copy and
+clear each time. The total width used simultaneously stays within
+a constant factor of that needed. Section 14 gives a version
+that is also small on the collector's actual histories.
+
+\head{Why distinguish these costs?}
+At $w=p$ the universal block recorder needs order $p\log L$
+bits. Even rare tapes delaying many first hits matter. On the
+reachable histories of the guarded policy the cost drops to
+order $p$. Reserving full universal storage in advance would
+still incur the larger bill.

@@ -1,0 +1,43 @@
+\page{08}
+\head{8. The lower bound even for wide blocks}
+On a fixed word of length $p$ the expected number of distinct
+usable products seen is
+\[
+ \frac{p-1}{2}\big(1-(1-1/p)^p\big) .
+\]
+Its variance is $O(p)$ by the absence covariance in §3.
+Except with probability $O(1/p)$ at least $m=\lfloor p/5\rfloor$
+occur. For each state reached by such a word, use all query
+answers to select the first $m$ present usable products in
+representative order. Their blocks give allowed lists in §7.
+For a given state the fraction of all words reaching it is
+at most $(w/p)^m$. The state can include the whole sampler.
+
+\head{A second bound from presence}
+The chance that $m$ specified products all occur is at most
+\[
+             \big(1-(1-1/p)^p\big)^m\le (2/3)^m
+\]
+eventually. Indeed, conditioning on the absence of the last
+product can only increase the chance of all previous hits.
+Replace each copy of the last by a fresh uniform different
+product to realize that conditional law. Therefore conditioning on
+its presence can only decrease this chance. Iterate.
+This bound also applies to block answers when $w=p$ and (4)
+gives no saving.
+
+\head{Small states are rare}
+There are fewer than $2^{b+1}$ binary states of length at most
+$b$, including variable-length states. All layout, phase and
+address information is charged. Even granting polynomially many
+free boundaries, the probability of reaching a cut in §6 with
+small state on that tape is at most
+\[
+ O(1/p)+p^{O(1)}2^{b+1}
+       \exp\{-m\max(\log(p/w),\log(3/2))\}.
+\]
+Take $b=\lfloor p U_w/100\rfloor$. The bound is $o(1)$
+uniformly, since $\max(x,\log(3/2))\ge(1+x)/4$ for $x\ge0$.
+For presence take $U_w=1$ and just the second estimate.
+Section 6 now forces $M>b$ with probability $1-o(1)$.
+This gives both lower bounds without a mean assumption.

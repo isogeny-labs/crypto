@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/c16fba14eb82e70248e132fc6925b64b6de19e60/research/pencil_archive_20261212/#1}{#2}}
+\title{The price of retaining a relation witness}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries The price of retaining a relation witness\par}
+\textit{Anonymous\hfill December 2026}
+
+How much space does one synthetic index-calculus certificate need
+when we keep the evidence behind it? Fix two field labels before
+sampling. An independent checker gets one pass after the list is
+committed. We charge the recorder and its archive as well.
+
+\head{1. Storage theorem}
+For odd prime $p$, prices $h,g\ge1$, fixed rationals $\beta>1$ and
+$0<C<6/2^{4/3}$, take natural logs and set
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad A=\log L,
+ \quad\eta=q^{-\beta},\quad T=\beta L+\log 2,\quad\delta=\eta^{1/3}.
+\]
+Assume $g\delta/L\to\infty$. Require failure at most $\eta$ and
+work at most $3h+gp(T+C\delta)$ on every path. Under §2 the optimal
+orders of peak bits are as follows. Write $U_w=1+\log(p/w)$.
+
+\begin{center}
+\begin{tabular}{lccc}
+\textbf{Record} & \textbf{Mean peak} & \textbf{Reachable cap} & \textbf{Universal cap}\\
+\hline
+Raw replay & $pA\log p$ & $pL\log p$ & $pL\log p$\\
+Position & $p\log p$ & $p\log p$ & $p\log p$\\
+Block, $1\le w\le p$ & $pU_w$ & $pU_w$ & $p\log(1+pL/w)$\\
+Presence & $p$ & $p$ & $p$\\
+\end{tabular}
+\end{center}
+The last column provisions a standalone recorder through
+$\lfloor p(T+C\delta)\rfloor$ receipts. The first two count the
+entire system. They hold even for universal queries only at reachable
+terminal histories, including failures. No mean cap is imposed.
+
+One construction per rule attains the first two orders together,
+with unconditional mean work at most
+$3h+gp(2A-1.5\log A+O(1))$. Submitted length has mean $O(\sqrt p)$,
+cap $O(\sqrt{p/(\eta\delta)})$ and tail $O(p/r^2)$ above $\sqrt p$.
+
+\head{Reading guide}
+Sections 4 and 6--16 price the archive. Sections 3, 5 and 17--34
+adapt the \href{https://github.com/isogeny-labs/crypto/pull/7998}{earlier working-space paper}
+to keep the collector argument here. Only the finite count in §7
+has a new machine proof. The full estimates await independent review.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Archive.lean}{Lean proof}\quad
+\src{proof/README.md}{Scope}\quad \src{proof/checks.txt}{Replay}
+\input{rules}
+\input{lower}
+\input{raw}
+\input{trap}
+\input{dense}
+\input{cover}
+\input{occupancy}
+\input{continuation}
+\input{universal}
+\input{epochs}
+\input{masks}
+\input{guard}
+\input{fallback}
+\input{scan}
+\input{audit}
+\input{affine}
+\input{thin}
+\input{deduction}
+\input{reference}
+\input{lift}
+\input{local}
+\input{animals}
+\input{region}
+\input{design}
+\input{dict}
+\input{policies}
+\input{exposure}
+\input{span}
+\input{risk}
+\input{truncate}
+\input{means}
+\input{ledger}
+\input{search}
+\end{document}
