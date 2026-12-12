@@ -1,0 +1,10 @@
+  q=5 generator_power=[3]
+  q=25 generator_power=[3, 4]
+  q=125 generator_power=[2, 4, 4]
+  fixed_cubic=[1, 1, 0, 1] irreducible_5_7=[624, 11160] normalized_signs=88
+p=5 targets=246 plane=203 hyper=88 same_polynomial=73
+  q=7 generator_power=[5]
+  q=49 generator_power=[4, 6]
+  q=343 generator_power=[5, 6, 6]
+  fixed_cubic=[2, 0, 0, 1] irreducible_5_7=[3360, 117648] normalized_signs=130
+p=7 targets=372 plane=342 hyper=130 same_polynomial=124
