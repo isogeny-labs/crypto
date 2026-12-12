@@ -8,6 +8,20 @@ from flint import fmpz_poly
 from sympy import Poly, cyclotomic_poly, factorint, symbols
 
 
+def reduce_prime_power_block(digits, root_order, stride):
+    degree = root_order-stride
+    cyclic = digits[:root_order] + [0]*max(0, root_order-len(digits))
+    for i, value in enumerate(digits[root_order:]):
+        cyclic[i] += value
+    # Phi_(p^k) has one term at each multiple of p^(k-1).
+    for index in range(degree, root_order):
+        value = cyclic[index]
+        if value:
+            for j in range(index-degree, degree, stride):
+                cyclic[j] -= value
+    return cyclic[:degree]
+
+
 def verify_level(level, shard=0, shards=1, selected=None, progress=False):
     last_residue = (level - 2) // 4 if level % 2 == 0 else level // 2
     residues = range(1, last_residue + 1) if selected is None else selected
@@ -57,6 +71,12 @@ def verify_level(level, shard=0, shards=1, selected=None, progress=False):
                 for i, value in enumerate(coefficients[offset+degree:offset+block]):
                     inner[i] -= value
                 reduced[offset:offset+len(inner)] = inner
+        elif prime_power_stride:
+            degree = modulus.degree()
+            for offset in range(0, len(coefficients), block):
+                digits = coefficients[offset:offset+block]
+                reduced[offset:offset+degree] = reduce_prime_power_block(
+                    digits, root_order, prime_power_stride)
         else:
             for offset in range(0, len(coefficients), block):
                 value = fmpz_poly(coefficients[offset:offset+block]) % modulus
@@ -95,10 +115,12 @@ def verify_level(level, shard=0, shards=1, selected=None, progress=False):
         # Galois conjugation and t -> zeta_(3N)^ell t act on the unit exponent
         # by k -> u*k + ell*winding, with u a unit modulo the level.
         winding_gcd = gcd(winding, level)
-        root_order = prod(power for prime, power in prime_powers if winding_gcd % prime == 0)
+        root_powers = [power for prime, power in prime_powers if winding_gcd % prime == 0]
+        root_order = prod(root_powers)
         modulus, roots = root_field(root_order)
         block = 2 * modulus.degree() - 1
         binomial_modulus = one+root**modulus.degree()
+        prime_power_stride = root_order-modulus.degree() if len(root_powers) == 1 else 0
         abscissa.cache_clear()
         # At even level the weights agree for j, j+h and h-1-j, where h=N/2.
         for residue in residues:
@@ -160,12 +182,11 @@ def verify_level(level, shard=0, shards=1, selected=None, progress=False):
                 shift = min(numerator_order, denominator_order)
                 numerator = numerator.left_shift((numerator_order-shift)*block)
                 denominator = denominator.left_shift((denominator_order-shift)*block)
-                a00, a01, a10, a11 = (
-                    -series_product(denominator, a00, precision)-series_product(numerator, a10, precision),
-                    -series_product(denominator, a01, precision)-series_product(numerator, a11, precision),
-                    series_product(denominator, a00, precision),
-                    series_product(denominator, a01, precision),
-                )
+                next_a10 = series_product(denominator, a00, precision)
+                next_a11 = series_product(denominator, a01, precision)
+                a00 = -next_a10-series_product(numerator, a10, precision)
+                a01 = -next_a11-series_product(numerator, a11, precision)
+                a10, a11 = next_a10, next_a11
                 # Keep the exact scale removed from the product for the trace comparison.
                 common_scale = gcd(*(int(poly.content()) for poly in (a00, a01, a10, a11)))
                 if common_scale > 1:

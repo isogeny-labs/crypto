@@ -3,7 +3,7 @@
 from argparse import ArgumentParser
 from functools import cache
 from itertools import product
-from math import gcd, prod
+from math import gcd, lcm, prod
 
 from flint import fmpz_mat, fmpz_poly, nmod_mat, nmod_poly
 
@@ -11,7 +11,7 @@ import first_square
 import second_square
 import third_square
 from first_square import (
-    B, D, DISCRIMINANT_FACTOR, ONE, ZERO,
+    B, D, DISCRIMINANT_FACTOR, ONE, RING, ZERO,
     multiplication_kernel_constraints, normalize, reduce_by_units,
 )
 from third_determinant import (
@@ -233,17 +233,97 @@ def local_determinant_valuation(matrix, prime, b_value, d_value):
         assert all(not any(coefficients[0][row]) for row in replaced_rows)
 
 
+def strip_parameter_power(matrix):
+    orders = [[min((int(i) for (i, _), _ in entry.terms()), default=None)
+               for entry in row] for row in matrix]
+    cap = max(order for row in orders for order in row if order is not None)
+    row_weights, column_weights = determinant_degree_bounds(
+        orders, lambda order: cap-order if order is not None else -1)
+    row_orders = [cap-weight for weight in row_weights]
+    column_orders = [-weight for weight in column_weights]
+    shifted = []
+    for row, row_order in zip(matrix, row_orders):
+        shifted_row = []
+        for entry, column_order in zip(row, column_orders):
+            order = row_order+column_order
+            terms = {(int(i)-order, int(j)): int(value) for (i, j), value in entry.terms()}
+            assert all(i >= 0 for i, _ in terms)
+            shifted_row.append(RING.from_dict(terms))
+        shifted.append(shifted_row)
+    exponent = sum(row_orders)+sum(column_orders)
+    assert exponent == 729
+    assert max(entry.degrees()[0] for row in shifted for entry in row) == 17
+    return shifted, exponent
+
+
+def strip_constant_row_relations(matrix):
+    """Extract parameter powers using relations over Q among polynomial constant rows."""
+    terms = [{(j, int(i), int(d)): int(value) for j, entry in enumerate(row)
+              for (i, d), value in entry.terms()} for row in matrix]
+    coordinates = sorted({(j, d) for row in terms for j, i, d in row if i == 0})
+    constant_rows = [[row.get((j, 0, d), 0) for j, d in coordinates] for row in terms]
+    prime = 65537
+
+    def pivot_columns(rows):
+        reduced, rank = nmod_mat([[value % prime for value in row] for row in rows], prime).rref()
+        return [next(j for j in range(reduced.ncols()) if reduced[i, j]) for i in range(rank)]
+
+    pivots = pivot_columns(zip(*constant_rows))
+    if len(pivots) == len(matrix):
+        return matrix, 0
+    free_rows = sorted(set(range(len(matrix))) - set(pivots))
+    columns = pivot_columns([constant_rows[i] for i in pivots])
+    pivot_matrix = fmpz_mat([[constant_rows[i][j] for i in pivots] for j in columns])
+    right = fmpz_mat([[constant_rows[i][j] for i in free_rows] for j in columns])
+    solution = pivot_matrix.solve(right)
+    powers = []
+    for k, row in enumerate(free_rows):
+        relation = [solution[i, k] for i in range(len(pivots))]
+        denominator = lcm(*(int(coefficient.denominator) for coefficient in relation))
+        combined = {key: denominator*value for key, value in terms[row].items()}
+        for pivot, coefficient in zip(pivots, relation):
+            if coefficient:
+                scale = int(coefficient.numerator)*(denominator//int(coefficient.denominator))
+                for key, value in terms[pivot].items():
+                    combined[key] = combined.get(key, 0)-scale*value
+        combined = {key: value for key, value in combined.items() if value}
+        power = min(i for _, i, _ in combined)
+        assert power > 0
+        powers.append(power)
+        content = gcd(*combined.values())
+        entries = [{} for _ in matrix]
+        for (j, i, d), value in combined.items():
+            entries[j][i-power, d] = value//content
+        matrix[row] = [RING.from_dict(entry) for entry in entries]
+    return matrix, sum(powers)
+
+
+def verify_parameter_bound(matrix):
+    shifted, exponent = strip_parameter_power(matrix)
+    print(f"Row and column powers give b^{exponent}.", flush=True)
+    while True:
+        shifted, row_power = strip_constant_row_relations(shifted)
+        transposed, column_power = strip_constant_row_relations(list(map(list, zip(*shifted))))
+        if not (row_power or column_power):
+            break
+        exponent += row_power+column_power
+        shifted = list(map(list, zip(*transposed)))
+        print(f"Constant row and column relations give b^{exponent}.", flush=True)
+    print(f"Verified that b^{exponent} divides the fourth determinant over the integers.")
+
+
 def verify_local_controls(matrix):
     prime = 2**61-1
     d_value = 2
     nodal_roots = (8, 3*pow(16, -1, prime) % prime)
-    for b_value in (0, *nodal_roots):
+    shifted, extracted = strip_parameter_power(matrix)
+    valuation, _ = local_determinant_valuation(shifted, prime, 0, d_value)
+    assert valuation == 848 and extracted+valuation == 1577
+    print(f"Verified valuation {extracted+valuation} at b=0, d={d_value} modulo {prime}.", flush=True)
+    for b_value in nodal_roots:
         valuation, nullities = local_determinant_valuation(matrix, prime, b_value, d_value)
-        if b_value:
-            assert DISCRIMINANT_FACTOR(b_value, d_value) % prime == 0
-            assert valuation == 120 and nullities == [64, 36, 16, 4, 0]
-        else:
-            assert valuation == 1577
+        assert DISCRIMINANT_FACTOR(b_value, d_value) % prime == 0
+        assert valuation == 120 and nullities == [64, 36, 16, 4, 0]
         print(f"Verified valuation {valuation} at b={b_value}, d={d_value} modulo {prime}.", flush=True)
 
 
@@ -355,6 +435,7 @@ if __name__ == "__main__":
     line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
     line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
     line.add_argument("--level-factors", action="store_true", help="verify the four primitive level factors")
+    line.add_argument("--parameter-bound", action="store_true", help="verify the uniform b-valuation bound")
     args = parser.parse_args()
     if args.level_factors:
         verify_level_factors()
@@ -371,6 +452,8 @@ if __name__ == "__main__":
         estimate_bivariate_replay(matrix)
     elif args.local_controls:
         verify_local_controls(matrix)
+    elif args.parameter_bound:
+        verify_parameter_bound(matrix)
     else:
         verify_generic_rank(matrix)
         print("Verified the fourth square presentation and generic rank in every admissible characteristic.")
