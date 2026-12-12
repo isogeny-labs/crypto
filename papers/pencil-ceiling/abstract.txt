@@ -1,0 +1,15 @@
+Title: How much of the third sample must we reserve?
+Author: Anonymous
+Category: math.PR
+Keywords: finite fields, adaptive sampling, random matchings, incidence relations
+
+For one pair fixed before sampling, three independent random matchings
+supply signed incidence relations through uniform quadratic receipts.
+We study the smallest third-sample quota compatible with a low mean
+and a tight deadline on every history. Two missing exterior rows can
+trap four labels even with the second matching complete. Separating
+this event from the untouched endpoints yields a lower tail bound.
+A matching construction shortens the final allocation after protected
+endpoint hits. A count of short circuits identifies the critical
+crossing profile. The two bounds agree up to an additive constant
+times the field size. We include verification and storage costs.

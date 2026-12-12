@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/9421f11c601d70d6438aef7829b46a2c70920e1d/research/pencil_ceiling_20261212/#1}{#2}}
+\title{How much of the third sample must we reserve?}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\Large\bfseries How much of the third sample must we reserve?\par}
+\textit{Anonymous\hfill December 2026}
+
+A synthetic index-calculus collector must connect two fixed
+labels by observed relations. We ask how many third draws
+must be available on the worst history when the unconditional
+mean is also constrained. A short sample can expose many paths
+with positive probability. Reliability imposes a larger reserve.
+
+\head{1. A sharp third ceiling through the logarithmic terms}
+Use §2 over an odd prime field of size $p$, prices $h,g\ge1$,
+fixed rationals $\beta>1$, $0<C<6/2^{4/3}$ and natural logs.
+Set
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad A=\log L,
+ \quad F=A-\tfrac12\log A,\quad B=A-\log A,
+\]
+\[
+ \eta=q^{-\beta},\quad T=\beta L+\log 2,\quad
+ \delta=\eta^{1/3},\quad g\delta/L\to\infty.
+\]
+Require failure at most $\eta$, work at most $3h+gp(T+C\delta)$
+on every path and unconditional mean work at most
+$3h+gp(F+B+O(1))$. Let $N_3$ denote third draws, including on
+failures. For the hard limit $N_3\le pZ$ the optimal scale is
+\[
+ \boxed{Z=T/3-F/2+O(1)=T/3-A/2+\tfrac14\log A+O(1).}
+\]
+Every admissible policy needs at least this threshold up to
+an additive constant depending on its mean allowance.
+One construction attains it with $\E N_3=\Theta(p)$, uniformly
+over §2's public $r,w$. Its submitted length has mean $O(\sqrt p)$,
+cap $O(\sqrt{p/(\eta\delta)})$ and tail $O(p/x^2)$ above $\sqrt p$.
+Combined peak bits are $O(p)$ for decisions and
+$O(p(1+\log(p/w)))$ for block evidence.
+
+\head{Proof guide}
+Sections 4--7 reproduce the switch argument of
+\href{https://github.com/isogeny-labs/crypto/pull/7959}{the mean study}.
+Sections 8--10 use two particular missing rows to bound the tail
+of $N_3$. Section 16 gives controls. We adapt the complete
+\href{https://github.com/isogeny-labs/crypto/pull/8011}{earlier collector}
+in §§11--15 and 17--34. The new allocation and risk bounds
+are in §§27a--31. Lean checks the integer crossing-cost theorem.
+The full result awaits independent review.
+
+\small In §§17--34, $r$ locally denotes a radius or batch count
+except in the §25 minimum test. In §§28--30, $w$ locally denotes
+exposure. The letters $h,g$ always refer to prices.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Ceiling.lean}{Lean proof}\quad
+\src{proof/README.md}{Scope}\quad \src{proof/checks.txt}{Replay}
+\input{rules}
+\input{lower}
+\input{trap}
+\input{deficits}
+\input{unseen}
+\input{combine}
+\input{early}
+\input{four}
+\input{bound}
+\input{epochs}
+\input{masks}
+\input{guard}
+\input{fallback}
+\input{scan}
+\input{audit}
+\input{affine}
+\input{thin}
+\input{deduction}
+\input{reference}
+\input{lift}
+\input{local}
+\input{animals}
+\input{region}
+\input{design}
+\input{dict}
+\input{policies}
+\input{clip}
+\input{exposure}
+\input{span}
+\input{profiles}
+\input{risk}
+\input{timeout}
+\input{truncate}
+\input{means}
+\input{ledger}
+\input{search}
+\end{document}

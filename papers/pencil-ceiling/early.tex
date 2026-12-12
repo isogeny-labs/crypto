@@ -1,0 +1,48 @@
+\page{08}
+\head{8. An early exit and two particular gaps}
+From §7 and the assumed mean there is a constant $M_0>0$
+such that $X\le F+M_0$ with probability at least $7/8$
+eventually. Let $n_0=\lfloor p(F+M_0)\rfloor$.
+Except with probability at most $\eta$, the policy buys the
+second sum and meets all successful minima. As $H\ge1000p$,
+the probability of missing either endpoint in the first
+$1000p$ extended first draws is at most $2e^{-1000}+O(1/p)$.
+Exclude $a=2s,2t,s+t$ as well.
+
+Consequently with probability at least $3/4$ the policy
+buys the second sum after at most $n_0$ draws with both
+first endpoint hits already present and a good first sum.
+This event depends only on the first tape, first sum and coins.
+The failure allowance was used to bound its complement.
+The event itself contains no test on the other tapes.
+
+\head{Two gaps adjacent to the center}
+Fix such a coefficient $a$ before inspecting the first tape.
+For each hidden $b$, let $\lambda=b-a$ and use the edges
+$E_{-1},E_1$ of §6. Remove $O(1)$ choices so that the six labels
+\[
+      s+i\lambda,\quad a-s-i\lambda,\qquad i=-1,0,1
+\]
+are distinct, avoid $t$, and $b$ is not $2s,2t,s+t$.
+Indeed every forbidden equality either has nonzero slope
+or is impossible by the exclusions on $a$. The two exterior
+products are distinct.
+
+Count the retained $b$ for which both exterior products are
+absent at deterministic time $n_0$. Their count $V_1$ satisfies
+\[
+ \E V_1=(p-O(1))(1-2/p)^{n_0}
+        \sim p e^{-2(F+M_0)},\qquad
+ \mathrm{Var}(V_1)=O(p).
+\]
+Each pair shares a product with only a bounded number of
+other pairs by §6, and disjoint pairs have nonpositive
+covariance. Chebyshev gives $V_1\ge c_5 p e^{-2F}$ outside
+probability $O(e^{4F}/p)=o(1)$, for a fixed $c_5>0$.
+
+Intersect this count with the early exit. The count holds
+simultaneously over candidate sums on a single extended prefix.
+It need not hold uniformly over stopping times. The hidden sum remains uniform. Thus with probability
+at least $c_6 e^{-2F}$ the actual second sum gives both gaps,
+since absence at $n_0$ implies absence at the earlier switch.
+No policy may return to the first matching.

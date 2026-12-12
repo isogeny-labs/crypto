@@ -1,0 +1,42 @@
+\page{30a}
+\head{30a. First timeout is a separate route}
+On the extended allocation use deterministic lengths
+$(3/8,5/16,5/16)\tau$ to within $1/p$.
+The first timeout probability conditional on good sums is at
+most $2e^{-\tau/4+1/p}$ by the endpoint test.
+This is small for the mean but far too large to charge as failure.
+
+For short lengths at least five the fixed allocation gives
+$O(e^{-25\tau/16+5d})$ by summing the geometric bound.
+A simple four-step circuit is a unit rhombus. Closure modulo two
+in the triangular lattice gives the same parity for all three
+axis counts. Four steps therefore use two axes twice each,
+out and back. The rhombus comprises two neighboring triangles.
+If their shared edge is $b$ or $c$, the other colors cross twice
+each and cost $O(e^{-11\tau/8+4d})$. If it is $a$, closure only
+involves the last two tapes, costing $O(e^{-5\tau/4+4d})$.
+Multiply this last bound by the independent first timeout
+probability at fixed sums. Every contribution is $o(\eta\delta/L)$.
+
+
+\head{Combining the cases}
+A global disconnection has a closed separating circuit by §21.
+Every short such circuit surrounds one of the prescribed black
+copies. The preceding bounds also apply when the event requires
+only a closed polygon surrounding an endpoint. Thus bad geometry
+and global disconnection at the assigned limit together cost at most
+\[
+  2e^{-\tau}+(C/8+o(1))\eta\delta
+       =\eta-(3C/8+o(1))\eta\delta .
+\]
+The remaining margin covers the reference test, local exceptions,
+and guard in §31.
+
+\head{Why both endpoint hits matter}
+Clipping the first-timeout route to save a fixed fraction of
+its remaining draws would remove the full horizon used in
+the untouched bound. The construction instead uses the whole
+remaining balance on that route, which already fits the quota.
+On the paths where draws actually disappear from the allocation
+the two hits are known. This is the coupling needed for the
+leading term in §30.
