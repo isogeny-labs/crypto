@@ -1,0 +1,9 @@
+q=2 fixed=63 cycles_of_length_q=0 odd_prediction=47
+q=3 fixed=121 cycles_of_length_q=81 odd_prediction=202
+q=3 pair_orbits=53926 independent=40804
+q=5 fixed=781 cycles_of_length_q=625 odd_prediction=1406
+q=5 pair_orbits=3539336 independent=1976836
+q=7 fixed=2801 cycles_of_length_q=2401 odd_prediction=5202
+mixed=284012
+k=3 products=56 diagonal=340830 off_diagonal=319760 naive_failures=2366
+k=4 products=126 diagonal=19964238 off_diagonal=24154550 naive_failures=11886
