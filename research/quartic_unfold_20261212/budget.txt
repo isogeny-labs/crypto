@@ -1,0 +1,5 @@
+radius 21200/10000 rank two and higher slack in ppm: 1032000, 64000
+radius 21428/10000 rank two and higher slack in ppm: 1000080, 160
+delta bound 327883509/1000000000 near eight, transition and short margins > 1559, 78, 110 ppm
+delta bound 327883510/1000000000 near eight, transition and short margins > 1559, 78, 110 ppm
+0.14566767 < b < 0.14566769; both lists and controls pass

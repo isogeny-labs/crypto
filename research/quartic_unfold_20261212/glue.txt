@@ -1,0 +1,13 @@
+d=1 graphs=1 stabilizer=1
+d=2 graphs=6 stabilizer=6
+d=3 graphs=24 stabilizer=24
+d=4 graphs=48 stabilizer=48
+d=5 graphs=120 stabilizer=120
+d=6 graphs=144 stabilizer=144
+d=7 graphs=336 stabilizer=336
+d=8 graphs=384 stabilizer=384
+d=9 graphs=648 stabilizer=648
+d=10 graphs=720 stabilizer=720
+d=11 graphs=1320 stabilizer=1320
+d=12 graphs=1152 stabilizer=1152
+ambient comparisons=300000 shared factor successes=19596 lcm failures=23160
