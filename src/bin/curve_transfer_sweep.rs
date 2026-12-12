@@ -20,6 +20,24 @@ mod typed_closure_cli;
 #[allow(dead_code)]
 mod typed_frontier_cli;
 
+#[cfg(test)]
+fn historical_fixture_registry() -> Vec<u8> {
+    use sha2::{Digest, Sha256};
+
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+        "research/curve_transfer_infrastructure_20261118/registry-20261212/registry-d8a449.json.gz",
+    );
+    let mut registry = Vec::new();
+    flate2::read::GzDecoder::new(fs::File::open(path).expect("historical fixture registry"))
+        .read_to_end(&mut registry)
+        .expect("decompress historical fixture registry");
+    assert_eq!(
+        hex::encode(Sha256::digest(&registry)),
+        "d8a449f88032529bf852b24920ed105398f8eb274c1aca0b0436a45fed89abe9"
+    );
+    registry
+}
+
 use clap::{Parser, Subcommand};
 use crypto_lib::binary_ecc::{
     BinaryPoint, ClosedPointPushforwardCertificate, CoverTransferError, F2mElement, F2mPoly,
@@ -6208,7 +6226,7 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let fixture_root = root.join("research/curve_transfer_infrastructure_20261118");
         let request = fs::read(fixture_root.join("binary-sweep-v3-request.json")).unwrap();
-        let registry = fs::read(root.join("docs/curves/registry.json")).unwrap();
+        let registry = historical_fixture_registry();
         let actual = sweep_request_bytes(&request, &registry).unwrap();
         maybe_refresh_v3_fixture(
             &fixture_root.join("binary-sweep-v3-result.json"),
@@ -6234,7 +6252,7 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let fixture_root = root.join("research/curve_transfer_infrastructure_20261118");
         let request = fs::read(fixture_root.join("direct-prime-sweep-v3-request.json")).unwrap();
-        let registry = fs::read(root.join("docs/curves/registry.json")).unwrap();
+        let registry = historical_fixture_registry();
         let actual = sweep_request_bytes(&request, &registry).unwrap();
         maybe_refresh_v3_fixture(
             &fixture_root.join("direct-prime-sweep-v3-result.json"),

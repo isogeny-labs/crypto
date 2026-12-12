@@ -1041,10 +1041,10 @@ mod tests {
     }
 
     #[test]
-    fn committed_live_registry_frontier_fixtures_replay() {
+    fn committed_historical_registry_frontier_fixtures_replay() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let fixture_root = root.join("research/curve_transfer_infrastructure_20261118");
-        let registry = fs::read(root.join("docs/curves/registry.json")).expect("registry");
+        let registry = super::super::historical_fixture_registry();
         let mut first_parameter: Value = serde_json::from_slice(
             &fs::read(fixture_root.join("binary-sweep-v3-request.json")).expect("binary request"),
         )
