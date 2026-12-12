@@ -1,0 +1,11 @@
+PASS                      8 thm   0 trusted  research/pencil_corridor_20261212/proof/Corridor.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Corridor.firstLive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Corridor.cover' depends on axioms: [propext, Quot.sound]
+'Corridor.ports' depends on axioms: [propext, Quot.sound]
+'Corridor.depthCover' depends on axioms: [propext, Quot.sound]
+'Corridor.inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Corridor.localRoute' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Corridor with --fresh
+leanchecker --fresh -v Corridor exited 0
+4542976d38a67cfb1fd28170cd1bba815a40c30d9c4489edbf77d0b084741c67  Corridor.lean
