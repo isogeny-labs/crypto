@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/22f1744caebc9da541ab787e7280effb36d40544/research/pencil_corridor_20261212/#1}{#2}}
+\title{Short certificates in a small workspace}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries Short certificates in a small workspace\par}
+\textit{Anonymous\hfill December 2026}
+
+For one prescribed incidence difference in synthetic index-calculus
+relation collection, can a sampler attain optimal certificate
+length while also paying for its verifier's workspace?
+We restrict search to a computable region and bound the effect
+of its artificial boundary. The same policy meets both orders.
+
+\head{1. Joint theorem}
+Use §2 with the terminal scan, odd prime field size $p$, installation
+price $h$, receipt price $g$, local costs in §§33--37 and natural
+logarithms. For fixed rational $\beta>1$ and $0<C<6/2^{4/3}$ set
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad A=\log L,
+ \quad\eta=q^{-\beta},\quad T=\beta L+\log 2,\quad\delta=\eta^{1/3}.
+\]
+Take $g\delta/L\to\infty$. Require failure at most $\eta$ and
+every bill at most $3h+gp(T+C\delta)$. Put $R_*=\sqrt{p/(\eta\delta)}$.
+One policy has combined peak bits $M$ and submitted terms $Z$ with
+\[
+ \boxed{\sup M=O(p/L),\quad \E Z=O(\sqrt p),\quad \sup Z=O(R_*) .}
+\]
+Its tail above $r\ge\sqrt p$ is $O(p/r^2)$.
+If mean work must also be at most $3h+gp(2A-1.5\log A+D)$,
+we retain the length guarantees with
+$\sup M=O(p/(1+\min(D,L)))$, uniformly from a sufficiently
+large constant $D$ upward. All orders match lower bounds,
+even for expected peak, with the matching tail lower bound restricted
+to $\sqrt p\le r\le cR_*$ for sufficiently small fixed $c>0$.
+
+\head{Proof guide}
+Sections 3--16 reproduce the converse of the
+\href{https://github.com/isogeny-labs/crypto/pull/7986}{memory study}.
+Sections 17--19 adapt the
+\href{https://github.com/isogeny-labs/crypto/pull/7994}{length study}.
+The central new arguments are the route, restricted search and
+compact checking in §§20--24 and 35--36. We include the allocation,
+risk and packing arguments to verify all prices together.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Corridor.lean}{Lean proof}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Replay}
+\input{access}
+\input{lower}
+\input{controls}
+\input{trap}
+\input{deficits}
+\input{unseen}
+\input{combine}
+\input{cells}
+\input{concentrate}
+\input{budget}
+\input{reflect}
+\input{index}
+\input{suffix}
+\input{uniform}
+\input{longer}
+\input{affine}
+\input{thin}
+\input{deduction}
+\input{reference}
+\input{lift}
+\input{local}
+\input{animals}
+\input{region}
+\input{overview}
+\input{safeguards}
+\input{policies}
+\input{exposure}
+\input{span}
+\input{risk}
+\input{truncate}
+\input{means}
+\input{pipeline}
+\input{directory}
+\input{search}
+\input{checker}
+\input{ledger}
+\input{conclusion}
+\end{document}

@@ -1,0 +1,45 @@
+\page{36}
+\head{36. One exact verification pass}
+The checker starts from the frozen list, public data and the
+sealed trace. It uses none of the sampler's dictionaries.
+The protocol limits submissions to $P_*$ terms for this
+construction. Reject malformed or oversized lists.
+For each term check that the two labels differ and the coefficient is valid. For each term
+with labels $v,w$ form the requested sum $v+w$ and product $vw$.
+At most three distinct sums are possible. Reject more.
+Accumulate signed contributions by sorting at most $2P_*+2$
+label records, including the negative target. Require zero at
+every label. This costs $O((1+P_*)\log p)$ steps with a linear
+number of words in the list limit.
+
+\head{Two levels of direct addressing}
+For each requested sum put $B_0=2^{\lfloor(\log_2 p)/4\rfloor}$.
+Split each product address into block number and offset by
+division by $B_0$. Allocate a zeroed pointer array of
+$\lceil p/B_0\rceil$ words. Allocate a zeroed page of $B_0$
+slots only for a block with requests. Group identical requests
+in a linked list per slot. The three arrays and all pages use
+\[
+ O(p/B_0+(1+P_*)B_0)=p^{3/4+o(1)}
+\]
+words, including padding. The same bound pays initialization
+and clearing in steps. Each lookup takes constant work without
+hashing assumptions or an uncharged table.
+
+In one sequential scan track the current installation and
+absolute position. On a receipt, locate the array by the actual
+sum, then its slot by the product. On a first hit fill all
+linked requests with that position and mark the slot resolved.
+Repeated hits take constant work. Sum and product determine the
+unordered root pair, so a hit supplies exactly the required row
+with its recorded orientation. Reject unresolved requests.
+Charge ranges, accumulated vector, positions, lists and moves.
+There is no feedback and no path selection by the checker.
+
+\head{Price}
+Total verification work is $O(p+N)$, including trace access.
+Checker and supplied positions cost $p^{3/4+o(1)}$ bits at most,
+hence $o(p/L)$. The trace itself uses $O(1+N)$ words with all
+writes billed, and remains inaccessible to the sampler.
+A binary search per receipt could cost $O(N\log p)$, outside
+the guaranteed local allowance.

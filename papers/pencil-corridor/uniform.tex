@@ -1,0 +1,44 @@
+\page{15}
+\head{15. Count gaps after the initial record}
+First take $1\le k\le2A$. Use $r$ from §7. Fix a small early
+record with $a\ne2s$. Remove its granted edges from the two
+lists of §7. For any index $i\ne0$ the label $s+i(b-a)$ ranges
+bijectively over the field. Thus deleting $l$ edges removes at
+most $4rl$ entries summed over both lists and all $b$.
+At most $8l$ choices lose over half of either side.
+A constant fraction retain at least $r/2$ entries on both
+sides after also excluding §7's algebraic exceptions.
+
+Use a fresh deterministic suffix of $\lfloor px\rfloor$ draws
+after the $kp$ cut, where
+\[
+ x=\max(B,F-k/2).
+\]
+When the first stream ended before the cut, use independent
+unused draws. The words used for the test are fresh given the
+early record in either case. For the retained
+choices, §7's first moment loses at most a constant factor,
+while its second moment and overlap bounds still apply.
+Except with uniformly negligible probability, at least a fraction
+\[
+ c r^2 e^{-2x}\ge c'\min(1,e^k/A)
+\]
+of possible $b$ have both gaps surviving the test.
+
+\head{Pay for long histories before using the mean}
+On $X\le k+x$ every such gap survives the actual suffix.
+The event of a small record, of a switch by that length and
+of many tested gaps depends on no second sum. Expose $b$ now.
+For a valid interval and a corresponding double gap the granted
+component cannot escape $U$. As $k+x\le H$, §14 gives
+\[
+ \Pp(\text{small record, switch},\ X\le k+x)
+ \le O\big(\max(1,Ae^{-k})\Pp(Y>H)\big)+o(1).
+\]
+This charges all invalid intervals and the negligible errors
+even after multiplying by $O(A)$. Since
+$\Pp(Y>H)\le P_F/(9A)$ and $k\le2A$, the right side is
+$O((1+D)/k)+o(1)$. Furthermore $k+x\ge F+k/2$ gives
+$\Pp(X>k+x)\le2P_F/k$. Small peak implies short initial
+states, and no switch is negligible. This proves (7).
+We did not include a peak test when exposing the second sum.

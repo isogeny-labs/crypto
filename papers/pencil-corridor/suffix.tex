@@ -1,0 +1,45 @@
+\page{14}
+\head{14. Interpolation needs a different test}
+Now impose $\E[\text{work}]\le3h+gp(F+B+D)$, allowing $D\ge0$
+to grow. The same letter $B$ denotes §6's baseline throughout
+this comparison. Sections 3--8 are uniform and give
+$P_F\le C_1(1+D)$ by absorbing the logarithm in §8.
+For $1\le k\le 2A$ integral we show
+\[
+ \Pp(M\le\kappa p/k)\le O((1+D)/k)+o(1) \tag{7}
+\]
+for an absolute $\kappa>0$. We will also use the same early
+record for $2A<k\le L/1000$.
+
+\head{An initial record cut off at $kp$}
+Take §9's first record up to the earlier of the first switch
+and $kp$ receipts. At $kp$ record just the current state,
+with no information about any later decision. If there is no
+switch and fewer receipts, ignore that history by §3.
+Grant both first endpoint edges and the lists from §10.
+Use $B_0=\lfloor\kappa p/k\rfloor$ and $\kappa=10^{-10}$.
+For all such $k$, on short initial states outside §10's exception
+the number of granted edges is at most
+$2+km\le p/1000$ eventually, uniformly since $L\log^2 p=o(p)$.
+Call these records small. All tests for smallness are made
+before learning $b$.
+
+Give every actual first edge arriving after $kp$ draws as well.
+On good sums a submission needing another first edge risks
+conditional failure at least $3^{-k}$ given the early record
+and entire continuation. The continuation includes all actual
+suffix hits and is independent of the hidden early words.
+The probability of such a claim is at most $3^k\eta$.
+Here use the whole failure budget. Even multiplied by $\sqrt q$
+this is negligible in §5's sense, since $k\le L/1000$.
+
+\head{A trap for the granted subgraph}
+In applying §5 take the first graph to contain only the granted
+edges that actually occurred, including the actual suffix.
+Use all observed second edges. The component before $c$ is
+still determined without $c$. Its reflected copy is isolated
+for the very same qualifying sums counted on the extended tapes.
+A success there needs a risky claim. Thus (2) holds with
+$\eta$ replaced by $\eta+3^k\eta+O(1/p)$, still negligible
+after its multiplier. Giving unobserved grants in this step
+could invalidate the translate count.

@@ -1,0 +1,53 @@
+\page{09}
+\head{9. Give away a transcript at each switch}
+We first drop all mean requirements. Use $n=\lfloor p(T+C\delta)\rfloor$.
+Call sums good if distinct and outside $\{2s,2t,s+t\}$, losing
+$O(1/p)$. Prepare them independently. Fix the private tape.
+Look at the first stream up to buying the second, then the second
+up to buying the third. We need only switches reached by draw $n$.
+Other histories without three purchases cost at most §3's allowance.
+
+Divide each of these streams into consecutive blocks of $p$
+receipts and one possible shorter block. Give the decoder the following information.
+\begin{itemize}
+\item each sum when first revealed, the lengths and switch decisions,
+\item all boundary states, including the state just before the
+next sum, and two flags per block for touches of $s,t$.
+\end{itemize}
+Cut after reading the last receipt of each full block. Include any subsequent local actions to the switch as a
+separate deterministic transition if needed. Record the starting
+state of each stream after revealing the new sum. Length zero
+requires no receipt. Every channel from the past is in the state,
+including data-dependent coin positions. The flags are extra
+information given for analysis.
+
+\begin{center}
+\begin{tikzpicture}[scale=.86]
+\foreach \x/\w/\lab in {0/2/p,2/2/p,4/1/r,6/2/p,8/1.3/r'}{
+ \draw[ink,fill=sea!12] (\x,0) rectangle ++(\w,.9);
+ \node at (\x+.5*\w,.45) {$\lab$};}
+\node at (5.5,.45) {$b$};
+\node at (10,.45) {$c$};
+\node at (2.5,-.48) {first record};
+\node at (7.65,-.48) {second record};
+\end{tikzpicture}
+
+\small The last piece of each stream may be short. Each record
+precedes the next uniform sum.
+\end{center}
+
+\head{Product law inside a record}
+Given a positive record, each input block ranges over a cell of
+words taking its specified starting state to its ending state
+with the specified flags and without premature departure.
+The final piece must also realize the recorded switch. These
+conditions are local because replay from the given state is deterministic.
+Conversely concatenating any compatible words realizes the record.
+Thus the conditional law is the product of uniform laws on the
+cells. Neither the next record nor future draws change the law
+inside any fixed earlier cell, since they use only the given
+boundary and fresh inputs. This holds even with immediate switches.
+It would fail with a hidden readback channel.
+
+We never include the actual peak or a restriction on the future
+in the record. Its role will be solely to imply short states.
