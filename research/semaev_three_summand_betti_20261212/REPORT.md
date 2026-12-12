@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty, thirty-six and forty-two. The transport trace is universal at doubled orders two through forty-six and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty, thirty-six and forty-two. The transport trace is universal at doubled orders two through forty-seven and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -367,7 +367,7 @@ The certificate was checked at every level from two through thirty. Residues wit
 
 The reduced replays certify every doubled order from thirty-one through forty-one. The reductions leave 152 cusp and residue pairs at order thirty-six, 180 at order thirty-eight, 380 at order thirty-nine, 189 at order forty and 420 at order forty-one. The trace is two at order thirty-six and differs from two at each other order in this range, where it excludes slope-one defects in every admissible characteristic.
 
-Doubled orders forty-three through forty-six passed 462, 230, 506 and 264 cusp and residue checks, respectively. Their traces differ from two in every admissible characteristic, so these orders have no slope-one defects.
+Doubled orders forty-three through forty-seven passed 462, 230, 506, 264 and 552 cusp and residue checks, respectively. Their traces differ from two in every admissible characteristic, so these orders have no slope-one defects.
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -908,3 +908,24 @@ j&0\!-\!6&7\!-\!13&14\!-\!20&21\!-\!27&28\!-\!34&35\!-\!41\\
 \end{array}
 \]
 Upper semicontinuity and the universal rank-two bound make the upper dual bundles trivial everywhere. Thus only residues \(3,4,5,6,24,25,26,27\) can differ at a special target. For each \(j=3,4,5,6\), the initial defect \(\delta_j\), and when positive the defect \(\delta_{j+42}\), distinguish the possible rank-two changes by the paired-residue and half-period formulas above.
+
+### First transport certificates at doubled order forty-eight
+
+Normalize the half-period point \(T=[24]\alpha\) by \(x(T)=0\) and the marked point by \(x(\alpha)=1\), giving \(y^2=x(x^2+ax+b)\). The primitive level polynomial comes from \(x([12]\alpha)^2=b\) after removing the common factor from \(x([4]\alpha)^2=b\). Its bidegree in \(a,b\) is \((64,128)\). The excluded condition would give \([8]\alpha=T\), which is impossible at doubled order forty-eight.
+
+In residue seven, the symmetric origin path gives zero modulo this level polynomial. At an odd half, choose \([2]B=\alpha\) and \(U=B-[12]\alpha\), so \([2]U=T+\alpha\). The abscissa \(s=x(U)\) satisfies the same monic quartic as in the order-thirty-six check. Reflection takes \(U\) to \(\alpha-U=U+T\), inducing \(s\mapsto b/s\) and reversing the path weights. Write \(f,g\) for the successive signed continuants on one half and use a bar for reflection. Splitting the full path at its middle vertex gives, after a common denominator is cleared,
+\[
+f\bar g+g\bar f+g\bar g.
+\]
+The replay checks that this expression vanishes modulo the quartic and the primitive level polynomial. Together with the origin calculation this removes every possible pole in residue seven. The transport product is constant and scalar by cyclic conjugation. Its determinant is one, and the unit Tate cusp gives the positive sign. Prime-to-level lifting specializes the identity at every admissible target. Thus residues seven, sixteen, thirty-one and forty have rank two. [Exact pole replay](order_forty_eight.py)
+
+For the middle residues, use \(E:y^2=x^3+x+18\) over \(\mathbb F_{83}\) and \(R=(7,6)\), whose double has order forty-eight. One regular difference point over the field defined by \(z^{24}+z^2+2\) has identity transport and nonzero derivative in each of residues eight through eleven. This supplies the four simple-jump witnesses for their reflected and dual pairs. At the same target the square maps in base degrees fourteen, seventeen and twenty have full ranks 45, 54 and 63, so the corresponding initial defects vanish on a nonempty characteristic-zero open of the level. [Scalar-fiber replay](order_forty_eight.py) · [Initial square fixtures](extra-fixtures.csv)
+
+
+In residues nine and ten, the origin pole numerators are nonzero at every admissible level point. After the unit parameter factor \(b\) is removed, their resultants with the primitive level polynomial are, up to sign,
+\[
+2^{3328}b^{260}(b-1)^{4444},
+\qquad
+2^{1024}b^{84}(b-1)^{1368},
+\]
+respectively. These formulas follow from exact interpolation of the individual factor resultants, or direct exact computation for the linear factors. The normalization has \(b\ne0,1\), so these are genuine poles. They rule out scalar transport in the two residues and their companions fourteen and thirteen. [Middle pole replay](order_forty_eight.py)
