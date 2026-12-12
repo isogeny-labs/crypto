@@ -112,6 +112,21 @@ In particular the initial defects vanish in both residues exactly when the entir
 
 If \(N\) is even, put \(h=N/2\). There is one nonzero section up to scalars of \(\mathcal L^h\), by the critical-degree formula. Its square is a nonzero section of the base pencil \(\mathcal L^N\). It has no zeros over the generic point of that pencil, so tensoring by this section identifies generic fixed-value spaces in residues differing by \(h\). Their ranks are equal. On the entire surface, multiplication by the same section is injective on sections because \(Y\) is integral, so \(\delta_n\le\delta_{n+h}\).
 
+### Determinantal strata on every torsion locus
+
+The finite recovery rule gives polynomial conditions directly in the coefficients of the norm quadrics. For \(e=4n\), write \(A_e\) for the degree-\(e\) norm matrix and let \(K_e\) be the kernel of ambient multiplication
+\[
+ (S_e^{3n+3})^3\longrightarrow S_{e+1}^{3n+3},\qquad
+ (f_1,f_2,f_3)\longmapsto uf_1+vf_2+wf_3.
+\]
+In each slot and for each output monomial, choose one preimage and subtract it from every other preimage. These differences give a basis of \(K_e\) over the integers. Let \(D_n\) be the restriction of \(A_e\oplus A_e\oplus A_e\) to that basis. Its \(c_n=(3n+3)4n(4n+2)\) columns have coefficients linear in the quadric coefficients. The exact condition \(\delta_n\ge m\) is the vanishing of all \((c_n-m+1)\)-minors of \(D_n\). Indeed its kernel consists precisely of degree-\(e\) triples of actual norm rows whose coordinate-weighted sum vanishes. For \(n=0\) set \(\delta_0=0\). The same polynomial construction works in any section coordinates. On the Tate chart it is implemented by the monomial preimage routine of the first square replay. [Polynomial matrix construction](first_square.py)
+
+For any exact translation order \(N\), set \(a_j=\delta_j\), \(b_j=\delta_{j+N}\), and \(j'=N-1-j\). The exact order condition and the minors for these initial and shifted indices define the strata over every admissible field. Their common rank \(r_j\) is \(\max(a_j,a_{j'})\) when the lower and upper rank bounds coincide. In the remaining case \(a_j=a_{j'}=1\), it is \(b_j-1\). The numbers of summands of degrees zero, minus one and minus two in residue \(j\) are, respectively,
+\[
+ a_j,\qquad b_j-2a_j,\qquad r_j+a_j-b_j.
+\]
+Thus the defect in residue \(j\) is \(a_j\) at index \(j\), and it is \(b_j+(k-1)r_j\) at index \(j+kN\) for \(k\ge1\). The minors give both sides of every exact stratum by imposing \(\delta_n\ge m\) and requiring at least one minor for \(\delta_n\ge m+1\) to survive. This describes the changes in the two Betti rows simultaneously, since each unit of defect contributes one generator and one first syzygy in the critical degree. At a given level the remaining factorization problem is to simplify these equations and determine which strata are nonempty.
+
 ### An explicit transport matrix
 
 Set \(s_R=y(R)\), \(X(Q)=x(Q)-x(R)\), and use the evaluation vector \(v(Q)=(X(Q)^2,X(Q),y(Q)+s_R)\), so \(v(-Q)=v(Q)-y(Q)v(R)/s_R\). In the degree-three bundle \(L\), take the meromorphic frame for these coordinates with divisor \(J=4(O)-(-R)\). This is the divisor \(2(O)+(R)\) of the usual frame minus the divisor of \(X\). Put \(J_B=t_B^*J\) and define the two divisors on the component parameterized by \(U\) by
@@ -1067,3 +1082,9 @@ at every admissible target. Run `python3 order_fifty_four.py --middle-poles 4 6 
 The odd-half cancellation also holds in residue eight. Use \(U=B-[14]\alpha\) for \([2]B=\alpha\), so \([2]U=[27]\alpha=T\). The same equations for \(s=x(U)\) and \(Y=y(U)y(\alpha)\) used at order forty-two apply. The cleared odd-half path expression is divisible over the integers by the primitive order-fifty-four polynomial after substituting \(b=s^2\). Run `python3 order_fifty_four.py --direct --odd 8` to replay the division. The origin cancellation is a separate condition for rank two in this residue. [Odd-half replay](order_forty_two_odd.py) · [Order-fifty-four entry point](order_fifty_four.py)
 
 For the origin expression, the replay also supports exact interpolation in \(a\). Give \(a,b\) weights one and two. The leading term \(-3b^{162}\) of the level has weight 324, which bounds the weights of all other terms. Thus reducing a polynomial in \(b\) modulo the level preserves the weight bound. The origin continuant has weight at most the sum of the maximum numerator or denominator weights at its steps. The final pole expression has at most twice that bound plus the maximum endpoint weight. In residue eight this is 3,256, so 3,257 distinct rational values of \(a\) suffice. For each integer sample, the substitution \(b=t/3\) and a common power of three in each numerator–denominator pair give a monic integral reduction in \(t\). Each cleared pair has the same scalar, so the identity can be checked after dividing the two continuant values by their common integer content at each step. The rational remainder passed 16 exact controls up to \(a=2000\). The full grid can be run with `python3 order_fifty_four.py --origin-grid 8`. [Origin interpolation replay](order_fifty_four.py)
+
+The addition formula gives a smaller certificate. For \(P=[j+1]\alpha\) and \(Q=[j]\alpha\), the identity
+\[
+x(P+Q)x(P-Q)=\left(\frac{x(P)x(Q)-b}{x(P)-x(Q)}\right)^2
+\]
+follows by multiplying the two abscissa addition formulas on \(y^2=x(x^2+ax+b)\). Since \(x(P-Q)=1\), the fraction is a square root \(r=n_r/d_r\) of the center abscissa. The denominator is a unit at an admissible center because \([j+1]\alpha\ne\pm[j]\alpha\). The endpoint ratio at the origin is the reciprocal of the center, so the quadratic cancellation follows from either signed linear identity \(n_r u\pm d_r v=0\) for the two path values \(u,v\). In residue eight the minus sign passes the exact controls and the degree bound falls to 1,722. The split replay computes from both ends of the path and takes the resulting dot product modulo the level. Run `python3 order_fifty_four.py --origin 8 --root-sign=-1` for the split replay, or `python3 order_fifty_four.py --origin-grid 8 --root-sign=-1` for the smaller exact grid. [Linear origin replay](order_fifty_four.py)
