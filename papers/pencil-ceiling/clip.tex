@@ -1,0 +1,50 @@
+\page{27a}
+\head{27a. Reserve only part of the last block}
+Choose a fixed positive integer $\kappa$ with
+$10^{10}2^{-4\kappa}<C/8$. With $d=1$ use the integer ceiling
+\[
+      N_*=(d+\kappa)p+\left\lceil n/3-pf/2\right\rceil .
+\]
+Its ratio to $p$ is $T/3-F/2+O(1)$. On a normal first
+exit $x\le\tau/4$ and $y\le(\tau-x)/2$.
+The remaining length in units of $p$ is at least $3\tau/8$,
+strictly more than $N_*/p$ eventually. Set $pz=N_*$
+on this branch, including after a second timeout.
+Use no more receipts after the final check. On first timeout
+the third allocation is $5\tau/16+O(1/p)$ in these units,
+strictly less than $N_*/p$ eventually. It uses the full balance.
+
+\begin{center}
+\begin{tikzpicture}[x=.92cm,y=.91cm]
+\foreach \y/\a/\b/\c/\lab in {2/1.2/3.5/6.7/early,1/2/6/9.2/second cutoff,0/3.75/6.875/10/first timeout}{
+\node[anchor=east] at (-.18,\y) {\lab};
+\fill[sea!25] (0,\y-.23) rectangle (\a,\y+.23);
+\fill[ink!18] (\a,\y-.23) rectangle (\b,\y+.23);
+\fill[rust!35] (\b,\y-.23) rectangle (\c,\y+.23);
+\draw[gray,dashed] (\c,\y)--(10,\y);
+\draw[ink] (0,\y-.23) rectangle (\c,\y+.23);
+\draw[ink] (\a,\y-.23)--(\a,\y+.23) (\b,\y-.23)--(\b,\y+.23);}
+\draw[dashed] (10,-.45)--(10,2.47);
+\node[above] at (10,2.47) {$n$};
+\node[below] at (1.7,-.35) {first};
+\node[below] at (5.3,-.35) {second};
+\node[below] at (8.4,-.35) {third};
+\end{tikzpicture}
+
+\small Schematic allocations. Dashed balances are unused.
+\end{center}
+
+\head{What the complete tree means}
+For risk estimates ignore reference and space aborts. Continue
+early third successes through their assigned limit. On each
+normal path pad any unused balance to depth $n$ by independent
+dummy draws with no restrictions in §28. The graph for the
+terminal test is frozen \emph{before} the padding. The cost
+bound includes all real draws. The fictitious extension
+affects neither decisions nor work.
+
+The distinction matters for untouched endpoints. A normal
+first exit already has both endpoint hits. The only remaining
+untouched events are on the first-timeout branch where there
+are no dummy draws. Section 30 bounds these by one complete
+depth-$n$ calculation.
