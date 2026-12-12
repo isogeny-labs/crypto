@@ -1,24 +1,28 @@
 """Certify transport trace regularity at every Tate cusp of a supplied level."""
 
 from functools import lru_cache
-from math import gcd
+from math import gcd, prod
 from sys import argv
 
 from flint import fmpq_poly
-from sympy import Poly, cyclotomic_poly, symbols
+from sympy import Poly, cyclotomic_poly, factorint, symbols
 
 
 def verify_level(level):
     variable = symbols("w")
-    cyclotomic = Poly(cyclotomic_poly(level, variable), variable)
-    cyclotomic_modulus = fmpq_poly([int(value) for value in reversed(cyclotomic.all_coeffs())])
-    rational_modulus = fmpq_poly([0, 1])
     zero, one = fmpq_poly(), fmpq_poly([1])
     root = fmpq_poly([0, 1])
-    roots = [one]
-    for _ in range(1, level):
-        roots.append((roots[-1] * root) % cyclotomic_modulus)
+    prime_powers = [(int(prime), int(prime**power)) for prime, power in factorint(level).items()]
     period = 3 * level
+
+    @lru_cache(maxsize=None)
+    def root_field(root_order):
+        cyclotomic = Poly(cyclotomic_poly(root_order, variable), variable)
+        defining_polynomial = fmpq_poly([int(value) for value in reversed(cyclotomic.all_coeffs())])
+        powers = [one]
+        for _ in range(1, root_order):
+            powers.append((powers[-1] * root) % defining_polynomial)
+        return defining_polynomial, powers
 
     def field_product(left, right):
         return (left * right) % modulus
@@ -52,7 +56,7 @@ def verify_level(level):
     def abscissa(unit, power, exponent, precision):
         """Tate x-series for unit * root**power * t**exponent, up to a common constant."""
         exponent %= period
-        element = unit * roots[power % level]
+        element = unit * roots[power % len(roots)]
         result = [zero] * (precision + 1)
         if exponent == 0:
             assert element != one
@@ -74,8 +78,10 @@ def verify_level(level):
         alpha_exponent = 3 * winding
         # Galois conjugation and t -> zeta_(3N)^ell t act on the unit exponent
         # by k -> u*k + ell*winding, with u a unit modulo the level.
-        root_power = int(gcd(winding, level) != 1)
-        modulus = cyclotomic_modulus if root_power else rational_modulus
+        winding_gcd = gcd(winding, level)
+        root_order = prod(power for prime, power in prime_powers if winding_gcd % prime == 0)
+        modulus, roots = root_field(root_order)
+        root_power = 1
         block = 2 * modulus.degree() - 1
         inverse.cache_clear()
         abscissa.cache_clear()
