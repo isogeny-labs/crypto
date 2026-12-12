@@ -6,6 +6,7 @@ from itertools import product
 from math import gcd, lcm, prod
 
 from flint import fmpz_mat, fmpz_poly, nmod_mat, nmod_poly
+from sympy import isprime
 
 import first_square
 import second_square
@@ -19,6 +20,9 @@ from third_determinant import (
     determinant_difference_bound, specialize, weighted_degree,
 )
 from third_square import sparse_evaluator
+
+DETERMINANT_BOUNDS = (2078, 3026, 4701, 6693)
+PROVED_BOUNDARY = (1448, 13)
 
 
 def residual_matrix():
@@ -147,6 +151,25 @@ def verify_level_factors():
     return levels
 
 
+def quotient_bounds(b_removed, d_removed, weight_removed):
+    degree_b, degree_d, weight, extra_weight = DETERMINANT_BOUNDS
+    return (degree_b-b_removed, degree_d-d_removed, weight-weight_removed,
+            extra_weight-3*b_removed)
+
+
+def quotient_slice_size(bounds, index):
+    degree_b, degree_d, weight, extra_weight = bounds
+    if index > degree_d:
+        return 0
+    return max(0, min(degree_b, (weight-index)//2, (extra_weight-index)//3)+1)
+
+
+def proved_quotient_bounds():
+    parameter, discriminant = PROVED_BOUNDARY
+    removed_b = parameter+2*discriminant+120
+    return quotient_bounds(removed_b, 4*discriminant+180, 2*removed_b)
+
+
 def estimate_bivariate_replay(matrix):
     scales = (2106, 879)
     b_order = 1577
@@ -157,33 +180,28 @@ def estimate_bivariate_replay(matrix):
         matrix, lambda entry: weighted_degree(entry, *weight)) for weight in weights)
     product_degrees = tuple(sum(power*weighted_degree(factor, *weight) for factor, power in factors)
                             for weight in weights)
-    assert matrix_bounds == (2078, 3026, 4701, 6693)
+    assert matrix_bounds == DETERMINANT_BOUNDS
     assert product_degrees == (1937, 660, 3874, 5811)
     print(f"Determinant degree bounds {matrix_bounds} and candidate product degrees {product_degrees}.")
     bound, content = determinant_difference_bound(matrix, scales, factors)
     assert content == (1422, 674) and bound.bit_length() == 6152
     primes = list(crt_primes(bound))
-    b_degree, d_degree, weight, extra_weight = matrix_bounds
-
     def grid_size(b_removed, d_removed, weight_removed):
-        return sum(max(0, min(b_degree-b_removed, (weight-weight_removed-d)//2,
-                              (extra_weight-3*b_removed-d)//3)+1)
-                   for d in range(d_degree-d_removed+1))
+        bounds = quotient_bounds(b_removed, d_removed, weight_removed)
+        return sum(quotient_slice_size(bounds, d) for d in range(bounds[1]+1))
 
     short_grid = grid_size(b_order, 0, 2*b_order)
     level_grid = grid_size(b_order+120, 180, 2*b_order+240)
     nodal_grid = grid_size(b_order+240, 480, 2*b_order+480)
     full_grid = grid_size(b_order+360, 660, 2*b_order+720)
-    # Remove the proved parameter power, discriminant power, and level factors.
-    proved_parameter, proved_discriminant = 1448, 13
-    proved_b = proved_parameter+2*proved_discriminant+120
-    proved_d = 4*proved_discriminant+180
-    proved_grid = grid_size(proved_b, proved_d, 2*proved_b)
+    bounds = proved_quotient_bounds()
+    proved_grid = sum(quotient_slice_size(bounds, d) for d in range(bounds[1]+1))
     assert len(primes) == 101 and (short_grid, level_grid, nodal_grid, full_grid) == (
         521853, 350373, 207693, 93813)
     assert proved_grid == 495809
     print(f"After removing 2^{content[0]} * 3^{content[1]}, the coefficient bound needs {len(primes)} primes.")
-    print(f"After certifying b^{b_order}, each prime needs {d_degree+1} valuations and {short_grid} evaluations.")
+    print(f"After certifying b^{b_order}, each prime needs {matrix_bounds[1]+1} valuations "
+          f"and {short_grid} evaluations.")
     print(f"Removing the four proved level factors leaves {level_grid} evaluations per prime.")
     print(f"Also certifying the discriminant power would leave {nodal_grid} evaluations per prime.")
     print(f"Removing both the level factors and the discriminant power leaves {full_grid} evaluations per prime.")
@@ -525,6 +543,53 @@ def verify_bivariate_controls(matrix):
         print(f"Verified the proposed product over the integers at b={b}, d={d}.", flush=True)
 
 
+def verify_modular_slices(matrix, prime, parameters):
+    shifted, extracted = strip_parameter_power(matrix)
+    levels = [bivariate_level(order) for order in (12, 24, 36, 48)]
+    bounds = proved_quotient_bounds()
+
+    @cache
+    def d_power(parameter, exponent):
+        return pow(parameter, exponent, prime)
+
+    def specialize_slice(polynomial, parameter):
+        coefficients = [0]*(polynomial.degrees()[0]+1)
+        for (i, j), coefficient in polynomial.terms():
+            coefficients[i] = (coefficients[i]+int(coefficient)*d_power(parameter, int(j))) % prime
+        return nmod_poly(coefficients, prime)
+
+    b = nmod_poly([0, 1], prime)
+    scale = pow(2, 2106, prime)*pow(3, 879, prime) % prime
+    for index, parameter in enumerate(parameters):
+        remaining = quotient_slice_size(bounds, index)
+        if not remaining:
+            print(f"F{prime}: the preceding slices prove the full modular identity.")
+            break
+        discriminant = specialize_slice(DISCRIMINANT_FACTOR, parameter)
+        level_product = prod(specialize_slice(level, parameter) for level in levels)
+        excluded = b*discriminant*level_product
+        expected = scale*b**(1577-extracted)*discriminant**120*level_product
+        specialized = [[specialize_slice(entry, parameter) for entry in row] for row in shifted]
+        longest = max(len(entry) for row in specialized for entry in row)
+        if longest and (prime-1)**2*longest < 2**63:
+            entries = [[[((i, 0), int(value)) for i, value in enumerate(entry.coeffs()) if value]
+                        for entry in row] for row in specialized]
+            evaluate = sparse_evaluator(entries, prime)
+        else:
+            def evaluate(value, _):
+                return nmod_mat([[int(entry(value)) for entry in row] for row in specialized], prime)
+        checked = 0
+        for value in range(prime):
+            if not excluded(value):
+                continue
+            assert evaluate(value, 0).det() == expected(value), (prime, value, parameter)
+            checked += 1
+            if checked == remaining:
+                break
+        assert checked == remaining
+        print(f"F{prime}: verified the entire slice d={parameter} with {checked} evaluations.", flush=True)
+
+
 def verify_integer_tate_line(matrix):
     specialized = [[specialize(entry) for entry in row] for row in matrix]
     row_degrees, column_degrees = determinant_degree_bounds(specialized)
@@ -580,6 +645,9 @@ if __name__ == "__main__":
     line.add_argument("--integer-line", action="store_true", help="factor the d=0 determinant over the integers")
     line.add_argument("--bivariate-bounds", action="store_true", help="bound a direct bivariate CRT replay")
     line.add_argument("--bivariate-controls", action="store_true", help="test the proposed product off d=0")
+    line.add_argument("--modular-slices", type=int, nargs="+", metavar="D",
+                      help="verify complete determinant slices at the given d-values")
+    parser.add_argument("--slice-prime", type=int, default=65537, help="prime for the modular slice checks")
     line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
     line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
     line.add_argument("--nodal-bound", type=int, nargs="?", const=2, metavar="RELATIONS",
@@ -597,6 +665,12 @@ if __name__ == "__main__":
         parser.error("require at least one nodal relation")
     if args.nodal_degree < 0:
         parser.error("nodal relation degree must be nonnegative")
+    if args.modular_slices:
+        prime = args.slice_prime
+        if prime <= 608 or not isprime(prime):
+            parser.error("modular slice checks require a prime above 608")
+        if len({value % prime for value in args.modular_slices}) != len(args.modular_slices):
+            parser.error("modular slice parameters must be distinct in the field")
     if args.level_factors:
         verify_level_factors()
         raise SystemExit(0)
@@ -612,6 +686,8 @@ if __name__ == "__main__":
         estimate_bivariate_replay(matrix)
     elif args.bivariate_controls:
         verify_bivariate_controls(matrix)
+    elif args.modular_slices:
+        verify_modular_slices(matrix, args.slice_prime, args.modular_slices)
     elif args.local_controls:
         verify_local_controls(matrix)
     elif args.nodal_bound is not None:
