@@ -36,7 +36,7 @@
   <text x="816" y="187" font-size="11.5" fill="#333">0.079 (p=1019,m=3), 0.016 (p=1019,m=2)</text>
   <text x="816" y="207" font-size="11.5" fill="#333">at 64 targets: 3.250 / 2.917 / 0.304 on three</text>
   <text x="816" y="224" font-size="11.5" fill="#333">m=3 panels — conditional amortized outcomes</text>
-  <text x="816" y="244" font-size="11.5" fill="#333">rank: full on most fixtures; one zero-row case</text>
+  <text x="816" y="244" font-size="11.5" fill="#333">rank: no full-rank cell on the batch curves</text>
   <text x="816" y="261" font-size="11" fill="#666">group-add units only; hash/memory unpriced</text>
 
   <rect x="180" y="320" width="820" height="130" rx="10" fill="#f4ecf7" stroke="#7d3c98" stroke-width="1.5"/>

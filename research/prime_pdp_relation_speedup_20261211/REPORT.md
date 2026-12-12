@@ -51,13 +51,13 @@ and inconsistently. Examples from the 16-target tradeoff panel (one relation per
 
 | p | m | B | base found / cost per relation | centered found / cost per relation |
 |--:|--:|--:|--:|--:|
-| 251 | 3 | 7 | 4 / 15.50 | 16 / 15.50 |
+| 251 | 3 | 7 | 4 / 15.50 | 16 / 14.50 |
 | 251 | 3 | 14 | 16 / 16.50 | 16 / 14.50 |
 | 1019 | 3 | 5 | 8 / 13.50 | 16 / 12.50 |
 | 1019 | 3 | 11 | 14 / 12.64 | 16 / 12.50 |
 | 1019 | 3 | 22 | 16 / 12.50 | 16 / 11.50 |
-| 4093 | 3 | 8 | 12 / 12.83 | 16 / 12.50 |
-| 4093 | 3 | 16 | 16 / 12.50 | 16 / 12.50 |
+| 4093 | 3 | 8 | 12 / 12.83 | 16 / 11.50 |
+| 4093 | 3 | 16 | 16 / 12.50 | 16 / 11.50 |
 
 These are small constant-factor movements in either direction, not a drastic relation-finding
 reduction. The full panel, including zero-hit and wrapped-box cases, is in `tradeoff_panel`.
@@ -94,11 +94,13 @@ This is a **conditional amortized result on selected toy cells**, not a general 
 computations, hash-table work, allocations, and memory bandwidth remain unpriced; the ratios are in
 group-addition units only.
 
-**Rank control (matched DP tables).** Using the same curves and the DP table, with a prime-subgroup
-generator and deterministic entry order, full rank was reached at `p = 101` (`m = 2,3`),
-`p = 251` (`m = 2`), and `p = 1019` (`m = 2,3`). The `p = 251, m = 3` fixture supplied zero usable
-rows on its tiny box. Table coverage is therefore curve-dependent, and no universal full-rank claim
-is made.
+**Rank control (matched DP tables).** Using the same curves and the DP table, with a
+prime-subgroup generator and deterministic entry order, **no measured cell reached full rank** on
+the batch curves. The largest-prime-subgroup orders on these fixtures are small (13, 13, 29), and
+many table points lie outside the subgroup used for the rank test. The `p = 251, m = 3` fixture
+supplied zero usable rows. Thus the table is a relation diagnostic, not a solver-ready source; the
+per-entry and matched-batch measurements do not establish usable independent relations. Raw outcomes
+(including curve coefficients) are in `rank_panel`.
 
 ### Lead D — what would still be needed for a drastic reduction
 
@@ -137,7 +139,9 @@ hit; it is a correctness control, not a claim that every scanned decomposition w
   coverage effects, but selection cost, overfitting, or small inconsistent first-hit changes prevent
   a cost reduction claim.
 - **The batch table is a mixed, conditional amortized diagnostic.** It wins some small `m = 3`
-  panels and loses others; the per-entry average alone is not evidence of a gain.
+  panels and loses others; the per-entry average alone is not evidence of a gain. The matched rank
+  control reached full rank on none of the batch curves, so the table is not shown to be a
+  solver-ready relation source.
 - The general prime-field relation-finding exponent is unchanged. The next work must lower total
   work per collected relation on matched, held-out workloads.
 

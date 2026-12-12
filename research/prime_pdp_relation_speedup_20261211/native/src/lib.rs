@@ -907,6 +907,40 @@ impl Engine {
         }
     }
 
+    /// First-hit search over per-level **unions** of intervals. Every
+    /// assignment of an interval to each coordinate is searched, so mixed
+    /// wrapped-box decompositions are included.
+    pub fn find_first_union(
+        &self,
+        r: Pt,
+        m: usize,
+        intervals: &[Vec<BoxSpec>],
+    ) -> (Option<Vec<Pt>>, Stats) {
+        assert_eq!(intervals.len(), m);
+        let mut total = Stats::default();
+        let mut assignment = vec![0usize; m];
+        loop {
+            let boxes: Vec<BoxSpec> = (0..m).map(|i| intervals[i][assignment[i]]).collect();
+            let (ans, st) = self.find_first_boxes(r, m, &boxes);
+            total.add(&st);
+            if ans.is_some() {
+                return (ans, total);
+            }
+            let mut pos = m;
+            loop {
+                if pos == 0 {
+                    return (None, total);
+                }
+                pos -= 1;
+                assignment[pos] += 1;
+                if assignment[pos] < intervals[pos].len() {
+                    break;
+                }
+                assignment[pos] = 0;
+            }
+        }
+    }
+
     /// Reference DP over partial sums (the mirror's engine_count mechanism).
     pub fn count_dp(&self, r: Pt, m: usize, prefix: &[bool]) -> (u64, Stats) {
         let mut st = Stats {
@@ -1709,6 +1743,56 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Wrapped-union regression: every mixed assignment of the two canonical
+    /// intervals must be searched. Compared against an independent brute-force
+    /// reference over the union for every target on the curve.
+    #[test]
+    fn wrapped_union_includes_mixed_assignments() {
+        let c = Curve::new(251, 1, 9);
+        let e = Engine::with_b(c, 251);
+        let intervals = vec![
+            vec![
+                BoxSpec {
+                    lo: 243,
+                    hi: 251,
+                    sign: None
+                },
+                BoxSpec {
+                    lo: 0,
+                    hi: 8,
+                    sign: None
+                },
+            ];
+            2
+        ];
+        let union_pts: Vec<Pt> = (0..251)
+            .filter(|&x| x >= 243 || x < 8)
+            .flat_map(|x| c.points_with_x(x))
+            .collect();
+        let mut mixed_exists = false;
+        for r_x in 0..251 {
+            for r in c.points_with_x(r_x) {
+                let (ans, _) = e.find_first_union(r, 2, &intervals);
+                let mut brute = false;
+                for &p1 in &union_pts {
+                    for &p2 in &union_pts {
+                        if p1.x != p2.x && c.add(Some(p1), Some(p2)) == Some(r) {
+                            brute = true;
+                            if (p1.x >= 243) != (p2.x >= 243) {
+                                mixed_exists = true;
+                            }
+                        }
+                    }
+                }
+                assert_eq!(ans.is_some(), brute, "wrapped union mismatch at R={:?}", r);
+            }
+        }
+        assert!(
+            mixed_exists,
+            "fixture must contain a mixed-interval decomposition"
+        );
     }
 
     #[test]

@@ -23,28 +23,34 @@ fn find_shift(curve: &Curve, r: Pt, m: usize, b0: u64, shift: u64) -> (bool, Sta
     let p = curve.p;
     let end = shift + b0;
     let e = Engine::with_b(*curve, end.min(p));
-    let mut all = Stats::default();
-    let first = BoxSpec {
-        lo: shift,
-        hi: end.min(p),
-        sign: None,
-    };
-    let (found, st) = e.find_first_boxes(r, m, &vec![first; m]);
-    all.add(&st);
-    if found.is_some() {
-        return (true, all);
-    }
-    if end > p {
-        let second = BoxSpec {
-            lo: 0,
-            hi: end % p,
+    if end <= p {
+        let spec = BoxSpec {
+            lo: shift,
+            hi: end,
             sign: None,
         };
-        let (found2, st2) = e.find_first_boxes(r, m, &vec![second; m]);
-        all.add(&st2);
-        return (found2.is_some(), all);
+        let (ans, st) = e.find_first_boxes(r, m, &vec![spec; m]);
+        return (ans.is_some(), st);
     }
-    (false, all)
+    // Wrapped box: search every assignment of the two canonical intervals to
+    // the coordinates, including mixed assignments.
+    let intervals = vec![
+        vec![
+            BoxSpec {
+                lo: shift,
+                hi: p,
+                sign: None,
+            },
+            BoxSpec {
+                lo: 0,
+                hi: end % p,
+                sign: None,
+            },
+        ];
+        m
+    ];
+    let (ans, st) = e.find_first_union(r, m, &intervals);
+    (ans.is_some(), st)
 }
 
 fn eval_model_full(
@@ -103,9 +109,6 @@ fn min_b(curve: &Curve, r: Pt, m: usize, bs: &[u64]) -> (Option<u64>, Stats) {
 fn min_b_shift(curve: &Curve, r: Pt, m: usize, shift: u64, bs: &[u64]) -> (Option<u64>, Stats) {
     let mut total = Stats::default();
     for &b in bs {
-        if shift + b > curve.p {
-            continue;
-        }
         let (found, st) = find_shift(curve, r, m, b, shift);
         total.add(&st);
         if found {
@@ -677,13 +680,14 @@ fn main() {
     // logarithms by an independent direct table solely to form the relation
     // rows; rank is computed over the prime subgroup order.
     let mut rank_json = Vec::new();
-    for p in [101u64, 251, 1019] {
-        let Some((c, n, g)) = prime_order_curve(p) else {
+    for (p, a, b) in curves {
+        let c = Curve::new(p, a, b);
+        let Some((n, g)) = prime_subgroup(&c) else {
             continue;
         };
         for m in [2usize, 3] {
             let e = Engine::new(c, m);
-            let table = build_decomposition_table(&e, m);
+            let table = build_decomposition_table_dp(&e, m);
             let mut f = Vec::new();
             for x in 0..e.b {
                 f.extend(e.by_x[x as usize].clone());
@@ -723,8 +727,8 @@ fn main() {
                 rank == cols
             );
             rank_json.push(format!(
-                "{{\"p\":{},\"n\":{},\"m\":{},\"rows_used\":{},\"rank\":{},\"columns\":{},\"full_rank\":{}}}",
-                p, n, m, used, rank, cols, rank == cols
+                "{{\"p\":{},\"a\":{},\"b\":{},\"n\":{},\"m\":{},\"rows_used\":{},\"rank\":{},\"columns\":{},\"full_rank\":{}}}",
+                p, a, b, n, m, used, rank, cols, rank == cols
             ));
         }
     }

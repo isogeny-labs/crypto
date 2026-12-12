@@ -15,4 +15,4 @@ and exact group-law checks.
 Result: no drastic single-target reduction found. Box selection changes coverage but selection cost
 or overfitting dominates; centered predictors give only small inconsistent first-hit changes. The
 batch table wins some small m=3 panels and loses others; per-entry setup averages are not treated as
-speedups. Toy tier only; `[pcc:unverified]`.
+gains. Toy tier only; `[pcc:unverified]`.
