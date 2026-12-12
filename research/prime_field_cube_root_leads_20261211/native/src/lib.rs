@@ -564,6 +564,167 @@ impl Engine {
         (count, st)
     }
 
+    /// General-m algebraic chain count. Enumerate the first m−1 abscissae;
+    /// each intermediate sum abscissa is obtained by an S3 quadratic, and the
+    /// final point is obtained by the S3 quadratic against the target. Exact
+    /// signed group verification enforces genericity and removes extraneous
+    /// S3 roots. This is `O(B^(m−1))` candidate chains with branching, not a
+    /// subexponential engine.
+    pub fn count_general_semaev(&self, r: Pt, m: usize, prefix: &[bool]) -> (u64, Stats) {
+        assert!(m >= 2, "m must be at least 2");
+        let mut st = Stats {
+            oracle_calls: 1,
+            ..Default::default()
+        };
+        let boxes = boxes_for_prefix(m, self.ell, self.b, prefix);
+        let mut count = 0u64;
+        let mut chosen = Vec::with_capacity(m);
+        let mut intermediates = Vec::with_capacity(m.saturating_sub(2));
+        for x1 in boxes[0].lo..boxes[0].hi.min(self.b) {
+            chosen.push(x1);
+            self.chain_rec(
+                r,
+                m,
+                &boxes,
+                1,
+                x1,
+                &mut chosen,
+                &mut intermediates,
+                &mut st,
+                &mut count,
+            );
+            chosen.pop();
+        }
+        (count, st)
+    }
+
+    fn chain_rec(
+        &self,
+        r: Pt,
+        m: usize,
+        boxes: &[BoxSpec],
+        level: usize,
+        x_prev: U,
+        chosen: &mut Vec<U>,
+        intermediates: &mut Vec<U>,
+        st: &mut Stats,
+        count: &mut u64,
+    ) {
+        if level == m - 1 {
+            // Final S3(x_partial, x_last, xR): solve for x_last.
+            let roots = self.solve_cached(x_prev, r.x, st);
+            for x in roots {
+                if x < boxes[level].lo || x >= boxes[level].hi.min(self.b) {
+                    continue;
+                }
+                chosen.push(x);
+                self.verify_chain_tuple(r, chosen, intermediates, boxes, st, count);
+                chosen.pop();
+            }
+            return;
+        }
+        // Intermediate S3(x_partial, x_level, x_new_partial).
+        for x in boxes[level].lo..boxes[level].hi.min(self.b) {
+            let roots = self.solve_cached(x_prev, x, st);
+            for x_new in roots {
+                chosen.push(x);
+                intermediates.push(x_new);
+                self.chain_rec(
+                    r,
+                    m,
+                    boxes,
+                    level + 1,
+                    x_new,
+                    chosen,
+                    intermediates,
+                    st,
+                    count,
+                );
+                intermediates.pop();
+                chosen.pop();
+            }
+        }
+    }
+
+    fn verify_chain_tuple(
+        &self,
+        r: Pt,
+        xs: &[U],
+        intermediates: &[U],
+        boxes: &[BoxSpec],
+        st: &mut Stats,
+        count: &mut u64,
+    ) {
+        let mut variants: Vec<Vec<Pt>> = Vec::with_capacity(xs.len());
+        for (i, &x) in xs.iter().enumerate() {
+            let mut v = Vec::new();
+            for &p in &self.by_x[x as usize] {
+                if boxes[i]
+                    .sign
+                    .map_or(true, |s| sign_bit(self.curve.p, p.y) == s)
+                {
+                    v.push(p);
+                }
+            }
+            if v.is_empty() {
+                return;
+            }
+            variants.push(v);
+        }
+        let mut indices = vec![0usize; xs.len()];
+        loop {
+            st.tuples_enumerated += 1;
+            let mut sum: Option<Pt> = None;
+            let mut ok = true;
+            for (i, v) in variants.iter().enumerate() {
+                let p = v[indices[i]];
+                if i > 0 {
+                    let Some(s) = sum else {
+                        ok = false;
+                        break;
+                    };
+                    if s.x == p.x {
+                        ok = false;
+                        break;
+                    }
+                }
+                st.group_adds += 1;
+                sum = self.curve.add(sum, Some(p));
+                if sum.is_none() && i + 1 < xs.len() {
+                    ok = false;
+                    break;
+                }
+                // The branch's intermediate root must be the actual signed
+                // partial sum's abscissa; otherwise this tuple is counted
+                // again under another branch.
+                if i >= 1 && i + 1 < xs.len() {
+                    if let Some(s) = sum {
+                        if s.x != intermediates[i - 1] {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+            }
+            if ok && sum == Some(r) {
+                *count += 1;
+            }
+            // odometer over the sign variants
+            let mut pos = xs.len();
+            loop {
+                if pos == 0 {
+                    return;
+                }
+                pos -= 1;
+                indices[pos] += 1;
+                if indices[pos] < variants[pos].len() {
+                    break;
+                }
+                indices[pos] = 0;
+            }
+        }
+    }
+
     /// Reference DP over partial sums (the mirror's engine_count mechanism).
     pub fn count_dp(&self, r: Pt, m: usize, prefix: &[bool]) -> (u64, Stats) {
         let mut st = Stats {
@@ -721,11 +882,9 @@ impl Engine {
             for bit in [false, true] {
                 prefix.push(bit);
                 let (count, st) = match oracle {
-                    "semaev" if m == 2 => self.count_m2_semaev(r, &prefix),
-                    "semaev" if m == 3 => self.count_m3_semaev(r, &prefix),
+                    "semaev" if m >= 2 => self.count_general_semaev(r, m, &prefix),
                     "dp" => self.count_dp(r, m, &prefix),
                     "brute" => self.count_brute(r, m, &prefix),
-                    "semaev" => panic!("algebraic Semaev oracle is implemented for m=2,3 only"),
                     _ => panic!("unsupported oracle selection: {}", oracle),
                 };
                 total.add(&st);
@@ -859,9 +1018,10 @@ pub fn is_prime(n: U) -> bool {
 pub fn solve_toy(curve: &Curve, g: Pt, n: U, m: usize, seed: u64) -> (bool, String) {
     let reference = Engine::new(*curve, m);
     // The minimal-coverage box can be too small to produce a full-rank anchor
-    // system on tiny curves; the fixture uses a doubled box and records that
-    // choice explicitly.
-    let engine = Engine::with_b(*curve, 2 * reference.b);
+    // system on tiny curves; the fixture uses a doubled box for m=2/3 and a
+    // six-times box for m>=6, recorded explicitly.
+    let multiplier = if m >= 6 { 6 } else { 2 };
+    let engine = Engine::with_b(*curve, multiplier * reference.b);
     let mut f = Vec::new();
     for x in 0..engine.b {
         f.extend(engine.by_x[x as usize].clone());
@@ -1084,6 +1244,32 @@ mod tests {
     }
 
     #[test]
+    fn general_chain_matches_specialized_and_references() {
+        for (p, a, b) in [(37, 2, 5), (101, 3, 7), (251, 1, 9)] {
+            let c = Curve::new(p, a, b);
+            for m in [2usize, 3, 4] {
+                let e = Engine::new(c, m);
+                let pts: Vec<Pt> = (0..p).flat_map(|x| c.points_with_x(x)).collect();
+                for &r in pts.iter().take(6) {
+                    for prefix in [vec![], vec![false], vec![true, false]] {
+                        let (g, _) = e.count_general_semaev(r, m, &prefix);
+                        let (d, _) = e.count_dp(r, m, &prefix);
+                        let (br, _) = e.count_brute(r, m, &prefix);
+                        assert_eq!(g, d, "general != DP p={} m={} R={:?}", p, m, r);
+                        assert_eq!(g, br, "general != brute p={} m={} R={:?}", p, m, r);
+                        if m == 2 {
+                            assert_eq!(g, e.count_m2_semaev(r, &prefix).0);
+                        }
+                        if m == 3 {
+                            assert_eq!(g, e.count_m3_semaev(r, &prefix).0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn quadratic_cache_preserves_counts() {
         let c = Curve::new(101, 3, 7);
         let e = Engine::new(c, 2);
@@ -1119,7 +1305,15 @@ mod tests {
             let e = Engine::new(c, m);
             let (ans, _) = e.lexleast(Pt { x: rx, y: ry }, m, "semaev");
             let got = ans.map(|(s, _)| s);
-            assert_eq!(got.as_deref(), want, "mirror vector p={} m={} R=({},{})", p, m, rx, ry);
+            assert_eq!(
+                got.as_deref(),
+                want,
+                "mirror vector p={} m={} R=({},{})",
+                p,
+                m,
+                rx,
+                ry
+            );
         }
     }
 
@@ -1129,8 +1323,17 @@ mod tests {
             let Some((c, n, g)) = prime_order_curve(p) else {
                 continue;
             };
-            let (ok, msg) = solve_toy(&c, g, n, 2, 20261211);
-            assert!(ok, "p={} n={} msg={}", p, n, msg);
+            for m in [2usize, 3] {
+                let (ok, msg) = solve_toy(&c, g, n, m, 20261211 + m as u64);
+                assert!(ok, "p={} n={} m={} msg={}", p, n, m, msg);
+            }
+            // The general-m algebraic chain at the cube-root arity, on the
+            // smallest non-anomalous fixture only (larger m=6 panels are a
+            // cost study, not a correctness requirement).
+            if p == 37 {
+                let (ok, msg) = solve_toy(&c, g, n, 6, 20261217);
+                assert!(ok, "p={} n={} m=6 msg={}", p, n, msg);
+            }
         }
     }
 }

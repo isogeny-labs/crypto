@@ -16,7 +16,16 @@ fn main() {
     let r = Pt { x: rx, y: ry };
     assert!(c.on_curve(r), "R is not on the curve");
     let e = Engine::new(c, m);
-    println!("p={} a={} b={} m={} B={} sizeB={} |F|={}", p, a, b, m, e.b, e.ell, e.by_x.iter().map(Vec::len).sum::<usize>());
+    println!(
+        "p={} a={} b={} m={} B={} sizeB={} |F|={}",
+        p,
+        a,
+        b,
+        m,
+        e.b,
+        e.ell,
+        e.by_x.iter().map(Vec::len).sum::<usize>()
+    );
     let (ans, st) = e.lexleast(r, m, "semaev");
     match ans {
         None => println!("lexLeast = none"),
@@ -26,5 +35,8 @@ fn main() {
             println!("verified: sum == R: true, generic: true");
         }
     }
-    println!("oracle calls={} quadratic solves={} cache hits={} group adds={}", st.oracle_calls, st.quadratic_solves, st.cache_hits, st.group_adds);
+    println!(
+        "oracle calls={} quadratic solves={} cache hits={} group adds={}",
+        st.oracle_calls, st.quadratic_solves, st.cache_hits, st.group_adds
+    );
 }

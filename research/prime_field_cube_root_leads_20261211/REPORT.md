@@ -45,7 +45,8 @@ sign/group verification. A three-point count chains `S3(x1,x2,xS)` and `S3(xS,x3
 intermediate sum abscissa `xS`, with the second quadratic's roots cached per `xS`.
 
 **Cost model.** `B = ⌈p^{1/m}⌉`. The algebraic chain uses `O(B)` quadratic root computations at `m = 2` and
-`O(B²)` at `m = 3` (naively `O(B^{m−1})` with branching at general `m`), instead of allocating and
+`O(B²)` at `m = 3` (the general chain is implemented: naively `O(B^{m−1})` with branching at
+general `m`), instead of allocating and
 transitioning a `|G| ~ p` DP state space. This is a component change in the counting oracle,
 not a cube-root result: at the cube-root arity the remaining enumeration is still exponential in
 `m`, and the ETH network-value engine remains the scaling obligation.
@@ -115,7 +116,7 @@ Any revival must name the new structure and its measured discriminator.
 Native crate: `research/prime_field_cube_root_leads_20261211/native/`.
 
 ```
-cargo test --release   # 8/8 tests pass
+cargo test --release   # 9/9 tests pass
 cargo run --release    # all hard checks pass
 ```
 
@@ -165,7 +166,10 @@ Descriptive five-size log–log fits (not asymptotic estimates):
 | 3 | 1.6055 | 2.1557 | 0.6691 | 1.5187 |
 
 The theoretically relevant columns are the quadratic-solve counts (`~B` at `m = 2`, `~B²` at
-`m = 3`) and the DP's state-transition counts. The group-add columns are small because most
+`m = 3`) and the DP's state-transition counts. **The Semaev totals are shared-cache panel totals**:
+one engine is reused across all targets and prefixes in a cell, and `sem_quad` counts only fresh
+computations (cache hits are reported separately in §3.4). They are not cold per-call costs. The
+group-add columns are small because most
 quadratic roots are rejected before a group addition; they are not a substitute for the solve cost.
 The fits are reported descriptively over five different curve fixtures, not as a scaling theorem.
 
@@ -191,6 +195,11 @@ are retained in `raw-result.json`.
 | 251 | 271 | 3 | recovered; rank 10/10 after 34 attempts |
 | 1019 | 997 | 2 | recovered; rank 52/52 after 185 attempts |
 | 1019 | 997 | 3 | recovered; rank 16/16 after 65 attempts |
+| 37 | 31 | 6 | recovered; rank 4/4 after 5 attempts (general chain, cube-root arity) |
+
+**9/9 recovery fixtures pass**, including the general-m algebraic chain at `m = 6`. The `m = 6`
+fixture is deliberately confined to the smallest curve: its `O(B^{m−1})` candidate-chain growth is
+recorded, not hidden by a larger run.
 
 This is a correctness demonstration of the algebraic engine in the full toy pipeline, with the
 factor-base logarithms recovered from the relation system and independently control-checked. It is
@@ -207,11 +216,11 @@ and cold lexLeast result is identical.
 | p | m | shared fresh computations | shared cache hits | cold computations | identical |
 |--:|--:|--:|--:|--:|:--|
 | 101 | 2 | 19 | 65 | 38 | yes |
-| 101 | 3 | 30 | 393 | 92 | yes |
+| 101 | 3 | 40 | 489 | 120 | yes |
 | 251 | 2 | 32 | 32 | 64 | yes |
-| 251 | 3 | 56 | 467 | 160 | yes |
+| 251 | 3 | 66 | 539 | 188 | yes |
 | 1019 | 2 | 64 | 162 | 128 | yes |
-| 1019 | 3 | 170 | 1,349 | 500 | yes |
+| 1019 | 3 | 194 | 1,487 | 564 | yes |
 
 The cache removes about half the fresh root computations at `m = 2` and about two-thirds at `m = 3`
 on this panel, with no semantic change. This is a measured engineering component result; wall time
@@ -247,11 +256,11 @@ these are descriptive prototype measurements, not a component performance claim 
 - **Not a cube-root solution.** The oracle still enumerates `B^{m−1}` candidates at general `m`; the
   practical `m = 6` gap and the ETH network-value evaluation remain open. No statement about a
   deployed curve, a matched-rho win, or a general asymptotic exponent is made.
-- **Next discriminating steps:** (1) extend the chain counter to general `m` with explicit
-  branching/cost accounting; (2) test Lead D on the smallest `m = 3`/`m = 4` systems, killing it if
-  elimination reproduces the candidate enumeration; (3) integrate Lead E's dilation schedule only
-  after the oracle's per-model cost is measured; (4) profile the cache's allocation/memory cost before
-  any wall-time claim.
+- **Next discriminating steps:** (1) measure the general chain's branching and total field work at
+  `m = 4..6`, not only its correctness; (2) test Lead D on the smallest `m = 3`/`m = 4` systems,
+  killing it if elimination reproduces the candidate enumeration; (3) integrate Lead E's dilation
+  schedule only after the oracle's per-model cost is measured; (4) profile the cache's
+  allocation/memory cost before any wall-time claim.
 
 ## 5. Sources checked (KB and primary/lab records)
 

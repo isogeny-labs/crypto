@@ -173,6 +173,17 @@ fn main() {
                 p, n, m, ok, msg
             ));
         }
+        // The general-m algebraic chain at the cube-root arity, on the
+        // smallest non-anomalous fixture only.
+        if p == 37 {
+            let (ok, msg) = solve_toy(&c, g, n, 6, 20261217);
+            hard_ok &= ok;
+            let _ = writeln!(report, "e2e p={} n={} m=6: {} ({})", p, n, ok, msg);
+            e2e_json.push(format!(
+                "{{\"p\":{},\"n\":{},\"m\":6,\"ok\":{},\"detail\":\"{}\"}}",
+                p, n, ok, msg
+            ));
+        }
     }
 
     // Aggregate operation counts per (p, m) and fit descriptive log-log
@@ -257,7 +268,8 @@ fn main() {
             let _ = writeln!(
                 report,
                 "agg p={} m={}: semaev quadratic_solves={} roots={} group_adds={} | dp group_adds={} transitions={} | brute tuples={}",
-                p, m, a.sem_quad, a.sem_roots, a.sem_adds, a.dp_adds, a.dp_trans, a.brute_tuples
+                p, m, a.sem_quad, a.sem_roots, a.sem_adds, a.dp_adds, a.dp_trans,
+                if p <= 251 { a.brute_tuples.to_string() } else { "not_run".into() }
             );
             fit_inputs.entry(m).or_default().push((
                 p as f64,

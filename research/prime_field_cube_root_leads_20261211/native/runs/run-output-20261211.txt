@@ -128,28 +128,29 @@ p=4093 m=3 R=(1,3422) prefix=0 semaev=40 dp=40 brute=not_run OK
 p=4093 m=3 R=(1,3422) prefix=01 semaev=10 dp=10 brute=not_run OK
 p=4093 m=3 R=(1093,3275) prefix=001000010110001100 semaev=1 dp=1 brute=not_run OK
 cache p=101 m=2: shared-cache fresh solves=19 hits=65 | cold-cache solves=38 | identical lexLeast=true
-cache p=101 m=3: shared-cache fresh solves=30 hits=393 | cold-cache solves=92 | identical lexLeast=true
+cache p=101 m=3: shared-cache fresh solves=40 hits=489 | cold-cache solves=120 | identical lexLeast=true
 cache p=251 m=2: shared-cache fresh solves=32 hits=32 | cold-cache solves=64 | identical lexLeast=true
-cache p=251 m=3: shared-cache fresh solves=56 hits=467 | cold-cache solves=160 | identical lexLeast=true
+cache p=251 m=3: shared-cache fresh solves=66 hits=539 | cold-cache solves=188 | identical lexLeast=true
 cache p=1019 m=2: shared-cache fresh solves=64 hits=162 | cold-cache solves=128 | identical lexLeast=true
-cache p=1019 m=3: shared-cache fresh solves=170 hits=1349 | cold-cache solves=500 | identical lexLeast=true
-e2e p=37 n=31 m=2: true (rank 8/8, attempts 29, relation-logs==control true, anchor calls/adds 304/724, target calls/adds 16/54, recovered true)
-e2e p=37 n=31 m=3: true (rank 4/4, attempts 14, relation-logs==control true, anchor calls/adds 101/503, target calls/adds 25/107, recovered true)
-e2e p=101 n=83 m=2: true (rank 20/20, attempts 33, relation-logs==control true, anchor calls/adds 511/1841, target calls/adds 14/45, recovered true)
-e2e p=101 n=83 m=3: true (rank 12/12, attempts 24, relation-logs==control true, anchor calls/adds 460/9269, target calls/adds 18/407, recovered true)
-e2e p=251 n=271 m=2: true (rank 32/32, attempts 103, relation-logs==control true, anchor calls/adds 1793/5292, target calls/adds 22/53, recovered true)
-e2e p=251 n=271 m=3: true (rank 10/10, attempts 34, relation-logs==control true, anchor calls/adds 378/4689, target calls/adds 27/367, recovered true)
-e2e p=1019 n=997 m=2: true (rank 52/52, attempts 185, relation-logs==control true, anchor calls/adds 3327/8711, target calls/adds 21/101, recovered true)
-e2e p=1019 n=997 m=3: true (rank 16/16, attempts 65, relation-logs==control true, anchor calls/adds 778/20175, target calls/adds 25/469, recovered true)
+cache p=1019 m=3: shared-cache fresh solves=194 hits=1487 | cold-cache solves=564 | identical lexLeast=true
+e2e p=37 n=31 m=2: true (rank 8/8, attempts 29, relation-logs==control true, anchor calls/adds 304/1492, target calls/adds 16/108, recovered true)
+e2e p=37 n=31 m=3: true (rank 4/4, attempts 14, relation-logs==control true, anchor calls/adds 101/1386, target calls/adds 25/237, recovered true)
+e2e p=37 n=31 m=6: true (rank 4/4, attempts 5, relation-logs==control true, anchor calls/adds 211/263241, target calls/adds 44/12358, recovered true)
+e2e p=101 n=83 m=2: true (rank 20/20, attempts 33, relation-logs==control true, anchor calls/adds 511/3710, target calls/adds 14/94, recovered true)
+e2e p=101 n=83 m=3: true (rank 12/12, attempts 24, relation-logs==control true, anchor calls/adds 460/17995, target calls/adds 18/869, recovered true)
+e2e p=251 n=271 m=2: true (rank 32/32, attempts 103, relation-logs==control true, anchor calls/adds 1793/10724, target calls/adds 22/106, recovered true)
+e2e p=251 n=271 m=3: true (rank 10/10, attempts 34, relation-logs==control true, anchor calls/adds 378/4874, target calls/adds 27/322, recovered true)
+e2e p=1019 n=997 m=2: true (rank 52/52, attempts 185, relation-logs==control true, anchor calls/adds 3327/17474, target calls/adds 21/202, recovered true)
+e2e p=1019 n=997 m=3: true (rank 16/16, attempts 65, relation-logs==control true, anchor calls/adds 778/10308, target calls/adds 25/251, recovered true)
 agg p=37 m=2: semaev quadratic_solves=14 roots=33 group_adds=33 | dp group_adds=161 transitions=241 | brute tuples=161
 agg p=37 m=3: semaev quadratic_solves=24 roots=112 group_adds=0 | dp group_adds=0 transitions=48 | brute tuples=0
 agg p=101 m=2: semaev quadratic_solves=23 roots=58 group_adds=33 | dp group_adds=385 transitions=513 | brute tuples=385
 agg p=101 m=3: semaev quadratic_solves=36 roots=230 group_adds=290 | dp group_adds=290 transitions=386 | brute tuples=385
 agg p=251 m=2: semaev quadratic_solves=33 roots=162 group_adds=81 | dp group_adds=2353 transitions=2689 | brute tuples=2353
 agg p=251 m=3: semaev quadratic_solves=86 roots=382 group_adds=242 | dp group_adds=274 transitions=354 | brute tuples=321
-agg p=1019 m=2: semaev quadratic_solves=65 roots=346 group_adds=81 | dp group_adds=11969 transitions=12673 | brute tuples=0
-agg p=1019 m=3: semaev quadratic_solves=220 roots=2238 group_adds=2114 | dp group_adds=12994 transitions=13218 | brute tuples=0
-agg p=4093 m=2: semaev quadratic_solves=129 roots=658 group_adds=41 | dp group_adds=42497 transitions=43825 | brute tuples=0
-agg p=4093 m=3: semaev quadratic_solves=494 roots=6882 group_adds=5890 | dp group_adds=54922 transitions=55354 | brute tuples=0
+agg p=1019 m=2: semaev quadratic_solves=65 roots=346 group_adds=81 | dp group_adds=11969 transitions=12673 | brute tuples=not_run
+agg p=1019 m=3: semaev quadratic_solves=220 roots=2238 group_adds=2114 | dp group_adds=12994 transitions=13218 | brute tuples=not_run
+agg p=4093 m=2: semaev quadratic_solves=129 roots=658 group_adds=41 | dp group_adds=42497 transitions=43825 | brute tuples=not_run
+agg p=4093 m=3: semaev quadratic_solves=494 roots=6882 group_adds=5890 | dp group_adds=54922 transitions=55354 | brute tuples=not_run
 fit m=2: semaev group-add exponent 0.0947, DP group-add exponent 1.2347; semaev quadratic-solve exponent 0.4685, DP transition exponent 1.1542 (5 sizes)
 fit m=3: semaev group-add exponent 1.6055, DP group-add exponent 2.1557; semaev quadratic-solve exponent 0.6691, DP transition exponent 1.5187 (5 sizes)

@@ -27,8 +27,8 @@
   <text x="985" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a5276">EXECUTED EVIDENCE</text>
   <text x="836" y="133" font-size="11.5" fill="#333">129/129 oracle cases: Semaev = DP = brute</text>
   <text x="836" y="153" font-size="11.5" fill="#333">lexLeast = brute-force minimum on controls</text>
-  <text x="836" y="173" font-size="11.5" fill="#333">8/8 end-to-end toy recoveries, [k]G=Q</text>
-  <text x="836" y="193" font-size="11.5" fill="#333">8/8 cargo tests · deterministic seeded panel</text>
+  <text x="836" y="173" font-size="11.5" fill="#333">9/9 end-to-end toy recoveries, [k]G=Q</text>
+  <text x="836" y="193" font-size="11.5" fill="#333">9/9 cargo tests · deterministic seeded panel</text>
   <text x="836" y="213" font-size="11" fill="#666">native/runs/raw-result.json + run-output.txt</text>
 
   <line x1="360" y1="160" x2="423" y2="160" stroke="#444" stroke-width="2" marker-end="url(#arr)"/>
