@@ -1,4 +1,4 @@
-"""Specialize the conductor transport on the order-six F7 fixture."""
+"""Certify the generic conductor transport ranks on three order-six fixtures."""
 
 from collections import Counter
 from functools import cache
@@ -7,10 +7,13 @@ from itertools import product
 from sympy import Poly, symbols
 
 P = 7
+MODULUS_CONSTANT = 1
+CURVE_A = 3
+CURVE_B = 1
 
 
 class F:
-    """F7[i] with i^4 + i + 1 = 0, in increasing coefficient order."""
+    """The configured quartic field, in increasing coefficient order."""
 
     def __init__(self, *coefficients):
         self.coefficients = tuple(x % P for x in (coefficients + (0,) * 4)[:4])
@@ -39,7 +42,7 @@ class F:
             for j, y in enumerate(other.coefficients):
                 result[i + j] += x * y
         for i in range(6, 3, -1):
-            result[i - 4] -= result[i]
+            result[i - 4] -= MODULUS_CONSTANT * result[i]
             result[i - 3] -= result[i]
         return F(*result[:4])
 
@@ -92,7 +95,7 @@ def add(left, right):
     u, v = right
     if x == u and y == -v:
         return O
-    slope = (3 * x * x + 3) / (2 * y) if x == u else (v - y) / (u - x)
+    slope = (3 * x * x + CURVE_A) / (2 * y) if x == u else (v - y) / (u - x)
     out_x = slope * slope - x - u
     return out_x, slope * (x - out_x) - y
 
@@ -114,12 +117,12 @@ def line_value(left, right, point):
     u, v = right
     if x == u and y == -v:
         return (1, F(1)) if tx == x else (0, tx - x)
-    slope = (3 * x * x + 3) / (2 * y) if x == u else (v - y) / (u - x)
+    slope = (3 * x * x + CURVE_A) / (2 * y) if x == u else (v - y) / (u - x)
     value = ty - y - slope * (tx - x)
     order = 0
     if value == 0:
         # Expand y at the evaluation point using x-tx as a local parameter.
-        first = (3 * tx * tx + 3) / (2 * ty)
+        first = (3 * tx * tx + CURVE_A) / (2 * ty)
         second = (3 * tx - first * first) / (2 * ty)
         third = (1 - 2 * first * second) / (2 * ty)
         order, value = next((k, term) for k, term in enumerate((first - slope, second, third), 1) if term != 0)
@@ -176,21 +179,22 @@ def compose(left, right):
     return tuple(tuple(sum(left[i][r] * right[r][j] for r in range(2)) for j in range(2)) for i in range(2))
 
 
-def square_rank_two_fibers(identity, alpha):
+def regular_cycles(alpha):
     field = [F(*coefficients) for coefficients in product(range(P), repeat=4)]
     roots = {}
     for y in field:
         roots.setdefault(y * y, []).append(y)
-    points = [O] + [(x, y) for x in field for y in roots.get(x*x*x + 3*x + 1, ())]
+    points = [O] + [(x, y) for x in field for y in roots.get(x*x*x + CURVE_A*x + CURVE_B, ())]
     halves = {}
     for point in points:
         halves.setdefault(add(point, point), []).append(point)
     classes = []
     seen = set()
+    offsets = [multiple(-k, alpha) for k in range(6)]
     for difference in points:
         if difference in seen:
             continue
-        orbit = [add(difference, multiple(-k, alpha)) for k in range(6)]
+        orbit = [add(difference, offset) for offset in offsets]
         seen.update(orbit)
         seen.update(map(negate, orbit))
         if any(point is O or point[1] == 0 for point in orbit) or len({point[0] for point in orbit}) != 6:
@@ -198,53 +202,55 @@ def square_rank_two_fibers(identity, alpha):
         ends = [add(R, negate(point)) for point in orbit]
         if any(end is O or end[1] == 0 or len(halves.get(end, ())) != 4 for end in ends):
             continue
-        classes.append((orbit, ends))
-    for j in (0, 2, 3, 5):
+        classes.append([(difference, end, halves[end]) for difference, end in zip(orbit, ends)])
+    return classes
+
+
+def valid_frames(j, cycle):
+    for difference, end, halves in cycle:
+        zeros = {add(multiple(-4 * j - 1, R), multiple(n, difference)) for n in (-2, 1)}
+        support = {O, negate(R), negate(difference), negate(add(R, difference)), *halves}
+        if {R, end} & (support | zeros):
+            return False
+    return True
+
+
+def check_case(prime, curve_a, curve_b, x, y, modulus_constant):
+    global P, CURVE_A, CURVE_B, MODULUS_CONSTANT, R
+    P, CURVE_A, CURVE_B, MODULUS_CONSTANT = prime, curve_a, curve_b, modulus_constant
+    F.inverse.cache_clear()
+    R = F(x), F(y)
+    i = symbols("i")
+    assert Poly(i**4 + i + MODULUS_CONSTANT, i, modulus=P).is_irreducible
+    assert (y * y - x * x * x - CURVE_A * x - CURVE_B) % P == 0
+    alpha = add(R, R)
+    assert multiple(6, alpha) is O and all(multiple(k, alpha) is not O for k in range(1, 6))
+    identity = ((F(1), F(0)), (F(0), F(1)))
+    cycles = regular_cycles(alpha)
+    for j in range(3):
+        limit = 1 if j == 1 else 23
         checked = 0
-        for orbit, ends in classes:
-            valid = True
-            for difference, end in zip(orbit, ends):
-                zeros = [add(multiple(-4*j-1, R), multiple(n, difference)) for n in (-2, 1)]
-                support = {O, negate(R), negate(difference), negate(add(R, difference)), *halves[end]}
-                valid &= not ({R, end} & (support | set(zeros)))
-            if not valid:
+        for cycle in cycles:
+            if not valid_frames(j, cycle):
                 continue
             matrix = identity
-            for difference, end in zip(orbit, ends):
-                matrix = compose(transport(j, difference, halves[end]), matrix)
-            assert matrix == identity
+            for difference, _, halves in cycle:
+                matrix = compose(transport(j, difference, halves), matrix)
+            if j == 1:
+                (a, b), (c, d) = matrix
+                assert matrix != identity and (a - 1) * (d - 1) - b * c == 0
+            else:
+                assert matrix == identity
             checked += 1
-            if checked == 23:
+            if checked == limit:
                 break
-        assert checked == 23
-        print(f"residue {j}: identity transport on {checked} distinct fibers")
+        assert checked == limit
+        print(f"p={P}, residue {j}: fixed dimension {1 if j == 1 else 2} on {checked} distinct fibers", flush=True)
 
 
 def main():
-    i = symbols("i")
-    assert Poly(i**4 + i + 1, i, modulus=P).is_irreducible
-    a = F(0, 0, 0, 1), F(3, 2, 5, 1)
-    halves = (
-        (F(3, 1, 3, 3), F(3, 1, 1, 5)),
-        (F(4, 5, 4, 1), F(4, 2, 2, 6)),
-        (F(4, 6, 0, 1), F(5, 0, 2, 0)),
-        (F(6, 2, 2, 6), F(4, 4, 4, 6)),
-    )
-    assert all(y * y == x * x * x + 3 * x + 1 for x, y in (R, a, *halves))
-    alpha = add(R, R)
-    orbit = [add(a, multiple(-k, alpha)) for k in range(6)]
-    assert multiple(6, alpha) is O
-    assert all(point is not O and point[1] != 0 for point in orbit)
-    assert len({point[0] for point in orbit}) == 6
-    identity = ((F(1), F(0)), (F(0), F(1)))
-    for j in (1, 4):
-        product = identity
-        for k, difference in enumerate(orbit):
-            product = compose(transport(j, difference, [add(half, multiple(k, R)) for half in halves]), product)
-        (a00, a01), (a10, a11) = product
-        assert product != identity and (a00 - 1) * (a11 - 1) - a01 * a10 == 0
-        print(f"residue {j}: fixed dimension 1, transport {product}")
-    square_rank_two_fibers(identity, alpha)
+    for fixture in ((7, 3, 1, 2, 1, 1), (11, 0, 4, 1, 4, 2), (13, 1, 2, 6, 4, 1)):
+        check_case(*fixture)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and a closed formula on an order-six fixture. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and a closed formula on three order-six fixtures. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -102,6 +102,16 @@ The generic ranks at \(j\) and \(j'=N-1-j\) agree. Adjunction gives \(\omega_Y=\
 \]
 Neither degree is positive, so every splitting degree of \(\mathcal E_j\) is at least \(-r_j\ge-2\). The multiplicities of \(\mathcal O\), \(\mathcal O(-1)\), and \(\mathcal O(-2)\) are hence recovered by the first three terms of the sequence. Specifically, if \(d_k=\delta_{j+kN}\), their multiplicities are \(d_0\), \(d_1-2d_0\), and \(d_2-2d_1+d_0\), respectively. This determines the entire Betti table at every base degree using three exact square maps per residue class for each fixed target.
 
+### Paired residue recovery and the half period
+
+Write \(a=\delta_j\), \(b=\delta_{N-1-j}\), and recall that the common generic rank is \(r_j\le 2\). Across a pair of residues, exactly \(a+b\) of the \(2r_j\) splitting summands are trivial. The sum of their degrees is at least \(-r_j\), so
+\[
+\max(a,b)\le r_j\le\min(2,a+b).
+\]
+In particular the initial defects vanish in both residues exactly when the entire pair has no defects. If \(a+b=r_j\), every nontrivial summand in the pair has degree minus one. If \(a+b=2r_j\), every summand is trivial. The only unresolved rank from \((a,b)\) is \((1,1)\), when checking \(\delta_{j+N}\) gives two at rank one or three at rank two. At rank two with \(a+b=3\), the sole nontrivial summand can have degree minus one or minus two. In the class where it occurs, \(\delta_{j+N}\) again distinguishes the cases. This reduces the finite recovery rule to the initial defects and at most one further square map per paired residue.
+
+If \(N\) is even, put \(h=N/2\). There is one nonzero section up to scalars of \(\mathcal L^h\), by the critical-degree formula. Its square is a nonzero section of the base pencil \(\mathcal L^N\). It has no zeros over the generic point of that pencil, so tensoring by this section identifies generic fixed-value spaces in residues differing by \(h\). Their ranks are equal. On the entire surface, multiplication by the same section is injective on sections because \(Y\) is integral, so \(\delta_n\le\delta_{n+h}\).
+
 ### An explicit transport matrix
 
 Set \(s_R=y(R)\), \(X(Q)=x(Q)-x(R)\), and use the evaluation vector \(v(Q)=(X(Q)^2,X(Q),y(Q)+s_R)\), so \(v(-Q)=v(Q)-y(Q)v(R)/s_R\). In the degree-three bundle \(L\), take the meromorphic frame for these coordinates with divisor \(J=4(O)-(-R)\). This is the divisor \(2(O)+(R)\) of the usual frame minus the divisor of \(X\). Put \(J_B=t_B^*J\) and define the two divisors on the component parameterized by \(U\) by
@@ -122,17 +132,19 @@ m_0 & 0
 \]
 The generic rank of \(\mathcal E_j\) is the dimension of the fixed space of the ordered product over the \(N\) translates. This leaves two related questions: evaluate the product in terms of target torsion, and recover the splitting degrees of its fixed-value bundle at the nongeneric fibers.
 
-## Complete example over F7
+## Complete examples over F7, F11 and F13
 
-On \(y^2=x^3+3x+1\) with \(R=(2,1)\), the doubled target has order six. The transport checker specializes in \(\mathbb F_{7^4}\) at regular conductor cycles. It gives fixed dimension one at a specialization for residues \(1\) and \(4\), and identity transport at 23 distinct pencil fibers for each of \(0,2,3,5\). The first check gives an upper bound of one for the generic fixed dimension. The second checks suffice to prove generic fixed dimension two. Indeed \(A_j\) and \(B_j\) have all splitting degrees between \(-2\) and zero. The lower bound follows from \(H^1(B_j(1))=0\) and \(H^1(A_j(1))=0\); for the latter, use the cover and the lower bound \(-9\) on the summands of \(T\). Thus every size-11 minor of the rank-12 map \(A_j\to B_j\), in splitting coordinates, is a polynomial section of degree at most 22. It vanishes at the 23 fibers with two-dimensional fixed space and is identically zero. The rank bound from the cycle excludes fixed dimension above two generically.
+The selected order-six targets are \((2,1)\) on \(y^2=x^3+3x+1\) over \(\mathbb F_7\), \((1,4)\) on \(y^2=x^3+4\) over \(\mathbb F_{11}\), and \((6,4)\) on \(y^2=x^3+x+2\) over \(\mathbb F_{13}\). The quoted order is that of the doubled target. For each, the transport checker specializes in a quartic extension at regular conductor cycles. It gives fixed dimension one at a specialization for residue \(1\), and identity transport at 23 distinct pencil fibers for each of \(0\) and \(2\). The half-period result gives the corresponding generic ranks in residues \(3,4,5\).
 
-Exact degree kernels give \((d_0)_j=(0,1,1,1,1,2)\) for residues \(j=0,1,2,3,4,5\), where the \(j=0\) term is the degree-zero free module with \(r=0\). The number of zero summands is therefore known for every residue. Each paired rank-two residue pair has two zero summands in total and two strictly negative summands. Their degree sum is at least \(-2\) by the torsion-length formula, so both negative summands have degree \(-1\). In the paired rank-one residues the known section gives one zero summand in each. The result is
+The first check gives an upper bound of one for the generic fixed dimension in residue \(1\). Its initial defect is one, so the rank is exactly one. The 23 checks in the other residues suffice to prove generic fixed dimension two. Indeed \(A_j\) and \(B_j\) have all splitting degrees between \(-2\) and zero. The lower bound follows from \(H^1(B_j(1))=0\) and \(H^1(A_j(1))=0\); for the latter, use the cover and the lower bound \(-9\) on the summands of \(T\). Thus every size-11 minor of the rank-12 map \(A_j\to B_j\), in splitting coordinates, is a polynomial section of degree at most 22. It vanishes at the 23 fibers with two-dimensional fixed space and is identically zero. The rank bound from the cycle excludes fixed dimension above two generically.
+
+For each of these targets the initial defects are \((0,1,1,1,1,2)\) in residues \(0,1,2,3,4,5\), where the residue-zero initial term is the degree-zero free module with \(r=0\). Each paired rank-two residue pair has two zero summands in total and two strictly negative summands, which have degree \(-1\) by the duality bound. In the paired rank-one residues the initial defect gives one zero summand in each. Hence the same formula holds for every base degree on all three targets:
 
 | \(j=n\bmod 6\) | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | \(\delta_{j+6k}\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
 
-[Transport certificate](transport.py) · [Initial square ranks and periodicity check](period-six.csv) · [Remaining initial square ranks](replay.csv).
+The same order panel includes 16 selected targets with doubled-target orders two through five. All their initial defects vanish, so all base degrees have no defect by paired residue recovery. One of these targets has order five in characteristic five. These controls establish an all-degree comparison on the panel. An arithmetic formula for every admissible target remains open. [Transport certificate](transport.py) · [Order panel](order-panel.csv) · [F7 periodicity check](period-six.csv).
 
 ## Exact rank replay
 
@@ -146,6 +158,8 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     python3 endpoint.py
     python3 sweep.py | /tmp/semaev-betti --square-sweep > /tmp/semaev-square.csv
     python3 transport.py
+    /tmp/semaev-betti --square-sweep < order-panel-fixtures.csv > /tmp/semaev-order-panel.csv
+    diff -u order-panel.csv /tmp/semaev-order-panel.csv
     printf '%s\n' 7,3,1,2,1,11 7,3,1,2,1,14 7,3,1,2,1,23 | /tmp/semaev-betti --square-sweep > /tmp/semaev-period-six.csv
     diff -u period-six.csv /tmp/semaev-period-six.csv
 
