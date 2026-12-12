@@ -1,6 +1,6 @@
 # Compact squarefree membership for fixed-target Semaev systems
 
-**Standing** Written proof. Exact replay and independent review pending. [pcc:unverified]
+**Standing** Written proof and exact producer-side replay. Independent review and Lean formalization remain pending. [pcc:unverified]
 
 Let \(k=\mathbb F_p\), with \(p>3\), and let \(E/k\) be nonsingular in short Weierstrass form. Fix a finite \(R\in E(k)\setminus E[2]\). Let \(B\subset k\) contain \(b\) distinct, nonbranch abscissae whose points are rational. Seek \(m\) distinct abscissae from \(B\), with \(2\le m\le b\), admitting a signed sum \(R\). Write \(a=b-m\).
 
@@ -29,6 +29,18 @@ The embedding ring \(A\) of \(\mathbb P^{m-1}\times\mathbb P^a\) has degree-\(n\
 On a miss, the \(b\) linear equations cut the dimension from \(b\) to zero, are a regular sequence, and the raw quotient retains regularity \(s\). On a hit, their common zero ring has dimension one. Over an infinite scalar extension, select \(b-1\) regular linear combinations by prime avoidance and complete to a basis of the constraint span. The intermediate quotient is one-dimensional Cohen–Macaulay of regularity \(s\). Dividing by one last linear equation leaves regularity \(\le s\) by the one-dimensional argument of [PR #7871](https://github.com/isogeny-labs/crypto/pull/7871). The same argument applies if the span has only \(b-1\) independent constraints, in which case that last equation is redundant. Scalar extension preserves regularity.
 
 Write \(J\) for the raw homogeneous ideal and \(I=J:\ell^\infty\) for the saturation. The two ideals agree in degrees greater than \(s\), because their quotient is the irrelevant torsion of the raw ring, and \(\ell\) vanishes nowhere on the projective support. On a hit the saturated ring is one-dimensional Cohen–Macaulay of regularity at most \(s\), as follows from the surjection on \(H^1\) and vanishing of its torsion. Choose graded reverse lexicographic order with \(\ell\) last. The minimal generators of the saturated initial ideal avoid \(\ell\) by \(\ell\)-saturation. The Artinian quotient by \(\ell\) has last nonzero degree at most \(s\), so a reduced homogeneous Gröbner basis of \(I\) uses degrees at most \(s+1\). Multiply each basis element by a suitable power of \(\ell\) to reach degree \(s+1\), where it lies in \(J\). All these rows lie in the homogeneous Macaulay span at that degree. After dehomogenization they yield the affine Gröbner basis in the projected order and are obtainable by static affine Macaulay linear algebra through degree \(s+1\). On a miss take the row \(\ell^{s+1}\in J\), which dehomogenizes to \(1\). This proves the degree bound in both cases.
+
+## Exact replay
+
+The Rust checker uses the fixed nonsingular model and deterministic group points in [fixtures.csv](fixtures.csv). It enumerates signed support by both the elliptic group law and the integer-sum oracle, whose order check excludes wraparound. It reconstructs each signed divisor's section and its complementary polynomial, then checks the support against the row space of the compact presentation in degree \(s+1\). Toric relations are handled by the monomial basis of the Segre–Veronese ring. The computed degree-\(s+1\) nullity equals the number of signed solutions on every row. In the miss cases the matrix has full rank, furnishing the degree-\(s+1\) contradiction span. The checker certifies the degree cap. It does not determine the first degree at which an affine basis is obtainable. [pcc:unverified]
+
+There are 22 exact cases at arities 2–5, including zero, one, and two signed witnesses. At three summands the five-element and eight-element bases both use degree 3, with 280 and 1,568 columns respectively. The rows in the figure share the hit cases from the CSV. [pcc:unverified] [Replay output](replay.csv).
+
+    rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes replay.rs -o /tmp/semaev-compact
+    /tmp/semaev-compact > /tmp/semaev-compact.csv
+    diff -u replay.csv /tmp/semaev-compact.csv
+
+![Certified degree and the columns of the compact Macaulay matrix. Each marker is a deterministic synthetic hit.](regularity.svg)
 
 ## Scope and prior art
 
