@@ -176,3 +176,5 @@ target-rootfind-floor/
 
 # special-j solving-degree study build dir
 research/special_j_solving_degree_20261202/tool/target/
+
+research/prime_pdp_relation_speedup_20261211/native/target/

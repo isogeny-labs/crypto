@@ -120,6 +120,18 @@ pub(crate) fn run() {
             [mode, dir] if mode == "rank" => {
                 model.rank(&rows(dir, i));
             }
+            [mode,dir,records,output] if mode=="unrestricted" => {
+                if matches!(i,4|5|7|8) {
+                    let (rank,d)=model.rank(&rows(dir,i));
+                    profile::cover::fibres::uncapped::unrestricted::run(i,&model,rank,d,records,output);
+                }
+            }
+            [mode,dir,old,output] if mode=="dictionary" => {
+                if matches!(i,4|5|7|8) {
+                    let (rank,d)=model.rank(&rows(dir,i));
+                    profile::cover::fibres::uncapped::dictionary::run(i,&model,rank,d,old,output);
+                }
+            }
             [mode,dir,old,output] if mode=="uncapped" => {
                 if matches!(i,4|5|7|8) {
                     let (rank,d)=model.rank(&rows(dir,i));
@@ -139,7 +151,7 @@ pub(crate) fn run() {
                 profile::record(i, &model, rank, d, output);
             }
             _ => panic!(
-                "--k3-panel models | hunt | rank ROWS | profiles ROWS OUTPUT | cover ROWS OUTPUT | labels ROWS OUTPUT | fibres ROWS OUTPUT | uncapped ROWS PREVIOUS OUTPUT"
+                "--k3-panel models | hunt | rank ROWS | profiles ROWS OUTPUT | cover ROWS OUTPUT | labels ROWS OUTPUT | fibres ROWS OUTPUT | uncapped ROWS PREVIOUS OUTPUT | dictionary ROWS PREVIOUS OUTPUT | unrestricted ROWS RECORDS OUTPUT"
             ),
         }
     }

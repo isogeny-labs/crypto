@@ -2,6 +2,8 @@
 use super::*;
 mod coset;
 mod kernel;
+pub(in crate::k3::panel) mod dictionary;
+pub(in crate::k3::panel) mod unrestricted;
 mod length;
 use kernel::*;
 use std::io::Read;
