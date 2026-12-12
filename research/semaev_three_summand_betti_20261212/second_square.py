@@ -18,25 +18,26 @@ ROW_BOUNDS = (1, 0, 2, -2, 3, 7, 2, 1, 0, 1, -1, -2, 1, 0, 1, 6, 5, 5, 6, 1, 0,
               -3, -1, 3, 2, 5, 4, 4, 2, 4, 1, 0, 0, -1, 0, 5, 5, 6, 5, 4, 0)
 COLUMN_BOUNDS = (5, 5, 5, 5, 4, 6, 4, 4, 5, 4, 0, 1, 4, 2, 0, 1, 5, 4, 4, 4, 4,
                  5, 6, 3, 4, 5, 5, 4, 5, 2, 3, 5, 6, 7, 2, 3, 6, 3, 4, 4, 5)
-def order_twenty_four_factor():
-    # Complete the square in the Tate equation, then compute [12]R.
+def tate_add(left, right):
+    # The Tate equation after completing the square.
     b, d = TATE_B, TATE_D
     a2 = EllipticFunction(d*d - 4*b, 0, 4)
     a4 = EllipticFunction(d*b, 0, 2)
+    x, y = left
+    u, v = right
+    slope = (3*x*x + 2*a2*x + a4) / (2*y) if x == u else (y - v) / (x - u)
+    out_x = slope*slope - x - u - a2
+    return out_x, slope*(x - out_x) - y
 
-    def add(left, right):
-        x, y = left
-        u, v = right
-        slope = (3*x*x + 2*a2*x + a4) / (2*y) if x == u else (y - v) / (x - u)
-        out_x = slope*slope - x - u - a2
-        return out_x, slope*(x - out_x) - y
 
+def order_twenty_four_factor():
+    b, d = TATE_B, TATE_D
     point = EllipticFunction(0), EllipticFunction(-b, 0, 2)
-    twice = add(point, point)
-    third = add(twice, point)
-    fourth = add(twice, twice)
-    sixth = add(third, third)
-    ordinate = add(sixth, sixth)[1]
+    twice = tate_add(point, point)
+    third = tate_add(twice, point)
+    fourth = tate_add(twice, twice)
+    sixth = tate_add(third, third)
+    ordinate = tate_add(sixth, sixth)[1]
     factors = ordinate.even.factor()[1]
     candidates = [p for p, power in factors if p.degrees()[0] == 16 and power == 1]
     assert len(candidates) == 1

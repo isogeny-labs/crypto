@@ -30,7 +30,7 @@ def residual_matrix():
     return list(map(list, zip(*(remove_parameter_units(column) for column in zip(*matrix)))))
 
 
-def sample_kernels(rows, curve_terms, sample_count, prime):
+def sparse_evaluator(rows, prime):
     row_count, column_count = len(rows), len(rows[0])
     entries = [entry for row in rows for entry in row]
     monomials = sorted({e for terms in entries for e, _ in terms})
@@ -44,26 +44,45 @@ def sample_kernels(rows, curve_terms, sample_count, prime):
     assert max(map(len, entries))*(prime - 1)**2 < 2**63
     evaluator = csr_matrix((np.array(values, dtype=np.int64), column_indices, offsets),
                            shape=(len(entries), len(monomials)))
-    samples = []
+    b_indices = np.array([i for i, _ in monomials])
+    d_indices = np.array([j for _, j in monomials])
+    b_degree, d_degree = int(b_indices.max()), int(d_indices.max())
+
+    def evaluate(b, d):
+        b_powers = np.array([pow(b, i, prime) for i in range(b_degree + 1)])
+        d_powers = np.array([pow(d, i, prime) for i in range(d_degree + 1)])
+        powers = b_powers[b_indices]*d_powers[d_indices] % prime
+        return nmod_mat(row_count, column_count, (evaluator @ powers % prime).tolist(), prime)
+
+    return evaluate
+
+
+def admissible_points(curve_terms, prime):
+    degree = max(i for i, _, _ in curve_terms)
     for d in range(1, prime):
-        fiber_coefficients = [0]*17
+        fiber_coefficients = [0]*(degree + 1)
         for i, j, coefficient in curve_terms:
             fiber_coefficients[i] = (fiber_coefficients[i] + coefficient*pow(d, j, prime)) % prime
         for root, _ in nmod_poly(fiber_coefficients, prime).roots():
             b = int(root)
             discriminant = 16*b*b - 8*b*d*d - 36*b*d - 27*b + d**4 + d**3
-            if not b*discriminant % prime:
-                continue
-            powers = np.array([pow(b, i, prime)*pow(d, j, prime) % prime for i, j in monomials], dtype=np.int64)
-            specialized = nmod_mat(row_count, column_count, (evaluator @ powers % prime).tolist(), prime)
-            kernel, dimension = specialized.nullspace()
-            assert dimension > 0
-            if dimension != 1 or not kernel[0, 0]:
-                continue
-            scale = pow(int(kernel[0, 0]), -1, prime)
-            samples.append((b, d, [int(kernel[i, 0])*scale % prime for i in range(column_count)]))
-            if len(samples) == sample_count:
-                return samples
+            if b*discriminant % prime:
+                yield b, d
+
+
+def sample_kernels(rows, curve_terms, sample_count, prime):
+    evaluate = sparse_evaluator(rows, prime)
+    samples = []
+    for b, d in admissible_points(curve_terms, prime):
+        specialized = evaluate(b, d)
+        kernel, dimension = specialized.nullspace()
+        assert dimension > 0
+        if dimension != 1 or not kernel[0, 0]:
+            continue
+        scale = pow(int(kernel[0, 0]), -1, prime)
+        samples.append((b, d, [int(kernel[i, 0])*scale % prime for i in range(len(rows[0]))]))
+        if len(samples) == sample_count:
+            return samples
     raise ValueError("too few admissible samples for interpolation")
 
 
