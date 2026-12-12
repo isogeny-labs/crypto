@@ -1,0 +1,14 @@
+Title: Peak space for one streaming certificate
+Author: Anonymous
+Category: math.PR
+Keywords: streaming, coupon collection, incidence graphs, memory tradeoffs
+
+One prescribed incidence difference must be certified from purchased
+quadratic receipts. When a paid checker supplies receipt positions
+after commitment, a sampler can leave the first stream with sublinear
+storage. We show that linear peak space is necessary in expectation
+and sufficient throughout under a fixed additive mean allowance.
+Successive state transitions localize reliable evidence. Counting
+surviving gaps after fresh arrivals bounds how often the peak can
+be small. A staggered dictionary and a traversal of contracted path
+segments match the dependence on the allowance up to constant factors.

@@ -1,0 +1,42 @@
+\page{14}
+\head{14. Control requiring explicit indices}
+If each term must include a position, consider the state after
+$kp$ draws alone, granting the coins and $a$. For each edge call
+a prefix position reliable if its conditional probability of
+holding the required coupon exceeds $1-100^{-k}$.
+Let $D_*$ contain the edges with such a position. For each choose
+the least one. These positions are distinct.
+
+Put $l=\lfloor p/300\rfloor$. If $|D_*|\ge p/100$,
+with conditional probability at least $1-2\cdot100^{-k}$
+at least half the predictions are correct by Markov, hence at
+least $l$. But for a fixed message the probability on an
+unconditional tape of meeting at least $l$ predictions is at
+most $2^p p^{-l}$ by union over subsets.
+With at most $2^{1+p\log_2 p/1000}$ short messages the product
+is $o(1)$. Thus the probability of a short state with a larger
+reliable set is $o(1)$, charging early departure separately.
+
+Sections 11--12 apply with this state and $D_*$. In a submission
+requiring an omitted edge from the prefix, select its submitted
+position. A wrong tape or out-of-range index is invalid, and
+any claimed prefix position for this edge risks error at least
+$100^{-k}$. The same trap charge gives
+\[
+ \limsup_p\Pp\{M\le p\log_2 p/1000\}
+ \le C_2(1+D)/k
+\]
+for every fixed $k$. The threshold here is independent of $k$.
+Letting $k$ grow after the limit makes this probability vanish.
+
+\head{Cost of this evidence rule}
+In the construction below one may retain a position for every
+observed constant on each stream in a direct word table and use
+the ordinary uncompressed graph. Charge each receipt, lookup,
+clearing, reconstruction and independent check. This uses
+$O(p\log p)$ peak bits at $O(pL)$ local work, with the same
+deadlines for sufficiently large fixed $D$. The checker verifies
+the indices, sums, roots, products and signed vector. We need
+only the order here. The
+\href{https://github.com/isogeny-labs/crypto/pull/7962}{earlier position bound}
+has a sharper leading constant at the switch.

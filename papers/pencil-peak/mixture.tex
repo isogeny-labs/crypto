@@ -1,0 +1,43 @@
+\page{29}
+\head{29. Small peaks on a minority of histories}
+All estimates for the staggered rule with $a_0=0$ hold uniformly
+through $1\le d\le\sqrt A$. In particular the space factor in
+$M\le C_4 p/d$ is absolute. Each choice meets the same deadline
+and failure budget, including the $o(\eta\delta/L)$ abort terms
+absorbed by $T+\delta/J$. Sampling a choice before any input
+preserves these two bounds. For the mean it suffices to pay
+$D_0+3\E d$, increasing $D_0$ once to include the local costs.
+
+\head{Fixed quantiles}
+For fixed $0<\zeta\le1/4$ choose a dyadic probability
+$2\zeta\le\pi\le4\zeta$ with $\pi\le1$.
+Choose $d=1+\lfloor(D-D_0-3)/(3\pi)\rfloor$ with probability
+$\pi$ and $d=1$ otherwise. The coin cost is bounded for fixed
+$\zeta$ and counted. For sufficiently large fixed $D$ this
+meets the mean bound, and with probability greater than $\zeta$
+\[
+ M\le C_5\,\zeta p/(1+D).
+\]
+This matches the order of the guarantee in §13 over policies.
+It does not assert simultaneous saturation of all quantiles.
+
+\head{One family defeating every fixed positive multiple}
+Toss independent fair coins until the first tail or a cap of
+$H_0$ heads. Set $d$ to one plus the number of initial heads.
+One may take $H_0=\lfloor\sqrt{\lfloor\log_2 J\rfloor}/3\rfloor$
+using integer bit length and bisection. Then $H_0\to\infty$ and
+$H_0+1\le\sqrt A$ eventually. Generation, the counter and its
+storage fit §23. Since $\E d\le2$, one fixed sufficiently large
+allowance works. Yet for any fixed integer $j\ge1$ eventually
+\[
+ \Pp(d=j)=2^{-j},\qquad M\le C_4p/j\quad\text{on that event}.
+\]
+Given any positive multiple of $p$, choose $j$ large enough
+to undercut it. The probability of doing so stays positive.
+Thus a fixed linear lower threshold with probability tending
+to one would be false. The expected and worst-case orders and
+the high-probability exponent of §13 all survive.
+
+These results price a synthetic incidence certificate only.
+They do not establish a complexity advantage over generic
+algorithms or a conclusion about cryptographic performance.

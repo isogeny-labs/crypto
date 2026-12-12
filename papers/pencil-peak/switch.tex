@@ -1,0 +1,43 @@
+\page{28}
+\head{28. Achieve the small switch simultaneously}
+Take $d=1$. The one group starts on draw one, so presence in
+the first stream is available for all products, including those
+that supply no edge. In this case a single $p$-bit bitmap suffices.
+Before revealing the second sum, pack the missing constants,
+erase all temporary storage and retain only the encoding and
+$O(\log p)$ bits of flags, counts and parameters. Restore the
+bitmap afterwards. Indexing all constants instead of just the
+nonloop edges avoids a root table and costs a constant factor.
+
+\head{Cap under atypical inputs}
+Use $\mu=\sqrt A/L=e^{-F}$. Every switch, including the exceptional
+first timeout, follows at least $p(f+1+a_0)$ draws. On this
+deterministic prefix the missing count has mean at most
+$p\mu e^{-a_0}$ and variance at most that mean. It can only
+fall subsequently. Set an integer threshold
+$M_0=(2+o(1))p\mu e^{-a_0}$ and declare failure if exceeded
+at packing time. Chebyshev charges
+$O(e^{a_0}/(p\mu))=o(\eta\delta/L)$ for fixed $a_0$.
+Compute the threshold by rounding up twice the estimated
+$p\sqrt A e^{-a_0}/L$ by §23. Use bisection for the square
+root and the reciprocal of the first $P$ Taylor terms for
+$e^{a_0}$. Relative error tends to zero and exact rational
+intermediates need only polynomially many bits in $J$.
+
+\head{Encoding}
+For the sorted missing constants store
+$\ell=\lfloor\log_2(p/M_0)\rfloor$ low bits apiece.
+Use unary gaps between successive high parts starting from
+zero, with one delimiter per item, as in
+\href{https://arxiv.org/abs/1206.4300}{Vigna §4}.
+The gaps telescope to at most $p/2^\ell\le2M_0$.
+Including the list length and empty case, this gives
+\[
+ S\le M_0(\ell+3)+O(\log p)
+   =O(e^{-D}p\mu\log(1/\mu))
+\]
+for §15's second choice of parameters, for each sufficiently
+large fixed $D$. Charge $O(p)$ work to scan, pack, clear
+and restore, including recomputing auxiliary directories.
+The original bitmap and the packed bits together still fit
+$O(p)$ peak bits. The checker and trace remain separate.

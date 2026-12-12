@@ -1,0 +1,48 @@
+\page{09}
+\head{9. Look inside the first stream}
+Fix an integer $k\ge1$ independently of $p$. Consider $k$
+successive blocks of $p$ first receipts. A block boundary is
+taken just after the last draw and before any further input.
+Record the actual accessible states at these cuts, allowing
+free boundaries. An early departure before completing $kp$
+draws has probability $o(1)$ by §8 since $F\to\infty$.
+For the converse grant all cut states to a decoder, along with
+the independent private tape and the first sum $a$.
+Data-dependent positions on that tape must still be counted.
+Every cut state on a path of peak $M$ has length at most $M$.
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\id in {0/0,3/1,6/2,9/3}{
+\node[draw=sea,rounded corners,minimum width=1cm] at (\x,0) {$S_{\id}$};}
+\foreach \x/\id in {0/1,3/2,6/3}{
+\draw[->,thick,ink] (\x+.55,0)--(\x+2.4,0);
+\node[above] at (\x+1.5,.12) {$p$ draws};
+\node[below] at (\x+1.5,-.12) {$C_{\id}$};}
+\end{tikzpicture}
+
+\small Fixing the entire state sequence leaves a product of cells.
+\end{center}
+
+\head{Localize a reliable presence}
+For fixed coins and sum the initial state is determined. For
+each consecutive pair of states let $C_i$ be the words of length
+$p$ taking one to the next without departing early.
+The compatible prefixes are exactly $\prod_i C_i$. Each transition
+can be replayed from its input state alone. Include the block
+number in the transition. A sealed trace and no early output
+ensure there is no extra state channel. Conditional on any positive transcript the
+words are independent and uniform within their respective cells.
+
+Call a first edge reliable if its conditional absence probability
+in the $kp$ draws is below $100^{-k}$. For its coupon let
+$C_i^-$ contain the words in $C_i$ missing that coupon. Then
+\[
+ 100^k\prod_i |C_i^-|<\prod_i |C_i|
+ \quad\Longrightarrow\quad
+ 100|C_i^-|<|C_i|\ \text{for some }i .
+\]
+Indeed the reverse weak inequalities multiply.
+\texttt{Blocks.first} and \texttt{Blocks.localize} check the
+factorization and implication on finite transition systems.
+No assumption on the distribution after a selected stop is used.

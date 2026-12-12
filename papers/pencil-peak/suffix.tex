@@ -1,0 +1,41 @@
+\page{11}
+\head{11. Later draws replace forgotten coupons}
+Let $G_k$ mean the $k$ blocks were completed and
+$|D_*|<p/100$. This event precedes the independent suffix
+and the unrevealed sum $b$. Work conditional on the entire
+first prefix on $G_k$, with $a\ne2s$. Set
+\[
+ x=F-k/2,\qquad \nu=r e^{-x}.
+\]
+For fixed $k$ eventually $B\le x\le F$ and $\nu=o(1)$.
+Test the first $\lfloor px\rfloor$ draws of the suffix,
+extending it independently even past a switch.
+For each candidate $b$ use the two lists in §7.
+Delete all edges of $D_*$ on both sides.
+
+Each fixed nonzero index $i$ gives the edge labelled by
+$s+i(b-a)$, a bijective label as $b$ varies. At most
+$2|D_*|$ choices hit that set. Hence total deletions over all
+choices are at most $4r|D_*|$. Fewer than $0.08p$ choices
+can lose more than half a list on either side.
+After also excluding the $O(r^2)$ algebraic exceptions,
+at least half the sums retain two disjoint lists with at
+least $r/2$ coupons each.
+
+\head{Count the surviving obstructions}
+For each retained sum the number of opposite pairs missing
+on the fixed suffix has mean at least $\nu^2/8$. Its second
+moment is at most $2(\nu^2+2\nu^3+\nu^4)$ as in §7.
+Thus the chance of some pair is at least an absolute constant
+times $\nu^2$. The same overlap count and disjoint-list
+covariance argument as in §7 give variance $O(pr^2)$ for the
+number of sums with such a pair. With negligible exceptions
+at least
+\[
+ c_5 p\nu^2\ge c_6 p e^k/A
+\]
+sums qualify, since $r^2e^{-2F}\asymp1/A$.
+Constants are independent of fixed $k$ for sufficiently large $p$
+depending on $k$. The test counts gaps remaining after all
+these possible replacements. Charging an omission as a permanent
+loss would give a false inference.

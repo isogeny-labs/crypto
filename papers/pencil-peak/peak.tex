@@ -1,0 +1,41 @@
+\page{13}
+\head{13. From short histories to peak space}
+Equation (5) is a bound on small peaks. For each fixed integer
+$k\ge1$ and an absolute $C_2$ it gives
+\[
+ \limsup_{p\to\infty}\Pp\{M\le p/(10000k)\}
+ \le C_2(1+D)/k .\tag{6}
+\]
+Indeed $P_F=O(1+D)$ by absorbing the logarithm in §8, and
+$\Pp(X>F+k/2)\le2P_F/k$. Equivalently for any fixed
+$0<\zeta\le1/2$, with probability at least $1-\zeta$ eventually,
+\[
+ M\ge c_7\,\zeta p/(1+D)
+\]
+for an absolute $c_7>0$. Take the ceiling of a sufficiently
+large multiple of $(1+D)/\zeta$ in (6). Choosing $\zeta=1/2$
+bounds both expectation and worst-case capacity from below
+by a constant times $p/(1+D)$.
+
+\head{A stronger aggregate constraint}
+Before using Markov in (5), sum it for $1\le k\le d_0$,
+where $d_0$ is any fixed integer. Since at most $2(X-F)_+$
+integers have $F+k/2<X$ and $\sum e^{-k}$ converges,
+\[
+ \limsup_p \E\min\left(d_0,
+    \left\lfloor \frac{p}{10000\max(1,M)}\right\rfloor\right)
+ \le C_3(1+D)
+\]
+uniformly in fixed $d_0$. This tests a distribution of small
+peaks across scales. It does not justify an untruncated inverse
+moment on histories where the sampler immediately gives up.
+
+\head{Which high-probability assertion?}
+For any function $\omega(p)\to\infty$,
+$\Pp(M\le p/\omega(p))\to0$, by first taking a sufficiently
+large fixed $k$ in (6), then passing to the limit in $p$.
+In particular the lower exponent is one with high probability.
+Section 29 gives a single policy showing why the constant in a
+quantile bound must be allowed to depend on the confidence.
+The construction also shows the linear dependence on $\zeta$
+is sharp in order over policies for sufficiently large fixed $D$.

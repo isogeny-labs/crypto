@@ -1,0 +1,41 @@
+\page{16}
+\head{16. What the data structure must guarantee}
+In each stream start an empty dictionary. Membership is indexed
+by $u$ itself, so the address universe has $p$ slots, including
+constants that give no edge. The policy keeps two kinds of evidence.
+\begin{itemize}
+\item every constant from its assigned start time in §§24--25
+onwards, hence every constant occurring after the first $dp$
+draws,
+\item every draw touching $s$ or $t$ from the very beginning,
+using separate flags for their products.
+\end{itemize}
+It never certifies an unobserved edge. Sections 17--22 analyze
+this ideal policy without space aborts. The implementation stops
+with explicit failure before exceeding its capacity. We bound
+the probability of any such abort on deterministic extended
+tapes and add it to the failure bound. This can only shorten
+the input schedule.
+
+\head{Why the first draws matter}
+Dropping every startup receipt would change the dominant
+endpoint risk from order $e^{-\tau}$ to order
+$e^{-\tau+3d}$ over three full streams at horizon $p\tau$.
+Even a constant factor loss is unaffordable. Protecting just
+the two endpoint products in each stream preserves the exact
+untouched-label estimate. Longer circuits have enough exponent
+margin to ignore their first $dp$ draws per color.
+
+\head{How the space fits}
+During startup introduce one group of constants every $p$ draws.
+Older groups usually have fewer holes. Rebuild their bitmaps
+at successively coarser scales, keeping a detailed bitmap only
+inside incomplete pieces. This prices the process of making a
+sparse summary. A sparse representation at the end alone would
+say nothing about the peak during collection.
+
+For reconstruction, the first two complete matchings give a
+known path. Short intact stretches can be contracted without
+storing a word per vertex. Store a parent port at each contracted
+vertex and recover original edges as needed. The terminal stream
+is used only once a complete path exists.
