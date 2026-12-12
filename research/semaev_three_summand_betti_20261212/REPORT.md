@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty and thirty-six. The transport trace is universal at doubled orders two through thirty-seven and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty and thirty-six. The transport trace is universal at doubled orders two through thirty-eight and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -333,7 +333,7 @@ The certificate was checked at every level from two through thirty. Residues wit
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Checks | 650 | 567 | 495 | 1000 | 780 | 825 | 1053 | 1248 | 798 | 1755 |
 
-The reduced replays also certify doubled orders thirty-one through thirty-seven. At thirty-three, thirty-four and thirty-five the checks cover 528, 510 and 595 cusp and residue pairs, respectively. At thirty-six the reductions to one winding representative per sign and one residue per normalized recurrence leave 152 checks. In every admissible characteristic the trace is two at thirty-six and differs from two at the other five orders, where it excludes slope-one defects.
+The reduced replays also certify doubled orders thirty-one through thirty-eight, including 180 cusp and residue checks at order thirty-eight. At thirty-three, thirty-four and thirty-five the checks cover 528, 510 and 595 cusp and residue pairs, respectively. At thirty-six the reductions to one winding representative per sign and one residue per normalized recurrence leave 152 checks. In every admissible characteristic the trace is two at thirty-six and differs from two at the other five orders, where it excludes slope-one defects.
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -824,3 +824,14 @@ j&0\!-\!5&6\!-\!11&12\!-\!17&18\!-\!23&24\!-\!29&30\!-\!35\\
 \end{array}
 \]
 At special targets only residues \(3,4,5,21,22,23\) could differ. For \(j=3,4,5\) the generic dual bundle in residue \(35-j\) is trivial everywhere by upper semicontinuity and the rank-two bound. The half-period partner on that side is therefore fixed as well. The initial check in residue \(j\) and, when positive, the check in \(j+36\) distinguish the two possible rank-two changes described at doubled order twenty-four.
+
+
+### Quadratic-field checks for the special-target gaps
+
+Over \(\mathbb F_{p^2}\) for \(p=7,11,13,17,19,23,29\), the third determinant is nonzero at all 1,920 admissible points of the primitive order-forty-eight locus and all 1,568 admissible points of the primitive order-sixty locus. This extends the finite-field checks of the potential special residue-three jumps beyond prime-field rational targets. The replay also checks the fourth determinant on the order-sixty locus. For \(p=7,11,13\), it is nonzero at all 288 admissible points, so none of the possible special changes at doubled order thirty occurs at these targets.
+
+For the quadratic replay, represent \(M\) as \(U+zV\) for \(z^2=\nu\) with \(\nu\) a nonsquare. Its restriction of scalars has block matrix
+\[
+  \begin{pmatrix}U&\nu V\\ V&U\end{pmatrix}
+\]
+over \(\mathbb F_p\). Its determinant is nonzero exactly when \(M\) is invertible over the quadratic field, so the test uses exact prime-field elimination. The executable enumerates roots of the monic primitive factors and checks each marked point's order by the group law. [Quadratic-field replay](quadratic_sweep.py).
