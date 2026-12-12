@@ -1,0 +1,2 @@
+principal differences 10, mixed signs 6, determinant fallback 1
+ordered pairs 2250, shared factor required 1480

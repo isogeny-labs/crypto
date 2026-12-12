@@ -1,0 +1,9 @@
+# Frozen controls for scalar levels and angular smoothing
+
+Freeze by hash on the draft before measurement. These are deterministic integer controls for a proposed argument. [pcc:unverified]
+
+* **Levels.** Test local signs and principal differences on integral symplectic examples, including mixed signs, both signs of nontrivial unipotents and a zero trace-square difference with nonzero signed determinant. Compare the actual scalar and repeated-prime weights with the level sum on ordered pairs of squarefree products. Include failures for dropping the shared factor and using just a single global sign.
+* **Angular.** Check the circle kernel normalization and moment by an independent finite convolution, count positive roots perpendicular to each strip direction, and enumerate Weyl numerator support with dimension degrees. Verify the two smoothing scales, every proximity branch and dyadic exponents. Retain a tail or width choice that fails.
+* **Boxes.** Test lifted congruences, common factors, determinant vanishing and squarefree-part counting with exact examples and a nontrivial shear. Include failures of ignoring a shear or applying a weakened size constraint. Check mesh widths, the prime product scales and the new lower box threshold.
+* **Exponent checks.** Use integer brackets and positive denominator clearing. Test the proposed v=2.38 and saving 0.273, then consider a larger common class and curve radius if the general signed-level argument succeeds. Verify both lists, both angular estimates, every affine endpoint, gcd powers, log balance and all small-mass charges. Reject the old extreme boundary and at least one excessive radius. Preserve any corrected controls in the record.
+* Deny native Rust warnings, enable overflow checks, hash and compare the programs and transcripts, and replay the isolated chain through #7987. These tests cannot verify the analytic or geometric inputs.

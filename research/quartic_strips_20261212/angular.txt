@@ -1,0 +1,2 @@
+96 kernels, 558 regular dominant shifts at bandwidth 64, degrees [5, 7, 7, 7, 7, 5, 7, 7, 5]
+mean 2, costs 4 and 11/3, squared core tail insufficient

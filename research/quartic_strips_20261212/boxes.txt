@@ -1,0 +1,2 @@
+gcd 3, 6 close lifts with W nonzero, 4 require shear
+269 positive square products, 2001-factor band, widths and cutoff pass
