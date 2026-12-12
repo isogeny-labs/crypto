@@ -1,0 +1,3 @@
+# Response supplement after the failed 1/8 check
+
+Preserve the initial transcript and failures. This follow-up is post hoc. For the same weighted term catalogue and each nonempty subset $J$, evaluate the share of terms containing it. Check it is at most $8^{|J|}/\prod_{q\in J} q$ using integers. Check whether replacing eight by four fails. Test the half-response assertion for all 256 original inputs satisfying $\sum X_q/q\le1/24$, recording retained cases and failures. This uses $8\sum X_q/q\le1/3$ and the elementary exponential majorant. No new parameters will be selected from these results. The general proof uses its own inclusion constant.
