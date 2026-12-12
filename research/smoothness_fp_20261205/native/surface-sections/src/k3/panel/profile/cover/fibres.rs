@@ -4,6 +4,7 @@ mod evaluate;
 mod report;
 mod scan;
 mod verify;
+pub(in crate::k3::panel) mod uncapped;
 
 const CAP: i32 = 18;
 struct Entry {
