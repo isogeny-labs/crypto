@@ -1,7 +1,7 @@
 //! Small exact subproblems, independent of the LP. Run on the same regenerated rows.
 use super::{num, read, Row, END, FIRST};
 use std::collections::{BTreeMap, BTreeSet};
-pub(super) fn inspect(d: &str, rows: &[Row]) {
+pub(super) fn inspect(d: &str, rows: &[Row]) -> (BTreeSet<usize>, BTreeSet<usize>) {
     let mut kind = vec![usize::MAX; END];
     for l in read(format!("{d}/top/pool-4.tsv")).lines().skip(1) {
         let (id, label) = l.split_once('\t').unwrap();
@@ -184,4 +184,10 @@ pub(super) fn inspect(d: &str, rows: &[Row]) {
         common.len()
     );
     println!("MIXED rows={} classes={n} triples={triples} triple_max={max_three} tested_fours={screened} fours={count} active={}",b.len(),mixed.len());
+    std::fs::write(
+        format!("{d}/active-mixed"),
+        mixed.iter().map(|j| format!("{j}\n")).collect::<String>(),
+    )
+    .unwrap();
+    (ids.into_iter().collect(), mixed)
 }

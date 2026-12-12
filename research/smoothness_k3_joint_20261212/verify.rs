@@ -1,4 +1,5 @@
 //! Independent verifier. Every charged constraint must hit every original support.
+mod disjunction;
 mod subsets;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufWriter, Write};
@@ -81,7 +82,8 @@ fn unpack(r: &[Edge], s: &str) -> BTreeSet<usize> {
 fn main() {
     let d = std::env::args().nth(1).unwrap();
     let rows = load(&d);
-    subsets::inspect(&d, &rows);
+    let (universe, live) = subsets::inspect(&d, &rows);
+    disjunction::check(&d, &rows, &universe, &live);
     let pairs = &rows[276];
     let mut tested = BTreeSet::new();
     let mut log = BufWriter::new(std::fs::File::create(format!("{d}/branches.tsv")).unwrap());

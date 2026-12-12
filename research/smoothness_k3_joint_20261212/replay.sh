@@ -25,8 +25,9 @@ build=(rustc --edition=2021 -O -C overflow-checks=yes)
 "${build[@]}" --test verify.rs -o "$tmp/tests"
 "$tmp/tests"
 "${build[@]}" verify.rs -o "$out/verify"
+xz -dc records/packed/*.xz > "$out/packing"
 "$out/verify" "$out" | tee "$tmp/verify.log"
 cmp "$tmp/verify.log" records/verify.txt
-cmp "$out/branches.tsv" records/branches.tsv
+for f in branches.tsv packing.tsv cases.tsv; do cmp "$out/$f" "records/$f"; done
 (cd "$out" && sha256sum --quiet -c "$here/EXPORTS.sha256")
 echo 'All cases passed the integer exclusion.'

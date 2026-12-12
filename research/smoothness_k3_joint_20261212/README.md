@@ -1,6 +1,6 @@
 # A conditional packing bound for K3 fixture 4
 
-The [earlier interval](../smoothness_k3_four_20261212/) was 25 to 34 classes. **Every feasible dictionary needs at least 26.** With the [earlier witness](../smoothness_k3_four_20261212/records/witness) the current interval is 26 to 34. The corresponding sum for separate dictionaries on resolved fixtures is 39 to 47, including [13 on fixture 8](../smoothness_k3_eight_min_20261212/) and zero on fixtures 5 and 7. Fixtures 1, 2, 3 and 6 stay open. [pcc:unverified]
+The [earlier interval](../smoothness_k3_four_20261212/) was 25 to 34 classes. **Every feasible dictionary needs at least 27.** With the [earlier witness](../smoothness_k3_four_20261212/records/witness) the current interval is 27 to 34. The corresponding sum for separate dictionaries on resolved fixtures is 40 to 47, including [13 on fixture 8](../smoothness_k3_eight_min_20261212/) and zero on fixtures 5 and 7. Fixtures 1, 2, 3 and 6 stay open. [pcc:unverified]
 
 ## What is being minimized
 
@@ -39,6 +39,22 @@ The [subsystem check](subsets.rs) uses the absolute value of the ninth coordinat
 
 The quadruple check orders the classes by incidence count including every joint opportunity. Once three larger classes have been chosen, every remaining uncovered row must contain the last class. If the largest remaining incidence count is too small, the entire branch can be skipped. Otherwise a fourth candidate must occur on every missing row before its actual words are tested. All six possible internal edges are then accounted for. [pcc:unverified]
 
+## Excluding 26 classes
+
+Let B denote the entire mixed universe. Every feasible dictionary spends either exactly four classes in B or at least five. In the first case each of the four must occur in the exhaustive list of successful quartets. This rules out 46 forced choices outright and excludes all inactive classes of B from the other exact-four branches. In the second case all classes remain eligible. [pcc:unverified]
+
+The [new checker](disjunction.rs) crosses both alternatives with all forced pairs. Some branches make further binary decisions on individual classes. For each leaf, let P be the forced pair plus classes required present and omit the classes declared absent. Let k be four or five according to the case. Give the mixed-universe count a coefficient c, nonnegative for the inequality and possibly signed for the equality. For all other lists let W be their total weight and G the weight of lists meeting P. For each eligible undecided class add c to its load if it belongs to B. Let M be the maximum adjusted load, or any larger cap. Then
+
+```
+W - G + c (k - |P intersect B|) <= (|D| - |P|) M.
+```
+
+Each list left after removing those met by P must still be paid for, and the extra term is bounded by the contribution of the mixed classes outside P. The cap may include the original forced pair as a harmless overestimate. Every recorded left side strictly exceeds (26 − |P|) M. The [case table](records/cases.tsv) gives the forced pair, signed path, proof index, left side and surplus. A star marks an unsplit pair. A negative slot is absent and a positive slot is present. The checker rejects incomplete trees. [pcc:unverified]
+
+The 120 [certificates](records/packed/) occupy 656,840 compressed bytes. The verifier reconstructs 55,434 inequalities, checks 15,737,541 supports, and makes 15,690,893 load additions. The [proof table](records/packing.tsv) reports each cap. The smallest integer surplus among 334 checked leaves is 9,047. All arithmetic is checked. Numerical solver status plays no role in the conclusion. [pcc:unverified]
+
+Inside each compressed file a blank line separates certificates. Each header starts with a mode (2 for exactly four, 4 for at least five), the coefficient and optionally a zero-based pair index followed by a signed path. The remaining lines use the same endpoint encoding as before. [pcc:unverified]
+
 ## Replay
 
-Run `bash replay.sh` in this directory with Rust, Bash and the [prior replay dependencies](../smoothness_k3_four_20261212/README.md). By default this starts from traces and runs the inherited controls. A fresh `EXPORT_DIR` retains the outputs. For a shorter repeat, set `PRIOR_DIR` to the prior replay's export directory. The script checks the inherited digests and compares the integer output and full branch table byte for byte.
+Run `bash replay.sh` in this directory with Rust, Bash, xz and the [prior replay dependencies](../smoothness_k3_four_20261212/README.md). By default this starts from traces and runs the inherited controls. A fresh `EXPORT_DIR` retains the outputs. For a shorter repeat, set `PRIOR_DIR` to the prior replay's export directory. The script checks the inherited digests and compares the integer output and full branch table byte for byte.
