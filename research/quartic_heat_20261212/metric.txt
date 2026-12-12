@@ -1,0 +1,3 @@
+9240 products, output cap/axis/other [797, 6211, 2232], mixed inputs 4928, line profiles 1296
+intercept-free triangle failures 78
+7200 transvections with one nontrivial singular pair
