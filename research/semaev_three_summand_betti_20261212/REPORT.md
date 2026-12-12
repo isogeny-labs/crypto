@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and a closed formula on an order-twenty-four fixture. The transport trace is universal at doubled orders two through thirty-two and thirty-seven, and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and a generic table at order twenty-four. The transport trace is universal at doubled orders two through thirty-two and thirty-seven, and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -699,9 +699,44 @@ This gives every slope-one row of the minimal Betti table for all admissible dou
 The same table holds for every rational target of doubled order eighteen over \(\mathbb F_{29}\) and \(\mathbb F_{31}\). The primitive order-thirty-six Tate factor gives 24 admissible parameter pairs over \(\mathbb F_{29}\) and 18 over \(\mathbb F_{31}\), agreeing with independent enumeration of nonsingular pointed short Weierstrass curves up to scaling. The square-map replay found one generator and one first syzygy in the middle degree of each of the 126 checks in base degrees eleven, fourteen and seventeen. The universal bundle bounds and half-period injection then give the displayed formula for all base degrees on these targets. To regenerate the inputs for the Rust checker, run `python3 order_thirty_six.py --fixtures 29 | /tmp/semaev-betti --square-sweep` with the executable compiled as above. [Fixture generator](order_thirty_six.py) · [Square-map replay](replay.rs).
 
 
-### The order-twenty-four fixture
+### Simple regular rank jumps
 
-Take \(E:y^2=x^3+x+36\) over \(\mathbb F_{37}\) and \(R=(4,17)\). The same normalized recurrence certificate over the quartic field defined by \(u^4+u+2\) gives ranks \((2,2,2,2,1,1,1,1,2,2,2,2)\) in the first half period. The initial square defects in residues zero through seven are \((0,0,0,0,1,1,1,1)\). The paired-bundle bounds and half-period modification then give the full slope-one Betti table for this target, with each residue in the order-six formula repeated four times. Equivalently for \(n=24k+j\), \(0\le j<24\), the defects are
+The rank-jump argument has a form that does not require a pre-existing global invariant section. At a regular scalar fiber, use the complete local ring of the smooth level base together with one relative parameter for the difference point. This is a regular local ring and hence a unique factorization domain. With trace two and determinant one, the transport matrix minus identity has the form
+\[
+ \begin{pmatrix}a&b\\c&-a\end{pmatrix},\qquad a^2=-bc.
+\]
+Divide its entries by their common factor \(s\). In the resulting relation the two off-diagonal entries are coprime. Each is a square times a unit, since the order at every irreducible divisor in their product is even. If one off-diagonal entry is identically zero, the matrix has just one potentially nonzero entry and the common factor handles it directly.
+
+Suppose that on the special conductor fiber the matrix vanishes at the chosen point and some entry has nonzero first derivative there. If the reduction of \(s\) were a unit there, the two square factors would both vanish at the point. Each off-diagonal entry would vanish to order at least two, and the diagonal would also vanish to order at least two by the relation. Therefore \(s\) has a zero there. Its reduction is a nonzero power series because there is a nonzero first derivative in the matrix. Weierstrass preparation gives a zero of \(s\) on the generic characteristic-zero fiber, as in the preceding order-eighteen proof. The rank jump is thus present on the generic level.
+
+### The generic order-twenty-four table
+
+Over \(\mathbb F_{37}\) take \(E:y^2=x^3+x+36\) and \(R=(4,17)\), with doubled order twenty-four. In the quadratic field \(z^2+33z+2=0\), the point \(B=(8+33z,31+4z)\) gives regular identity transport in residues four and five. In both cases the invariant derivative is nonzero. For residues seven and six the centers are the respective negatives of the centers for four and five, so the normalized recurrence weights coincide. The same simple rank jump occurs in all four residues. The normalizing scalar is one and does not change the identity or the vanishing order. [Simple rank-jump replay](order_twenty_four.py).
+
+The nonzero derivative also shows that generic transport in each of these four residues is nonidentity. With trace two the generic rank is one. The lifted jump gives nonzero torsion in \(Q_j\) for \(j=4,5,6,7\), so duality and the nonpositive degree bounds force both \(\mathcal E_j\) and \(\mathcal E_{23-j}\) to be trivial. The eight initial defects are therefore one on the generic characteristic-zero level and at least one at every admissible target. Indeed the full-square rank-drop condition is closed, and all marked order-forty-eight points lift from the admissible characteristics by étaleness.
+
+For residues five and six the rank-one bound is universal. The centers are \(\pm[11]\alpha\). At the origin the steps at \(i=11,13\) have simple poles and the only intervening step has index twelve. The product of their two leading off-diagonal matrices with the intervening matrix is nonzero because its lower-left entry is one. The origin block at indices \(-1,0,1\) has an invertible first-order coefficient as in the half-period calculation. All other steps are units. The full product has a genuine simple pole, so it is nonidentity at every admissible target. For residues four and seven the pole indices at the origin are nine and fifteen. There are five intervening finite steps, and their product has lower-left entry \((1-q_{11})^2-q_{12}\) since \(q_{11}=q_{13}\) at the origin. To see that this is always nonzero, move \(T=[12]\alpha\) to abscissa zero and scale \(x(\alpha)\) to one. Write the resulting curve as \(y^2=x(x^2+ax+b)\), and let \(x_i=x([i]\alpha)\). Translation by \(T\) gives \(x_{11}=b\), \(x_9=b/x_3\), and \(x_6^2=b\). The last equality follows since \([6]\alpha+T=-[6]\alpha\). Also \(b\ne0,1\). The first exclusion follows from nonsingularity. If \(b=1\), then \(x(\alpha+T)=x(\alpha)\), which contradicts the order of \(\alpha\).
+
+At the origin \(q_{12}=1/x_9\) and
+\[
+ 1-q_{11}=\frac{(1-x_9)(x_2-b)}{(x_2-1)(b-x_9)}.
+\]
+The denominator is nonzero by the orders of the marked multiples. Substituting the addition and doubling formulas, the resultant in \(a\) of the reduced integer numerators of
+\[
+ x_9(1-x_9)^2(x_2-b)^2-(x_2-1)^2(b-x_9)^2,\qquad x_6^2-b
+\]
+is exactly \(2^{216}b^{30}(b-1)^{324}\). All addition and doubling denominators here are units at order twenty-four. This resultant excludes a zero lower-left entry in every admissible characteristic. The same origin block argument therefore proves nonidentity in residues four and seven. All eight rank-one lines in the middle residue pairs are trivial at every target.
+
+Residues zero through three have rank two. At the generic level their initial defects vanish. For the first three this follows from the universal initial formulas. For residue three, the order-forty-eight factor on \(d=0\) is coprime to the third determinant in characteristic 65537 by the exact factor check. An admissible root gives a target with \(\delta_3=0\). A characteristic-zero lift and openness of full rank give the generic vanishing. The dual and half-period formulas now give the table below at the generic level. The only remaining initial-defect question at this doubled order is whether residue three can jump at a special target.
+
+
+At special targets only residues three and fifteen can depart from the generic table. Indeed \(\delta_{20}=2\) generically and hence at every target by upper semicontinuity and the rank-two bound. Thus \(\mathcal E_{20}\) is always trivial and \(\mathcal E_8\) has the fixed half-period splitting \(\mathcal O\oplus\mathcal O(-1)\). The other residues are already fixed by the universal initial formulas, the rank-two half-period calculation, and the rank-one argument above.
+
+In the remaining pair the half-period degree increase forces \(\deg\mathcal E_3\le-1\), while duality with \(\mathcal E_{20}\) gives \(\deg\mathcal E_3\ge-2\). Hence \(\delta_3\) is zero or one and the determinant of \(M_3\) distinguishes them. If it is zero the generic table applies. If it is one, \(\delta_{27}=2\) gives \(\mathcal E_3=\mathcal O\oplus\mathcal O(-2)\) and the generic splitting in residue fifteen, while \(\delta_{27}=3\) gives \(\mathcal E_3=\mathcal O\oplus\mathcal O(-1)\) and \(\mathcal E_{15}=\mathcal O^2\). The two cases follow from the splitting-degree bounds and the half-period degree increase. Thus at any doubled-order-twenty-four target, at most two exact square maps distinguish every possible change to the displayed table.
+
+### An exact order-twenty-four check
+
+Take \(E:y^2=x^3+x+36\) over \(\mathbb F_{37}\) and \(R=(4,17)\). The normalized recurrence certificate over the quartic field defined by \(u^4+u+2\) gives ranks \((2,2,2,2,1,1,1,1,2,2,2,2)\) in the first half period. The initial square defects in residues zero through seven are \((0,0,0,0,1,1,1,1)\). The paired-bundle bounds and half-period modification then give the full slope-one Betti table for this target, with each residue in the order-six formula repeated four times. Equivalently for \(n=24k+j\), \(0\le j<24\), the defects are
 
 | Residue \(j\) | 0–3 | 4–7 | 8–11 | 12–15 | 16–19 | 20–23 |
 |---|---:|---:|---:|---:|---:|---:|

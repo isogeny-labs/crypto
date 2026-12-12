@@ -86,7 +86,7 @@ def negate(point):
     return O if point is O else (point[0], -point[1])
 
 
-def add(left, right):
+def curve_add(left, right, curve_a):
     if left is O:
         return right
     if right is O:
@@ -95,9 +95,13 @@ def add(left, right):
     u, v = right
     if x == u and y == -v:
         return O
-    slope = (3 * x * x + CURVE_A) / (2 * y) if x == u else (v - y) / (u - x)
+    slope = (3 * x * x + curve_a) / (2 * y) if x == u else (v - y) / (u - x)
     out_x = slope * slope - x - u
     return out_x, slope * (x - out_x) - y
+
+
+def add(left, right):
+    return curve_add(left, right, CURVE_A)
 
 
 def multiple(n, point):
@@ -190,6 +194,39 @@ def transport(j, difference, halves):
 
 def compose(left, right):
     return tuple(tuple(sum(left[i][r] * right[r][j] for r in range(2)) for j in range(2)) for i in range(2))
+
+
+def regular_scalar_derivative(field, curve, target, point, order, residue):
+    """Verify regular identity transport and return its invariant derivative."""
+    a, b = curve
+    zero, one = field(0), field(1)
+    x, y = point
+    assert y*y == x*x*x+a*x+b
+    alpha = curve_add(target, target, a)
+    subgroup = [O]
+    for _ in range(order):
+        subgroup.append(curve_add(subgroup[-1], alpha, a))
+    assert subgroup[-1] is O and all(value is not O for value in subgroup[1:-1])
+    assert curve_add(point, point, a) not in subgroup
+    x_alpha, x_center = alpha[0], subgroup[(2*residue+1) % order][0]
+    inverse_alpha = negate(alpha)
+    row0, row1 = [one, zero], [zero, one]
+    derivative0, derivative1 = [zero, zero], [zero, zero]
+    for _ in range(order):
+        x, y = point
+        u, v = curve_add(point, point, a)
+        factors = u-x_center, x-x_alpha, u-x_alpha, x-x_center
+        assert all(value != zero for value in factors)
+        q = factors[0]*factors[1]/(factors[2]*factors[3])
+        # dx/dt = 2y, and doubling multiplies the invariant differential by two.
+        dq = q*(4*v/factors[0]+2*y/factors[1]-4*v/factors[2]-2*y/factors[3])
+        derivative0, derivative1 = (
+            [-c-q*s-dq*r for c, s, r in zip(derivative0, derivative1, row1)], derivative0
+        )
+        row0, row1 = [-c-q*s for c, s in zip(row0, row1)], row0
+        point = curve_add(point, inverse_alpha, a)
+    assert row0 == [one, zero] and row1 == [zero, one]
+    return derivative0, derivative1
 
 
 def regular_cycles(alpha, order):

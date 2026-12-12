@@ -156,46 +156,8 @@ def verify_middle_branch():
 def verify_scalar_fiber():
     prime = 29
     field = fq_default_ctx(modulus=fmpz_mod_poly_ctx(prime)([27, 2, 0, 1]), var="z")
-    zero, one = field(0), field(1)
-    curve_a, curve_b = one, field(28)
-
-    def add(left, right):
-        if left is None or right is None:
-            return right if left is None else left
-        x, y = left
-        u, v = right
-        if x == u and y == -v:
-            return None
-        slope = (3*x*x+curve_a)/(2*y) if x == u else (v-y)/(u-x)
-        out_x = slope*slope-x-u
-        return out_x, slope*(x-out_x)-y
-
-    target = one, one
-    alpha = add(target, target)
-    subgroup = [None]
-    for _ in range(18):
-        subgroup.append(add(subgroup[-1], alpha))
-    assert subgroup[-1] is None and all(point is not None for point in subgroup[1:-1])
     point = field([20, 14, 23]), field([21, 13, 24])
-    x, y = point
-    assert y*y == x*x*x+curve_a*x+curve_b
-    assert add(point, point) not in subgroup
-
-    x_alpha, x_center = alpha[0], subgroup[7][0]
-    inverse_alpha = alpha[0], -alpha[1]
-    identity = ((one, zero), (zero, one))
-    product = identity
-    difference = point
-    for _ in range(18):
-        x = difference[0]
-        twice_x = add(difference, difference)[0]
-        numerator = (twice_x-x_center)*(x-x_alpha)
-        denominator = (twice_x-x_alpha)*(x-x_center)
-        assert numerator != zero and denominator != zero
-        step = ((-one, -numerator/denominator), (one, zero))
-        product = transport.compose(step, product)
-        difference = add(difference, inverse_alpha)
-    assert difference == point and product == identity
+    transport.regular_scalar_derivative(field, (1, 28), (field(1), field(1)), point, 18, 3)
     print("Verified identity transport at a regular residue-three fiber in characteristic 29.")
 
 
