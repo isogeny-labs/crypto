@@ -258,6 +258,13 @@ Here \(F_m\) is obtained by evaluating the generalized Weierstrass division-poly
 
 The product of the four level factors is squarefree in characteristic 65537, by the independent 2,035-point replay in that characteristic. The leading coefficients are units at 65537, so squarefreeness holds over the rationals as well. At an admissible root of a level factor in either characteristic the determinant has a simple zero. Nullity at least two makes all cofactors vanish, which forces the first derivative to vanish. The fourth defect is exactly one at those roots and zero elsewhere on the admissible line. Run `python3 fourth_square.py --integer-line` for the integer proof or `python3 fourth_square.py --tate-line` for the prime-field proof. [Fourth determinant replay](fourth_square.py).
 
+For a bivariate reconstruction, the candidate extends the line product to
+\[
+  2^{2106}3^{879}b^{1577}\Delta_{\mathrm T}(b,d)^{120}
+             \prod_{m\in\{12,24,36,48\}} F_m(b,d),
+\]
+using the same division-polynomial quotients on the whole Tate chart. The determinant has degree bounds \((2078,3026,4701)\) in \(b\), in \(d\), and for weights \((2,1)\). The candidate has corresponding degrees \((1937,660,3874)\). After dividing the difference by the common content \(2^{1422}3^{674}\), the coefficient bound is below \(2^{6152}\), so the direct reconstruction requires 101 primes near \(2^{61}\). Certifying \(b^{1577}\) would leave 525,594 determinant evaluations of size 222 per prime. Certifying the discriminant power as well would reduce the quotient degree bounds to \((261,2546,1067)\) and leave 211,434 evaluations per prime. The discriminant of \(\Delta_{\mathrm T}\) as a quadratic in \(b\) is \((8d+9)^3\), so its branches separate after \(8d+9=s^2\). This parameter supports a local valuation calculation along the singular divisor. These bounds give the size of the proposed bivariate certificate. The factorization above remains verified on \(d=0\). Run `python3 fourth_square.py --bivariate-bounds` to reproduce the estimate. [Replay estimate](fourth_square.py).
+
 ### Translation invariance and doubled order two
 
 For any \(T\in E[2]\), simultaneous translation of the three summands by \(T\) sends sum \(R\) to sum \(R+T\). Translation by \(T\) commutes with negation and induces a projective automorphism of the abscissa line. It also identifies the section planes by a linear isomorphism of the complete linear systems. Consequently the two norm surfaces are identified by a product of projective automorphisms, preserving the twists, row modules and Betti ranks. In particular fixing \([2]R\) fixes the Betti ranks among its lifts. If \(N\) is odd, a lift of order \(N\) can be used by taking \(T=[N]R\).

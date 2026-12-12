@@ -7,8 +7,14 @@ from math import gcd, prod
 
 from flint import fmpz_mat, fmpz_poly, nmod_poly
 
-from first_square import B, ONE, ZERO, multiplication_kernel_constraints, normalize, reduce_by_units
-from third_determinant import determinant_degree_bound, determinant_degree_bounds, specialize
+from first_square import (
+    B, D, DISCRIMINANT_FACTOR, ONE, ZERO,
+    multiplication_kernel_constraints, normalize, reduce_by_units,
+)
+from third_determinant import (
+    crt_primes, determinant_degree_bound, determinant_degree_bounds,
+    determinant_difference_bound, specialize, weighted_degree,
+)
 from third_square import sparse_evaluator
 
 
@@ -69,21 +75,30 @@ def verify_generic_rank(matrix):
     assert gcd(*determinants) == 2**2106 * 3**879
 
 
+def division_step(index, value, b):
+    half = index // 2
+    if index % 2:
+        return value(half+2)*value(half)**3 - value(half-1)*value(half+1)**3
+    dividend = value(half)*(value(half+2)*value(half-1)**2 - value(half-2)*value(half+1)**2)
+    quotient, remainder = divmod(dividend, -b)
+    assert not remainder
+    return quotient
+
+
 @cache
 def division_value(index):
     """Generalized Weierstrass division polynomial at the marked Tate point on d=0."""
     b = fmpz_poly([0, 1])
     if index <= 4:
         return (fmpz_poly([0]), fmpz_poly([1]), -b, -b**3, b**5)[index]
-    half = index // 2
-    if index % 2:
-        return (division_value(half+2)*division_value(half)**3
-                - division_value(half-1)*division_value(half+1)**3)
-    dividend = division_value(half)*(division_value(half+2)*division_value(half-1)**2
-                                    - division_value(half-2)*division_value(half+1)**2)
-    quotient, remainder = divmod(dividend, division_value(2))
-    assert not remainder
-    return quotient
+    return division_step(index, division_value, b)
+
+
+@cache
+def bivariate_division_value(index):
+    if index <= 4:
+        return (ZERO, ONE, -B, -B**3, B**5*(D+1))[index]
+    return division_step(index, bivariate_division_value, B)
 
 
 def primitive_level(index):
@@ -93,6 +108,42 @@ def primitive_level(index):
     assert quotient and not remainder
     valuation = next(i for i, coefficient in enumerate(quotient.coeffs()) if coefficient)
     return fmpz_poly(quotient.coeffs()[valuation:])
+
+
+def bivariate_level(index):
+    value = bivariate_division_value
+    numerator = value(index)*value(index//6)
+    denominator = value(index//2)*value(index//3)*B**(2*index**2//9)
+    quotient, remainder = divmod(numerator, denominator)
+    assert not remainder and specialize(quotient) == primitive_level(index)
+    return quotient
+
+
+def estimate_bivariate_replay(matrix):
+    scales = (2106, 879)
+    b_order = 1577
+    factors = [(B, b_order), (DISCRIMINANT_FACTOR, 120)]
+    factors += [(bivariate_level(order), 1) for order in (12, 24, 36, 48)]
+    weights = ((1, 0), (0, 1), (2, 1))
+    matrix_bounds = tuple(determinant_degree_bound(
+        matrix, lambda entry: weighted_degree(entry, *weight)) for weight in weights)
+    product_degrees = tuple(sum(power*weighted_degree(factor, *weight) for factor, power in factors)
+                            for weight in weights)
+    assert matrix_bounds == (2078, 3026, 4701)
+    assert product_degrees == (1937, 660, 3874)
+    print(f"Determinant degree bounds {matrix_bounds} and candidate product degrees {product_degrees}.")
+    bound, content = determinant_difference_bound(matrix, scales, factors)
+    assert content == (1422, 674) and bound.bit_length() == 6152
+    primes = list(crt_primes(bound))
+    b_degree, d_degree, weight = matrix_bounds
+    short_grid = sum(max(0, min(b_degree-b_order, (weight-2*b_order-d)//2)+1)
+                     for d in range(d_degree+1))
+    nodal_grid = sum(max(0, min(b_degree-b_order-240, (weight-2*b_order-480-d)//2)+1)
+                     for d in range(d_degree-480+1))
+    assert len(primes) == 101 and short_grid == 525594 and nodal_grid == 211434
+    print(f"After removing 2^{content[0]} * 3^{content[1]}, the coefficient bound needs {len(primes)} primes.")
+    print(f"After certifying b^{b_order}, each prime needs {d_degree+1} valuations and {short_grid} evaluations.")
+    print(f"Also certifying the discriminant power would leave {nodal_grid} evaluations per prime.")
 
 
 def verify_tate_line(matrix):
@@ -177,12 +228,15 @@ if __name__ == "__main__":
     line = parser.add_mutually_exclusive_group()
     line.add_argument("--tate-line", action="store_true", help="factor the d=0 determinant modulo 65537")
     line.add_argument("--integer-line", action="store_true", help="factor the d=0 determinant over the integers")
+    line.add_argument("--bivariate-bounds", action="store_true", help="bound a direct bivariate CRT replay")
     args = parser.parse_args()
     matrix = square_rows(residual_matrix())
     if args.tate_line:
         verify_tate_line(matrix)
     elif args.integer_line:
         verify_integer_tate_line(matrix)
+    elif args.bivariate_bounds:
+        estimate_bivariate_replay(matrix)
     else:
         verify_generic_rank(matrix)
         print("Verified the fourth square presentation and generic rank in every admissible characteristic.")

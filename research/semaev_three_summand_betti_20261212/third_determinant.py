@@ -64,6 +64,12 @@ def candidate_factors():
 
 
 def coefficient_difference_bound(matrix):
+    discriminant, *levels = candidate_factors()
+    factors = [(discriminant, 56)] + [(level, 1) for level in levels]
+    return determinant_difference_bound(matrix, (421, 228), factors)
+
+
+def determinant_difference_bound(matrix, scale_powers, factors):
     def coefficient_norm(polynomial):
         return sum(abs(int(value)) for _, value in polynomial.terms())
 
@@ -101,11 +107,11 @@ def coefficient_difference_bound(matrix):
 
     norms = [[coefficient_norm(entry) for entry in row] for row in matrix]
     determinant_bound = min(balanced_hadamard(norms), balanced_hadamard(list(zip(*norms))))
-    discriminant, *levels = candidate_factors()
-    candidate_bound = (2**421 * 3**228 * coefficient_norm(discriminant)**56
-                       * prod(coefficient_norm(factor) for factor in levels))
-    two_order = min(421, determinant_content_order(2))
-    three_order = min(228, determinant_content_order(3))
+    two_power, three_power = scale_powers
+    candidate_bound = 2**two_power * 3**three_power * prod(
+        coefficient_norm(factor)**power for factor, power in factors)
+    two_order = min(two_power, determinant_content_order(2))
+    three_order = min(three_power, determinant_content_order(3))
     content = 2**two_order * 3**three_order
     return (determinant_bound+candidate_bound)//content, (two_order, three_order)
 
@@ -205,10 +211,11 @@ def modular_matrix_evaluator(matrix, prime):
     return evaluate
 
 
-def verify_degree_bounds(matrix, factors):
-    def weighted_degree(polynomial, b_weight, d_weight):
-        return max((b_weight*i + d_weight*j for (i, j), _ in polynomial.terms()), default=-1)
+def weighted_degree(polynomial, b_weight, d_weight):
+    return max((b_weight*i + d_weight*j for (i, j), _ in polynomial.terms()), default=-1)
 
+
+def verify_degree_bounds(matrix, factors):
     weights = ((1, 0), (0, 1), (2, 1))
     bounds = tuple(determinant_degree_bound(matrix, lambda entry: weighted_degree(entry, *w)) for w in weights)
     assert bounds == (565, 989, 1220)
