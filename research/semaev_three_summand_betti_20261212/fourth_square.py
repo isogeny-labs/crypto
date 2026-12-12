@@ -122,31 +122,62 @@ def bivariate_level(index):
     return quotient
 
 
+def verify_level_factors():
+    orders = (12, 24, 36, 48)
+    levels = [bivariate_level(order) for order in orders]
+    prime = 65537
+    line_product = nmod_poly([1], prime)
+    b = nmod_poly([0, 1], prime)
+    for order, level, (b_degree, d_degree), leading in zip(
+        orders, levels, ((4, 6), (16, 24), (36, 54), (64, 96)), (-3, 1, -3, 1)
+    ):
+        assert level.degrees() == (b_degree, d_degree)
+        assert level.content() == 1
+        assert (level-leading*B**b_degree).degrees()[0] < b_degree
+        assert weighted_degree(level, 2, 1) == 2*b_degree
+        specialization = nmod_poly(list(map(int, primitive_level(order).coeffs())), prime)
+        assert specialization.degree() == b_degree
+        line_product *= specialization
+    assert line_product.gcd(line_product.derivative()).degree() == 0
+    assert line_product.gcd(b*(16*b-27)).degree() == 0
+    print("Verified the four primitive level factors and their squarefree line specialization.", flush=True)
+    return levels
+
+
 def estimate_bivariate_replay(matrix):
     scales = (2106, 879)
     b_order = 1577
     factors = [(B, b_order), (DISCRIMINANT_FACTOR, 120)]
-    factors += [(bivariate_level(order), 1) for order in (12, 24, 36, 48)]
-    weights = ((1, 0), (0, 1), (2, 1))
+    factors += [(level, 1) for level in verify_level_factors()]
+    weights = ((1, 0), (0, 1), (2, 1), (3, 1))
     matrix_bounds = tuple(determinant_degree_bound(
         matrix, lambda entry: weighted_degree(entry, *weight)) for weight in weights)
     product_degrees = tuple(sum(power*weighted_degree(factor, *weight) for factor, power in factors)
                             for weight in weights)
-    assert matrix_bounds == (2078, 3026, 4701)
-    assert product_degrees == (1937, 660, 3874)
+    assert matrix_bounds == (2078, 3026, 4701, 6693)
+    assert product_degrees == (1937, 660, 3874, 5811)
     print(f"Determinant degree bounds {matrix_bounds} and candidate product degrees {product_degrees}.")
     bound, content = determinant_difference_bound(matrix, scales, factors)
     assert content == (1422, 674) and bound.bit_length() == 6152
     primes = list(crt_primes(bound))
-    b_degree, d_degree, weight = matrix_bounds
-    short_grid = sum(max(0, min(b_degree-b_order, (weight-2*b_order-d)//2)+1)
-                     for d in range(d_degree+1))
-    nodal_grid = sum(max(0, min(b_degree-b_order-240, (weight-2*b_order-480-d)//2)+1)
-                     for d in range(d_degree-480+1))
-    assert len(primes) == 101 and short_grid == 525594 and nodal_grid == 211434
+    b_degree, d_degree, weight, extra_weight = matrix_bounds
+
+    def grid_size(b_removed, d_removed, weight_removed):
+        return sum(max(0, min(b_degree-b_removed, (weight-weight_removed-d)//2,
+                              (extra_weight-3*b_removed-d)//3)+1)
+                   for d in range(d_degree-d_removed+1))
+
+    short_grid = grid_size(b_order, 0, 2*b_order)
+    level_grid = grid_size(b_order+120, 180, 2*b_order+240)
+    nodal_grid = grid_size(b_order+240, 480, 2*b_order+480)
+    full_grid = grid_size(b_order+360, 660, 2*b_order+720)
+    assert len(primes) == 101 and (short_grid, level_grid, nodal_grid, full_grid) == (
+        521853, 350373, 207693, 93813)
     print(f"After removing 2^{content[0]} * 3^{content[1]}, the coefficient bound needs {len(primes)} primes.")
     print(f"After certifying b^{b_order}, each prime needs {d_degree+1} valuations and {short_grid} evaluations.")
+    print(f"Removing the four proved level factors leaves {level_grid} evaluations per prime.")
     print(f"Also certifying the discriminant power would leave {nodal_grid} evaluations per prime.")
+    print(f"Removing both the level factors and the discriminant power leaves {full_grid} evaluations per prime.")
 
 
 def local_determinant_valuation(matrix, prime, b_value, d_value):
@@ -323,7 +354,11 @@ if __name__ == "__main__":
     line.add_argument("--bivariate-bounds", action="store_true", help="bound a direct bivariate CRT replay")
     line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
     line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
+    line.add_argument("--level-factors", action="store_true", help="verify the four primitive level factors")
     args = parser.parse_args()
+    if args.level_factors:
+        verify_level_factors()
+        raise SystemExit(0)
     if args.nodal_profiles:
         verify_nodal_profiles()
         raise SystemExit(0)
