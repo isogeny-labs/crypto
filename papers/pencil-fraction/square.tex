@@ -1,0 +1,56 @@
+\page{06}
+\head{6. Circuits avoiding the third color}
+Contract all $c$ edges in the planar lift. This is legitimate for
+circuits not crossing them. Each white vertex at $z$ is identified
+with black at $z+e_2$. From the resulting black cells the two
+remaining directions are $e_2$ and $e_2-e_1$, a square grid in
+these coordinates. The dual retaining only these crossings is its
+square dual. Put the marked black vertex at cell zero. Its $b$
+neighbor is white at $-e_1$, its $a$ neighbor white at zero, and
+that neighbor's $b$ partner black at $e_1$. Reading from the first
+white through the marked black gives contracted cells
+$e_2-e_1,0,e_2,e_1$. In axes $e_1-e_2,e_2$ this is the right,
+up, right path below.
+
+\begin{center}
+\begin{tikzpicture}[scale=.83]
+\draw[step=1,gray!45] (0,0) grid (5,4);
+\foreach \x/\y in {1/1,2/1,2/2,3/2}{
+  \fill[teal!14] (\x,\y) rectangle ++(1,1);}
+\draw[ink,very thick] (1.5,1.5)--(2.5,1.5);
+\draw[sea,very thick] (2.5,1.5)--(2.5,2.5);
+\draw[ink,very thick] (2.5,2.5)--(3.5,2.5);
+\foreach \x/\y in {1.5/1.5,2.5/1.5,2.5/2.5,3.5/2.5}{
+  \fill[ink] (\x,\y) circle (.08);}
+\draw[rust,very thick] (1,1)--(3,1)--(3,2)--(4,2)--(4,3)--(2,3)--(2,2)--(1,2)--cycle;
+\node[align=left,anchor=west,text width=5cm] at (5.6,2)
+{\small The four forced cells occupy a $3$ by $2$ box. A shortest enclosing boundary takes ten steps.};
+\end{tikzpicture}
+\end{center}
+
+For length $2n$ the interior cells have bounding dimensions $w,h'$
+with $w+h'\le n$, $w\ge3$ and $h'\ge2$. For $n=5$ only two
+optional cells remain, giving at most four interiors per endpoint.
+For $n=6$ add two placements each of boxes $3$ by $3$ and $4$
+by $2$. This gives $4+2(32+16)=100$. For $n=7,8$ there are at
+most ten and twenty boxes respectively, distributing up to $n-5$
+units among the four margins. Their areas are at most twelve and
+sixteen. A simple boundary is determined by its interior, so
+including both endpoints the counts are at most
+$8,200,5120,163840$ respectively.
+
+For $n\ge9$ count rooted oriented shapes up to translation.
+There are at most $4\cdot3^{2n-3}$ nonreversing prefixes of length
+$2n-2$ and at most two ways to return in two steps from a distinct
+vertex. Divide by $4n$ for the starting point and orientation.
+At most $(w-2)(h'-1)\le(n-3)^2/4$ translations contain the
+specified box. Including both endpoints gives
+$(n-3)^2 3^{2n-3}/n$. Thus the total probability from these short
+circuits is at most
+\[
+ 8r^{10}+200r^{12}+5120r^{14}+163840r^{16}
+ +\sum_{n\ge9}\frac{(n-3)^2}{n}3^{2n-3}r^{2n}
+ \le 23\cdot10^{-8}.
+\]
+The Lean theorem \texttt{FractionBound.square} bounds every tail
+truncation with $n$ in the denominator replaced by nine.

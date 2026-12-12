@@ -1,0 +1,49 @@
+\page{03}
+\head{3. A lower bound that allows early success}
+Expose independent installation tapes with independent constant
+streams. With first coefficients $a\ne b$, the affine change
+$v\mapsto(v-a/2)/(b-a)$ gives sums zero and one. The complete
+two-matchings graph is a path
+$0,1,-1,\ldots,(p-1)/2,-(p-1)/2$ with alternating sums.
+The affine map is uniform over all affine bijections, so the fixed
+labels have uniform distinct positions. Except with probability
+$o(1)$, including repeats, the segment needs at least $p^{2/3}$
+edges of either color. Even granting $\lceil p\sqrt{\log p}\rceil$
+draws on each tape, a list of this size has expected missing count
+at least $p^{2/3-o(1)}$, and variance at most its mean since
+$1-2/p\le(1-1/p)^2$. Chebyshev and Markov on $N$ therefore give
+$\Pp(I<3)=o(1)$ whenever $\E N=O(p)$, uniformly for a common bound.
+
+\head{Two obstructions to finishing with three}
+For a precommitted schedule write $X$ for the sum of the first two
+planned lengths divided by $p$. Grant the full third matching $c$.
+If the first two streams miss all edges incident to $\{s,c-s\}$
+then this pair stays closed. The same holds at $t$. Except with
+probability $O(1/p)$ these are disjoint pairs, with four distinct
+incident coupons in each earlier matching. Indeed collisions require
+$c$ to give a fixed point or direct pair, or $a$ or $b$ to equal
+a sum of two of these four labels, allowing repetitions.
+
+For bounded $X=x$, inclusion-exclusion gives probability at least
+\[
+ 2(1-2/p)^{px}-(1-4/p)^{px}-O(1/p)
+ = D(x)+o(1),\qquad D(x)=2e^{-2x}-e^{-4x}
+\]
+of needing a fourth purchase. This event on the full planned tapes
+excludes earlier success. The error is uniform on compact intervals
+since lengths are independent of the tapes.
+
+For any fixed $M$, $\E N/p\ge\E\min(X,M)-M\Pp(I<3)$.
+Using the fourth-purchase bound on $X\le M$ gives
+\[
+ \liminf F_p\ge 3\lambda+
+ \inf_{x\ge0}\{x+\lambda D(x)\}. \tag{1}
+\]
+Indeed the truncated lower bound takes the minimum with $M$,
+which can be arbitrarily large. It suffices to consider bounded
+bills by §2. This reasoning also covers infinite planned lengths.
+
+For $\lambda\ge50000$, $x\le\log 10$ costs at least
+$0.0199\lambda$. Otherwise $D(x)\ge1.99e^{-2x}$. Minimizing gives
+a lower correction $B(\lambda)=(1+\log(3.98\lambda))/2$,
+also below $0.0199\lambda$ throughout this range.

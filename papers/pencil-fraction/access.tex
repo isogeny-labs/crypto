@@ -1,0 +1,47 @@
+\page{02}
+\head{2. Observations, payment and output}
+Let $p$ tend to infinity through odd primes. Fix different labels
+$s,t\in\F$ before all sampling. Every purchase costs $h\ge1$
+and reveals a fresh independent uniform coefficient $b$. Pay even
+for the first or a repeat. There is no preview, selection or return
+to a previous installation. At the current coefficient each draw
+costs $g\ge1$ and gives $X^2-bX+u$ with fresh independent uniform
+$u$. All old receipts remain usable.
+
+Distinct roots $i,j$ have $i+j=b,\ ij=u$. They earn one row
+$e_i-e_j$ oriented by representative order. Thus each possible
+edge of the matching $x\mapsto b-x$ has a distinct constant and
+probability $1/p$ per draw. The fixed point and nonsplit cases
+earn nothing. Return indices and signs of observed rows and check
+their sum independently against $e_s-e_t$. A path suffices by
+telescoping. A component indicator excludes a disconnected pair.
+A spanning forest gives independent edges by leaf deletion, so
+rank is $p$ minus component count. Full rank first additionally
+requires the whole graph connected.
+
+\head{The two infima}
+Adaptive policies may use all observations and private coins to
+choose the next draw, purchase or stop. A precommitted schedule
+fixes its sequence of lengths independently of observations. Allow
+arbitrary mixtures, zero, infinite and unequal lengths. Either class
+may check and stop early on success. Require almost sure completion,
+paying all failed work. Let $F_p,A_p$ be the respective infima of
+complete expected work divided by $gp$, with $F_p$ for precommitment
+and $A_p$ for adaptation. For purchases $I$ and draws $N$ the input
+contribution is
+\[
+ q\E I+\E N/p,\qquad q=h/(gp)\to\lambda\in(0,\infty).
+\]
+Section 8 adds all local word work. We take $g\to\infty$ unless
+stated otherwise. Limit bounds hold along arbitrary sequences with
+these assumptions. We do not need existence of either optimum or
+convergence of the infima.
+
+\head{A common floor}
+There is at most one way per draw to touch $s$ given the current
+coefficient, so $\E N\ge p$. For bounded normalized bills, §3
+shows $\Pp(I<3)=o(1)$, giving $\liminf A_p\ge3\lambda+1$.
+A shared finite upper bound follows, for example, from three
+fixed long blocks of a large constant times $p$ with retries (§10).
+These statements address one abstract incidence certificate.
+No equivalence to a cryptographic output is assumed.

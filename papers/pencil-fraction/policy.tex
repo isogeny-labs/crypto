@@ -1,0 +1,55 @@
+\page{04}
+\head{4. A policy that extends two short walks}
+Use independent groups of three installations. All thresholds in
+draws are rounded up. Let $m=19/10$ and $r=3/20>e^{-m}$.
+
+\begin{enumerate}
+\item With sum $a$, take at least $mp$ draws and continue until
+the matching edge at each of $s,t$ is present.
+\item With sum $b$, take at least $mp$ draws and continue until
+the matching edges at $s,a-s,t,a-t$ are present.
+\item With sum $c$, test connectivity of the prescribed pair after
+$1.8p$ draws, then at $1.9p$ and every $p/100$ draws thereafter
+up to $24p$, using thresholds measured from the start of this block.
+Stop on success. Otherwise discard the group and start afresh.
+\end{enumerate}
+
+Count required coupons once per block and skip fixed points as
+zero-length stays. No wait can require a nonexistent coupon. The
+second list is known upon purchase of $b$. Repeated purchases
+are charged. Even if an earlier group was unlucky, a fresh group has
+the same success law. No selection of coefficients is involved.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.05]
+\foreach \y/\lab in {0/s,1.55/t}{
+\draw[very thick,ink] (0,\y)--(2,\y);
+\draw[very thick,sea] (2,\y)--(4,\y);
+\draw[very thick,ink] (4,\y)--(6,\y);
+\foreach \x in {0,2,4,6}{\fill[ink] (\x,\y) circle (.07);}
+\node[below] at (2,\y) {$\lab$};
+\node[below] at (4,\y) {$a-\lab$};
+\node[above] at (1,\y) {$b$};
+\node[above,sea] at (3,\y) {$a$};
+\node[above] at (5,\y) {$b$};}
+\end{tikzpicture}
+
+\small The policy secures two $b,a,b$ walks. The third block
+can connect them by any path.
+\end{center}
+
+\head{Cost of waiting for the specified rows}
+For $d$ distinct required coupons the expected excess above
+$M=\lceil mp\rceil$ divided by $p$ equals
+\[
+ \sum_{j=1}^d(-1)^{j+1}\binom dj(1-j/p)^M/j.
+\]
+Indeed sum the inclusion-exclusion probability of an incomplete
+list over all prefix lengths starting at $M$. Waiting is monotone in
+the required set, so extend smaller lists to sizes two and four for
+an upper bound. The limiting sum of both excesses is at most
+$6r-7r^2/2+4r^3/3<0.826$ by dropping the negative fourth term
+and using monotonicity of this polynomial on $[0,r]$.
+Thus the first two blocks together use at most $(4.626+o(1))p$
+draws in expectation. The remaining question is how often another
+group must be purchased.

@@ -1,0 +1,60 @@
+\page{05}
+\head{5. A dependent honeycomb with two marked paths}
+Write $\phi(i,j)=i(b-a)+j(c-a)$. On the integer lattice put a
+black and a white vertex per cell $z=(i,j)$. Join black to white
+in cells $z,z-e_1,z-e_2$ respectively. This is a honeycomb:
+put black at $i(3/2,-\sqrt3/2)+j(3/2,\sqrt3/2)$ with white
+one unit to its right. Label black by $\phi(z)$ and white by
+$a-\phi(z)$. The sums are respectively $a,b,c$.
+
+Take $R=\lceil(\log p)^{10}\rceil$. With exception probability
+$O(R^2/p)$ the kernel has no nonzero period with both coordinates
+at most $100R$ in absolute value, since the differences are
+independent uniform. Then the quotient by the kernel is a torus
+with $p$ faces. Open edges with received coupons and all equal-label
+stays. Open walks project to valid walks by deleting stays.
+Each nonloop coupon opens two edges, one per black endpoint.
+No lift needs to be constructed by the algorithm.
+
+\head{Closed boundaries}
+If the black copies of $s,t$ disconnect, color the cluster of
+the first. Its boundary crosses each hexagon evenly, hence the
+corresponding dual edges form an even graph. Split it into simple
+circuits by tracing unused edges and cutting at repetitions.
+A path between the two black vertices crosses at least one such
+circuit oddly. A circuit of length $\ell<R$ lifts to a planar
+polygon whose disk projects injectively. Each dual step changes cell
+coordinates by at most one, so the period bound ensures closure and
+no identification within the box of width $4R$ containing the disk.
+Odd parity puts an endpoint inside. No open edge can cross the
+circuit, so the entire marked $b,a,b$ walk at that endpoint lies
+inside too. This adapts the contour argument of
+\href{https://www.ihes.fr/~duminil/publi/2017percolation.pdf}{Duminil-Copin, §1, (1.1)}.
+
+Fixing the differences, black labels near each endpoint are its
+label plus fixed offsets. Two different edges of the same color
+have different black endpoints. For them to give the same coupon
+their labels must sum to that color, fixing the uniform $a$.
+Thus except with probability $O(R^4/p)$ no short surrounding
+circuit has a duplicate. We charge all exceptional tapes to failure
+in the bounds, retaining their costs.
+
+\head{Deterministic prefixes}
+Given good coefficients, avoiding $j$ coupons for $M$ draws has
+probability $(1-j/p)^M$. For a short circuit the probability all
+crossed edges are closed is therefore at most the product of
+$e^{-M_i/p}$ per step of color $i$, using deterministic prefixes
+$M_i$ of the three streams. Longer actual prefixes can only help.
+The bounds use no conditioning on observed block lengths.
+
+For long circuits take $d=\lceil(\log p)^2\rceil$. Only $O(d^4)$
+dual starting faces can have a repeated coupon anywhere within
+$d$ steps. For each pair of relative offsets, translating the
+start by field coordinate $x$ adds $x$ to both black labels.
+Duplication fixes $2x$, hence at most one start. A simple circuit
+of length at least $R$ therefore contains a $d$-step section with
+no duplicates since $R\gg d^4$. If every prefix has length at least
+$1.8p$, these sections cost at most $6p5^{d-1}(1/6)^d=o(1)$
+in total by counting nonreversing paths and using $e^{-1.8}<1/6$.
+The degree-seven exponential partial sum at $1.8$ exceeds six
+and at $1.9$ exceeds $20/3$.
