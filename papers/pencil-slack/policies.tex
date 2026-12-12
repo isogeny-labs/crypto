@@ -1,0 +1,42 @@
+\page{09}
+\head{9. Three policies with a common horizon}
+Choose an integer $n$ with $\tau=n/p\in[T+\sigma/3,T+2\sigma/3]$.
+Use integer baselines $m=B+O(1)\ge B$, $f=F+O(1)\ge F$.
+Put $K=\lceil\tau/m\rceil$. Section 13 implements these choices.
+Measure lengths $x,y,z$ in units of $p$ draws and round required
+draw counts up. Always buy three pencils. Give the third the
+balance $z=\tau-x-y$ and check after each $p$ third draws and
+at the end. Stop at a successful check, otherwise fail at the end.
+For analysis only, extend early successes to the horizon.
+
+\head{Independent schedule}
+Take $x=y=\tau/4+\log(1/\sigma)/4+20$ to within upward
+rounding of at most three units each. Thus $z>x$ eventually.
+The fixed extra allowance here pays for small nontriangular circuits.
+
+\head{Two adaptive policies}
+On the full path through an endpoint use either of these walks
+with $k$ steps of color $b$, for $1\le k\le K$:
+\[
+ b,a,b,\ldots,a,b\quad (k-1\text{ steps of }a),
+ \qquad a,b,a,b,\ldots,a,b\quad (k\text{ steps of }a).
+\]
+If $a=b$ or any of the four sides lacks $2K$ steps, use the
+fallback below once known, at cost $O(K/p)$ in probability by §3.
+
+\textbf{Ordinary.} Draw $x=f$ before buying $b$. Take the largest
+$k$ for which at each endpoint some option has all its $a$ edges
+present, using the first option on ties. At $k=1$ the first option
+always qualifies. Fix the chosen walks before any second draw.
+
+\textbf{Preview.} Buy both sums. Use the first option with $k=K$
+at both endpoints. Draw at least $pm$ first receipts and continue
+until all required $a$ edges arrive, with cutoff $\lfloor n/4\rfloor$.
+Use fallback on timeout. On invalid sums or sides take $x=m$.
+
+\textbf{Second block.} Aim to collect all required $b$ edges and
+draw at least $p\max\{m,4+(\tau+10m)/(2k)\}$ receipts.
+Switch as soon as both conditions hold. Limit this block to
+$\lfloor(n-px)/2\rfloor$ draws. On any fallback or timeout
+use that entire second allowance and then proceed to the third.
+In all cases $x\le\tau/4$, $y,z\ge m$ eventually.

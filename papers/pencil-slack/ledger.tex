@@ -1,0 +1,46 @@
+\page{14}
+\head{14. The last block and the complete bill}
+After $r$ full batches of $p$ third draws, reaching another
+batch requires disconnection. Short separating circuits avoiding
+$c$ persist as closed polygons through the end. Their walk and
+exposure bounds in §12 still apply, since the enclosed endpoint
+and its open two-color walk do not change. The total probability
+is $O(\eta\sigma)$ per check. For circuits involving $c$ use
+only deterministic prefixes $m,m,r$ in units of $p$ draws.
+For $r,m\ge b_0$ with $6e^{-b_0/4}<1$, even the two-copy
+estimate reserves $r/4$ from a third edge and leaves
+$b_0\ell/4$ in the exponent. Short circuits contribute
+$O(e^{-r/4})$. All long ones cost $O(p(6e^{-b_0/4})^R)$.
+Sum through $O(L)$ batches, adding bad coefficients each time
+and paying early batches in full. This gives $O(1)$ expected
+searches and $O(p)$ expected third draws.
+
+\head{Local charges}
+Count unit word operations including integer and field arithmetic,
+branches, comparisons, addressing, loads and stores. A word holds
+an address, counter or $O(\log p)$-bit integer. Setup costs $O(p)$.
+Store one square root per square. Check ranges and reject zero
+or nonsquare discriminants $b^2-4u$. Recover and order roots
+$(b\pm\sqrt{b^2-4u})/2$, recheck sum and product and store one
+hit per constant per block with index and both signed arcs.
+Bill all input and repetitions. Traverse the four options by
+involution, checking products and tracking missing coupons with
+flags and counters. This costs $O(K+N)$ after setup.
+
+Breadth first search costs $O(p)$ per check on at most three
+matchings. Follow a simple path and independently reread original
+receipts, verifying indices, roots, signs and every coordinate
+in $O(p)$ work. Peak space including the trace is $O(p+N)$
+words. No private coins are needed in the constructions. Lower
+bounds grant coins for free. All local work on any path is
+$O(pL)=o(gp\sigma)$, fitting the remaining cap and the claimed
+mean precision. No setup is shared. This proves §1.
+
+\head{Full rank first}
+With $d$ untouched labels the decrease per draw is at most two
+with conditional mean at most $d/p$. Thus the potential
+$\sum_{i=1}^d1/(i+1)$ drops by at most $1/p$ in expectation,
+as each lost term is at most $1/d$ for $d>0$.
+Success needs all labels touched, forcing
+$\E N\ge p(1-\eta)\sum_{i=1}^p1/(i+1)$, impossible at this cap.
+A single direct edge suffices for the specified pair at rank one.

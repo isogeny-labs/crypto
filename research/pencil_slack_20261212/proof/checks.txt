@@ -1,0 +1,7 @@
+PASS                     12 thm   0 trusted  research/pencil_slack_20261212/proof/Exposure.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Exposure.witness' depends on axioms: [propext, Quot.sound]
+'Exposure.exposure' depends on axioms: [propext, Quot.sound]
+replaying Exposure with --fresh
+ca4bc3b5690fd4e5073f01331666e70e1d348de887fa34c21580e5f1c2ae0803  Exposure.lean
+leanchecker --fresh -v Exposure exited 0

@@ -1,0 +1,92 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/79ea7b4a3077b5b2fea3cc9b56f8ffef83b5191d/research/pencil_slack_20261212/#1}{#2}}
+\title{One deadline, three sampling rules}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries One deadline, three sampling rules\par}
+\textit{Anonymous\hfill December 2026}
+
+Can a single policy for one synthetic index-calculus certificate
+meet a sharp reliability deadline and keep its low mean cost?
+Adaptive sampling can. Independent schedules pay extra as the
+deadline tightens, even when they can stop early.
+
+\head{1. Joint price theorem}
+Fix two distinct labels in an odd prime field of size $p$.
+A random quadratic pencil costs $h$, each receipt costs $g$,
+and distinct roots give a signed incidence row. Require one
+checked difference of the prescribed labels or explicit failure.
+With natural logarithms and fixed rational $\beta>1,\gamma>0$, put
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad A=\log L,
+ \qquad g\sigma/L\to\infty,
+\]
+\[
+ \eta=q^{-\beta},\qquad T=\beta L+\log 2,\qquad \sigma=A^{-\gamma}.
+\]
+Require failure probability at most $\eta$. Every feasible rule
+needs a cap at least $3h+gp(T-o(\sigma))$. Impose the hard cap
+\[
+ \boxed{3h+gp(T+\sigma)\quad\text{on every history}.}
+\]
+Under §2 access and §§13--14 word prices the optimal unconditional
+mean $W$ satisfies the following, with bounded additive errors in
+the right column. Each upper bound uses one policy for both bills.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{ll}
+\hline
+Information at the first switch & $(W-3h)/(gp)$ up to $O(1)$\\ \hline
+Independent schedule & $(T+\log(1/\sigma))/2$\\
+Ordinary adaptive & $2A-\tfrac32\log A$\\
+Paid preview control & $2A-2\log A$\\ \hline
+\end{tabular}
+\end{center}
+
+The ordinary penalty for leaving before learning the second
+sum survives. The leading $3h$ is common. Full rank first is
+infeasible. This refines the
+\href{https://github.com/isogeny-labs/crypto/pull/7938}{first-order deadline}
+and builds on the
+\href{https://github.com/isogeny-labs/crypto/pull/7947}{uncapped mean}.
+We adapt their lower bounds and geometric lift below.
+The new steps are the residual failure budget in §4 and the
+adaptive circuit estimate in §§11--12. Only the synthetic
+incidence problem is priced here.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Exposure.lean}{Lean proof}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Fresh replay}
+\input{access}
+\input{lower}
+\input{fixed}
+\input{trap}
+\input{deficits}
+\input{unseen}
+\input{combine}
+\input{policies}
+\input{lift}
+\input{exposure}
+\input{failure}
+\input{means}
+\input{ledger}
+\end{document}

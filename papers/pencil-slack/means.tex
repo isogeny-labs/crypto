@@ -1,0 +1,45 @@
+\page{13}
+\head{13. Paying for the switches and precision}
+Before drawing on a tape, specify at most $2K$ required coupons.
+After $pm$ draws, the additional mean wait divided by $p$ is at
+most $2Ke^{-m}=O(1)$ by summing residual waits for missing coupons.
+With preview this applies on each tape separately. The first
+cutoff forces an expensive fallback with probability at most
+$2K e^{-\tau/4+1/p}$ on valid sums. Multiplying by $\tau$
+still gives $o(1)$. Also $4+(\tau+10m)/(2K)\le m$ eventually.
+Thus preview spends at most $2B+O(1)$ on the first two blocks
+in units of $p$ draws, including invalid sides since $LK/p=o(1)$.
+
+\head{Ordinary switching}
+Fix valid first two sums. For $1\le i<K$, if $k\le i$ then at
+some endpoint both options at size $i+1$ lack an $a$ edge.
+The two lists are disjoint of sizes $i,i+1$. Hence
+$\Pp(k\le i)\le2i(i+1)e^{-2f}$ by summing over missing pairs.
+This yields
+\[
+ \E[1/k]-1/K
+ =\sum_{i=1}^{K-1}\frac{\Pp(k\le i)}{i(i+1)}
+ \le 2(K-1)e^{-2f}.
+\]
+The adaptive minimum length exceeds $m$ by at most
+$(\tau+10m)(1/k-1/K)/2$ before rounding. Its mean extra
+cost is $O(LK e^{-2F})=O(1)$. Waiting for required coupons
+adds $O(1)$ as above and truncation only saves draws.
+Thus the first two blocks cost at most $F+B+O(1)$ in these units.
+
+\head{Arithmetic without a logarithm primitive}
+Allow exact comparisons of integer multiples of $gp$ with $h$.
+Find $Q=\lfloor q\rfloor$ by doubling and binary search.
+Then $\log Q=L+O(1/Q)$. Compute logarithms recursively to
+error $O(Q^{-1})$ by scaling into $[1,2]$ and using
+$2\sum_{i\ge0}u^{2i+1}/(2i+1)$ with $u=(v-1)/(v+1)$
+for $\log v$. Take $10$ times the bit length of $Q$ terms.
+The geometric tail is negligible even after scaling by powers
+of two using the same series for $\log 2$. Round intermediate
+values to a grid of step $2^{-2\lceil\log_2(Q+1)\rceil}$.
+Compute $\sigma$ by rational bisection and integer powers to
+the same precision. Use $T+\sigma/2$ to choose $n$ by rounding
+up, adding one before ceilings for $B,F$ and the fixed block
+length in §9. Errors are $o(\sigma)$ before integer rounding.
+These exact rational operations use polynomially many bits and
+steps in $L$, fitting one word per integer and $o(p)$ work.
