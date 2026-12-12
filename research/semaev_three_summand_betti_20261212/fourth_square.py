@@ -259,7 +259,7 @@ def strip_parameter_power(matrix):
     return shifted, exponent
 
 
-def strip_parameter_relations(matrix, relation_degree, *, sparse_only=False):
+def strip_parameter_relations(matrix, relation_degree, *, sparse_only=False, limit=None):
     """Extract parameter powers using relations among the rows at b=0."""
     original = matrix.copy()
     terms = [{(j, int(d)): int(value) for j, entry in enumerate(row)
@@ -337,6 +337,8 @@ def strip_parameter_relations(matrix, relation_degree, *, sparse_only=False):
         powers.append(power)
         content = gcd(*(int(entry.content()) for entry in combined))
         matrix[free_index % size] = [entry//(content*B**power) if entry else ZERO for entry in combined]
+        if len(powers) == limit:
+            break
     return matrix, sum(powers)
 
 
@@ -387,6 +389,45 @@ def nodal_parameter_numerators():
                     +d_numerator**4+8*d_numerator**3)
     assert discriminant == B*(16*s**3+B)
     return b_numerator, d_numerator
+
+
+def nodal_constant_matrix(shifted):
+    # At z=0, substitute the nodal parameterization and clear powers of two.
+    b, d = nodal_parameter_numerators()
+    b = fmpz_poly([b[0, i] for i in range(5)])
+    d = fmpz_poly([d[0, i] for i in range(3)])
+    exponents = {exponent for row in shifted for entry in row for exponent, _ in entry.terms()}
+    scale = max(8*i+3*j for i, j in exponents)
+    b_powers = [b**i for i in range(max(i for i, _ in exponents)+1)]
+    d_powers = [d**j for j in range(max(j for _, j in exponents)+1)]
+    monomials = {(i, j): 2**(scale-8*i-3*j)*b_powers[i]*d_powers[j] for i, j in exponents}
+    matrix = []
+    for row in shifted:
+        entries = [sum((coefficient*monomials[exponent] for exponent, coefficient in entry.terms()),
+                       fmpz_poly()) for entry in row]
+        common = fmpz_poly()
+        for entry in entries:
+            common = common.gcd(entry)
+            if common == 1:
+                break
+        assert common
+        matrix.append([RING.from_dict({(0, i): coefficient for i, coefficient in
+                                      enumerate((entry//common).coeffs()) if coefficient})
+                       for entry in entries])
+    return matrix
+
+
+def verify_nodal_bound(matrix, relations=2):
+    shifted, _ = strip_parameter_power(matrix)
+    constant = nodal_constant_matrix(shifted)
+    # The artificial first jet identifies each exact constant-row relation with
+    # its coefficient vector. The same independent vectors annihilate the
+    # constant term of the actual jet, whose higher coefficients are immaterial.
+    for i, row in enumerate(constant):
+        row[i] += B
+    _, exponent = strip_parameter_relations(constant, 10, sparse_only=True, limit=relations)
+    assert exponent == relations
+    print(f"Verified that the discriminant to power {exponent} divides the fourth determinant.", flush=True)
 
 
 def verify_nodal_profiles():
@@ -515,6 +556,8 @@ if __name__ == "__main__":
     line.add_argument("--bivariate-controls", action="store_true", help="test the proposed product off d=0")
     line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
     line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
+    line.add_argument("--nodal-bound", type=int, nargs="?", const=2, metavar="RELATIONS",
+                      help="verify the requested number of independent nodal relations")
     line.add_argument("--level-factors", action="store_true", help="verify the four primitive level factors")
     line.add_argument("--parameter-bound", action="store_true", help="verify the uniform b-valuation bound")
     parser.add_argument("--relation-degree", type=int, default=0,
@@ -522,6 +565,8 @@ if __name__ == "__main__":
     parser.add_argument("--sparse-relations", action="store_true",
                         help="skip higher-degree candidates whose sparse exact solve fails")
     args = parser.parse_args()
+    if args.nodal_bound is not None and args.nodal_bound < 1:
+        parser.error("require at least one nodal relation")
     if args.level_factors:
         verify_level_factors()
         raise SystemExit(0)
@@ -539,6 +584,8 @@ if __name__ == "__main__":
         verify_bivariate_controls(matrix)
     elif args.local_controls:
         verify_local_controls(matrix)
+    elif args.nodal_bound is not None:
+        verify_nodal_bound(matrix, args.nodal_bound)
     elif args.parameter_bound:
         if args.relation_degree < 0:
             parser.error("relation degree must be nonnegative")
