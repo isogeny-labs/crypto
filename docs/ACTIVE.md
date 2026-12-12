@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Improve both genus-three density bounds with flag corrections (Codex, started 2026-12-12, branch lane/quartic-flags-20261212, draft PR pending)
+- [ ] Improve both genus-three density bounds with flag corrections (Codex, started 2026-12-12, branch lane/quartic-flags-20261212, PR #7937)
 - [x] Integrate S4 fiber interpolation into crypto, ic and the Semaev example (Codex, started 2026-12-12, branch codex/s4-fiber-cli-20261212, PR #7911)
 - [x] Derive split S4 lex interpolation bounds and check the reduced basis in Rust (Codex, started 2026-12-12, branch codex/s4-fiber-lex-20261212, PR #7897)
 - [x] Narrow the height-16 dictionary bounds on K3 fixture 4 (Codex, started 2026-12-12, branch codex/k3-four-20261212, PR #7922)
