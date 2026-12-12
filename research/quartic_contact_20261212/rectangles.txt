@@ -1,0 +1,7 @@
+side 8, max signed numerator 193, area 64, linear control mean 1
+side 16, max signed numerator 131, area 256, linear control mean 1
+side 32, max signed numerator 257, area 1024, linear control mean 1
+side 64, max signed numerator 313, area 4096, linear control mean 1
+side 128, max signed numerator 819, area 16384, linear control mean 1
+side 256, max signed numerator 1088, area 65536, linear control mean 1
+side 512, max signed numerator 2489, area 262144, linear control mean 1
