@@ -1,0 +1,13 @@
+PASS                      6 thm   0 trusted  research/pencil_window_20261212/proof/Window.lean
+'Window.nearPeriods' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Window.cutTest' does not depend on any axioms
+replaying Window with --fresh
+Replay completed
+ok    Window.Path.brecOn  []
+ok    Window.cutTest  []
+ok    Window.includeOld  []
+ok    Window.liftPath  []
+ok    Window.nearPeriods  [propext, Classical.choice, Quot.sound]
+ok    Window.projectPath  []
+audited 6 theorems in [Window]; 0 failing, 0 trusted (native_decide)
+ec0fdd08a736c4a3f88729fa344b518841487392a867800c7768465d2ebbf551  Window.lean

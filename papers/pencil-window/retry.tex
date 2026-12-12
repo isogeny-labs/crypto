@@ -1,0 +1,44 @@
+\page{08}
+\head{8. Accounting for long waits and retries}
+Condition first on different initial coefficients. Through $j=p$
+the sum of conditional tails after $2L$ is
+$(C_G+o(1))\log p$. Indeed §6 is uniform on
+$\log p\le j\le p/\log p$ by the sequential criterion and the
+$O_y(1/j)$ bound handles both omitted ends.
+
+For $p\le j<L$ the total contribution of cuts with positive defect
+is $O_y(1)$ by the last estimate of §5 and the averaged bound at
+$p$. A zero defect means a union of pieces preserved exactly by the
+third reflection. Each union permits at most one such coefficient.
+For fixed cut counts and almost every coupled configuration in §6,
+only coefficients zero and one can preserve any such union eventually.
+Indeed any limiting shift must be zero by absence of other periods.
+Each separated boundary at a cut after $h$ vertices must then pair
+with its opposite boundary. The path prefix of size $h$ is a residue
+interval centered at zero for odd $h$, at $1/2$ for even $h$.
+Its two boundary half-integers sum to zero or one respectively.
+A reflection pairing those two boundary points must have exactly
+that sum. Distinct limiting boundaries are separated, so no other
+pairing is possible. A nonconstant union changes at some such cut.
+
+Adding a complete repeated matching leaves precisely the gaps of the
+other color. Thus the expected number of coefficients giving unavoidable
+failure in this block tends to $2(1-\E e^{-\lambda D/2})$.
+The bound $2^{K+1}$ justifies averaging. Divide by $p$ and sum over
+$L-p$ times. This yields the last coefficient of $\log p$ in §1.
+
+\textbf{After block three.} For a fixed original cut, survival through
+one new full block is at most $1/p+33/[p(e^{L/p}-1)]+e^{-L/(8p)}=o(1)$
+uniformly by §5. Its expected time to a crossing with fresh blocks
+is $O(p)$: sum §5 to $p$, then its positive-defect bound and $1/p$
+through $L$, and restart geometrically. The expected number of surviving
+original cuts after block three is $O_y(1/p)$ by §6's averaged union
+estimate at $p$ (the same sum bounds the count). Crossing every such
+cut suffices. Hence the remaining expected delay is $O_y(1)$.
+
+\textbf{Coincident first coefficients.} With probability $1/p$ the first
+two batches give a single matching, complete except with probability
+$O_y(1/p)$ by the union bound. With a distinct third coefficient
+the path coupon law applies. Both goals then require $(1+o(1))L$
+additional draws in mean, as detailed on the next page. This supplies
+the extra one in §1.

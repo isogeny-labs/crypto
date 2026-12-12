@@ -1,0 +1,47 @@
+\page{04}
+\head{4. Accuracy, dependence and finite prefixes}
+For deterministic accuracy in §3, drop counts above $k_0$. This costs
+at most $\lambda^{k_0+1}/(k_0+1)!$ by the Poisson binomial moment.
+For the retained counts use independent midpoint grids of mesh $1/M$
+for cuts, target positions, shift and the $j$ proposal points.
+Average exactly over grid tuples and coin flips. Couple by rounding.
+The fold is 2-Lipschitz in circle distance, so a comparison can change
+only within $4/M$ of a cut. Target and proposal endpoints each have
+uniform marginals independent of the cuts. A union bound adds at most
+$8 k_0(2+2j)/M$. One may identify pieces by their vectors of sides
+relative to the cuts. This remains valid if rounding coincides on two
+cuts, provided no queried point changes side. Empty rounded pieces
+count as separate for full rank. Alternatively charge all cut ties by
+adding $k_0^2/M$. This is a finite error control, with no efficiency
+claim.
+
+For finite $p$ use the actual labels. For each $b$ define $Q_b$ on
+partitions by giving each matching edge mass $1/p$ and assigning
+the balance to no change. Let $M_d=p^{-1}\sum_b Q_b^d$. For $0\le j<L$
+the exact law at $r' L+j$ is
+$\delta_{\rm singletons}M_L^{r'} M_j$. Thus all integer thresholds,
+including equality cases, have a finite decision rule. Independence
+across blocks justifies the product. The \src{proof/Window.lean}{Lean theorem}
+\texttt{cutTest} proves for arbitrary graphs that one may first
+contract old components. A certificate exists iff no union of old
+components separates the target while avoiding all new bridges.
+
+\head{Why fresh uniform edges give a wrong answer}
+Condition on a single limiting cut at $z\in(0,1)$. For the piece
+$[0,z]$ the lifted set is an arc of length $z$. Its escape probability
+at shift $a$ is
+\[
+ d(a)=\min(z,1-z,\|a\|),
+\]
+where $\|a\|$ is distance to the nearest integer. This follows by
+overlapping an arc with its translate. Averaging gives $z(1-z)$,
+exactly the one-draw probability of a crossing with a fresh shift.
+Yet after two draws failure is $\E(1-d(a))^2$, exceeding
+$(1-\E d(a))^2$ by a strictly positive variance. This applies also
+to a target straddling the cut. Hence even the correct one-step
+transition can give the wrong waiting law.
+
+For every fixed $j$, the same one-cut event has positive probability
+of first connecting on step $j+1$, for both goals. Thus $B_G(j)$
+is strictly increasing. Its convergence to one and the effect of
+large waiting times require tail bounds.

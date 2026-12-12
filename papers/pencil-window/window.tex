@@ -1,0 +1,83 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION SOURCES\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/1c11233956f6691796b5f0a72bc6da2639c5a0d9/research/pencil_window_20261212/#1}{#2}}
+\title{One target at the third pencil}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries One target at the third pencil\par}
+\textit{Anonymous\hfill December 2026}
+
+In a synthetic index-calculus comparison, polynomial receipts give
+signed differences of labels. Near the end of two batches almost all
+possible edges of a spanning path have appeared. A few missing edges
+separate large pieces. How long must one wait for a prescribed
+certificate? The answer depends on whether one budgets for fixed
+confidence or averages over all unfinished histories.
+
+\head{1. Statement}
+Let $p$ tend to infinity through odd primes. Fix distinct labels
+$s,t\in\F$ before sampling. Each block of
+$L=\lfloor p\log p+yp\rfloor$ draws uses a fresh uniform $b\in\F$,
+where $y$ is fixed. Each draw has a fresh uniform $c\in\F$, all
+these choices independent. Two distinct roots $i<j$ of $X^2-bX+c$
+earn the row $e_i-e_j$ in representative order. Other receipts fail.
+Let $T$ be the first attempt when observed rows span $e_s-e_t$, and
+$F$ the first rank $p-1$. We price checked output in §10.
+
+Put $\lambda=e^{-y}$. Choose $G=T$ or $F$. For $T$ put $D=|U-V|$
+for independent uniform points of $[0,1]$, and for $F$ put $D=1$.
+Define
+\[
+ A_G(w)=\E\exp[-\lambda D(1+e^w)/2],\qquad w\ge0.
+\]
+At $2L-\lfloor wp\rfloor$ the limiting success probability is $A_G(w)$.
+At $2L+j$ for fixed integer $j\ge0$ it is the finite-step mixture
+$B_G(j)$ of §3, increasing to one. In particular the excess over
+two blocks is tight, yet its mean grows logarithmically.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{ll}
+\hline
+Quantity & Asymptotic value\\ \hline
+Mean time $\E G$ & $2L-p\int_0^\infty A_G(w)\,dw+o(p)$\\
+Mean excess $\E(G-2L)_+$ & $(C_G+1+2[1-\E e^{-\lambda D/2}]+o(1))\log p$\\
+Limiting failure after $j$ extra draws & $1-B_G(j)\sim C_G/j$ as $j\to\infty$\\ \hline
+\end{tabular}
+\end{center}
+Given $D$, draw $N\sim{\rm Poisson}(\lambda D)$ and write
+$H_i=\sum_{a=1}^i1/a$, $H_0=0$. Then
+$C_T=2\E H_N$ for the target and $C_F=2\E H_N+\lambda^2+2\lambda$
+for full rank. The two mean statements have different precisions.
+The second does not assert a logarithmic remainder in the first.
+
+\small \src{PROTOCOL.md}{Frozen protocol}\quad
+\src{proof/Window.lean}{Lean source}\quad
+\src{proof/README.md}{Formal scope}\quad
+\href{https://github.com/isogeny-labs/crypto/pull/7913}{Earlier study}
+\input{path}
+\input{mixture}
+\input{finite}
+\input{periods}
+\input{tail}
+\input{gaps}
+\input{retry}
+\input{budget}
+\input{cost}
+\end{document}

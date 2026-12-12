@@ -1,0 +1,11 @@
+Title: One target at the third pencil
+Author: Anonymous
+Category: math.PR
+Keywords: polynomial pencils, incidence matrices, dependent sampling, hitting times
+
+For a synthetic polynomial source of signed differences we study the
+transition at a block length p log p plus a fixed multiple of p.
+Two incomplete matchings produce random cuts. A shared third reflection
+yields a finite-step mixture with a heavy tail. We derive distinct
+target and full-rank corrections and account separately for coincident
+coefficients in the mean excess wait.

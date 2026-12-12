@@ -1,0 +1,53 @@
+\page{02}
+\head{2. What remains after two pencils}
+Distinct roots satisfy $i+j=b$ and $ij=c$ by subtraction and substitution.
+Thus fixed $b$ gives a matching of $r=(p-1)/2$ pairs under reflection
+$x\mapsto b-x$, omitting its fixed point. Each pair has a unique
+constant and probability $1/p$ per draw. A double root and nonsplit
+receipts supply no edge. Component indicators annihilate the rows and
+a forest has independent rows by leaf removal. Hence rank equals
+$p$ minus component count, and a path gives the required combination
+by telescoping. A separating component indicator proves impossibility.
+
+The first two coefficients coincide with probability $1/p$. Retain
+this case for §8. Otherwise an affine change normalizes them to $0,1$:
+subtract half the first from each label and divide by the coefficient
+difference. The union path in order is
+\[
+ 0,\ 1,\ -1,\ 2,\ -2,\ \ldots,\ r,\ -r .
+\]
+Its edges alternate sums $1,0$. The random normalization is uniform
+on invertible affine maps, so the two prescribed labels have uniform
+distinct positions, independent of coupon histories in normalized
+coordinates. Indeed constants undergo a bijection in each pencil.
+Normalized later coefficients remain independent uniform.
+
+\head{Missing edges and the target}
+At the stated early budget the two exposures are $L$ and
+$L-\lfloor wp\rfloor$. In a matching exposed for $m$ draws the chance
+that $i$ specified edges are missing is $(1-i/p)^m$. Thus the missing
+count $K_b$ has binomial moments
+$\binom ri(1-i/p)^m$. At $m=p\log p+zp+O(1)$ these tend to
+$(e^{-z}/2)^i/i!$ and are bounded by $c_z^i/i!$ for fixed $z$.
+Expanding the generating function about one gives the Poisson limit.
+The two lists are independent and, given their sizes, are uniform
+subsets of their respective edge parities.
+
+Scale positions by $p$. For bounded counts the missing locations
+converge to independent uniform points by sampling without replacement
+on alternating grids. Thus the two colors give independent Poisson
+point sets of intensities $\lambda/2$ and $\lambda e^w/2$ on the unit
+interval. Together with the independent target positions this specifies
+the joint law. The rank deficit from $p-1$ equals their total count
+$K$ and the target fails iff at least one cut lies between its positions.
+Given distance $D$, the inside and outside counts in each color are
+independent Poisson with means its intensity times $D$ and $1-D$.
+This proves $A_G(w)$. The first matching alone leaves a Poisson
+number of gaps, so replacing it by a complete matching would give
+$\E e^{-\lambda D e^w/2}$, strictly too large for either goal.
+
+All these joint limits are distributional. A repeated coefficient
+can leave order $p$ missing ranks with probability $1/p$. In particular
+the expected rank deficit at $2L$ tends to $\lambda+1/2$, since in
+that case the combined matching misses on average $r(1-1/p)^{2L}$
+of its own edges.

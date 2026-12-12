@@ -1,0 +1,49 @@
+\page{06}
+\head{6. Identifying the tail constant}
+Condition for now on distinct first coefficients and fixed missing
+counts of both colors totaling $k\ge1$. Given these counts, the
+locations are uniform without replacement on the two alternating
+grids. Let $h_p(j)$ denote the resulting failure probability after
+$j$ further attempts. We prove, along every $j\to\infty$, $j=o(p)$,
+\[
+ jh_p(j)\longrightarrow
+ 2\E[H_{N_k}]+{\bf1}_{G=F}\,k(k+1),
+\]
+where $N_k$ is the number of the $k$ limiting cuts separating the
+target, or $k$ for full rank.
+
+Write $m_*$ for the smallest piece size. For $k\le p/8$,
+$\Pp(m_*\le u)\le C(k+1)^2 u/p$ for integers $u\ge1$,
+by checking boundaries and pairs of cuts. For larger $k$ the bound
+is trivial after increasing $C$. Summing §5 over at most $2^{k+1}$
+unions and integrating the spacing bound gives
+\[
+ h_p(j)\le C 2^k(k+1)^2/j,\qquad 1\le j\le p.
+\]
+Indeed the expected exponential of $-jm_* /(8p)$ is bounded by
+integrating its decreasing weight against that distribution bound.
+All such factors in $k$ are harmless since
+$\E\binom Ki\le C_y^i/i!$ by §2, also after adding the colors.
+
+\textbf{Ordinary spacings.} Couple the two grids to uniform cut
+locations by rounding, resampling collisions. Fix a limiting
+configuration with all spacings positive. For almost every such
+configuration the only shift preserving any nontrivial union of
+lifted pieces is zero. Each union is symmetric under negation, so
+preservation by reflection implies a translation period. A nonzero
+period permutes a finite nonempty boundary, hence is rational.
+Distinct boundary points among $\pm z_i/2$ for uniform cuts $z_i$
+almost surely have no rational difference.
+
+Away from zero shift every union therefore has positive minimum
+escape on compact subsets, by continuity. The discrete escape fractions
+converge uniformly to these lengths, by counting intervals with rounded
+endpoints. For sufficiently small $\|a\|$ only neighboring pieces can
+be joined, and each separating boundary has bridge probability
+$\|a\|+O_k(1/p)$. Indeed its two lifted boundaries are displaced by
+the shift, with one outgoing strip of width $\|a\|$; the grid and
+the alternating path change each boundary by at most a constant
+number of labels. At $\|a\|=v/j$ the required $N_k$ boundary counts
+thus converge to independent Poisson variables of mean $v$ by the
+multinomial generating function. Failure tends to
+$1-(1-e^{-v})^{N_k}$.
