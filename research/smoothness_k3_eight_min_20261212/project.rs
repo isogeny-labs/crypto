@@ -32,6 +32,15 @@ fn main() {
             }
         }
     }
+    // The optional discovery model restricts words. It cannot certify a lower bound.
+    let discover = match std::env::args().nth(2).as_deref() {
+        None => false,
+        Some("--discovery") => true,
+        _ => panic!("expected DIR [--discovery]"),
+    };
+    if discover {
+        pairs.clear();
+    }
     pairs.sort_by_key(|&(i, x, y)| std::cmp::Reverse((weights[i], load[x].min(load[y]))));
     for (i, x, y) in pairs {
         if has(&mask[x], i) || has(&mask[y], i) {
@@ -47,8 +56,13 @@ fn main() {
         std::cmp::Reverse(mask[j].iter().map(|n| n.count_ones()).sum::<u32>())
     });
     let mut cols = Vec::<usize>::new();
-    let mut map = sink("map.tsv");
+    let mut map = sink(if discover {
+        "single-map.tsv"
+    } else {
+        "map.tsv"
+    });
     let mut empty = 0;
+    let mut comparisons = 0u64;
     for i in ids {
         let v = &mask[i];
         if *v == [0; 7] {
@@ -57,14 +71,17 @@ fn main() {
         let k = cols
             .iter()
             .copied()
-            .find(|&j| (0..7).all(|a| v[a] & !mask[j][a] == 0))
+            .find(|&j| {
+                comparisons += 1;
+                (0..7).all(|a| v[a] & !mask[j][a] == 0)
+            })
             .unwrap_or_else(|| {
                 cols.push(i);
                 i
             });
         writeln!(map, "{i}\t{k}").unwrap();
     }
-    let mut f = sink("cover.lp");
+    let mut f = sink(if discover { "single.lp" } else { "cover.lp" });
     writeln!(
         f,
         "Minimize\n obj: {}",
@@ -75,7 +92,11 @@ fn main() {
     )
     .unwrap();
     writeln!(f, "Subject To").unwrap();
-    let mut columns = sink("columns.tsv");
+    let mut columns = sink(if discover {
+        "single-columns.tsv"
+    } else {
+        "columns.tsv"
+    });
     for &j in &cols {
         let keys = (0..weights.len())
             .filter(|&i| has(&mask[j], i))
@@ -95,9 +116,15 @@ fn main() {
         )
         .unwrap();
     }
+    if discover {
+        writeln!(f, "Binary").unwrap();
+        for j in &cols {
+            writeln!(f, " x{j}").unwrap();
+        }
+    }
     writeln!(f, "End").unwrap();
     println!(
-        "rows={} empty={empty} retained={}",
+        "rows={} empty={empty} comparisons={comparisons} retained={}",
         weights.len(),
         cols.len()
     );

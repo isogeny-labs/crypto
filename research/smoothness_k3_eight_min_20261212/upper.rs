@@ -103,6 +103,7 @@ fn main() {
     let mut out = String::from("s\tx\ty\th\told\ta\tb\n");
     let mut seen = HashSet::new();
     let mut private = BTreeMap::new();
+    let mut incidence = BTreeMap::<i32, [usize; 2]>::new();
     let mut fixed = 0;
     let mut attempts = 0;
     let mut selected = 0;
@@ -135,8 +136,11 @@ fn main() {
         }
         for j in common {
             private.entry(j).or_insert(i + 1);
+            incidence.entry(j).or_default()[1] += 1 + usize::from(y != 0);
         }
         let word = chosen.unwrap();
+        let slot = word.map(i32::abs).into_iter().max().unwrap();
+        incidence.entry(slot).or_default()[0] += 1 + usize::from(y != 0);
         if word.iter().all(|j| j.abs() >= 15504) {
             repeats += 1;
         }
@@ -186,5 +190,11 @@ fn main() {
     );
     std::fs::write(format!("{d}/selected.tsv"), out).unwrap();
     println!("UPPER slots=13 signed={} fixed={fixed} inspected={attempts} admissible={selected} repeated_top={repeats}",seen.len());
+    let mut counts = String::from("slot\tassigned_signed\tlost_signed\tfirst_lost_orbit\n");
+    for (j, [n, lost]) in incidence {
+        assert!(lost <= n);
+        counts += &format!("{j}\t{n}\t{lost}\t{}\n", private[&j]);
+    }
+    std::fs::write(format!("{d}/impact.tsv"), counts).unwrap();
     println!("PRIVATE {private:?}");
 }

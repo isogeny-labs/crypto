@@ -196,3 +196,60 @@ fn main() {
         println!("Partial subtree check only.");
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn check(proof: &str, k: usize) {
+        let cols = Columns::from([(1, vec![0, 1]), (2, vec![1, 2]), (3, vec![3])]);
+        let mut tree = Tree {
+            cols: &cols,
+            path: BTreeMap::new(),
+            used: BTreeSet::new(),
+            parts: vec![],
+            k,
+        };
+        let mut lines = proof.lines().map(String::from);
+        tree.node(&mut lines, true, &mut Counts::default());
+        assert!(lines.next().is_none());
+    }
+    #[test]
+    fn exhaustive_split() {
+        check("B 1\nL 2 1 3 1\nL 0 4294967295", 2);
+    }
+    #[test]
+    #[should_panic(expected = "unproved leaf")]
+    fn equality_is_insufficient() {
+        check("L 0 7 2 7", 2);
+    }
+    #[test]
+    #[should_panic(expected = "unproved leaf")]
+    fn covered_rows_cannot_pay_again() {
+        check("B 1\nL 0 1 2 1\nL 0 1", 2);
+    }
+    #[test]
+    #[should_panic(expected = "truncated proof")]
+    fn missing_child() {
+        check("B 1\nL 2 1 3 1", 2);
+    }
+    #[test]
+    #[should_panic]
+    fn duplicate_split() {
+        check("B 1\nB 1", 2);
+    }
+    #[test]
+    #[should_panic]
+    fn part_alias() {
+        check("B 1\nP 1\nP 1", 2);
+    }
+    #[test]
+    #[should_panic]
+    fn duplicate_weight() {
+        check("L 0 1 0 2", 1);
+    }
+    #[test]
+    #[should_panic]
+    fn out_of_range_weight() {
+        check("L 0 4294967296", 1);
+    }
+}
