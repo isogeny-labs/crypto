@@ -1,6 +1,6 @@
 # Exact checkpoint tradeoffs for Semaev membership recurrences
 
-**Standing** Written argument. Exact replay and independent review pending. [pcc:unverified]
+**Standing** Written argument and exact producer replay. Independent review and Lean formalization remain pending. [pcc:unverified]
 
 Fix \(m\ge3\), a finite non-2-torsion target on a nonsingular short Weierstrass curve over \(\mathbb F_p\), \(p>3\), and a monic degree-\(b\) base polynomial. Work on the affine chart of the target-conditioned section whose norm has full degree \(m\). Put \(a=b-m\). In the reversed monic quotient recurrence, choose any \(k\) of the \(a\) positive quotient-coefficient indices to retain as variables. Expand the others by direct substitution. Include every retained definition and the \(m\) remainder coordinates in the input.
 
@@ -35,6 +35,18 @@ Let a component have \(t\) unretained indices. Take the first index immediately 
 Let \(h_0=\lfloor D/2\rfloor-1\) and \(h=\lfloor(D-1)/2\rfloor-1\). If a component begins at index 1 it can contain at most \(h_0\) unretained indices. Every component with a retained predecessor can contain at most \(h\). At most \(\lfloor k/m\rfloor\) breaks are possible, giving the claimed capacity bound \(a-k\le h_0+h\lfloor k/m\rfloor\), since \(h_0\ge h\). Conversely fill an initial unsaved run to capacity \(h_0\), then place \(m\) consecutive saved indices before each subsequent unsaved run of capacity \(h\). Stop when all unsaved indices are assigned and put surplus retained positions last. This constructs every admissible \(a,k,D\); when \(h=0\) no further unsaved runs are needed. For \(D=2\) the only feasible case is \(a=0\).
 
 For fixed \(D\), the formula gives \(k\ge m(a-h_0)/(m+h)\), interpreting a negative right-hand side as vacuous. When \(a\) grows there must be at least one retained index, and the system has a degree-three or higher input monomial. At \(m=3\), any full ambient Macaulay slice at a degree covering the inputs therefore has at least \(\binom{k+5}{3}=\Omega(b^3)\) columns. The result leaves structured sparse storage, polynomial row transformations, other auxiliary-state choices, and the actual solving degree open. The width conclusion is for a full ambient slice. It is not a time bound on arbitrary membership solvers.
+
+## Exact replay
+
+The Rust checker expands all checkpoint selections in the fixed synthetic panel and computes the exact maximum degree in the section and checkpoint variables. It compares both the degree for each pattern and the optimum for each cap against the theorem. Its controls use independently computed monic long division and group-law witness enumeration. Given a valid section, perturbing the first retained state makes its defining equation fail. The enumeration is a verifier, outside the input to the tested recurrence. [pcc:unverified]
+
+Across 14 target cases, the checker examines 1,070 checkpoint patterns. At three summands and base size 11, degree 6 requires at least five retained coefficients, and degree 8 requires at least three. The minima are attained for the hit, multi-hit and miss fixtures. The CSV records the optimum for each tested cap. [pcc:unverified] [Fixture fields and sizes](fixtures.csv) · [Replay output](replay.csv).
+
+    rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes replay.rs -o /tmp/semaev-checkpoints
+    /tmp/semaev-checkpoints > /tmp/semaev-checkpoints.csv
+    diff -u replay.csv /tmp/semaev-checkpoints.csv
+
+![Exact checkpoint optima for three summands. Each plotted curve uses one synthetic fixture and every checkpoint pattern was tested.](regularity.svg)
 
 ## Prior art
 
