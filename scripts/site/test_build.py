@@ -166,8 +166,10 @@ class BuildTests(unittest.TestCase):
                 shown_value = re.search(r'<td class="n">([^<]+)&times;', row)
                 self.assertIsNotNone(shown_value)
                 self.assertEqual(float(shown_value.group(1)), point["value"])
-                for text in (point["detail"], point["reference"], point["class"], series["note"]):
+                for text in (point["detail"], point["reference"], point["class"]):
                     self.assertIn(text, html.unescape(row))
+                if series.get("note"):
+                    self.assertIn(series["note"], html.unescape(row))
                 if "unit" in point:
                     self.assertIn(point["unit"], html.unescape(row))
                 self.assertIn(f'href="{point["source"]}"', html.unescape(row))

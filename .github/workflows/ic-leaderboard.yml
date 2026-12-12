@@ -274,9 +274,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - name: Pull store data this workflow reads (tools/artifacts)
         shell: bash
         working-directory: ${{ github.workspace }}
@@ -314,20 +311,6 @@ jobs:
         run: python3 scripts/test_build_ic_leaderboard.py
       - name: This workflow's path filter covers every file the builder reads
         run: python3 scripts/check_ic_leaderboard_paths.py
-      - name: Regenerate leaderboard outputs on dispatch
-        if: github.event_name == 'workflow_dispatch'
-        run: python3 scripts/build_ic_leaderboard.py
-      - name: Upload regenerated leaderboard outputs
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ic-leaderboard-${{ github.sha }}
-          path: |
-            docs/ic/leaderboard.json
-            docs/ic/LEADERBOARD.md
-            docs/ic-leaderboard.html
-          if-no-files-found: error
-          retention-days: 7
       - name: The leaderboard is current with its sources and the ledger
         run: python3 scripts/build_ic_leaderboard.py --check
       - name: The lab browser's index is current with the registry, sessions and rounds (AGENTS.md §7c)
