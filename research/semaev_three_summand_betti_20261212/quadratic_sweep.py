@@ -31,13 +31,18 @@ def order_sixty_factor():
     return [(int(i), int(j), int(c)) for (i, j, _), c in candidates[0].terms()]
 
 
-def has_target_order(b, d, order):
+def short_tate_model(b, d):
     # Convert the marked Tate point to short Weierstrass coordinates.
     a2 = d*d/4-b
     a4 = d*b/2
     x = a2/3
     curve_a = a4-a2*x
-    point = x, -b/2
+    curve_b = b*b/4-a4*x+2*x**3
+    return curve_a, curve_b, (x, -b/2)
+
+
+def has_target_order(b, d, order):
+    curve_a, _, point = short_tate_model(b, d)
 
     @cache
     def multiple(n):

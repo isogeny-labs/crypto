@@ -87,10 +87,14 @@ def verify(prime, curve_a, curve_b, x, y, base, expected_defect):
     print(f"F{prime}, base degree {base}: square rank {rank}/{size}.", flush=True)
 
 
-def sweep(prime, order, bases):
+def marked_tate_parameters(prime, order):
     field = [nmod(i, prime) for i in range(prime)]
-    marked = [(b, d) for b in range(1, prime) for d in range(prime)
-              if DISCRIMINANT_FACTOR(b, d) % prime and has_target_order(field[b], field[d], order)]
+    return [(b, d) for b in range(1, prime) for d in range(prime)
+            if DISCRIMINANT_FACTOR(b, d) % prime and has_target_order(field[b], field[d], order)]
+
+
+def sweep(prime, order, bases):
+    marked = marked_tate_parameters(prime, order)
     print(f"F{prime}: {len(marked)} marked order-{order} points on the Tate chart.", flush=True)
     counts = {base: 0 for base in bases}
     for index, (b, d) in enumerate(marked, start=1):

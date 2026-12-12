@@ -308,6 +308,8 @@ After applying all nine column replacements, the degree-five constant-row system
 
 After these two full row replacements, the degree-six column system has rank 1,541 on 1,554 shifted columns modulo 65,537. Solving and checking each of the thirteen relations over the integers gives thirteen different column replacements. Their leading weights again form a triangular matrix, so they contribute at least thirteen more powers of \(b\). The uniform lower bound is now \(b^{1426}\). [Degree-six valuation replay](fourth_square.py)
 
+The degree-seven constant-row system on that matrix has rank 1,773 on 1,776 shifted rows modulo 65,537. The three remaining multiples have distinct original row indices. The exact solves use 36, 37 and 35 pivot multiples, respectively. Checking every constant coefficient verifies all three relations over the integers. The leading triangular row-replacement determinant gives three more powers of \(b\), so the fourth determinant is uniformly divisible by \(b^{1429}\). Run `python3 fourth_square.py --parameter-bound --relation-degree 7` to replay the extraction. [Degree-seven valuation replay](fourth_square.py)
+
 At \(d=2\) modulo \(2^{61}-1\), the local row calculation gives exact determinant orders 1,577 at \(b=0\) and 120 at both nodal roots \(b=8,3/16\). At each nodal root the successive constant-row nullities are \(64,36,16,4,0\). Replacing rows by nullspace relations with an invertible diagonal minor preserves the determinant up to a unit. Dividing the resulting zero constant rows by the local parameter contributes the next order increment. The final full-rank constant matrix certifies the exact order. At characteristic 65537 the parameter-axis order is 1,577 at \(d=1\) and 1,578 at \(d=3\). The extra power at \(d=3\) is accounted for by \(F_{48}\), which has a simple zero in \(b\) there. The other three primitive factors and \(\Delta_{\mathrm T}\) are units there. These local checks are reproducible with `python3 fourth_square.py --local-controls`. [Local valuation replay](fourth_square.py).
 
 For the generic nodal expansion, set
@@ -1147,7 +1149,22 @@ The exact characteristic-107 square map gives generic \(\delta_7=0\). In residue
 
 The fourth initial defect vanishes at all 360 doubled-order-fifty-four targets in the Tate chart over \(\mathbb F_{11^2}\) and \(\mathbb F_{23^2}\), with 72 and 288 targets respectively. This sweep selects marked points of exact order 108 by the group law and evaluates the 222-row fourth square presentation. Row and column powers of \(b\) can be removed before evaluation because \(b\) is a unit at every enumerated target. Run `python3 quadratic_sweep.py --fourth-order 108 11 23` to replay the calculation. [Quadratic sweep](quadratic_sweep.py)
 
-The initial defects \(\delta_5\) and \(\delta_6\) also vanish at all 162 marked order-108 targets on the Tate chart over \(\mathbb F_{107}\). The remainder-rank replay independently computes the two square maps in base degrees 17 and 20 at every point. Run `python3 initial_row_replay.py --sweep 107 108 17 20` to repeat the finite-field check. [Prime-field rank sweep](initial_row_replay.py)
+### The complete rational order-fifty-four table over \(\mathbb F_{107}\)
+
+Both types of pole coefficient vanish in residues four through eight at all 162 rational marked order-108 Tate targets over \(\mathbb F_{107}\). The finite replay computes the continuants from the short Weierstrass group law. For a regular step at \(P\) and center \(C=[2j+1]\alpha\), the weight is
+\[
+ \frac{(x(P)-x(\alpha))(x(2P)-x(C))}
+ {(x(P)-x(C))(x(2P)-x(\alpha))}.
+\]
+The ratios are invariant under the affine change of abscissa from the normalized chart. At the origin the replay checks the two continuant coordinates against the central weight \((x(T)-x(\alpha))/(x(T)-x(C))\) at \(T=[27]\alpha=(t,0)\). At the odd half it computes the full regular arc from each of the four halves of \(T\), whose abscissae are \(t\pm\sqrt{3t^2+A}\) on the short curve. The two signs of each ordinate give all four halves, which exist over \(\mathbb F_{107^4}\). The existing origin block and even-half checks cover the other arcs. Hence the transport is regular and constant on the complete difference curve. Cyclic conjugation and trace two give identity transport. Run `python3 order_fifty_four_finite.py 107` to check these field identities. [Finite transport replay](order_fifty_four_finite.py)
+
+All five low initial defects vanish at these 162 points. The remainder-rank replay verifies the full ranks in base degrees 14, 17, 20, 23 and 26. Together with the first four universal low residues, the middle-line formula, and the half-period and dual symmetries, this gives the exact table for every \(n=54k+j\) on the rational Tate stratum.
+
+| Residue \(j\) | 0–8 | 9–17 | 18–26 | 27–35 | 36–44 | 45–53 |
+|---|---:|---:|---:|---:|---:|---:|
+| Defect \(\delta_n\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
+
+Run `python3 initial_row_replay.py --sweep 107 108 14 17 20 23 26` to repeat the rank checks. [Prime-field rank sweep](initial_row_replay.py)
 
 ### No slope-one defect at doubled orders fifty-five through fifty-nine
 
