@@ -6,7 +6,10 @@ from functools import reduce
 from flint import fmpz_poly, nmod_poly
 from sympy import isprime
 
-from first_square import B, D, ONE, RING, ZERO, multiplication_kernel_constraints, normalize, prime_to_six, reduce_by_units
+from first_square import (
+    B, DISCRIMINANT_FACTOR, ONE, ORDER_TWELVE_FACTOR, RING, ZERO,
+    multiplication_kernel_constraints, normalize, prime_to_six, reduce_by_units,
+)
 from residue_one import A as TATE_B, B as TATE_D, EllipticFunction
 
 SELECTED_ROWS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 19, 20,
@@ -15,14 +18,6 @@ ROW_BOUNDS = (1, 0, 2, -2, 3, 7, 2, 1, 0, 1, -1, -2, 1, 0, 1, 6, 5, 5, 6, 1, 0,
               -3, -1, 3, 2, 5, 4, 4, 2, 4, 1, 0, 0, -1, 0, 5, 5, 6, 5, 4, 0)
 COLUMN_BOUNDS = (5, 5, 5, 5, 4, 6, 4, 4, 5, 4, 0, 1, 4, 2, 0, 1, 5, 4, 4, 4, 4,
                  5, 6, 3, 4, 5, 5, 4, 5, 2, 3, 5, 6, 7, 2, 3, 6, 3, 4, 4, 5)
-DISCRIMINANT_FACTOR = 16*B**2 - 8*B*D**2 - 36*B*D - 27*B + D**4 + D**3
-ORDER_TWELVE_FACTOR = (
-    3*B**4 - B**3*(D**2 + 11*D + 10) + 10*B**2*(D + 1)**2
-    + B*(D**4 - D**3 - 9*D**2 - 11*D - 4)
-    + D**6 + 6*D**5 + 16*D**4 + 24*D**3 + 21*D**2 + 10*D + 2
-)
-
-
 def order_twenty_four_factor():
     # Complete the square in the Tate equation, then compute [12]R.
     b, d = TATE_B, TATE_D
@@ -39,11 +34,22 @@ def order_twenty_four_factor():
     point = EllipticFunction(0), EllipticFunction(-b, 0, 2)
     twice = add(point, point)
     third = add(twice, point)
+    fourth = add(twice, twice)
     sixth = add(third, third)
-    factors = add(sixth, sixth)[1].even.factor()[1]
+    ordinate = add(sixth, sixth)[1]
+    factors = ordinate.even.factor()[1]
     candidates = [p for p, power in factors if p.degrees()[0] == 16 and power == 1]
     assert len(candidates) == 1
-    return RING.from_dict(candidates[0].to_dict())
+    factor = candidates[0]
+    assert factor.degrees()[2] == 0
+    small_factor = 2*b*b - b*d*d - 5*b*d - 4*b + (d + 1)**2
+    sixfold_factor = EllipticFunction(2*(b - d*d - 3*d - 2)**3)*sixth[1] / EllipticFunction(d + 1)
+    assert fourth[1] == EllipticFunction(-b*small_factor, 0, 2*(d + 1)**3)
+    assert ordinate == (
+        EllipticFunction(-small_factor*factor, 0, 2*(d + 1)**3*(b - d*d - 3*d - 2)**3)
+        / (sixfold_factor*sixfold_factor*sixfold_factor)
+    )
+    return RING.from_dict({(int(i), int(j)): value for (i, j, _), value in factor.terms()})
 
 
 def remove_parameter_units(row):
@@ -72,15 +78,17 @@ def reduced_matrix():
     assert len(remaining) == 41 and len(distinct) == 45
     matrix = [remove_parameter_units([row.get(column, ZERO) for column in remaining]) for row in distinct]
     matrix = list(map(list, zip(*(remove_parameter_units(column) for column in zip(*matrix)))))
+    assert [2*B*entry for entry in matrix[18]] == [first - second for first, second in zip(matrix[17], matrix[16])]
     assert matrix[24] == [B*first - second for first, second in zip(matrix[22], matrix[23])]
+    assert [2*B*entry for entry in matrix[30]] == [first - second for first, second in zip(matrix[29], matrix[28])]
     assert matrix[34] == [first + 2*B*second for first, second in zip(matrix[32], matrix[33])]
     return matrix
 
 
 def evaluate(terms, parameter, polynomial):
-    coefficients = [0] * (1 + max((i for (i, _), _ in terms), default=0))
+    coefficients = [0] * (1 + max((int(i) for (i, _), _ in terms), default=0))
     for (i, j), coefficient in terms:
-        coefficients[i] += int(coefficient)*parameter**int(j)
+        coefficients[int(i)] += int(coefficient)*parameter**int(j)
     return polynomial(coefficients)
 
 

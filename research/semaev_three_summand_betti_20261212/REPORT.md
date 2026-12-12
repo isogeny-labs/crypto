@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through thirty and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The initial defect is classified at every target, and all transport ranks are known at doubled orders twelve and eighteen. Higher initial defects remain open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through thirty and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. All transport ranks are known at doubled orders twelve and eighteen. Their remaining splitting degrees occur only in rank-one residues. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -159,17 +159,31 @@ For doubled order \(N>6\), the denominator is nonzero because it is proportional
 
 For \(6\mid N\), \(N\ge12\), the rank-two formula in residue one and the paired degree bound now give \(\mathcal E_1=\mathcal O(-1)^2\) and \(\mathcal E_{N-2}=\mathcal O^2\). The rank-two half-period modification gives \(\mathcal O\oplus\mathcal O(-1)\) in residues \(h+1\) and \(h-2\). This settles all rank-two splittings at order twelve.
 
-### A full-size minor for the second square map
+### The second square defect at every target
 
-In base degree eight the monomial-preimage construction leaves \(9(3\binom{10}{2}-\binom{11}{2})=720\) columns. Unit elimination removes 679 of them. The remaining equations reduce to 45 rows on 41 columns after removing duplicate rows and dividing row or column factors supported on the discriminant, \(b\), two or three. Of the four rows outside the chosen minor, two are polynomial combinations of its rows. The other two are retained in the residual system.
+In base degree eight the monomial-preimage construction leaves \(9(3\binom{10}{2}-\binom{11}{2})=720\) columns. Unit elimination removes 679 of them. The remaining equations reduce to 45 rows on 41 columns after removing duplicate rows and dividing row or column factors supported on the discriminant, \(b\), two or three. Number the residual rows from zero as in the replay. The four rows outside the chosen minor satisfy
+\[
+ 2b\rho_{18}=\rho_{17}-\rho_{16},\qquad
+ \rho_{24}=b\rho_{22}-\rho_{23},\qquad
+ 2b\rho_{30}=\rho_{29}-\rho_{28},\qquad
+ \rho_{34}=\rho_{32}+2b\rho_{33}.
+\]
+Thus the remaining square matrix detects rank over every admissible target.
 
-Write \(G\) for the first square-map factor above and \(H_{24}\) for the monic degree-sixteen factor in \(b\) of the completed-square ordinate numerator of \([12]R\). The 41-row minor has the following factorization in characteristic 65537:
+Write \(G\) for the first square-map factor above and \(H_{24}\) for the monic degree-sixteen factor in \(b\) of the completed-square ordinate numerator of \([12]R\). The residual determinant is
 \[
  -2^{51}3^{20}b^{70}D_b^{20}G H_{24}.
 \]
-The verifier checks a row and column degree bound of 245 in \(d\) for the selected determinant. Each nonzero entry satisfies \(\deg_d M_{ij}\le a_i+b_j\), and the sum of the bounds is 245. Evaluating at 246 distinct values of \(d\) therefore proves equality as a polynomial in both parameters. The calculation in this characteristic passed. The same verifier can use exact integer-polynomial evaluation in shards to check the characteristic-zero identity. [Second square-map minor replay](second_square.py).
+For an exact proof, use the checked integer row and column bounds \(a_i,b_j\) such that every nonzero entry satisfies \(\deg_d M_{ij}\le a_i+b_j\). Their sum bounds the determinant's degree in \(d\) by 245. The 246 exact integer evaluations at \(-123\le d\le122\) certify equality in both parameters. All four shards passed. The modular calculation in characteristic 65537 independently verifies the same determinant. [Exact second square-map replay](second_square.py).
 
-For targets in characteristic 65537 this certifies \(\delta_2=0\) outside doubled orders six and twelve. At higher orders the denominator of the ordinate of \([12]R\) is regular on the nonsingular Tate family, and \(H_{24}=0\) forces \([12]R\) to be nonzero two-torsion. The lower orders are covered by their universal tables. At doubled order twelve, vanishing of the chosen minor alone does not decide the rank of the remaining rows, so the all-target value of the defect at that order remains open.
+For the torsion interpretation put \(c=d+1\), \(k=b-d^2-3d-2\), and \(J_8=2b^2-bd^2-5bd-4b+c^2\). The chord and tangent formulas give
+\[
+ Y([4]R)=-\frac{b J_8}{2c^3},\qquad
+ Y([12]R)=-\frac{J_8 H_{24}}{2c^3 k^3 G^3}.
+\]
+The replay checks these identities after clearing denominators. If \(N>6\), the factors \(c,k,G,J_8\) are units: the first three otherwise place \([2]R,[3]R,[6]R\) at two-torsion, and the last would place \([4]R\) at two-torsion. Thus \(H_{24}=0\) exactly when \(R\) has order twenty-four in this range. The determinant then gives a nonzero defect and the residue-two transport rank of one bounds that defect by one. The low-order tables give defect one at doubled order six and zero at the other low orders. Therefore \(\delta_2=1\) exactly at doubled orders six and twelve, and it is zero at every other order.
+
+At order twelve this makes \(\mathcal E_2\) and \(\mathcal E_8\) trivial lines. Combined with the first defect and the rank-two half-period formula, the only undetermined order-twelve degree is the remaining rank-one pair in residues three and nine. For every multiple of six from order eighteen onward, residue two has rank two and \(\delta_2=0\). Hence \(\mathcal E_2=\mathcal O(-1)^2\), \(\mathcal E_{N-3}=\mathcal O^2\), and their half-period partners both split as \(\mathcal O\oplus\mathcal O(-1)\). This completes the rank-two splitting data at order eighteen.
 
 ### Translation invariance and doubled order two
 

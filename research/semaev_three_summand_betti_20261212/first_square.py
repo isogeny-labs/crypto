@@ -17,6 +17,12 @@ QUADRICS = (
     {(1, 0, 1): D, (1, 1, 0): 2*ONE, (0, 0, 2): -ONE},
     {(2, 0, 0): ONE},
 )
+DISCRIMINANT_FACTOR = 16*B**2 - 8*B*D**2 - 36*B*D - 27*B + D**4 + D**3
+ORDER_TWELVE_FACTOR = (
+    3*B**4 - B**3*(D**2 + 11*D + 10) + 10*B**2*(D + 1)**2
+    + B*(D**4 - D**3 - 9*D**2 - 11*D - 4)
+    + D**6 + 6*D**5 + 16*D**4 + 24*D**3 + 21*D**2 + 10*D + 2
+)
 
 
 def prime_to_six(number):
@@ -141,13 +147,7 @@ def verify():
     remaining = sorted({column for row in distinct for column in row})
     assert len(remaining) == len(distinct) == 11
     minor = determinant([[row.get(column, ZERO) for column in remaining] for row in distinct])
-    discriminant = 16*B**2 - 8*B*D**2 - 36*B*D - 27*B + D**4 + D**3
-    ordinate_factor = (
-        3*B**4 - B**3*(D**2 + 11*D + 10) + 10*B**2*(D + 1)**2
-        + B*(D**4 - D**3 - 9*D**2 - 11*D - 4)
-        + D**6 + 6*D**5 + 16*D**4 + 24*D**3 + 21*D**2 + 10*D + 2
-    )
-    assert minor == 2**11*3**4*B**12*discriminant**4*ordinate_factor
+    assert minor == 2**11*3**4*B**12*DISCRIMINANT_FACTOR**4*ORDER_TWELVE_FACTOR
 
     # Complete the square at [3]R, then double in the Weierstrass equation.
     # The formulas are represented with their indicated denominators cleared.
@@ -158,7 +158,7 @@ def verify():
     twice_slope_numerator = 6*x3**2 + four_a2*x3 + twice_a4
     x6_numerator = twice_slope_numerator**2 - (8*x3 + four_a2)*twice_y3**2
     twice_y6_numerator = twice_slope_numerator*(4*x3*twice_y3**2 - x6_numerator) - 4*twice_y3**4
-    assert twice_y6_numerator == 4*(D + 1)*ordinate_factor
+    assert twice_y6_numerator == 4*(D + 1)*ORDER_TWELVE_FACTOR
     print("Verified the first square-map determinant and its sixfold ordinate factor")
 
 
