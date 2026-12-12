@@ -37,9 +37,10 @@ impl Case {
         let p=self.p;
         [self.a,self.b,self.c,p*self.b,p*p*self.a,p*p*p].into_iter().fold(1,|u,y|u*x+y)
     }
-    pub fn primes(&self)->Vec<Prime>{
+    pub fn primes(&self)->Vec<Prime>{self.bound(997)}
+    pub fn bound(&self,limit:Z)->Vec<Prime>{
         let mut out=vec![UNIT];
-        for l in 2..=997_i128 {
+        for l in 2..=limit {
             if l==self.p || (2..=l.isqrt()).any(|k|l%k==0){continue;}
             for x in 1..l {
                 let v=self.f(x);
@@ -47,7 +48,8 @@ impl Case {
                 let slope=((self.f(x+l)-v)/l).rem_euclid(l);
                 if slope==0 {continue;}
                 let r=x+l*(-(v/l)*inverse(slope,l)).rem_euclid(l);
-                assert_eq!(self.f(r)%(l*l),0);
+                let p=self.p;
+                assert_eq!([self.a,self.b,self.c,p*self.b,p*p*self.a,p*p*p].into_iter().fold(1,|z,b|(z*r+b)%(l*l)),0);
                 out.push(Prime{l,r});
                 break;
             }

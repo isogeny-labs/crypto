@@ -1,0 +1,3 @@
+p=5 id=100 lower=4 H=3 norm=557 root=167 checks=pass
+p=7 id=105 lower=2 H=1 norm=397 root=63 checks=pass
+p=11 id=656 lower=5 H=4 norm=409 root=152 checks=pass

@@ -1,17 +1,21 @@
-mod ideals;
+pub mod ideals;
 use ideals::*;
 fn main(){
+    let extended=std::env::args().nth(1).as_deref()==Some("extend");
+    let prefix=if extended {"extended"}else{"prime"};
     for p in [5,7,11,13,17] {
+        if extended && p!=17 {continue;}
         let mut csv=String::from("id,H,tried,retained_primes\n");
         let mut stats=[[0_usize;6];2];
         for c in cases(p){
+            if extended && ![229,269,293,310,385,829,1379].contains(&c.id){continue;}
             let g=c.gram();
             let disc=det(g,6);
             let mut reps=vec![];
             let mut tried=0;
             let s=&mut stats[(c.a%2) as usize];
             s[0]+=1;s[1]+=c.h;
-            'next: for left in c.primes(){
+            'next: for left in c.bound(if extended {3001}else{997}){
                 tried+=1;
                 for &right in &reps {
                     let (n,b)=c.basis(left,right);
@@ -29,7 +33,7 @@ fn main(){
             let keys=reps.iter().map(|r|r.l.to_string()).collect::<Vec<_>>().join(" ");
             csv.push_str(&format!("{},{},{tried},{keys}\n",c.id,c.h));
         }
-        std::fs::write(format!("prime{p}.csv"),csv).unwrap();
+        std::fs::write(format!("{prefix}{p}.csv"),csv).unwrap();
         for (i,[total,h,checks,collisions,retained,yes]) in stats.into_iter().enumerate(){
             println!("p={p} parity={i}1 total={total} H_sum={h} pairs={checks} collisions={collisions} retained={retained} forced={yes}");
         }
