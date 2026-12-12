@@ -259,7 +259,7 @@ def strip_parameter_power(matrix):
     return shifted, exponent
 
 
-def strip_parameter_relations(matrix, relation_degree):
+def strip_parameter_relations(matrix, relation_degree, *, sparse_only=False):
     """Extract parameter powers using relations among the rows at b=0."""
     original = matrix.copy()
     terms = [{(j, int(d)): int(value) for j, entry in enumerate(row)
@@ -328,6 +328,8 @@ def strip_parameter_relations(matrix, relation_degree):
             thin = solve(support, [free_index]) if support else None
             combined = combine(free_index, support, [thin[i, 0] for i in range(len(support))])
             if valuation(combined) == 0:
+                if sparse_only:
+                    continue
                 full = solve(pivots, [free_index])
                 combined = combine(free_index, pivots, [full[i, 0] for i in range(len(pivots))])
         power = valuation(combined)
@@ -338,13 +340,14 @@ def strip_parameter_relations(matrix, relation_degree):
     return matrix, sum(powers)
 
 
-def verify_parameter_bound(matrix, relation_degree=0):
+def verify_parameter_bound(matrix, relation_degree=0, *, sparse_only=False):
     shifted, exponent = strip_parameter_power(matrix)
     print(f"Row and column powers give b^{exponent}.", flush=True)
     for degree in range(relation_degree+1):
         while True:
-            shifted, row_power = strip_parameter_relations(shifted, degree)
-            transposed, column_power = strip_parameter_relations(list(map(list, zip(*shifted))), degree)
+            shifted, row_power = strip_parameter_relations(shifted, degree, sparse_only=sparse_only)
+            transposed, column_power = strip_parameter_relations(
+                list(map(list, zip(*shifted))), degree, sparse_only=sparse_only)
             if not (row_power or column_power):
                 break
             exponent += row_power+column_power
@@ -516,6 +519,8 @@ if __name__ == "__main__":
     line.add_argument("--parameter-bound", action="store_true", help="verify the uniform b-valuation bound")
     parser.add_argument("--relation-degree", type=int, default=0,
                         help="maximum d-degree of row relations in the parameter bound")
+    parser.add_argument("--sparse-relations", action="store_true",
+                        help="skip higher-degree candidates whose sparse exact solve fails")
     args = parser.parse_args()
     if args.level_factors:
         verify_level_factors()
@@ -537,7 +542,7 @@ if __name__ == "__main__":
     elif args.parameter_bound:
         if args.relation_degree < 0:
             parser.error("relation degree must be nonnegative")
-        verify_parameter_bound(matrix, args.relation_degree)
+        verify_parameter_bound(matrix, args.relation_degree, sparse_only=args.sparse_relations)
     else:
         verify_generic_rank(matrix)
         print("Verified the fourth square presentation and generic rank in every admissible characteristic.")
