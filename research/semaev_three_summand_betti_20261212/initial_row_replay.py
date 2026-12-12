@@ -3,12 +3,12 @@
 from argparse import ArgumentParser
 
 import numpy as np
-from flint import fmpz_mod_ctx, fmpz_mod_mat, nmod, nmod_mat
+from flint import fmpz_mod_ctx, fmpz_mod_mat, nmod_mat
 from sympy import isprime
 
 from endpoint import exponent_sum, terms
-from first_square import DISCRIMINANT_FACTOR, QUADRICS
-from quadratic_sweep import has_target_order
+from first_square import QUADRICS
+from quadratic_sweep import marked_tate_parameters
 from resolution_witness import column_matrix, kernel, products, tate_parameters
 
 
@@ -85,12 +85,6 @@ def verify(prime, curve_a, curve_b, x, y, base, expected_defect):
     rank, size = square_rank(prime, b, d, base)
     assert size-rank == expected_defect
     print(f"F{prime}, base degree {base}: square rank {rank}/{size}.", flush=True)
-
-
-def marked_tate_parameters(prime, order):
-    field = [nmod(i, prime) for i in range(prime)]
-    return [(b, d) for b in range(1, prime) for d in range(prime)
-            if DISCRIMINANT_FACTOR(b, d) % prime and has_target_order(field[b], field[d], order)]
 
 
 def sweep(prime, order, bases):

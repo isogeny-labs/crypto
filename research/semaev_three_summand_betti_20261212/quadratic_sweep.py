@@ -1,18 +1,19 @@
-"""Check square defects at marked Tate targets over quadratic fields."""
+"""Check square defects at marked Tate targets over finite fields."""
 
 from argparse import ArgumentParser
 from functools import cache
 
 import numpy as np
-from flint import fmpz_mod_poly_ctx, fq_default_ctx, fq_default_poly_ctx, nmod_mat
+from flint import fmpz_mod_poly_ctx, fq_default_ctx, fq_default_poly_ctx, nmod, nmod_mat
 from scipy.sparse import csr_matrix
 from sympy import factorint, isprime
 
 import fourth_square
+from first_square import DISCRIMINANT_FACTOR
 from order_twenty_four import order_forty_eight_factor
 from residue_one import A as TATE_B, EllipticFunction
 from second_square import tate_add
-from third_square import residual_matrix, square_rows
+from third_square import residual_matrix, sparse_evaluator, square_rows
 from transport import curve_add
 
 
@@ -59,6 +60,28 @@ def has_target_order(b, d, order):
 @cache
 def order_prime_divisors(order):
     return tuple(factorint(order))
+
+
+def marked_tate_parameters(prime, order):
+    field = [nmod(i, prime) for i in range(prime)]
+    return [(b, d) for b in range(1, prime) for d in range(prime)
+            if DISCRIMINANT_FACTOR(b, d) % prime and has_target_order(field[b], field[d], order)]
+
+
+def fourth_prime_field_sweep(matrix, primes, order):
+    rows = [[[((int(b), int(d)), int(coefficient)) for (b, d), coefficient in entry.terms()]
+             for entry in row] for row in matrix]
+    size = len(matrix)
+    for prime in primes:
+        marked = marked_tate_parameters(prime, order)
+        evaluate = sparse_evaluator(rows, prime)
+        defects = 0
+        for b, d in marked:
+            reduced = evaluate(b, d)
+            if not reduced.det():
+                defects += 1
+                print(f"Fourth defect {size-reduced.rank()} at p={prime}, b={b}, d={d}.", flush=True)
+        print(f"F{prime}: {defects} fourth defects among {len(marked)} order-{order} Tate points.", flush=True)
 
 
 def sweep(matrix, primes, orders, record_defects=False):
@@ -148,12 +171,20 @@ if __name__ == "__main__":
     modes.add_argument("--fourth", action="store_true", help="check the fourth defect at order 60")
     modes.add_argument("--fourth-order-96", action="store_true", help="check the fourth defect at order 96")
     modes.add_argument("--fourth-order", type=int, help="check the fourth defect at the given marked order")
+    parser.add_argument("--prime-field", action="store_true", help="check fourth defects over the prime fields")
     args = parser.parse_args()
     order = 96 if args.fourth_order_96 else args.fourth_order
     if order is not None and order <= 3:
         parser.error("marked target order must exceed three")
+    if args.prime_field and not (args.fourth or order is not None):
+        parser.error("--prime-field requires a fourth-defect mode")
+    if args.prime_field and any(prime <= 3 or not isprime(prime) for prime in args.prime):
+        parser.error("require primes above three")
     if args.fourth or order is not None:
         matrix = fourth_square.square_rows(fourth_square.residual_matrix())
-        sweep(matrix, args.prime, (order if order is not None else 60,), record_defects=order is not None)
+        if args.prime_field:
+            fourth_prime_field_sweep(matrix, args.prime, order if order is not None else 60)
+        else:
+            sweep(matrix, args.prime, (order if order is not None else 60,), record_defects=order is not None)
     else:
         sweep(square_rows(residual_matrix()), args.prime, (48, 60))

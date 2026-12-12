@@ -5,8 +5,7 @@ from argparse import ArgumentParser
 from flint import fq_default_ctx
 from sympy import isprime
 
-from initial_row_replay import marked_tate_parameters
-from quadratic_sweep import short_tate_model
+from quadratic_sweep import marked_tate_parameters, short_tate_model
 from transport import curve_add
 
 

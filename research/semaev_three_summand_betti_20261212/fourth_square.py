@@ -295,6 +295,16 @@ def strip_parameter_relations(matrix, relation_degree, *, sparse_only=False, lim
         dependent.setdefault(index % size, index)
     free_rows = list(dependent.values())
     solution = solve(pivots, free_rows) if relation_degree < 5 and pivots else None
+    sparse_supports = [[pivot for i, pivot in enumerate(pivots) if reduced[i, free_index]]
+                       for free_index in free_rows] if solution is None else []
+    batch_support = []
+    if sparse_only and len(sparse_supports) > 1:
+        support_union = sorted(set().union(*sparse_supports))
+        largest_support = max(map(len, sparse_supports))
+        # Reuse the exact pivot solve when the candidate supports nearly coincide.
+        if support_union and 10*len(support_union) <= 11*largest_support:
+            batch_support = support_union
+            solution = solve(batch_support, free_rows)
     powers = []
 
     def combine(free_index, support, relation):
@@ -320,11 +330,16 @@ def strip_parameter_relations(matrix, relation_degree, *, sparse_only=False, lim
 
     for k, free_index in enumerate(free_rows):
         if solution is not None:
-            combined = combine(free_index, pivots, [solution[i, k] for i in range(len(pivots))])
+            support = batch_support or pivots
+            relation = [solution[i, k] for i in range(len(support))]
+            if batch_support and any(pivot >= free_index and value
+                                     for pivot, value in zip(support, relation)):
+                continue
+            combined = combine(free_index, support, relation)
         else:
             # The modular support selects a smaller exact solve. Combining the
             # full rows also checks coefficients outside its pivot columns.
-            support = [pivot for i, pivot in enumerate(pivots) if reduced[i, free_index]]
+            support = sparse_supports[k]
             thin = solve(support, [free_index]) if support else None
             combined = combine(free_index, support, [thin[i, 0] for i in range(len(support))])
             if valuation(combined) == 0:
@@ -333,6 +348,8 @@ def strip_parameter_relations(matrix, relation_degree, *, sparse_only=False, lim
                 full = solve(pivots, [free_index])
                 combined = combine(free_index, pivots, [full[i, 0] for i in range(len(pivots))])
         power = valuation(combined)
+        if batch_support and not power:
+            continue
         assert power > 0
         powers.append(power)
         content = gcd(*(int(entry.content()) for entry in combined))

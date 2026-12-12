@@ -314,7 +314,7 @@ The degree-seven constant-row system on that matrix has rank 1,773 on 1,776 shif
 
 The degree-eight row and column systems on this residual matrix have full modular rank. At degree nine the row system has rank 2,215 on 2,220 shifted rows modulo 65,537. Four exact relations, supported on 51, 55, 24 and 24 pivot multiples, replace rows 7, 28, 76 and 85 with the same triangular leading determinant. All four replacements have order one in \(b\), giving uniform divisibility by \(b^{1433}\). A fifth modular dependence was discarded after its sparse solve failed the integer coefficient check. To replay using only relations verified on their sparse supports, run `python3 fourth_square.py --parameter-bound --relation-degree 9 --sparse-relations`. [Polynomial relation replay](fourth_square.py)
 
-The degree-nine column system after those row replacements has rank 2,205 modulo 65,537 on 2,220 shifted columns. Its first six verified relations replace columns 58, 62, 63, 66, 67 and 74 with exact combinations of earlier pivot multiples, contributing at least one power of \(b\) each. Hence \(b^{1439}\) divides the fourth determinant uniformly. In a separate replay, selecting the support at 65,539 recovered the fifth relation in the original row system. Its exact relation uses 407 pivot multiples. [Polynomial relation replay](fourth_square.py)
+The degree-nine column system after those row replacements has rank 2,205 modulo 65,537 on 2,220 shifted columns. Its first ten verified relations replace columns 58, 62, 63, 66, 67, 74, 106, 108, 109 and 110 with exact combinations of earlier pivot multiples, contributing at least one power of \(b\) each. Hence \(b^{1443}\) divides the fourth determinant uniformly. In a separate replay, selecting the support at 65,539 recovered the fifth relation in the original row system. Its exact relation uses 407 pivot multiples. The sparse verifier can share an exact solve across closely overlapping supports while checking each relation and its triangular ordering separately. [Polynomial relation replay](fourth_square.py)
 
 At \(d=2\) modulo \(2^{61}-1\), the local row calculation gives exact determinant orders 1,577 at \(b=0\) and 120 at both nodal roots \(b=8,3/16\). At each nodal root the successive constant-row nullities are \(64,36,16,4,0\). Replacing rows by nullspace relations with an invertible diagonal minor preserves the determinant up to a unit. Dividing the resulting zero constant rows by the local parameter contributes the next order increment. The final full-rank constant matrix certifies the exact order. At characteristic 65537 the parameter-axis order is 1,577 at \(d=1\) and 1,578 at \(d=3\). The extra power at \(d=3\) is accounted for by \(F_{48}\), which has a simple zero in \(b\) there. The other three primitive factors and \(\Delta_{\mathrm T}\) are units there. These local checks are reproducible with `python3 fourth_square.py --local-controls`. [Local valuation replay](fourth_square.py).
 
@@ -1220,6 +1220,16 @@ In residue eight the signed origin and odd-half remainders both vanish at the fo
 ### Rational order-sixty transport in three characteristics
 
 Both pole coefficients vanish in residues four through nine at all rational marked order-120 Tate targets over \(\mathbb F_{113}\), \(\mathbb F_{127}\), and \(\mathbb F_{239}\). The respective counts are 192, 128, and 720. The finite replay runs the same regular-arc formula with half period thirty, and forms the four halves of \(\alpha\) over a quadratic extension by translating \(R\) by the two-torsion subgroup. Together with the universal ranks in residues zero through three and the middle-line calculation, this determines all transport ranks on these rational strata. The initial square maps determine the remaining splitting data there. Repeat the pole checks with `python3 order_fifty_four_finite.py PRIME --order 60` for each prime. [Finite transport replay](order_fifty_four_finite.py)
+
+The initial square maps in base degrees 14, 17 and 20 have full ranks 45, 54 and 63, respectively, at all 192 rational marked order-120 Tate points over \(\mathbb F_{113}\). Hence \(\delta_j=0\) for \(j=4,5,6\) throughout this rational stratum. Their transport has rank two, so the paired splitting and half-period formulas give the following defects for every \(k\ge 0\) and each \(j=4,5,6\).
+
+| Index \(n\) | \(60k+j\) | \(60k+29-j\) | \(60k+30+j\) | \(60k+59-j\) |
+|---|---:|---:|---:|---:|
+| Defect \(\delta_n\) | \(2k\) | \(2k+1\) | \(2k+1\) | \(2k+2\) |
+
+Run `python3 initial_row_replay.py --sweep 113 120 14 17 20` to repeat the exhaustive rank checks. [Initial-rank replay](initial_row_replay.py)
+
+The fourth square presentation is also nonsingular at all 128 rational order-120 points over \(\mathbb F_{127}\) and all 720 over \(\mathbb F_{239}\). Since the rational transport already has rank two, the residue-four formula and its three symmetry partners in the table apply over both fields. Run `python3 quadratic_sweep.py --prime-field --fourth-order 120 127 239` to replay the determinant checks. [Prime-field determinant replay](quadratic_sweep.py)
 
 ### No slope-one defect at doubled order sixty-one
 
