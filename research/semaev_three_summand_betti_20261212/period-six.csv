@@ -1,0 +1,7 @@
+p,a,curve_b,target_x,target_y,base_degree,translation_order,row_degree,dimension,multiplication_rank,generators,syzygies
+7,3,1,2,1,11,6,12,12,0,12,0
+7,3,1,2,1,11,6,13,36,35,1,1
+7,3,1,2,1,14,6,16,15,0,15,0
+7,3,1,2,1,14,6,17,45,44,1,1
+7,3,1,2,1,23,6,28,24,0,24,0
+7,3,1,2,1,23,6,29,72,70,2,2

@@ -12,14 +12,14 @@ fn pow(mut x: i64, mut n: i64, p: i64) -> i64 {
     y
 }
 
-struct Rank {
+pub(crate) struct Rank {
     pivots: Vec<Option<Vec<i64>>>,
-    count: usize,
+    pub(crate) count: usize,
     p: i64,
 }
 
 impl Rank {
-    fn new(width: usize, p: i64) -> Self {
+    pub(crate) fn new(width: usize, p: i64) -> Self {
         Self {
             pivots: vec![None; width],
             count: 0,
@@ -27,7 +27,7 @@ impl Rank {
         }
     }
 
-    fn add(&mut self, mut row: Vec<i64>) {
+    pub(crate) fn add(&mut self, mut row: Vec<i64>) {
         for col in 0..row.len() {
             let factor = row[col];
             if factor == 0 {
@@ -50,9 +50,33 @@ impl Rank {
             }
         }
     }
+
+    #[allow(dead_code)]
+    pub(crate) fn kernel(&self) -> Vec<Vec<i64>> {
+        let width = self.pivots.len();
+        let mut basis = Vec::with_capacity(width - self.count);
+        for free in 0..width {
+            if self.pivots[free].is_some() {
+                continue;
+            }
+            let mut vector = vec![0; width];
+            vector[free] = 1;
+            for col in (0..free).rev() {
+                if let Some(row) = &self.pivots[col] {
+                    let tail = row[1..]
+                        .iter()
+                        .zip(&vector[col + 1..])
+                        .fold(0, |sum, (a, b)| (sum + a * b) % self.p);
+                    vector[col] = (-tail).rem_euclid(self.p);
+                }
+            }
+            basis.push(vector);
+        }
+        basis
+    }
 }
 
-fn monomials(n: usize, d: usize) -> Vec<u64> {
+pub(crate) fn monomials(n: usize, d: usize) -> Vec<u64> {
     assert!(n <= 10 && d < 64);
     fn visit(n: usize, d: usize, j: usize, value: u64, out: &mut Vec<u64>) {
         if j == n - 1 {
@@ -97,7 +121,7 @@ fn kernel_dimension(q: &[Vec<(u64, i64)>], b: usize, e: usize, p: i64) -> usize 
 
 type Point = Option<(i64, i64)>;
 
-fn add(left: Point, right: Point, a: i64, p: i64) -> Point {
+pub(crate) fn add(left: Point, right: Point, a: i64, p: i64) -> Point {
     let (Some((x, y)), Some((u, v))) = (left, right) else {
         return left.or(right);
     };
@@ -114,7 +138,7 @@ fn add(left: Point, right: Point, a: i64, p: i64) -> Point {
     Some((out_x, (slope * (x - out_x) - y).rem_euclid(p)))
 }
 
-fn order(point: Point, a: i64, p: i64) -> usize {
+pub(crate) fn order(point: Point, a: i64, p: i64) -> usize {
     let mut sum = None;
     for n in 1..=(2 * p + 2) as usize {
         sum = add(sum, point, a, p);
@@ -135,7 +159,7 @@ fn multiply(a: &[i64], b: &[i64], p: i64) -> Vec<i64> {
     out
 }
 
-fn norm_quadrics(t: i64, s: i64, a: i64, p: i64) -> Vec<Vec<(u64, i64)>> {
+pub(crate) fn norm_quadrics(t: i64, s: i64, a: i64, p: i64) -> Vec<Vec<(u64, i64)>> {
     // Work with Z=X-t and h=A2*Z^2+A1*Z+B*(y+s).
     let u = 1_u64;
     let v = 1_u64 << 6;
@@ -182,7 +206,7 @@ fn norm_quadrics(t: i64, s: i64, a: i64, p: i64) -> Vec<Vec<(u64, i64)>> {
     q
 }
 
-fn hilbert(r: usize, e: usize, n_order: usize) -> (usize, &'static str) {
+pub(crate) fn hilbert(r: usize, e: usize, n_order: usize) -> (usize, &'static str) {
     let slope2 = 3 * e as i64 + 2 - 4 * r as i64;
     if slope2 < 0 {
         return (0, "negative");
