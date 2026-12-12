@@ -1,0 +1,7 @@
+v=22000/10000 joint rank three and four slack in ppm: 720000, 871523
+v=22017/10000 joint rank three and four slack in ppm: 715920, 867560
+v=22060/10000 joint rank three and four slack in ppm: 705600, 857536
+v=24900/10000 joint rank three and four slack in ppm: 24000, 195496
+delta bound 327883509/1000000000 near eight, transition and short margins > 1183, 117, 3 ppm
+delta bound 327883510/1000000000 near eight, transition and short margins > 1183, 117, 3 ppm
+0.14596140 < b < 0.14596142; both lists and controls pass
