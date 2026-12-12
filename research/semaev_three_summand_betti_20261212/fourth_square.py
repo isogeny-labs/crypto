@@ -436,7 +436,7 @@ def nodal_constant_matrix(shifted):
              for entry in row] for row in zip(*columns)]
 
 
-def verify_nodal_bound(matrix, relations=2):
+def verify_nodal_bound(matrix, relations=2, degree=10):
     shifted, _ = strip_parameter_power(matrix)
     constant = nodal_constant_matrix(shifted)
     # The artificial first jet identifies each exact constant-row relation with
@@ -444,7 +444,7 @@ def verify_nodal_bound(matrix, relations=2):
     # constant term of the actual jet, whose higher coefficients are immaterial.
     for i, row in enumerate(constant):
         row[i] += B
-    _, exponent = strip_parameter_relations(constant, 10, sparse_only=True, limit=relations)
+    _, exponent = strip_parameter_relations(constant, degree, sparse_only=True, limit=relations)
     assert exponent == relations
     print(f"Verified that the discriminant to power {exponent} divides the fourth determinant.", flush=True)
 
@@ -577,6 +577,8 @@ if __name__ == "__main__":
     line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
     line.add_argument("--nodal-bound", type=int, nargs="?", const=2, metavar="RELATIONS",
                       help="verify the requested number of independent nodal relations")
+    parser.add_argument("--nodal-degree", type=int, default=10,
+                        help="maximum parameter degree of nodal relations")
     line.add_argument("--level-factors", action="store_true", help="verify the four primitive level factors")
     line.add_argument("--parameter-bound", action="store_true", help="verify the uniform b-valuation bound")
     parser.add_argument("--relation-degree", type=int, default=0,
@@ -586,6 +588,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.nodal_bound is not None and args.nodal_bound < 1:
         parser.error("require at least one nodal relation")
+    if args.nodal_degree < 0:
+        parser.error("nodal relation degree must be nonnegative")
     if args.level_factors:
         verify_level_factors()
         raise SystemExit(0)
@@ -604,7 +608,7 @@ if __name__ == "__main__":
     elif args.local_controls:
         verify_local_controls(matrix)
     elif args.nodal_bound is not None:
-        verify_nodal_bound(matrix, args.nodal_bound)
+        verify_nodal_bound(matrix, args.nodal_bound, args.nodal_degree)
     elif args.parameter_bound:
         if args.relation_degree < 0:
             parser.error("relation degree must be nonnegative")
