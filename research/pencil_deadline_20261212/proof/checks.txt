@@ -1,0 +1,8 @@
+PASS                     10 thm   0 trusted  research/pencil_deadline_20261212/proof/Deadline.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Deadline.tallyBound' depends on axioms: [propext, Quot.sound]
+'Deadline.one' depends on axioms: [propext, Quot.sound]
+'Deadline.both' depends on axioms: [propext, Quot.sound]
+replaying Deadline with --fresh
+a4c9e79d6aa1958fb8f81f3ce586ee9b839009687d38558d8731ac0b28390e20  Deadline.lean
+leanchecker --fresh -v Deadline exited 0
