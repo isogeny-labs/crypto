@@ -175,7 +175,9 @@ def transport(j, difference, halves):
     alpha = add(R, R)
     center = multiple(2 * j + 1, alpha)
     doubled = add(difference, difference)
-    if center is O:
+    if doubled is O:
+        expected = F(0) if center is O else (difference[0] - alpha[0]) / (difference[0] - center[0])
+    elif center is O:
         expected = (difference[0] - alpha[0]) / (doubled[0] - alpha[0])
     else:
         expected = ((doubled[0] - center[0]) * (difference[0] - alpha[0])) / ((doubled[0] - alpha[0]) * (difference[0] - center[0]))
@@ -276,6 +278,43 @@ def check_zero_center():
     print(f"p=5, residue 2: zero-center recurrence on {len(cycles)} distinct fibers", flush=True)
 
 
+def check_half_period_branch():
+    global P, CURVE_A, CURVE_B, MODULUS_CONSTANT, R
+    P, CURVE_A, CURVE_B, MODULUS_CONSTANT = 7, 3, 1, 1
+    F.inverse.cache_clear()
+    R = F(2), F(1)
+    alpha = add(R, R)
+    subgroup = {multiple(i, alpha) for i in range(6)}
+    field = [F(*coefficients) for coefficients in product(range(P), repeat=4)]
+    roots = {}
+    for y in field:
+        roots.setdefault(y*y, []).append(y)
+    halves = {}
+    for x in field:
+        for y in roots.get(x*x*x + CURVE_A*x + CURVE_B, ()):
+            halves.setdefault(add((x, y), (x, y)), []).append((x, y))
+    for x in field:
+        point = x, F(0)
+        if x*x*x + CURVE_A*x + CURVE_B != 0 or point in subgroup:
+            continue
+        orbit = [add(point, multiple(-i, alpha)) for i in range(6)]
+        ends = [add(R, negate(difference)) for difference in orbit]
+        if all(len(halves.get(end, ())) == 4 for end in ends):
+            break
+    else:
+        raise AssertionError("no split evaluations on the selected branch")
+    identity = ((F(1), F(0)), (F(0), F(1)))
+    for j in (0, 2, 3, 5):
+        product_at_branch = identity
+        transfers = [transport(j, difference, halves[end]) for difference, end in zip(orbit, ends)]
+        for matrix in transfers:
+            product_at_branch = compose(matrix, product_at_branch)
+        assert product_at_branch == identity
+        m0, m1 = transfers[0][1][0], transfers[0][0][1]
+        assert m0 * m1 == 1
+        print(f"p=7, residue {j}: identity transport and antidiagonal branch action")
+
+
 def main():
     cases = (
         (7, 3, 1, 2, 1, 1, (2, 1, 2)),
@@ -286,6 +325,7 @@ def main():
     for case in cases:
         check_case(*case)
     check_zero_center()
+    check_half_period_branch()
 
 
 if __name__ == "__main__":
