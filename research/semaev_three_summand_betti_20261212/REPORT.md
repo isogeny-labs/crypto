@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through thirty and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through thirty and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The initial defect is classified at every target, and all transport ranks are known at doubled orders twelve and eighteen. Higher initial defects remain open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -131,6 +131,33 @@ m_0 & 0
 \end{pmatrix}.
 \]
 The generic rank of \(\mathcal E_j\) is the dimension of the fixed space of the ordered product over the \(N\) translates. This leaves two related questions: evaluate the product in terms of target torsion, and recover the splitting degrees of its fixed-value bundle at the nongeneric fibers.
+
+### The first square defect at every target
+
+Put the target \(R=(0,0)\) in Tate normal form \(y^2-dxy-by=x^3-bx^2\), with \(d=c-1\) and \(b\ne0\). This form is available for a point of order greater than three, by taking its tangent as the horizontal axis and scaling the two nonzero coefficients to a common \(-b\). The norm quadrics in section coordinates \(u,v,w\) are
+\[
+-bd w^2-bvw,\qquad v^2+dvw-buw+bw^2,\qquad 2uv+duw-w^2,\qquad u^2.
+\]
+For \(n=1\), the defect is the dimension of the kernel of the square multiplication map in base degree five. Introduce three degree-four forms per slot and impose that the sum of their products by \(u,v,w\) is zero. This constraint has a basis of differences of monomial preimages, leaving \(6(3\binom{6}{2}-\binom{7}{2})=144\) columns. The remaining equations say that each of the three rows belongs to the norm kernel. Eliminating with 133 pivots of the form \(\pm2^i3^k b^l\) and removing duplicate rows up to admissible units leaves a square matrix of size eleven. Its exact determinant is
+\[
+ 2^{11}3^4 b^{12} D_b^4 G,\qquad D_b=16b^2-8bd^2-36bd-27b+d^4+d^3,
+\]
+where \(b^3D_b\) is the discriminant and
+\[
+\begin{aligned}
+G={}&3b^4-b^3(d^2+11d+10)+10b^2(d+1)^2\\
+&+b(d^4-d^3-9d^2-11d-4)+d^6+6d^5+16d^4+24d^3+21d^2+10d+2.
+\end{aligned}
+\]
+Every pivot and row rescaling used in the replay is invertible at all admissible parameters, so this determinant detects the first defect on the whole nonsingular Tate family. [Universal first square-map replay](first_square.py).
+
+Write \(Y=y-(dx+b)/2\) for the completed-square ordinate. Doubling \([3]R\), which has abscissa \(d+1\), gives
+\[
+ Y([6]R)=\frac{(d+1)G}{2(b-d^2-3d-2)^3}.
+\]
+For doubled order \(N>6\), the denominator is nonzero because it is proportional to \(Y([3]R)\). Also \(d+1\ne0\), since \(Y([2]R)=b(d+1)/2\), and \([6]R\) is neither the origin nor two-torsion. Thus \(G\ne0\) and \(\delta_1=0\). The previously checked low orders give \(\delta_1=1\) at doubled order six and zero at all other orders.
+
+For \(6\mid N\), \(N\ge12\), the rank-two formula in residue one and the paired degree bound now give \(\mathcal E_1=\mathcal O(-1)^2\) and \(\mathcal E_{N-2}=\mathcal O^2\). The rank-two half-period modification gives \(\mathcal O\oplus\mathcal O(-1)\) in residues \(h+1\) and \(h-2\). This settles all rank-two splittings at order twelve.
 
 ### Translation invariance and doubled order two
 
@@ -358,6 +385,18 @@ where \(\partial_P\) is the invariant derivative on the fixed curve. The two col
 
 The rank is also one at order twelve by the residue-two calculation and symmetry, and two at order six by the half-period calculation. Outside multiples of six the trace gives rank zero. Together these give all residue-three ranks, and the paired residues follow by duality and the half period.
 
+
+### The half-period two-torsion center
+
+Suppose \(N=2h\ge6\) with \(h\) odd, and take the middle residue \(j=(h-1)/2\). Its center is \(C=[h]\alpha\), a nonzero two-torsion point. Write \(A(q)=\begin{pmatrix}-1&-q\\1&0\end{pmatrix}\) for a normalized step and use an odd local parameter \(t\) at the origin of \(E_B\). As \(B\) approaches the origin, the weights at \(i=1,-1\) have simple zeros, and have respective linear coefficients \(a,-a\) with \(a\ne0\). The weight at \(i=0\) is \(1+O(t^2)\). The weight at \(i=h\) has a double pole since the denominator contains \(x(B-C)-x(C)\). All other weights are finite units: the doubles are even multiples of \(\alpha\), whereas \(C\) and \(\pm\alpha\) are odd multiples. None of the remaining denominators meets one of these three points.
+
+The three adjacent steps across the origin satisfy
+\[
+ A(q_1)A(q_0)A(q_{-1})=at\begin{pmatrix}1&1\\0&-1\end{pmatrix}+O(t^2).
+\]
+The linear coefficient is invertible. Cut the cycle before this block. Every intervening factor is invertible at the origin except \(A(q_h)\), whose leading double-pole coefficient has rank one. Consequently the whole matrix has a nonzero simple-pole coefficient. Its determinant is one, so it cannot be scalar. In particular whenever the trace is two, this residue has fixed-space dimension one. This applies at doubled orders six, eighteen and thirty.
+
+At order eighteen this settles the remaining transport rank. The first half-period ranks are \((2,2,2,1,1,1,2,2,2)\) for every target. The second half repeats these ranks. The all-target initial defects outside those fixed by the early-square and half-period formulas remain open.
 
 ### Doubled order five
 
