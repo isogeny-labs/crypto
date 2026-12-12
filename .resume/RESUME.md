@@ -100,11 +100,14 @@ pushed) are the durable record.
    When it finishes: the two `disk_backed` identity tests run; if the echelon
    test fails on FILE_SEEN (fixture nq == 0), enlarge the fixture's t.
 2. OOM projection: cell anon peak (~40 GB at the step-25/26 echelon) +
-   tenants (~36 GB) + Shmem 33.5 GB exceeds 91.4 GB with swap full, so the
-   cell will likely OOM in steps 25-33 unless a tenant shrinks. Restart plan
-   is ready at /tmp/opencode/restart_n21_de.sh: guarded release build of the
-   pilot -> stop the old cell -> relaunch with `--disk-echelon target/pkm_diskb`
-   writing NEW evidence files (reuse_t32de.jsonl / rows_t32de.jsonl).
+   tenants (~36 GB) + Shmem 33.5 GB exceeded 91.4 GB with swap full — but at
+   19:10Z both tenants exited (msolve after 4d19h, VLLM), avail jumped to
+   37-40 GB, and the cell now fits its own peak (40 + 33.5 = 73.5 GB). The
+   cell is allowed to run to completion; the restart plan stays as the
+   fallback if a tenant returns: /tmp/opencode/restart_n21_de.sh (guarded
+   release build -> stop the old cell -> relaunch with `--disk-echelon
+   target/pkm_diskb`, NEW evidence files reuse_t32de.jsonl /
+   rows_t32de.jsonl).
 3. Collect the N=21 T=32 cell if it survives: rows.jsonl lands at completion
    (watcher /tmp/opencode/watch_n21.sh exits on rows.jsonl or process death).
 4. Patch the solving degree into note 18.6 and the PR #7809 body.
