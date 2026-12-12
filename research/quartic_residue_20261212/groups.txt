@@ -1,0 +1,5 @@
+all_subgroups=98 selected=10 independent_products=100
+order=6 norm=3 lines=1 quotients=1 groups=4
+order=12 norm=2 lines=1 quotients=1 groups=4
+order=24 norm=1 lines=0 quotients=0 groups=1
+order=48 norm=1 lines=0 quotients=0 groups=1
