@@ -74,7 +74,8 @@ def verify_level(level):
         return min(exponent % period, -exponent % period)
 
     checks = 0
-    for winding in range(level):
+    # Negating the marked point reverses the cycle and preserves its trace.
+    for winding in range(level // 2 + 1):
         alpha_exponent = 3 * winding
         # Galois conjugation and t -> zeta_(3N)^ell t act on the unit exponent
         # by k -> u*k + ell*winding, with u a unit modulo the level.
@@ -85,7 +86,9 @@ def verify_level(level):
         block = 2 * modulus.degree() - 1
         inverse.cache_clear()
         abscissa.cache_clear()
-        for residue in range(1, level // 2 + 1):
+        # At even level the weights agree for j, j+h and h-1-j, where h=N/2.
+        last_residue = (level - 2) // 4 if level % 2 == 0 else level // 2
+        for residue in range(1, last_residue + 1):
             center_multiple = 2 * residue + 1
             if center_multiple % level in (1, level - 1):
                 continue

@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four and thirty. The transport trace is universal at doubled orders two through thirty-two and thirty-seven, and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty and thirty-six. The transport trace is universal at doubled orders two through thirty-seven and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -307,7 +307,7 @@ To evaluate the trace at this cusp, choose \(B\) of valuation strictly between z
 
 The branch theorem makes the trace a rational function of the target parameter alone. It is regular on the open modular curve: at every smooth geometric parameter one may evaluate it on the open set of regular conductor points and compute the trace using evaluation maps of line bundles. Translation of all summands by a 2-torsion point leaves the difference coordinate unchanged and conjugates transport, so this function descends to the curve with level point \(\alpha\). In characteristic zero, it remains to check the cusps of the proper integral modular curve \(X_1(N)\).
 
-Every cusp can be tested with the Tate parameter \(q=t^{3N}\) and level point represented by \(a=\zeta_N^k t^{3m}\) with \(0\le m,k<N\) and \(\gcd(m,k,N)=1\). For each \(m\), a Galois conjugation and a change \(t\mapsto\zeta_{3N}^{\ell}t\) act on \(k\) by \(k\mapsto uk+m\ell\) for \(u\) a unit modulo \(N\). Let \(g=\gcd(m,N)\). When \(g=1\), a change of uniformizer gives \(k=0\). Otherwise \(\gcd(k,g)=1\), so a Galois conjugation gives \(uk=1\bmod g\), and a uniformizer change gives \(k=1\bmod N\). These operations preserve the valuation of the trace. The uniformizer change also changes the representative for \(B\), which is allowed by constancy along the conductor. Hence each winding needs only one unit exponent. More precisely, let \(e\) contain the full powers in \(N\) of the primes dividing \(g\), and choose \(k=N/e\) modulo \(N\). This \(k\) is a unit modulo \(g\), so it is reachable by the same conjugation and uniformizer change. The resulting unit has order \(e\) and the exact calculation uses \(\mathbb Q(\zeta_e)\), which can be smaller than \(\mathbb Q(\zeta_N)\). Choose \(B\) represented by \(t\). At vertex \(i\) its representative is \(w_i=t/a^i\), and the doubled representative is \(w_i^2\). Compute the recurrence weights from the exact Tate abscissa series
+Every cusp can be tested with the Tate parameter \(q=t^{3N}\) and level point represented by \(a=\zeta_N^k t^{3m}\) with \(0\le m,k<N\) and \(\gcd(m,k,N)=1\). For each \(m\), a Galois conjugation and a change \(t\mapsto\zeta_{3N}^{\ell}t\) act on \(k\) by \(k\mapsto uk+m\ell\) for \(u\) a unit modulo \(N\). Let \(g=\gcd(m,N)\). When \(g=1\), a change of uniformizer gives \(k=0\). Otherwise \(\gcd(k,g)=1\), so a Galois conjugation gives \(uk=1\bmod g\), and a uniformizer change gives \(k=1\bmod N\). These operations preserve the valuation of the trace. The uniformizer change also changes the representative for \(B\), which is allowed by constancy along the conductor. Hence each winding needs only one unit exponent. More precisely, let \(e\) contain the full powers in \(N\) of the primes dividing \(g\), and choose \(k=N/e\) modulo \(N\). This \(k\) is a unit modulo \(g\), so it is reachable by the same conjugation and uniformizer change. The resulting unit has order \(e\) and the exact calculation uses \(\mathbb Q(\zeta_e)\), which can be smaller than \(\mathbb Q(\zeta_N)\). Negating the level point reverses the cycle and preserves the trace, so it suffices to keep windings at most \(N/2\). At even levels the weights also coincide for \(j,j+h,h-1-j\), allowing one residue per such class. Choose \(B\) represented by \(t\). At vertex \(i\) its representative is \(w_i=t/a^i\), and the doubled representative is \(w_i^2\). Compute the recurrence weights from the exact Tate abscissa series
 \[
 x(w)=\sum_{\ell\in\mathbb Z}\frac{q^\ell w}{(1-q^\ell w)^2}-2\sum_{\ell\ge1}\frac{\ell q^\ell}{1-q^\ell}.
 \]
@@ -333,7 +333,7 @@ The certificate was checked at every level from two through thirty. Residues wit
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Checks | 650 | 567 | 495 | 1000 | 780 | 825 | 1053 | 1248 | 798 | 1755 |
 
-The reduced replay additionally checks 465 cusp and residue pairs at doubled order thirty-one, 448 at thirty-two, and 666 at thirty-seven. The traces are one, minus one, and one, respectively, in every admissible characteristic. With determinant one, these values exclude fixed vectors and hence all slope-one defects at these three doubled orders.
+The reduced replays also certify doubled orders thirty-one through thirty-seven. At thirty-three, thirty-four and thirty-five the checks cover 528, 510 and 595 cusp and residue pairs, respectively. At thirty-six the reductions to one winding representative per sign and one residue per normalized recurrence leave 152 checks. In every admissible characteristic the trace is two at thirty-six and differs from two at the other five orders, where it excludes slope-one defects.
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -799,3 +799,28 @@ j&0\!-\!4&5\!-\!9&10\!-\!14&15\!-\!19&20\!-\!24&25\!-\!29\\
 \end{array}
 \]
 At special targets only residues three, four, eighteen and nineteen can differ. The generic upper dual bundles in residues twenty-six and twenty-five have two sections, so they are universally trivial by semicontinuity and the rank bound. For each of \(j=3,4\), the determinant test in residue \(j\) and, when positive, the exact check in residue \(j+30\) distinguish the same two possible rank-two changes described at doubled order twenty-four.
+
+
+### Doubled order thirty-six
+
+The residue-four and residue-five products have no poles. The origin check uses the same symmetric path formula as at order thirty, with center \((2j+1)\alpha\) and midpoint \([18]\alpha=T\). At an odd half the two pole pairs are at \(0,1\) and \(18,19\). The first intervening arc has zero weights at \(j+1\) and \(18-j\). The first entry of the intervening regular product applied to \((-1,1)^{\mathsf T}\) vanishes. Translating by \(T\) gives the same conclusion for the other arc.
+
+For the exact odd-half calculation, normalize \(x(T)=0\), \(x(\alpha)=1\), and set \(U=B-[9]\alpha\). Then \([2]U=T+\alpha\) has abscissa \(b\) and ordinate \(-b\,y(\alpha)\). Writing \(s=x(U)\), the duplication formula gives
+\[
+ (s^2-b)^2=4bs(s^2+as+b),\qquad
+ 2b\,y(U)y(\alpha)=2s(s^2+as+b)-(3s^2+2as+b)(s-b).
+\]
+The replay uses the second equation to eliminate the ordinate and the first to reduce the arc product modulo a monic quartic. The level condition is \(x([9]\alpha)^2=b\), since \([9]\alpha\) has order four. Its reduced numerator is divided by the common lower-order factor coming from \(x([3]\alpha)^2=b\), which cannot hold at order thirty-six. Both remainders vanish modulo the remaining level polynomial. Thus the orders of the adjacent pole pairs are compensated by the two arc zeros. The same constancy and conjugation argument as at order thirty makes the product the identity in both residues. [Exact path checks](doubled_thirty_six.py).
+
+The middle residues six through eleven have rank one. For eight and nine this follows from the universal central pole calculation. In residues six and seven the symmetric exterior path has nonzero lower-left coefficient. Its reduced numerator has a unit resultant with the normalized level equation after inverting \(6b(b-1)\). The replay checks each irreducible factor separately. The only resultant factors are powers of \(2,3,b,b-1\). The centers for eleven and ten are the negatives of those for six and seven, so their weights agree. In all six cases the origin block leaves a genuine pole and trace two gives rank one.
+
+On \(y^2=x^3+x+14\) over \(\mathbb F_{61}\) at \(R=(10,29)\), a single regular conductor point gives simple scalar jumps in residues six, seven and eight. The reflected residues have the same jumps. The simple-jump argument then gives the six middle line splittings and their six dual splittings generically. Upper semicontinuity and prime-to-characteristic level lifting carry positivity to every admissible target. The rank-one bounds make all twelve lines universally trivial. [Middle ranks and simple jumps](doubled_thirty_six.py).
+
+The same rational target has \(\delta_3=\delta_4=\delta_5=0\) in the exact square-map replay. This gives generic vanishing for those three defects, while the first three initial defects vanish universally. The generic table at doubled order thirty-six thus repeats each order-six column six times:
+\[
+\begin{array}{c|cccccc}
+j&0\!-\!5&6\!-\!11&12\!-\!17&18\!-\!23&24\!-\!29&30\!-\!35\\
+\delta_{36k+j}&2k&k+1&2k+1&2k+1&k+1&2k+2 .
+\end{array}
+\]
+At special targets only residues \(3,4,5,21,22,23\) could differ. For \(j=3,4,5\) the generic dual bundle in residue \(35-j\) is trivial everywhere by upper semicontinuity and the rank-two bound. The half-period partner on that side is therefore fixed as well. The initial check in residue \(j\) and, when positive, the check in \(j+36\) distinguish the two possible rank-two changes described at doubled order twenty-four.
