@@ -341,16 +341,29 @@ def verify_local_controls(matrix):
         print(f"Verified valuation {valuation} at b={b_value}, d={d_value} modulo {prime}.", flush=True)
 
 
+def nodal_parameter_numerators():
+    """Return numerators of b=(L(s)+z)/256 and d=D(s)/8."""
+    s = D
+    d_numerator = s*s-9
+    b_numerator = s**4+8*s**3+18*s*s-27
+    # In the substitution B represents z. The relation is 4096 times Delta.
+    shifted = b_numerator+B
+    discriminant = (shifted**2-(2*d_numerator**2+72*d_numerator+432)*shifted
+                    +d_numerator**4+8*d_numerator**3)
+    assert discriminant == B*(16*s**3+B)
+    return b_numerator, d_numerator
+
+
 def verify_nodal_profiles():
     prime = 65537
+    b_numerator, d_numerator = nodal_parameter_numerators()
 
     def verify_matrix(index, matrix):
         expected = [4*k*k for k in range(index, -1, -1)]
         for s in (5, 7):
-            d_value = (s*s-9)//8
+            d_value = int(d_numerator(0, s))//8
             for sign in (1, -1):
-                b_value = ((8*d_value*d_value+36*d_value+27+sign*s**3)
-                           * pow(32, -1, prime) % prime)
+                b_value = int(b_numerator(0, sign*s))*pow(256, -1, prime) % prime
                 assert DISCRIMINANT_FACTOR(b_value, d_value) % prime == 0
                 valuation, nullities = local_determinant_valuation(matrix, prime, b_value, d_value)
                 assert nullities == expected and valuation == sum(expected)
