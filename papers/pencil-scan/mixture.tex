@@ -1,0 +1,43 @@
+\page{26}
+\head{26. A limit to the high-probability statement}
+The expectation and worst-case order in §1 does not imply
+a universal fixed multiple of that order with probability tending
+to one. Even for a single eligible family the multiple may have
+to depend on the chosen tail probability.
+
+\head{Spend a random amount on the first block}
+Before sampling, toss private fair coins. Let $a_0$ count the
+initial heads, stopping after the first tail or at
+$M=\lfloor\log_2 J\rfloor$ heads, where $J$ is from §23.
+Pay for generating and reading the coins and storing the
+counter. Use §25 with this $a_0$. Then $M=O(A)$ tends to
+infinity, $\E a_0\le1$ and all extra local work fits §23.
+The counter fits in one word, included in the switch state.
+
+The estimates are uniform through this cutoff. Indeed
+$f=O(A)$ still gives $pf<n/4$. The first timeout, the second
+cutoff and the contour estimates use the same inequalities.
+Increasing $f$ can only reduce the extra waits bounded in §22.
+Since $e^M$ grows at most polynomially in $L$, overflow is
+still $o(\eta\delta/L)$ uniformly. For $a_0\le M$ the Taylor
+tail for $e^{a_0}$ after $P$ terms is bounded by
+$2(eM/P)^P$ eventually, using $P=\Theta(L)$ and the factorial
+bound $P!\ge(P/e)^P$. Thus the same rounding suffices. Average
+the mean bound and increase the fixed allowance by a constant.
+The deadline and failure bounds hold even conditional on the coins.
+
+\head{A fixed small probability remains}
+For any fixed integer $j\ge0$ we eventually have $M>j$, and
+\[
+ \Pp(a_0=j)=2^{-j-1},\qquad
+ S\le C_2 e^{-j}p\mu\log(1/\mu)\quad\text{on this event},
+\]
+with $C_2$ independent of $j$ for sufficiently large $p$
+depending on $j$. For every proposed positive multiple, choose
+$j$ so large that $C_2e^{-j}$ is smaller. The probability of
+going below that multiple stays positive. This is consistent
+with §15's quantile and exponent bounds.
+
+The separation is confined to memory carried from one block
+to the next. Neither a reduction in total work against a generic
+algorithm nor a claim about cryptographic instances follows.

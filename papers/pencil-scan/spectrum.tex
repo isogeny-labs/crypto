@@ -1,0 +1,49 @@
+\page{10}
+\head{10. Describe where many omissions coincide}
+A slope $\lambda$ may have as many as $r$ witnesses. We need
+to identify the crowded slopes without a union over arbitrary
+subsets of the field. Use a real matrix on nonzero field elements,
+with ordinary Euclidean norm,
+\[
+ (Mf)(\lambda)=r^{-1}\sum_{i=1}^r f(i\lambda).
+\]
+Use $f(x)=1_{H_0}(s+x)$ so $Mf(\lambda)=n_\lambda/r$.
+Each dilation permutes the coordinates. Thus $\|M\|\le1$.
+
+\head{A fourth moment for small dilations}
+Expanding the trace of $(M^*M)^2$ counts fixed points of dilations.
+Only the identity has any, so
+\[
+ \sum_j\sigma_j^4=(p-1)r^{-4}
+ \#\{i,j,k,l\le r: i/j=k/l\}
+ =O(p\log r/r^2)
+\]
+for singular values $\sigma_j$, with indices positive.
+Indeed $r^2<p$ makes the equality rational. With reduced numerator
+and denominator of maximum $h$ there are at most $2h$ choices
+and at most $(r/h)^2$ ordered pairs of multiples each.
+
+Keep singular values at least $r^{-1/10}$. Their number is at
+most $O(p r^{-8/5}\log r)$. The omitted image of a Boolean vector
+has norm at most $\sqrt p\,r^{-1/10}$. In the retained image
+space take a net of the ball of radius $\sqrt p$ at the same
+resolution. A maximal separated set suffices. Disjoint half-radius
+balls fit in the enlarged ball, so its size is at most
+$(1+2r^{1/10})^{O(p r^{-8/5}\log r)}$.
+
+Put $\theta=r^{-1/20}$. Threshold each net vector at $\theta$,
+retaining coordinates at least $\theta$. This fixed family
+$\mathcal Z$ satisfies
+\[
+ \log|\mathcal Z|=O(p r^{-8/5}\log^2 r).
+\]
+For every message choose deterministically a nearest net vector
+to the retained image. Its threshold set $Z$ satisfies outside
+a set $E$ of at most $16p r^{-1/10}$ errors
+\[
+ \lambda\in Z\ \Longrightarrow\ n_\lambda>0,\qquad
+ \lambda\notin Z\ \Longrightarrow\ n_\lambda\le2r\theta .
+\]
+Indeed the total norm error is at most $2\sqrt p\,r^{-1/10}$.
+Charge coordinates with error at least $\theta/2$.
+This description is used only for counting in the converse.

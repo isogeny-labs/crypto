@@ -1,0 +1,15 @@
+Title: How many missing edges must a sampler remember?
+Author: Anonymous
+Category: math.PR
+Keywords: relation collection, streaming, incidence graphs, approximate membership
+
+A sampler certifies one prescribed incidence difference from paid
+random matchings. A terminal pass can supply receipt positions
+only after edge commitment. Under a joint deadline, error and mean
+constraint, sparse storage of missing edges attains the optimal
+order at the first switch. The converse allows arbitrary encodings
+and deliberate forgetting. A fourth moment for an average of
+dilations yields a small family of approximations to crowded
+columns. Uniform sampling estimates then bound how many missing
+edges one message can cover. A randomized schedule separates
+expected and high-probability formulations.
