@@ -1,0 +1,2 @@
+756 common-weight identities, covariance k/30 for 1..12
+omitted boundary and squared-weight controls rejected

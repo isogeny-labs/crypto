@@ -1,0 +1,2 @@
+24 nested-square controls, 6 bad outer boundaries
+64 metric scales, changing-scale homogeneity rejected

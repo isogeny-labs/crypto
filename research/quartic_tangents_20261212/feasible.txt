@@ -1,0 +1,2 @@
+206040 determinants, 2334 feasible gradients, 2817 excluded
+axis-only control fails at (0.85,0.05)
