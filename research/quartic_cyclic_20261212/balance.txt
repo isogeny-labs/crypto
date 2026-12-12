@@ -1,0 +1,9 @@
+rank margins after auxiliary loss in ppm [490000, 601050, 1065543, 462140, 116140, 115819]
+H 443079299, log H 450680692, class log H 3450680692 in billionths (floors)
+H 443079299, log H 450680692, class log H 3450680692 in billionths (floors)
+list 1/100 at Q(107747821, 125000000), smallest tested off-range margin 42 ppm
+list 1/22 at Q(107747821, 125000000), smallest tested off-range margin 42 ppm
+H 443079299, log H 450680692, class log H 3450680692 in billionths (floors)
+H 443079299, log H 450680692, class log H 3450680692 in billionths (floors)
+list 1/100 at Q(861982569, 1000000000), smallest tested off-range margin 42 ppm
+list 1/22 at Q(861982569, 1000000000), smallest tested off-range margin 42 ppm

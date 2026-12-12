@@ -1,0 +1,3 @@
+13 truncated Euler sums and gcd moments, 3328 weighted divisor comparisons
+65536 ordered pairs of radical sets, exact line sums including overlaps
+776 exact local deletion bounds, naive factor four outside budget

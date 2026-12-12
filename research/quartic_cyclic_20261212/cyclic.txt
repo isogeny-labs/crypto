@@ -1,0 +1,3 @@
+154 cyclic sextics and sign changes, 65 with repeated roots, 47 nonempty misses, maximum 6
+(T-1)^6 mod 7: companion 1, scalar 19608 stable lines
+50362 permutation tests, 98567 abstract differences with extra sources outside the vertex set
