@@ -1,0 +1,43 @@
+\page{08}
+\head{8. Optimizing the leading price}
+Across all prices, §§4--5 give lower orders $gp+h$ and $gD+h$
+for the two goals, respectively, at either criterion. The three-block
+schedules of §7 attain them. For fixed confidence use a sufficiently
+large constant times $p$ per pencil for the target and $O(D)$
+per pencil for rank. For expectation test at the end of each group
+of three and repeat independently on failure. Success using only
+the current group suffices. Keeping earlier edges is allowed.
+The number of groups is dominated by a geometric variable with
+bounded mean. Section 11 charges all additional work.
+
+Suppose now $g\to\infty$ and $h/V\to\lambda$ finite. Outside events
+of vanishing probability, any successful history uses either
+two installations and at least $2(1-\epsilon)D$ draws, or at least
+three installations. For full rank the second case requires at least
+$(1-\epsilon)D$ draws by §4. These inequalities hold jointly for
+the chosen policy even when its actions depend on past samples.
+For expectation, success is almost sure, so charge the minimum lower
+bound on the high-probability event. For a hard cap, any budget
+strictly below the minimum could only succeed on the exceptional
+event. Its probability tends to zero uniformly over policies.
+Letting $\epsilon$ decrease gives both lower envelopes in §1.
+
+For the two-installation alternative take
+$\lceil(1+\epsilon)D\rceil$ draws from each. Failure to get distinct
+coefficients or complete matchings costs at most
+$1/p+2r e^{-(1+\epsilon)D/p}=o(1)$ for
+$\epsilon=1/\sqrt{\log p}$. For the three-installation alternative
+use $\lceil p\sqrt{\log p}\rceil$ draws per pencil for the target
+and the last construction of §7 for rank. Both fail with probability
+$o(1)$. Thus a single group suffices for any fixed success level
+eventually, and in expectation independent restarts multiply the
+price by $1+o(1)$. Word costs are $o(V)$ on these scales.
+
+\head{Endpoints of the price range}
+For $h/V\to0$ the full-rank price is asymptotic to $V$ if $g\to\infty$.
+When $gp\ll h\ll V$, choose $m$ with $p\ll m\ll h/g$ for the target.
+It then costs $(3+o(1))h$ even at bounded $g$, and §5 rules out a
+smaller leading price. Here $\ll$ means little-oh. For $h/V\to\infty$
+the leading price for either goal is $2h$, from two long blocks
+and the negligible chance of one-pencil success. For $h=O(gp)$
+the target order is settled, but we leave its optimal constant open.

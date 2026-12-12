@@ -1,0 +1,50 @@
+\page{10}
+\head{10. A lower bound for every fixed schedule}
+Let $M$ be the preselected first block length. Fix
+$0<\eta<\delta$ and put $m_0=\lfloor(1+\delta-\eta)D\rfloor$.
+With a fixed positive probability the first two coefficients differ
+and the required segment has length at least $p/3$. For full rank
+just require distinct coefficients. There are then at least $p/7$
+necessary first-color edges for large $p$. The exceptional direct
+case is impossible on this event.
+
+If $M\le m_0$, consider even the unused extension of the first
+stream through $m_0$. The expected number of missing necessary edges
+is at least $c p^{-\delta+\eta}$ for an absolute $c>0$ eventually.
+The second moment bound in §5 gives missing probability at least
+$\mu/(1+\mu)$ by Cauchy--Schwarz. A missing edge forces another
+installation despite arbitrary early success checks. Because $M$
+is independent of the tapes, for some $c'>0$ we get
+\[
+ h\E(I-J_*)\ge c' h\,\Pp(M\le m_0)\,p^{-\delta+\eta}.
+\]
+For excess $O(V)$ this requires $\Pp(M\le m_0)=O(\log p/p^\eta)$.
+The first block cannot terminate on success except with probability
+at most $1/p$. Also $I=2$ with probability tending to one for
+any such policies, so the second block requires at least
+$(1-\epsilon)D$ draws with probability tending to one by §5.
+Let $\eta,\epsilon$ decrease. Even allowing randomized schedules,
+$\E N\ge(2+\delta-o(1))D$.
+
+\head{Attaining the correction without adaptive refresh}
+Take every block of length $m=\lceil(1+\delta)D\rceil$. In disjoint
+pairs of blocks test whether both matchings are complete and distinct.
+During the second block stop on that event as soon as completion
+occurs. Also stop on the direct case when available in the first
+block. Independent pairs succeed with probability $1-o(1)$, and
+the expected number of draws is at most
+$(m+D+O(p))/(1-o(1))$: even on repetition the second block can
+wait only to its cap, with an extra $O(m/p)$ in the numerator.
+To avoid paying extra installations on coefficient repetitions we
+refine the stopping test. Retain the first complete matching and
+stop upon acquiring any complete distinct matching. On the event
+that all blocks through $J_*$ are complete, this stops by $J_*$,
+including a direct first case. Premature success can only help.
+
+The probability of any incomplete block through $J_*$ is at most
+$\E J_*\,r e^{-m/p}=O(p^{-\delta})$ by conditioning on the coefficient
+tape. Beyond $J_*$ fresh independent pairs cost bounded expected
+installations even conditionally on the preceding failure.
+Thus $\E(I-J_*)=O(p^{-\delta})$, contributing $O(gp)=o(V)$.
+This proves the fixed-schedule upper correction including the word
+charges of §11 for growing $g$.

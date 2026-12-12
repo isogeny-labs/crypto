@@ -1,0 +1,47 @@
+\page{05}
+\head{5. The cost when only two pencils are available}
+Expose an independent infinite tape of coefficients with independent
+infinite constant streams per installation, used in sequence.
+Any policy finishing within two installations is dominated, for
+feasibility, by the graph formed by the prefixes it actually read.
+We can bound that event using longer deterministic prefixes of the
+same tapes without conditioning on the policy's stopping times.
+
+If the first coefficients $a,b$ differ, normalize labels by
+$v\mapsto(v-a/2)/(b-a)$. The two matchings then have sums zero
+and one and form a spanning path
+\[
+ 0,\ 1,\ -1,\ 2,\ -2,\ldots,\ r,\ -r .
+\]
+The affine normalization is uniform over all affine bijections,
+so the prescribed labels have uniform distinct positions when
+averaging over the first two distinct coefficients. The path segment
+between them is necessary in its entirety. With probability $1-o(1)$
+the segment has length at least $p/\log p$, so at least $p/(3\log p)$
+edges of each color are necessary. For full rank all $r$ in each
+color are necessary. Equal coefficients have probability $1/p$ and
+can be charged to the error event in this bound only.
+
+For $d$ required edges of one color, the number missing after $m$
+draws has mean $\mu=d(1-1/p)^m$ and variance at most $\mu$, since
+$1-2/p\le(1-1/p)^2$. At $m=\lfloor(1-\epsilon)D\rfloor$
+that mean diverges for the above sizes. Thus, outside an $o(1)$
+event on the tapes, finishing within two installations requires
+at least $(1-\epsilon)D$ draws from \emph{each}, simultaneously
+for every policy. Failure to buy the second pencil can only reduce
+available edges.
+
+\head{An exact installation floor}
+Let $J$ be the index of the first coefficient distinct from the
+initial one. For full rank at least $J$ installations are mandatory.
+For a target set $J_*=1$ if the first coefficient equals $s+t$,
+and $J_*=J$ otherwise. For full rank set $J_*=J$. Every successful
+history has installation count at least $J_*$. Since $J-1$ is
+geometric with success $(p-1)/p$ independently of the initial value,
+\[
+ B_T=\E J_*=2,\qquad B_F=\E J_*=1+p/(p-1).
+\]
+For full rank the excess above two matters when $h$ is very large.
+The target floor is attained by drawing until the direct pair in
+the favorable first case and otherwise completing the first matching
+and the first distinct one. All repetitions are paid.

@@ -1,0 +1,47 @@
+\page{04}
+\head{4. Lower bounds despite adaptive choice}
+Before a certificate exists at least one edge must touch $s$.
+At any draw this conditional probability is at most $1/p$, including
+when $b$ was selected by retaining a favorable installation.
+Consequently $\Pp(\text{success by draw }n)\le1-(1-1/p)^n$.
+This gives a lower bound of $p$ draws in expectation and order $p$
+at fixed confidence. At least one installation must be afforded.
+Idle or stopped histories can always be padded with dummy draws
+that change nothing.
+
+\head{The price of touching every label}
+Let $k$ be the number of untouched labels, initially $p$.
+With $\ell$ left after the next draw, $k-\ell\in\{0,1,2\}$
+and $\E[k-\ell\mid\text{history}]\le k/p$. This holds because
+each untouched label is incident to at most one matching edge.
+Put
+\[
+ f(k)=\sum_{i=1}^k\frac1{i+1},\qquad Y=f(k)-f(\ell).
+\]
+For $k>0$, $kY\le k-\ell$ including a two-label hit, so
+$\E[Y\mid\text{history}]\le1/p$ also at zero. Full rank requires
+$k=0$, giving at least $pf(p)=D-O(p)$ expected draws by summing
+the drift through stopping. Indeed the conditional bound includes
+the indicator that the draw is reached.
+
+For a hard budget a probability bound is needed. Over any finite
+horizon the sum of centered differences $Y-\E[Y\mid\text{past}]$
+has variance bounded by $\E\sum Y^2$ by orthogonality. On every path
+\[
+ \sum Y^2\le 2\sum_{i=1}^p(i+1)^{-2}\le2 ,
+\]
+since each increment uses at most two distinct summands and none
+is used twice. One may fix all private and installation randomness
+first, leaving a tree of independent uniform constants. At
+$n=\lfloor(1-\epsilon)D\rfloor$ the chance of full rank is at most
+$2/(f(p)-n/p)^2=o(1)$ for large $p$. These bounds are uniform over
+all policies. Conditioning on reaching a favorable coefficient
+cannot evade them.
+
+\head{Formal check}
+Multiply $f$ by $(p+1)!$ for integral weights, extending it constantly
+past $p$. The Lean theorem \texttt{Refresh.budget} sums the drift
+inequality over every branch of a uniform decision tree, allowing
+history in its state. The hypothesis on the sum of decrements over
+all $p$ children is exactly the matching incidence count above.
+The variance step and applications to stopping are written arguments.

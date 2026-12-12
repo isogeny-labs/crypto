@@ -1,0 +1,49 @@
+\page{11}
+\head{11. Charging the actual policies}
+Use counters for blocks and draws. A schedule length is an integer
+parameter, computable to the required asymptotic precision: for example
+use the binary length of $p$ and a fixed precision approximation
+to $\log 2$ with relative error below any prescribed slack. For
+limits one may first use a fixed positive slack on all upper
+thresholds and then let it decrease. This uses constant-size
+parameters for each slack, $O(\log p)$ word operations, and no
+instance advice. A slowly diverging target block multiplier in §8
+can instead be an integer power of two below the square root of
+the binary length of $p$. For the intermediate price range choose
+a power of two within a factor two of $\sqrt{h/(gp)}$ using
+$O(\log p)$ comparisons with prices in that range.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\hline
+Stage & Charged operations & Work\\ \hline
+Source & all installs, all constants & $hI+gN$\\
+Setup & root lookup, arrays, heads, checks & $O(p)$\\
+Control & counters, comparisons, distinct edges & $O(I+N)$\\
+Receipts & input, rejection, arithmetic, writes & $O(I+N)$\\
+Graph & queue, parents, arc visits, components & $O(p+N)$ per group\\
+Final check & reread path and accumulate signed rows & $O(p)$\\ \hline
+\end{tabular}
+\end{center}
+Initialize an empty square table. Store $v$ at $v^2$ for each
+$v\in\F$ and compute $1/2$ once. Check installed coefficient and
+receipt ranges. Reject zero or unrepresented discriminants $b^2-4u$.
+Otherwise recover $(b\pm v)/2$, order them, recheck sum and product
+and store both arcs, signs and receipt indices. For completion use a
+table indexed by $u$, marked with the current block index, so no
+clearing per installation is needed. Preserve complete matchings
+and direct hits as required. No graph traversal per draw is needed.
+
+Search the current group by breadth first traversal, starting at
+$s$ and counting all components when required. For §10 retain the
+first complete matching and its indices even across groups. Two
+distinct complete matchings, or the direct case for a target, suffice
+to trigger a final search. Independently reread the path of length
+at most $p-1$, verify receipt provenance, roots and signs and compare
+the accumulated vector with the target in every coordinate.
+Earlier failed groups cost $O(p)$ overhead each in addition to
+their draw and installation work. No repeated scans of discarded
+prefixes are needed. Peak space including receipts is $O(p+I+N)$
+words. In §§9--10 the expected internal bill is $O(D)$, uniformly
+in $g$ for fixed $\delta$.
