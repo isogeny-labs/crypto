@@ -1,0 +1,4 @@
+exact characteristic and two derivative cancellations
+0.467 < ray < 0.468, 1 < corrector < 2, both cone signs strict
+1928 exact profile rows, residual at most 500/L²
+40 drift controls, 32 square-root recurrences
