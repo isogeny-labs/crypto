@@ -1,6 +1,6 @@
 # The complete three-summand Semaev certificate Hilbert function
 
-**Standing** Written proof. Exact replay and independent review pending. [pcc:unverified]
+**Standing** Written proof and exact producer replay. Independent review and Lean formalization remain pending. [pcc:unverified]
 
 Let \(E/\mathbb F_p\) be nonsingular in short Weierstrass form, with \(p>3\), and let \(R\) be a finite target outside \(E[2]\). Let \(b\ge3\) be the symbolic base degree and \(r=b-2\). Write \(H_b(e)\) for the dimension of the full-chart homogeneous polynomial certificate rows of degree \(e\), linear in the base coefficients and annihilating all degree-\(\le b\) multiples of the target-conditioned norm. Set
 \[
@@ -61,6 +61,16 @@ D=A^{4n-1}\otimes[2]^*\mathcal O_E((-6n+2)O).
 Restriction in the half-slope problem is multiplication of sections of \(D\) by the degree-\((4n-1)\) products of the two pencil sections of \(C\). The ratio \(D/C=A^{4n}\otimes[2]^*\mathcal O_E(-6nO)\) is trivial as a line bundle, since it is \([2]^*\mu\) up to a constant determinant factor. Thus \(D\simeq C\). The pencil on \(C\) is complete, so its two sections span \(H^0(D)\) after this identification. Their products span exactly the pullbacks of all degree-\(4n\) sections from the pencil's projective line. This is the same upstairs restriction image as the zero-slope problem at \((r+1,e+1)\). Both are subspaces of sections of the same pulled-back \(M\); the choices of line isomorphism differ only by scalars. The equality descends to the prime field because the \([2]\)-deck action preserves each image and taking its invariants is exact in odd characteristic.
 
 Therefore the intersection with \(H^0(M)^+\) is the same as in the earlier zero-slope problem. Its dimension there is \(1+\lfloor n/N\rfloor\), since the zero-slope restriction was injective. Adding the half-slope kernel \(h^0(W)\) gives the stated formula.
+
+## Exact replay
+
+The dependency-free Rust checker constructs the full homogeneous coefficient matrix for each supplied curve, target and degree, and computes its kernel by exact prime-field elimination. The curve law generates the doubled target's order independently of the norm computation. Across 20 synthetic fixture sets it compares 77 graded kernel dimensions, covering negative slope, both transition slopes, and degrees above them. At base degree 15 over \(\mathbb F_5\), the half-slope degree 17 has dimension eight when the doubled target has order two and dimension six when it has order five. The latter checks the case in which the characteristic divides the translation order. Two runs reproduce the same CSV. [pcc:unverified] [Fixtures](fixtures.csv) · [Exact kernels](replay.csv).
+
+    rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes -D warnings replay.rs -o /tmp/semaev-hilbert
+    /tmp/semaev-hilbert > /tmp/semaev-hilbert.csv
+    diff -u replay.csv /tmp/semaev-hilbert.csv
+
+![Recorded graded kernels at base degree 15 in characteristic five. The two curves differ at the half-slope transition.](regularity.svg)
 
 ## Scope and prior art
 
