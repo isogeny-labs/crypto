@@ -1,0 +1,4 @@
+SUPPORTS rows=2137 single=386926 joint=356240 unused=128
+GROUP 0 terms=488 targets=348 checks=135678 loads=135356 total=242653190 cap=10000005 margin=18937
+GROUP 1 terms=451 targets=336 checks=126599 loads=126214 total=242969870 cap=10000004 margin=1060811
+EXCLUSION pairs=176 budget=25 lower=26
