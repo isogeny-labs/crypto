@@ -323,3 +323,65 @@ fn main() {
     }
     std::fs::write("counts.tsv", table).unwrap();
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn exhaustive_subsets() {
+        for (i, n) in [34, 561, 5984, 46376].into_iter().enumerate() {
+            let masks = removals(i + 1)
+                .into_iter()
+                .collect::<std::collections::BTreeSet<_>>();
+            assert_eq!(masks.len(), n);
+            assert!(masks
+                .iter()
+                .all(|v| v.count_ones() as usize == i + 1 && *v < 1 << 34));
+        }
+    }
+    fn control(singles: bool, tail: bool) -> String {
+        let st = (FIRST..FIRST + 34).collect::<Vec<_>>();
+        let [x, y, z] = [FIRST + 34, FIRST + 35, FIRST + 36];
+        let mut rows = st[4..].iter().map(|&j| vec![[j, j]]).collect::<Vec<_>>();
+        // Any three of the four departures already require x, y and z.
+        // Each earlier budget therefore fails. All four work at cost three.
+        for _ in 0..16 {
+            for (&j, [a, b]) in st.iter().zip([[x, y], [x, z], [y, z], [x, y]]) {
+                if singles {
+                    rows.push(vec![[j, j], [a, a]]);
+                    rows.push(vec![[j, j], [b, b]]);
+                } else {
+                    rows.push(vec![[j, j], [a, b]]);
+                }
+            }
+        }
+        if tail {
+            // This lost row is ordered after the 64 screened rows and
+            // invalidates the only possible triple.
+            rows.push(vec![[FIRST, FIRST], [z + 1, z + 1], [z + 2, z + 2]]);
+        }
+        verify(&rows, &st, 0)
+    }
+    #[test]
+    #[should_panic(expected = "size 33 candidate requires signed replay")]
+    fn three_individual_hits() {
+        control(true, false);
+    }
+    #[test]
+    #[should_panic(expected = "size 33 candidate requires signed replay")]
+    fn joint_only_triangle() {
+        control(false, false);
+    }
+    #[test]
+    fn tail_rejects_screen_survivor() {
+        let ledger = control(false, true);
+        let row = ledger
+            .lines()
+            .last()
+            .unwrap()
+            .split_whitespace()
+            .collect::<Vec<_>>();
+        assert_eq!(&row[3..5], &["65", "1"]);
+        assert!(row[8].parse::<usize>().unwrap() > 0);
+    }
+}
