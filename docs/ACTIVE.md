@@ -44,6 +44,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 - [x] Resolve the two-letter K3 obstruction with genuine triple sums (Codex, started 2026-12-11, branch codex/k3-triples-20261211, PR #7864)
 - [x] Determine when K3 two-letter coverage needs no added pairs (Codex, started 2026-12-12, branch codex/k3-pairfree-20261212, PR #7904)
 - [x] Reduce the height-16 triple dictionary on the K3 panel (Codex, started 2026-12-12, branch codex/k3-top-20261212, PR #7909)
+- [x] Determine the minimum height-16 dictionary on K3 fixture 8 (Codex, started 2026-12-12, branch codex/k3-eight-min-20261212, PR #7912)
 - [x] Determine the complete two-letter K3 height frontier (Codex, started 2026-12-11, branch codex/k3-two-20261211, PR #7863)
 - [x] Certify sharp three-letter height thresholds across four K3 surfaces (Codex, started 2026-12-11, branch codex/k3-three-20261211, PR #7859)
 - [x] Classify the five-generator K3 dictionaries at height eight (Codex, started 2026-12-11, branch codex/k3-five-20261211, PR #7858)
