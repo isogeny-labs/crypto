@@ -1,0 +1,81 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/d2681c7483f2bf982a17634d11a85795571ccbf7/research/pencil_fourth_20261212/#1}{#2}}
+\title{Avoiding a fourth pencil}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries Avoiding a fourth pencil\par}
+\textit{Anonymous\hfill December 2026}
+
+For one synthetic index-calculus certificate, when should we
+stop collecting relations from a given pencil? We find a regime
+where using the observed rows to change the next purchase time
+removes an entire logarithmic scale from the excess expected cost.
+The two policies have the same leading bill.
+
+\head{1. The price of finishing}
+Fix distinct labels $s,t$ in the field $\F$, $p$ an odd prime,
+before sampling. Pay $h$ to install a uniform coefficient $b$ and
+$g$ for each fresh uniform constant $u$ at that coefficient.
+The two distinct roots of $X^2-bX+u$, when present, give a signed
+incidence difference. Return a checked combination for $e_s-e_t$.
+Charge all draws, installations and internal word costs, with
+$g,h\ge1$. As $p$ grows, suppose
+\[
+ q=h/(gp)\longrightarrow\infty,\qquad q=o(\log p).
+\]
+The \href{https://github.com/isogeny-labs/crypto/pull/7930}{previous comparison}
+gave leading cost $3h$. Here are sharp first corrections.
+Logarithms without a base are natural.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{lll}
+\hline
+Optimum less $3h$ & Precommitted & Adaptive\\ \hline
+Mean, $g\to\infty$ & $(\tfrac12+o(1))gp\log q$ & $(2+o(1))gp\log\log q$\\
+Hard cap, fixed confidence & $\Theta(gp)$ & $\Theta(gp)$\\
+Full rank first, either criterion & $\Theta(gp\log p)$ & $\Theta(gp\log p)$\\ \hline
+\end{tabular}
+\end{center}
+The first row retains its orders for bounded $g$. Both classes
+can check for early success. Precommitted lengths cannot react to
+observed rows. An adaptive policy can spend more of the second
+block precisely when the first left a gap close to an endpoint.
+
+The lower bound counts third coefficients that cannot connect
+the pair even given unlimited draws. For the upper bound we lift
+the three matchings to a honeycomb and count closed circuits.
+Growing a short observed path around each endpoint forces a
+separating circuit to cross many edges of the second color.
+These arguments do not require independent edges.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Fourth.lean}{Lean obstruction}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Replay record}
+\input{model}
+\input{trap}
+\input{scarcity}
+\input{geometry}
+\input{fixed}
+\input{adapt}
+\input{ledger}
+\input{controls}
+\end{document}

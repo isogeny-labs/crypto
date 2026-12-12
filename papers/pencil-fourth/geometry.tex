@@ -1,0 +1,60 @@
+\page{05}
+\head{5. A finite graph for the upper bounds}
+For the first three coefficients $a,b,c$ put
+$\phi(i,j)=i(b-a)+j(c-a)$. At cell $z=(i,j)$ of the integer
+lattice place a black vertex at $i u+j v$ for
+$u=(3/2,-\sqrt3/2)$ and $v=(3/2,\sqrt3/2)$, and a white one a
+unit to its right. From black join white in cells
+$z,z-e_1,z-e_2$, respectively. Label black by $\phi(z)$ and white
+by $a-\phi(z)$. The three edge sums are $a,b,c$.
+
+\begin{center}
+\begin{tikzpicture}[scale=.84]
+\foreach \i in {-1,0,1,2}{
+\foreach \j in {0,1}{
+\pgfmathsetmacro{\xx}{1.5*(\i+\j)}
+\pgfmathsetmacro{\yy}{.8660254*(\j-\i)}
+\draw[sea,very thick] (\xx,\yy)--++(1,0);
+\draw[ink,very thick] (\xx,\yy)--++(-.5,.8660254);
+\draw[rust,very thick] (\xx,\yy)--++(-.5,-.8660254);
+\fill[ink] (\xx,\yy) circle (.09);
+\filldraw[fill=white,draw=ink] (\xx+1,\yy) circle (.09);
+}}
+\foreach \y/\col/\name in {1/sea/a,0/ink/b,-1/rust/c}{
+\draw[\col,very thick] (6.2,\y)--(7.35,\y);
+\node[anchor=west] at (7.55,\y) {sum $\name$};}
+\end{tikzpicture}
+
+\small The alternating $b,a$ path extends to the upper left.
+Dual steps across $a$ are vertical.
+\end{center}
+
+Quotient this honeycomb by $\ker\phi$. Put $R=\lceil(\log p)^2\rceil$.
+The chance of a nonzero period of maximum coordinate at most $100R$
+is $O(R^2/p)$ since the two differences are independent uniform.
+Charge this event to failure in the estimate. Otherwise the coefficients
+are distinct, $\phi$ is onto, and the quotient is a torus with $p$
+cells and $p$ faces. Open edges whose receipt occurred and also
+equal-label stays. Each open walk projects to a valid walk by
+deleting stays. Each nonloop coupon opens two edges, one per black
+endpoint. Thus for fixed prefix lengths $m_i$ a prescribed set of
+$\ell_i$ edges of each color $i$ is closed with probability at most
+$\exp(-\sum_i m_i\ell_i/(2p))$ given the coefficients. Avoiding
+$j$ coupons in a block costs probability $(1-j/p)^{m_i}$.
+
+If the black copies of $s,t$ disconnect, the boundary of the first
+cluster gives closed edges. Each face has an even number of changes
+of membership. Dual edges crossing the boundary therefore split
+into simple circuits by tracing unused edges and splitting at
+repetitions. Any path between the two vertices crosses the boundary
+oddly, hence crosses some circuit oddly. A circuit of length
+$\ell<R$ bounds an injective planar disk on this torus. Each dual
+step changes cell coordinates by at most one, so the lift closes,
+and its polygon and interior fit in a box of width $4R$ without
+identifications. By parity the disk surrounds one endpoint.
+
+At length $\ell$ there are at most $p6^\ell$ circuits, and at most
+$C\ell^2 6^\ell$ short ones surrounding either endpoint, by counting
+start faces within distance $O(\ell)$. Long circuits need no disk
+argument. This is a finite version of the contour count in
+\href{https://www.ihes.fr/~duminil/publi/2017percolation.pdf}{Duminil-Copin, §1, (1.1)}.

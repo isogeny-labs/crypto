@@ -1,0 +1,52 @@
+\page{08}
+\head{8. Paying for the decisions and the certificate}
+Supply of each independent field element and its immutable receipt
+is priced externally as specified. In addition count one unit per
+word operation, including branches, comparisons, field operations,
+addressing and reads or writes. A word can hold a label, address
+or counter for the realized history. Include storage allocation and
+report peak words. There is no bit-time or memory rental claim.
+All work belongs to one target.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lll}
+\hline
+Per group & Charged work & Word bound\\ \hline
+Setup & root table, flags, adjacency, counters & $O(p)$\\
+Control & thresholds, paths and gap length & $O(\log p+K)$\\
+Stream & input, rejection, roots, indices & $O(N'+I')$\\
+Success checks & searches on distinct edges & $O(pJ')$\\
+Output & path, signs and independent check & $O(p)$\\ \hline
+\end{tabular}
+\end{center}
+Here $N',I',J'$ count draws, purchases and searches in this group.
+Compute $K$ by doubling against $h/(gp)$ using price comparisons.
+For arbitrarily small fixed slack one can round $L$ upwards using
+$K$ times a rational upper approximation to $\log 2$, and $A$
+using the binary length of $K$ times that approximation.
+Use rational slack as well. For sufficiently large $p$ these
+choices fit between the thresholds with slack $\epsilon$ and
+$2\epsilon$. Taking infima then letting $\epsilon$ decrease yields
+the stated constants. The algorithms need no table of optimal
+decisions. Costs for the finite initial range can use independent
+fresh sampling for completion.
+
+Tabulate one square root at each square. Check coefficient and
+constant ranges. For nonzero square discriminant $b^2-4u$ recover
+$(b\pm\sqrt{b^2-4u})/2$, order roots, recheck sum and product and
+record both directions with receipt index and sign. Pay also for
+rejections and duplicates. Store one edge per constant per block
+in the working graph. Mark required second coupons once and
+decrement a counter on first arrival. The first table tests every
+required first edge in constant time by its product. No traversal
+is needed to grow the two walks.
+
+Each breadth first search scans at most three matchings. Follow
+parents from $t$ and independently reread each original path receipt,
+checking index, coefficient, roots, sign and the accumulated vector
+in every coordinate. At most $p-1$ edges suffice. Peak space
+including the full trace is $O(p+N+I)$ words. Expected internal
+work is $O(pL)$ for §6 and $O(pA)$ for §7 including retries, since
+$\E J'=O(1)$. This proves the constants for $g\to\infty$ by (1),
+and the respective orders for all $g\ge1$.
