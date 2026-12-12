@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 from math import gcd, isqrt, prod
 from flint import fmpz_mat, fmpz_poly, nmod_mat, nmod_mpoly_ctx
 from scipy.optimize import linear_sum_assignment
-from sympy import isprime
+from sympy import isprime, prevprime
 
 from first_square import DISCRIMINANT_FACTOR, ORDER_TWELVE_FACTOR, RING
 from order_thirty_six import order_thirty_six_factor
@@ -65,12 +65,61 @@ def coefficient_difference_bound(matrix):
     def hadamard(norms):
         return prod(isqrt(sum(value**2 for value in vector)) + 1 for vector in norms)
 
+    def balanced_hadamard(norms):
+        # The weights only select positive column scales. The bound below is integral.
+        weights = [[value.bit_length()-1 for value in row] for row in norms]
+        _, column_weights = determinant_degree_bounds(weights, lambda weight: weight)
+        scales = [2**(max(column_weights)-weight) for weight in column_weights]
+        scaled = [[value*scale for value, scale in zip(row, scales)] for row in norms]
+        return hadamard(scaled)//prod(scales)
+
+    def determinant_content_order(prime):
+        valuations = []
+        for row in matrix:
+            row_orders = []
+            for entry in row:
+                if not entry:
+                    row_orders.append(None)
+                    continue
+                value = abs(int(entry.content()))
+                order = 0
+                while value % prime == 0:
+                    value //= prime
+                    order += 1
+                row_orders.append(order)
+            valuations.append(row_orders)
+        max_order = max(order for row in valuations for order in row if order is not None)
+        # Any determinant term has total order at least this dual matching bound.
+        weights = [[max_order-order if order is not None else -1 for order in row] for row in valuations]
+        rows, columns = determinant_degree_bounds(weights, lambda weight: weight)
+        return len(matrix)*max_order-sum(rows)-sum(columns)
+
     norms = [[coefficient_norm(entry) for entry in row] for row in matrix]
-    determinant_bound = min(hadamard(norms), hadamard(zip(*norms)))
+    determinant_bound = min(balanced_hadamard(norms), balanced_hadamard(list(zip(*norms))))
     discriminant, *levels = candidate_factors()
     candidate_bound = (2**421 * 3**228 * coefficient_norm(discriminant)**56
                        * prod(coefficient_norm(factor) for factor in levels))
-    return determinant_bound + candidate_bound
+    two_order = min(421, determinant_content_order(2))
+    three_order = min(228, determinant_content_order(3))
+    content = 2**two_order * 3**three_order
+    return (determinant_bound+candidate_bound)//content, (two_order, three_order)
+
+
+def crt_primes(bound):
+    prime = 2**61
+    modulus = 1
+    while modulus <= 2*bound:
+        prime = int(prevprime(prime))
+        assert 2**61-prime <= 2**25
+        yield prime
+        modulus *= prime
+
+
+def export_native_input(matrix):
+    assert len(matrix) == 107 and all(len(row) == 107 for row in matrix)
+    for polynomial in [entry for row in matrix for entry in row] + list(candidate_factors()):
+        terms = list(polynomial.terms())
+        print(len(terms), *(value for (i, j), coefficient in terms for value in (i, j, coefficient)))
 
 
 def verify(matrix, b_one=False):
@@ -162,6 +211,8 @@ if __name__ == "__main__":
     modes.add_argument("--b-one", action="store_true", help="verify the b=1 parameter line")
     modes.add_argument("--modular-grid", action="store_true", help="verify the full identity modulo a prime")
     modes.add_argument("--coefficient-bound", action="store_true", help="bound the integer coefficient difference")
+    modes.add_argument("--export-native", action="store_true", help="write the integer native replay input")
+    modes.add_argument("--crt-primes", action="store_true", help="list primes sufficient for integer reconstruction")
     parser.add_argument("--prime", type=int, default=65537)
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--shards", type=int, default=1)
@@ -174,7 +225,13 @@ if __name__ == "__main__":
     if args.modular_grid:
         verify_modular_grid(matrix, args.shard, args.shards, args.prime)
     elif args.coefficient_bound:
-        bound = coefficient_difference_bound(matrix)
-        print(f"Each coefficient difference has absolute value below 2^{bound.bit_length()}.")
+        bound, (two_order, three_order) = coefficient_difference_bound(matrix)
+        print(f"After dividing by 2^{two_order} * 3^{three_order}, "
+              f"each coefficient difference has absolute value below 2^{bound.bit_length()}.")
+    elif args.export_native:
+        export_native_input(matrix)
+    elif args.crt_primes:
+        bound, _ = coefficient_difference_bound(matrix)
+        print(*crt_primes(bound), sep="\n")
     else:
         verify(matrix, args.b_one)

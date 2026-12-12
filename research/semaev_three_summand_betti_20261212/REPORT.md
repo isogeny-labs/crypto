@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty and thirty-six. The transport trace is universal at doubled orders two through forty-four and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty and thirty-six. The transport trace is universal at doubled orders two through forty-five and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -218,7 +218,20 @@ At the prime 2305843009213693921, a shorter certificate first checked \(b\)-adic
 
 The discriminant and \(b\) are units on the chart. For \(N>6\) the division identities imply that \(G,H_{24},H_{36}\) vanish only at their indicated marked orders. In all three characteristics, over the algebraic closure, \(\delta_3=1\) at doubled orders six, twelve and eighteen and zero at every other doubled order. At doubled order twenty-four the generic table thus holds at every target in these characteristics. At doubled orders thirty and thirty-six this settles residue three and its half-period partner.
 
-For integer reconstruction, bound the absolute value of each matrix entry on the complex unit torus by its coefficient \(\ell^1\) norm. The smaller of the two Hadamard products for rows and columns bounds the determinant on the torus and hence bounds each coefficient by Fourier extraction. Bound the proposed product by multiplying its factors' coefficient norms. The sum is below \(2^{3877}\), as checked by `python3 third_determinant.py --coefficient-bound`. Agreement modulo a product of distinct primes greater than \(2^{3878}\) would prove the integer identity.
+For integer reconstruction, bound each matrix entry on the complex unit torus by its coefficient \(\ell^1\) norm. Scale the columns by positive powers of two before applying Hadamard's inequality, then divide by the product of the scales. The smaller bound for the matrix and its transpose bounds the determinant on the torus, and Fourier extraction bounds each coefficient. Bound the proposed product by multiplying its factors' coefficient norms.
+
+An assignment bound on the entry coefficient valuations shows that every determinant term is divisible by \(2^{121}3^{40}\). The proposed product has the same divisor. After removing this common content, the absolute value of every coefficient difference is below \(2^{2146}\), as checked by `python3 third_determinant.py --coefficient-bound`. The 36 primes printed by `--crt-primes` have a 2,196-bit product, above \(2^{2147}\). Agreement modulo those primes proves the integer identity.
+
+To reproduce the short grid, build the native verifier against 64-bit FLINT. The final command below runs a whole prime. The last two arguments may instead select a zero-based shard and the total shard count.
+
+```sh
+cc -O3 third_determinant_native.c $(pkg-config --cflags --libs flint) -o /tmp/semaev-third-verify
+python3 third_determinant.py --export-native > /tmp/semaev-third-matrix.txt
+python3 third_determinant.py --crt-primes > /tmp/semaev-third-primes.txt
+/tmp/semaev-third-verify 2305843009213693921 0 1 < /tmp/semaev-third-matrix.txt
+```
+
+[Native replay](third_determinant_native.c)
 
 ### The integral kernel on the order-twenty-four target locus
 
@@ -354,7 +367,7 @@ The certificate was checked at every level from two through thirty. Residues wit
 
 The reduced replays certify every doubled order from thirty-one through forty-one. The reductions leave 152 cusp and residue pairs at order thirty-six, 180 at order thirty-eight, 380 at order thirty-nine, 189 at order forty and 420 at order forty-one. The trace is two at order thirty-six and differs from two at each other order in this range, where it excludes slope-one defects in every admissible characteristic.
 
-Doubled orders forty-three and forty-four passed 462 and 230 cusp and residue checks, respectively. Their traces differ from two in every admissible characteristic, so neither order has slope-one defects.
+Doubled orders forty-three, forty-four and forty-five passed 462, 230 and 506 cusp and residue checks, respectively. Their traces differ from two in every admissible characteristic, so these orders have no slope-one defects.
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
