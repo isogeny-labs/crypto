@@ -509,6 +509,17 @@ fn main() {
         for m in [2usize, 3] {
             let e = Engine::new(c, m);
             let table = build_decomposition_table(&e, m);
+            let table_dp = build_decomposition_table_dp(&e, m);
+            let same_keys = table.map.len() == table_dp.map.len()
+                && table.map.keys().all(|k| table_dp.map.contains_key(k));
+            let mut dp_witness_ok = true;
+            for (r, tuple) in &table_dp.map {
+                let mut sum = None;
+                for &pnt in tuple {
+                    sum = c.add(sum, Some(pnt));
+                }
+                dp_witness_ok &= sum == Some(*r);
+            }
             let mut found = 0u64;
             let mut lookup_ok = true;
             let mut oracle_adds = 0u64;
@@ -529,12 +540,21 @@ fn main() {
                 oracle_quads += st.quadratic_solves;
                 oracle_relations += count;
             }
-            hard_ok &= lookup_ok;
+            hard_ok &= lookup_ok && same_keys && dp_witness_ok;
             let _ = writeln!(
                 report,
                 "batch p={} m={}: table entries={} build adds={} tuples={} | 8 targets found={} lookup_ok={} | per-target oracle adds={} quads={}",
                 p, m, table.map.len(), table.stats.group_adds, table.stats.tuples_enumerated,
                 found, lookup_ok, oracle_adds, oracle_quads
+            );
+            let _ = writeln!(
+                report,
+                "  DP table: entries={} adds={} transitions={} same_keys={} witness_ok={}",
+                table_dp.map.len(),
+                table_dp.stats.group_adds,
+                table_dp.stats.dp_transitions,
+                same_keys,
+                dp_witness_ok
             );
             let table_cost = if table.map.is_empty() {
                 None
@@ -558,11 +578,16 @@ fn main() {
                 oracle_relations
             );
             batch_json.push(format!(
-                "{{\"p\":{},\"m\":{},\"table_entries\":{},\"build_group_adds\":{},\"tuples_enumerated\":{},\"targets\":8,\"found\":{},\"lookup_ok\":{},\"oracle_group_adds\":{},\"oracle_quadratic_solves\":{},\"oracle_relations\":{},\"table_cost_per_entry\":{},\"oracle_cost_per_relation\":{}}}",
+                "{{\"p\":{},\"m\":{},\"table_entries\":{},\"build_group_adds\":{},\"tuples_enumerated\":{},\"targets\":8,\"found\":{},\"lookup_ok\":{},\"oracle_group_adds\":{},\"oracle_quadratic_solves\":{},\"oracle_relations\":{},\"table_cost_per_entry\":{},\"oracle_cost_per_relation\":{},\"dp_table_entries\":{},\"dp_table_group_adds\":{},\"dp_table_transitions\":{},\"dp_same_keys\":{},\"dp_witness_ok\":{}}}",
                 p, m, table.map.len(), table.stats.group_adds, table.stats.tuples_enumerated,
                 found, lookup_ok, oracle_adds, oracle_quads, oracle_relations,
                 table_cost.map(|v| v.to_string()).unwrap_or_else(|| "null".into()),
-                oracle_cost.map(|v| v.to_string()).unwrap_or_else(|| "null".into())
+                oracle_cost.map(|v| v.to_string()).unwrap_or_else(|| "null".into()),
+                table_dp.map.len(),
+                table_dp.stats.group_adds,
+                table_dp.stats.dp_transitions,
+                same_keys,
+                dp_witness_ok
             ));
         }
     }

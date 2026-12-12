@@ -12,5 +12,6 @@ predictors, and a precomputed batch decomposition table.
 - `pipeline.svg` — visual summary.
 
 Result: no drastic single-target speedup found; box selection changes coverage but not work per
-relation. A batch table gives a measured 3–6× lower setup cost per stored relation at toy scale,
+relation. A batch table gives a measured 3–6× lower setup cost per stored relation at toy scale
+  (6.45× with the state-based DP builder at p=1019,m=3),
 with setup and memory retained. Toy tier only; `[pcc:unverified]`.

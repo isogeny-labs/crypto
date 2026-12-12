@@ -1238,6 +1238,42 @@ pub fn dilate_point(curve: &Curve, u: U, pt: Pt) -> Pt {
     }
 }
 
+/// State-based table construction with witness recovery. Instead of
+/// enumerating every tuple, keep one witness per reachable partial sum and
+/// extend it; the final map is the same reachable-point set with one canonical
+/// decomposition per point. This is the DP construction, not a tuple census.
+pub fn build_decomposition_table_dp(engine: &Engine, m: usize) -> DecompositionTable {
+    let mut stats = Stats::default();
+    let all: Vec<Pt> = (0..engine.b)
+        .flat_map(|x| engine.by_x[x as usize].clone())
+        .collect();
+    let mut states: HashMap<Pt, Vec<Pt>> = HashMap::new();
+    for &p in &all {
+        states.entry(p).or_insert_with(|| vec![p]);
+    }
+    for level in 1..m {
+        let mut next: HashMap<Pt, Vec<Pt>> = HashMap::new();
+        for (s, wit) in &states {
+            for &p in &all {
+                stats.dp_transitions += 1;
+                if s.x == p.x {
+                    continue;
+                }
+                stats.group_adds += 1;
+                if let Some(t) = engine.curve.add(Some(*s), Some(p)) {
+                    next.entry(t).or_insert_with(|| {
+                        let mut w = wit.clone();
+                        w.push(p);
+                        w
+                    });
+                }
+            }
+        }
+        states = next;
+    }
+    DecompositionTable { map: states, stats }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

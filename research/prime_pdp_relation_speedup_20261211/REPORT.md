@@ -84,6 +84,13 @@ single-target or asymptotic cost reduction: setup enumerates the tuple populatio
 to the reachable-point table, and the table supplies one canonical relation per reachable point.
 The result is useful only when enough relations are collected to amortize that setup.
 
+**State-based construction.** A second builder replaces the tuple census by a DP over reachable
+partial sums, retaining one witness per state. It produces the identical key set and valid witnesses
+on every cell, with fewer group additions at `m = 3` (for example `p = 1019`: 1,344 versus 2,534).
+Per stored relation, the DP builder costs 2.00–3.15 group additions on the panel, against 8.00–22.00
+for the direct per-target oracle. This is still a `|G|`-state construction, not a sub-state-space
+algorithm, but it removes the full tuple enumeration from the batch setup.
+
 **Rank control.** On prime-order fixtures, the stored decompositions were converted to relation rows
 (using an independent direct log table only to assign the known right-hand sides) and reduced over
 the subgroup order. Full rank was reached at `p = 101` (`m = 2,3`), `p = 251` (`m = 2`), and
@@ -100,8 +107,9 @@ relation**, not merely a box with higher coverage. The next discriminating exper
    cost included and a null model;
 2. a batch table that also tracks relation independence/rank, so its low per-entry cost is shown to
    translate into usable relations rather than duplicates;
-3. a table construction that avoids enumerating the full tuple population — the exact point at
-   which this batch route would become more than a constant-factor component gain.
+3. a table construction below the DP's `|G|`-state space — the exact point at
+   which this batch route would become more than a constant-factor component gain. The DP builder
+   already removes the full tuple census and is the measured baseline for that next step.
 
 ## 3. Evidence and reproduction
 
@@ -130,7 +138,8 @@ checks every returned tuple by group re-addition. No external asymptotic paper i
 
 - **No drastic single-target PDP cost reduction was found.** Box selection and cheap predictors change
   coverage, but their selection cost or flat per-relation cost prevents a cost reduction claim.
-- **A batch table gives a measured 3–6× lower setup cost per stored relation on the toy panel.**
+- **A batch table gives a measured 3–6× lower setup cost per stored relation on the toy panel;
+  the state-based DP builder reaches 6.45× at `p = 1019, m = 3`.**
   This is a positive component result at batch scope, with setup and memory explicitly retained.
 - The general prime-field relation-finding exponent is unchanged. The next work must either find a
   non-enumerative table construction or demonstrate a cheap, held-out predictor that lowers total

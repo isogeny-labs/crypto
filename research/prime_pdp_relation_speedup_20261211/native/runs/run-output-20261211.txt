@@ -113,20 +113,26 @@ tradeoff p=4093 m=3 B=16: base 16/16 adds=13776 cost/found=861.00 | centered 14/
 tradeoff p=4093 m=3 B=32: base 16/16 adds=21952 cost/found=1372.00 | centered 16/16 adds=7408 cost/found=463.00
   relations: base=1096 cost/relation=20.03 | centered=368 cost/relation=20.13
 batch p=101 m=2: table entries=24 build adds=56 tuples=48 | 8 targets found=6 lookup_ok=true | per-target oracle adds=96 quads=88
+  DP table: entries=24 adds=48 transitions=64 same_keys=true witness_ok=true
   per-relation: table setup/entry=2.33 | oracle adds/relation=8.00 (relations=12)
 batch p=101 m=3: table entries=12 build adds=44 tuples=32 | 8 targets found=4 lookup_ok=true | per-target oracle adds=352 quads=288
+  DP table: entries=12 adds=24 transitions=32 same_keys=true witness_ok=true
   per-relation: table setup/entry=3.67 | oracle adds/relation=22.00 (relations=16)
 batch p=251 m=2: table entries=94 build adds=240 tuples=224 | 8 targets found=6 lookup_ok=true | per-target oracle adds=136 quads=128
+  DP table: entries=94 adds=224 transitions=256 same_keys=true witness_ok=true
   per-relation: table setup/entry=2.55 | oracle adds/relation=8.50 (relations=16)
 batch p=251 m=3: table entries=12 build adds=44 tuples=32 | 8 targets found=4 lookup_ok=true | per-target oracle adds=352 quads=616
+  DP table: entries=12 adds=24 transitions=32 same_keys=true witness_ok=true
   per-relation: table setup/entry=3.67 | oracle adds/relation=22.00 (relations=16)
 batch p=1019 m=2: table entries=470 build adds=1260 tuples=1224 | 8 targets found=4 lookup_ok=true | per-target oracle adds=64 quads=256
+  DP table: entries=470 adds=1224 transitions=1296 same_keys=true witness_ok=true
   per-relation: table setup/entry=2.68 | oracle adds/relation=8.00 (relations=8)
 batch p=1019 m=3: table entries=426 build adds=2534 tuples=2352 | 8 targets found=8 lookup_ok=true | per-target oracle adds=3904 quads=1488
+  DP table: entries=426 adds=1344 transitions=1372 same_keys=true witness_ok=true
   per-relation: table setup/entry=5.95 | oracle adds/relation=20.33 (relations=192)
-rank p=101 n=83 m=2: table rows used=20 rank=12/12 (full=true)
+rank p=101 n=83 m=2: table rows used=14 rank=12/12 (full=true)
 rank p=101 n=83 m=3: table rows used=10 rank=8/8 (full=true)
-rank p=251 n=271 m=2: table rows used=16 rank=14/14 (full=true)
+rank p=251 n=271 m=2: table rows used=19 rank=14/14 (full=true)
 rank p=251 n=271 m=3: table rows used=0 rank=0/2 (full=false)
-rank p=1019 n=997 m=2: table rows used=41 rank=28/28 (full=true)
-rank p=1019 n=997 m=3: table rows used=8 rank=8/8 (full=true)
+rank p=1019 n=997 m=2: table rows used=55 rank=28/28 (full=true)
+rank p=1019 n=997 m=3: table rows used=10 rank=8/8 (full=true)
