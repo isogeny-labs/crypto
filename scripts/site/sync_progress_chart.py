@@ -27,7 +27,7 @@ def point_rows(timeline: dict) -> str:
             unit = f' <small>{e(point["unit"])}</small>' if "unit" in point else ""
             rows.append(
                 f'<tr><td>{e(point["date"])}</td>'
-                f'<td>{e(series["label"])}<br><small>{e(series["note"])}</small></td>'
+                f'<td>{e(series["label"])}<br><small>{e(series.get("note", ""))}</small></td>'
                 f'<td>{e(point["label"])}<br><small>{e(point["detail"])}</small></td>'
                 f'<td class="n">{e(point["value"])}&times;{unit}</td>'
                 f'<td>{e(point["reference"])}</td>'

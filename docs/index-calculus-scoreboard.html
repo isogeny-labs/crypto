@@ -923,6 +923,7 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
 <tr><td>2026-10-18</td><td>Elliptic curve, whole method, cold, one target<br><small>The repository&#x27;s own definition of faster than rho (AGENTS.md section 2). Hollow markers were later shown to be measured against an unmatched rho and are kept as &#x27;was&#x27;.</small></td><td>Lazy orbit-member index, fully priced (*_full), stride-renew, vs rho-frob: best cell icv1-f2m29-tm40309-30c52b96 (r = 2^15.4)<br><small>The frozen Frobenius-orbit IC with its pair table&#x27;s orbit-member index resolved on a hit instead of built for every base point (same table, relations, rank and logarithms: 856/856 run pairs identical). Paired against the fully priced signed-Frobenius rho on 32 targets x 3 rounds per curve: 1.272 [0.770, 1.803] at the best cell (interval includes 1), was 1.566 [0.992, 2.347] with the eager table on other seeds. Against rho-strong the lazy arm is cheaper at n = 13, 17, 19, 29, a tie at n = 31 (0.985 [0.908, 1.062], was 1.221) and above it at n = 23, 37, 41. Eager / lazy 1.12-1.44x on seven curves, 1.014x at n = 41. L0, counts only.</small></td><td class="n">1.272&times; <small>S</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#lazy-orbit-members-20261018">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_lazy_orbit_members_20261018/REPORT.pdf">source</a></td></tr>
 <tr><td>2026-10-18</td><td>Elliptic curve, whole method, cold, one target<br><small>The repository&#x27;s own definition of faster than rho (AGENTS.md section 2). Hollow markers were later shown to be measured against an unmatched rho and are kept as &#x27;was&#x27;.</small></td><td>Two orbit columns under the lazy oracle, fully priced (*_full), stride-renew, vs rho-frob: best cell icv1-f2m29-tm40309-30c52b96 (r = 2^15.4), frozen c = 1<br><small>The column-count tuning round: c = 2 against the per-curve column count frozen on 2026-10-14, all under the lazy orbit-member oracle, paired against the fully priced signed-Frobenius rho on 32 targets x 3 rounds per curve (n37: 16 x 3). The round&#x27;s best cell is the frozen c = 1 arm at n = 29 a1: 1.287 [0.971, 1.686] (interval includes 1), a second measurement of the previous point on fresh seeds. c = 2 improves one cell of five: n17 a1, where the frozen c = 1 costs 1.176 [1.063, 1.297] times c = 2 (2.152 -&gt; 1.830 against rho-frob). It is dearer at n13, n23, n29 and n37 (frozen / c = 2 down to 0.246 at n37), so the frozen counts stay the better choice on four of five curves; the n17 gain is a tuning result on these seeds and needs fresh seeds before it is a rule. No exponent change; no ranking against rho is claimed. L0, counts only. Not validated under the 2026-10-19 gate.</small></td><td class="n">1.287&times; <small>S</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#lazy-columns2-20261018">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_lazy_columns2_20261018/REPORT.pdf">source</a></td></tr>
 <tr><td>2026-10-20</td><td>Elliptic curve, whole method, cold, one target<br><small>The repository&#x27;s own definition of faster than rho (AGENTS.md section 2). Hollow markers were later shown to be measured against an unmatched rho and are kept as &#x27;was&#x27;.</small></td><td>Rule v8: the Koblitz descent at baseline v8 against a matched rho, one target cold, closest size 2^36.6<br><small>Rule v8: ledger section 23&#x27;s six sizes (2^36.6-2^47.2, 64 public points and four A/A repeats a size, 408/408 rows checked in each of two runs of one binary) against a matched rho, the signed-Frobenius walk with its canonicalisation batched 16 lanes at a time by GFNI and funnel shifts; the control run, the same binary with rho as at rule v7, reads 3.59-11.56x. With the reusable set-up charged the index calculus costs 4.67-18.07x rho cold: 4.669x [4.34, 5.07] at 2^36.6, 18.07x [15.98, 20.58] at 2^47.2. Rho is still faster at every size. The two rho arms take identical walks on 64/64 targets a size; the index calculus&#x27;s own online time is the same in both runs (0.976-1.033). The distance to rho is larger than rule v7 reported because rho was unmatched, not because the index calculus slowed; the ln-ln slope is 0.168 (t interval 0.128-0.208; rule v3: 0.176), not distinguishable from v3&#x27;s. No curve with log2 r &gt;= 50 is runnable by this single-word pipeline. Class: accounting (a corrected reference); the batched rho kernel is engineering; no advance.</small></td><td class="n">4.669&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ic-tool-programme-20261001">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ic_tool_program/rule/v8/README.md">source</a></td></tr>
+<tr><td>2026-10-21</td><td>Elliptic curve, whole method, cold, one target<br><small>The repository&#x27;s own definition of faster than rho (AGENTS.md section 2). Hollow markers were later shown to be measured against an unmatched rho and are kept as &#x27;was&#x27;.</small></td><td>N83 K1120/root11 padd rank-stage, cold one-target IC/rho (20 points)<br><small>Measured cold one-target IC/rho after padd: 52.8 [45.0, 63.2] from 20 paired IC points and 60 same-point rho draws; before padd 58.9 [50.3, 70.3]. IC remains slower than rho. The rank-stage component is 1.2194x [1.2155, 1.2233]; cold wall saving is 12.487 s [12.248, 12.723]. IC used 4 threads and rho 1 on one GitHub ubuntu-24.04 runner.</small></td><td class="n">52.8&times; <small>cold wall ratio IC / rho</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#n83-padd-rank-stage-20261019">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/70fad47cb9736b33e4dfb971b460ce918261c03b/research/n83_padd_rank_20261019/RESULT.md">source</a></td></tr>
 <tr><td>2026-10-21</td><td>Elliptic curve, whole method, cold, one target<br><small>The repository&#x27;s own definition of faster than rho (AGENTS.md section 2). Hollow markers were later shown to be measured against an unmatched rho and are kept as &#x27;was&#x27;.</small></td><td>Planner validation (ic-planner/1): plan vs rho.negation, best registered cell icv1-fp24-tm5099-a6f137c6 (r = 2^24.0)<br><small>ic plan / ic bench --auto (ic-planner/1) checked on six prime curves outside its evidence, each plan against every alternative one change away from it (ecbench, 24 verified runs per arm and curve, audits OK). Best cold one-target cell on a registered curve: icv1-fp24-tm5099-a6f137c6 (log2 r 24.00), S(plan)/S(rho.negation) 14.39 [11.63, 18.45], planner prediction 12.23. Rho is cheaper on all six curves (12.6-25.8x). At w = 0 every alternative costs more than the plan; the doubled base is not separated across the band (below 1 at w = 1). Tooling validation: the plan is the existing best recipe chosen automatically; no advance, no leaderboard row moves.</small></td><td class="n">14.39&times;</td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#lab-planner-validation">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ic_planner_validation_20261020/README.md">source</a></td></tr>
 <tr><td>2026-10-27</td><td>Elliptic curve, whole method, cold, one target<br><small>The repository&#x27;s own definition of faster than rho (AGENTS.md section 2). Hollow markers were later shown to be measured against an unmatched rho and are kept as &#x27;was&#x27;.</small></td><td>Residual collector res2 vs rho.negation, one target cold, best cell icv1-fp36-t454193-44a20818 (r = 2^36.0)<br><small>Residual collector res2 (ic.pipeline targets=residual, 2-point base, the large-prime limit) against rho.negation on the same 48 one-target workloads, paired ecbench compare; all 512 records of the session verified, audit OK with 12 exact replays. Across the AGENTS.md section 5a band rho is cheaper: res2/rho 2.592 [2.234, 3.008] at w = 0 and 23.29 [20.06, 27.03] at w = 1 (band means at w = 0.1: S 7.926 for res2, 1.248 for rho). Was: the ic plan recipe on the same curve and targets, 40.87 [35.54, 47.01] at w = 0 and 47.25 [40.81, 54.69] at w = 1; res2/plan is 0.063 [0.056, 0.071] at w = 0 and 0.493 [0.433, 0.561] at w = 1, below 1 at every band weight. At r = 2^36.25 (icv1-fp37-t277-91fd6e29): 2.709 [2.336, 3.141] and 24.34 against rho, plan 46.89. The gain is generic: on a curve-free Z/r carrier the collector costs the same (15 of 16 null intervals contain 1), and its exponent is rho&#x27;s (slope 0.460 for res4 against 0.619 for the plan). Class engineering: S fell for a birthday search on Z/r with a base attached, not an index calculus that uses the curve; no advance. Not validated under the 2026-10-19 gate (no VALIDATION.json), so no leaderboard row moves.</small></td><td class="n">2.5920755326864784&times; <small>S</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#ic-planner-exhaustive-20261026">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ic_planner_exhaustive_20261026/README.md">source</a></td></tr>
 <tr><td>2026-10-17</td><td>Elliptic curve, whole method, cold, one target<br><small>The repository&#x27;s own definition of faster than rho (AGENTS.md section 2). Hollow markers were later shown to be measured against an unmatched rho and are kept as &#x27;was&#x27;.</small></td><td>n83 K1107/root11 sixteen-point cold factor-base frontier<br><small>Across sixteen sealed public points on two admitted Tier 1 hosts, K1107/root11 mean cold process 104.826 s divided by mean paired rho online 2.227432 s gives 47.061. It saves 3.949 s [3.404, 4.494] against same-source K1120/root11 on the matched points (exact sign-flip p=0.000030518). Both K1107 root layouts beat every other tested K in cold paired mean, while the exact eight-configuration selection remains BOUNDED_UNKNOWN because those layouts tie.</small></td><td class="n">47.061156446677266&times; <small>Tier 1 cloud-instance cold IC / same-point rho online wall</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#n83-tier1-finalist-20261017">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/n83_e2e_finalist_results_20261017/RESULT.md">source</a></td></tr>
@@ -947,7 +948,9 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
 <tr><td>2026-10-11</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>F6-IC on a generic binary curve (pdp3-binary), m = 19, rho-negation<br><small>Median over eight one-target public workloads; F6-IC cuts inherited F4&#x27;s solver word XORs by log2 0.372 (1.29x) but its 2.4 million charged geometric additions per run raise lower-bound S 1,353x. Koblitz m = 19: 4,883x. First F6-IC runs on a non-Koblitz curve.</small></td><td class="n">2773.9946405485066&times; <small>counted GAE lower-bound diagnostic</small></td><td>matched</td><td><span class="chip">relabelling</span></td><td><a href="#ic-f4-f5-f6-cross-family-20261011">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/f4_f5_f6_cross_family_20261011/RESULT.md">source</a></td></tr>
 <tr><td>2026-10-12</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Large-prime conductor-gap IC, ell = 8209, fixed floor, eight one-target workloads<br><small>Mean cold counted S quotient, with unpriced native work. ECBS1h2686905ba61d; all measured runs exactly replayed. No full-cost, scaling, transport or intrinsic-hardness claim.</small></td><td class="n">19.731120130433272&times; <small>counted GAE lower-bound diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#conductor-gap-ic37-20261012">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_20261012/README.md">source</a></td></tr>
 <tr><td>2026-10-12</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Large-prime conductor-gap IC, ell = 131101, fixed floor, eight one-target workloads<br><small>Mean cold counted S quotient, with unpriced native work. ECBS1h8dc7fcf4f74b; all measured runs exactly replayed. No full-cost, scaling, transport or intrinsic-hardness claim.</small></td><td class="n">45.08273811955142&times; <small>counted GAE lower-bound diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#conductor-gap-ic37-20261012">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_20261012/README.md">source</a></td></tr>
+<tr><td>2026-10-13</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Higher-arity n41 session: B2 quartic best counted IC arm; B3 chain = 55.447x rho<br><small>One public point, three paired measured rounds. B2 and B3 generated the same 58 relations over the same 5,109,566 pair cells. B2/rho is 5.513 [3.624, 10.044] with S4 unpriced; B3/rho is 55.447 [36.385, 101.618] after charging three point additions per cell, with S3 and lookups still unpriced. All 20 executions verified and all 15 measured runs replayed exactly. B3 is 6.44x faster than B2 in a separate one-relation wall probe, an engineering improvement that does not lower counted ECDLP cost.</small></td><td class="n">5.513152605868645&times; <small>counted GAE lower-bound diagnostic</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#koblitz-higher-arity-20261013">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/koblitz_higher_arity_rho_20261013/README.md">source</a></td></tr>
 <tr><td>2026-10-14</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Prime rootfinding B48 batch-8 buffer reuse, registered 20-bit subgroup<br><small>Same-session candidate batch-8 IC / rho-negation cold counted-cost ratio 6.8747 [5.6689, 8.4198] over 24 matched measured pairs on eight public targets. The cross-session baseline/candidate counted-cost ratio is exactly 1.000 over 24 pairs. Native field work remains unpriced; wall comparisons are L0 diagnostics and cross-session ecbench wall comparison is refused.</small></td><td class="n">6.8746893347260745&times; <small>counted GAE lower-bound diagnostic</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#rootfinding-buffers-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_rootfinding_alloc_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-18</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Conductor-gap round 5: best cold cell, cofactor-cleared MITM pair table on icv1-fp22-tm1504-967cbbde (h = 72, 22-bit)<br><small>Two audited ecbench sessions (912 records) on the 16 round-4 cofactor curves (h = 4 and 72, 18 to 30 bits). Clearing the cofactor of the small-abscissa base keeps every pair sum in E[r]; the best cleared-base arm costs 0.705x (h = 4) and 0.275x (h = 72) the best fiber-closed arm, against the predicted h^(-1/3). The best cell is S = 14.58 against the session&#x27;s own rho at 2.00 on the same curve; every IC cell is above rho at every weight of the 0/0.1/1 pricing band, and log2(IC/rho) still rises with size (slope 0.122 and 0.068). IC S is a lower bound (native work unpriced); every audit replayed 12 runs exactly.</small></td><td class="n">7.29&times; <small>counted GAE lower-bound diagnostic</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#isogeny-conductor-gap-round5-20261018">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/isogeny_conductor_gap_round5_20261012/README.md">source</a></td></tr>
 <tr><td>2026-10-19</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Three-leads fresh Binary subfield<br><small>Best tested curve/recipe after observation: binary-q16-v2::icv1-f2m8-tm17-ec7ed2e8, 8 matched targets; cold default arithmetic IC/rho-neg 2.0158; 12-price range 1.965–2.146. Native work unpriced; L0 walls unqualified. Complete frozen costs and all curves retained.</small></td><td class="n">2.0157697282272515&times; <small>cold arithmetic-model diagnostic; native unpriced</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#three-leads-e2e-0">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/three_leads_e2e_20261018/README.md">source</a></td></tr>
 <tr><td>2026-10-19</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Three-leads fresh Odd subfield<br><small>Best tested curve/recipe after observation: odd-p5-v2::icv1-fp3k2-t4-1f351b3a, 8 matched targets; cold default arithmetic IC/rho-neg 2.2283; 12-price range 2.079–2.274. Native work unpriced; L0 walls unqualified. Complete frozen costs and all curves retained.</small></td><td class="n">2.228297313380844&times; <small>cold arithmetic-model diagnostic; native unpriced</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#three-leads-e2e-1">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/three_leads_e2e_20261018/README.md">source</a></td></tr>
 <tr><td>2026-10-19</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Three-leads fresh PKM fixed fibers<br><small>Best tested curve/recipe after observation: pkm_dickson-d2-lo8192-v2::icv1-fp14-t60-aa1a2317, 8 matched targets; cold default arithmetic IC/rho-neg 7.7116; 12-price range 6.304–8.289. Native work unpriced; L0 walls unqualified. Complete frozen costs and all curves retained.</small></td><td class="n">7.711609480964212&times; <small>cold arithmetic-model diagnostic; native unpriced</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#three-leads-e2e-2">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/three_leads_e2e_20261018/README.md">source</a></td></tr>
@@ -963,6 +966,10 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
 <tr><td>2026-10-30</td><td>Elliptic curve, cold counted-work diagnostics with unpriced native work<br><small>A ratio between two operation lower bounds does not bound true IC/rho cost. These paired, verified points show implementation accounting only and cannot cross the rho speed barrier.</small></td><td>Prime-field IC, generic decomposition track, k = 4 sum table vs the tuned mitm incumbent, 20-bit, 4 fresh curves pooled<br><small>ksum4-sel / rho-neg pooled mean S at w = 0 on 4 fresh 20-bit curves (24 targets x 2 rounds each, every run verified, replay-all audited; incumbent re-tuned on separate train curves by the same rule): 5.42x. Was 8.56x (tuned mitm incumbent, same session and curves). ksum5 / inc-sel 0.700 / 0.446 / 0.324 / 0.217 at 20 / 24 / 28 / 32 bits, on all 16 curves and below 1 at every band weight. Track: generic decomposition. Same host only (unqualified; second-host replay owed). Pooled over four curves, so not comparable with the single-curve ksum4 point of research/prime_ksum_vs_incumbent_20261029. Lookups unpriced.</small></td><td class="n">5.416156370487082&times; <small>counted GAE lower-bound diagnostic</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#prime-ksum-pooled-20261029">panel</a> &middot; <a href="https://github.com/isogeny-labs/crypto/blob/main/research/prime_ksum_pooled_20261029/README.md">source</a></td></tr>
 <tr><td>2026-10-04</td><td>Elliptic curve, complete method-solve simulated instructions<br><small>Callgrind counts user-space instructions inside the solve boundary, including reusable setup. It is neither isolated native wall time nor the primary online target interval.</small></td><td>n37 shared-rank K8 vs strong rho, 16 untouched public points<br><small>All 64 profiles recovered the archived logarithms; K8/rho whole-solve Callgrind Ir is 3.6446 [3.2353, 4.1360], with K16/K8 1.1903 [1.1584, 1.2218]. The identical K16 A/A maximum deviation was 0.0042%. The native session replayed 320/320 records on a different host class. This does not establish an isolated online wall speedup; K16 remains a target-only candidate.</small></td><td class="n">3.6445922113828737&times; <small>Callgrind Ir diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#n37-k8-k16-20261004">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_n37_k8_k16_20261004/RESULT.md">source</a></td></tr>
 <tr><td>2026-10-04</td><td>Elliptic curve, complete method-solve simulated instructions<br><small>Callgrind counts user-space instructions inside the solve boundary, including reusable setup. It is neither isolated native wall time nor the primary online target interval.</small></td><td>n37 shared-rank K8 whole solve vs strong rho, 16 fresh public points<br><small>On 64 verified profiles and 320 independently replayed native executions, K8/rho complete-solve Callgrind Ir is 3.9837 [3.4043, 4.6925]; K8/K16 is 0.8484 [0.8186, 0.8837]. The target-only instruction choice reverses this cold preference and appears in the separate online-Ir series. L0 Mac wall speedup remains unknown.</small></td><td class="n">3.9836937719692034&times; <small>Callgrind Ir diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#n37-online-ir-20261004">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_n37_online_ir_20261004/RESULT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Elliptic curve, complete method-solve simulated instructions<br><small>Callgrind counts user-space instructions inside the solve boundary, including reusable setup. It is neither isolated native wall time nor the primary online target interval.</small></td><td>Conductor gap ell8209-q29, icv1-fp29-t47-14392892, archived eight-target IC/rho census<br><small>Complete user-space implementation Ir; paired 95% interval 16.31850–56.63575. 100/100 profiles verified. Comparison status: admissible_implementation_diagnostic. Method resolution, target preparation, kernel work and external audit excluded; no native wall-time or intrinsic-hardness conclusion.</small></td><td class="n">28.152537256177837&times; <small>Callgrind Ir diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#conductor-gap-ir-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_ir_20261014/README.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Elliptic curve, complete method-solve simulated instructions<br><small>Callgrind counts user-space instructions inside the solve boundary, including reusable setup. It is neither isolated native wall time nor the primary online target interval.</small></td><td>Conductor gap ell8209-q29, icv1-fp29-t47-1f934956, archived eight-target IC/rho census<br><small>Complete user-space implementation Ir; paired 95% interval 15.89281–40.76003. 100/100 profiles verified. Comparison status: admissible_implementation_diagnostic. Method resolution, target preparation, kernel work and external audit excluded; no native wall-time or intrinsic-hardness conclusion.</small></td><td class="n">25.276325882164183&times; <small>Callgrind Ir diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#conductor-gap-ir-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_ir_20261014/README.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Elliptic curve, complete method-solve simulated instructions<br><small>Callgrind counts user-space instructions inside the solve boundary, including reusable setup. It is neither isolated native wall time nor the primary online target interval.</small></td><td>Conductor gap ell131101-q37, icv1-fp37-t277-91fd6e29, archived eight-target IC/rho census<br><small>Complete user-space implementation Ir; paired 95% interval 36.85623–68.60869. 100/100 profiles verified. Comparison status: admissible_implementation_diagnostic. Method resolution, target preparation, kernel work and external audit excluded; no native wall-time or intrinsic-hardness conclusion.</small></td><td class="n">47.771484263859804&times; <small>Callgrind Ir diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#conductor-gap-ir-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_ir_20261014/README.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Elliptic curve, complete method-solve simulated instructions<br><small>Callgrind counts user-space instructions inside the solve boundary, including reusable setup. It is neither isolated native wall time nor the primary online target interval.</small></td><td>Conductor gap ell131101-q37, icv1-fp37-t277-090dc414, archived eight-target IC/rho census<br><small>Complete user-space implementation Ir; paired 95% interval 32.20587–83.65539. 100/100 profiles verified. Comparison status: admissible_implementation_diagnostic. Method resolution, target preparation, kernel work and external audit excluded; no native wall-time or intrinsic-hardness conclusion.</small></td><td class="n">47.078295091523685&times; <small>Callgrind Ir diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#conductor-gap-ir-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_ir_20261014/README.md">source</a></td></tr>
 <tr><td>2026-10-04</td><td>Elliptic curve, one-target online simulated instructions<br><small>Callgrind target-only Ir begins after reusable preparation and stops after scalar replay. It is a same-point instruction diagnostic, not isolated online wall speed or native retired instructions.</small></td><td>n37 shared-rank K16 target-only vs strong rho, 16 fresh public points<br><small>K16/rho target-only Callgrind Ir is 0.15337 [0.09234, 0.24000]. K8/K16 target-only is 2.8860 [1.7302, 4.6015], clearing the frozen K16-priority gate; duplicate K16 online A/A is exact. All 64 profile scalars verified and 320 native measured runs independently replayed. The Mac wall runs earned L0, so no primary online speedup or n41/n53 transfer is claimed.</small></td><td class="n">0.15337193605882804&times; <small>target-only Callgrind Ir diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#n37-online-ir-20261004">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_n37_online_ir_20261004/RESULT.md">source</a></td></tr>
 <tr><td>2026-10-04</td><td>Elliptic curve, hosted L1 native wall diagnostics<br><small>Same-point one-target native intervals on a contended hosted VM. L1 and the failed A/A noise gate make these descriptive ratios, not admitted online or cold speedups.</small></td><td>n37 K8 cold solve versus strong rho, frozen target zero<br><small>Five paired verified rounds on the preregistered public point give K8/rho cold solve wall 9.0094; K16/rho is 9.2675. All 320 measured children replayed on another host class. Host isolation stayed L1, so neither ratio is an admitted cold crossover.</small></td><td class="n">9.009441291840432&times; <small>hosted L1 cold wall diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#n37-native-online-wall-20261004">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_n37_native_online_wall_20261004/RESULT.md">source</a></td></tr>
 <tr><td>2026-10-04</td><td>Elliptic curve, hosted L1 native wall diagnostics<br><small>Same-point one-target native intervals on a contended hosted VM. L1 and the failed A/A noise gate make these descriptive ratios, not admitted online or cold speedups.</small></td><td>n37 K16 online versus strong rho, frozen target zero<br><small>Five paired verified rounds on the preregistered public point give descriptive K16/rho online wall 0.13932 (rho/K16 7.17794). The 16-point secondary panel gives K8/K16 7.1103 [3.6693, 16.9818]. A/A maximum deviation 12.85% exceeded the frozen 5% gate, and the host earned L1; admitted speedup remains unknown.</small></td><td class="n">0.13931577090627645&times; <small>hosted L1 online wall diagnostic</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#n37-native-online-wall-20261004">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ecbench_n37_native_online_wall_20261004/RESULT.md">source</a></td></tr>
@@ -985,6 +992,8 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
 <tr><td>2026-10-07</td><td>Elliptic curve, online phase only (reusable set-up excluded)<br><small>Starts the clock after a reusable set-up. Not a cold result; the same set-up spent as a generic precomputation would speed rho up too.</small></td><td>Rule v3: the Koblitz descent at baseline v3, online only, closest size 2^44.5<br><small>Mean index-calculus online over mean rho online on the same 64 public points: 0.0377 [0.0290, 0.0487] at 2^44.5 and 0.038-0.098 across the six sizes 2^36.6-2^47.2 (rho/IC 10.2-26.5x; section 23: 8.8-17.5x). Every target&#x27;s online speedup is above 1. Cold, with its set-up charged, the same method is 5.2-21.0x slower (cold series).</small></td><td class="n">0.0377&times; <small>online wall time</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ic-tool-programme-20261001">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ic_tool_program/rule/v3/README.md">source</a></td></tr>
 <tr><td>2026-10-12</td><td>Elliptic curve, online phase only (reusable set-up excluded)<br><small>Starts the clock after a reusable set-up. Not a cold result; the same set-up spent as a generic precomputation would speed rho up too.</small></td><td>n53 K220 fixed-base S3 root batch, target phase, nine single-target pairs<br><small>Nine verified same-Q/rank-seed pairs; batch/rho target-online median 0.378 [0.103–0.442], was control/rho 0.490 on these Q. Batch/control online median 0.612 [0.569–0.903]. Reusable K220 setup excluded here but charged in the cold-series point; shared Apple M4 Pro L0 diagnostic.</small></td><td class="n">0.37777093852601323&times; <small>unisolated online wall diagnostic</small></td><td>matched</td><td><span class="chip">diagnostic</span></td><td><a href="#n53-s3-root-batch-20261012">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/notes/ecc2k130/n53_s3_root_batch_20261012/RESULT.md">source</a></td></tr>
 <tr><td>2026-10-17</td><td>Elliptic curve, online phase only (reusable set-up excluded)<br><small>Starts the clock after a reusable set-up. Not a cold result; the same set-up spent as a generic precomputation would speed rho up too.</small></td><td>n83 K1120/root11 sixteen-point same-point rho online reference<br><small>Median of sixteen paired IC/rho online wall ratios 0.045083; the median paired rho/IC is 22.355. K1120/root11 solved all sixteen previously unseen public points faster online than independently verified same-point rho. The online interval excludes reusable base, index and log preparation; K1120/root11 mean cold process was 108.775 s. Both Tier 1 host strata passed before/after rho calibration and independent replay. The eight-configuration online selector is BOUNDED_UNKNOWN.</small></td><td class="n">0.04508348816596248&times; <small>Tier 1 cloud-instance online wall</small></td><td>matched</td><td><span class="chip">engineering</span></td><td><a href="#n83-tier1-finalist-20261017">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/n83_e2e_finalist_results_20261017/RESULT.md">source</a></td></tr>
+<tr><td>2026-10-26</td><td>Elliptic curve, online phase only (reusable set-up excluded)<br><small>Starts the clock after a reusable set-up. Not a cold result; the same set-up spent as a generic precomputation would speed rho up too.</small></td><td>ic_acct2: per-target IC/rho under the target-aware split, closest cell icv1-fp16-t73-6dc97f36 (r = 2^16)<br><small>ic-pair-rule over rho-neg per target in bitop/v1 gates, `ecbench amortize` over the committed bitop-ladder hold-out sessions (80 verified runs per arm and curve, both arms completely priced), re-read with the target-aware reusable/per-target split: rho-neg&#x27;s set-up uses the target, so none of it is reusable and rho&#x27;s per-target cost rises to its whole total; IC&#x27;s reusable work is unchanged. Per-target ratio 4.406 at r = 2^16 (was 6.364 under the stored split), 4.41-58.92 across 16-40 bits (stored 5.81-58.94); the correction matters most at small r, where set-up is a larger share. The cold ratio (total/total) is unchanged, 6.23 at 16 bits to 78.3 at 40, and the break-even window is null on every curve under both splits: rho stays cheaper per target and cold. Class accounting: a re-priced split, not an IC improvement; the stored-split figure is kept in the detail as &#x27;was&#x27;.</small></td><td class="n">4.4057560478065305&times; <small>bitop/v1 gates per target</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#lab-ecbench-all">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ic_acct2_setup_20261021/README.md">source</a></td></tr>
+<tr><td>2026-10-26</td><td>Elliptic curve, online phase only (reusable set-up excluded)<br><small>Starts the clock after a reusable set-up. Not a cold result; the same set-up spent as a generic precomputation would speed rho up too.</small></td><td>ic_acct2: per-target IC/rho under the target-aware split, largest cell icv1-fp40-tm924137-0ecaaeb9 (r = 2^40)<br><small>ic-pair-rule over rho-neg per target in bitop/v1 gates, `ecbench amortize` over the committed bitop-ladder hold-out sessions (80 verified runs per arm and curve, both arms completely priced), re-read with the target-aware reusable/per-target split: rho-neg&#x27;s set-up uses the target, so none of it is reusable and rho&#x27;s per-target cost rises to its whole total; IC&#x27;s reusable work is unchanged. Per-target ratio 58.916 at r = 2^40 (was 58.940 under the stored split): at the largest hold-out size set-up is a negligible share, so the correction barely moves the ratio and the gap to rho per target grows with r. Cold ratio 78.26, unchanged. Class accounting: a re-priced split, not an IC improvement.</small></td><td class="n">58.91643100772734&times; <small>bitop/v1 gates per target</small></td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#lab-ecbench-all">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ic_acct2_setup_20261021/README.md">source</a></td></tr>
 <tr><td>2026-10-03</td><td>Elliptic curve, n61 batch of L &gt;= 1,024 targets vs frozen KS v2 rho (historical diagnostic)<br><small>Compact-orbit shared-log DLP on one batch of L targets against the frozen KS v2 batched rho on the same targets. Strong rho rung 3 supersedes that comparator (IC/rho = 2.297 against it at L = 1,024), so the points are hollow. Under the one-target rule this is a historical multi-target diagnostic.</small></td><td>n61 L = 4,096, K = 700, hosted isolated<br><small>Wall ratio IC/rho median 0.213 (0.2125-0.2132) over 5 alternating blocks on a pinned hosted AMD EPYC 7763 core, 0 contended samples; every target verified and replayed (IC 20,480/20,480, rho 20,480/20,480). Against the superseded KS v2 batched rho; PENDING_INDEPENDENT_VALIDATION.</small></td><td class="n">0.213&times; <small>isolated wall time</small></td><td>unmatched</td><td><span class="chip">accounting</span></td><td><a href="#n61-compact-orbit-hosted-20261003">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/sat_factor_base_review_20260908/autolab/evidence/20261003-koblitz-n61-hosted-isolated/README.md">source</a></td></tr>
 <tr><td>2026-10-03</td><td>Elliptic curve, n61 batch of L &gt;= 1,024 targets vs frozen KS v2 rho (historical diagnostic)<br><small>Compact-orbit shared-log DLP on one batch of L targets against the frozen KS v2 batched rho on the same targets. Strong rho rung 3 supersedes that comparator (IC/rho = 2.297 against it at L = 1,024), so the points are hollow. Under the one-target rule this is a historical multi-target diagnostic.</small></td><td>n61 L = 16,384, K = 700, hosted isolated<br><small>Wall ratio IC/rho median 0.323 (0.3225-0.3230) over 3 alternating blocks on a pinned hosted AMD EPYC 7763 core, 0 contended samples; every target verified and replayed (IC 49,152/49,152, rho 49,152/49,152). K = 700 comes from the 1,024-target tune, which leaves the per-target descent dominant at this L. Against the superseded KS v2 batched rho; PENDING_INDEPENDENT_VALIDATION.</small></td><td class="n">0.323&times; <small>isolated wall time</small></td><td>unmatched</td><td><span class="chip">accounting</span></td><td><a href="#n61-compact-orbit-hosted-20261003">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/sat_factor_base_review_20260908/autolab/evidence/20261003-koblitz-n61-hosted-isolated/README.md">source</a></td></tr>
 <tr><td>2026-09-19</td><td>Not an elliptic curve: hyperelliptic Jacobian, genus 4, toy size<br><small>p &lt;= 251, N = 2^24, conservative accounting against a distinguished-point rho. The only end-to-end measurement below rho on the page; no deployed system is hyperelliptic.</small></td><td>Genus-4 crossover exponent<br><small>0.21 at N = 2^24 on the conservative accounting; fitted exponent -0.275 against rho.</small></td><td class="n">0.21&times;</td><td>matched</td><td><span class="chip">advance, exponent</span></td><td><a href="#genus-crossover">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/docs/index-calculus-scoreboard.html#genus-crossover">source</a></td></tr>
@@ -999,6 +1008,90 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
 <tr><td>2026-10-07</td><td>Weak elliptic class: cover and decomposition on E(F_p^6)<br><small>Joux-Vitse 2012 reproduced on a genus-3 GHS cover. The ratio falls as p^-1.92 and extrapolates to parity near 2^67 on this weak class (2^65 after F4 is stopped at the Bezout staircase, a 1.61x constant); the isogeny walk to reach it, priced in section 13 at a walk of q/3 steps above rho below p about 8,000, is repriced in section 17: from a curve whose class holds a weak curve it costs about 1% of the route at p = 1,009, and corrected p = 37, 41, 43 and 47 censuses estimate 60.8%, 62.5%, 62.0% and 63.2% of sampled full-2-torsion curves in such a class; the norm-one theorem proves the depth-1 exclusion for every odd extension with q = 1 mod 4; an exact p = 7 census and all independent GP orbits certify that t = +/-610 has conductor depth 3 and no weak representative; 290, 396, 376 and 424 larger-prime high-depth rows remain computationally empty; the absolute-Frobenius quotient requires (p^4+3p^2+8)/12 point counts; the completed p = 53 census has 72,540 weak ordinary rows, 494 high-depth zero rows, all 5,000 independent GP controls in its positive set, and sampled curve reach 63.5% (Wilson 95% 62.0-65.0%); p = 59 is running; the older p &lt;= 31 values used a duplicate square-class branch. Its sieving variant (section 11) measures the crossover with rho at p about 430 (subgroup 2^50) and reads 0.012x at p = 1511. Replaying a recorded F4 trace (section 12) takes another 2.0x off the test: 2.4x at p = 1009, parity extrapolated near 2^62. Larger-field controls on 2026-10-09 verify 17 source/target cardinality pairs through log2(Q)=252 and extension degrees 10 and 14; 49 explicit geometric controls pass. The odd-prime-degree orbit formula is proved, and the interrupted p59 census is restarted under a finite local service with persistent receipts. The completed p59 census has 100,408 weak ordinary rows out of 201,898, zero depth-1 positives, and 540 high-depth zero rows; all 5,000 GP controls agree. The persistent worker has advanced to p61. The independently sampled 192-252-bit population on 2026-10-09 point-counts 512 full-2-torsion curves in ten fields of degrees 6, 10 and 14. The conductor condition admits 323/512 (63.0859%, pooled Wilson 95% 58.8229-67.1540%); all 323 have a verified full-4 representative within one rational 2-isogeny after choosing the trace sign. A new theorem proves this exact torsion equivalence. Bounded degree-2/3 searches test 32,484 vertices and leave all 323 admitted weak-class labels unresolved (219 restricted component closures, 104 vertex caps); all ten separately constructed positive controls recover a weak endpoint. The direct weak-model density is bounded by 3/(p^2-1). A recorded exact CM preflight obtains f_pi=8 on a 192-bit source, then polclass fails with an integer-conversion overflow. These curve-weighted admissions do not replace the small-prime class precision or alter IC/rho ratio points. Scope correction, 2026-10-09: the census and 63.1% admission concern the cubic norm-one h=x branch. Joux-Vitse also permit nonsplit quadratic h. Three exhaustive quadratic controls verify traces -38, -10 and 610 over F_(7^6), with orders 117688, 117660 and 117040. Hence the cubic zero at +/-610 and depth-one exclusions are not full-family exclusions; the next classification must cover both branches. The two-branch supplement of 2026-10-09 proves complete cubic and nonsplit-quadratic torus normalizations and an exact CM class criterion with distinct conductor selections. At p37 their union covers 48630/49284 ordinary classes (cubic 24352, quadratic 48164, overlap 23886, exact zeros 654). Independent all-x replay verifies 409 p7 models in 48118441 evaluations; all 63 positive fixtures among 64 independent p7 sources have explicit verified routes after broader-prime follow-ups. The expanded 512-source 192-252-bit search visits 46356 vertices and evaluates 129600 degree-2/3 edges; its 383 restricted closures and 129 vertex caps leave all large-field class labels unresolved. Quadratic-base Hilbert 90 validates 16 degree-10/14 controls, eight with noncoprime section gcd5; the specified compositum cover genera are 25 and 161. Finite-field CM decision degree is at most18 per factor, with CM support generation still a separate cost.</small></td><td>Cover route end to end from a curve that is not weak (section 18): p = 1,511 (subgroup 2^61.4), 4 seeds<br><small>The first whole-method run from a non-weak curve: a challenge C isogenous to a weak curve, the walk back to a weak curve, G and Q transported along it, the model change onto the cover form, the sieved route, and verification [d]G=Q on C. 32 of 32 runs across p=251,503,1009,1511 recovered the scalar and verified on C. The walk, transport and model change are under 1% of the cost (E2); the crossover survives (E3), end-to-end S/rho 0.0049-0.019 at p=1511 and 0.035-0.082 at p=1009 for 8 moves off the weak locus. The reach is still the limit: C is one of about 55-60% of full-2-torsion curves whose class holds a weak curve (section 18.5). Class accounting; no generic or deployed curve is in the class.</small></td><td class="n">0.01&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#rho-parity-ledger">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/notes/index-calculus/RESEARCH_COVER_DECOMPOSITION_LEDGER.md">source</a></td></tr>
 <tr><td>2026-10-07</td><td>Weak-class isogeny walk stage (no transported DLP)<br><small>Walk-only F_p multiplication count divided by the matched rho reference on the same group. The sampled start is eight moves from a weak curve; point transport, model change and a complete attack from that start are unmeasured in this round. A value below one here is not an attack crossover. Scope correction, 2026-10-09: the census and 63.1% admission concern the cubic norm-one h=x branch. Joux-Vitse also permit nonsplit quadratic h. Three exhaustive quadratic controls verify traces -38, -10 and 610 over F_(7^6), with orders 117688, 117660 and 117040. Hence the cubic zero at +/-610 and depth-one exclusions are not full-family exclusions; the next classification must cover both branches. The two-branch supplement of 2026-10-09 proves complete cubic and nonsplit-quadratic torus normalizations and an exact CM class criterion with distinct conductor selections. At p37 their union covers 48630/49284 ordinary classes (cubic 24352, quadratic 48164, overlap 23886, exact zeros 654). Independent all-x replay verifies 409 p7 models in 48118441 evaluations; all 63 positive fixtures among 64 independent p7 sources have explicit verified routes after broader-prime follow-ups. The expanded 512-source 192-252-bit search visits 46356 vertices and evaluates 129600 degree-2/3 edges; its 383 restricted closures and 129 vertex caps leave all large-field class labels unresolved. Quadratic-base Hilbert 90 validates 16 degree-10/14 controls, eight with noncoprime section gcd5; the specified compositum cover genera are 25 and 161. Finite-field CM decision degree is at most18 per factor, with CM support generation still a separate cost.</small></td><td>Isogeny walk stage from a non-weak start eight moves from a weak curve, p = 1,009 (subgroup 2^57.9)<br><small>The walk of section 13 rebuilt: Legendre-form 2-isogeny steps at 2,300-4,500 F_p multiplications per curve met (246x below section 13&#x27;s 2,3-step), breadth-first enumeration of 2-isogeny components, 3/5/7-isogeny jumps, one point count per walk. From a non-weak start 8 moves from a weak curve, every walk succeeds after a median of 3-16 curves and costs 0.0002x rho at p = 1,009 (0.0038x at 251, 0.0027x at 503), while the prior route reads 0.021x on its own instance; their arithmetic sum is a stage comparison, not a measured end-to-end run or crossover; a start 64 moves away costs up to 40x more and is still below rho from p = 23. The reach is the new fact: an exact census of every weak curve&#x27;s class at p &lt;= 31 puts 53-62% of random full-2-torsion curves in a class that holds a weak curve and the rest in one that holds none, where no walk helps; from random starts the walk succeeds 20-54% of the time (p = 7-101), its failures being exact closures with no weak curve. Section 13&#x27;s &#x27;q/3 steps, above rho below p about 8,000&#x27; is superseded. Class: engineering (the step) and accounting (reach and price).</small></td><td class="n">0.0002&times;</td><td>stage</td><td><span class="chip">accounting</span></td><td><a href="#rho-parity-ledger">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/notes/index-calculus/RESEARCH_COVER_DECOMPOSITION_LEDGER.md">source</a></td></tr>
 <tr><td>2026-10-17</td><td>Not an elliptic curve: genus-3 Jacobian of a GHS cubic cover, double large primes<br><small>Index calculus with double large primes on Jac(C) of hyperelliptic GHS cubic covers (m = 3, r = 5) over prime F_q, q = 2^10-2^20, counted F_q plus mod-ell multiplications, one target cold, 12 paired instances per size. Rho is measured on the same Jac(C)[ell] in the same unit at q &lt;= 2^14 only (4 single walks per size, renormalised to sqrt(pi/2)); it is not rho on the elliptic curve E0(F_q^3). The exponent result (total q^1.383 against GTTD&#x27;s 4/3) is in the genus-crossover panel.</small></td><td>Genus-3 GHS IC-2LP rebuild at q = 2^14 (04b; rho reference unmatched to the R10 E0 track)<br><small>Historical rebuild: 0.252x against rho on Jac(C)[ell] at q = 2^14 (0.162x raw; rho walks 0.49-3.48 steps per sqrt(ell), n = 4). R10 marks this reference MEASURED-UNMATCHED to the pinned E0 rho track; this value is not a matched E0-rho crossover. Cost exponent over 2^14-2^20: 1.383 (99% [1.382, 1.384]) against rho&#x27;s 3/2 and GTTD&#x27;s 4/3; relation phase 1.332, linear algebra 1.447. Retuning the factor base gives 1.373; structured Gaussian elimination before Lanczos gives 1.419 while cheaper by 9-22%. The original study this follows up is not in the repository; this is a rebuild. Toy sizes; not an ECDLP crossover, since rho on E0(F_q^3) is not measured.</small></td><td class="n">0.252&times;</td><td>unmatched</td><td><span class="chip">engineering</span></td><td><a href="#genus-crossover">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/ic_improve_20261014/04b-genus3-2lp-rebalance/README.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs32-subtract2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">75.5480500093301&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs64-mitm2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">11.745848105989923&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs64-subtract2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">70.87329725695092&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs64-subtract3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">12.126702743049076&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs32-subtract2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">177.1918802449535&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs64-mitm2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">8.414379677931503&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs64-subtract2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">174.726241778181&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs64-subtract3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">11.032206849625766&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs32-subtract2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">536.5484493922527&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs64-mitm2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">11.495512893331819&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs64-subtract2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">521.3922526411451&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs64-subtract3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">21.093831648301716&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs32-subtract2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">716.3847786859144&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs64-mitm2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">6.737749000459965&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs64-subtract2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">542.8360400523653&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs64-subtract3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">23.446555567349538&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m13-tm9-6863a838 / sub3-mitm3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">36.32335907335907&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m13-tm9-6863a838 / sub4-mitm3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">13.356177606177607&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m17-t531-2048fb7c / sub3-mitm3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">153.4070981210856&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m17-t531-2048fb7c / sub4-mitm3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">78.36701461377871&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m19-tm649-a9133fe6 / sub4-mitm3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">130.95806962025316&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / direct<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">6.222577017672308&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / orbit-folded<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">1.3276187699837072&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / direct<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">6.952688561318259&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / orbit-folded<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.0536189397285267&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m31-tm90707-c95f16f5 / direct<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">12.348916708066424&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m31-tm90707-c95f16f5 / orbit-folded<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">1.8952112556216096&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m11-t67-05f5aa36 / compact-control<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.0276616821062143&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m11-t67-05f5aa36 / gamma-weight-1<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">0.7306359526516735&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m11-t67-05f5aa36 / gamma-weight-2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">1.945745265270057&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m11-t67-05f5aa36 / gamma-weight-3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">1.8660285140626818&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-tm5197-1f85e9e1 / compact-control<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.6756932484978426&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-tm5197-1f85e9e1 / gamma-weight-2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.4208767962413646&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-tm5197-1f85e9e1 / gamma-weight-3<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.4551813310868913&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m11-t67-05f5aa36 / m3-lp2<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.3333300237211256&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m11-t67-05f5aa36 / m4-lp0<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">15.812130549175649&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m11-t67-05f5aa36 / m6-lp0<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">49.022044194520085&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m11-t67-05f5aa36 / mn-1-lp0<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">371.1507515582342&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / checked-rank<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">1.3982879405917845&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / full-rank<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">1.3311969558372807&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / shared-rank<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">0.9269737726913949&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / target-pin<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">1.3276187699837072&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / checked-rank<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.1134367608442894&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / full-rank<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.0550276096553244&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / shared-rank<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">1.6737950348593897&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / target-pin<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">2.0536189397285267&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp19-t241-6012dab8 / abscissa-mitm<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">9.662611418935196&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp19-t241-6012dab8 / abscissa-subtract<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">268.94615755239704&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp19-t241-b992f548 / abscissa-mitm<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">10.14501246882793&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-14</td><td>Ten-question campaign: counted diagnostics<br><small></small></td><td>icv1-fp19-t241-b992f548 / abscissa-subtract<br><small>paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger</small></td><td class="n">293.94738154613464&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-ten-questions-20261014">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m37-tm534059-32aad96b / orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">29.48440128498138&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m37-tm534059-32aad96b / orbit-c8<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">9.012705021301453&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m13-t181-515ee569 / exact-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">8.90943299733781&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m13-t181-515ee569 / existing-orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">1.3799358557669426&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m13-t181-515ee569 / orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">1.0314585874717102&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / exact-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">10.551663925478614&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / existing-orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">1.2641745890752734&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m19-t797-b6cf2467 / orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">1.0994221566283346&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / exact-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">12.047073503470347&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / existing-orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">1.6690633205054821&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m23-t5197-69e76b73 / orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">2.164224892361474&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m31-tm90707-c95f16f5 / exact-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">22.381908134938932&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m31-tm90707-c95f16f5 / existing-orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">1.7759686665858294&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-f2m31-tm90707-c95f16f5 / orbit-c4<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">1.5603618306907945&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs128-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">32.828645100797&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs16-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">4.765119549929676&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs32-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">4.47022972339428&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs64-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">9.908110642287857&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp16-t295-8d3c3165 / abs64-subtract3<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">10.251992498827942&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs128-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">25.488533333333333&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs16-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">9.390577777777779&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs32-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">6.886933333333333&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs64-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">9.004977777777778&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp18-tm337-d28d5e09 / abs64-subtract3<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">12.4496&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs128-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">17.22429057888763&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs16-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">15.379568671963678&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs32-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">7.504313280363224&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs64-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">6.635641316685585&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp20-t727-cd198a38 / abs64-subtract3<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">14.706583427922816&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs128-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">16.141759180187872&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs16-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">39.87950469684031&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs32-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">19.71878736122972&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs64-mitm2<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">11.527583262169086&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
+<tr><td>2026-10-15</td><td>Follow-up: counted diagnostics<br><small></small></td><td>icv1-fp22-tm1385-475dcb5f / abs64-subtract3<br><small>bounded counted quotient only; full costs and wall result unknown</small></td><td class="n">41.14534585824082&times;</td><td>matched</td><td><span class="chip">accounting</span></td><td><a href="#ecbench-leads-20261015">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md">source</a></td></tr>
 <tr><td>2026-10-15</td><td>Binary decomposition-oracle stage (non-Koblitz, l=8..12)<br><small>Per-target oracle work of the sub-2^(2l) binary decomposition-oracle ladder, in counted point-additions divided by the pairs-and-solve pair count on the same 64 targets per rung (non-Koblitz curve y^2+xy=x^3+z*x^2+1 over F_(2^25)/F_(2^27)/F_(2^31)). The 2^(2l)-entry pair tables are target-independent and charged to the factor-base stage; relation collection stays Theta(2^n) overall, so these are stage diagnostics, not attacks or crossovers. FFD unmeasured with reason (group-law oracle).</small></td><td>First sub-2^(2l) binary decomposition oracle at l=8: MITM pair table vs pairs-and-solve<br><small>Max 1,068 counted point-adds (both signs) against 32,896 quartic solves per refuting target; median wall 0.120-0.155 ms vs 11.7-42.8 ms across three runs (94x-277x; the ledger&#x27;s &lt;=-half gate passes by 47x-138x). Table: 32,896 sums, ~1 MiB, ~21 ms build, materialized and charged to the factor-base stage. Exhaustive n=15 l=5 control agrees with complete triple enumeration and pairs-and-solve on 200 targets. Class: engineering; no exponent, no vs_rho, no key recovery.</small></td><td class="n">0.0325&times;</td><td>stage</td><td><span class="chip">engineering</span></td><td><a href="#rho-parity-ledger">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/binary_mitm_oracle_l8_20261015/REPORT.typ">source</a></td></tr>
 <tr><td>2026-10-15</td><td>Binary decomposition-oracle stage (non-Koblitz, l=8..12)<br><small>Per-target oracle work of the sub-2^(2l) binary decomposition-oracle ladder, in counted point-additions divided by the pairs-and-solve pair count on the same 64 targets per rung (non-Koblitz curve y^2+xy=x^3+z*x^2+1 over F_(2^25)/F_(2^27)/F_(2^31)). The 2^(2l)-entry pair tables are target-independent and charged to the factor-base stage; relation collection stays Theta(2^n) overall, so these are stage diagnostics, not attacks or crossovers. FFD unmeasured with reason (group-law oracle).</small></td><td>MITM oracle ladder to l=10: 2,076 ops at l=9, 4,212 at l=10 against 134,912 / 525,312 quartic solves<br><small>The l=9 rung over F_(2^27) (519 points, 134,594-sum table) reads median 0.293 ms vs 724.9 ms (2,473.9x, gate passes 1,236x) and l=10 over F_(2^31) (1,053 points, 554,304-sum table) 0.735 ms vs 3,119.2 ms (4,244.2x, gate passes 2,122x); 0 disagreements with pairs-and-solve on all 128 targets, all witnesses group-verified. Counted ops 2,076 and 4,212 point-adds against 2^l(2^l+1)/2 quartic solves: the 2^l-fold gap holds and the wall ratio widens. Class: engineering; no exponent, no vs_rho, no key recovery. Value plotted: max counted MITM ops at l=10 divided by its pairs count (4,212 / 525,312 = 0.0080).</small></td><td class="n">0.008&times;</td><td>stage</td><td><span class="chip">engineering</span></td><td><a href="#rho-parity-ledger">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/binary_mitm_oracle_l9_l10_20261015/REPORT.typ">source</a></td></tr>
 <tr><td>2026-10-16</td><td>Binary decomposition-oracle stage (non-Koblitz, l=8..12)<br><small>Per-target oracle work of the sub-2^(2l) binary decomposition-oracle ladder, in counted point-additions divided by the pairs-and-solve pair count on the same 64 targets per rung (non-Koblitz curve y^2+xy=x^3+z*x^2+1 over F_(2^25)/F_(2^27)/F_(2^31)). The 2^(2l)-entry pair tables are target-independent and charged to the factor-base stage; relation collection stays Theta(2^n) overall, so these are stage diagnostics, not attacks or crossovers. FFD unmeasured with reason (group-law oracle).</small></td><td>MITM oracle ladder to l=12: 8,068 ops at l=11, 16,092 at l=12 against 2,098,176 / 8,390,656 quartic solves<br><small>The l=11 rung over F_(2^33) (2,017 points, 2,033,876-sum table, 65 MB) reads median 1.746 ms vs 1.62 s (928.0x) and l=12 over F_(2^37) (4,023 points, 8,092,016-sum table, 259 MB) 8.566 ms vs 18.7 s (2,187.2x); 0 disagreements with pairs-and-solve on all 128 targets, all witnesses group-verified. l=12 is the largest rung at which pairs-and-solve was historically usable, decided by the MITM arm for at most 16,092 counted point additions. Class: engineering; no exponent, no vs_rho, no key recovery. Value plotted: max counted MITM ops at l=12 divided by its pairs count (16,092 / 8,390,656 = 0.0019).</small></td><td class="n">0.0019&times;</td><td>stage</td><td><span class="chip">engineering</span></td><td><a href="#rho-parity-ledger">panel</a> &middot; <a href="https://github.com/aburan28/crypto/blob/main/research/binary_mitm_oracle_l11_l12_20261016/REPORT.typ">source</a></td></tr>
@@ -1251,6 +1344,17 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
      "reference": "matched",
      "source": "https://github.com/aburan28/crypto/blob/main/research/ic_tool_program/rule/v8/README.md",
      "value": 4.669
+    },
+    {
+     "anchor": "#n83-padd-rank-stage-20261019",
+     "class": "engineering",
+     "date": "2026-10-21",
+     "detail": "Measured cold one-target IC/rho after padd: 52.8 [45.0, 63.2] from 20 paired IC points and 60 same-point rho draws; before padd 58.9 [50.3, 70.3]. IC remains slower than rho. The rank-stage component is 1.2194x [1.2155, 1.2233]; cold wall saving is 12.487 s [12.248, 12.723]. IC used 4 threads and rho 1 on one GitHub ubuntu-24.04 runner.",
+     "label": "N83 K1120/root11 padd rank-stage, cold one-target IC/rho (20 points)",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/70fad47cb9736b33e4dfb971b460ce918261c03b/research/n83_padd_rank_20261019/RESULT.md",
+     "unit": "cold wall ratio IC / rho",
+     "value": 52.8
     },
     {
      "anchor": "#lab-planner-validation",
@@ -1534,6 +1638,17 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
      "value": 45.08273811955142
     },
     {
+     "date": "2026-10-13",
+     "value": 5.513152605868645,
+     "reference": "matched",
+     "unit": "counted GAE lower-bound diagnostic",
+     "label": "Higher-arity n41 session: B2 quartic best counted IC arm; B3 chain = 55.447x rho",
+     "detail": "One public point, three paired measured rounds. B2 and B3 generated the same 58 relations over the same 5,109,566 pair cells. B2/rho is 5.513 [3.624, 10.044] with S4 unpriced; B3/rho is 55.447 [36.385, 101.618] after charging three point additions per cell, with S3 and lookups still unpriced. All 20 executions verified and all 15 measured runs replayed exactly. B3 is 6.44x faster than B2 in a separate one-relation wall probe, an engineering improvement that does not lower counted ECDLP cost.",
+     "class": "engineering",
+     "anchor": "#koblitz-higher-arity-20261013",
+     "source": "https://github.com/aburan28/crypto/blob/main/research/koblitz_higher_arity_rho_20261013/README.md"
+    },
+    {
      "date": "2026-10-14",
      "value": 6.8746893347260745,
      "reference": "matched",
@@ -1543,6 +1658,17 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
      "class": "engineering",
      "anchor": "#rootfinding-buffers-20261014",
      "source": "https://github.com/aburan28/crypto/blob/main/research/ecbench_rootfinding_alloc_20261014/REPORT.md"
+    },
+    {
+     "anchor": "#isogeny-conductor-gap-round5-20261018",
+     "class": "engineering",
+     "date": "2026-10-18",
+     "detail": "Two audited ecbench sessions (912 records) on the 16 round-4 cofactor curves (h = 4 and 72, 18 to 30 bits). Clearing the cofactor of the small-abscissa base keeps every pair sum in E[r]; the best cleared-base arm costs 0.705x (h = 4) and 0.275x (h = 72) the best fiber-closed arm, against the predicted h^(-1/3). The best cell is S = 14.58 against the session's own rho at 2.00 on the same curve; every IC cell is above rho at every weight of the 0/0.1/1 pricing band, and log2(IC/rho) still rises with size (slope 0.122 and 0.068). IC S is a lower bound (native work unpriced); every audit replayed 12 runs exactly.",
+     "label": "Conductor-gap round 5: best cold cell, cofactor-cleared MITM pair table on icv1-fp22-tm1504-967cbbde (h = 72, 22-bit)",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/main/research/isogeny_conductor_gap_round5_20261012/README.md",
+     "unit": "counted GAE lower-bound diagnostic",
+     "value": 7.29
     },
     {
      "anchor": "#three-leads-e2e-0",
@@ -1717,6 +1843,50 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
      "source": "https://github.com/aburan28/crypto/blob/main/research/ecbench_n37_online_ir_20261004/RESULT.md",
      "unit": "Callgrind Ir diagnostic",
      "value": 3.9836937719692034
+    },
+    {
+     "date": "2026-10-15",
+     "value": 28.152537256177837,
+     "reference": "matched",
+     "unit": "Callgrind Ir diagnostic",
+     "label": "Conductor gap ell8209-q29, icv1-fp29-t47-14392892, archived eight-target IC/rho census",
+     "detail": "Complete user-space implementation Ir; paired 95% interval 16.31850\u201356.63575. 100/100 profiles verified. Comparison status: admissible_implementation_diagnostic. Method resolution, target preparation, kernel work and external audit excluded; no native wall-time or intrinsic-hardness conclusion.",
+     "class": "accounting",
+     "anchor": "#conductor-gap-ir-20261014",
+     "source": "https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_ir_20261014/README.md"
+    },
+    {
+     "date": "2026-10-15",
+     "value": 25.276325882164183,
+     "reference": "matched",
+     "unit": "Callgrind Ir diagnostic",
+     "label": "Conductor gap ell8209-q29, icv1-fp29-t47-1f934956, archived eight-target IC/rho census",
+     "detail": "Complete user-space implementation Ir; paired 95% interval 15.89281\u201340.76003. 100/100 profiles verified. Comparison status: admissible_implementation_diagnostic. Method resolution, target preparation, kernel work and external audit excluded; no native wall-time or intrinsic-hardness conclusion.",
+     "class": "accounting",
+     "anchor": "#conductor-gap-ir-20261014",
+     "source": "https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_ir_20261014/README.md"
+    },
+    {
+     "date": "2026-10-15",
+     "value": 47.771484263859804,
+     "reference": "matched",
+     "unit": "Callgrind Ir diagnostic",
+     "label": "Conductor gap ell131101-q37, icv1-fp37-t277-91fd6e29, archived eight-target IC/rho census",
+     "detail": "Complete user-space implementation Ir; paired 95% interval 36.85623\u201368.60869. 100/100 profiles verified. Comparison status: admissible_implementation_diagnostic. Method resolution, target preparation, kernel work and external audit excluded; no native wall-time or intrinsic-hardness conclusion.",
+     "class": "accounting",
+     "anchor": "#conductor-gap-ir-20261014",
+     "source": "https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_ir_20261014/README.md"
+    },
+    {
+     "date": "2026-10-15",
+     "value": 47.078295091523685,
+     "reference": "matched",
+     "unit": "Callgrind Ir diagnostic",
+     "label": "Conductor gap ell131101-q37, icv1-fp37-t277-090dc414, archived eight-target IC/rho census",
+     "detail": "Complete user-space implementation Ir; paired 95% interval 32.20587\u201383.65539. 100/100 profiles verified. Comparison status: admissible_implementation_diagnostic. Method resolution, target preparation, kernel work and external audit excluded; no native wall-time or intrinsic-hardness conclusion.",
+     "class": "accounting",
+     "anchor": "#conductor-gap-ir-20261014",
+     "source": "https://github.com/aburan28/crypto/blob/main/research/ecbench_conductor_gap_ir_20261014/README.md"
     }
    ],
    "role": "context"
@@ -1997,6 +2167,28 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
      "class": "engineering",
      "anchor": "#n83-tier1-finalist-20261017",
      "source": "https://github.com/aburan28/crypto/blob/main/research/n83_e2e_finalist_results_20261017/RESULT.md"
+    },
+    {
+     "anchor": "#lab-ecbench-all",
+     "class": "accounting",
+     "date": "2026-10-26",
+     "detail": "ic-pair-rule over rho-neg per target in bitop/v1 gates, `ecbench amortize` over the committed bitop-ladder hold-out sessions (80 verified runs per arm and curve, both arms completely priced), re-read with the target-aware reusable/per-target split: rho-neg's set-up uses the target, so none of it is reusable and rho's per-target cost rises to its whole total; IC's reusable work is unchanged. Per-target ratio 4.406 at r = 2^16 (was 6.364 under the stored split), 4.41-58.92 across 16-40 bits (stored 5.81-58.94); the correction matters most at small r, where set-up is a larger share. The cold ratio (total/total) is unchanged, 6.23 at 16 bits to 78.3 at 40, and the break-even window is null on every curve under both splits: rho stays cheaper per target and cold. Class accounting: a re-priced split, not an IC improvement; the stored-split figure is kept in the detail as 'was'.",
+     "label": "ic_acct2: per-target IC/rho under the target-aware split, closest cell icv1-fp16-t73-6dc97f36 (r = 2^16)",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/main/research/ic_acct2_setup_20261021/README.md",
+     "unit": "bitop/v1 gates per target",
+     "value": 4.4057560478065305
+    },
+    {
+     "anchor": "#lab-ecbench-all",
+     "class": "accounting",
+     "date": "2026-10-26",
+     "detail": "ic-pair-rule over rho-neg per target in bitop/v1 gates, `ecbench amortize` over the committed bitop-ladder hold-out sessions (80 verified runs per arm and curve, both arms completely priced), re-read with the target-aware reusable/per-target split: rho-neg's set-up uses the target, so none of it is reusable and rho's per-target cost rises to its whole total; IC's reusable work is unchanged. Per-target ratio 58.916 at r = 2^40 (was 58.940 under the stored split): at the largest hold-out size set-up is a negligible share, so the correction barely moves the ratio and the gap to rho per target grows with r. Cold ratio 78.26, unchanged. Class accounting: a re-priced split, not an IC improvement.",
+     "label": "ic_acct2: per-target IC/rho under the target-aware split, largest cell icv1-fp40-tm924137-0ecaaeb9 (r = 2^40)",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/main/research/ic_acct2_setup_20261021/README.md",
+     "unit": "bitop/v1 gates per target",
+     "value": 58.91643100772734
     }
    ],
    "role": "context"
@@ -2184,6 +2376,862 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
    ]
   },
   {
+   "barrier_test": false,
+   "id": "ec-ten-question-counts",
+   "label": "Ten-question campaign: counted diagnostics",
+   "points": [
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp16-t295-8d3c3165 / abs32-subtract2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 75.5480500093301
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp16-t295-8d3c3165 / abs64-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 11.745848105989923
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp16-t295-8d3c3165 / abs64-subtract2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 70.87329725695092
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp16-t295-8d3c3165 / abs64-subtract3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 12.126702743049076
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs32-subtract2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 177.1918802449535
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs64-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 8.414379677931503
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs64-subtract2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 174.726241778181
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs64-subtract3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 11.032206849625766
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp20-t727-cd198a38 / abs32-subtract2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 536.5484493922527
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp20-t727-cd198a38 / abs64-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 11.495512893331819
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp20-t727-cd198a38 / abs64-subtract2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 521.3922526411451
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp20-t727-cd198a38 / abs64-subtract3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 21.093831648301716
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs32-subtract2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 716.3847786859144
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs64-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 6.737749000459965
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs64-subtract2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 542.8360400523653
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs64-subtract3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 23.446555567349538
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m13-tm9-6863a838 / sub3-mitm3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 36.32335907335907
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m13-tm9-6863a838 / sub4-mitm3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 13.356177606177607
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m17-t531-2048fb7c / sub3-mitm3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 153.4070981210856
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m17-t531-2048fb7c / sub4-mitm3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 78.36701461377871
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m19-tm649-a9133fe6 / sub4-mitm3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 130.95806962025316
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m19-t797-b6cf2467 / direct",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 6.222577017672308
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m19-t797-b6cf2467 / orbit-folded",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 1.3276187699837072
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-t5197-69e76b73 / direct",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 6.952688561318259
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-t5197-69e76b73 / orbit-folded",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.0536189397285267
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m31-tm90707-c95f16f5 / direct",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 12.348916708066424
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m31-tm90707-c95f16f5 / orbit-folded",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 1.8952112556216096
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m11-t67-05f5aa36 / compact-control",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.0276616821062143
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m11-t67-05f5aa36 / gamma-weight-1",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 0.7306359526516735
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m11-t67-05f5aa36 / gamma-weight-2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 1.945745265270057
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m11-t67-05f5aa36 / gamma-weight-3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 1.8660285140626818
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-tm5197-1f85e9e1 / compact-control",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.6756932484978426
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-tm5197-1f85e9e1 / gamma-weight-2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.4208767962413646
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-tm5197-1f85e9e1 / gamma-weight-3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.4551813310868913
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m11-t67-05f5aa36 / m3-lp2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.3333300237211256
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m11-t67-05f5aa36 / m4-lp0",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 15.812130549175649
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m11-t67-05f5aa36 / m6-lp0",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 49.022044194520085
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m11-t67-05f5aa36 / mn-1-lp0",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 371.1507515582342
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m19-t797-b6cf2467 / checked-rank",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 1.3982879405917845
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m19-t797-b6cf2467 / full-rank",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 1.3311969558372807
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m19-t797-b6cf2467 / shared-rank",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 0.9269737726913949
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m19-t797-b6cf2467 / target-pin",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 1.3276187699837072
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-t5197-69e76b73 / checked-rank",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.1134367608442894
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-t5197-69e76b73 / full-rank",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.0550276096553244
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-t5197-69e76b73 / shared-rank",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 1.6737950348593897
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-f2m23-t5197-69e76b73 / target-pin",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 2.0536189397285267
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp19-t241-6012dab8 / abscissa-mitm",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 9.662611418935196
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp19-t241-6012dab8 / abscissa-subtract",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 268.94615755239704
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp19-t241-b992f548 / abscissa-mitm",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 10.14501246882793
+    },
+    {
+     "anchor": "#ecbench-ten-questions-20261014",
+     "class": "accounting",
+     "date": "2026-10-14",
+     "detail": "paired counted-work quotient only; no full-cost bound or wall result; failed arms remain in the linked ledger",
+     "label": "icv1-fp19-t241-b992f548 / abscissa-subtract",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_open_questions_20261014/REPORT.md",
+     "value": 293.94738154613464
+    }
+   ],
+   "role": "diagnostic"
+  },
+  {
+   "barrier_test": false,
+   "id": "ec-ten-question-leads",
+   "label": "Follow-up: counted diagnostics",
+   "points": [
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m37-tm534059-32aad96b / orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 29.48440128498138
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m37-tm534059-32aad96b / orbit-c8",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 9.012705021301453
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m13-t181-515ee569 / exact-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 8.90943299733781
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m13-t181-515ee569 / existing-orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 1.3799358557669426
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m13-t181-515ee569 / orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 1.0314585874717102
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m19-t797-b6cf2467 / exact-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 10.551663925478614
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m19-t797-b6cf2467 / existing-orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 1.2641745890752734
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m19-t797-b6cf2467 / orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 1.0994221566283346
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m23-t5197-69e76b73 / exact-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 12.047073503470347
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m23-t5197-69e76b73 / existing-orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 1.6690633205054821
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m23-t5197-69e76b73 / orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 2.164224892361474
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m31-tm90707-c95f16f5 / exact-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 22.381908134938932
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m31-tm90707-c95f16f5 / existing-orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 1.7759686665858294
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-f2m31-tm90707-c95f16f5 / orbit-c4",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 1.5603618306907945
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp16-t295-8d3c3165 / abs128-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 32.828645100797
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp16-t295-8d3c3165 / abs16-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 4.765119549929676
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp16-t295-8d3c3165 / abs32-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 4.47022972339428
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp16-t295-8d3c3165 / abs64-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 9.908110642287857
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp16-t295-8d3c3165 / abs64-subtract3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 10.251992498827942
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs128-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 25.488533333333333
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs16-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 9.390577777777779
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs32-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 6.886933333333333
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs64-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 9.004977777777778
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp18-tm337-d28d5e09 / abs64-subtract3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 12.4496
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp20-t727-cd198a38 / abs128-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 17.22429057888763
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp20-t727-cd198a38 / abs16-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 15.379568671963678
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp20-t727-cd198a38 / abs32-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 7.504313280363224
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp20-t727-cd198a38 / abs64-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 6.635641316685585
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp20-t727-cd198a38 / abs64-subtract3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 14.706583427922816
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs128-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 16.141759180187872
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs16-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 39.87950469684031
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs32-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 19.71878736122972
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs64-mitm2",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 11.527583262169086
+    },
+    {
+     "anchor": "#ecbench-leads-20261015",
+     "class": "accounting",
+     "date": "2026-10-15",
+     "detail": "bounded counted quotient only; full costs and wall result unknown",
+     "label": "icv1-fp22-tm1385-475dcb5f / abs64-subtract3",
+     "reference": "matched",
+     "source": "https://github.com/aburan28/crypto/blob/research/ecbench-ten-questions-20261014/research/ecbench_leads_20261015/REPORT.md",
+     "value": 41.14534585824082
+    }
+   ],
+   "role": "diagnostic"
+  },
+  {
    "id": "binary-decomp-oracle",
    "label": "Binary decomposition-oracle stage (non-Koblitz, l=8..12)",
    "role": "context",
@@ -2351,7 +3399,7 @@ body { background: var(--lab-bg); color: var(--lab-ink); padding: 0 24px 48px; }
 <p class="dash-footnote"><a href="https://github.com/isogeny-labs/crypto/blob/main/research/ic_algebraic_crossover_20261023/README.md">Requirement statuses and evidence</a> · <a href="https://github.com/isogeny-labs/crypto/blob/main/research/ic_algebraic_crossover_20261023/reports/local-structural-20261025/report.pdf">Inspected results PDF</a> · <a href="https://github.com/isogeny-labs/crypto/blob/main/research/ic_algebraic_crossover_20261023/report-data.json">Native recomputation</a>. Dataset SHA-256 <code>4e58c8ff10e9bfd8d6ccd957cddbad81fa029ff17850d5fcf7f7e7b925348628</code>. Raw rows and failed attempts are in the hash-checked evidence archive; no fastest-CAS, GPU or asymptotic claim.</p>
 </section>
 <!-- END IC ALGEBRAIC FOLLOWUP -->
-<div class="dash-section" id="n83-retained-gates-20261010" style="max-width:1180px;margin:24px auto;padding:18px" aria-labelledby="n83-retained-gates-title"><div class="dash-section-head"><div><p class="dash-kicker">Degree-83 Koblitz / source and capacity / 2026-10-10</p><h2 id="n83-retained-gates-title">Structured-orbit and K2048 bases verified; bounded N83 gates retained.</h2></div><span class="status neutral">Engineering · L0</span></div><details class="dash-details"><summary>N83 retained-domain capacity and structured-orbit S3 storage, 2026-10-10</summary><div class="dash-detail-body"><p>The primary 81-bit model <code>icv1-f2m83-tm6151469093347-debefd74</code> has 57 constructed factor bases stored with verified S3 round-trips, including K1182 and K2048 signed-Frobenius bases with 196,212 and 339,968 point records and a source-derived dimension-12 closure with 332,166 point records in 2,001 orbit columns. Generic multi-limb arithmetic replay checked every point on these three additional bases; the structured object also passed a second replay after S3 download. These are engineering construction and storage observations at L0, not complete cold index-calculus runtimes.</p><div class="table-scroll"><table><caption>Guarded construction or exact preflight per N83 model; cgroup peaks under a 4 GiB zero-swap limit.</caption><thead><tr><th>Retained model</th><th>SAT variables</th><th>Clauses</th><th>Cgroup peak, bytes</th><th>Search outcome</th></tr></thead><tbody><tr><td>K64 factored S4</td><td>127,404</td><td>1,490,138</td><td>642,768,896</td><td>Construction only; search not run</td></tr><tr><td>K64 chained S3, m5</td><td>84,743</td><td>2,100,012</td><td>736,542,720</td><td>One SAT call hit 10,000 conflicts; <code>UNKNOWN_solver_cap</code>, zero relations</td></tr><tr><td>K64 chained S3, m6</td><td>105,908</td><td>2,532,398</td><td>841,170,944</td><td>Docker daemon EOF during trial; producer failure, no solver verdict</td></tr><tr><td>K256 chained S3, m5</td><td>84,743</td><td>7,443,537</td><td>1,960,288,256</td><td>Separate 8M domain-clause gate passed; one SAT call hit 10,000 conflicts, <code>UNKNOWN_solver_cap</code>, zero relations</td></tr><tr><td>K1182 chained S3, m5</td><td>84,743 required</td><td>32,142,830 required</td><td>232,259,584, preflight only</td><td><code>UNKNOWN_domain_clause_cap</code> at 12M; model and search not run</td></tr><tr><td>K2048 compact chained S3, m5 (U and D)</td><td>111,478</td><td>1,140,557 initial; 4,980 XOR rows</td><td>316,395,520 maximum across four searches</td><td>Four natural searches, two public points: all <code>Unknown</code> at 5,000 conflicts; capped search 152.482–166.213 s</td></tr></tbody></table></div><p class="dash-footnote">The K1182 m5 gate stopped before installing a model; its 32,142,830 required domain clauses exceed the frozen 12M cap. A read-only K2048 preflight later counted 55,017,910 required clauses under the same explicit-domain encoding, also above 12M. The dimension-12 closure retains compact source-coordinate and phase structure. An exact phase-aware chained-S3 x-domain now passes small-field membership and cap tests; its N83 source preflight counts 26,265 additional variables, 872,260 clauses and 3,320 native XOR rows for m5, but no N83 model or search has been measured with it. The first K256 3M domain-clause gate returned <code>UNKNOWN_domain_clause_cap</code> at 7,195,450 required clauses. The six-summand container was later audited and removed; its original cleanup flag was invalid. Shared-host emulated-worker timings are budget diagnostics only. Complete single-target cold runtime, natural rank, and matched rho for these retained SAT/S3 variants remain unmeasured; the root-index holdout above supplies separate Tier 1 evidence and leaves its K1104/K1120 selector unresolved. Source: <a href="https://github.com/aburan28/crypto/pull/1599">PR #1599</a>, <code>research/koblitz_n83_factor_base_sweep_20261008/verification/two-hour-extension-20261010/REPORT.md</code>, <code>verification/remaining-budget-k1182-20261010/RESULT.md</code>, <code>verification/remaining-budget-k2048-20261010/RESULT.md</code> <code>verification/structured-d12-orbit-20261010/RESULT.md</code> and the worker/outer/storage receipts. The 27 October compact K2048 m5 panel used two exact 2,048-orbit bases with zero point-set overlap, the same public points, and a native guarded worker. Its 111,478-variable model and four capped outcomes are stage diagnostics; the search-time ordering reversed between the two points. See <a href="../research/n83_k2048_m5_pair_20261027/reports/run-20261027T2012Z/REPORT.md">native panel report</a> and <a href="../research/n83_d18_k2048_20261027/RESULT.md">base construction</a>. The 27 October same-point K2048 m5 XOR-cadence card used 404,355,869,814 versus 42,317,365,862 solver word operations for U and 432,670,001,825 versus 42,317,365,862 for D at the 5,000-conflict cap (cadence 1 versus 8): 9.555318 and 10.224408 times less counted work. All eight completed searches returned Unknown; the eighth scheduled launch failed on an input path and the second U cadence-1 observation was a declared supplement. Cadence-8 work traces matched across the two bases, so natural relation progress and any factor-base preference remain open. These are shared-host L0 solver diagnostics; see the <a href="../research/n83_k2048_m5_cadence_20261027/RESULT.md">cadence report and audit</a>. The canonical progress timeline and cold leaderboard receive no point from these stage-only observations.</p></div></details></div>
+<div class="dash-section" id="n83-retained-gates-20261010" style="max-width:1180px;margin:24px auto;padding:18px" aria-labelledby="n83-retained-gates-title"><div class="dash-section-head"><div><p class="dash-kicker">Degree-83 Koblitz / source and capacity / 2026-10-10</p><h2 id="n83-retained-gates-title">Structured-orbit and K2048 bases verified; bounded N83 gates retained.</h2></div><span class="status neutral">Engineering · L0</span></div><details class="dash-details"><summary>N83 retained-domain capacity and structured-orbit S3 storage, 2026-10-10</summary><div class="dash-detail-body"><p>The primary 81-bit model <code>icv1-f2m83-tm6151469093347-debefd74</code> has 57 constructed factor bases stored with verified S3 round-trips, including K1182 and K2048 signed-Frobenius bases with 196,212 and 339,968 point records and a source-derived dimension-12 closure with 332,166 point records in 2,001 orbit columns. Generic multi-limb arithmetic replay checked every point on these three additional bases; the structured object also passed a second replay after S3 download. These are engineering construction and storage observations at L0, not complete cold index-calculus runtimes.</p><div class="table-scroll"><table><caption>Guarded construction or exact preflight per N83 model; cgroup peaks under a 4 GiB zero-swap limit.</caption><thead><tr><th>Retained model</th><th>SAT variables</th><th>Clauses</th><th>Cgroup peak, bytes</th><th>Search outcome</th></tr></thead><tbody><tr><td>K64 factored S4</td><td>127,404</td><td>1,490,138</td><td>642,768,896</td><td>Construction only; search not run</td></tr><tr><td>K64 chained S3, m5</td><td>84,743</td><td>2,100,012</td><td>736,542,720</td><td>One SAT call hit 10,000 conflicts; <code>UNKNOWN_solver_cap</code>, zero relations</td></tr><tr><td>K64 chained S3, m6</td><td>105,908</td><td>2,532,398</td><td>841,170,944</td><td>Docker daemon EOF during trial; producer failure, no solver verdict</td></tr><tr><td>K256 chained S3, m5</td><td>84,743</td><td>7,443,537</td><td>1,960,288,256</td><td>Separate 8M domain-clause gate passed; one SAT call hit 10,000 conflicts, <code>UNKNOWN_solver_cap</code>, zero relations</td></tr><tr><td>K1182 chained S3, m5</td><td>84,743 required</td><td>32,142,830 required</td><td>232,259,584, preflight only</td><td><code>UNKNOWN_domain_clause_cap</code> at 12M; model and search not run</td></tr><tr><td>K2048 compact chained S3, m5 (U and D)</td><td>111,478</td><td>1,140,557 initial; 4,980 XOR rows</td><td>316,395,520 maximum across four searches</td><td>Four natural searches, two public points: all <code>Unknown</code> at 5,000 conflicts; capped search 152.482–166.213 s</td></tr></tbody></table></div><p class="dash-footnote">The K1182 m5 gate stopped before installing a model; its 32,142,830 required domain clauses exceed the frozen 12M cap. A read-only K2048 preflight later counted 55,017,910 required clauses under the same explicit-domain encoding, also above 12M. The dimension-12 closure retains compact source-coordinate and phase structure. An exact phase-aware chained-S3 x-domain now passes small-field membership and cap tests; its N83 source preflight counts 26,265 additional variables, 872,260 clauses and 3,320 native XOR rows for m5, but no N83 model or search has been measured with it. The first K256 3M domain-clause gate returned <code>UNKNOWN_domain_clause_cap</code> at 7,195,450 required clauses. The six-summand container was later audited and removed; its original cleanup flag was invalid. Shared-host emulated-worker timings are budget diagnostics only. Complete single-target cold runtime, natural rank, and matched rho for these retained SAT/S3 variants remain unmeasured; the root-index holdout above supplies separate Tier 1 evidence and leaves its K1104/K1120 selector unresolved. Source: <a href="https://github.com/aburan28/crypto/pull/1599">PR #1599</a>, <code>research/koblitz_n83_factor_base_sweep_20261008/verification/two-hour-extension-20261010/REPORT.md</code>, <code>verification/remaining-budget-k1182-20261010/RESULT.md</code>, <code>verification/remaining-budget-k2048-20261010/RESULT.md</code> <code>verification/structured-d12-orbit-20261010/RESULT.md</code> and the worker/outer/storage receipts. The 27 October compact K2048 m5 panel used two exact 2,048-orbit bases with zero point-set overlap, the same public points, and a native guarded worker. Its 111,478-variable model and four capped outcomes are stage diagnostics; the search-time ordering reversed between the two points. See <a href="https://github.com/aburan28/crypto/blob/main/research/n83_k2048_m5_pair_20261027/reports/run-20261027T2012Z/REPORT.md">native panel report</a> and <a href="https://github.com/aburan28/crypto/blob/main/research/n83_d18_k2048_20261027/RESULT.md">base construction</a>. The 27 October same-point K2048 m5 XOR-cadence card used 404,355,869,814 versus 42,317,365,862 solver word operations for U and 432,670,001,825 versus 42,317,365,862 for D at the 5,000-conflict cap (cadence 1 versus 8): 9.555318 and 10.224408 times less counted work. All eight completed searches returned Unknown; the eighth scheduled launch failed on an input path and the second U cadence-1 observation was a declared supplement. Cadence-8 work traces matched across the two bases, so natural relation progress and any factor-base preference remain open. These are shared-host L0 solver diagnostics; see the <a href="https://github.com/aburan28/crypto/blob/main/research/n83_k2048_m5_cadence_20261027/RESULT.md">cadence report and audit</a>. The canonical progress timeline and cold leaderboard receive no point from these stage-only observations.</p></div></details></div>
 <!-- BEGIN IC EVIDENCE LIBRARY -->
 <details class="dash-library" id="evidence-library"><summary>Open the full historical ledger</summary><div id="legacy-evidence">
 <div class="wrap">
@@ -14413,10 +15461,10 @@ Prior negative degree-scheduling evidence remains preserved. No m=83 or ECC2K-13
 </script>
 <section id="rootfinding-pair-cells-20261019"><h2>Exact pair-cell component research, 2026-10-19</h2><p class="panel-summary">Certified-empty pair cells for the first S3 pair on GF(2^83); counts only, no end-to-end gain.</p><p>Fixed-sum GF(2^83), d18 calibration:1,237 positive-dimensional empty-cell certificates;100,440 verified point-fiber calls;67,626 distinct certified-empty (p,s) points among75,144 tested. Adaptive dual nullspace construction yields dimension65 conditional empty cells. Counts describe the first S3 pair and overlapping cells are not added as coverage. The full339-coordinate hard solve remains unresolved; no measured end-to-end gain, IC/rho ratio, or qualified F4/F5/F6 speedup. Prior pipeline rows remain unchanged.</p><p><a href="https://github.com/aburan28/crypto/blob/main/research/autolab_cycle_20261019_v3/REPORT.md">Proof scope, registered evidence and next experiment</a> · <a href="https://github.com/aburan28/crypto/blob/main/research/autolab_cycle_20261019_v3/PAPER_ADDENDUM.pdf">Research addendum</a></p></section>
 <!-- BEGIN RELATION IDENTITY 20261117 -->
-<section id="relation-identity-20261117"><h2>Exact Rust identity checking · engineering diagnostic</h2><p>engineering diagnostic; unsigned producer evidence. Fixed p2147483647, seed7, n3/4/6 polynomial kernels. Ordinary95 neutral controls reject n4/n6; prospective simultaneous screens pass. No15x, new-target, intrinsic-regularity or ranked ECDLP claim. [pcc:unverified]</p><p>25 paired main blocks/case; work and full-paid accounting. Ratios above1 favor the denominator. [pcc:unverified]</p><div class="scroll"><table><thead><tr><th>n</th><th>Comparison</th><th>Work median</th><th>Work lower1/720</th><th>Paid median</th><th>Paid lower1/720</th><th>Ordinary95 pass</th><th>Simultaneous pass</th></tr></thead><tbody><tr><td>3</td><td>prefix-Singular/prefix-Rust</td><td>3.242510</td><td>3.084746</td><td>1.306792</td><td>1.285010</td><td>True</td><td>True</td></tr><tr><td>3</td><td>frontier-Rust/prefix-Rust</td><td>1.158349</td><td>1.080994</td><td>1.023303</td><td>1.010834</td><td>True</td><td>True</td></tr><tr><td>3</td><td>frontier-Singular/frontier-Rust</td><td>3.022390</td><td>2.743968</td><td>1.301915</td><td>1.271720</td><td>True</td><td>True</td></tr><tr><td>4</td><td>prefix-Singular/prefix-Rust</td><td>3.067128</td><td>2.938723</td><td>1.286039</td><td>1.266683</td><td>False</td><td>True</td></tr><tr><td>4</td><td>frontier-Rust/prefix-Rust</td><td>1.236276</td><td>1.183741</td><td>1.033552</td><td>1.024787</td><td>False</td><td>True</td></tr><tr><td>4</td><td>frontier-Singular/frontier-Rust</td><td>2.643183</td><td>2.556982</td><td>1.275320</td><td>1.260958</td><td>False</td><td>True</td></tr><tr><td>6</td><td>prefix-Singular/prefix-Rust</td><td>2.907275</td><td>2.799336</td><td>1.254269</td><td>1.234975</td><td>False</td><td>True</td></tr><tr><td>6</td><td>frontier-Rust/prefix-Rust</td><td>1.355531</td><td>1.284129</td><td>1.048089</td><td>1.035972</td><td>False</td><td>True</td></tr><tr><td>6</td><td>frontier-Singular/frontier-Rust</td><td>2.430102</td><td>2.348420</td><td>1.241667</td><td>1.228848</td><td>False</td><td>True</td></tr></tbody></table></div><p><a href="https://github.com/isogeny-labs/crypto/blob/main/research/relation_degree_trace_20261115/native-identity-20261117/RESULT.md">Result and raw replay</a>. Complete checks retained; unsigned evidence. [pcc:unverified]</p></section>
+<section id="relation-identity-20261117"><h2>Exact Rust identity checking · engineering diagnostic</h2><p class="panel-summary">engineering diagnostic; unsigned producer evidence. Fixed p2147483647, seed7, n3/4/6 polynomial kernels. Ordinary95 neutral controls reject n4/n6; prospective simultaneous screens pass. No15x, new-target, intrinsic-regularity or ranked ECDLP claim. [pcc:unverified]</p><p>25 paired main blocks/case; work and full-paid accounting. Ratios above1 favor the denominator. [pcc:unverified]</p><div class="scroll"><table><thead><tr><th>n</th><th>Comparison</th><th>Work median</th><th>Work lower1/720</th><th>Paid median</th><th>Paid lower1/720</th><th>Ordinary95 pass</th><th>Simultaneous pass</th></tr></thead><tbody><tr><td>3</td><td>prefix-Singular/prefix-Rust</td><td>3.242510</td><td>3.084746</td><td>1.306792</td><td>1.285010</td><td>True</td><td>True</td></tr><tr><td>3</td><td>frontier-Rust/prefix-Rust</td><td>1.158349</td><td>1.080994</td><td>1.023303</td><td>1.010834</td><td>True</td><td>True</td></tr><tr><td>3</td><td>frontier-Singular/frontier-Rust</td><td>3.022390</td><td>2.743968</td><td>1.301915</td><td>1.271720</td><td>True</td><td>True</td></tr><tr><td>4</td><td>prefix-Singular/prefix-Rust</td><td>3.067128</td><td>2.938723</td><td>1.286039</td><td>1.266683</td><td>False</td><td>True</td></tr><tr><td>4</td><td>frontier-Rust/prefix-Rust</td><td>1.236276</td><td>1.183741</td><td>1.033552</td><td>1.024787</td><td>False</td><td>True</td></tr><tr><td>4</td><td>frontier-Singular/frontier-Rust</td><td>2.643183</td><td>2.556982</td><td>1.275320</td><td>1.260958</td><td>False</td><td>True</td></tr><tr><td>6</td><td>prefix-Singular/prefix-Rust</td><td>2.907275</td><td>2.799336</td><td>1.254269</td><td>1.234975</td><td>False</td><td>True</td></tr><tr><td>6</td><td>frontier-Rust/prefix-Rust</td><td>1.355531</td><td>1.284129</td><td>1.048089</td><td>1.035972</td><td>False</td><td>True</td></tr><tr><td>6</td><td>frontier-Singular/frontier-Rust</td><td>2.430102</td><td>2.348420</td><td>1.241667</td><td>1.228848</td><td>False</td><td>True</td></tr></tbody></table></div><p><a href="https://github.com/isogeny-labs/crypto/blob/main/research/relation_degree_trace_20261115/native-identity-20261117/RESULT.md">Result and raw replay</a>. Complete checks retained; unsigned evidence. [pcc:unverified]</p></section>
 <!-- END RELATION IDENTITY 20261117 -->
 <!-- BEGIN P192 BASEFIELD 20261129 -->
-<section id="p192-basefield-20261129"><h2>P-192 degree-311 evaluation: local component comparison</h2><p>engineering component; local diagnostic outside tables A–C. 28 signed full-point fixtures, eight additive pairs and exact target identity pass. All six A/A controls pass. Setup is separately charged in the report. Separate GMP replay reconstructs the kernel and coefficients and matches 28 stored plus 12 additional signed outputs; same author and host, no external signature. PARI 2.19.1 also constructs identical coefficients and matches all 40 outputs from the source curve and D; external library correctness only. Those historical timings used the older boundary. The separately frozen external matrix below includes full guards/encoding and preserves all failed controls. Partial host observability; no L2 admission. OpenSSL is only an addition reference. Prior failed wall controls remain in their original record. Round-72 and carrier/return/walk costs remain open. [pcc:unverified]</p><p>The trace arm is the same-run before reference. Ratios are native medians of paired rounds; ranges are observed min–max, not confidence intervals. Units stay as recorded; no model estimate enters this panel.</p><div class="scroll"><table><thead><tr><th>Clock / arm</th><th>Unit</th><th>Minimum</th><th>Median</th><th>Maximum</th><th>Rounds</th></tr></thead><tbody><tr><td>Thread CPU / trace_a</td><td>ns/call</td><td>2062807.38</td><td>2193283.54</td><td>2446488.25</td><td>9</td></tr><tr><td>Thread CPU / polynomial_a</td><td>ns/call</td><td>156242.191</td><td>162265.266</td><td>192995.302</td><td>9</td></tr><tr><td>Thread CPU / paired trace:polynomial</td><td>ratio</td><td>11.4195493</td><td>13.0218889</td><td>15.0770915</td><td>9</td></tr><tr><td>Wall / trace_a</td><td>ns/call</td><td>2064333.83</td><td>2194468.12</td><td>2628564.17</td><td>9</td></tr><tr><td>Wall / polynomial_a</td><td>ns/call</td><td>156576.931</td><td>162287.74</td><td>193444.301</td><td>9</td></tr><tr><td>Wall / paired trace:polynomial</td><td>ratio</td><td>11.3939154</td><td>12.9985509</td><td>16.1969362</td><td>9</td></tr></tbody></table></div><p><a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/BASEFIELD_REPORT.pdf">Report and setup accounting</a>; <a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/replay/REPORT.pdf">separate GMP replay</a>; <a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/pari/REPORT.pdf">PARI qualification</a>. [pcc:unverified]</p><h3>Matched external matrix · 2026-11-30</h3><p>594 batches and 40 signed fixtures pass; 55/66 A/A controls pass. All cells are retained below. Native arm-A medians in ns/call, nine rounds; FAIL means timing admission failed, not an arithmetic mismatch. Setup/import are separately charged in the report. No walk or L2 admission. [pcc:unverified]</p><div class="scroll"><table><thead><tr><th>Workload / family</th><th>CPU ns/call</th><th>CPU A/A</th><th>Wall ns/call</th><th>Wall A/A</th></tr></thead><tbody><tr><td>single / rust_direct</td><td>20820172.5</td><td>FAIL</td><td>20818781</td><td>FAIL</td></tr><tr><td>single / rust_paired</td><td>11179225.1</td><td>Pass</td><td>11178386.4</td><td>Pass</td></tr><tr><td>single / rust_trace</td><td>2280411.5</td><td>Pass</td><td>2280178.75</td><td>Pass</td></tr><tr><td>single / rust_polynomial</td><td>171353.297</td><td>Pass</td><td>171336.375</td><td>Pass</td></tr><tr><td>single / gmp_direct</td><td>16835802</td><td>Pass</td><td>16837692.4</td><td>Pass</td></tr><tr><td>single / gmp_rational</td><td>107911.051</td><td>Pass</td><td>107901.842</td><td>Pass</td></tr><tr><td>single / pari</td><td>167282.379</td><td>FAIL</td><td>169636.941</td><td>FAIL</td></tr><tr><td>single / rust_affine</td><td>19031.8672</td><td>Pass</td><td>19029.5254</td><td>Pass</td></tr><tr><td>single / gmp_affine</td><td>13146.7</td><td>Pass</td><td>13145.7068</td><td>Pass</td></tr><tr><td>single / pari_affine</td><td>3236.65479</td><td>Pass</td><td>3236.25488</td><td>Pass</td></tr><tr><td>single / openssl_affine</td><td>9510.73804</td><td>Pass</td><td>9509.96143</td><td>Pass</td></tr><tr><td>legacy6 / rust_direct</td><td>21018900.3</td><td>Pass</td><td>21017604.3</td><td>Pass</td></tr><tr><td>legacy6 / rust_paired</td><td>10988879.8</td><td>Pass</td><td>10989072.1</td><td>Pass</td></tr><tr><td>legacy6 / rust_trace</td><td>2245175</td><td>Pass</td><td>2244978.94</td><td>Pass</td></tr><tr><td>legacy6 / rust_polynomial</td><td>171736.205</td><td>Pass</td><td>171713.886</td><td>Pass</td></tr><tr><td>legacy6 / gmp_direct</td><td>16921116.4</td><td>Pass</td><td>16920216.5</td><td>Pass</td></tr><tr><td>legacy6 / gmp_rational</td><td>109377.333</td><td>Pass</td><td>109369.054</td><td>Pass</td></tr><tr><td>legacy6 / pari</td><td>163524.101</td><td>Pass</td><td>163513.471</td><td>Pass</td></tr><tr><td>legacy6 / rust_affine</td><td>19594.4025</td><td>Pass</td><td>19591.8275</td><td>Pass</td></tr><tr><td>legacy6 / gmp_affine</td><td>14315.1291</td><td>FAIL</td><td>14313.9553</td><td>FAIL</td></tr><tr><td>legacy6 / pari_affine</td><td>3360.67374</td><td>Pass</td><td>3360.08053</td><td>Pass</td></tr><tr><td>legacy6 / openssl_affine</td><td>9297.55222</td><td>Pass</td><td>9296.66374</td><td>Pass</td></tr><tr><td>signed40 / rust_direct</td><td>21166312.8</td><td>FAIL</td><td>21165655.2</td><td>FAIL</td></tr><tr><td>signed40 / rust_paired</td><td>11237857.5</td><td>Pass</td><td>11237537.6</td><td>Pass</td></tr><tr><td>signed40 / rust_trace</td><td>2295858.08</td><td>Pass</td><td>2295701.52</td><td>Pass</td></tr><tr><td>signed40 / rust_polynomial</td><td>174383.169</td><td>Pass</td><td>174363.775</td><td>Pass</td></tr><tr><td>signed40 / gmp_direct</td><td>17045473.5</td><td>Pass</td><td>17044892.9</td><td>Pass</td></tr><tr><td>signed40 / gmp_rational</td><td>108750.788</td><td>Pass</td><td>108741.787</td><td>Pass</td></tr><tr><td>signed40 / pari</td><td>167549.815</td><td>Pass</td><td>167785.458</td><td>Pass</td></tr><tr><td>signed40 / rust_affine</td><td>18399.8644</td><td>FAIL</td><td>18397.3913</td><td>FAIL</td></tr><tr><td>signed40 / gmp_affine</td><td>13429.4308</td><td>Pass</td><td>13428.2995</td><td>Pass</td></tr><tr><td>signed40 / pari_affine</td><td>3285.16578</td><td>Pass</td><td>3291.25728</td><td>Pass</td></tr><tr><td>signed40 / openssl_affine</td><td>9388.8932</td><td>Pass</td><td>9388.04782</td><td>FAIL</td></tr></tbody></table></div><p><a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/external/REPORT.pdf">Full matrix report, ranges, setup and admission</a>. [pcc:unverified]</p><h3>Native resultant matrix · 2026-11-30</h3><p>All 432 batches and full signed-output checks pass; 30/48 A/A controls pass. Every map family passes A/A on the legacy-six workload. The resultant is slower there; single-point and signed-40 resultant comparisons fail admission. All native arm-A medians remain visible, in ns/call, nine rounds; FAIL denotes timing admission. Setup is separately charged. [pcc:unverified]</p><div class="scroll"><table><thead><tr><th>Workload / family</th><th>CPU ns/call</th><th>CPU A/A</th><th>Wall ns/call</th><th>Wall A/A</th></tr></thead><tbody><tr><td>single / flint_resultant_fp5</td><td>3440098.66</td><td>FAIL</td><td>3439963.47</td><td>FAIL</td></tr><tr><td>single / flint_horner_fp5</td><td>192413.492</td><td>FAIL</td><td>192407.773</td><td>FAIL</td></tr><tr><td>single / flint_horner_fp</td><td>191980.391</td><td>FAIL</td><td>192138.695</td><td>FAIL</td></tr><tr><td>single / gmp_rational</td><td>100309.447</td><td>Pass</td><td>100305.787</td><td>Pass</td></tr><tr><td>single / pari</td><td>153426.746</td><td>Pass</td><td>153421.268</td><td>Pass</td></tr><tr><td>single / gmp_affine</td><td>12505.1724</td><td>Pass</td><td>12504.7227</td><td>Pass</td></tr><tr><td>single / pari_affine</td><td>3059.92261</td><td>Pass</td><td>3060.00879</td><td>Pass</td></tr><tr><td>single / openssl_affine</td><td>8746.47632</td><td>Pass</td><td>8746.16284</td><td>Pass</td></tr><tr><td>legacy6 / flint_resultant_fp5</td><td>3503528.19</td><td>Pass</td><td>3550295.06</td><td>Pass</td></tr><tr><td>legacy6 / flint_horner_fp5</td><td>192795.402</td><td>Pass</td><td>192788.947</td><td>Pass</td></tr><tr><td>legacy6 / flint_horner_fp</td><td>191264.612</td><td>Pass</td><td>191257.019</td><td>Pass</td></tr><tr><td>legacy6 / gmp_rational</td><td>100551.769</td><td>Pass</td><td>100547.641</td><td>Pass</td></tr><tr><td>legacy6 / pari</td><td>150552.343</td><td>Pass</td><td>150546.422</td><td>Pass</td></tr><tr><td>legacy6 / gmp_affine</td><td>12632.082</td><td>Pass</td><td>12631.551</td><td>Pass</td></tr><tr><td>legacy6 / pari_affine</td><td>3143.398</td><td>FAIL</td><td>3143.31406</td><td>FAIL</td></tr><tr><td>legacy6 / openssl_affine</td><td>8633.52635</td><td>FAIL</td><td>8633.18643</td><td>FAIL</td></tr><tr><td>signed40 / flint_resultant_fp5</td><td>3472297.5</td><td>FAIL</td><td>3472517.83</td><td>FAIL</td></tr><tr><td>signed40 / flint_horner_fp5</td><td>194318.462</td><td>Pass</td><td>194311.094</td><td>Pass</td></tr><tr><td>signed40 / flint_horner_fp</td><td>192480.379</td><td>FAIL</td><td>192472.518</td><td>FAIL</td></tr><tr><td>signed40 / gmp_rational</td><td>100331.771</td><td>FAIL</td><td>100327.598</td><td>FAIL</td></tr><tr><td>signed40 / pari</td><td>151396.84</td><td>FAIL</td><td>151391.029</td><td>FAIL</td></tr><tr><td>signed40 / gmp_affine</td><td>12344.8553</td><td>Pass</td><td>12344.4097</td><td>Pass</td></tr><tr><td>signed40 / pari_affine</td><td>3054.33204</td><td>Pass</td><td>3056.34175</td><td>Pass</td></tr><tr><td>signed40 / openssl_affine</td><td>8552.14272</td><td>Pass</td><td>8551.84393</td><td>Pass</td></tr></tbody></table></div><p><a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/resultant/RESULTS.pdf">Resultant report and exact controls</a>. [pcc:unverified]</p></section>
+<section id="p192-basefield-20261129"><h2>P-192 degree-311 evaluation: local component comparison</h2><p class="panel-summary">engineering component; local diagnostic outside tables A–C. 28 signed full-point fixtures, eight additive pairs and exact target identity pass. All six A/A controls pass. Setup is separately charged in the report. Separate GMP replay reconstructs the kernel and coefficients and matches 28 stored plus 12 additional signed outputs; same author and host, no external signature. PARI 2.19.1 also constructs identical coefficients and matches all 40 outputs from the source curve and D; external library correctness only. Those historical timings used the older boundary. The separately frozen external matrix below includes full guards/encoding and preserves all failed controls. Partial host observability; no L2 admission. OpenSSL is only an addition reference. Prior failed wall controls remain in their original record. Round-72 and carrier/return/walk costs remain open. [pcc:unverified]</p><p>The trace arm is the same-run before reference. Ratios are native medians of paired rounds; ranges are observed min–max, not confidence intervals. Units stay as recorded; no model estimate enters this panel.</p><div class="scroll"><table><thead><tr><th>Clock / arm</th><th>Unit</th><th>Minimum</th><th>Median</th><th>Maximum</th><th>Rounds</th></tr></thead><tbody><tr><td>Thread CPU / trace_a</td><td>ns/call</td><td>2062807.38</td><td>2193283.54</td><td>2446488.25</td><td>9</td></tr><tr><td>Thread CPU / polynomial_a</td><td>ns/call</td><td>156242.191</td><td>162265.266</td><td>192995.302</td><td>9</td></tr><tr><td>Thread CPU / paired trace:polynomial</td><td>ratio</td><td>11.4195493</td><td>13.0218889</td><td>15.0770915</td><td>9</td></tr><tr><td>Wall / trace_a</td><td>ns/call</td><td>2064333.83</td><td>2194468.12</td><td>2628564.17</td><td>9</td></tr><tr><td>Wall / polynomial_a</td><td>ns/call</td><td>156576.931</td><td>162287.74</td><td>193444.301</td><td>9</td></tr><tr><td>Wall / paired trace:polynomial</td><td>ratio</td><td>11.3939154</td><td>12.9985509</td><td>16.1969362</td><td>9</td></tr></tbody></table></div><p><a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/BASEFIELD_REPORT.pdf">Report and setup accounting</a>; <a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/replay/REPORT.pdf">separate GMP replay</a>; <a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/pari/REPORT.pdf">PARI qualification</a>. [pcc:unverified]</p><h3>Matched external matrix · 2026-11-30</h3><p>594 batches and 40 signed fixtures pass; 55/66 A/A controls pass. All cells are retained below. Native arm-A medians in ns/call, nine rounds; FAIL means timing admission failed, not an arithmetic mismatch. Setup/import are separately charged in the report. No walk or L2 admission. [pcc:unverified]</p><div class="scroll"><table><thead><tr><th>Workload / family</th><th>CPU ns/call</th><th>CPU A/A</th><th>Wall ns/call</th><th>Wall A/A</th></tr></thead><tbody><tr><td>single / rust_direct</td><td>20820172.5</td><td>FAIL</td><td>20818781</td><td>FAIL</td></tr><tr><td>single / rust_paired</td><td>11179225.1</td><td>Pass</td><td>11178386.4</td><td>Pass</td></tr><tr><td>single / rust_trace</td><td>2280411.5</td><td>Pass</td><td>2280178.75</td><td>Pass</td></tr><tr><td>single / rust_polynomial</td><td>171353.297</td><td>Pass</td><td>171336.375</td><td>Pass</td></tr><tr><td>single / gmp_direct</td><td>16835802</td><td>Pass</td><td>16837692.4</td><td>Pass</td></tr><tr><td>single / gmp_rational</td><td>107911.051</td><td>Pass</td><td>107901.842</td><td>Pass</td></tr><tr><td>single / pari</td><td>167282.379</td><td>FAIL</td><td>169636.941</td><td>FAIL</td></tr><tr><td>single / rust_affine</td><td>19031.8672</td><td>Pass</td><td>19029.5254</td><td>Pass</td></tr><tr><td>single / gmp_affine</td><td>13146.7</td><td>Pass</td><td>13145.7068</td><td>Pass</td></tr><tr><td>single / pari_affine</td><td>3236.65479</td><td>Pass</td><td>3236.25488</td><td>Pass</td></tr><tr><td>single / openssl_affine</td><td>9510.73804</td><td>Pass</td><td>9509.96143</td><td>Pass</td></tr><tr><td>legacy6 / rust_direct</td><td>21018900.3</td><td>Pass</td><td>21017604.3</td><td>Pass</td></tr><tr><td>legacy6 / rust_paired</td><td>10988879.8</td><td>Pass</td><td>10989072.1</td><td>Pass</td></tr><tr><td>legacy6 / rust_trace</td><td>2245175</td><td>Pass</td><td>2244978.94</td><td>Pass</td></tr><tr><td>legacy6 / rust_polynomial</td><td>171736.205</td><td>Pass</td><td>171713.886</td><td>Pass</td></tr><tr><td>legacy6 / gmp_direct</td><td>16921116.4</td><td>Pass</td><td>16920216.5</td><td>Pass</td></tr><tr><td>legacy6 / gmp_rational</td><td>109377.333</td><td>Pass</td><td>109369.054</td><td>Pass</td></tr><tr><td>legacy6 / pari</td><td>163524.101</td><td>Pass</td><td>163513.471</td><td>Pass</td></tr><tr><td>legacy6 / rust_affine</td><td>19594.4025</td><td>Pass</td><td>19591.8275</td><td>Pass</td></tr><tr><td>legacy6 / gmp_affine</td><td>14315.1291</td><td>FAIL</td><td>14313.9553</td><td>FAIL</td></tr><tr><td>legacy6 / pari_affine</td><td>3360.67374</td><td>Pass</td><td>3360.08053</td><td>Pass</td></tr><tr><td>legacy6 / openssl_affine</td><td>9297.55222</td><td>Pass</td><td>9296.66374</td><td>Pass</td></tr><tr><td>signed40 / rust_direct</td><td>21166312.8</td><td>FAIL</td><td>21165655.2</td><td>FAIL</td></tr><tr><td>signed40 / rust_paired</td><td>11237857.5</td><td>Pass</td><td>11237537.6</td><td>Pass</td></tr><tr><td>signed40 / rust_trace</td><td>2295858.08</td><td>Pass</td><td>2295701.52</td><td>Pass</td></tr><tr><td>signed40 / rust_polynomial</td><td>174383.169</td><td>Pass</td><td>174363.775</td><td>Pass</td></tr><tr><td>signed40 / gmp_direct</td><td>17045473.5</td><td>Pass</td><td>17044892.9</td><td>Pass</td></tr><tr><td>signed40 / gmp_rational</td><td>108750.788</td><td>Pass</td><td>108741.787</td><td>Pass</td></tr><tr><td>signed40 / pari</td><td>167549.815</td><td>Pass</td><td>167785.458</td><td>Pass</td></tr><tr><td>signed40 / rust_affine</td><td>18399.8644</td><td>FAIL</td><td>18397.3913</td><td>FAIL</td></tr><tr><td>signed40 / gmp_affine</td><td>13429.4308</td><td>Pass</td><td>13428.2995</td><td>Pass</td></tr><tr><td>signed40 / pari_affine</td><td>3285.16578</td><td>Pass</td><td>3291.25728</td><td>Pass</td></tr><tr><td>signed40 / openssl_affine</td><td>9388.8932</td><td>Pass</td><td>9388.04782</td><td>FAIL</td></tr></tbody></table></div><p><a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/external/REPORT.pdf">Full matrix report, ranges, setup and admission</a>. [pcc:unverified]</p><h3>Native resultant matrix · 2026-11-30</h3><p>All 432 batches and full signed-output checks pass; 30/48 A/A controls pass. Every map family passes A/A on the legacy-six workload. The resultant is slower there; single-point and signed-40 resultant comparisons fail admission. All native arm-A medians remain visible, in ns/call, nine rounds; FAIL denotes timing admission. Setup is separately charged. [pcc:unverified]</p><div class="scroll"><table><thead><tr><th>Workload / family</th><th>CPU ns/call</th><th>CPU A/A</th><th>Wall ns/call</th><th>Wall A/A</th></tr></thead><tbody><tr><td>single / flint_resultant_fp5</td><td>3440098.66</td><td>FAIL</td><td>3439963.47</td><td>FAIL</td></tr><tr><td>single / flint_horner_fp5</td><td>192413.492</td><td>FAIL</td><td>192407.773</td><td>FAIL</td></tr><tr><td>single / flint_horner_fp</td><td>191980.391</td><td>FAIL</td><td>192138.695</td><td>FAIL</td></tr><tr><td>single / gmp_rational</td><td>100309.447</td><td>Pass</td><td>100305.787</td><td>Pass</td></tr><tr><td>single / pari</td><td>153426.746</td><td>Pass</td><td>153421.268</td><td>Pass</td></tr><tr><td>single / gmp_affine</td><td>12505.1724</td><td>Pass</td><td>12504.7227</td><td>Pass</td></tr><tr><td>single / pari_affine</td><td>3059.92261</td><td>Pass</td><td>3060.00879</td><td>Pass</td></tr><tr><td>single / openssl_affine</td><td>8746.47632</td><td>Pass</td><td>8746.16284</td><td>Pass</td></tr><tr><td>legacy6 / flint_resultant_fp5</td><td>3503528.19</td><td>Pass</td><td>3550295.06</td><td>Pass</td></tr><tr><td>legacy6 / flint_horner_fp5</td><td>192795.402</td><td>Pass</td><td>192788.947</td><td>Pass</td></tr><tr><td>legacy6 / flint_horner_fp</td><td>191264.612</td><td>Pass</td><td>191257.019</td><td>Pass</td></tr><tr><td>legacy6 / gmp_rational</td><td>100551.769</td><td>Pass</td><td>100547.641</td><td>Pass</td></tr><tr><td>legacy6 / pari</td><td>150552.343</td><td>Pass</td><td>150546.422</td><td>Pass</td></tr><tr><td>legacy6 / gmp_affine</td><td>12632.082</td><td>Pass</td><td>12631.551</td><td>Pass</td></tr><tr><td>legacy6 / pari_affine</td><td>3143.398</td><td>FAIL</td><td>3143.31406</td><td>FAIL</td></tr><tr><td>legacy6 / openssl_affine</td><td>8633.52635</td><td>FAIL</td><td>8633.18643</td><td>FAIL</td></tr><tr><td>signed40 / flint_resultant_fp5</td><td>3472297.5</td><td>FAIL</td><td>3472517.83</td><td>FAIL</td></tr><tr><td>signed40 / flint_horner_fp5</td><td>194318.462</td><td>Pass</td><td>194311.094</td><td>Pass</td></tr><tr><td>signed40 / flint_horner_fp</td><td>192480.379</td><td>FAIL</td><td>192472.518</td><td>FAIL</td></tr><tr><td>signed40 / gmp_rational</td><td>100331.771</td><td>FAIL</td><td>100327.598</td><td>FAIL</td></tr><tr><td>signed40 / pari</td><td>151396.84</td><td>FAIL</td><td>151391.029</td><td>FAIL</td></tr><tr><td>signed40 / gmp_affine</td><td>12344.8553</td><td>Pass</td><td>12344.4097</td><td>Pass</td></tr><tr><td>signed40 / pari_affine</td><td>3054.33204</td><td>Pass</td><td>3056.34175</td><td>Pass</td></tr><tr><td>signed40 / openssl_affine</td><td>8552.14272</td><td>Pass</td><td>8551.84393</td><td>Pass</td></tr></tbody></table></div><p><a href="https://github.com/isogeny-labs/crypto/blob/main/research/p192_fp5_velu_20261129/resultant/RESULTS.pdf">Resultant report and exact controls</a>. [pcc:unverified]</p></section>
 <!-- END P192 BASEFIELD 20261129 -->
 </body>
 </html>
