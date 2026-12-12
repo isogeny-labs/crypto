@@ -150,8 +150,8 @@ struct Bank {
     owner: Vec<usize>,
     usable: Vec<bool>,
 }
-fn bank(m: &Model, p: u32) -> Bank {
-    assert!(p.count_ones() <= 4);
+fn bank(m: &Model, p: u32, size: usize) -> Bank {
+    assert!(matches!(size, 3 | 4));
     let mut choices = [vec![], vec![], vec![]];
     let mut used = vec![false; N];
     let mut owner = vec![3; N];
@@ -160,9 +160,22 @@ fn bank(m: &Model, p: u32) -> Bank {
         for (j, &(y, v)) in a[..i].iter().enumerate() {
             // With two or fewer singleton classes even the one nonzero joint
             // edge in the pure family cannot meet all remaining demands.
-            assert!((u | v | p).count_ones() + 2 < 24);
+            assert!((u | v | p).count_ones() + if size == 4 { 2 } else { 0 } < 24);
+            if size == 3 {
+                assert!((u | p).count_ones() + 2 < 24);
+            }
             for (k, &(z, w)) in a[..j].iter().enumerate() {
                 let already = u | v | w | p;
+                if size == 3 {
+                    if already == FULL {
+                        choices[2].push(vec![x, y, z]);
+                        for s in [x, y, z] {
+                            used[s] = true;
+                            owner[s] = 2;
+                        }
+                    }
+                    continue;
+                }
                 assert_ne!(already, FULL, "three pure singletons suffice");
                 if already.count_ones() + w.count_ones() < 24 {
                     continue;
@@ -534,6 +547,9 @@ fn direct(m: &Model, bank: &Bank, st: &[usize], calls: &mut u64) -> bool {
     choose(&rows, bank, &mut on, initial, calls)
 }
 
+mod many;
+mod nine;
+
 fn main() {
     let m = model();
     let mut seeds = vec![];
@@ -546,6 +562,14 @@ fn main() {
             .filter(|&j| m.g[j] == 0)
             .collect::<Vec<_>>();
         assert_eq!(st.len(), 26);
+        assert_eq!(st.iter().collect::<BTreeSet<_>>().len(), 26);
+        let twin = std::fs::read_to_string(format!("seeds/{}", id + 11))
+            .unwrap()
+            .split_whitespace()
+            .map(|x| x.parse::<usize>().unwrap())
+            .filter(|&j| m.g[j] == 0)
+            .collect::<BTreeSet<_>>();
+        assert_eq!(twin, st.iter().copied().collect());
         seeds.push(st);
     }
     let mut buckets = BTreeMap::<u32, Vec<(usize, Vec<usize>)>>::new();
@@ -588,7 +612,7 @@ fn main() {
                     counters[0] += 1;
                     let screen = caches
                         .entry(pattern)
-                        .or_insert_with(|| Screen::new(&m, &bank(&m, pattern)));
+                        .or_insert_with(|| Screen::new(&m, &bank(&m, pattern, 4)));
                     let uncovered = idx
                         .entry(pattern)
                         .or_insert_with(|| screen.loss(&kept, &inside));
@@ -625,7 +649,7 @@ fn main() {
     drop(caches);
     assert_eq!(buckets.len(), 14);
     for (&pattern, items) in &buckets {
-        let b = bank(&m, pattern);
+        let b = bank(&m, pattern, 4);
         let solver = Solver::new(&m, &b);
         if pattern == 0 {
             for seed in &seeds {
@@ -663,4 +687,6 @@ fn main() {
         writeln!(out, "{id}\t{p}\t{a}\t{b}\t{c}").unwrap();
     }
     std::fs::write("totals.tsv", out).unwrap();
+    many::run(&m, &seeds);
+    nine::run(&m, &seeds);
 }
