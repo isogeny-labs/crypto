@@ -29,6 +29,31 @@ fn main() {
     assert_eq!(old.len(), 130);
     assert!(best <= 0);
     println!("PRIOR assigned={} best_margin_at_ten={best}", old.len());
+    // A positive surplus after paying one gamma is already sufficient
+    // at ten. Credit only complete root exclusions here.
+    let mut roots = BTreeSet::new();
+    for r in &previous {
+        if r[0] != "5" || r[4] != "*" {
+            continue;
+        }
+        let id = r[5].parse::<usize>().unwrap();
+        let rec = &prior[id];
+        assert_eq!(rec[0], r[5]);
+        assert_eq!(rec[1], "5");
+        let diff = r[7].parse::<i64>().unwrap() - rec[3].parse::<i64>().unwrap();
+        if diff > 0 {
+            let q = r[1].parse::<usize>().unwrap();
+            assert!(roots.insert(q));
+            println!(
+                "LARGER_AT_TEN q={q} pair={},{} prior_proof={id} surplus={diff}",
+                r[2], r[3]
+            );
+        }
+    }
+    assert_eq!(roots, BTreeSet::from([0, 9, 63, 136, 153]));
+    if std::env::args().nth(1).as_deref() == Some("--prior") {
+        return;
+    }
     let cases = read("10-cases.tsv");
     let packing = read("10-packing.tsv");
     let mut seen = BTreeSet::new();
