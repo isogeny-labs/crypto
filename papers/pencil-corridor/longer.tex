@@ -1,0 +1,43 @@
+\page{16}
+\head{16. A short interval for long budgets}
+Take $2A<k\le L/1000$. On $X\le k$ no actual first suffix
+remains. For a small initial record exclude second sums in
+$\{s,a-s\}+W_1$ using the first list of §12.
+Here $W_1$ contains all first grant labels and $t$,
+hence at most $2p/1000+1$ labels.
+For at least half the sums the component with granted first
+edges and even the complete second matching is contained
+within graph distance two of $s$. Indeed $b$ reflects the
+first pair away from every possible further first step.
+This conclusion requires $a\ne s+t$, already charged.
+
+\head{Repeat the translate calculation}
+Use §5 with radius three and cutoff $H'=k$ for both streams.
+A valid interval has seven vertices. The expected number of
+qualifying third sums is at least
+\[
+ (p-7)(1-7/p)^{2kp}\ge p q^{-1/4}
+\]
+eventually. Variance is $O(p)$, the invalid intervals cost
+$O(1/p)$ and the same $q^{-1/2}$ fraction suffices. Use actual
+grants as in §14. Exposing $b$ before any selection on $Y$ gives
+\[
+ \Pp(\text{small record, switch},\ X\le k)
+ \le 2\Pp(Y>k)+o(1).
+\]
+Both $\Pp(X>k)$ and $\Pp(Y>k)$ are at most $2P_F/k$ since
+$F,B\le k/2$. This completes (7) with an error uniform over
+the entire integer range $1\le k\le L/1000$.
+
+\head{Two scales in one bound}
+Choose $k=\lceil K(1+D)\rceil$ for a sufficiently large constant
+$K$. When in range, (7) makes the probability of peak below
+$\kappa p/k$ at most $1/2$ eventually. Otherwise $1+D$
+is at least a constant times $L$ and (6) applies.
+Consequently every admissible policy satisfies
+\[
+ \boxed{\E M=\Omega_\beta\left(\frac{p}{1+\min(D,L)}\right).}
+\]
+All constants are independent of how $D$ varies. A hard cap
+inherits this lower bound. The construction starts at a sufficiently
+large constant $D$, leaving feasibility at tiny allowances open.

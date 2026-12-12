@@ -1,0 +1,50 @@
+\page{11}
+\head{11. Only the residual failure can pay for guesses}
+Use the actual decision tree with the extension of §3. Let $U_0$
+be the event of good sums and at least one endpoint untouched
+at depth $n$. The two named branches are distinct at each node.
+Write $\tau_0=n/p$. Including the probability of good sums,
+\[
+ \Pp(U_0)=2e^{-\tau_0}+o(\eta\delta)
+         =\eta-C\eta\delta+o(\eta\delta).
+\]
+A success on $U_0$ must use fewer purchases and has probability
+$O(p^{-1/4})$. Thus
+\[
+ \Pp(\text{failure outside }U_0)\le O(\eta\delta). \tag{5}
+\]
+The extension after any stop can use fresh independent draws
+with the same two named branches. On three-purchase histories
+$U_0$ is determined by the two records, the last stream and this
+padding. The two flags per cell are why no hidden word is needed.
+
+\head{Charge one selected term}
+On good sums grant both possible endpoint edges in each old
+stream for free. In addition grant every edge listed in at least
+one cell of its stream by §10. A remaining edge has probability
+at least $3^{-k}$ of complete absence given the record, by the
+product law for its $k$ blocks, including a partial last block.
+For zero blocks this lower bound is one.
+
+Condition on the two records, coefficients, coins and the entire
+future, including padding. On three purchases outside $U_0$
+consider the first submitted old edge outside its grants, if any.
+Its choice is now fixed. Different sums cannot produce the same
+edge. Even if many such guesses are perfectly correlated, the
+conditional chance of failure is at least
+$3^{-\lceil n/p\rceil}$. Hence by (5) the probability of making
+such a submission there is
+\[
+ O(3^{\lceil n/p\rceil}\eta\delta)
+    =O(q^{-\beta(4/3-\log 3)})=o(1).
+\]
+This argument includes all attempted submissions, even cancelling
+terms. It does not condition on eventual success.
+
+\head{Why both details matter}
+Using the whole failure allowance instead would give
+$O(q^{\beta(\log 3-1)})$, which diverges. Using the
+$100^{-k}$ cutoff of the fixed-block argument in
+\href{https://github.com/isogeny-labs/crypto/pull/7973}{the peak study}
+would fail even with the residual allowance. The local threshold
+must leave room on both sides, here $1<\log 3<4/3$.

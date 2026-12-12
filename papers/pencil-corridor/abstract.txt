@@ -1,0 +1,12 @@
+Title: Short certificates in a small workspace
+Author: Anonymous
+Category: math.PR
+Keywords: relation collection, finite fields, random graphs, certificate length, working space
+
+We study one prescribed incidence difference in a synthetic index-calculus
+model. A paid sequential scan supplies positions after the certificate
+is fixed. We bound the peak working storage of the sampler, entire
+submission and verifier together. A neighborhood of a reference walk in
+a lifted graph suffices for short paths under adaptive sampling. The
+construction matches space and length lower bounds simultaneously in
+the stated asymptotic regime. The sealed receipt archive is separate.

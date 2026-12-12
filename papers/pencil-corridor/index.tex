@@ -1,0 +1,46 @@
+\page{13}
+\head{13. Explicit indices change the answer}
+Under the strict rule of §2 use only one state per switch.
+For each old stream grant a position for an edge if, given the
+starting state, ending state, coins, sum and length of that stream,
+the specified draw has conditional probability greater than
+$1/2$ of supplying the edge. Pick one such position per predictable
+edge. It is enough to use local draw numbers, since the installation
+and starting offset can be recovered from the two lengths.
+Distinct predictable edges necessarily choose distinct positions.
+
+As in §9, given the first record, the second record and final
+draws cannot improve the posterior on the first word. The same
+holds for the second record and final draws. Without even
+conditioning on endpoint flags, any selected claim outside
+these grants risks failure with probability at least $1/2$.
+On distinct sums and three purchases the probability of such a
+submission is at most $2\eta$. Grant both endpoint edges as well.
+
+\head{Count predictions on fixed words}
+Take $m'=\lceil p/1000\rceil$. In a cell with at least $m'$
+predictable edges, choose the first $m'$ with their positions.
+The expected number correct is greater than $m'/2$, so at least
+one third of the cell has at least $m'/4$ correct. On an
+unconditional fixed word this has probability at most
+$2^{m'}p^{-\lceil m'/4\rceil}$ since each specified distinct
+position must have one prescribed constant.
+Sum over all fixed lengths, start offsets and pairs of states
+of length at most $B_0=\lfloor p\log_2 p/100000\rfloor$.
+The bound is
+\[
+ p^{O(1)}\,2^{2B_0+2}\,3\cdot 2^{m'}p^{-\lceil m'/4\rceil}=o(1).
+\]
+As before the counting applies on unconditional extended tapes
+for each sum and private tape. A short history outside this
+exception has $|W_i|\le 2m'+5$. By §12 its probability is
+at most $10(2m'+5)/p+o(1)<1/4$ eventually.
+Thus even expected peak is $\Omega(p\log p)$.
+
+\head{Matching control}
+Use the policy below with $d=1$ and store the first retained
+index for each constant in an array. Emit it with each term,
+checking it against the trace on the same paid pass. Adding $O(p+N)$ work and
+$O(p\log p)$ bits preserves the deadline, failure and the mean
+for sufficiently large fixed allowance. This comparison charges
+the representation of evidence separately from the geometry.

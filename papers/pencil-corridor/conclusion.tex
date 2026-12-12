@@ -1,0 +1,44 @@
+\page{38}
+\head{38. One allocation meets both orders}
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+\textbf{Resource} & \textbf{Optimal order}\\
+\hline
+Combined peak, deadline alone & $p/L$ bits\\
+Combined peak, also mean allowance $D$ & $p/(1+\min(D,L))$ bits\\
+Expected submitted terms & $\sqrt p$\\
+Worst-case term cap & $R_*=\sqrt{p/(\eta\delta)}$\\
+Tail above $r$, $\sqrt p\le r\le cR_*$ & $p/r^2$\\
+Strict positions, peak instead & $p\log p$ bits
+\end{tabular}
+\end{center}
+Use sufficiently small fixed $c>0$ and sufficiently large
+constant lower limit for $D$. The space orders apply to both
+expected peak and the best all-history cap. Under the scan
+rule a single choice in §25 achieves the corresponding space
+and all length upper bounds simultaneously. Lower bounds hold
+even for mixtures and arbitrary encodings by §§12, 16 and 19.
+Explicit positions change the space order by §13, while the
+path can still have the same length guarantees.
+
+\head{The new step}
+The full-graph layer count in
+\href{https://github.com/isogeny-labs/crypto/pull/7994}{the length study}
+uses a distance condition on all live edges. It cannot simply
+be applied after deleting vertices. A global connection may
+cross a removed region, and a missing chain need not contain
+a circuit. Section 22 uses a capped distance on the restricted
+graph and proves that the live contacts needed for the count
+are inside. Sections 23--24 make this test affordable without
+assuming the reference path is open.
+Section 36 includes the checker without a full position array.
+
+\head{Limits}
+The result excludes the separately stored sealed trace from
+working space. Including that archive as resident storage would
+give a different total. The optimal constants, the exact cutoff
+tail and the price of the archive remain open. Only the finite
+contact proof is machine checked. The full argument awaits
+independent review. No empirical speedup or comparison with
+generic algorithms follows from this synthetic relation model.
