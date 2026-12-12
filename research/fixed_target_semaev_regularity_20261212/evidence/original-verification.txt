@@ -1,0 +1,20 @@
+Exhaustive rational-support checks
+p= 5 m=2 targets= 4 support-tuples= 10 projected hits= 14
+p= 5 m=3 targets= 4 support-tuples= 20 projected hits= 32
+p= 5 m=4 targets= 4 support-tuples= 35 projected hits= 60
+p= 7 m=2 targets= 4 support-tuples=  6 projected hits= 12
+p= 7 m=3 targets= 4 support-tuples= 10 projected hits= 28
+p= 7 m=4 targets= 4 support-tuples= 15 projected hits= 48
+p=11 m=2 targets=12 support-tuples= 36 projected hits= 90
+p=11 m=3 targets=12 support-tuples=120 projected hits=444
+p=11 m=4 targets=12 support-tuples=330 projected hits=1524
+Boundary controls passed: infinity (F11), projection collision (F11)
+Mixed-sector control passed: geometric image point, no F5 lift
+Matched reduced slices: Hilbert functions by exact evaluation rank
+p=   43 m=2 trials=1 points=  2 direct-reg=  1 lift-reg=1 lift-H=[1, 2]
+p=  101 m=3 trials=1 points=  4 direct-reg=  3 lift-reg=1 lift-H=[1, 4]
+p=  211 m=4 trials=1 points=  8 direct-reg=  7 lift-reg=2 lift-H=[1, 7, 8]
+p= 1009 m=5 trials=1 points= 16 direct-reg= 15 lift-reg=2 lift-H=[1, 11, 16]
+p= 4001 m=6 trials=1 points= 32 direct-reg= 31 lift-reg=3 lift-H=[1, 16, 31, 32]
+p= 8191 m=7 trials=1 points= 64 direct-reg= 63 lift-reg=3 lift-H=[1, 22, 57, 64]
+p=65537 m=8 trials=1 points=128 direct-reg=127 lift-reg=4 lift-H=[1, 29, 99, 127, 128]
