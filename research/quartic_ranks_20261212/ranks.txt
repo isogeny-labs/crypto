@@ -1,0 +1,2 @@
+rank 4 and 3=[4320, 720] pairs=322560 one-gcd failures=8117
+minimum rank-three fixed count attained=360 rank drops=1800 no fixed rank-four vectors=1320
