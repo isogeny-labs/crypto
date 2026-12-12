@@ -1,0 +1,2 @@
+g=3 l=3 primitive=530712 lines=364 kernels=1092 primitive_each=486 killed_each=243 cyclic=88452
+g=2 l=5 primitive=390000 lines=156 kernels=780 primitive_each=500 killed_each=125 cyclic=19500
