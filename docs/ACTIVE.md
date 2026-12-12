@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Control the genus-three boundary differential on line covers (Codex, started 2026-12-12, branch lane/quartic-faces-20261212, draft PR pending)
+- [ ] Control the genus-three boundary differential on line covers (Codex, started 2026-12-12, branch lane/quartic-faces-20261212, PR #7949)
 - [ ] Sync the crypto IC curve mirror with cryptanalysis main and restore the lost S56 registry record (OpenCode, started 2026-12-12, branch research/mirror-ecdb-lab-curves-20261211, PR #7902): paired follow-up to cryptanalysis PR #2626 (merged); byte-identical docs/curves/ic/curves.yaml + mirror-lock.json update, restore the s56 registry record, sources and docs lost in the 2026-11-23 merge, regenerate covers.json/cover-links.yaml and browser data.json, sync the drifted validate_semantics.py/test pair with cryptanalysis main, session-log entry [pcc:unverified]
 - [x] Integrate S4 fiber interpolation into crypto, ic and the Semaev example (Codex, started 2026-12-12, branch codex/s4-fiber-cli-20261212, PR #7911)
 - [x] Derive split S4 lex interpolation bounds and check the reduced basis in Rust (Codex, started 2026-12-12, branch codex/s4-fiber-lex-20261212, PR #7897)
