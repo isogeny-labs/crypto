@@ -155,24 +155,49 @@ def verify_split_origin(residue, root_sign):
     print(f"Verified the split linear origin identity in residue {residue}.", flush=True)
 
 
+def primitive_origin_weights(weights):
+    # The second path value is the preceding first value times factor.
+    factor = ONE
+    primitive = []
+    for numerator, denominator in weights:
+        common = denominator.gcd(factor)
+        adjusted_numerator = numerator*(factor//common)
+        factor = denominator//common
+        primitive.append((adjusted_numerator, factor))
+    return primitive, factor
+
+
 def verify_origin_grid(residue, shard=0, shards=1, values=None, root_sign=None):
     weights, endpoint = origin_path(residue)
-    if root_sign is not None:
-        endpoint = origin_square_root(residue)
+    weights, last_factor = primitive_origin_weights(weights)
+    if root_sign is None:
+        numerator, denominator = endpoint
+        endpoint = numerator*last_factor**2, denominator
+    else:
+        numerator, denominator = origin_square_root(residue)
+        endpoint = numerator, denominator*last_factor
     level = primitive_level()
     # Reduction in b preserves the (1,2) weight of every numerator.
     assert weighted_degree(level) == 324 and (level+3*B**162).degrees()[2] < 162
-    path_degree = sum(max(map(weighted_degree, pair)) for pair in weights)
-    degree = (2 if root_sign is None else 1)*path_degree + max(map(weighted_degree, endpoint))
+    first_degree, second_degree = weighted_degree(weights[0][1]), 0
+    for numerator, denominator in weights[1:]:
+        first_degree, second_degree = max(first_degree+weighted_degree(denominator),
+                                         second_degree+weighted_degree(numerator)), first_degree
+    numerator_degree, denominator_degree = map(weighted_degree, endpoint)
+    if root_sign is None:
+        degree = max(2*first_degree+denominator_degree, 2*second_degree+numerator_degree)
+    else:
+        degree = max(first_degree+numerator_degree, second_degree+denominator_degree)
 
     def pack_pair(pair):
         # Substitute b=t/3 and clear the same denominator in both entries.
         power = max(entry.degrees()[2] for entry in pair)
         packed = (pack_coefficients_in_a(entry)[0] for entry in pair)
-        return [{j: coefficient*3**(power-j) for j, coefficient in entry.items()} for entry in packed]
+        packed = [{j: coefficient*3**(power-j) for j, coefficient in entry.items()} for entry in packed]
+        return packed, 3**power
 
     packed_weights = list(map(pack_pair, weights))
-    packed_endpoint = pack_pair(endpoint)
+    packed_endpoint, _ = pack_pair(endpoint)
     packed_level = [{j: -coefficient*3**(161-j) for j, coefficient in
                      pack_coefficients_in_a(level+3*B**162)[0].items()} | {162: fmpz_poly([1])}]
     if values is None:
@@ -181,11 +206,10 @@ def verify_origin_grid(residue, shard=0, shards=1, values=None, root_sign=None):
     for index, value in enumerate(values, start=1):
         modulus, = specialize(packed_level, value, fmpz_poly)
         first, second = fmpz_poly([1]), fmpz_poly()
-        for packed_numerator, packed_denominator in packed_weights:
+        for (packed_numerator, packed_denominator), step_scale in packed_weights:
             numerator = specialize([packed_numerator], value, fmpz_poly)[0]
             denominator = specialize([packed_denominator], value, fmpz_poly)[0]
-            left = (denominator*first) % modulus
-            first, second = -(left+numerator*second) % modulus, left
+            first, second = -(denominator*first+numerator*second) % modulus, step_scale*first
             common = gcd(int(first.content()), int(second.content()))
             if common > 1:
                 first, second = first//common, second//common

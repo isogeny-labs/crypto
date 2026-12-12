@@ -14,6 +14,21 @@ from order_forty_two_jump import primitive_level
 
 def verify_interpolation(weights, middle, ordinate_square, level, residue, grid):
     shard, shards, values = grid
+    ring = level.context()
+
+    def primitive_steps():
+        # Keep the denominator factor of the second path value explicit.
+        factor = (ring.constant(1), ring.constant(0))
+        steps = []
+        for numerator, denominator in weights:
+            common = reduce(lambda u, v: u.gcd(v), denominator+factor, ring.constant(0))
+            n0, n1 = numerator
+            f0, f1 = (part//common for part in factor)
+            adjusted = n0*f0+ordinate_square*n1*f1, n0*f1+n1*f0
+            factor = tuple(part//common for part in denominator)
+            steps.append((adjusted, factor))
+        f0, f1 = factor
+        return steps, (middle[0]*(f0**2-ordinate_square*f1**2), middle[1])
 
     def degree(polynomial):
         return max((i+j for (i, j), _ in polynomial.terms()), default=0)
@@ -43,11 +58,17 @@ def verify_interpolation(weights, middle, ordinate_square, level, residue, grid)
     def pack_weight(weight):
         power = max(part.degrees()[-1]+i*ordinate_power
                     for pair in weight for i, part in enumerate(pair) if part)
-        return tuple(tuple(pack(part, power-i*ordinate_power) for i, part in enumerate(pair))
-                     for pair in weight)
+        packed = tuple(tuple(pack(part, power-i*ordinate_power) for i, part in enumerate(pair))
+                       for pair in weight)
+        return packed, scale**power
 
     assert degree(ordinate_square) <= 5
-    bound = sum(max(map(pair_weight, pair)) for pair in weights)+max(map(degree, middle))
+    weights, middle = primitive_steps()
+    first_degree, second_degree = 0, 0
+    for numerator, denominator in weights:
+        first_degree, second_degree = max(first_degree+pair_weight(denominator),
+                                         second_degree+pair_weight(numerator)), first_degree
+    bound = max(first_degree+degree(middle[1]), second_degree+degree(middle[0]))
     weights = list(map(pack_weight, weights))
     s = level.context().gens()[-1]
     monic = pack(level-leading*s**level_degree, level_degree-1, leading//scale)
@@ -77,10 +98,10 @@ def verify_interpolation(weights, middle, ordinate_square, level, residue, grid)
 
         zero, one = fmpz_poly(), fmpz_poly([1])
         first, second = (-one, zero), (one, zero)
-        for numerator, denominator in weights:
+        for (numerator, denominator), step_scale in weights:
             left = product(tuple(map(specialize, denominator)), first)
             right = product(tuple(map(specialize, numerator)), second)
-            first, second = tuple(-a-b for a, b in zip(left, right)), left
+            first, second = tuple(-a-b for a, b in zip(left, right)), tuple(step_scale*part for part in first)
             common = gcd(*(int(part.content()) for part in first+second))
             if common > 1:
                 first, second = tuple(part//common for part in first), tuple(part//common for part in second)
