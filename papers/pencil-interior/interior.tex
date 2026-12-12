@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/bed6be6a8306ddbd02ed4d59d40de03d16ce49ba/research/pencil_interior_20261212/#1}{#2}}
+\title{Low mean work inside the deadline gap}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries Low mean work inside the deadline gap\par}
+\textit{Anonymous\hfill December 2026}
+
+For one synthetic index-calculus certificate, a deadline can
+exclude every independent schedule. How much work must an
+adaptive sampler spend on average inside that gap? It can
+keep the same mean correction as at a much looser deadline.
+The key is to insist on a first edge at each endpoint before
+leaving the first pencil, with a separate rule for timeouts.
+
+\head{1. Joint theorem}
+Fix two distinct labels in an odd prime field of size $p$.
+A random quadratic pencil costs $h$ and a receipt costs $g$.
+Distinct roots supply a signed incidence row. Require a checked
+combination for the prescribed difference or explicit failure.
+For natural logs and fixed rational $\beta>1$ put
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad A=\log L,
+ \qquad \eta=q^{-\beta},\quad T=\beta L+\log 2,\quad
+ \delta=\eta^{1/3}.
+\]
+Take $g\delta/L\to\infty$ in §15 word prices.
+For fixed rational $0<C<6/2^{4/3}$ require
+\[
+ \Pp(\text{failure})\le\eta,\qquad
+ \text{every bill}\le 3h+gp(T+C\delta).
+\]
+Under §2 access the optimal unconditional means are
+\[
+ \boxed{\begin{aligned}
+ \text{Ordinary adaptive}\quad &3h+gp(2A-\tfrac32\log A+O(1)),\\
+ \text{Paid preview}\quad &3h+gp(2A-2\log A+O(1)).
+ \end{aligned}}
+\]
+Each rule attains its mean with a cap $3h+gp(T+o(\delta))$.
+Independent precommitment and full rank first are infeasible.
+The cost of missing advance information is
+$\tfrac12gp\log A+O(gp)$. The shared leading $3h$ is unchanged.
+
+We adapt the lower bounds, lift and tree argument of the
+\href{https://github.com/isogeny-labs/crypto/pull/7951}{looser deadline}
+and the \href{https://github.com/isogeny-labs/crypto/pull/7955}{threshold study}.
+The latter used mean draws $(31/48+o(1))pT$. The new policy
+and boundary estimates are in §§9, 12--14. Only this synthetic
+output and price model are considered.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Span.lean}{Lean proof}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Fresh replay}
+\input{access}
+\input{lower}
+\input{controls}
+\input{trap}
+\input{deficits}
+\input{unseen}
+\input{combine}
+\input{policies}
+\input{lift}
+\input{exposure}
+\input{span}
+\input{risk}
+\input{means}
+\input{ledger}
+\end{document}

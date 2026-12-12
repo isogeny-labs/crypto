@@ -1,0 +1,52 @@
+\page{07}
+\head{7. Count the choices before observing the second sum}
+Assume ordinary access. Fix the first sum $a\ne2s$ and write
+$\lambda=b-a$. The first-color edges encountered along the complete
+path have the form
+\[
+ E_i=\{s+i\lambda,\ a-s-i\lambda\}.
+\]
+Indeed a step of color $a$ followed by $b$ translates by $\lambda$.
+With $r=\lfloor d/3\rfloor$, use indices $1,\ldots,r$ on one
+side and $-1,\ldots,-r$ on the other. They lie within distance
+$2r+1$ of $s$ when $U$ is valid. Excluding index zero removes
+the common first edge known before seeing $b$.
+
+For all but $O(r^2)$ choices of $b$ these are distinct nonloop
+edges. Exclude $\lambda=0$ and solutions of
+$2s+(i+j)\lambda=a$ including $i=j$. When $i+j=0$ there is
+no solution by the restriction on $a$. We may count these lists
+algebraically even for an invalid $U$ and charge invalid intervals
+later by their unconditional probability.
+
+\head{One deterministic prefix}
+For $B\le x\le F$, extend the first tape to $\lfloor px\rfloor$
+draws. Put $\mu=r e^{-x}$. Let $Z_b$ count pairs of missing
+coupons, one from each list. For the retained choices of $b$,
+\[
+ \E Z_b=r^2(1-2/p)^{\lfloor px\rfloor}\ge\tfrac12\mu^2,\qquad
+ \E Z_b^2\le2(\mu^2+2\mu^3+\mu^4).
+\]
+Two ordered pairs use two, three or four distinct coupons,
+with at most $r^2,2r^3,r^4$ choices respectively.
+Here $\mu\le1$ eventually. Cauchy--Schwarz gives
+$\Pp(Z_b>0)\ge c_1\mu^2$ for an absolute $c_1>0$.
+The \href{https://github.com/isogeny-labs/crypto/pull/7947}{preceding paper} checks the support
+inequality for arbitrary finite lists of witness counts.
+
+\head{A bound that survives selection of the prefix}
+Each list union shares coupons with only $O(r^2)$ other choices
+of $b$, since equality of two edges requires
+$i\lambda=j\lambda'$ or $2s+i\lambda+j\lambda'=a$ with $j\ne0$.
+For disjoint lists the indicators of double gaps have nonpositive
+covariance. Condition on the number of draws landing in the first
+union. Given that number, samples inside and outside are independent.
+The first event probability decreases with the number and the
+second increases. Oppositely monotone functions have nonpositive
+covariance by multiplying their differences on independent copies.
+
+Thus the count of choices with double gaps has variance $O(pr^2)$.
+Its mean is at least a constant times $p\mu^2$, with
+$\mu^2\ge c_2/A$. Chebyshev shows that a fraction at least
+$c_3 r^2 e^{-2x}$ has both gaps except with negligible probability,
+uniformly for each deterministic $x$.

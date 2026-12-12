@@ -1,0 +1,8 @@
+PASS                     26 thm   0 trusted  research/pencil_interior_20261212/proof/Span.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Span.firstHit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Span.eitherWalk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Span.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Span with --fresh
+b4d56aec735ba8de510e54a2fec7cd0edca040a736c5b62912a214690c1d2c7c  Span.lean
+leanchecker --fresh -v Span exited 0
