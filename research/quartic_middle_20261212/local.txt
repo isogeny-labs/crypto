@@ -1,0 +1,2 @@
+prime=101 independent=14 sign=acyclic cycle_invariants=1 repeated=[1, 1, 0]
+prime=1009 independent=14 sign=acyclic cycle_invariants=1 repeated=[1, 1, 0]
