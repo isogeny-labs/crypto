@@ -1,4 +1,5 @@
 //! Independent verifier. Every charged constraint must hit every original support.
+mod completion;
 mod disjunction;
 #[path = "../smoothness_k3_joint_20261212/subsets.rs"]
 mod subsets;
@@ -84,7 +85,9 @@ fn main() {
     let d = std::env::args().nth(1).unwrap();
     let rows = load(&d);
     let (universe, live) = subsets::inspect(&d, &rows);
-    disjunction::check(&d, &rows, &universe, &live);
+    let fixed = completion::controls(&d, &rows, &universe);
+    disjunction::check(&d, &rows, &universe, &live, Some(&fixed));
+    disjunction::check(&d, &rows, &universe, &live, None);
 }
 #[cfg(test)]
 mod tests {

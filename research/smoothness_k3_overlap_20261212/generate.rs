@@ -425,6 +425,43 @@ unsafe fn solve() {
         .filter(|&q| valid(q))
         .collect::<std::collections::BTreeSet<_>>();
     let mut todo = vec![(open.iter().copied().collect::<Vec<_>>(), Vec::<i32>::new())];
+    // Optional exact repair. A fixed subset consumes 23 ordinary classes
+    // alongside its forced pair, leaving eight at a total budget of 33.
+    let fixed = std::env::args()
+        .nth(4)
+        .map(|s| {
+            assert_eq!(s, "repair");
+            s
+        })
+        .is_some();
+    let (budget, folder) = if fixed {
+        let v = std::fs::read_to_string("cores")
+            .unwrap()
+            .lines()
+            .nth(id)
+            .unwrap()
+            .split_whitespace()
+            .take(25)
+            .map(|s| s.parse::<usize>().unwrap())
+            .collect::<Vec<_>>();
+        let q = pairs
+            .iter()
+            .position(|[a, b]| v.contains(a) && v.contains(b))
+            .unwrap();
+        assert!(valid(q));
+        let path = v
+            .iter()
+            .filter(|j| !pairs[q].contains(j))
+            .map(|&j| j as i32)
+            .collect::<Vec<_>>();
+        lp.extend(&v);
+        open = std::collections::BTreeSet::from([q]);
+        todo = vec![(vec![q], path)];
+        (31i64, "out33")
+    } else {
+        (25i64, "out28")
+    };
+    let threshold = budget as f64 + 0.00005;
     let mut serial = 0;
     let mut previous = Vec::<i32>::new();
     let mut epoch = 0;
@@ -461,7 +498,7 @@ unsafe fn solve() {
                 missing.len(),
                 now.elapsed().as_millis()
             );
-            if obj > 25.00005 && missing.is_empty() {
+            if obj > threshold && missing.is_empty() {
                 let coeff = (y[1] * 1e7).round() as i64;
                 assert!(mode == 2 || coeff >= 0);
                 let mut charge = vec![0i64; K];
@@ -502,7 +539,7 @@ unsafe fn solve() {
                     }
                     cert.push('\n');
                 }
-                let mut rem = 25;
+                let mut rem = budget;
                 for &v in &path {
                     if v > 0 {
                         rem -= 1;
@@ -528,12 +565,12 @@ unsafe fn solve() {
                     }
                 }
                 println!("PROOF {serial} {cap} solved {solved:?}");
-                std::fs::write(format!("out28/{mode}-{id:03}-{serial:04}"), cert).unwrap();
+                std::fs::write(format!("{folder}/{mode}-{id:03}-{serial:04}"), cert).unwrap();
                 serial += 1;
                 break;
             }
             if (batch.len() > 1 && step >= 2 && obj < 24.92 && epoch >= 10)
-                || (batch.len() > 1 && step >= 7 && epoch >= 14 && obj < 25.00005)
+                || (batch.len() > 1 && step >= 7 && epoch >= 14 && obj < threshold)
             {
                 let mut left = vec![];
                 let mut right = vec![];
@@ -549,10 +586,10 @@ unsafe fn solve() {
                 break;
             }
             if batch.len() == 1
-                && obj < 25.00005
+                && obj < threshold
                 && ((step >= 5 && obj < 24.88 && epoch >= 17) || step >= 16)
             {
-                assert!(path.len() < 14);
+                assert!(!fixed && path.len() < 14);
                 let v = (START..N)
                     .filter(|j| {
                         !pairs[q].contains(j)
@@ -574,7 +611,7 @@ unsafe fn solve() {
             assert!(step < 90);
             lp.trim(&y);
             lp.extend(&missing);
-            if obj > 25.00005 {
+            if obj > threshold {
                 continue;
             }
             let mut add = vec![];

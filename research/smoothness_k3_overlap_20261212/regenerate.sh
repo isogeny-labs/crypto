@@ -8,7 +8,8 @@ trap 'rm -rf "$tmp"' EXIT
 rustc --edition=2021 -O -L "${LD_LIBRARY_PATH%%:*}" generate.rs -o "$tmp/gen"
 cd "$tmp"
 ln -s "$base/top" "$base/base/base/projection.tsv" "$base/active-mixed" .
-mkdir out28 packed
+mkdir out28 out33 packed
+cp "$base/cores" .
 pids=()
 for mode in 2 4; do
     for parity in 0 1; do
@@ -27,4 +28,10 @@ for tag in 2-000 2-001 4-000 4-001; do
     done
 done
 xz -dc packed/*.xz | cmp - "$base/packing"
+for id in {0..5}; do
+    for mode in 2 4; do
+        ./gen "$mode" "$id" 2 repair > "repair-$mode-$id.log"
+    done
+done
+for f in out33/*; do cat "$f"; echo; done | cmp - "$base/repair-packing"
 echo 'Rebuilt all rounded packing certificates.'

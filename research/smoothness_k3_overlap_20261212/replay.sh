@@ -26,10 +26,14 @@ build=(rustc --edition=2021 -O -C overflow-checks=yes)
 "${build[@]}" --test verify.rs -o "$tmp/tests"
 "$tmp/tests"
 "${build[@]}" verify.rs -o "$out/verify"
+cp records/cores "$out/"
+xz -dc records/repair.xz > "$out/repair-packing"
 xz -dc records/packed/*.xz > "$out/packing"
 "$out/verify" "$out" | tee "$tmp/verify.log"
 cmp "$tmp/verify.log" records/verify.txt
 cmp "$out/base/active-mixed" "$out/active-mixed"
-for f in packing.tsv cases.tsv; do cmp "$out/$f" "records/$f"; done
+bash signed.sh "$out" | tee "$tmp/signed.log"
+cmp "$tmp/signed.log" records/signed.txt
+for f in packing.tsv cases.tsv repair-packing.tsv repair-cases.tsv repairs.tsv signed.sha256; do cmp "$out/$f" "records/$f"; done
 (cd "$out" && sha256sum --quiet -c "$here/EXPORTS.sha256")
 echo 'All rounded inequalities and partitions passed.'

@@ -35,17 +35,29 @@ fn partition(paths: &[&[i32]]) -> Option<Vec<Path>> {
 fn half_up(n: usize) -> i64 {
     ((n + 1) / 2) as i64
 }
-pub(super) fn check(d: &str, rows: &[Row], universe: &BTreeSet<usize>, live: &BTreeSet<usize>) {
+pub(super) fn check(
+    d: &str,
+    rows: &[Row],
+    universe: &BTreeSet<usize>,
+    live: &BTreeSet<usize>,
+    fixed: Option<&[Path]>,
+) {
+    let (prefix, budget) = if fixed.is_some() {
+        ("repair-", 31)
+    } else {
+        ("", 25)
+    };
     let pairs = &rows[276];
-    let mut proofs = BTreeMap::<(usize, usize), BTreeMap<Path, (usize, i64, i64)>>::new();
-    let mut catalog = std::fs::File::create(format!("{d}/packing.tsv")).unwrap();
+    let mut proofs = BTreeMap::<(usize, usize), BTreeMap<Path, (usize, i64, i64, i64)>>::new();
+    let mut catalog = std::fs::File::create(format!("{d}/{prefix}packing.tsv")).unwrap();
     writeln!(
         catalog,
         "proof\tcase\tcoefficient\tterms\ttriples\tchecks\tloads\tcap"
     )
     .unwrap();
-    let data = read(format!("{d}/packing"));
+    let data = read(format!("{d}/{prefix}packing"));
     let mut totals = [0usize; 5];
+    let mut raw_pass = 0;
     for (id, record) in data.split_terminator("\n\n").enumerate() {
         let mut lines = record.lines();
         let mut head = lines.next().unwrap().split_whitespace();
@@ -76,6 +88,11 @@ pub(super) fn check(d: &str, rows: &[Row], universe: &BTreeSet<usize>, live: &BT
         for &j in universe {
             weights[j] = coefficient;
         }
+        // Control in doubled units. Keep ordinary rows and the mixed count
+        // unchanged, but replace each rounded triple by its half-sum.
+        let mut raw_total = 2 * total;
+        let mut raw_weights = weights.iter().map(|t| 2 * t).collect::<Vec<_>>();
+        let mut raw_paid = [0i64; 176];
         let (mut terms, mut checks, mut loads) = (0, 0, 0);
         let mut triples = 0;
         let mut occ = vec![0usize; END];
@@ -108,13 +125,17 @@ pub(super) fn check(d: &str, rows: &[Row], universe: &BTreeSet<usize>, live: &BT
             triples += usize::from(np == 3);
             assert!(terms <= 4096);
             total += w * half_up(np);
+            let factor = if np == 1 { 2 * w } else { w };
+            raw_total += factor * np as i64;
             loads += touched.len();
             for j in touched {
                 weights[j] += w * half_up(occ[j]);
+                raw_weights[j] += factor * occ[j] as i64;
                 occ[j] = 0;
             }
             for (t, u) in hits.iter().enumerate() {
                 paid[t] += w * half_up(*u);
+                raw_paid[t] += factor * (*u as i64);
             }
         }
         let cap = (FIRST..END)
@@ -123,8 +144,17 @@ pub(super) fn check(d: &str, rows: &[Row], universe: &BTreeSet<usize>, live: &BT
             .max()
             .unwrap();
         assert!(cap > 0);
+        let raw_cap = (FIRST..END)
+            .filter(|&j| eligible(j) && !assigned.contains(&j))
+            .map(|j| raw_weights[j])
+            .max()
+            .unwrap();
+        assert!(raw_cap > 0);
         let mut hits = 0;
         for (t, &(a, b)) in pairs.iter().enumerate() {
+            if fixed.is_some() && t != 15 {
+                continue;
+            }
             if !eligible(a) || !eligible(b) || assigned.contains(&a) || assigned.contains(&b) {
                 continue;
             }
@@ -133,14 +163,19 @@ pub(super) fn check(d: &str, rows: &[Row], universe: &BTreeSet<usize>, live: &BT
                 - paid[t]
                 - coefficient * fixed as i64
                 - inc.iter().map(|&j| weights[j]).sum::<i64>();
-            let margin = rem - (25 - inc.len()) as i64 * cap;
+            let margin = rem - (budget - inc.len()) as i64 * cap;
             if margin > 0 {
+                let raw_margin = raw_total
+                    - raw_paid[t]
+                    - 2 * coefficient * fixed as i64
+                    - inc.iter().map(|&j| raw_weights[j]).sum::<i64>()
+                    - (budget - inc.len()) as i64 * raw_cap;
                 hits += 1;
                 proofs
                     .entry((k, t))
                     .or_default()
                     .entry(path.clone())
-                    .or_insert((id, rem, margin));
+                    .or_insert((id, rem, margin, raw_margin));
             }
         }
         assert!(hits > 0, "empty proof {id}");
@@ -155,42 +190,64 @@ pub(super) fn check(d: &str, rows: &[Row], universe: &BTreeSet<usize>, live: &BT
         totals[2] += checks;
         totals[3] += loads;
     }
-    let mut log = std::fs::File::create(format!("{d}/cases.tsv")).unwrap();
-    writeln!(log, "case\tindex0\ta\tb\tpath\tproof\tremaining\tsurplus").unwrap();
+    let mut log = std::fs::File::create(format!("{d}/{prefix}cases.tsv")).unwrap();
+    writeln!(
+        log,
+        "case\tindex0\ta\tb\tpath\tproof\tremaining\tsurplus\tcontrol_surplus_x2"
+    )
+    .unwrap();
     let (mut impossible, mut leaves, mut gap) = (0, 0, i64::MAX);
     for k in [4, 5] {
         for (t, &(a, b)) in pairs.iter().enumerate() {
+            if fixed.is_some() && t != 15 {
+                continue;
+            }
             if k == 4
                 && [a, b]
                     .iter()
                     .any(|j| universe.contains(j) && !live.contains(j))
             {
                 impossible += 1;
-                writeln!(log, "4\t{t}\t{a}\t{b}\tinactive\t-\t-\t-").unwrap();
+                writeln!(log, "4\t{t}\t{a}\t{b}\tinactive\t-\t-\t-\t-").unwrap();
                 continue;
             }
             let paths = proofs
                 .get(&(k, t))
                 .unwrap_or_else(|| panic!("uncovered case {k} pair {t}"));
-            let chosen = partition(&paths.keys().map(|p| p.as_slice()).collect::<Vec<_>>())
-                .unwrap_or_else(|| panic!("incomplete case {k} pair {t}"));
+            let chosen = if let Some(required) = fixed {
+                required.to_vec()
+            } else {
+                partition(&paths.keys().map(|p| p.as_slice()).collect::<Vec<_>>())
+                    .unwrap_or_else(|| panic!("incomplete case {k} pair {t}"))
+            };
             for p in chosen {
-                let (id, rem, margin) = &paths[&p];
+                let (id, rem, margin, raw_margin) = &paths[&p];
+                raw_pass += usize::from(*raw_margin > 0);
                 let path = if p.is_empty() {
                     "*".to_string()
                 } else {
                     p.iter().map(i32::to_string).collect::<Vec<_>>().join(",")
                 };
-                writeln!(log, "{k}\t{t}\t{a}\t{b}\t{path}\t{id}\t{rem}\t{margin}").unwrap();
+                writeln!(
+                    log,
+                    "{k}\t{t}\t{a}\t{b}\t{path}\t{id}\t{rem}\t{margin}\t{raw_margin}"
+                )
+                .unwrap();
                 leaves += 1;
                 gap = gap.min(*margin);
             }
         }
     }
     let [files, terms, checks, loads, triples] = totals;
+    println!("CONTROL same_weights_unrounded_positive={raw_pass} leaves={leaves}");
     println!(
         "PACKING proofs={files} terms={terms} triples={triples} checks={checks} loads={loads}"
     );
+    if fixed.is_some() {
+        assert_eq!(leaves, 12);
+        println!("CONDITIONAL cores=6 leaves={leaves} min_margin={gap} optimum=34");
+        return;
+    }
     println!(
         "SPLIT pairs=176 cases=352 inactive={impossible} leaves={leaves} min_margin={gap} lower=28"
     );
