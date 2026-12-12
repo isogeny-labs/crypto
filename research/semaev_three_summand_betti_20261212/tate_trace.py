@@ -22,6 +22,18 @@ def reduce_prime_power_block(digits, root_order, stride):
     return cyclic[:degree]
 
 
+def trace_precisions(valuations, precision):
+    """Back-propagate the precision required in each entry of the prefix product."""
+    costs = [(0, precision+1), (precision+1, 0)]
+    limits = []
+    for numerator, denominator in reversed(valuations):
+        limits.append(tuple(precision-costs[column][row] for row in range(2) for column in range(2)))
+        denominator_shift = max(0, denominator-numerator)
+        numerator_shift = max(0, numerator-denominator)
+        costs = [(denominator_shift+min(top, bottom), numerator_shift+top) for top, bottom in costs]
+    return reversed(limits)
+
+
 def verify_level(level, shard=0, shards=1, selected=None, progress=False):
     last_residue = (level - 2) // 4 if level % 2 == 0 else level // 2
     residues = range(1, last_residue + 1) if selected is None else selected
@@ -59,6 +71,8 @@ def verify_level(level, shard=0, shards=1, selected=None, progress=False):
         return fmpz_poly(result)
 
     def series_product(left, right, precision):
+        if precision < 0:
+            return zero
         product = (left * right).truncate((precision + 1) * block)
         if block == 1:
             return product
@@ -155,7 +169,9 @@ def verify_level(level, shard=0, shards=1, selected=None, progress=False):
             a00, a01, a10, a11 = one, zero, zero, one
             determinant_leading = one
             scalar_scale = 1
-            for i, (numerator_order, denominator_order) in enumerate(valuations):
+            for i, ((numerator_order, denominator_order), limits) in enumerate(
+                zip(valuations, trace_precisions(valuations, precision))
+            ):
                 exponent = 1 - i * alpha_exponent
                 x = abscissa(-i, exponent, abscissa_precision)
                 doubled = abscissa(-2 * i, 2 * exponent, abscissa_precision)
@@ -182,11 +198,13 @@ def verify_level(level, shard=0, shards=1, selected=None, progress=False):
                 shift = min(numerator_order, denominator_order)
                 numerator = numerator.left_shift((numerator_order-shift)*block)
                 denominator = denominator.left_shift((denominator_order-shift)*block)
-                next_a10 = series_product(denominator, a00, precision)
-                next_a11 = series_product(denominator, a01, precision)
-                a00 = -next_a10-series_product(numerator, a10, precision)
-                a01 = -next_a11-series_product(numerator, a11, precision)
-                a10, a11 = next_a10, next_a11
+                p00, p01, p10, p11 = limits
+                next_a10 = series_product(denominator, a00, max(p00, p10))
+                next_a11 = series_product(denominator, a01, max(p01, p11))
+                a00 = -next_a10.truncate(max(0, p00+1)*block)-series_product(numerator, a10, p00)
+                a01 = -next_a11.truncate(max(0, p01+1)*block)-series_product(numerator, a11, p01)
+                a10 = next_a10.truncate(max(0, p10+1)*block)
+                a11 = next_a11.truncate(max(0, p11+1)*block)
                 # Keep the exact scale removed from the product for the trace comparison.
                 common_scale = gcd(*(int(poly.content()) for poly in (a00, a01, a10, a11)))
                 if common_scale > 1:

@@ -256,12 +256,16 @@ def strip_parameter_power(matrix):
     return shifted, exponent
 
 
-def strip_constant_row_relations(matrix):
-    """Extract parameter powers using relations over Q among polynomial constant rows."""
+def strip_parameter_relations(matrix, relation_degree):
+    """Extract parameter powers using relations among the rows at b=0."""
     terms = [{(j, int(i), int(d)): int(value) for j, entry in enumerate(row)
               for (i, d), value in entry.terms()} for row in matrix]
-    coordinates = sorted({(j, d) for row in terms for j, i, d in row if i == 0})
-    constant_rows = [[row.get((j, 0, d), 0) for j, d in coordinates] for row in terms]
+    size = len(matrix)
+    shifts = range(relation_degree+1)
+    coordinates = sorted({(j, d+shift) for row in terms for j, i, d in row
+                          if i == 0 for shift in shifts})
+    constant_rows = [[row.get((j, 0, d-shift), 0) for j, d in coordinates]
+                     for shift in shifts for row in terms]
     prime = 65537
 
     def pivot_columns(rows):
@@ -269,22 +273,31 @@ def strip_constant_row_relations(matrix):
         return [next(j for j in range(reduced.ncols()) if reduced[i, j]) for i in range(rank)]
 
     pivots = pivot_columns(zip(*constant_rows))
-    if len(pivots) == len(matrix):
+    if len(pivots) == len(constant_rows):
         return matrix, 0
-    free_rows = sorted(set(range(len(matrix))) - set(pivots))
+    # Keep the first dependent multiple of any row. Coefficients of equal
+    # degree can occur only at earlier rows, giving a triangular leading part.
+    dependent = {}
+    for index in sorted(set(range(len(constant_rows))) - set(pivots)):
+        dependent.setdefault(index % size, index)
+    free_rows = list(dependent.values())
     columns = pivot_columns([constant_rows[i] for i in pivots])
     pivot_matrix = fmpz_mat([[constant_rows[i][j] for i in pivots] for j in columns])
     right = fmpz_mat([[constant_rows[i][j] for i in free_rows] for j in columns])
     solution = pivot_matrix.solve(right)
     powers = []
-    for k, row in enumerate(free_rows):
+    for k, free_index in enumerate(free_rows):
+        shift, row = divmod(free_index, size)
         relation = [solution[i, k] for i in range(len(pivots))]
         denominator = lcm(*(int(coefficient.denominator) for coefficient in relation))
-        combined = {key: denominator*value for key, value in terms[row].items()}
+        combined = {(j, i, d+shift): denominator*value for (j, i, d), value in terms[row].items()}
         for pivot, coefficient in zip(pivots, relation):
             if coefficient:
+                assert pivot < free_index
+                pivot_shift, pivot_row = divmod(pivot, size)
                 scale = int(coefficient.numerator)*(denominator//int(coefficient.denominator))
-                for key, value in terms[pivot].items():
+                for (j, i, d), value in terms[pivot_row].items():
+                    key = j, i, d+pivot_shift
                     combined[key] = combined.get(key, 0)-scale*value
         combined = {key: value for key, value in combined.items() if value}
         power = min(i for _, i, _ in combined)
@@ -298,17 +311,18 @@ def strip_constant_row_relations(matrix):
     return matrix, sum(powers)
 
 
-def verify_parameter_bound(matrix):
+def verify_parameter_bound(matrix, relation_degree=0):
     shifted, exponent = strip_parameter_power(matrix)
     print(f"Row and column powers give b^{exponent}.", flush=True)
-    while True:
-        shifted, row_power = strip_constant_row_relations(shifted)
-        transposed, column_power = strip_constant_row_relations(list(map(list, zip(*shifted))))
-        if not (row_power or column_power):
-            break
-        exponent += row_power+column_power
-        shifted = list(map(list, zip(*transposed)))
-        print(f"Constant row and column relations give b^{exponent}.", flush=True)
+    for degree in range(relation_degree+1):
+        while True:
+            shifted, row_power = strip_parameter_relations(shifted, degree)
+            transposed, column_power = strip_parameter_relations(list(map(list, zip(*shifted))), degree)
+            if not (row_power or column_power):
+                break
+            exponent += row_power+column_power
+            shifted = list(map(list, zip(*transposed)))
+            print(f"Relations of degree at most {degree} give b^{exponent}.", flush=True)
     print(f"Verified that b^{exponent} divides the fourth determinant over the integers.")
 
 
@@ -436,6 +450,8 @@ if __name__ == "__main__":
     line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
     line.add_argument("--level-factors", action="store_true", help="verify the four primitive level factors")
     line.add_argument("--parameter-bound", action="store_true", help="verify the uniform b-valuation bound")
+    parser.add_argument("--relation-degree", type=int, default=0,
+                        help="maximum d-degree of row relations in the parameter bound")
     args = parser.parse_args()
     if args.level_factors:
         verify_level_factors()
@@ -453,7 +469,9 @@ if __name__ == "__main__":
     elif args.local_controls:
         verify_local_controls(matrix)
     elif args.parameter_bound:
-        verify_parameter_bound(matrix)
+        if args.relation_degree < 0:
+            parser.error("relation degree must be nonnegative")
+        verify_parameter_bound(matrix, args.relation_degree)
     else:
         verify_generic_rank(matrix)
         print("Verified the fourth square presentation and generic rank in every admissible characteristic.")
