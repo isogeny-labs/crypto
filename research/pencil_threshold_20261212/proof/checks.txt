@@ -1,0 +1,7 @@
+PASS                     28 thm   0 trusted  research/pencil_threshold_20261212/proof/Directions.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Directions.freeStart' depends on axioms: [propext, Quot.sound]
+'Directions.thirdPrefix' depends on axioms: [propext, Quot.sound]
+replaying Directions with --fresh
+06fc9f71c8f32b33df1f77c1a8e4c3d369460e5320ef6a3cb7a6e110c8abf0d9  Directions.lean
+leanchecker --fresh -v Directions exited 0
