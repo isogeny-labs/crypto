@@ -81,9 +81,9 @@ def sparse_evaluator(rows, prime):
     return evaluate
 
 
-def admissible_points(curve_terms, prime):
+def admissible_points(curve_terms, prime, *, first_d=1):
     degree = max(i for i, _, _ in curve_terms)
-    for d in range(1, prime):
+    for d in range(first_d, prime):
         fiber_coefficients = [0]*(degree + 1)
         for i, j, coefficient in curve_terms:
             fiber_coefficients[i] = (fiber_coefficients[i] + coefficient*pow(d, j, prime)) % prime

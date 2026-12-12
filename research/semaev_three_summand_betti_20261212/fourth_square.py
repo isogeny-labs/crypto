@@ -1,10 +1,14 @@
 """Verify the square presentation of the fourth multiplication defect."""
 
+from argparse import ArgumentParser
+from functools import cache
 from math import gcd
 
-from flint import fmpz_mat
+from flint import fmpz_mat, fmpz_poly, nmod_poly
 
 from first_square import B, ONE, ZERO, multiplication_kernel_constraints, normalize, reduce_by_units
+from third_determinant import determinant_degree_bound, specialize
+from third_square import sparse_evaluator
 
 
 def residual_matrix():
@@ -64,6 +68,60 @@ def verify_generic_rank(matrix):
     assert gcd(*determinants) == 2**2106 * 3**879
 
 
+@cache
+def division_value(index):
+    """Generalized Weierstrass division polynomial at the marked Tate point on d=0."""
+    b = fmpz_poly([0, 1])
+    if index <= 4:
+        return (fmpz_poly([0]), fmpz_poly([1]), -b, -b**3, b**5)[index]
+    half = index // 2
+    if index % 2:
+        return (division_value(half+2)*division_value(half)**3
+                - division_value(half-1)*division_value(half+1)**3)
+    dividend = division_value(half)*(division_value(half+2)*division_value(half-1)**2
+                                    - division_value(half-2)*division_value(half+1)**2)
+    quotient, remainder = divmod(dividend, division_value(2))
+    assert not remainder
+    return quotient
+
+
+def primitive_level(index):
+    numerator = division_value(index)*division_value(index//6)
+    denominator = division_value(index//2)*division_value(index//3)
+    quotient, remainder = divmod(numerator, denominator)
+    assert quotient and not remainder
+    valuation = next(i for i, coefficient in enumerate(quotient.coeffs()) if coefficient)
+    return fmpz_poly(quotient.coeffs()[valuation:])
+
+
+def verify_tate_line(matrix):
+    prime = 65537
+    specialized = [[specialize(entry) for entry in row] for row in matrix]
+    bound = determinant_degree_bound(specialized)
+    assert bound == 2034 < prime
+    rows = [[[((i, 0), int(c)) for i, c in enumerate(entry.coeffs()) if c]
+             for entry in row] for row in specialized]
+    evaluate = sparse_evaluator(rows, prime)
+
+    b = nmod_poly([0, 1], prime)
+    levels = nmod_poly([1], prime)
+    for order in (12, 24, 36, 48):
+        levels *= nmod_poly([int(c) % prime for c in primitive_level(order).coeffs()], prime)
+    assert levels.gcd(levels.derivative()).degree() == 0
+    expected = (2**2106 * 3**879 % prime) * b**1697 * (16*b-27)**120 * levels
+    assert expected.degree() == 1937
+    for value in range(bound+1):
+        assert evaluate(value, 0).det() == expected(value), value
+    print("Verified the fourth determinant factorization on d=0 in characteristic 65537.")
+
+
 if __name__ == "__main__":
-    verify_generic_rank(square_rows(residual_matrix()))
-    print("Verified the fourth square presentation and generic rank in every admissible characteristic.")
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--tate-line", action="store_true", help="factor the d=0 determinant modulo 65537")
+    args = parser.parse_args()
+    matrix = square_rows(residual_matrix())
+    if args.tate_line:
+        verify_tate_line(matrix)
+    else:
+        verify_generic_rank(matrix)
+        print("Verified the fourth square presentation and generic rank in every admissible characteristic.")

@@ -208,6 +208,13 @@ In base degree fourteen the preimage basis has 4,320 columns. Unit pivots elimin
 
 The three integer determinants at \((b,d)=(1,0),(1,1),(1,2)\) have greatest common divisor \(2^{2106}3^{879}\). Every prime greater than three therefore leaves at least one nonzero evaluation. This proves that \(\det M_4\) is a nonzero polynomial over every admissible prime field and over characteristic zero, so the fourth defect vanishes on a dense open in each characteristic. [Fourth square-map replay](fourth_square.py).
 
+On \(d=0\) in characteristic 65537 the full determinant factors as
+\[
+ \det M_4(b,0)=2^{2106}3^{879}b^{1697}(16b-27)^{120}
+             F_{12}(b)F_{24}(b)F_{36}(b)F_{48}(b).
+\]
+Here \(F_m\) is obtained by evaluating the generalized Weierstrass division-polynomial quotient \(\psi_m\psi_{m/6}/(\psi_{m/2}\psi_{m/3})\) at the Tate target and removing its power of \(b\). The quotient isolates the primitive level because the four indices have prime factors only two and three. The four factors have respective degrees \(4,16,36,64\), and their product is squarefree in this characteristic. The replay checks the full polynomial identity at 2,035 distinct abscissae against a certified degree bound of 2,034. At an admissible root of a level factor the determinant has a simple zero. Nullity at least two makes all cofactors vanish, which forces the first derivative to vanish. The fourth defect is exactly one at those roots and zero elsewhere on the admissible line. Run `python3 fourth_square.py --tate-line` to replay the identity. [Fourth determinant replay](fourth_square.py).
+
 ### Translation invariance and doubled order two
 
 For any \(T\in E[2]\), simultaneous translation of the three summands by \(T\) sends sum \(R\) to sum \(R+T\). Translation by \(T\) commutes with negation and induces a projective automorphism of the abscissa line. It also identifies the section planes by a linear isomorphism of the complete linear systems. Consequently the two norm surfaces are identified by a product of projective automorphisms, preserving the twists, row modules and Betti ranks. In particular fixing \([2]R\) fixes the Betti ranks among its lifts. If \(N\) is odd, a lift of order \(N\) can be used by taking \(T=[N]R\).
@@ -665,6 +672,9 @@ The square-map replay gives \((0,0,0,1,1,1)\) in the first six residues, includi
 | Defect \(\delta_n\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
 
 This gives every slope-one row of the minimal Betti table for this target. [Exact square fixtures](extra-fixtures.csv) · [Square-map replay](replay.rs).
+
+
+The same table holds for every \(\mathbb F_{29}\)-rational target of doubled order eighteen. The primitive order-thirty-six Tate factor gives exactly 24 admissible parameter pairs over \(\mathbb F_{29}\). Independent enumeration of nonsingular pointed short Weierstrass curves up to scaling gives the same 24 classes. The square-map replay found one generator and one first syzygy in the middle degree of each of the 72 checks in base degrees eleven, fourteen and seventeen. The universal bundle bounds and half-period injection then give the displayed formula for all base degrees on these targets. To regenerate the inputs for the Rust checker, run `python3 order_thirty_six.py --fixtures 29 | /tmp/semaev-betti --square-sweep` with the executable compiled as above. [Fixture generator](order_thirty_six.py) · [Square-map replay](replay.rs).
 
 
 ### The order-twenty-four fixture

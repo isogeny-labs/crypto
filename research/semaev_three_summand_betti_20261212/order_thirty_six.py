@@ -152,14 +152,34 @@ def verify_interpolation(prime):
     print(f"Verified a nonzero weight-85 kernel vector modulo the order-36 factor in characteristic {prime}")
 
 
+def emit_order_eighteen_fixtures(prime):
+    if prime <= 3 or not isprime(prime):
+        raise ValueError("fixture enumeration requires a prime greater than three")
+    inverse_two, inverse_three = pow(2, -1, prime), pow(3, -1, prime)
+    for b, d in admissible_points(order_thirty_six_factor(), prime, first_d=0):
+        # Complete the square and translate the abscissa to short Weierstrass form.
+        a2 = d*d*inverse_two**2 - b
+        a4 = d*b*inverse_two
+        a6 = b*b*inverse_two**2
+        x = a2*inverse_three
+        y = -b*inverse_two
+        a = a4 - a2*x
+        curve_b = a6 - a4*x + 2*x**3
+        for degree in (11, 14, 17):
+            print(prime, a % prime, curve_b % prime, x % prime, y % prime, degree, sep=",")
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--branch-only", action="store_true")
     mode.add_argument("--interpolate", type=int, metavar="PRIME")
+    mode.add_argument("--fixtures", type=int, metavar="PRIME")
     args = parser.parse_args()
     if args.interpolate is not None:
         verify_interpolation(args.interpolate)
+    elif args.fixtures is not None:
+        emit_order_eighteen_fixtures(args.fixtures)
     else:
         verify_middle_branch()
         if not args.branch_only:
