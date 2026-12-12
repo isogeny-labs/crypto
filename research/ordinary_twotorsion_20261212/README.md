@@ -43,7 +43,7 @@ With G++ 14.2 and GMP 6.3 development headers, in this directory run
     g++ -std=c++20 -O2 -Wall -Wextra -Werror check.cpp -lgmpxx -lgmp -o /tmp/check-pairs
     /tmp/check-pairs > /tmp/pairs.csv && cmp census.csv /tmp/pairs.csv
 
-The deterministic checks have no random streams or tuning. Each CSV row counts all nonsingular source models, the directed matches, the ordinary subset and the matches satisfying the parameter equation for a. The last column can include trace-zero models outside p ≡ 1 mod 3. Small-field orders come from direct square-root multiplicities at each x. The checker also counts the actual roots of each cubic independently of the discriminant test. Full-size prime parameters are taken from the standards. The code does not prove primality or enumerate a large field.
+The deterministic checks have no random streams or tuning. Each CSV row counts all nonsingular source models, the directed matches, the ordinary subset and the matches satisfying the parameter equation for a. The last column can include trace-zero models outside p ≡ 1 mod 3. Small-field orders come from direct square-root multiplicities at each x. The checker also counts the actual roots of each cubic independently of the discriminant test. Full-size prime parameters are taken from the standards. Primality is assumed for the standard parameters. The large fields are handled algebraically.
 
 ### Sources
 
