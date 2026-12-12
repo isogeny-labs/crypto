@@ -7,6 +7,9 @@ from math import gcd, prod
 
 from flint import fmpz_mat, fmpz_poly, nmod_mat, nmod_poly
 
+import first_square
+import second_square
+import third_square
 from first_square import (
     B, D, DISCRIMINANT_FACTOR, ONE, ZERO,
     multiplication_kernel_constraints, normalize, reduce_by_units,
@@ -213,6 +216,28 @@ def verify_local_controls(matrix):
         print(f"Verified valuation {valuation} at b={b_value}, d={d_value} modulo {prime}.", flush=True)
 
 
+def verify_nodal_profiles():
+    prime = 65537
+
+    def verify_matrix(index, matrix):
+        expected = [4*k*k for k in range(index, -1, -1)]
+        for s in (5, 7):
+            d_value = (s*s-9)//8
+            for sign in (1, -1):
+                b_value = ((8*d_value*d_value+36*d_value+27+sign*s**3)
+                           * pow(32, -1, prime) % prime)
+                assert DISCRIMINANT_FACTOR(b_value, d_value) % prime == 0
+                valuation, nullities = local_determinant_valuation(matrix, prime, b_value, d_value)
+                assert nullities == expected and valuation == sum(expected)
+                print(f"Square {index}, b={b_value}, d={d_value}: {nullities}.", flush=True)
+
+    verify_matrix(1, first_square.reduced_matrix())
+    reduced = second_square.reduced_matrix()
+    verify_matrix(2, [reduced[i] for i in second_square.SELECTED_ROWS])
+    verify_matrix(3, third_square.square_rows(third_square.residual_matrix()))
+    verify_matrix(4, square_rows(residual_matrix()))
+
+
 def verify_tate_line(matrix):
     prime = 65537
     specialized = [[specialize(entry) for entry in row] for row in matrix]
@@ -297,7 +322,11 @@ if __name__ == "__main__":
     line.add_argument("--integer-line", action="store_true", help="factor the d=0 determinant over the integers")
     line.add_argument("--bivariate-bounds", action="store_true", help="bound a direct bivariate CRT replay")
     line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
+    line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
     args = parser.parse_args()
+    if args.nodal_profiles:
+        verify_nodal_profiles()
+        raise SystemExit(0)
     matrix = square_rows(residual_matrix())
     if args.tate_line:
         verify_tate_line(matrix)

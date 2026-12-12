@@ -126,7 +126,19 @@ def verify_value(kind, weights, endpoint, level, quartic, a_value, polynomial=fm
     assert left == right, (kind, a_value)
 
 
-def verify_pole(kind, residue, shard, shards, values=None, prime_power=False):
+def root_product_grid(degree, bound, bits, prefix):
+    assert 0 <= prefix <= degree+1
+    values = [(i+1)//2 * (1 if i % 2 else -1) for i in range(prefix)]
+    root_product = prod(max(1, abs(value)) for value in values)
+    candidate = max(2**bits, degree+1)
+    while root_product <= bound:
+        values.append(candidate)
+        root_product *= candidate
+        candidate += 1
+    return values
+
+
+def verify_pole(kind, residue, shard, shards, values=None, prime_power=False, root_bits=None, prefix=0):
     weights, endpoint, degree = pole_data(kind, residue)
     level = primitive_level()
     # The reductions preserve the declared weights because b^128 and s^4
@@ -143,6 +155,11 @@ def verify_pole(kind, residue, shard, shards, values=None, prime_power=False):
             exponent += 1
         print(f"Coefficient bound below 2^{bound.bit_length()}. Working modulo {prime}^{exponent}.", flush=True)
         polynomial = fmpz_mod_poly_ctx(modulus)
+    elif root_bits is not None:
+        bound = coefficient_bound(kind, weights, endpoint, level)
+        grid = root_product_grid(degree, bound, root_bits, prefix)
+        print(f"Coefficient bound below 2^{bound.bit_length()}. Root-product grid size {len(grid)}.", flush=True)
+        values = grid[shard::shards]
     weights = [(coefficients_in_a(n), coefficients_in_a(d)) for n, d in weights]
     endpoint = tuple(map(coefficients_in_a, endpoint))
     packed_level, packed_quartic = map(coefficients_in_a, (level, QUARTIC))
@@ -166,7 +183,16 @@ if __name__ == "__main__":
     parser.add_argument("--values", type=int, nargs="+", help="check selected values as controls")
     parser.add_argument("--prime-power", action="store_true",
                         help="use the coefficient bound to replay over a single prime power")
+    parser.add_argument("--root-bits", type=int,
+                        help="use a root-product certificate with extra roots of this magnitude")
+    parser.add_argument("--prefix", type=int, default=0,
+                        help="include this many initial points from the integer interpolation grid")
     args = parser.parse_args()
     if not 0 <= args.shard < args.shards:
         parser.error("require 0 <= shard < shards")
-    verify_pole(args.kind, args.residue, args.shard, args.shards, args.values, args.prime_power)
+    if args.root_bits is not None and (args.root_bits < 1 or args.prime_power or args.values):
+        parser.error("root-product replay needs positive root bits and uses exact integers")
+    if args.prefix < 0 or (args.prefix and args.root_bits is None):
+        parser.error("a nonnegative prefix can be included in the root-product replay")
+    verify_pole(args.kind, args.residue, args.shard, args.shards, args.values, args.prime_power,
+                args.root_bits, args.prefix)

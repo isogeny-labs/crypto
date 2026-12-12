@@ -134,7 +134,7 @@ def determinant(matrix):
     return sign * matrix[-1][-1]
 
 
-def verify():
+def reduced_matrix():
     rows, columns = multiplication_kernel_constraints(5, 4)
     assert columns == 144
     rows, pivots_used = reduce_by_units(rows, columns)
@@ -146,7 +146,11 @@ def verify():
             distinct.append(normalized)
     remaining = sorted({column for row in distinct for column in row})
     assert len(remaining) == len(distinct) == 11
-    minor = determinant([[row.get(column, ZERO) for column in remaining] for row in distinct])
+    return [[row.get(column, ZERO) for column in remaining] for row in distinct]
+
+
+def verify():
+    minor = determinant(reduced_matrix())
     assert minor == 2**11*3**4*B**12*DISCRIMINANT_FACTOR**4*ORDER_TWELVE_FACTOR
 
     # Complete the square at [3]R, then double in the Weierstrass equation.
