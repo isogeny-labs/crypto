@@ -1,0 +1,45 @@
+\page{10}
+\head{10. Test an omission at many distances}
+We show that almost every possible first edge is available.
+The challenge is that omissions may depend on \emph{all} first
+receipts. Test possible omissions before selecting any of them.
+With $r=\lfloor d/3\rfloor$ as in §7 put
+\[
+ x_*=F+\tfrac14\log A,\qquad
+ \alpha=e^{-x_*}=A^{1/4}/L,\qquad r\alpha=\Theta(A^{-3/4}).
+\]
+Extend or truncate the first tape to $\lfloor px_*\rfloor$.
+For a fixed sum $a$ and possible omitted label $v\ne s$
+consider every positive distance $1\le i\le r$. At second sum
+$b_i(v)=a+(v-s)/i$, the positive edge $E_i$ of §7 is
+$\{v,a-v\}$. On the opposite side $E_{-j}$ has label
+\[
+ w_{ij}=s-\frac ji(v-s),\qquad 1\le j\le r .
+\]
+
+\head{Avoid counting one coupon many times}
+Use only coprime pairs $i,j$. There are at least $r^2/4$ of
+them, since the excluded fraction is at most
+$\sum_{k\ge2}k^{-2}\le1/4+\int_2^\infty u^{-2}du=3/4$.
+Reduced positive fractions here are distinct even in $\F$:
+cross-products are at most $r^2<p$. Thus the $w_{ij}$ are
+distinct. Drop the possible loop and keep one representative
+per unordered edge, losing at most a factor two after the drop.
+This gives at least $r^2/10$ distinct constants eventually,
+partitioned by $i$ into lists of size at most $r$.
+
+A distance is marked if its list misses at least one constant
+at the fixed prefix. For a list of size $l$ the mark probability
+is at least
+\[
+ l(1-1/p)^{\lfloor px_*\rfloor}
+ -\tbinom l2(1-2/p)^{\lfloor px_*\rfloor}
+ \ge l\alpha/2
+\]
+eventually since $r\alpha=o(1)$. By the disjoint-list argument
+of §7, marks for this $v$ have nonpositive pairwise covariance.
+Their sum has mean at least $r^2\alpha/20\to\infty$ and variance
+at most its mean. Hence a label has fewer than
+$D_*=\lfloor r^2\alpha/40\rfloor$ marks with probability
+$O(1/(r^2\alpha))$. The expected number of deficient labels is
+$o(p)$, without assuming independence across labels.

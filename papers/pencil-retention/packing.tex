@@ -1,0 +1,46 @@
+\page{20}
+\head{20. Two ways to retain exactly the same edges}
+For first sum $a$, address the $(p-1)/2$ nonloop matching
+edges by $j=1,\ldots,(p-1)/2$. Edge $j$ has labels
+$a/2\pm j$ in the field. Subtracting $a/2$ from either root
+and taking the smaller representative of the two signs gives
+$j$ in constant word work. Each receipt is processed as it arrives.
+
+\head{Strict indices}
+Maintain one packed slot per $j$, holding zero or the first
+receipt position for that edge. The policy of §13 never exceeds
+$n$ draws. Thus each slot needs
+$\lceil\log_2(n+1)\rceil=\log_2 p+O(\log L)$ bits.
+Pack consecutive slots across word boundaries, using a constant
+number of word accesses, shifts and masks per operation.
+Erase temporary structures before the switch. Apart from the slots
+only the sum, counts, flags, thresholds and fixed layout information
+survive, in $O(\log p)$ bits with the rounded thresholds stored.
+This costs at most
+\[
+ \tfrac{p-1}2\lceil\log_2(n+1)\rceil+O(\log p)
+\]
+bits even on a timeout. Rebuild the graph after the switch by
+enumerating nonzero slots. Rebuild the root table if needed.
+Submit a simple path with indices. The checker independently
+rereads the cited trace entries, validates membership, indices,
+sums, products, distinct roots and signs and checks the accumulated
+vector in all coordinates. This costs $O(p)$.
+
+\head{One scan after commitment}
+Replace every slot by a presence bit. Rebuild the same arcs and
+make the same decisions. Commit the same path using the same tie
+rule independent of indices. The verifier marks required oriented
+edges by matching and product, checking that claimed labels give
+the matching sum. In one sequential pass supply the first matching
+positions, check the roots, signs and vector and reject any missing
+entry. This costs $O(p+N)$, including indexing and movement.
+The first state is at most $(p-1)/2+O(\log p)$ bits.
+
+Both implementations use $O(p)$ peak workspace words apart from
+the sealed trace of $O(1+N)$ words. Charge the trace writes,
+all clearing and rebuilding, output and verification. Including
+the trace the peak is $O(pL)$ words. This is a bound on a specified
+implementation, with no memory rental or bit-time assumption.
+The saving is at one interface only. Together with §§12 and 19
+this completes the theorem.
