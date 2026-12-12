@@ -1,0 +1,8 @@
+PASS                      8 thm   0 trusted  research/pencil_fourth_20261212/proof/Fourth.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Fourth.vanish' depends on axioms: [propext]
+'Fourth.obstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fourth.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Fourth with --fresh
+73c86d363efb86a971b378559c9a6be0146841a12c0e77a6859409bd526ab9d3  Fourth.lean
+leanchecker --fresh -v Fourth exited 0
