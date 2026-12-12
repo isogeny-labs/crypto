@@ -1,0 +1,11 @@
+PASS                      8 thm   0 trusted  research/pencil_visibility_20261212/proof/Visibility.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Visibility.truncate' depends on axioms: [propext]
+'Visibility.advance' depends on axioms: [propext, Quot.sound]
+'Visibility.nonpositive' depends on axioms: [propext, Quot.sound]
+'Visibility.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Visibility.drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Visibility.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Visibility with --fresh
+leanchecker --fresh -v Visibility exited 0
+a97a7c8ca865b7ee62af8c252bc13916c7c42a13ca81448681d19a0fffe9cb8b  Visibility.lean
