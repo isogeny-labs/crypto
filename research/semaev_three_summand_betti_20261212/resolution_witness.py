@@ -56,13 +56,18 @@ def relation_rank_at(shifts, relations, point, prime):
     return column_matrix(columns, len(shifts), prime).rank()
 
 
-def verify(prime, curve_a, curve_b, x, y, base, expected):
+def tate_parameters(prime, curve_a, curve_b, x, y):
     assert y and (y*y-x**3-curve_a*x-curve_b) % prime == 0
     slope = (3*x*x+curve_a)*pow(2*y, -1, prime) % prime
     a2 = (3*x-slope*slope) % prime
     scale = 2*y*pow(a2, -1, prime) % prime
     b, d = -a2*pow(scale, -2, prime) % prime, -2*slope*pow(scale, -1, prime) % prime
     assert b and DISCRIMINANT_FACTOR(b, d) % prime
+    return b, d
+
+
+def verify(prime, curve_a, curve_b, x, y, base, expected):
+    b, d = tate_parameters(prime, curve_a, curve_b, x, y)
     forms = [{exponent: int(coefficient(b, d)) for exponent, coefficient in quadric.items()}
              for quadric in QUADRICS]
     row_shifts = [0]*(base+1)

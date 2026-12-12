@@ -296,6 +296,8 @@ Allowing degree-one coefficients in \(d\) raises the uniform bound to at least \
 
 On the resulting matrix, allowing degree-five coefficients gives nineteen further exact row relations, each with a different replaced row. The modular reduced form at 65537 selects the support of each candidate. Solving on independent columns of that support and verifying all coefficients after clearing denominators gives the exact identities. The replay uses the full pivot set when the smaller solve leaves a nonzero constant coefficient. Every accepted relation therefore holds over the integers regardless of the suggested support. Each row replacement uses earlier pivot multiples, with the same triangular leading determinant, and each replacement contributes at least one power of \(b\). This raises the certified uniform lower bound to \(b^{1402}\). The degree-five step is included in `python3 fourth_square.py --parameter-bound --relation-degree 5`. [Parameter valuation replay](fourth_square.py)
 
+After applying the nineteen row replacements, the degree-five calculation on the transposed residual matrix verifies nine further exact relations in different columns. The same triangular argument makes their simultaneous replacements valid and gives the uniform bound \(b^{1411}\). In the independent finite-field control at \(d=2\) modulo \(2^{61}-1\), the matrix after the nineteen row replacements has residual order 175, giving the same total 1,577 as the original specialization. [Parameter valuation replay](fourth_square.py)
+
 At \(d=2\) modulo \(2^{61}-1\), the local row calculation gives exact determinant orders 1,577 at \(b=0\) and 120 at both nodal roots \(b=8,3/16\). At each nodal root the successive constant-row nullities are \(64,36,16,4,0\). Replacing rows by nullspace relations with an invertible diagonal minor preserves the determinant up to a unit. Dividing the resulting zero constant rows by the local parameter contributes the next order increment. The final full-rank constant matrix certifies the exact order. At characteristic 65537 the parameter-axis order is 1,577 at \(d=1\) and 1,578 at \(d=3\). The extra power at \(d=3\) is accounted for by \(F_{48}\), which has a simple zero in \(b\) there. The other three primitive factors and \(\Delta_{\mathrm T}\) are units there. These local checks are reproducible with `python3 fourth_square.py --local-controls`. [Local valuation replay](fourth_square.py).
 
 For the generic nodal expansion, set
@@ -730,6 +732,14 @@ The resolution can also be reconstructed in the finite degree window. At each de
 
 The witness replay carries out this construction on six prime-field cases over \(\mathbb F_7\) and \(\mathbb F_{17}\), covering both transition classes and the slope-one cases with and without simultaneous terms. It verifies that the constructed columns span the corresponding degree kernels and that the relation map has full column rank after a specialization in the section plane. Such a specialization certifies a nonzero maximal minor of the polynomial relation matrix and proves injectivity over the polynomial ring. Run `python3 resolution_witness.py` to repeat the exact checks. [Resolution witness replay](resolution_witness.py)
 
+On the Tate chart, the square-map rank can also be checked in only the first three row slots. Write the entries as \(v_i\), and let \(P_i=u^{2i}v_i\). Since the last norm quadric is \(q_3=u^2\), the norm equation gives
+\[
+P_{i+3}=-q_0u^4P_i-q_1u^2P_{i+1}-q_2P_{i+2}.
+\]
+Start with \(v_0,u^2v_1,u^4v_2\). The coefficients below \(u^{2i}\) of every subsequent \(P_i\) must vanish. These linear conditions on the three initial forms are sufficient, since the recurrence then gives polynomial entries in all slots and satisfies the norm equation. The projection to the initial slots is injective and commutes with multiplication by \(u,v,w\). Thus both the degree kernel and the square-map rank can be computed with \(3\binom{e+2}{2}\) initial coefficient unknowns, independent of the number of row slots. [Initial-row rank replay](initial_row_replay.py)
+
+In base degree 23 this reduces the number of coefficient unknowns from 10,440 to 1,305. The characteristic-107 order-fifty-four fixture still gives square rank 72. The characteristic-eighty-three fixture of doubled order forty-eight gives rank 80 out of 81 in base degree 26, and the smaller characteristic-seven and characteristic-seventeen controls give ranks \(17/18,18/18,26/27\) as in the full-row replay. Run `python3 initial_row_replay.py --large` to repeat the first-row checks. [Initial-row rank replay](initial_row_replay.py)
+
     rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes -D warnings replay.rs -o /tmp/semaev-betti
     /tmp/semaev-betti > /tmp/semaev-betti.csv
     diff -u replay.csv /tmp/semaev-betti.csv
@@ -1108,6 +1118,8 @@ Substituting the cubic equation into the addition formula gives, with \(x=x(P)\)
 x(U+P)=\frac{s(x^2+2(a+s)x+b)-2\rho Y}{(x-s)^2}.
 \]
 Thus the weight construction clears only one power of the denominator of \(\rho\). For the interpolation calculation, use \(s=t/3\) and \(Z=27Y\). The rescaled level is monic in \(t\), and the equation for \(Z^2\) has integer coefficients because the degree in \(s\) of \(Y^2\) is five. A common power of three clears both parts of each numerator and denominator pair. This permits exact integral univariate reductions and removal of common integer contents from the two continuant values. Eight controls in residue seven passed with this rescaling, including \(a=100,500\). The rational bounds in residues six, five and four are 3,154, 3,208 and 3,312, respectively, and six controls passed in each. [Integral odd-half replay](order_forty_two_odd.py)
+
+The integral grid adds both products in a continuant step before reducing modulo the monic level. For each quadratic-basis product, the mixed part is obtained by multiplying the sums of the two coefficients, then subtracting the two diagonal products. This uses six products of input coefficients, followed by one multiplication by the ordinate square and one reduction per output coefficient. The fused replay passed eight exact controls in order-fifty-four residue six and four in the already proved order-forty-two residue six. [Fused odd-half replay](order_forty_two_odd.py)
 
 The two grids can also cancel known factors before evaluating any sample. Write the current continuant state as \((F,fH)\). At a step with numerator \(n\) and denominator \(d\), let \(g\) be a polynomial common divisor of \(d\) and \(f\), and set
 \[

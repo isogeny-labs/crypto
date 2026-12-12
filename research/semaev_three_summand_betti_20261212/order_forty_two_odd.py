@@ -87,21 +87,23 @@ def verify_interpolation(weights, middle, ordinate_square, level, residue, grid)
 
         modulus, square = specialize(monic), specialize(ordinate_square)
 
-        def product(left, right):
-            a, b = left
-            c, d = right
-            return (a*c+square*(b*d % modulus)) % modulus, (a*d+b*c) % modulus
-
         def norm(pair):
             even, odd = pair
-            return (even**2-square*(odd**2 % modulus)) % modulus
+            return (even**2-square*odd**2) % modulus
 
         zero, one = fmpz_poly(), fmpz_poly([1])
         first, second = (-one, zero), (one, zero)
         for (numerator, denominator), step_scale in weights:
-            left = product(tuple(map(specialize, denominator)), first)
-            right = product(tuple(map(specialize, numerator)), second)
-            first, second = tuple(-a-b for a, b in zip(left, right)), tuple(step_scale*part for part in first)
+            d0, d1 = map(specialize, denominator)
+            n0, n1 = map(specialize, numerator)
+            f0, f1 = first
+            h0, h1 = second
+            # Accumulate the two products in the ordinate basis before reducing.
+            even = d0*f0+n0*h0
+            odd_product = d1*f1+n1*h1
+            mixed = (d0+d1)*(f0+f1)+(n0+n1)*(h0+h1)-even-odd_product
+            first = (-(even+square*odd_product)) % modulus, -mixed % modulus
+            second = step_scale*f0, step_scale*f1
             common = gcd(*(int(part.content()) for part in first+second))
             if common > 1:
                 first, second = tuple(part//common for part in first), tuple(part//common for part in second)
