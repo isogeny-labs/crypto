@@ -1,0 +1,44 @@
+\page{08}
+\head{8. Terminal counting for narrow blocks}
+Assume three distinct presampled sums, excluding probability
+$O(1/p)$. Each usable edge now identifies one installation.
+Consider either of the first two tapes. At depth $p$ the mean
+number of distinct usable products observed on the extended
+tape is
+\[
+ \frac{p-1}{2}\big(1-(1-1/p)^p\big).
+\]
+The variance is $O(p)$ by §3. For $m=\lfloor p/10\rfloor$,
+at least $2m$ are present except with probability $O(1/p)$.
+By §6, with probability $1-o(1)$ some actual tape reaches this
+cut with that many products and the sampler succeeds.
+
+\head{Answer locations on a successful archive}
+Fix the sums and coins. Take any archive from that event,
+and the index of a qualifying tape. By (4), the set of observed
+edges is fixed throughout its class of submitting histories.
+Select $m$ present products of that tape in address order.
+For each, read mathematically the witness on the corresponding
+alternative list. It specifies at most $w$ possible positions
+on that tape. Allow even the full last block if partial.
+
+Use independent tapes extended through the maximum draw allowance
+plus $p$ slots, enough even for partial blocks. For each of
+at most $w^m$ choices of positions, coincident positions for
+distinct products are impossible. Otherwise the specified hits
+have probability $p^{-m}$. Thus each fixed archive and tape index
+have at most $(w/p)^m$ unconditional probability. This is
+the same count as the
+\href{https://github.com/isogeny-labs/crypto/pull/8001}{previous deletion argument},
+now with products selected from a complete-list predicate.
+There is no factor for the number of alternative lists.
+
+\head{States in bits}
+Summing over tape indices and frozen states gives
+\[
+ \Pp(M\le b)\le o(1)+p^{O(1)}2^{b+1}(w/p)^m .
+\]
+The polynomial allows free length headers. When $w\le p/2$
+take $b=p\log_2(p/w)/40$. This proves the claimed order
+with high probability uniformly on this range.
+At $w=p$ the count is vacuous. Bare acceptance gives no positions.

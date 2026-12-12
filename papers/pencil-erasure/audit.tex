@@ -1,0 +1,50 @@
+\page{16}
+\head{16. Simple paths can hide linearly many rows}
+Restrict proposals to simple paths from $s$ to $t$ with at most
+$P+2$ edges. There is no cancelling pair test. Take
+$\ell=\lceil\sqrt p\rceil$, $P\ge\ell$. Fix two sums $a,b$
+whose complete two-color path in §3 places $s,t$ at distance
+$\ell$, with room on both sides. Such a choice exists since
+the affine family in §3 acts transitively on ordered distinct
+pairs. Choose a different third sum $c$.
+
+In the first two tapes give precisely the alternating segment
+from $s$ to $t$, each edge once at fixed positions. Add
+repeated-root fillers to reach $p$ receipts per tape.
+At least $(p-1)/2-(\ell+1)$ third edges avoid every vertex
+of the segment. Reserve one position for each. Independently
+choose to place its product or a repeated-root filler there.
+Pad this tape to $p$ too.
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.86cm]
+\foreach \x in {0,...,5}{
+\draw[very thick,sea] (\x,0)--++(1,0);}
+\foreach \x in {0,...,6}{\fill[ink] (\x,0) circle (.07);}
+\node[left] at (0,0) {$s$};\node[right] at (6,0) {$t$};
+\foreach \x in {0,2,4}{
+\draw[thick,rust,dashed] (\x,-1)--++(1,0);
+\fill[ink] (\x,-1) circle (.07);\fill[ink] (\x+1,-1) circle (.07);}
+\node[anchor=west] at (6,-1) {optional};
+\end{tikzpicture}
+
+\small A fixed segment and independent third-color choices off the path.
+\end{center}
+
+There are $2^{\Omega(p)}$ distinct supports with identical simple
+path answers, even returning exact positions. A signed list
+can distinguish any two by (4). The family fits the draw
+horizon for large $p$. It is a separation of the information
+in the predicates, with no lower bound on how often a feasible
+policy encounters it.
+
+\head{The missing geometry}
+For a frozen graph call a row visible if some allowed simple
+path contains it. The accepted paths determine precisely the
+visible union. If successful histories expose at least $\alpha p$
+visible rows with probability $1-o(1)$ for fixed $\alpha>0$,
+§8 still yields the narrow-block bound. Choose a canonical
+accepted path per visible row and use the largest color class.
+For bare decisions §9 would need disagreements that survive
+future hits and are visible on a productive history containing
+the row. Neither property follows from occupancy alone.

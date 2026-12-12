@@ -1,0 +1,12 @@
+Title: How much must a verifier remember after erasure?
+Author: Anonymous
+Category: math.PR
+Keywords: relation collection, streaming, verification, erasure, finite fields
+
+We study one prescribed incidence difference with a single terminal
+verification pass. Aborted histories can erase all evidence. We compare
+complete signed-list decisions, witnesses at different resolutions and
+lossless replay. A shared state forces any productive continuation to
+supply rows on which prefixes disagree. This gives storage lower bounds
+under adaptive sampling. A guarded first-hit archive attains the stated
+orders. Simple paths can fail to expose linearly many observed rows.

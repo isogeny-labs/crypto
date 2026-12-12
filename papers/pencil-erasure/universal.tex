@@ -1,0 +1,49 @@
+\page{10}
+\head{10. A linear floor with no witnesses}
+Use §9 with $m=\lfloor p/10\rfloor$. Distinct sums ensure
+that a row of the cut color occurs only on its own tape.
+Fix parameters and other tapes as there. A cell is defined before
+the remaining draws of its tape. None of these tests selects on
+the eventual peak, success or length.
+
+\head{Many common past hits}
+A length-$p$ word containing $m$ specified distinct products
+has probability at most
+\[
+ (1-(1-1/p)^p)^m\le(2/3)^m
+\]
+eventually. For the first inequality, conditioning on missing
+the last product can only increase the chance of hitting all the
+others. Replace each copy of the last by a fresh uniform different
+product to realize that law. Thus conditioning on its presence
+can only decrease that chance. Iterate.
+For each cell in the first branch, apply this to the particular
+common list of the cell. Summing over states of length at most
+$b$ costs at most $p^{O(1)}2^{b+1}(2/3)^m$.
+
+\head{Many required future hits}
+In a cell of the second kind, give the chosen tape a fresh
+suffix of $M_0$ draws from §3, even if the policy buys fewer or
+already switched. Among its fixed $m$ required products the
+missing count has mean
+\[
+ \mu=m(1-1/p)^{M_0}=p^{1-o(1)}
+\]
+and variance at most $\mu$. By Chebyshev, conditional on this
+cell the chance of actual success is at most $1/\mu$.
+This uses the unconditional suffix law given the prefix state,
+with no further conditioning on the decision to submit.
+Average this uniform bound with cell probabilities. Multiplying
+it by the number of states would destroy the estimate.
+
+\head{Combine before selecting a tape}
+By §§6 and 8 the chance that neither cut is dense is $o(1)$.
+Add failures, exceptional sums and the two tape bounds to obtain
+\[
+ \Pp(M\le b)\le o(1)+\eta+2/\mu+
+                  p^{O(1)}2^{b+1}(2/3)^m .
+\]
+For $b=p/100$ this tends to zero. With §8 this covers all
+widths and bare acceptance, also for randomized mixtures.
+A deterministic suffix consisting only of repeated roots might
+always induce an abort. Its rarity would give no such bound.
