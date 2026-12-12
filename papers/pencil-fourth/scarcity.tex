@@ -1,0 +1,48 @@
+\page{04}
+\head{4. A lower bound even with adaptive decisions}
+Write $A=\log L$. We prove that any adaptive policy with
+$W-3h=O(gpA)$ must usually spend at least $(1-\epsilon)pA$
+on \emph{each} of its first two streams, in draws. Here
+$0<\epsilon<1$ is fixed. By (1) the expected number of draws
+is $O(pA)$, and a fourth installation has probability $O(A/q)$.
+Thus the third purchase is reached with probability $1-o(1)$
+by §2, and the first two lengths are at most
+$H=\lceil pA^2\rceil$ with probability $1-o(1)$.
+
+\head{A short stream confines the initial component}
+Take $d=\lceil L^{1-\epsilon/2}\rceil$. Outside probability
+$O(d/p)$ the two coefficients differ, $s$ has at least $d$ path
+steps on each side, and the interval $U$ of radius $d$ around $s$
+excludes $t$. Fix such coefficients. On each side, each color has
+at least $\lfloor d/2\rfloor$ distinct edges. At
+$\lfloor(1-\epsilon)pA\rfloor$ draws of that color, the expected
+number missing from that list is at least a constant times
+$L^{\epsilon/2}$. The variance estimate of §2 and a union bound
+show that all four lists have gaps with probability $1-o(1)$.
+This one event implies that whenever either stream is short, the
+actual component $S$ of $s$ is contained in $U$, even if the
+other matching was completed.
+
+\head{Many choices leave every partner untouched}
+On the same tapes, extend both streams to $H$. For each $c$ with
+$t\notin c-U$, count a hit if no old edge touches $c-U$ in these
+extended streams. There are at least $p-|U|$ candidates. Each
+forbids at most $|U|$ constants per stream. The hit count $Z$ has
+\[
+ \E Z\ge(p-|U|)(1-|U|/p)^{2H}=p\exp(-o(L)).
+\]
+For fixed $c$, at most $O(d^2)$ other translates share a forbidden
+constant. Indeed for $x,y\in U$ the labels $c-x,c'-y$ must be
+equal or sum to one of the two old coefficients. Each equation
+fixes $c'$. For disjoint lists hit indicators have nonpositive
+covariance, by $1-u-v\le(1-u)(1-v)$ for forbidden fractions in
+each stream. Thus $\mathrm{Var}(Z)=O(pd^2)$, and with probability
+$1-o(1)$ at least $p q^{-1/2}$ choices hit.
+
+Both tape events are independent of the unseen third coefficient.
+Intersect them with reaching the third purchase with both lengths
+at most $H$ and either short. Every hit gives the witness in §3.
+Therefore this intersection has probability at most
+$O(A/\sqrt q)=o(1)$. No estimate was conditioned on the chosen
+lengths. Letting $\epsilon$ decrease gives
+$\E N\ge(2-o(1))pA$.
