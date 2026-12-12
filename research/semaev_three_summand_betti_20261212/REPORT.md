@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. Doubled orders two through five are settled universally. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -179,6 +179,61 @@ q_j(B)=\frac{F_C(2B)/F_\alpha(2B)}{F_C(B)/F_\alpha(B)},
 \]
 To see this, the off-diagonal coefficient after extracting the scalar is \(-q_j(B)=s_R^2m_1(B)/(m_0(B)y(B+R)y(B-R))\). Its ratio to the residue-zero coefficient has the same divisor as the displayed quotient by the formula for \(\operatorname{div}m_0\) and inversion. If \(C\ne O\), both ratios tend to one at \(B=O\). If \(C=O\), the two zeros in the evaluation ratios at \(B\) near \(O\) are \(R-[2]B\) and \(R+B\). The limiting ratios are \(1/2\) and \(2\), respectively, so \(q_j\) tends to four, as does the displayed quotient. This supplies the normalized scalar recurrence without computing individual principal functions. The remaining arithmetic problem is the trace and identity criterion for its ordered product in the other residues.
 
+### Doubled order five
+
+For \(N=5\), translation by 2-torsion allows \(R\) of order five. There is a Weierstrass model with \(R=(0,0)\), tangent \(y=0\), and
+\[
+y^2+(1-t)xy-ty=x^3-tx^2,\qquad t\ne0.
+\]
+To get it, first arrange \(a_4=a_6=0\), then scale the nonzero \(a_2,a_3\) to a common value \(-t\). These are nonzero because \(R\) is smooth and is not a flex. Put \(c=1-a_1\); the double is \((t,tc)\), and the chord through it and \(R\) meets the cubic at abscissae \(0,t,c\). The order-five condition makes this chord tangent at the double, giving \(c=t\). Put \(Y=2y+(1-t)x-t\). Then \(Y^2=g(x)\) with
+\[
+g(x)=4x^3+(t^2-6t+1)x^2+2(t^2-t)x+t^2.
+\]
+For \(\alpha=[2]R\) one has \(x(\alpha)=t\), \(Y(\alpha)=t^2\), \(x([2]\alpha)=0\), and \(Y([2]\alpha)=t\). Also \(g'(t)/2=t^3+t^2\).
+
+Residues zero and four are already settled, and duality pairs one with three. It suffices to treat \(j=1,2\). Use the normalized recurrence above and let \(q_i=q_j(B-i\alpha)\) for \(i=0,\ldots,4\). If \(T\) and \(D\) are the trace and determinant of its length-five product, direct multiplication gives
+\[
+\begin{aligned}
+D&=\prod_{i=0}^4 q_i,\\
+T&=(q_0-1)+(1-q_0)(q_2+q_3)+q_1+q_4-q_1q_3-q_1q_4-q_2q_4.
+\end{aligned}
+\]
+The actual transport has determinant one. A generic fixed vector would force its trace to be two and the scalar-invariant ratio \(T^2/D\) to be identically four. We compute a limit at \(B=O\) using a formal parameter \(z\) for which \(x(B)=z^{-2}+O(1)\), and at finite points the first two derivatives under translation are \(Y\) and \(g'/2\). Such a parameter is obtained to second order by integrating the invariant differential, which uses only denominators two and three.
+
+For \(j=1\), \(C=-[2]\alpha\) has abscissa zero and \(F_C/F_\alpha=x/(x-t)\). Then \(q_0=1+3tz^2+O(z^3)\). The leading coefficients of \(q_1,q_4\) are both \(A=-2t\) in degree two, and those of \(q_2,q_3\) are both \(-1/A\) in degree minus two. These follow by inserting the ordinates \(Y_\alpha=t^2\), \(Y_{2\alpha}=t\) and the derivative multiplier two for doubling. Thus \(D\) tends to one, and \(T\) tends to \(6t/A+2=-1\).
+
+For \(j=2\), \(C=O\) and \(q_j(B)=(x(B)-t)/(x(2B)-t)\). Now \(q_0\) tends to four. The leading coefficients of \(q_1,q_4\) are \(t,-t\) in degree one; those of \(q_2,q_3\) are \(-1/(2t),1/(2t)\) in degree minus one. The constant terms of \(q_2,q_3\) both equal
+\[
+\frac{-t}{2t^2}+\frac{t(t^3+t^2)}{2t^4}=\frac12,
+\]
+by the second derivative at \(\alpha\). Again \(D\) tends to one, and the trace formula gives \(T\) tending to minus one. Hence in both residues \(T^2/D\) tends to one. This excludes a generic fixed vector in every characteristic greater than three, including characteristic five. Together with the paired cases it proves no square-map defects at doubled order five for any admissible target.
+
+### Generic ranks at doubled order six
+
+The remaining generic rank at \(N=6\) is one in residues one and four for every target. For its calculation, use a Tate normal form for the point \(\alpha\) of order six, with parameters \(b,c\):
+\[
+y^2+(1-c)xy-by=x^3-bx^2.
+\]
+The point \(\alpha\) is \((0,0)\), \([2]\alpha=(b,bc)\), and \([3]\alpha=(c,b-c)\). Thus the order-six condition gives \(b=c(c+1)\), with \(c(c+1)\ne0\), and \(C=[3]\alpha\) has abscissa \(c\). In the \(Y=2y+(1-c)x-b\) coordinate the equation is \(Y^2=g(u)\). Substituting the duplication formula into the scalar recurrence at \(j=1\) gives
+\[
+q_1(u)=\frac{(u^2-2cu+bc)^2u}{\phi_2(u)(u-c)},\qquad
+\phi_2(u)=u^4-b_4u^2-2b_6u+b^3,
+\]
+where \(b_4=-(1-c)b\) and \(b_6=b^2\). For a starting point \(B\), the six abscissae around the cycle are those of \(B\), \(B+[2]\alpha+[3]\alpha\), \(B-[2]\alpha\), \(B+[3]\alpha\), \(B+[2]\alpha\), and \(B-[2]\alpha+[3]\alpha\). Translation by \([3]\alpha\) on abscissae is \(u\mapsto c-c^3/(u-c)\).
+
+An integral polynomial multiplication check, working in \(\mathbb Z[c,u,Y]/(Y^2-g(u))\) and clearing denominators, gives zero discriminant for the product of the six scalar recurrence matrices. Its upper-right entry has an even-in-\(Y\) part of degree 50 in \(u\) with leading coefficient \(-2^{40}c^{49}(c+1)^{12}\). This proves that the product has a repeated eigenvalue and is nonscalar on every nonsingular specialization in characteristic greater than three. It applies also to the actual transport since the products differ by a scalar and conjugacy. With its determinant one, the actual transport thus has trace either two or minus two. [Integral multiplication check](order_six.py).
+
+The sign is constant across the order-twelve target family, including all characteristics greater than three. Here is an explicit parameterization to see this without a connectedness assumption. Apply Tate normal form to \(R\) itself, now writing its parameters as \(b_R,c_R\), and set \(v=b_R/c_R\). The point \([3]R\) has abscissa \(c_R\) and order four, so doubling it gives ordinate zero in the completed-square coordinate. Substitution into the doubling formula gives
+\[
+c_R^2-(v^3-v)c_R+3v^4-9v^3+10v^2-5v+1=0.
+\]
+The discriminant is \((v-1)^4(v^2+4v-4)\). Since \(c_R\ne0\), the equation rules out \(v=1\). Write \(z^2=v^2+4v-4\) and \(h=v+2+z\); then \(h\ne0\),
+\[
+v=\frac{h+8/h}{2}-2,\qquad z=\frac{h-8/h}{2},\qquad
+c_R=\frac{v^3-v+(v-1)^2z}{2},\qquad b_R=v c_R.
+\]
+Every such target occurs on this integral parameter line after excluding the singular parameters. Over its coefficient ring with two and three inverted, regularity of the evaluation maps at the generic conductor point gives the transport as a rational family whose entries specialize at generic \(B\) for each admissible parameter. The identity \(\operatorname{tr}^2=4\) on the integral family therefore makes the trace a single constant, and the certified F7 specialization fixes the sign at plus two. The nonscalar product has a one-dimensional fixed space. The half-period symmetry gives the rank in residue four, and the other four ranks come from residue zero and duality. This classifies all generic ranks at doubled order six. The initial defects can still vary in principle, and the complete formulas below concern the certified fixtures.
+
 ## Complete examples over F7, F11 and F13
 
 The selected order-six targets are \((2,1)\) on \(y^2=x^3+3x+1\) over \(\mathbb F_7\), \((1,4)\) on \(y^2=x^3+4\) over \(\mathbb F_{11}\), and \((6,4)\) on \(y^2=x^3+x+2\) over \(\mathbb F_{13}\). The quoted order is that of the doubled target. For each, the transport checker specializes in a quartic extension at regular conductor cycles. It gives fixed dimension one at a specialization for residue \(1\), and identity transport at 23 distinct pencil fibers for each of \(0\) and \(2\). The half-period result gives the corresponding generic ranks in residues \(3,4,5\).
@@ -191,7 +246,7 @@ For each of these targets the initial defects are \((0,1,1,1,1,2)\) in residues 
 |---|---:|---:|---:|---:|---:|---:|---:|
 | \(\delta_{j+6k}\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
 
-The same order panel includes 16 selected targets with doubled-target orders two through five. The proofs above treat doubled orders two, three and four universally. All their initial defects vanish, so all base degrees have no defect by paired residue recovery. One of these targets has order five in characteristic five. These controls establish an all-degree comparison on the panel. An arithmetic formula for every admissible target remains open. [Transport certificate](transport.py) · [Order panel](order-panel.csv) · [F7 periodicity check](period-six.csv).
+The same order panel includes 16 selected targets with doubled-target orders two through five. The proofs above treat doubled orders two through five universally. All their initial defects vanish, so all base degrees have no defect by paired residue recovery. One of these targets has order five in characteristic five. These controls establish an all-degree comparison on the panel. An arithmetic formula for every admissible target remains open. [Transport certificate](transport.py) · [Order panel](order-panel.csv) · [F7 periodicity check](period-six.csv).
 
 ## An order-twelve example over F17
 
@@ -209,6 +264,8 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     /tmp/semaev-betti > /tmp/semaev-betti.csv
     diff -u replay.csv /tmp/semaev-betti.csv
     python3 endpoint.py
+    python3 order_five.py
+    python3 order_six.py
     python3 sweep.py | /tmp/semaev-betti --square-sweep > /tmp/semaev-square.csv
     python3 transport.py
     /tmp/semaev-betti --square-sweep < order-panel-fixtures.csv > /tmp/semaev-order-panel.csv
