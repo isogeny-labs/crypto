@@ -349,6 +349,12 @@ Run `python3 fourth_square.py --modular-grid --slice-prime 65537 --native-slices
 
 The replay verified the window \([0,8)\) over \(\mathbb F_{65537}\), with all three local orders and 142 determinant evaluations at each position. It also re-evaluated the coefficient packing against the original polynomial matrix at three distinct \((b,d)\) points and matched every entry. [Window and specialization replay](fourth_square.py)
 
+The larger window \([0,64)\) also passed over \(\mathbb F_{65537}\). Its 192 local order checks and 9,088 determinant evaluations certify the first sixty-four complete slices. The later indexed window continues from position 64. [Modular grid replay](fourth_square.py)
+
+The same shortened schedule verified its first sixteen positions over \(\mathbb F_{2^{61}-1}\), including slices with large field representatives for \(d\). Over \(\mathbb F_{65537}\), a matched specialization benchmark on eight slices took 18.182 CPU seconds with repeated direct preparation. Preparing the modular coefficients once took 2.854 CPU seconds and evaluating all eight packed slices took 2.135 CPU seconds. Every specialized coefficient agreed. [Window and specialization replay](fourth_square.py)
+
+Use `--grid-checkpoint grid.sqlite` to carry completed slices across runs. The checker commits each slice after the exact boundary and determinant checks pass. A fingerprint ties saved records to the prime, shifted matrix, determinant candidate, and grid bounds. Resuming the same grid skips matching completed positions. In the restart control, windows \([0,2)\) and \([1,3)\) shared the middle slice, and a third run reused all three records without calling the determinant evaluator. [Checkpointed grid replay](fourth_square.py)
+
 The first four square maps exhibit the same pattern in exact local controls over \(\mathbb F_{65537}\). The calculation uses both roots of the discriminant at \(d=2,5\), corresponding to \(s=5,7\) on \(8d+9=s^2\). For the \(n\)-th square presentation, the successive nullities are \(4n^2,4(n-1)^2,\ldots,4,0\). Equivalently, the number of local Smith exponents at least \(j\) is \(4(n-j+1)^2\) in these controls. Summing them gives the local determinant orders \(4,20,56,120\). This records the individual rank drops behind the first four discriminant powers at the tested points. Run `python3 fourth_square.py --nodal-profiles` to reproduce the comparison. [Nodal profile replay](fourth_square.py).
 
 ### Translation invariance and doubled order two
