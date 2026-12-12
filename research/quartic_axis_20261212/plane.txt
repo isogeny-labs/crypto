@@ -1,0 +1,2 @@
+plane cases=1242 zero and nonzero corner=[666612, 21441220] minor cuts=9821548 lost without shear=2896608
+modular ranks=[1536, 6144, 9216, 6144, 1536] vanishing trace with identity prime=91

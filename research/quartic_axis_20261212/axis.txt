@@ -1,0 +1,2 @@
+stress samples=404 outer determinants > 0.07; axis 2.52 rejected
+directions=4097 linear support contacts=1 at Y/X=1/2
