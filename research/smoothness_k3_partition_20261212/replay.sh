@@ -38,4 +38,5 @@ bash signed.sh "$out" | tee "$tmp/signed.log"
 cmp "$tmp/signed.log" records/signed.txt
 cmp "$out/signed.sha256" records/signed.sha256
 (cd "$out" && sha256sum --quiet -c "$here/EXPORTS.sha256")
+bash component.sh "$out"
 echo "All counts, fixed-set proofs and signed completions matched."
