@@ -35,7 +35,7 @@
  ],
  "schema": "validation-gate/v1",
  "validator_report": {
-  "path": "registry-binding-20261212/validator-report.json",
-  "sha256": "0ecdcb07eadd939159465df1192a3d5d07840bea6a544bac1145e60f2e846803"
+  "path": "registry-binding-20261212-fp32/validator-report.json",
+  "sha256": "e898323dc78bc4ba769a34672208730b89eb0b42cfb1c258e4775943b0a14c41"
  }
 }
