@@ -1,0 +1,334 @@
+"""Exact, deterministic checks on synthetic curves. Requires NumPy."""
+from itertools import combinations_with_replacement, product
+from math import comb
+from random import Random
+
+import numpy as np
+
+
+def add(P, Q, p, a):
+    if P is None:
+        return Q
+    if Q is None:
+        return P
+    x, y = P
+    z, w = Q
+    if x == z and (y + w) % p == 0:
+        return None
+    if x == z:
+        slope = (3*x*x+a)*pow(2*y, -1, p) % p
+    else:
+        slope = (w-y)*pow(z-x, -1, p) % p
+    u = (slope*slope-x-z) % p
+    return u, (slope*(x-u)-y) % p
+
+
+def neg(P, p):
+    return None if P is None else (P[0], -P[1] % p)
+
+
+def point_sum(points, p, a):
+    total = None
+    for point in points:
+        total = add(total, point, p, a)
+    return total
+
+
+def points_on_curve(p, a, b):
+    roots = {}
+    for y in range(p):
+        roots.setdefault(y*y % p, []).append(y)
+    return [None] + [
+        (x, y) for x in range(p)
+        for y in roots.get((x**3+a*x+b) % p, ())
+    ]
+
+
+def basis(m):
+    # Terms in L((m+1)O), with the constant first.
+    return ([(0, i) for i in range((m+1)//2+1)]
+            + [(1, i) for i in range((m-2)//2+1)])
+
+
+def evaluations(terms, point, p):
+    x, y = point
+    return [pow(x, i, p)*(y if parity else 1) % p for parity, i in terms]
+
+
+def kernel_row(terms, point, R, p):
+    at_point = evaluations(terms, point, p)
+    at_target = evaluations(terms, neg(R, p), p)
+    return [(x-y) % p for x, y in zip(at_point[1:], at_target[1:])]
+
+
+def mul(f, g, p):
+    result = [0]*(len(f)+len(g)-1)
+    for i, x in enumerate(f):
+        for j, y in enumerate(g):
+            result[i+j] = (result[i+j]+x*y) % p
+    return result
+
+
+def norm_quotient(terms, u, R, p, a, b):
+    values = evaluations(terms, neg(R, p), p)
+    constant = -sum(x*y for x, y in zip(u, values[1:])) % p
+    A = [c for (parity, _), c in zip(terms, [constant, *u]) if parity == 0]
+    B = [c for (parity, _), c in zip(terms, [constant, *u]) if parity == 1]
+    aa = mul(A, A, p)
+    fbb = mul([b, a, 0, 1], mul(B, B, p), p)
+    norm = [0]*(len(u)+2)
+    for i, c in enumerate(aa):
+        norm[i] += c
+    for i, c in enumerate(fbb):
+        norm[i] -= c
+    q = [0]*(len(u)+1)
+    for i in range(len(q)-1, -1, -1):
+        q[i] = norm[i+1] % p
+        norm[i] += R[0]*q[i]
+    assert norm[0] % p == 0
+    return canonical(q, p)
+
+
+def canonical(vector, p):
+    scalar = pow(next(c for c in reversed(vector) if c % p), -1, p)
+    return tuple(c*scalar % p for c in vector)
+
+
+def divisor_coefficients(divisor, p):
+    polynomial = [1]
+    for P in divisor:
+        if P is not None:
+            polynomial = mul(polynomial, [-P[0], 1], p)
+    return tuple(polynomial + [0]*(len(divisor)+1-len(polynomial)))
+
+
+def projective_vectors(p, size):
+    for i in range(size):
+        for tail in product(range(p), repeat=size-i-1):
+            yield [0]*i+[1,*tail]
+
+
+def projective_kernel(rows, p, m):
+    matrix = [row.copy() for row in rows]
+    pivots = []
+    for j in range(m):
+        pivot = next((i for i in range(len(pivots), len(matrix))
+                      if matrix[i][j]), None)
+        if pivot is None:
+            continue
+        rank = len(pivots)
+        matrix[rank], matrix[pivot] = matrix[pivot], matrix[rank]
+        scale = pow(matrix[rank][j], -1, p)
+        matrix[rank] = [c*scale % p for c in matrix[rank]]
+        for i, row in enumerate(matrix):
+            if i != rank and row[j]:
+                matrix[i] = [(c-row[j]*d) % p for c, d in zip(row, matrix[rank])]
+        pivots.append(j)
+    assert len(pivots) == m-1
+    free, = set(range(m)).difference(pivots)
+    answer = [0]*m
+    answer[free] = 1
+    for row, pivot in zip(matrix, pivots):
+        answer[pivot] = -row[free] % p
+    return answer
+
+
+def rank_mod(matrix, p):
+    matrix = np.asarray(matrix, dtype=np.int64).copy()
+    rank = 0
+    for j in range(matrix.shape[1]):
+        candidates = np.flatnonzero(matrix[rank:, j])
+        if not len(candidates):
+            continue
+        pivot = candidates[0]+rank
+        matrix[[rank, pivot]] = matrix[[pivot, rank]]
+        tail = matrix[rank, j:]
+        tail[:] = tail*pow(int(tail[0]), -1, p) % p
+        rows = matrix[rank+1:, j:]
+        rows[:] = (rows-rows[:, :1]*tail) % p
+        rank += 1
+        if rank == len(matrix):
+            break
+    return rank
+
+
+def evaluation_row(values, monomials, p, degree):
+    powers = [[pow(v, i, p) for i in range(degree+1)] for v in values]
+    row = []
+    for monomial in monomials:
+        value = 1
+        for j, exponent in monomial:
+            value = value*powers[j][exponent] % p
+        row.append(value)
+    return row
+
+
+def check_complete_sets():
+    print("Exhaustive rational-support checks")
+    for p, a, b in [(5, 0, 1), (7, 1, 1), (11, 1, 1)]:
+        assert (4*a**3+27*b*b) % p
+        points = points_on_curve(p, a, b)
+        coordinates = {None if P is None else P[0] for P in points}
+        targets = [P for P in points if P is not None and P[1]]
+        for m in (2, 3, 4):
+            terms = basis(m)
+            ground_truth = {R: set() for R in targets}
+            supported_x = set()
+            for divisor in combinations_with_replacement(points, m):
+                coeffs = divisor_coefficients(divisor, p)
+                supported_x.add(coeffs)
+                total = point_sum(divisor, p, a)
+                if total in ground_truth:
+                    ground_truth[total].add(coeffs)
+            assert len(supported_x) == comb(len(coordinates)+m-1, m)
+            hits = 0
+            for R in targets:
+                norm_image = {
+                    q for u in projective_vectors(p, m)
+                    if (q := norm_quotient(terms, u, R, p, a, b)) in supported_x
+                }
+                assert norm_image == ground_truth[R], (p, m, R)
+                hits += len(norm_image)
+            print(f"p={p:2} m={m} targets={len(targets):2} "
+                  f"support-tuples={len(supported_x):3} projected hits={hits:3}")
+
+
+def check_infinity_and_multiple_fibers():
+    infinity_case = next(
+        (p, a, P, Q, R)
+        for p, a in [(11, 1), (13, 1)]
+        for points in [points_on_curve(p, a, 1)]
+        for P in points[1:] if P[1]
+        for Q in points[1:] if Q[1] and P[0] != Q[0]
+        for R in [add(P, Q, p, a)]
+        if R and R[1] and R[0] not in (P[0], Q[0])
+    )
+    p, a, P, Q, R = infinity_case
+    b = 1
+    terms = basis(3)
+    seen = {}
+    for signed in product((P, neg(P, p)), (Q, neg(Q, p))):
+        last = add(R, neg(point_sum(signed, p, a), p), p, a)
+        u = projective_kernel([kernel_row(terms, S, R, p) for S in signed], p, 3)
+        q = norm_quotient(terms, u, R, p, a, b)
+        assert q == divisor_coefficients([*signed, last], p)
+        seen.setdefault(q, set()).add(canonical(u, p))
+    assert any(q[-1] == 0 for q in seen)
+
+    collision = next(
+        (p, a, b, R, prefix)
+        for p, a, b in [(7, 1, 1), (11, 1, 1), (13, 1, 1)]
+        if (4*a**3+27*b*b) % p
+        for points in [points_on_curve(p, a, b)]
+        for R in points[1:] if R[1]
+        for prefix in combinations_with_replacement([S for S in points[1:] if S[1]], 2)
+        if prefix[0][0] != prefix[1][0] and R[0] not in [S[0] for S in prefix]
+        if len({(last[0] if last else None)
+                for signed in product(*[(S, neg(S, p)) for S in prefix])
+                for last in [add(R, neg(point_sum(signed, p, a), p), p, a)]}) < 4
+    )
+    p, a, b, R, prefix = collision
+    fibers = {}
+    for signed in product(*[(S, neg(S, p)) for S in prefix]):
+        last = add(R, neg(point_sum(signed, p, a), p), p, a)
+        u = projective_kernel([kernel_row(basis(3), S, R, p) for S in signed], p, 3)
+        q = norm_quotient(basis(3), u, R, p, a, b)
+        assert q == divisor_coefficients([*signed, last], p)
+        fibers.setdefault(q, set()).add(canonical(u, p))
+    assert max(map(len, fibers.values())) > 1
+    print(f"Boundary controls passed: infinity (F{infinity_case[0]}), projection collision (F{p})")
+
+
+def check_mixed_sector():
+    p, a, b, twist = 5, 0, 1, 2
+    P, Q = (1, 1), (3, 2)
+    for x, y in (P, Q):
+        assert (twist*y*y-(x**3+a*x+b)) % p == 0
+        assert all((v*v-(x**3+a*x+b)) % p != 0 for v in range(p))
+    slope = (Q[1]-P[1])*pow(Q[0]-P[0], -1, p) % p
+    x = (twist*slope*slope-P[0]-Q[0]) % p
+    torsion = x, (slope*(P[0]-x)-P[1]) % p
+    assert torsion == (4, 0)
+    rational = (0, 1)
+    R = add(rational, torsion, p, a)
+    assert R == (2, 2)
+    q = divisor_coefficients([rational, P, Q], p)
+    assert all(norm_quotient(basis(3), u, R, p, a, b) != q
+               for u in projective_vectors(p, 3))
+    print("Mixed-sector control passed: geometric image point, no F5 lift")
+
+
+def s3_coefficients(x, y, p, a, b):
+    return ((x-y)**2 % p,
+            -2*((x+y)*(x*y+a)+2*b) % p,
+            ((x*y-a)**2-4*b*(x+y)) % p)
+
+
+def check_small_semaev(prefix, R, p, a, b, expected):
+    if len(prefix) == 1:
+        top, middle, constant = s3_coefficients(prefix[0][0], R[0], p, a, b)
+        observed = {x for x in range(p) if (top*x*x+middle*x+constant) % p == 0}
+    else:
+        i, j, k = s3_coefficients(prefix[0][0], prefix[1][0], p, a, b)
+        observed = set()
+        for x in range(p):
+            u, v, w = s3_coefficients(x, R[0], p, a, b)
+            resultant = (i*w-k*u)**2-(i*v-j*u)*(j*w-k*v)
+            if resultant % p == 0:
+                observed.add(x)
+    assert observed == expected
+
+
+def check_slices():
+    print("Matched reduced slices: Hilbert functions by exact evaluation rank")
+    rng = Random(20261210)
+    for m, p in [(2, 43), (3, 101), (4, 211), (5, 1009),
+                 (6, 4001), (7, 8191), (8, 65537)]:
+        a, b = 1, 1
+        points = [P for P in points_on_curve(p, a, b) if P and P[1]]
+        terms = basis(m)
+        expected_points = 2**(m-1)
+        for attempt in range(1, 101):
+            *prefix, R = rng.sample(points, m)
+            forbidden = {P[0] for P in [*prefix, R]}
+            if len(forbidden) != m:
+                continue
+            signs = list(product(*[(P, neg(P, p)) for P in prefix]))
+            last_points = [add(R, neg(point_sum(signed, p, a), p), p, a)
+                           for signed in signs]
+            x_values = {P[0] for P in last_points if P and P[1]}
+            if len(x_values) == expected_points and not forbidden.intersection(x_values):
+                break
+        else:
+            raise AssertionError("No transverse test slice found")
+        if m <= 3:
+            check_small_semaev(prefix, R, p, a, b, x_values)
+        lifts = []
+        for signed, last in zip(signs, last_points):
+            rows = [kernel_row(terms, P, R, p) for P in signed]
+            u = projective_kernel(rows, p, m)
+            q = norm_quotient(terms, u, R, p, a, b)
+            assert q == divisor_coefficients([*signed, last], p)
+            assert all(sum(x*y for x, y in zip(row, u)) % p == 0 for row in rows)
+            lifts.append(u)
+        lift_hilbert = []
+        for d in range(m//2+1):
+            monomials = []
+            for factors in combinations_with_replacement(range(m), 2*d):
+                monomials.append([(j, factors.count(j)) for j in sorted(set(factors))])
+            matrix = [evaluation_row(u, monomials, p, 2*d) for u in lifts]
+            rank = rank_mod(matrix, p)
+            assert rank == sum(comb(m, j) for j in range(0, 2*d+1, 2))
+            lift_hilbert.append(rank)
+        ranks = [rank_mod([[pow(x, i, p) for i in range(d+1)] for x in sorted(x_values)], p)
+                 for d in (expected_points-2, expected_points-1)]
+        assert ranks == [expected_points-1, expected_points]
+        print(f"p={p:5} m={m} trials={attempt} points={expected_points:3} "
+              f"direct-reg={expected_points-1:3} lift-reg={m//2} lift-H={lift_hilbert}")
+
+
+if __name__ == "__main__":
+    check_complete_sets()
+    check_infinity_and_multiple_fibers()
+    check_mixed_sector()
+    check_slices()
