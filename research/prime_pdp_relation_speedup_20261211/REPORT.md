@@ -77,7 +77,9 @@ Measured on the toy panel (all lookups checked):
 | 1019 | 2 | 470 | 1,260 | 2.68 | 8.00 | 2.99× lower |
 | 1019 | 3 | 426 | 2,534 | 5.95 | 20.33 | 3.42× lower |
 
-This is a genuine measured **batch relation-source** gain at toy scale. It is not a
+This is a genuine measured **batch relation-source** gain at toy scale, **in group-addition units
+only**. Root computations, hash-table inserts/lookups, allocations, and memory bandwidth are not
+priced, so it is not a fully charged performance claim. It is not a
 single-target or asymptotic cost reduction: setup enumerates the tuple population, memory is proportional
 to the reachable-point table, and the table supplies one canonical relation per reachable point.
 The result is useful only when enough relations are collected to amortize that setup.
