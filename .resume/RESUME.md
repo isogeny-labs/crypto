@@ -93,18 +93,22 @@ pushed) are the durable record.
 
 ## Next steps
 
-1. Read the guarded cargo check result (/tmp/opencode/cargo_check.log):
-   fix any compile/borrow errors in the echelon change, then
-   `cargo test --release --lib disk_backed` (the two identity tests) and the
-   example tests. If the check was killed by the avail guard, rerun it when
-   the cell finishes or avail recovers.
-2. Collect the N=21 T=32 cell: rows.jsonl lands at completion (watcher
-   /tmp/opencode/watch_n21.sh exits on rows.jsonl or process death;
-   watch.log every 2 min). If it OOMs before step 33, restart with
-   --disk-echelon once the identity tests pass (deterministic seed makes
-   reruns valid); the restart redoes steps 1-24 (~5.5 h at T=32).
-3. Patch the solving degree into note 18.6 and the PR #7809 body.
-4. Launch the m=4 N=20 cell: --max-t-m4 5, --disk-b + --disk-echelon, high
+1. Debug test build of the identity tests is running under a 6G cgroup cap
+   (/tmp/opencode/guarded_test2.sh -> /tmp/opencode/cargo_test.log; the first
+   attempt was stopped by an over-conservative MemAvailable guard at 18:54 —
+   with the cgroup cap the build cannot push anon+Shmem past ~87 GB of 91.4).
+   When it finishes: the two `disk_backed` identity tests run; if the echelon
+   test fails on FILE_SEEN (fixture nq == 0), enlarge the fixture's t.
+2. OOM projection: cell anon peak (~40 GB at the step-25/26 echelon) +
+   tenants (~36 GB) + Shmem 33.5 GB exceeds 91.4 GB with swap full, so the
+   cell will likely OOM in steps 25-33 unless a tenant shrinks. Restart plan
+   is ready at /tmp/opencode/restart_n21_de.sh: guarded release build of the
+   pilot -> stop the old cell -> relaunch with `--disk-echelon target/pkm_diskb`
+   writing NEW evidence files (reuse_t32de.jsonl / rows_t32de.jsonl).
+3. Collect the N=21 T=32 cell if it survives: rows.jsonl lands at completion
+   (watcher /tmp/opencode/watch_n21.sh exits on rows.jsonl or process death).
+4. Patch the solving degree into note 18.6 and the PR #7809 body.
+5. Launch the m=4 N=20 cell: --max-t-m4 5, --disk-b + --disk-echelon, high
    T; the echelon disk-backing is its enabler. Decide T from the N=21
    measured nq/B'/I/O profile.
 
