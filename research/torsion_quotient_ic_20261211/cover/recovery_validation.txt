@@ -1,0 +1,1 @@
+cells=24 inputs_byte_identical_to_planted=yes variable_frame=original msolve_delta=-d0_to_-d4 c_option=0

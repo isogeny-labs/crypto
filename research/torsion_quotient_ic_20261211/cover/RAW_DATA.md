@@ -1,0 +1,1 @@
+Raw msolve inputs/outputs/logs for every cover cell are retained locally (5.3 MB); this package carries the plan, sources, per-cell results.tsv, bases, ratios, slopes and validation receipts. A planted-relation (satisfiable-cell) round follows in the same directory.

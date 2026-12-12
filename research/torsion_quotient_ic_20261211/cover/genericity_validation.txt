@@ -1,0 +1,1 @@
+cells=24 inputs_byte_identical_to_planted=yes user_variable_transform=none msolve_options=-v2_-t1_-c2_-d4

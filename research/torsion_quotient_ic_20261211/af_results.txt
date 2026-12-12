@@ -1,0 +1,75 @@
+AF-1 approximate-filter battery; samples per filter per size = 100000
+delta = Pr[chi(P+Q) = chi(P)+chi(Q) mod M]; null = 1/M
+
+=== b=12 : p=4093 N=3967 (prime) curve y^2 = x^3 + 0 x + 2 ===
+[delta] b=12 filter=top1bits     M= 2 delta=0.50007 null=0.50000 se=0.00158 delta/null=1.000 z=+0.04
+[delta] b=12 filter=top2bits     M= 4 delta=0.25191 null=0.25000 se=0.00137 delta/null=1.008 z=+1.39
+[delta] b=12 filter=top3bits     M= 8 delta=0.12675 null=0.12500 se=0.00105 delta/null=1.014 z=+1.66
+[delta] b=12 filter=top4bits     M=16 delta=0.06303 null=0.06250 se=0.00077 delta/null=1.008 z=+0.69
+[delta] b=12 filter=low4bits     M=16 delta=0.06173 null=0.06250 se=0.00076 delta/null=0.988 z=-1.01
+[delta] b=12 filter=x mod 7      M= 7 delta=0.14335 null=0.14286 se=0.00111 delta/null=1.003 z=+0.44
+[delta] b=12 filter=random-null  M= 8 delta=0.12419 null=0.12500 se=0.00104 delta/null=0.994 z=-0.78
+[collector] b=12 B=8 targets=100 plain: ops/target=108 relations=160 cost/relation=67.5
+[collector] b=12 filter=top1bits     M= 2 ops/target=192 relations=38 retention=0.2375 (null 0.5000) cost/relation=505.3 (plain 67.5)
+[collector] b=12 filter=top2bits     M= 4 ops/target=102 relations=16 retention=0.1000 (null 0.2500) cost/relation=643.0 (plain 67.5)
+[collector] b=12 filter=top3bits     M= 8 ops/target=68 relations=16 retention=0.1000 (null 0.1250) cost/relation=427.5 (plain 67.5)
+[collector] b=12 filter=top4bits     M=16 ops/target=17 relations=0 retention=0.0000 (null 0.0625) cost/relation=inf (plain 67.5)
+[collector] b=12 filter=low4bits     M=16 ops/target=25 relations=0 retention=0.0000 (null 0.0625) cost/relation=inf (plain 67.5)
+[collector] b=12 filter=x mod 7      M= 7 ops/target=59 relations=0 retention=0.0000 (null 0.1429) cost/relation=inf (plain 67.5)
+[collector] b=12 filter=random-null  M= 8 ops/target=51 relations=0 retention=0.0000 (null 0.1250) cost/relation=inf (plain 67.5)
+
+=== b=16 : p=65497 N=65449 (prime) curve y^2 = x^3 + 2 x + 11 ===
+[delta] b=16 filter=top1bits     M= 2 delta=0.50097 null=0.50000 se=0.00158 delta/null=1.002 z=+0.61
+[delta] b=16 filter=top2bits     M= 4 delta=0.25243 null=0.25000 se=0.00137 delta/null=1.010 z=+1.77
+[delta] b=16 filter=top3bits     M= 8 delta=0.12698 null=0.12500 se=0.00105 delta/null=1.016 z=+1.88
+[delta] b=16 filter=top4bits     M=16 delta=0.06322 null=0.06250 se=0.00077 delta/null=1.012 z=+0.94
+[delta] b=16 filter=low4bits     M=16 delta=0.06231 null=0.06250 se=0.00076 delta/null=0.997 z=-0.25
+[delta] b=16 filter=x mod 7      M= 7 delta=0.14267 null=0.14286 se=0.00111 delta/null=0.999 z=-0.17
+[delta] b=16 filter=random-null  M= 8 delta=0.12445 null=0.12500 se=0.00104 delta/null=0.996 z=-0.53
+[collector] b=16 B=16 targets=100 plain: ops/target=408 relations=96 cost/relation=425.0
+[collector] b=16 filter=top1bits     M= 2 ops/target=772 relations=18 retention=0.1875 (null 0.5000) cost/relation=4294.2 (plain 425.0)
+[collector] b=16 filter=top2bits     M= 4 ops/target=400 relations=6 retention=0.0625 (null 0.2500) cost/relation=6672.0 (plain 425.0)
+[collector] b=16 filter=top3bits     M= 8 ops/target=227 relations=0 retention=0.0000 (null 0.1250) cost/relation=inf (plain 425.0)
+[collector] b=16 filter=top4bits     M=16 ops/target=104 relations=0 retention=0.0000 (null 0.0625) cost/relation=inf (plain 425.0)
+[collector] b=16 filter=low4bits     M=16 ops/target=105 relations=0 retention=0.0000 (null 0.0625) cost/relation=inf (plain 425.0)
+[collector] b=16 filter=x mod 7      M= 7 ops/target=198 relations=0 retention=0.0000 (null 0.1429) cost/relation=inf (plain 425.0)
+[collector] b=16 filter=random-null  M= 8 ops/target=188 relations=0 retention=0.0000 (null 0.1250) cost/relation=inf (plain 425.0)
+
+=== b=20 : p=1048573 N=1049791 (prime) curve y^2 = x^3 + 0 x + 2 ===
+[delta] b=20 filter=top1bits     M= 2 delta=0.49877 null=0.50000 se=0.00158 delta/null=0.998 z=-0.78
+[delta] b=20 filter=top2bits     M= 4 delta=0.25144 null=0.25000 se=0.00137 delta/null=1.006 z=+1.05
+[delta] b=20 filter=top3bits     M= 8 delta=0.12631 null=0.12500 se=0.00105 delta/null=1.010 z=+1.25
+[delta] b=20 filter=top4bits     M=16 delta=0.06273 null=0.06250 se=0.00077 delta/null=1.004 z=+0.30
+[delta] b=20 filter=low4bits     M=16 delta=0.06281 null=0.06250 se=0.00077 delta/null=1.005 z=+0.40
+[delta] b=20 filter=x mod 7      M= 7 delta=0.14458 null=0.14286 se=0.00111 delta/null=1.012 z=+1.55
+[delta] b=20 filter=random-null  M= 8 delta=0.12669 null=0.12500 se=0.00105 delta/null=1.014 z=+1.61
+[collector] b=20 B=32 targets=100 plain: ops/target=1584 relations=96 cost/relation=1650.0
+[collector] b=20 filter=top1bits     M= 2 ops/target=3084 relations=48 retention=0.5000 (null 0.5000) cost/relation=6425.3 (plain 1650.0)
+[collector] b=20 filter=top2bits     M= 4 ops/target=1532 relations=0 retention=0.0000 (null 0.2500) cost/relation=inf (plain 1650.0)
+[collector] b=20 filter=top3bits     M= 8 ops/target=799 relations=0 retention=0.0000 (null 0.1250) cost/relation=inf (plain 1650.0)
+[collector] b=20 filter=top4bits     M=16 ops/target=408 relations=0 retention=0.0000 (null 0.0625) cost/relation=inf (plain 1650.0)
+[collector] b=20 filter=low4bits     M=16 ops/target=365 relations=0 retention=0.0000 (null 0.0625) cost/relation=inf (plain 1650.0)
+[collector] b=20 filter=x mod 7      M= 7 ops/target=870 relations=4 retention=0.0417 (null 0.1429) cost/relation=21772.0 (plain 1650.0)
+[collector] b=20 filter=random-null  M= 8 ops/target=761 relations=2 retention=0.0208 (null 0.1250) cost/relation=38062.0 (plain 1650.0)
+
+=== b=24 : p=16777213 N=16770451 (prime) curve y^2 = x^3 + 0 x + 7 ===
+[delta] b=24 filter=top1bits     M= 2 delta=0.49810 null=0.50000 se=0.00158 delta/null=0.996 z=-1.20
+[delta] b=24 filter=top2bits     M= 4 delta=0.25000 null=0.25000 se=0.00137 delta/null=1.000 z=+0.00
+[delta] b=24 filter=top3bits     M= 8 delta=0.12398 null=0.12500 se=0.00104 delta/null=0.992 z=-0.98
+[delta] b=24 filter=top4bits     M=16 delta=0.06266 null=0.06250 se=0.00077 delta/null=1.003 z=+0.21
+[delta] b=24 filter=low4bits     M=16 delta=0.06296 null=0.06250 se=0.00077 delta/null=1.007 z=+0.60
+[delta] b=24 filter=x mod 7      M= 7 delta=0.14265 null=0.14286 se=0.00111 delta/null=0.999 z=-0.19
+[delta] b=24 filter=random-null  M= 8 delta=0.12510 null=0.12500 se=0.00105 delta/null=1.001 z=+0.10
+[collector] b=24 B=64 targets=100 plain: ops/target=6240 relations=48 cost/relation=13000.0
+[collector] b=24 filter=top1bits     M= 2 ops/target=12329 relations=24 retention=0.5000 (null 0.5000) cost/relation=51374.0 (plain 13000.0)
+[collector] b=24 filter=top2bits     M= 4 ops/target=6168 relations=0 retention=0.0000 (null 0.2500) cost/relation=inf (plain 13000.0)
+[collector] b=24 filter=top3bits     M= 8 ops/target=3132 relations=0 retention=0.0000 (null 0.1250) cost/relation=inf (plain 13000.0)
+[collector] b=24 filter=top4bits     M=16 ops/target=1554 relations=0 retention=0.0000 (null 0.0625) cost/relation=inf (plain 13000.0)
+[collector] b=24 filter=low4bits     M=16 ops/target=1466 relations=0 retention=0.0000 (null 0.0625) cost/relation=inf (plain 13000.0)
+[collector] b=24 filter=x mod 7      M= 7 ops/target=3478 relations=0 retention=0.0000 (null 0.1429) cost/relation=inf (plain 13000.0)
+[collector] b=24 filter=random-null  M= 8 ops/target=3094 relations=0 retention=0.0000 (null 0.1250) cost/relation=inf (plain 13000.0)
+
+=== torsion arms: p=3001 #E=3032 (= 8 * 379) ===
+[delta] cofactor homomorphism (M=8): delta=1.00000 (positive control, must be 1)
+[delta] top3bits of torsion-quotient coordinate t (M=8): delta=0.12299 null=0.12500
+[delta] random null on same sample (M=8): delta=0.12358

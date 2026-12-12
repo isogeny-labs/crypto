@@ -1,0 +1,33 @@
+=== toy Z/8 Edwards curve: p=3001 d=76 #E=3032 = 8 * 379 (prime) ===
+T8=(410, 410) T4=(1, 0) T2=(0, 3000) (T4 should be (1,0) up to the chain)
+[setup] Edwards->Weierstrass bijective homomorphism on 1600 pairs: true
+[stage0] k=2 quotient map is a homomorphism on 625 pairs: true
+[stage0] k=2 coordinate functionality: distinct_u=758 samples=3030 u_with_conflicting_v=0
+[stage0] k=2 t = x' o phi_C is Moebius in y^2 : alpha=320 beta=320 gamma=3000 delta=1 ; points matching=3030 mismatching=0 
+[stage0] k=4 quotient map is a homomorphism on 625 pairs: true
+[stage0] k=4 coordinate functionality: distinct_u=379 samples=3028 u_with_conflicting_v=0
+[stage0] k=4 gamma=1 normalization: v = (769 u + 1592)/(u + 0) ; matching=3028 mismatching=0
+[stage0] k=8 quotient map is a homomorphism on 625 pairs: true
+[fibre:k=1 control (t = x on E)] k=1 |E|=3032 attained=1516 generic_fibres=1515 ramified_fibres=1 kernel_or_undefined=0 pairs_checked=1148370 mismatches=0 |obs|_histogram={1: 1515, 2: 1146855} 
+[fibre:cyclic C, k=2] k=2 |E|=3032 attained=758 generic_fibres=757 ramified_fibres=1 kernel_or_undefined=1 pairs_checked=286903 mismatches=0 |obs|_histogram={1: 757, 2: 286146} 
+[fibre:cyclic C, k=4] k=4 |E|=3032 attained=379 generic_fibres=378 ramified_fibres=1 kernel_or_undefined=3 pairs_checked=71631 mismatches=0 |obs|_histogram={1: 378, 2: 71253} 
+[fibre:cyclic C, k=8] k=8 |E|=3032 attained=189 generic_fibres=189 ramified_fibres=0 kernel_or_undefined=7 pairs_checked=17955 mismatches=0 |obs|_histogram={1: 189, 2: 17766} 
+[degree:j=0, u = x^3 (automorphism deck mu_6)] fibre_size=6 generic_fibres=54 relation_fibre_size_histogram={3: 54, 4: 54, 5: 162, 6: 1215}
+[degree:j=0, t = x (Kummer control)] fibre_size=2 generic_fibres=163 relation_fibre_size_histogram={1: 163, 2: 13203}
+[j0] p=307 #E=327
+[odd] k=3 p=307 #E=297 : Velu quotient coordinate invariant under C-translation on 294 points: true
+[degree:translation deck of order 2k=6 (rational C of order 3)] fibre_size=6 generic_fibres=49 relation_fibre_size_histogram={1: 49, 2: 1176}
+[odd] k=5 p=307 #E=310 : Velu quotient coordinate invariant under C-translation on 305 points: true
+[degree:translation deck of order 2k=10 (rational C of order 5)] fibre_size=10 generic_fibres=30 relation_fibre_size_histogram={1: 30, 2: 435}
+=== full rational 2-torsion curve: p=2003 WC { a: 1962, b: 78, c: 0 } #E=4*491 ===
+[fibre:non-cyclic C = E[2], t = x(2P)] k=4 |E|=1964 attained=245 generic_fibres=245 ramified_fibres=0 kernel_or_undefined=3 pairs_checked=30135 mismatches=0 |obs|_histogram={1: 245, 2: 29890} 
+[yield] k=4 m=3 U=16 |F|=128 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=11.7667 (mean 12.1874) x-same-base=175.9167 (mean 182.1589) random-2U=3.1833 (mean 3.0468) | bundles x/t=14.950 (pred k^(m-1)=16) | t/random=3.696 (pred k=4) | t/prime-order-tie=1.000 (pred k/h=1.000)
+[yield] k=4 m=2 U=16 |F|=128 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=1.1167 (mean 1.0754) x-same-base=4.4667 (mean 4.2037) random-2U=0.2833 (mean 0.2688) | bundles x/t=4.000 (pred k^(m-1)=4) | t/random=3.941 (pred k=4) | t/prime-order-tie=1.000 (pred k/h=1.000)
+[yield] k=1 m=2 U=16 |F|=32 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=0.1667 (mean 0.1741) x-same-base=0.1667 (mean 0.1741) random-2U=0.2333 (mean 0.1741) | bundles x/t=1.000 (pred k^(m-1)=1) | t/random=0.714 (pred k=1) | t/prime-order-tie=0.125 (pred k/h=0.125)
+[yield] k=1 m=3 U=16 |F|=32 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=1.8833 (mean 1.9736) x-same-base=1.8833 (mean 1.9736) random-2U=1.8833 (mean 1.9736) | bundles x/t=1.000 (pred k^(m-1)=1) | t/random=1.000 (pred k=1) | t/prime-order-tie=0.125 (pred k/h=0.125)
+[yield] k=2 m=2 U=16 |F|=64 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=0.4167 (mean 0.3483) x-same-base=0.7667 (mean 0.6860) random-2U=0.2333 (mean 0.1741) | bundles x/t=1.840 (pred k^(m-1)=2) | t/random=1.786 (pred k=2) | t/prime-order-tie=0.250 (pred k/h=0.250)
+[yield] k=2 m=3 U=16 |F|=64 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=3.9500 (mean 3.9472) x-same-base=15.2167 (mean 15.0923) random-2U=1.8833 (mean 1.9736) | bundles x/t=3.852 (pred k^(m-1)=4) | t/random=2.097 (pred k=2) | t/prime-order-tie=0.250 (pred k/h=0.250)
+[yield] k=4 m=2 U=16 |F|=128 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=0.5833 (mean 0.6966) x-same-base=2.2667 (mean 2.7230) random-2U=0.2333 (mean 0.1741) | bundles x/t=3.886 (pred k^(m-1)=4) | t/random=2.500 (pred k=4) | t/prime-order-tie=0.500 (pred k/h=0.500)
+[yield] k=4 m=3 U=16 |F|=128 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=7.3167 (mean 7.8945) x-same-base=109.8000 (mean 117.9947) random-2U=1.8833 (mean 1.9736) | bundles x/t=15.007 (pred k^(m-1)=16) | t/random=3.885 (pred k=4) | t/prime-order-tie=0.500 (pred k/h=0.500)
+[yield] k=8 m=2 U=16 |F|=256 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=1.5000 (mean 1.3931) x-same-base=11.4500 (mean 10.8496) random-2U=0.2333 (mean 0.1741) | bundles x/t=7.633 (pred k^(m-1)=8) | t/random=6.429 (pred k=8) | t/prime-order-tie=1.000 (pred k/h=1.000)
+[yield] k=8 m=3 U=16 |F|=256 (16 t-values) |phi(F)|=32 targets=60 | relations/target: t=15.7333 (mean 15.7889) x-same-base=929.2333 (mean 933.0660) random-2U=1.8833 (mean 1.9736) | bundles x/t=59.061 (pred k^(m-1)=64) | t/random=8.354 (pred k=8) | t/prime-order-tie=1.000 (pred k/h=1.000)

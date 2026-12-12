@@ -1,0 +1,10 @@
+#Reduced Groebner basis data
+#---
+#field characteristic: 2003
+#variable order:       x1, x2, x3
+#monomial order:       graded reverse lexicographical
+#length of basis:      3 elements sorted by increasing leading monomials
+#---
+[1*x2^1+1994,
+1*x1^1+727*x3^1+382,
+1*x3^2+1938*x3^1+784]:

@@ -1,0 +1,9 @@
+=== k=3 p=307 E: y^2 = x^3 + x + 3 #E=297 : fitted target WC { a: 0, b: 182, c: 157 } ; images off target = 0 of 294 (2 kernel points skipped) ; #E'=297 (point-count identity: true)
+[odd] k=3 quotient map homomorphism on 900 pairs: true
+[fibre:odd k=3] generic_fibres=49 (size 6) ramified=0 pairs_checked=1225 mismatches=0 |obs|_histogram={1: 49, 2: 1176} 
+=== k=5 p=307 E: y^2 = x^3 + x + 7 #E=310 : fitted target WC { a: 0, b: 193, c: 267 } ; images off target = 0 of 305 (4 kernel points skipped) ; #E'=310 (point-count identity: true)
+[odd] k=5 quotient map homomorphism on 900 pairs: true
+[fibre:odd k=5] generic_fibres=30 (size 10) ramified=1 pairs_checked=465 mismatches=0 |obs|_histogram={1: 30, 2: 435} 
+=== k=7 p=307 E: y^2 = x^3 + x + 1 #E=301 : fitted target WC { a: 0, b: 94, c: 33 } ; images off target = 0 of 294 (6 kernel points skipped) ; #E'=301 (point-count identity: true)
+[odd] k=7 quotient map homomorphism on 900 pairs: true
+[fibre:odd k=7] generic_fibres=21 (size 14) ramified=0 pairs_checked=231 mismatches=0 |obs|_histogram={1: 21, 2: 210} 

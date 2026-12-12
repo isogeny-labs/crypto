@@ -1,0 +1,1 @@
+Raw msolve inputs/outputs and logs for all 78 special-j cells are retained in the local workstream directory (11 MB); this package carries the plan, sources, per-cell results.jsonl, summary tables and the fold/Möbius receipts.

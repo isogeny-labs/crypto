@@ -1,0 +1,416 @@
+=== eng.rs — engineering-goal acceptance test (frozen protocol: PLAN.md) ===
+m=3, exact integer operation counts; no timing in verdicts. Collection totals = pair-table additions + probe additions + probe lookups + emitted relation assemblies (target-generation additions reported separately; base generation and rank certification excluded, per largeprime convention).
+[reg] toyA p=2003 Y^2=X^3+1962X^2+78X: |E|=1964 h=k=4 l=491 (N=k*l=1964)
+[reg] toyB p=3001 Edwards d=76: |E|=3032 h=k=8 l=379 (N=k*l=3032)
+[reg] deployed-model p=1887437 Edwards d=190 (Ed25519-type): |E|=1887976 h=k=8 l=235997 (N=k*l=1887976)
+[reg] controlA p=409 y^2=x^3+21 (l'=379): |E|=379 h=k=1 l=379 (N=k*l=379)
+[reg] controlB p=236407 y^2=x^3+5 (l'=235789): |E|=235789 h=k=1 l=235789 (N=k*l=235789)
+[reg] controlC p=463 y^2=x^3+3 (l'=487): |E|=487 h=k=1 l=487 (N=k*l=487)
+[P1] toyA p=2003 Y^2=X^3+1962X^2+78X k=4 l=491 N=1964 U=16 2U=32 targets=60 | rel/target t=12.4500 (exact mean 12.1874, z=0.53) random=2.8167 (exact mean 3.0468, z=-1.22) | obs t/random=4.420 (exact-mean ratio = k = 4)
+[P1 verdict] toyA p=2003 Y^2=X^3+1962X^2+78X spread: |z_t|=0 |z_r|=1 (accept <= 3); exact-mean ratio t/random = 4.0000 vs k = 4 (exact)
+[P1] toyB p=3001 Edwards d=76 k=8 l=379 N=3032 U=16 2U=32 targets=60 | rel/target t=16.4167 (exact mean 15.7889, z=1.02) random=1.5667 (exact mean 1.9736, z=-2.46) | obs t/random=10.479 (exact-mean ratio = k = 8)
+[P1 verdict] toyB p=3001 Edwards d=76 spread: |z_t|=1 |z_r|=2 (accept <= 3); exact-mean ratio t/random = 8.0000 vs k = 8 (exact)
+[P1] deployed-model p=1887437 Edwards d=190 (Ed25519-type) k=8 l=235997 N=1887976 U=142 2U=284 targets=60 | rel/target t=18.2500 (exact mean 16.3483, z=0.75) random=1.7167 (exact mean 2.0435, z=-2.43) | obs t/random=10.631 (exact-mean ratio = k = 8)
+[P1 verdict] deployed-model p=1887437 Edwards d=190 (Ed25519-type) spread: |z_t|=0 |z_r|=2 (accept <= 3); exact-mean ratio t/random = 8.0000 vs k = 8 (exact)
+[P2] toyA k=4 U=8 naive base 64 -> 2080 entries; t-arm base 16 -> 136 entries; ratio 15.2941 (pred k^2 = 16)
+[P2] toyA k=4 U=16 naive base 128 -> 8256 entries; t-arm base 32 -> 528 entries; ratio 15.6364 (pred k^2 = 16)
+[P2] toyA k=4 U=32 naive base 256 -> 32896 entries; t-arm base 64 -> 2080 entries; ratio 15.8154 (pred k^2 = 16)
+[P2] toyA k=4 U=64 naive base 512 -> 131328 entries; t-arm base 128 -> 8256 entries; ratio 15.9070 (pred k^2 = 16)
+[P2] toyA k=4 U=128 naive base 1024 -> 524800 entries; t-arm base 256 -> 32896 entries; ratio 15.9533 (pred k^2 = 16)
+[P2 verdict] toyA k=4 largest-U ratio 15.9533 vs k^2 = 16 (dev -0.29%, accept <= 10%); finite-U ratio = k(2kU+1)/(2U+1) -> k^2
+[P2] toyB/deployed k=8 U=8 naive base 128 -> 8256 entries; t-arm base 16 -> 136 entries; ratio 60.7059 (pred k^2 = 64)
+[P2] toyB/deployed k=8 U=16 naive base 256 -> 32896 entries; t-arm base 32 -> 528 entries; ratio 62.3030 (pred k^2 = 64)
+[P2] toyB/deployed k=8 U=32 naive base 512 -> 131328 entries; t-arm base 64 -> 2080 entries; ratio 63.1385 (pred k^2 = 64)
+[P2] toyB/deployed k=8 U=64 naive base 1024 -> 524800 entries; t-arm base 128 -> 8256 entries; ratio 63.5659 (pred k^2 = 64)
+[P2] toyB/deployed k=8 U=128 naive base 2048 -> 2098176 entries; t-arm base 256 -> 32896 entries; ratio 63.7821 (pred k^2 = 64)
+[P2 verdict] toyB/deployed k=8 largest-U ratio 63.7821 vs k^2 = 64 (dev -0.34%, accept <= 10%); finite-U ratio = k(2kU+1)/(2U+1) -> k^2
+[P3] toyA k=4 m=3 U=8 m=3 naive Bezout 131072 vs t-arm 2048; ratio = k^m = 64 (exact integer 64)
+[P3] toyA k=4 m=3 U=16 m=3 naive Bezout 1048576 vs t-arm 16384; ratio = k^m = 64 (exact integer 64)
+[P3] toyA k=4 m=3 U=32 m=3 naive Bezout 8388608 vs t-arm 131072; ratio = k^m = 64 (exact integer 64)
+[P3] toyA k=4 m=3 U=64 m=3 naive Bezout 67108864 vs t-arm 1048576; ratio = k^m = 64 (exact integer 64)
+[P3] toyA k=4 m=3 U=128 m=3 naive Bezout 536870912 vs t-arm 8388608; ratio = k^m = 64 (exact integer 64)
+[P3 verdict] toyA k=4 m=3 Bezout ratio = k^m = 64 exactly at every U (accept = k^m = 64)
+[P3] toyB/deployed k=8 m=3 U=8 m=3 naive Bezout 1048576 vs t-arm 2048; ratio = k^m = 512 (exact integer 512)
+[P3] toyB/deployed k=8 m=3 U=16 m=3 naive Bezout 8388608 vs t-arm 16384; ratio = k^m = 512 (exact integer 512)
+[P3] toyB/deployed k=8 m=3 U=32 m=3 naive Bezout 67108864 vs t-arm 131072; ratio = k^m = 512 (exact integer 512)
+[P3] toyB/deployed k=8 m=3 U=64 m=3 naive Bezout 536870912 vs t-arm 1048576; ratio = k^m = 512 (exact integer 512)
+[P3] toyB/deployed k=8 m=3 U=128 m=3 naive Bezout 4294967296 vs t-arm 8388608; ratio = k^m = 512 (exact integer 512)
+[P3 verdict] toyB/deployed k=8 m=3 Bezout ratio = k^m = 512 exactly at every U (accept = k^m = 512)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=8 arm=naive base=8 R=8: exact pred total=2132 targets=131; empirical mean total=2732.0
+  seed0 naive: targets=106 pair_adds=36 probe_adds=848 probe_looks=848 rels=8 target_adds=1622 total=1740 table_entries=36 (formal pairs 36; complete=true)
+  seed1 naive: targets=160 pair_adds=36 probe_adds=1280 probe_looks=1280 rels=8 target_adds=2500 total=2604 table_entries=36 (formal pairs 36; complete=true)
+  seed2 naive: targets=238 pair_adds=36 probe_adds=1904 probe_looks=1904 rels=8 target_adds=3674 total=3852 table_entries=36 (formal pairs 36; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=8 arm=t base=2 R=2: exact pred total=987 targets=246; empirical mean total=697.0
+  seed0 t: targets=129 pair_adds=3 probe_adds=258 probe_looks=258 rels=2 target_adds=1609 total=521 table_entries=3 (formal pairs 3; complete=true)
+  seed1 t: targets=320 pair_adds=3 probe_adds=640 probe_looks=640 rels=2 target_adds=3951 total=1285 table_entries=3 (formal pairs 3; complete=true)
+  seed2 t: targets=70 pair_adds=3 probe_adds=140 probe_looks=140 rels=2 target_adds=879 total=285 table_entries=3 (formal pairs 3; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=16 arm=naive base=16 R=16: exact pred total=1384 targets=39; empirical mean total=1645.7
+  seed0 naive: targets=40 pair_adds=136 probe_adds=640 probe_looks=640 rels=16 target_adds=606 total=1432 table_entries=136 (formal pairs 136; complete=true)
+  seed1 naive: targets=54 pair_adds=136 probe_adds=864 probe_looks=864 rels=17 target_adds=859 total=1881 table_entries=136 (formal pairs 136; complete=true)
+  seed2 naive: targets=46 pair_adds=136 probe_adds=736 probe_looks=736 rels=16 target_adds=706 total=1624 table_entries=136 (formal pairs 136; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=16 arm=t base=4 R=4: exact pred total=802 targets=99; empirical mean total=1086.0
+  seed0 t: targets=129 pair_adds=10 probe_adds=516 probe_looks=516 rels=4 target_adds=1609 total=1046 table_entries=10 (formal pairs 10; complete=true)
+  seed1 t: targets=203 pair_adds=10 probe_adds=812 probe_looks=812 rels=4 target_adds=2492 total=1638 table_entries=10 (formal pairs 10; complete=true)
+  seed2 t: targets=70 pair_adds=10 probe_adds=280 probe_looks=280 rels=4 target_adds=879 total=574 table_entries=10 (formal pairs 10; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=24 arm=naive base=24 R=24: exact pred total=1212 targets=19; empirical mean total=1332.7
+  seed0 naive: targets=23 pair_adds=300 probe_adds=552 probe_looks=552 rels=26 target_adds=340 total=1430 table_entries=300 (formal pairs 300; complete=true)
+  seed1 naive: targets=21 pair_adds=300 probe_adds=504 probe_looks=504 rels=24 target_adds=331 total=1332 table_entries=300 (formal pairs 300; complete=true)
+  seed2 naive: targets=19 pair_adds=300 probe_adds=456 probe_looks=456 rels=24 target_adds=308 total=1236 table_entries=300 (formal pairs 300; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=24 arm=t base=6 R=6: exact pred total=657 targets=53; empirical mean total=623.0
+  seed0 t: targets=43 pair_adds=21 probe_adds=258 probe_looks=258 rels=6 target_adds=549 total=543 table_entries=21 (formal pairs 21; complete=true)
+  seed1 t: targets=74 pair_adds=21 probe_adds=444 probe_looks=444 rels=6 target_adds=917 total=915 table_entries=21 (formal pairs 21; complete=true)
+  seed2 t: targets=32 pair_adds=21 probe_adds=192 probe_looks=192 rels=6 target_adds=396 total=411 table_entries=21 (formal pairs 21; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=32 arm=naive base=32 R=32: exact pred total=1232 targets=11; empirical mean total=1245.3
+  seed0 naive: targets=11 pair_adds=528 probe_adds=352 probe_looks=352 rels=33 target_adds=166 total=1265 table_entries=528 (formal pairs 528; complete=true)
+  seed1 naive: targets=13 pair_adds=528 probe_adds=416 probe_looks=416 rels=35 target_adds=200 total=1395 table_entries=528 (formal pairs 528; complete=true)
+  seed2 naive: targets=8 pair_adds=528 probe_adds=256 probe_looks=256 rels=36 target_adds=132 total=1076 table_entries=528 (formal pairs 528; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=32 arm=t base=8 R=8: exact pred total=564 targets=33; empirical mean total=428.0
+  seed0 t: targets=24 pair_adds=36 probe_adds=192 probe_looks=192 rels=8 target_adds=316 total=428 table_entries=36 (formal pairs 36; complete=true)
+  seed1 t: targets=24 pair_adds=36 probe_adds=192 probe_looks=192 rels=8 target_adds=283 total=428 table_entries=36 (formal pairs 36; complete=true)
+  seed2 t: targets=24 pair_adds=36 probe_adds=192 probe_looks=192 rels=8 target_adds=303 total=428 table_entries=36 (formal pairs 36; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=48 arm=naive base=48 R=48: exact pred total=1656 targets=5; empirical mean total=1706.3
+  seed0 naive: targets=5 pair_adds=1176 probe_adds=240 probe_looks=240 rels=48 target_adds=77 total=1704 table_entries=1176 (formal pairs 1176; complete=true)
+  seed1 naive: targets=5 pair_adds=1176 probe_adds=240 probe_looks=240 rels=52 target_adds=81 total=1708 table_entries=1175 (formal pairs 1176; complete=true)
+  seed2 naive: targets=5 pair_adds=1176 probe_adds=240 probe_looks=240 rels=51 target_adds=82 total=1707 table_entries=1176 (formal pairs 1176; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=48 arm=t base=12 R=12: exact pred total=486 targets=17; empirical mean total=434.0
+  seed0 t: targets=15 pair_adds=78 probe_adds=180 probe_looks=180 rels=12 target_adds=195 total=450 table_entries=78 (formal pairs 78; complete=true)
+  seed1 t: targets=17 pair_adds=78 probe_adds=204 probe_looks=204 rels=12 target_adds=201 total=498 table_entries=78 (formal pairs 78; complete=true)
+  seed2 t: targets=11 pair_adds=78 probe_adds=132 probe_looks=132 rels=12 target_adds=146 total=354 table_entries=78 (formal pairs 78; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=64 arm=naive base=64 R=64: exact pred total=2464 targets=3; empirical mean total=2579.3
+  seed0 naive: targets=3 pair_adds=2080 probe_adds=192 probe_looks=192 rels=71 target_adds=46 total=2535 table_entries=2080 (formal pairs 2080; complete=true)
+  seed1 naive: targets=4 pair_adds=2080 probe_adds=256 probe_looks=256 rels=81 target_adds=67 total=2673 table_entries=2079 (formal pairs 2080; complete=true)
+  seed2 naive: targets=3 pair_adds=2080 probe_adds=192 probe_looks=192 rels=66 target_adds=50 total=2530 table_entries=2080 (formal pairs 2080; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=64 arm=t base=16 R=16: exact pred total=456 targets=10; empirical mean total=420.3
+  seed0 t: targets=9 pair_adds=136 probe_adds=144 probe_looks=144 rels=18 target_adds=113 total=442 table_entries=136 (formal pairs 136; complete=true)
+  seed1 t: targets=9 pair_adds=136 probe_adds=144 probe_looks=144 rels=16 target_adds=107 total=440 table_entries=136 (formal pairs 136; complete=true)
+  seed2 t: targets=7 pair_adds=136 probe_adds=112 probe_looks=112 rels=19 target_adds=95 total=379 table_entries=136 (formal pairs 136; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=96 arm=naive base=96 R=96: exact pred total=5040 targets=2; empirical mean total=5196.7
+  seed0 naive: targets=2 pair_adds=4656 probe_adds=192 probe_looks=192 rels=160 target_adds=29 total=5200 table_entries=4652 (formal pairs 4656; complete=true)
+  seed1 naive: targets=2 pair_adds=4656 probe_adds=192 probe_looks=192 rels=148 target_adds=30 total=5188 table_entries=4655 (formal pairs 4656; complete=true)
+  seed2 naive: targets=2 pair_adds=4656 probe_adds=192 probe_looks=192 rels=162 target_adds=31 total=5202 table_entries=4656 (formal pairs 4656; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=96 arm=t base=24 R=24: exact pred total=540 targets=5; empirical mean total=549.3
+  seed0 t: targets=4 pair_adds=300 probe_adds=96 probe_looks=96 rels=25 target_adds=48 total=517 table_entries=300 (formal pairs 300; complete=true)
+  seed1 t: targets=6 pair_adds=300 probe_adds=144 probe_looks=144 rels=26 target_adds=74 total=614 table_entries=300 (formal pairs 300; complete=true)
+  seed2 t: targets=4 pair_adds=300 probe_adds=96 probe_looks=96 rels=25 target_adds=56 total=517 table_entries=300 (formal pairs 300; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=128 arm=naive base=128 R=128: exact pred total=8512 targets=1; empirical mean total=8714.3
+  seed0 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=192 target_adds=13 total=8704 table_entries=8249 (formal pairs 8256; complete=true)
+  seed1 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=207 target_adds=16 total=8719 table_entries=8250 (formal pairs 8256; complete=true)
+  seed2 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=208 target_adds=15 total=8720 table_entries=8254 (formal pairs 8256; complete=true)
+[P4] toyA p=2003 Y^2=X^3+1962X^2+78X B=128 arm=t base=32 R=32: exact pred total=720 targets=3; empirical mean total=780.3
+  seed0 t: targets=3 pair_adds=528 probe_adds=96 probe_looks=96 rels=34 target_adds=33 total=754 table_entries=528 (formal pairs 528; complete=true)
+  seed1 t: targets=4 pair_adds=528 probe_adds=128 probe_looks=128 rels=39 target_adds=50 total=823 table_entries=528 (formal pairs 528; complete=true)
+  seed2 t: targets=3 pair_adds=528 probe_adds=96 probe_looks=96 rels=44 target_adds=42 total=764 table_entries=528 (formal pairs 528; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=16 arm=naive base=16 R=16: exact pred total=2056 targets=60; empirical mean total=2552.7
+  seed0 naive: targets=46 pair_adds=136 probe_adds=736 probe_looks=736 rels=17 target_adds=737 total=1625 table_entries=136 (formal pairs 136; complete=true)
+  seed1 naive: targets=85 pair_adds=136 probe_adds=1360 probe_looks=1360 rels=16 target_adds=1391 total=2872 table_entries=136 (formal pairs 136; complete=true)
+  seed2 naive: targets=94 pair_adds=136 probe_adds=1504 probe_looks=1504 rels=17 target_adds=1503 total=3161 table_entries=136 (formal pairs 136; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=16 arm=t base=2 R=2: exact pred total=763 targets=190; empirical mean total=1121.0
+  seed0 t: targets=353 pair_adds=3 probe_adds=706 probe_looks=706 rels=2 target_adds=4207 total=1417 table_entries=3 (formal pairs 3; complete=true)
+  seed1 t: targets=234 pair_adds=3 probe_adds=468 probe_looks=468 rels=2 target_adds=2741 total=941 table_entries=3 (formal pairs 3; complete=true)
+  seed2 t: targets=250 pair_adds=3 probe_adds=500 probe_looks=500 rels=2 target_adds=2882 total=1005 table_entries=3 (formal pairs 3; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=32 arm=naive base=32 R=32: exact pred total=1616 targets=17; empirical mean total=1413.7
+  seed0 naive: targets=11 pair_adds=528 probe_adds=352 probe_looks=352 rels=33 target_adds=171 total=1265 table_entries=528 (formal pairs 528; complete=true)
+  seed1 naive: targets=14 pair_adds=528 probe_adds=448 probe_looks=448 rels=32 target_adds=226 total=1456 table_entries=528 (formal pairs 528; complete=true)
+  seed2 naive: targets=15 pair_adds=528 probe_adds=480 probe_looks=480 rels=32 target_adds=243 total=1520 table_entries=528 (formal pairs 528; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=32 arm=t base=4 R=4: exact pred total=618 targets=76; empirical mean total=520.7
+  seed0 t: targets=93 pair_adds=10 probe_adds=372 probe_looks=372 rels=4 target_adds=1107 total=758 table_entries=10 (formal pairs 10; complete=true)
+  seed1 t: targets=61 pair_adds=10 probe_adds=244 probe_looks=244 rels=4 target_adds=698 total=502 table_entries=10 (formal pairs 10; complete=true)
+  seed2 t: targets=36 pair_adds=10 probe_adds=144 probe_looks=144 rels=4 target_adds=419 total=302 table_entries=10 (formal pairs 10; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=48 arm=naive base=48 R=48: exact pred total=1944 targets=8; empirical mean total=1964.7
+  seed0 naive: targets=7 pair_adds=1176 probe_adds=336 probe_looks=336 rels=51 target_adds=112 total=1899 table_entries=1176 (formal pairs 1176; complete=true)
+  seed1 naive: targets=8 pair_adds=1176 probe_adds=384 probe_looks=384 rels=57 target_adds=119 total=2001 table_entries=1176 (formal pairs 1176; complete=true)
+  seed2 naive: targets=8 pair_adds=1176 probe_adds=384 probe_looks=384 rels=50 target_adds=125 total=1994 table_entries=1176 (formal pairs 1176; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=48 arm=t base=6 R=6: exact pred total=513 targets=41; empirical mean total=595.0
+  seed0 t: targets=61 pair_adds=21 probe_adds=366 probe_looks=366 rels=6 target_adds=718 total=759 table_entries=21 (formal pairs 21; complete=true)
+  seed1 t: targets=50 pair_adds=21 probe_adds=300 probe_looks=300 rels=6 target_adds=558 total=627 table_entries=21 (formal pairs 21; complete=true)
+  seed2 t: targets=31 pair_adds=21 probe_adds=186 probe_looks=186 rels=6 target_adds=362 total=399 table_entries=21 (formal pairs 21; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=64 arm=naive base=64 R=64: exact pred total=2720 targets=5; empirical mean total=2744.7
+  seed0 naive: targets=4 pair_adds=2080 probe_adds=256 probe_looks=256 rels=65 target_adds=63 total=2657 table_entries=2079 (formal pairs 2080; complete=true)
+  seed1 naive: targets=5 pair_adds=2080 probe_adds=320 probe_looks=320 rels=71 target_adds=75 total=2791 table_entries=2080 (formal pairs 2080; complete=true)
+  seed2 naive: targets=5 pair_adds=2080 probe_adds=320 probe_looks=320 rels=66 target_adds=77 total=2786 table_entries=2079 (formal pairs 2080; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=64 arm=t base=8 R=8: exact pred total=452 targets=26; empirical mean total=524.3
+  seed0 t: targets=40 pair_adds=36 probe_adds=320 probe_looks=320 rels=8 target_adds=474 total=684 table_entries=36 (formal pairs 36; complete=true)
+  seed1 t: targets=25 pair_adds=36 probe_adds=200 probe_looks=200 rels=8 target_adds=287 total=444 table_entries=36 (formal pairs 36; complete=true)
+  seed2 t: targets=25 pair_adds=36 probe_adds=200 probe_looks=200 rels=9 target_adds=290 total=445 table_entries=36 (formal pairs 36; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=96 arm=naive base=96 R=96: exact pred total=5040 targets=2; empirical mean total=5149.3
+  seed0 naive: targets=2 pair_adds=4656 probe_adds=192 probe_looks=192 rels=113 target_adds=30 total=5153 table_entries=4652 (formal pairs 4656; complete=true)
+  seed1 naive: targets=2 pair_adds=4656 probe_adds=192 probe_looks=192 rels=111 target_adds=35 total=5151 table_entries=4656 (formal pairs 4656; complete=true)
+  seed2 naive: targets=2 pair_adds=4656 probe_adds=192 probe_looks=192 rels=104 target_adds=29 total=5144 table_entries=4654 (formal pairs 4656; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=96 arm=t base=12 R=12: exact pred total=390 targets=13; empirical mean total=450.3
+  seed0 t: targets=15 pair_adds=78 probe_adds=180 probe_looks=180 rels=13 target_adds=171 total=451 table_entries=78 (formal pairs 78; complete=true)
+  seed1 t: targets=15 pair_adds=78 probe_adds=180 probe_looks=180 rels=12 target_adds=170 total=450 table_entries=78 (formal pairs 78; complete=true)
+  seed2 t: targets=15 pair_adds=78 probe_adds=180 probe_looks=180 rels=12 target_adds=163 total=450 table_entries=78 (formal pairs 78; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=128 arm=naive base=128 R=128: exact pred total=8768 targets=2; empirical mean total=8763.3
+  seed0 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=134 target_adds=15 total=8646 table_entries=8251 (formal pairs 8256; complete=true)
+  seed1 naive: targets=2 pair_adds=8256 probe_adds=256 probe_looks=256 rels=236 target_adds=35 total=9004 table_entries=8254 (formal pairs 8256; complete=true)
+  seed2 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=128 target_adds=17 total=8640 table_entries=8254 (formal pairs 8256; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=128 arm=t base=16 R=16: exact pred total=392 targets=8; empirical mean total=419.7
+  seed0 t: targets=7 pair_adds=136 probe_adds=112 probe_looks=112 rels=16 target_adds=74 total=376 table_entries=136 (formal pairs 136; complete=true)
+  seed1 t: targets=9 pair_adds=136 probe_adds=144 probe_looks=144 rels=19 target_adds=102 total=443 table_entries=136 (formal pairs 136; complete=true)
+  seed2 t: targets=9 pair_adds=136 probe_adds=144 probe_looks=144 rels=16 target_adds=99 total=440 table_entries=136 (formal pairs 136; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=192 arm=naive base=192 R=192: exact pred total=18912 targets=1; empirical mean total=19315.3
+  seed0 naive: targets=1 pair_adds=18528 probe_adds=192 probe_looks=192 rels=399 target_adds=15 total=19311 table_entries=18522 (formal pairs 18528; complete=true)
+  seed1 naive: targets=1 pair_adds=18528 probe_adds=192 probe_looks=192 rels=429 target_adds=17 total=19341 table_entries=18522 (formal pairs 18528; complete=true)
+  seed2 naive: targets=1 pair_adds=18528 probe_adds=192 probe_looks=192 rels=382 target_adds=17 total=19294 table_entries=18521 (formal pairs 18528; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=192 arm=t base=24 R=24: exact pred total=492 targets=4; empirical mean total=521.0
+  seed0 t: targets=4 pair_adds=300 probe_adds=96 probe_looks=96 rels=31 target_adds=46 total=523 table_entries=298 (formal pairs 300; complete=true)
+  seed1 t: targets=4 pair_adds=300 probe_adds=96 probe_looks=96 rels=31 target_adds=52 total=523 table_entries=299 (formal pairs 300; complete=true)
+  seed2 t: targets=4 pair_adds=300 probe_adds=96 probe_looks=96 rels=25 target_adds=45 total=517 table_entries=299 (formal pairs 300; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=256 arm=naive base=256 R=256: exact pred total=33408 targets=1; empirical mean total=34347.0
+  seed0 naive: targets=1 pair_adds=32896 probe_adds=256 probe_looks=256 rels=918 target_adds=15 total=34326 table_entries=32884 (formal pairs 32896; complete=true)
+  seed1 naive: targets=1 pair_adds=32896 probe_adds=256 probe_looks=256 rels=970 target_adds=17 total=34378 table_entries=32886 (formal pairs 32896; complete=true)
+  seed2 naive: targets=1 pair_adds=32896 probe_adds=256 probe_looks=256 rels=929 target_adds=17 total=34337 table_entries=32884 (formal pairs 32896; complete=true)
+[P4] toyB p=3001 Edwards d=76 B=256 arm=t base=32 R=32: exact pred total=720 targets=3; empirical mean total=737.3
+  seed0 t: targets=2 pair_adds=528 probe_adds=64 probe_looks=64 rels=33 target_adds=21 total=689 table_entries=526 (formal pairs 528; complete=true)
+  seed1 t: targets=3 pair_adds=528 probe_adds=96 probe_looks=96 rels=38 target_adds=40 total=758 table_entries=527 (formal pairs 528; complete=true)
+  seed2 t: targets=3 pair_adds=528 probe_adds=96 probe_looks=96 rels=45 target_adds=34 total=765 table_entries=527 (formal pairs 528; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=64 arm=naive base=64 R=64: exact pred total=340128 targets=2641; empirical mean total=353802.7
+  seed0 naive: targets=2454 pair_adds=2080 probe_adds=157056 probe_looks=157056 rels=64 target_adds=74204 total=316256 table_entries=2080 (formal pairs 2080; complete=true)
+  seed1 naive: targets=3008 pair_adds=2080 probe_adds=192512 probe_looks=192512 rels=64 target_adds=90935 total=387168 table_entries=2080 (formal pairs 2080; complete=true)
+  seed2 naive: targets=2780 pair_adds=2080 probe_adds=177920 probe_looks=177920 rels=64 target_adds=83806 total=357984 table_entries=2080 (formal pairs 2080; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=64 arm=t base=8 R=8: exact pred total=251780 targets=15734; empirical mean total=245233.3
+  seed0 t: targets=15064 pair_adds=36 probe_adds=120512 probe_looks=120512 rels=8 target_adds=386876 total=241068 table_entries=36 (formal pairs 36; complete=true)
+  seed1 t: targets=14385 pair_adds=36 probe_adds=115080 probe_looks=115080 rels=8 target_adds=369350 total=230204 table_entries=36 (formal pairs 36; complete=true)
+  seed2 t: targets=16524 pair_adds=36 probe_adds=132192 probe_looks=132192 rels=8 target_adds=424531 total=264428 table_entries=36 (formal pairs 36; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=128 arm=naive base=128 R=128: exact pred total=181312 targets=676; empirical mean total=196288.0
+  seed0 naive: targets=689 pair_adds=8256 probe_adds=88192 probe_looks=88192 rels=128 target_adds=20926 total=184768 table_entries=8256 (formal pairs 8256; complete=true)
+  seed1 naive: targets=743 pair_adds=8256 probe_adds=95104 probe_looks=95104 rels=128 target_adds=22528 total=198592 table_entries=8256 (formal pairs 8256; complete=true)
+  seed2 naive: targets=770 pair_adds=8256 probe_adds=98560 probe_looks=98560 rels=128 target_adds=23195 total=205504 table_entries=8256 (formal pairs 8256; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=128 arm=t base=16 R=16: exact pred total=148232 targets=4628; empirical mean total=154221.3
+  seed0 t: targets=5250 pair_adds=136 probe_adds=84000 probe_looks=84000 rels=16 target_adds=135018 total=168152 table_entries=136 (formal pairs 136; complete=true)
+  seed1 t: targets=3140 pair_adds=136 probe_adds=50240 probe_looks=50240 rels=16 target_adds=80915 total=100632 table_entries=136 (formal pairs 136; complete=true)
+  seed2 t: targets=6054 pair_adds=136 probe_adds=96864 probe_looks=96864 rels=16 target_adds=155356 total=193880 table_entries=136 (formal pairs 136; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=192 arm=naive base=192 R=192: exact pred total=134880 targets=303; empirical mean total=148384.3
+  seed0 naive: targets=300 pair_adds=18528 probe_adds=57600 probe_looks=57600 rels=192 target_adds=9114 total=133920 table_entries=18528 (formal pairs 18528; complete=true)
+  seed1 naive: targets=380 pair_adds=18528 probe_adds=72960 probe_looks=72960 rels=192 target_adds=11528 total=164640 table_entries=18528 (formal pairs 18528; complete=true)
+  seed2 naive: targets=333 pair_adds=18528 probe_adds=63936 probe_looks=63936 rels=193 target_adds=10033 total=146593 table_entries=18528 (formal pairs 18528; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=192 arm=t base=24 R=24: exact pred total=104892 targets=2179; empirical mean total=116836.0
+  seed0 t: targets=2412 pair_adds=300 probe_adds=57888 probe_looks=57888 rels=24 target_adds=61990 total=116100 table_entries=300 (formal pairs 300; complete=true)
+  seed1 t: targets=2084 pair_adds=300 probe_adds=50016 probe_looks=50016 rels=24 target_adds=53730 total=100356 table_entries=300 (formal pairs 300; complete=true)
+  seed2 t: targets=2786 pair_adds=300 probe_adds=66864 probe_looks=66864 rels=24 target_adds=71252 total=134052 table_entries=300 (formal pairs 300; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=224 arm=naive base=224 R=224: exact pred total=125104 targets=223; empirical mean total=140410.7
+  seed0 naive: targets=237 pair_adds=25200 probe_adds=53088 probe_looks=53088 rels=224 target_adds=7189 total=131600 table_entries=25200 (formal pairs 25200; complete=true)
+  seed1 naive: targets=281 pair_adds=25200 probe_adds=62944 probe_looks=62944 rels=224 target_adds=8500 total=151312 table_entries=25200 (formal pairs 25200; complete=true)
+  seed2 naive: targets=252 pair_adds=25200 probe_adds=56448 probe_looks=56448 rels=224 target_adds=7553 total=138320 table_entries=25200 (formal pairs 25200; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=224 arm=t base=28 R=28: exact pred total=91574 targets=1628; empirical mean total=95466.0
+  seed0 t: targets=1375 pair_adds=406 probe_adds=38500 probe_looks=38500 rels=28 target_adds=35348 total=77434 table_entries=406 (formal pairs 406; complete=true)
+  seed1 t: targets=1851 pair_adds=406 probe_adds=51828 probe_looks=51828 rels=28 target_adds=47689 total=104090 table_entries=406 (formal pairs 406; complete=true)
+  seed2 t: targets=1865 pair_adds=406 probe_adds=52220 probe_looks=52220 rels=28 target_adds=47704 total=104874 table_entries=406 (formal pairs 406; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=256 arm=naive base=256 R=256: exact pred total=120448 targets=171; empirical mean total=130602.7
+  seed0 naive: targets=178 pair_adds=32896 probe_adds=45568 probe_looks=45568 rels=256 target_adds=5394 total=124288 table_entries=32896 (formal pairs 32896; complete=true)
+  seed1 naive: targets=217 pair_adds=32896 probe_adds=55552 probe_looks=55552 rels=256 target_adds=6578 total=144256 table_entries=32896 (formal pairs 32896; complete=true)
+  seed2 naive: targets=176 pair_adds=32896 probe_adds=45056 probe_looks=45056 rels=256 target_adds=5251 total=123264 table_entries=32896 (formal pairs 32896; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=256 arm=t base=32 R=32: exact pred total=81360 targets=1263; empirical mean total=88261.3
+  seed0 t: targets=1273 pair_adds=528 probe_adds=40736 probe_looks=40736 rels=32 target_adds=32700 total=82032 table_entries=528 (formal pairs 528; complete=true)
+  seed1 t: targets=1279 pair_adds=528 probe_adds=40928 probe_looks=40928 rels=32 target_adds=32899 total=82416 table_entries=528 (formal pairs 528; complete=true)
+  seed2 t: targets=1559 pair_adds=528 probe_adds=49888 probe_looks=49888 rels=32 target_adds=39897 total=100336 table_entries=528 (formal pairs 528; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=288 arm=naive base=288 R=288: exact pred total=119952 targets=136; empirical mean total=124274.0
+  seed0 naive: targets=135 pair_adds=41616 probe_adds=38880 probe_looks=38880 rels=290 target_adds=4083 total=119666 table_entries=41616 (formal pairs 41616; complete=true)
+  seed1 naive: targets=151 pair_adds=41616 probe_adds=43488 probe_looks=43488 rels=288 target_adds=4539 total=128880 table_entries=41616 (formal pairs 41616; complete=true)
+  seed2 naive: targets=143 pair_adds=41616 probe_adds=41184 probe_looks=41184 rels=292 target_adds=4291 total=124276 table_entries=41616 (formal pairs 41616; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=288 arm=t base=36 R=36: exact pred total=73242 targets=1008; empirical mean total=70830.0
+  seed0 t: targets=1036 pair_adds=666 probe_adds=37296 probe_looks=37296 rels=36 target_adds=26587 total=75294 table_entries=666 (formal pairs 666; complete=true)
+  seed1 t: targets=995 pair_adds=666 probe_adds=35820 probe_looks=35820 rels=36 target_adds=25618 total=72342 table_entries=666 (formal pairs 666; complete=true)
+  seed2 t: targets=891 pair_adds=666 probe_adds=32076 probe_looks=32076 rels=36 target_adds=22803 total=64854 table_entries=666 (formal pairs 666; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=320 arm=naive base=320 R=320: exact pred total=121760 targets=110; empirical mean total=126774.0
+  seed0 naive: targets=112 pair_adds=51360 probe_adds=35840 probe_looks=35840 rels=321 target_adds=3393 total=123361 table_entries=51360 (formal pairs 51360; complete=true)
+  seed1 naive: targets=124 pair_adds=51360 probe_adds=39680 probe_looks=39680 rels=321 target_adds=3737 total=131041 table_entries=51360 (formal pairs 51360; complete=true)
+  seed2 naive: targets=116 pair_adds=51360 probe_adds=37120 probe_looks=37120 rels=320 target_adds=3485 total=125920 table_entries=51360 (formal pairs 51360; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=320 arm=t base=40 R=40: exact pred total=66660 targets=823; empirical mean total=69206.7
+  seed0 t: targets=867 pair_adds=820 probe_adds=34680 probe_looks=34680 rels=40 target_adds=22255 total=70220 table_entries=820 (formal pairs 820; complete=true)
+  seed1 t: targets=824 pair_adds=820 probe_adds=32960 probe_looks=32960 rels=40 target_adds=21232 total=66780 table_entries=820 (formal pairs 820; complete=true)
+  seed2 t: targets=872 pair_adds=820 probe_adds=34880 probe_looks=34880 rels=40 target_adds=22316 total=70620 table_entries=820 (formal pairs 820; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=384 arm=naive base=384 R=384: exact pred total=133056 targets=77; empirical mean total=134723.0
+  seed0 naive: targets=79 pair_adds=73920 probe_adds=30336 probe_looks=30336 rels=388 target_adds=2383 total=134980 table_entries=73920 (formal pairs 73920; complete=true)
+  seed1 naive: targets=78 pair_adds=73920 probe_adds=29952 probe_looks=29952 rels=388 target_adds=2390 total=134212 table_entries=73920 (formal pairs 73920; complete=true)
+  seed2 naive: targets=79 pair_adds=73920 probe_adds=30336 probe_looks=30336 rels=385 target_adds=2353 total=134977 table_entries=73920 (formal pairs 73920; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=384 arm=t base=48 R=48: exact pred total=56664 targets=578; empirical mean total=54184.0
+  seed0 t: targets=583 pair_adds=1176 probe_adds=27984 probe_looks=27984 rels=48 target_adds=14960 total=57192 table_entries=1176 (formal pairs 1176; complete=true)
+  seed1 t: targets=567 pair_adds=1176 probe_adds=27216 probe_looks=27216 rels=48 target_adds=14687 total=55656 table_entries=1176 (formal pairs 1176; complete=true)
+  seed2 t: targets=505 pair_adds=1176 probe_adds=24240 probe_looks=24240 rels=48 target_adds=12990 total=49704 table_entries=1176 (formal pairs 1176; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=512 arm=naive base=512 R=512: exact pred total=175360 targets=43; empirical mean total=177242.0
+  seed0 naive: targets=43 pair_adds=131328 probe_adds=22016 probe_looks=22016 rels=513 target_adds=1313 total=175873 table_entries=131328 (formal pairs 131328; complete=true)
+  seed1 naive: targets=46 pair_adds=131328 probe_adds=23552 probe_looks=23552 rels=518 target_adds=1407 total=178950 table_entries=131327 (formal pairs 131328; complete=true)
+  seed2 naive: targets=44 pair_adds=131328 probe_adds=22528 probe_looks=22528 rels=519 target_adds=1297 total=176903 table_entries=131328 (formal pairs 131328; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=512 arm=t base=64 R=64: exact pred total=44448 targets=331; empirical mean total=42592.7
+  seed0 t: targets=347 pair_adds=2080 probe_adds=22208 probe_looks=22208 rels=65 target_adds=8882 total=46561 table_entries=2080 (formal pairs 2080; complete=true)
+  seed1 t: targets=268 pair_adds=2080 probe_adds=17152 probe_looks=17152 rels=65 target_adds=6957 total=36449 table_entries=2080 (formal pairs 2080; complete=true)
+  seed2 t: targets=333 pair_adds=2080 probe_adds=21312 probe_looks=21312 rels=64 target_adds=8613 total=44768 table_entries=2080 (formal pairs 2080; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=768 arm=naive base=768 R=768: exact pred total=326016 targets=20; empirical mean total=325259.7
+  seed0 naive: targets=18 pair_adds=295296 probe_adds=13824 probe_looks=13824 rels=782 target_adds=557 total=323726 table_entries=295296 (formal pairs 295296; complete=true)
+  seed1 naive: targets=20 pair_adds=295296 probe_adds=15360 probe_looks=15360 rels=787 target_adds=621 total=326803 table_entries=295295 (formal pairs 295296; complete=true)
+  seed2 naive: targets=19 pair_adds=295296 probe_adds=14592 probe_looks=14592 rels=770 target_adds=557 total=325250 table_entries=295296 (formal pairs 295296; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=768 arm=t base=96 R=96: exact pred total=33264 targets=149; empirical mean total=32080.3
+  seed0 t: targets=127 pair_adds=4656 probe_adds=12192 probe_looks=12192 rels=96 target_adds=3203 total=29136 table_entries=4656 (formal pairs 4656; complete=true)
+  seed1 t: targets=137 pair_adds=4656 probe_adds=13152 probe_looks=13152 rels=97 target_adds=3523 total=31057 table_entries=4656 (formal pairs 4656; complete=true)
+  seed2 t: targets=163 pair_adds=4656 probe_adds=15648 probe_looks=15648 rels=96 target_adds=4243 total=36048 table_entries=4656 (formal pairs 4656; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=1024 arm=naive base=1024 R=1024: exact pred total=547328 targets=11; empirical mean total=549095.3
+  seed0 naive: targets=11 pair_adds=524800 probe_adds=11264 probe_looks=11264 rels=1113 target_adds=340 total=548441 table_entries=524800 (formal pairs 524800; complete=true)
+  seed1 naive: targets=12 pair_adds=524800 probe_adds=12288 probe_looks=12288 rels=1079 target_adds=387 total=550455 table_entries=524799 (formal pairs 524800; complete=true)
+  seed2 naive: targets=11 pair_adds=524800 probe_adds=11264 probe_looks=11264 rels=1062 target_adds=325 total=548390 table_entries=524800 (formal pairs 524800; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=1024 arm=t base=128 R=128: exact pred total=30016 targets=85; empirical mean total=31340.7
+  seed0 t: targets=91 pair_adds=8256 probe_adds=11648 probe_looks=11648 rels=129 target_adds=2314 total=31681 table_entries=8256 (formal pairs 8256; complete=true)
+  seed1 t: targets=84 pair_adds=8256 probe_adds=10752 probe_looks=10752 rels=129 target_adds=2185 total=29889 table_entries=8256 (formal pairs 8256; complete=true)
+  seed2 t: targets=94 pair_adds=8256 probe_adds=12032 probe_looks=12032 rels=132 target_adds=2451 total=32452 table_entries=8256 (formal pairs 8256; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=1152 arm=naive base=1152 R=1152: exact pred total=684864 targets=9; empirical mean total=686092.0
+  seed0 naive: targets=9 pair_adds=664128 probe_adds=10368 probe_looks=10368 rels=1283 target_adds=278 total=686147 table_entries=664128 (formal pairs 664128; complete=true)
+  seed1 naive: targets=9 pair_adds=664128 probe_adds=10368 probe_looks=10368 rels=1200 target_adds=288 total=686064 table_entries=664127 (formal pairs 664128; complete=true)
+  seed2 naive: targets=9 pair_adds=664128 probe_adds=10368 probe_looks=10368 rels=1201 target_adds=263 total=686065 table_entries=664128 (formal pairs 664128; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=1152 arm=t base=144 R=144: exact pred total=29736 targets=67; empirical mean total=29880.3
+  seed0 t: targets=64 pair_adds=10440 probe_adds=9216 probe_looks=9216 rels=144 target_adds=1660 total=29016 table_entries=10440 (formal pairs 10440; complete=true)
+  seed1 t: targets=64 pair_adds=10440 probe_adds=9216 probe_looks=9216 rels=144 target_adds=1662 total=29016 table_entries=10440 (formal pairs 10440; complete=true)
+  seed2 t: targets=73 pair_adds=10440 probe_adds=10512 probe_looks=10512 rels=145 target_adds=1891 total=31609 table_entries=10440 (formal pairs 10440; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=1280 arm=naive base=1280 R=1280: exact pred total=837760 targets=7; empirical mean total=839058.0
+  seed0 naive: targets=7 pair_adds=819840 probe_adds=8960 probe_looks=8960 rels=1308 target_adds=212 total=839068 table_entries=819840 (formal pairs 819840; complete=true)
+  seed1 naive: targets=7 pair_adds=819840 probe_adds=8960 probe_looks=8960 rels=1285 target_adds=224 total=839045 table_entries=819839 (formal pairs 819840; complete=true)
+  seed2 naive: targets=7 pair_adds=819840 probe_adds=8960 probe_looks=8960 rels=1301 target_adds=207 total=839061 table_entries=819840 (formal pairs 819840; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=1280 arm=t base=160 R=160: exact pred total=30480 targets=55; empirical mean total=31067.3
+  seed0 t: targets=57 pair_adds=12880 probe_adds=9120 probe_looks=9120 rels=160 target_adds=1480 total=31280 table_entries=12880 (formal pairs 12880; complete=true)
+  seed1 t: targets=55 pair_adds=12880 probe_adds=8800 probe_looks=8800 rels=160 target_adds=1428 total=30640 table_entries=12880 (formal pairs 12880; complete=true)
+  seed2 t: targets=57 pair_adds=12880 probe_adds=9120 probe_looks=9120 rels=162 target_adds=1494 total=31282 table_entries=12880 (formal pairs 12880; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=1536 arm=naive base=1536 R=1536: exact pred total=1195776 targets=5; empirical mean total=1197381.0
+  seed0 naive: targets=5 pair_adds=1180416 probe_adds=7680 probe_looks=7680 rels=1641 target_adds=151 total=1197417 table_entries=1180416 (formal pairs 1180416; complete=true)
+  seed1 naive: targets=5 pair_adds=1180416 probe_adds=7680 probe_looks=7680 rels=1580 target_adds=164 total=1197356 table_entries=1180415 (formal pairs 1180416; complete=true)
+  seed2 naive: targets=5 pair_adds=1180416 probe_adds=7680 probe_looks=7680 rels=1594 target_adds=144 total=1197370 table_entries=1180416 (formal pairs 1180416; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=1536 arm=t base=192 R=192: exact pred total=33120 targets=38; empirical mean total=33058.3
+  seed0 t: targets=36 pair_adds=18528 probe_adds=6912 probe_looks=6912 rels=193 target_adds=946 total=32545 table_entries=18528 (formal pairs 18528; complete=true)
+  seed1 t: targets=35 pair_adds=18528 probe_adds=6720 probe_looks=6720 rels=198 target_adds=895 total=32166 table_entries=18528 (formal pairs 18528; complete=true)
+  seed2 t: targets=41 pair_adds=18528 probe_adds=7872 probe_looks=7872 rels=192 target_adds=1080 total=34464 table_entries=18528 (formal pairs 18528; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=2048 arm=naive base=2048 R=2048: exact pred total=2110464 targets=3; empirical mean total=2112718.7
+  seed0 naive: targets=3 pair_adds=2098176 probe_adds=6144 probe_looks=6144 rels=2251 target_adds=92 total=2112715 table_entries=2098175 (formal pairs 2098176; complete=true)
+  seed1 naive: targets=3 pair_adds=2098176 probe_adds=6144 probe_looks=6144 rels=2264 target_adds=93 total=2112728 table_entries=2098175 (formal pairs 2098176; complete=true)
+  seed2 naive: targets=3 pair_adds=2098176 probe_adds=6144 probe_looks=6144 rels=2249 target_adds=91 total=2112713 table_entries=2098175 (formal pairs 2098176; complete=true)
+[P4] deployed-model p=1887437 Edwards d=190 (Ed25519-type) B=2048 arm=t base=256 R=256: exact pred total=44160 targets=22; empirical mean total=43907.7
+  seed0 t: targets=21 pair_adds=32896 probe_adds=5376 probe_looks=5376 rels=260 target_adds=555 total=43908 table_entries=32896 (formal pairs 32896; complete=true)
+  seed1 t: targets=20 pair_adds=32896 probe_adds=5120 probe_looks=5120 rels=256 target_adds=511 total=43392 table_entries=32896 (formal pairs 32896; complete=true)
+  seed2 t: targets=22 pair_adds=32896 probe_adds=5632 probe_looks=5632 rels=263 target_adds=576 total=44423 table_entries=32896 (formal pairs 32896; complete=true)
+[P4] controlC p=463 y^2=x^3+3 (l'=487) B=8 arm=naive base=8 R=8: exact pred total=564 targets=33; empirical mean total=550.7
+  seed0 naive: targets=34 pair_adds=36 probe_adds=272 probe_looks=272 rels=8 target_adds=436 total=588 table_entries=35 (formal pairs 36; complete=true)
+  seed1 naive: targets=33 pair_adds=36 probe_adds=264 probe_looks=264 rels=8 target_adds=423 total=572 table_entries=36 (formal pairs 36; complete=true)
+  seed2 naive: targets=28 pair_adds=36 probe_adds=224 probe_looks=224 rels=8 target_adds=356 total=492 table_entries=36 (formal pairs 36; complete=true)
+[P4] controlC p=463 y^2=x^3+3 (l'=487) B=16 arm=naive base=16 R=16: exact pred total=456 targets=10; empirical mean total=505.3
+  seed0 naive: targets=12 pair_adds=136 probe_adds=192 probe_looks=192 rels=16 target_adds=158 total=536 table_entries=134 (formal pairs 136; complete=true)
+  seed1 naive: targets=11 pair_adds=136 probe_adds=176 probe_looks=176 rels=18 target_adds=130 total=506 table_entries=136 (formal pairs 136; complete=true)
+  seed2 naive: targets=10 pair_adds=136 probe_adds=160 probe_looks=160 rels=18 target_adds=124 total=474 table_entries=136 (formal pairs 136; complete=true)
+[P4] controlC p=463 y^2=x^3+3 (l'=487) B=24 arm=naive base=24 R=24: exact pred total=540 targets=5; empirical mean total=598.7
+  seed0 naive: targets=5 pair_adds=300 probe_adds=120 probe_looks=120 rels=25 target_adds=70 total=565 table_entries=298 (formal pairs 300; complete=true)
+  seed1 naive: targets=7 pair_adds=300 probe_adds=168 probe_looks=168 rels=27 target_adds=86 total=663 table_entries=298 (formal pairs 300; complete=true)
+  seed2 naive: targets=5 pair_adds=300 probe_adds=120 probe_looks=120 rels=28 target_adds=63 total=568 table_entries=300 (formal pairs 300; complete=true)
+[P4] controlC p=463 y^2=x^3+3 (l'=487) B=32 arm=naive base=32 R=32: exact pred total=720 targets=3; empirical mean total=779.3
+  seed0 naive: targets=3 pair_adds=528 probe_adds=96 probe_looks=96 rels=36 target_adds=41 total=756 table_entries=525 (formal pairs 528; complete=true)
+  seed1 naive: targets=4 pair_adds=528 probe_adds=128 probe_looks=128 rels=39 target_adds=53 total=823 table_entries=526 (formal pairs 528; complete=true)
+  seed2 naive: targets=3 pair_adds=528 probe_adds=96 probe_looks=96 rels=39 target_adds=38 total=759 table_entries=528 (formal pairs 528; complete=true)
+[P4] controlC p=463 y^2=x^3+3 (l'=487) B=48 arm=naive base=48 R=48: exact pred total=1368 targets=2; empirical mean total=1404.3
+  seed0 naive: targets=2 pair_adds=1176 probe_adds=96 probe_looks=96 rels=82 target_adds=28 total=1450 table_entries=1173 (formal pairs 1176; complete=true)
+  seed1 naive: targets=2 pair_adds=1176 probe_adds=96 probe_looks=96 rels=74 target_adds=27 total=1442 table_entries=1174 (formal pairs 1176; complete=true)
+  seed2 naive: targets=1 pair_adds=1176 probe_adds=48 probe_looks=48 rels=49 target_adds=12 total=1321 table_entries=1175 (formal pairs 1176; complete=true)
+[P4] controlC p=463 y^2=x^3+3 (l'=487) B=64 arm=naive base=64 R=64: exact pred total=2208 targets=1; empirical mean total=2305.3
+  seed0 naive: targets=1 pair_adds=2080 probe_adds=64 probe_looks=64 rels=100 target_adds=15 total=2308 table_entries=2075 (formal pairs 2080; complete=true)
+  seed1 naive: targets=1 pair_adds=2080 probe_adds=64 probe_looks=64 rels=83 target_adds=13 total=2291 table_entries=2077 (formal pairs 2080; complete=true)
+  seed2 naive: targets=1 pair_adds=2080 probe_adds=64 probe_looks=64 rels=109 target_adds=12 total=2317 table_entries=2079 (formal pairs 2080; complete=true)
+[P4] controlC p=463 y^2=x^3+3 (l'=487) B=96 arm=naive base=96 R=96: exact pred total=4848 targets=1; empirical mean total=5160.0
+  seed0 naive: targets=1 pair_adds=4656 probe_adds=96 probe_looks=96 rels=317 target_adds=15 total=5165 table_entries=4644 (formal pairs 4656; complete=true)
+  seed1 naive: targets=1 pair_adds=4656 probe_adds=96 probe_looks=96 rels=311 target_adds=13 total=5159 table_entries=4645 (formal pairs 4656; complete=true)
+  seed2 naive: targets=1 pair_adds=4656 probe_adds=96 probe_looks=96 rels=308 target_adds=12 total=5156 table_entries=4653 (formal pairs 4656; complete=true)
+[P4] controlC p=463 y^2=x^3+3 (l'=487) B=128 arm=naive base=128 R=128: exact pred total=8512 targets=1; empirical mean total=9235.7
+  seed0 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=753 target_adds=15 total=9265 table_entries=8238 (formal pairs 8256; complete=true)
+  seed1 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=716 target_adds=13 total=9228 table_entries=8239 (formal pairs 8256; complete=true)
+  seed2 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=702 target_adds=12 total=9214 table_entries=8245 (formal pairs 8256; complete=true)
+[P4] controlA p=409 y^2=x^3+21 (l'=379) B=16 arm=naive base=16 R=16: exact pred total=392 targets=8; empirical mean total=366.7
+  seed0 naive: targets=9 pair_adds=136 probe_adds=144 probe_looks=144 rels=18 target_adds=93 total=442 table_entries=136 (formal pairs 136; complete=true)
+  seed1 naive: targets=6 pair_adds=136 probe_adds=96 probe_looks=96 rels=16 target_adds=78 total=344 table_entries=136 (formal pairs 136; complete=true)
+  seed2 naive: targets=5 pair_adds=136 probe_adds=80 probe_looks=80 rels=18 target_adds=57 total=314 table_entries=136 (formal pairs 136; complete=true)
+[P4] controlA p=409 y^2=x^3+21 (l'=379) B=32 arm=naive base=32 R=32: exact pred total=720 targets=3; empirical mean total=713.7
+  seed0 naive: targets=2 pair_adds=528 probe_adds=64 probe_looks=64 rels=32 target_adds=21 total=688 table_entries=525 (formal pairs 528; complete=true)
+  seed1 naive: targets=2 pair_adds=528 probe_adds=64 probe_looks=64 rels=34 target_adds=25 total=690 table_entries=528 (formal pairs 528; complete=true)
+  seed2 naive: targets=3 pair_adds=528 probe_adds=96 probe_looks=96 rels=43 target_adds=34 total=763 table_entries=527 (formal pairs 528; complete=true)
+[P4] controlA p=409 y^2=x^3+21 (l'=379) B=48 arm=naive base=48 R=48: exact pred total=1272 targets=1; empirical mean total=1376.3
+  seed0 naive: targets=2 pair_adds=1176 probe_adds=96 probe_looks=96 rels=103 target_adds=21 total=1471 table_entries=1171 (formal pairs 1176; complete=true)
+  seed1 naive: targets=1 pair_adds=1176 probe_adds=48 probe_looks=48 rels=60 target_adds=13 total=1332 table_entries=1170 (formal pairs 1176; complete=true)
+  seed2 naive: targets=1 pair_adds=1176 probe_adds=48 probe_looks=48 rels=54 target_adds=12 total=1326 table_entries=1173 (formal pairs 1176; complete=true)
+[P4] controlA p=409 y^2=x^3+21 (l'=379) B=64 arm=naive base=64 R=64: exact pred total=2208 targets=1; empirical mean total=2332.3
+  seed0 naive: targets=1 pair_adds=2080 probe_adds=64 probe_looks=64 rels=110 target_adds=10 total=2318 table_entries=2073 (formal pairs 2080; complete=true)
+  seed1 naive: targets=1 pair_adds=2080 probe_adds=64 probe_looks=64 rels=134 target_adds=13 total=2342 table_entries=2071 (formal pairs 2080; complete=true)
+  seed2 naive: targets=1 pair_adds=2080 probe_adds=64 probe_looks=64 rels=129 target_adds=12 total=2337 table_entries=2074 (formal pairs 2080; complete=true)
+[P4] controlA p=409 y^2=x^3+21 (l'=379) B=96 arm=naive base=96 R=96: exact pred total=4848 targets=1; empirical mean total=5247.0
+  seed0 naive: targets=1 pair_adds=4656 probe_adds=96 probe_looks=96 rels=388 target_adds=10 total=5236 table_entries=4645 (formal pairs 4656; complete=true)
+  seed1 naive: targets=1 pair_adds=4656 probe_adds=96 probe_looks=96 rels=409 target_adds=13 total=5257 table_entries=4637 (formal pairs 4656; complete=true)
+  seed2 naive: targets=1 pair_adds=4656 probe_adds=96 probe_looks=96 rels=400 target_adds=12 total=5248 table_entries=4644 (formal pairs 4656; complete=true)
+[P4] controlA p=409 y^2=x^3+21 (l'=379) B=128 arm=naive base=128 R=128: exact pred total=8512 targets=1; empirical mean total=9464.7
+  seed0 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=943 target_adds=10 total=9455 table_entries=8238 (formal pairs 8256; complete=true)
+  seed1 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=972 target_adds=13 total=9484 table_entries=8230 (formal pairs 8256; complete=true)
+  seed2 naive: targets=1 pair_adds=8256 probe_adds=128 probe_looks=128 rels=943 target_adds=12 total=9455 table_entries=8236 (formal pairs 8256; complete=true)
+[P4] controlA p=409 y^2=x^3+21 (l'=379) B=192 arm=naive base=192 R=192: exact pred total=18912 targets=1; empirical mean total=22098.0
+  seed0 naive: targets=1 pair_adds=18528 probe_adds=192 probe_looks=192 rels=3183 target_adds=10 total=22095 table_entries=18483 (formal pairs 18528; complete=true)
+  seed1 naive: targets=1 pair_adds=18528 probe_adds=192 probe_looks=192 rels=3171 target_adds=13 total=22083 table_entries=18473 (formal pairs 18528; complete=true)
+  seed2 naive: targets=1 pair_adds=18528 probe_adds=192 probe_looks=192 rels=3204 target_adds=12 total=22116 table_entries=18483 (formal pairs 18528; complete=true)
+[P4] controlA p=409 y^2=x^3+21 (l'=379) B=256 arm=naive base=256 R=256: exact pred total=33408 targets=1; empirical mean total=40873.7
+  seed0 naive: targets=1 pair_adds=32896 probe_adds=256 probe_looks=256 rels=7483 target_adds=10 total=40891 table_entries=32810 (formal pairs 32896; complete=true)
+  seed1 naive: targets=1 pair_adds=32896 probe_adds=256 probe_looks=256 rels=7436 target_adds=13 total=40844 table_entries=32805 (formal pairs 32896; complete=true)
+  seed2 naive: targets=1 pair_adds=32896 probe_adds=256 probe_looks=256 rels=7478 target_adds=12 total=40886 table_entries=32815 (formal pairs 32896; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=64 arm=naive base=64 R=64: exact pred total=44320 targets=330; empirical mean total=39221.7
+  seed0 naive: targets=276 pair_adds=2080 probe_adds=17664 probe_looks=17664 rels=64 target_adds=7133 total=37472 table_entries=2080 (formal pairs 2080; complete=true)
+  seed1 naive: targets=333 pair_adds=2080 probe_adds=21312 probe_looks=21312 rels=65 target_adds=8524 total=44769 table_entries=2080 (formal pairs 2080; complete=true)
+  seed2 naive: targets=260 pair_adds=2080 probe_adds=16640 probe_looks=16640 rels=64 target_adds=6635 total=35424 table_entries=2080 (formal pairs 2080; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=128 arm=naive base=128 R=128: exact pred total=30016 targets=85; empirical mean total=30230.3
+  seed0 naive: targets=70 pair_adds=8256 probe_adds=8960 probe_looks=8960 rels=130 target_adds=1817 total=26306 table_entries=8256 (formal pairs 8256; complete=true)
+  seed1 naive: targets=110 pair_adds=8256 probe_adds=14080 probe_looks=14080 rels=129 target_adds=2832 total=36545 table_entries=8256 (formal pairs 8256; complete=true)
+  seed2 naive: targets=76 pair_adds=8256 probe_adds=9728 probe_looks=9728 rels=128 target_adds=1957 total=27840 table_entries=8256 (formal pairs 8256; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=192 arm=naive base=192 R=192: exact pred total=33120 targets=38; empirical mean total=34211.0
+  seed0 naive: targets=39 pair_adds=18528 probe_adds=7488 probe_looks=7488 rels=198 target_adds=1015 total=33702 table_entries=18528 (formal pairs 18528; complete=true)
+  seed1 naive: targets=43 pair_adds=18528 probe_adds=8256 probe_looks=8256 rels=192 target_adds=1123 total=35232 table_entries=18528 (formal pairs 18528; complete=true)
+  seed2 naive: targets=39 pair_adds=18528 probe_adds=7488 probe_looks=7488 rels=195 target_adds=1011 total=33699 table_entries=18528 (formal pairs 18528; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=224 arm=naive base=224 R=224: exact pred total=37744 targets=28; empirical mean total=38715.7
+  seed0 naive: targets=28 pair_adds=25200 probe_adds=6272 probe_looks=6272 rels=226 target_adds=724 total=37970 table_entries=25200 (formal pairs 25200; complete=true)
+  seed1 naive: targets=32 pair_adds=25200 probe_adds=7168 probe_looks=7168 rels=224 target_adds=829 total=39760 table_entries=25200 (formal pairs 25200; complete=true)
+  seed2 naive: targets=29 pair_adds=25200 probe_adds=6496 probe_looks=6496 rels=225 target_adds=754 total=38417 table_entries=25200 (formal pairs 25200; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=256 arm=naive base=256 R=256: exact pred total=44160 targets=22; empirical mean total=44596.7
+  seed0 naive: targets=23 pair_adds=32896 probe_adds=5888 probe_looks=5888 rels=265 target_adds=592 total=44937 table_entries=32896 (formal pairs 32896; complete=true)
+  seed1 naive: targets=22 pair_adds=32896 probe_adds=5632 probe_looks=5632 rels=265 target_adds=580 total=44425 table_entries=32896 (formal pairs 32896; complete=true)
+  seed2 naive: targets=22 pair_adds=32896 probe_adds=5632 probe_looks=5632 rels=268 target_adds=568 total=44428 table_entries=32896 (formal pairs 32896; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=288 arm=naive base=288 R=288: exact pred total=51408 targets=17; empirical mean total=51894.0
+  seed0 naive: targets=17 pair_adds=41616 probe_adds=4896 probe_looks=4896 rels=289 target_adds=438 total=51697 table_entries=41616 (formal pairs 41616; complete=true)
+  seed1 naive: targets=17 pair_adds=41616 probe_adds=4896 probe_looks=4896 rels=293 target_adds=445 total=51701 table_entries=41616 (formal pairs 41616; complete=true)
+  seed2 naive: targets=18 pair_adds=41616 probe_adds=5184 probe_looks=5184 rels=300 target_adds=468 total=52284 table_entries=41616 (formal pairs 41616; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=320 arm=naive base=320 R=320: exact pred total=60320 targets=14; empirical mean total=60866.0
+  seed0 naive: targets=15 pair_adds=51360 probe_adds=4800 probe_looks=4800 rels=335 target_adds=387 total=61295 table_entries=51360 (formal pairs 51360; complete=true)
+  seed1 naive: targets=14 pair_adds=51360 probe_adds=4480 probe_looks=4480 rels=340 target_adds=361 total=60660 table_entries=51360 (formal pairs 51360; complete=true)
+  seed2 naive: targets=14 pair_adds=51360 probe_adds=4480 probe_looks=4480 rels=323 target_adds=361 total=60643 table_entries=51360 (formal pairs 51360; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=384 arm=naive base=384 R=384: exact pred total=81600 targets=10; empirical mean total=82009.0
+  seed0 naive: targets=10 pair_adds=73920 probe_adds=3840 probe_looks=3840 rels=396 target_adds=265 total=81996 table_entries=73920 (formal pairs 73920; complete=true)
+  seed1 naive: targets=10 pair_adds=73920 probe_adds=3840 probe_looks=3840 rels=423 target_adds=263 total=82023 table_entries=73920 (formal pairs 73920; complete=true)
+  seed2 naive: targets=10 pair_adds=73920 probe_adds=3840 probe_looks=3840 rels=408 target_adds=255 total=82008 table_entries=73920 (formal pairs 73920; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=512 arm=naive base=512 R=512: exact pred total=137472 targets=6; empirical mean total=137675.7
+  seed0 naive: targets=6 pair_adds=131328 probe_adds=3072 probe_looks=3072 rels=564 target_adds=159 total=138036 table_entries=131328 (formal pairs 131328; complete=true)
+  seed1 naive: targets=5 pair_adds=131328 probe_adds=2560 probe_looks=2560 rels=514 target_adds=129 total=136962 table_entries=131328 (formal pairs 131328; complete=true)
+  seed2 naive: targets=6 pair_adds=131328 probe_adds=3072 probe_looks=3072 rels=557 target_adds=148 total=138029 table_entries=131328 (formal pairs 131328; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=768 arm=naive base=768 R=768: exact pred total=299904 targets=3; empirical mean total=300888.3
+  seed0 naive: targets=3 pair_adds=295296 probe_adds=2304 probe_looks=2304 rels=990 target_adds=76 total=300894 table_entries=295294 (formal pairs 295296; complete=true)
+  seed1 naive: targets=3 pair_adds=295296 probe_adds=2304 probe_looks=2304 rels=951 target_adds=76 total=300855 table_entries=295295 (formal pairs 295296; complete=true)
+  seed2 naive: targets=3 pair_adds=295296 probe_adds=2304 probe_looks=2304 rels=1012 target_adds=69 total=300916 table_entries=295294 (formal pairs 295296; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=1024 arm=naive base=1024 R=1024: exact pred total=528896 targets=2; empirical mean total=530435.0
+  seed0 naive: targets=2 pair_adds=524800 probe_adds=2048 probe_looks=2048 rels=1586 target_adds=52 total=530482 table_entries=524796 (formal pairs 524800; complete=true)
+  seed1 naive: targets=2 pair_adds=524800 probe_adds=2048 probe_looks=2048 rels=1471 target_adds=50 total=530367 table_entries=524799 (formal pairs 524800; complete=true)
+  seed2 naive: targets=2 pair_adds=524800 probe_adds=2048 probe_looks=2048 rels=1560 target_adds=48 total=530456 table_entries=524797 (formal pairs 524800; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=1152 arm=naive base=1152 R=1152: exact pred total=668736 targets=2; empirical mean total=670896.7
+  seed0 naive: targets=2 pair_adds=664128 probe_adds=2304 probe_looks=2304 rels=2184 target_adds=52 total=670920 table_entries=664124 (formal pairs 664128; complete=true)
+  seed1 naive: targets=2 pair_adds=664128 probe_adds=2304 probe_looks=2304 rels=2105 target_adds=50 total=670841 table_entries=664127 (formal pairs 664128; complete=true)
+  seed2 naive: targets=2 pair_adds=664128 probe_adds=2304 probe_looks=2304 rels=2193 target_adds=48 total=670929 table_entries=664125 (formal pairs 664128; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=1280 arm=naive base=1280 R=1280: exact pred total=822400 targets=1; empirical mean total=823856.7
+  seed0 naive: targets=1 pair_adds=819840 probe_adds=1280 probe_looks=1280 rels=1468 target_adds=29 total=823868 table_entries=819835 (formal pairs 819840; complete=true)
+  seed1 naive: targets=1 pair_adds=819840 probe_adds=1280 probe_looks=1280 rels=1427 target_adds=25 total=823827 table_entries=819837 (formal pairs 819840; complete=true)
+  seed2 naive: targets=1 pair_adds=819840 probe_adds=1280 probe_looks=1280 rels=1475 target_adds=22 total=823875 table_entries=819837 (formal pairs 819840; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=1536 arm=naive base=1536 R=1536: exact pred total=1183488 targets=1; empirical mean total=1186006.7
+  seed0 naive: targets=1 pair_adds=1180416 probe_adds=1536 probe_looks=1536 rels=2546 target_adds=29 total=1186034 table_entries=1180409 (formal pairs 1180416; complete=true)
+  seed1 naive: targets=1 pair_adds=1180416 probe_adds=1536 probe_looks=1536 rels=2481 target_adds=25 total=1185969 table_entries=1180412 (formal pairs 1180416; complete=true)
+  seed2 naive: targets=1 pair_adds=1180416 probe_adds=1536 probe_looks=1536 rels=2529 target_adds=22 total=1186017 table_entries=1180410 (formal pairs 1180416; complete=true)
+[P4] controlB p=236407 y^2=x^3+5 (l'=235789) B=2048 arm=naive base=2048 R=2048: exact pred total=2102272 targets=1; empirical mean total=2108383.3
+  seed0 naive: targets=1 pair_adds=2098176 probe_adds=2048 probe_looks=2048 rels=6185 target_adds=29 total=2108457 table_entries=2098163 (formal pairs 2098176; complete=true)
+  seed1 naive: targets=1 pair_adds=2098176 probe_adds=2048 probe_looks=2048 rels=6102 target_adds=25 total=2108374 table_entries=2098166 (formal pairs 2098176; complete=true)
+  seed2 naive: targets=1 pair_adds=2098176 probe_adds=2048 probe_looks=2048 rels=6047 target_adds=22 total=2108319 table_entries=2098168 (formal pairs 2098176; complete=true)
+[P4 verdict] toyA: min pred naive=1212 min pred t=456 ratio=2.6579 (pred k^(2/3)=2.5198, dev 5.48%); empirical-min ratio=2.9627
+[P4 verdict] toyB: min pred naive=1616 min pred t=390 ratio=4.1436 (pred 4, dev 3.59%); empirical-min ratio=3.3685
+[P4 verdict] deployed: min pred naive=119952 min pred t=29736 ratio=4.0339 (pred 4, dev 0.85%); empirical-min ratio=4.1591
+[parity] toyA t*=456 vs controlC*=456: ratio=1.0000 vs (l/l')^(2/3)=1.0055
+[parity] toyB t*=390 vs controlA*=392: ratio=0.9949 vs (l/l')^(2/3)=1.0000
+[parity] deployed t*=29736 vs controlB*=30016: ratio=0.9907 vs (l/l')^(2/3)=1.0006
