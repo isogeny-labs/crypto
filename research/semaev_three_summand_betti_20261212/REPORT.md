@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The degree bounds and the injectivity at slopes zero and one half are proved below. The remaining ranks are verified on synthetic fixtures. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. Exact replay identifies simultaneous generator and syzygy terms in the remaining slope-one class. Its general square-map rank is open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -39,14 +39,45 @@ Evaluate a putative linear relation among normalized rows at a point \(z\) of th
 
 The surjection downstairs is consequently the complete degree-three evaluation map on an elliptic curve. Its kernel is stable of slope \(-3/2\), by the elliptic evaluation-bundle argument, and the pullback kernel at \(z\) is semistable of slope \(-3\). After tensoring with \(D\) it has negative slope because \(\deg D\in\{0,2\}\). There are no sections on this fiber. Upper semicontinuity gives the same vanishing on a dense open of the projective line. A global multiplication relation is zero there and hence zero on the product. The descended multiplication map \(S_1\otimes M_a\to M_{a+1}\) is injective as well.
 
-Thus the numerator gives the entire Betti table when \(r=3n-2\) and \(h=0\). In other half-slope cases and in the zero-slope class, the only possible simultaneous terms left are at degree \(a+2\). For \(r=3n\), the only such degree is \(a+1\). A simultaneous term means that both a minimal generator and a first syzygy occur in that degree.
+## Surjectivity after the transition degrees
+
+The kernels \(K_z\) of the three-coordinate evaluation maps on \(E'\) are semistable at every pencil point \(z\). The deck eigenlines were treated above. At a point with trivial deck stabilizer, a fiber of the map \(E'\times\{z\}\to\mathbb P^2\) has length at most three. To see this, take the signed incidence fiber over the given divisor on the section plane. It is the divisor itself and has length three. The base-changed fiber over it is étale of degree four, and above each geometric support point the four lifts have distinct pencil coordinates. The chosen slice meets at most one of them. Its local length is bounded by the length at the corresponding point of the signed incidence fiber.
+
+If \(K_z\) had a destabilizing saturated subline, its degree would be at least \(-2\). The three coefficients of a subline of degree at least \(-1\) in \(\mathcal O^3\) would be proportional since a line of degree at most one has at most one section. This would give a constant linear relation among the three coordinates, which is excluded by the deck-translate argument above. A subline of degree \(-2\) gives coefficients in the complete pencil of a degree-two line \(J\). After a constant basis change they are \((s_0,s_1,0)\). In the resulting relation \(s_0t_0+s_1t_1=0\) the pencil has no base point. Thus \((t_0,t_1)=(-s_1,s_0)q\) for a section \(q\) of \(A\otimes J^{-1}\). Its zero divisor has length four and lies in a single fiber of the plane map, a contradiction. The remaining deck stabilizers have order two since there is no common invariant line.
+
+Write \(\Omega_1=\Omega^1_{\mathbb P^2}(1)\). On the cover, the normalized row line with the conductor removed, in row degree \(e\), has form \(D_0\boxtimes\mathcal O(e+1)\), where \(\deg D_0=4s(e)-2\). Tensor by the pullback of \(\Omega_1\), which is the kernel of the three-coordinate evaluation map on the product. For \(d_0=\deg D_0\in\{4,6\}\), semistability of \(K_z\) gives \(H^1(K_z\otimes D_0)=0\) on every fiber. Push to the pencil line to obtain a bundle \(T\) with
+\[
+0\longrightarrow T\longrightarrow \mathcal O^{3d_0}
+\longrightarrow \mathcal O(1)^{d_0+6}\longrightarrow 0.
+\]
+Here \(H^0(T)=0\): a relation constant in the pencil coordinates lies in \([2]^*L^{-1}\otimes D_0\) on \(E'\), a negative-degree line, by the pulled-back evaluation sequence. Hence every splitting summand of \(T\) has degree at most \(-1\). Since the rank is \(2d_0-6\) and the degree is \(-d_0-6\), every summand has degree at least \(-(13-d_0)\). It follows that \(H^1(T(e+1))=0\) for \(e+1\ge12-d_0\). The same vanishing holds on the original incidence by the degree-four trace splitting.
+
+The conductor quotient of the descended row line is its invariant restriction, which pushes to \(\mathcal O_{\mathbb P^1}(e-r+1)\) on the conductor line in the section plane. Tensoring with \(\Omega_1\) restricts there as \(\mathcal O\oplus\mathcal O(-1)\). Its first cohomology vanishes for \(e\ge r-1\). The conductor exact sequence now gives \(H^1(G(e)\otimes\Omega_1)=0\) whenever the vanishing above applies. The Euler sequence then gives surjectivity of \(S_1\otimes M_e\to M_{e+1}\).
+
+Take \(e=a+1\). In the half-slope class \(d_0=6\); the bound applies for \(n\ge2\), and \(h=0\) for \(n=1\) already gives the stronger regularity bound. In the zero-slope class \(d_0=4\) and \(e+1=4n\); the bound applies for \(n\ge2\). For \(n=1\), only the target case \(N=2\) needs a separate calculation since for other targets \(C_a=0\).
+
+### Base degree four at an order-four target
+
+Translate the abscissa to put \(R=(0,s)\) and scale its tangent slope to one. The tangent slope is nonzero since the point \([2]R\) has ordinate zero and \(s\ne0\). The equation becomes \(y^2=(x+s)(x^2+x+s)\), since the tangent \(y=x+s\) meets the curve at \((-s,0)\) after its double intersection at \(R\). Nonsingularity is equivalent to \(s(4s-1)\ne0\). Using the shift \(v\mapsto v+w\), the norm coefficient quadrics become
+\[
+(2svw,\ v^2+2vw+2suw-sw^2,\ 2uv+2uw-w^2,\ u^2).
+\]
+The symbolic endpoint certificate checks eight integral polynomial vectors against the degree-three equations and verifies a multiplication minor of size 19 with determinant \(-2^{20}5^3 s^{24}(4s-1)\). Thus the rank is at least 19 for \(p\ne5\). For \(p=5\) the three admissible parameters \(s=1,2,3\) all have rank 19 by exact elimination. Since \(H(4)=19\), the map is surjective in every case. [Symbolic endpoint check](endpoint.py).
+
+## Resulting Betti formulas
+
+For \(r=3n-2\) and \(r=3n-1\), the positive entries in the numerator table are exactly the generators and the absolute values of its negative entries are exactly the first syzygies. For \(r=3n\), the numerator still gives \(3n+3\) generators at \(a\) and \(3n\) syzygies at \(a+2\). A rank defect of size \(\delta\) in the square map \(S_1\otimes M_a\to M_{a+1}\) contributes \(\delta\) generators and \(\delta\) syzygies at \(a+1\).
 
 ## Exact rank replay
 
-The checker uses the same norm construction and elimination as the Hilbert replay. It reconstructs the free-column kernel bases and checks each vector against the original coefficient equations. Then it multiplies each basis vector by the three section coordinates and eliminates those products in the next homogeneous degree. By the resolution window this determines the minimal generator and first syzygy degrees on every supplied fixture. The CSV covers 78 degrees across 20 synthetic cases. Every measured multiplication map has maximal rank, and every observed Betti table is given by the positive and negative coefficients of the Hilbert numerator. An all-target proof remains open in the three degree windows identified above. [Replay](replay.csv) · [Source](replay.rs).
+The checker reconstructs and verifies homogeneous kernel bases, then eliminates their products by the three section coordinates. The main CSV covers 92 degrees on 27 synthetic fixture sets. Over \(\mathbb F_7\) on \(y^2=x^3+3x+1\) at \(R=(2,1)\), the doubled target has order six. Base degree five gives a square rank of 17 out of 18, and base degree 17 gives a square rank of 52 out of 54. The corresponding simultaneous Betti counts are one and two. Controls with doubled-target orders 12 and 18 show that the rank defect can appear when the base degree increases at fixed target.
+
+A second sweep checks the square maps at base degrees five and eight on all admissible pairs over \(\mathbb F_5,\mathbb F_7,\mathbb F_{11},\mathbb F_{13}\), up to coordinate scaling and target negation. It uses 672 fixture pairs and finds 24 defects, all of size one at doubled-target order six. These observations leave the general slope-one rank formula open. [Exact ranks](replay.csv) · [Extra fixtures](extra-fixtures.csv) · [Checker](replay.rs) · [Small-field sweep](sweep.py).
 
     rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes -D warnings replay.rs -o /tmp/semaev-betti
     /tmp/semaev-betti > /tmp/semaev-betti.csv
     diff -u replay.csv /tmp/semaev-betti.csv
+    python3 endpoint.py
+    python3 sweep.py | /tmp/semaev-betti --square-sweep > /tmp/semaev-square.csv
 
 ![Exact Betti counts over F5 at base degree 15 for two doubled-target orders.](betti.svg)

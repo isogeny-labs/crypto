@@ -76,13 +76,41 @@ fn multiplication_rank(previous: &[Vec<i64>], b: usize, e: usize, p: i64) -> usi
 }
 
 fn main() {
+    let arguments: Vec<_> = std::env::args().skip(1).collect();
+    let sweep = match arguments.as_slice() {
+        [] => None,
+        [flag] if flag == "--square-sweep" => {
+            Some(std::io::read_to_string(std::io::stdin()).unwrap())
+        }
+        _ => panic!("usage: semaev-betti [--square-sweep]"),
+    };
     println!("p,a,curve_b,target_x,target_y,base_degree,translation_order,row_degree,dimension,multiplication_rank,generators,syzygies");
-    for line in include_str!("../semaev_three_summand_hilbert_20261212/fixtures.csv")
+    let fixtures = include_str!("../semaev_three_summand_hilbert_20261212/fixtures.csv")
         .lines()
         .skip(1)
-    {
+        .map(|line| (line, false))
+        .chain(
+            include_str!("extra-fixtures.csv")
+                .lines()
+                .skip(1)
+                .map(|line| (line, true)),
+        );
+    let cases: Box<dyn Iterator<Item = (&str, bool)>> = if let Some(input) = &sweep {
+        Box::new(input.lines().map(|line| (line, true)))
+    } else {
+        Box::new(fixtures)
+    };
+    for (line, extra) in cases {
         let values: Vec<_> = line.split(',').map(|v| v.parse::<i64>().unwrap()).collect();
-        let [p, a, curve_b, x, y, b, _, _]: [i64; 8] = values.try_into().unwrap();
+        let [p, a, curve_b, x, y, b] = values[..6].try_into().unwrap();
+        let expected_square_defect = if sweep.is_some() {
+            assert_eq!(values.len(), 6);
+            None
+        } else if extra {
+            Some(usize::try_from(values[6]).unwrap())
+        } else {
+            Some(0)
+        };
         assert!(p > 3 && (2..).take_while(|d| d * d <= p).all(|d| p % d != 0));
         assert_ne!((4 * a * a * a + 27 * curve_b * curve_b).rem_euclid(p), 0);
         assert_eq!((y * y - x * x * x - a * x - curve_b).rem_euclid(p), 0);
@@ -95,7 +123,13 @@ fn main() {
         let q = norm_quadrics(x, y, a, p);
         let mut previous = Vec::new();
         let mut h = [0_i64; 4];
-        for e in first..=regularity_bound + 1 {
+        let last = if extra {
+            assert_eq!(r % 3, 0);
+            first + 1
+        } else {
+            regularity_bound + 1
+        };
+        for e in first..=last {
             let basis = kernel_basis(&q, b, e, p);
             let dimension = basis.len();
             let rank = multiplication_rank(&previous, b, e, p);
@@ -103,11 +137,14 @@ fn main() {
             let generators = dimension
                 .checked_sub(rank)
                 .expect("multiplication lands in kernel");
-            assert_eq!(
-                rank,
-                dimension.min(3 * previous.len()),
-                "{p},{a},{curve_b},{x},{y},{b},{e}"
-            );
+            if let Some(expected) = expected_square_defect {
+                let defect = usize::from(r % 3 == 0 && e == first + 1) * expected;
+                assert_eq!(
+                    rank,
+                    dimension.min(3 * previous.len()) - defect,
+                    "{p},{a},{curve_b},{x},{y},{b},{e}"
+                );
+            }
             h.rotate_right(1);
             h[0] = dimension as i64;
             let numerator = h[0] - 3 * h[1] + 3 * h[2] - h[3];
