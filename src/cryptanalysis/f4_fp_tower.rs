@@ -1274,6 +1274,15 @@ pub struct TowerF4Options {
     /// the elimination ends. A failed mapping falls back to the resident
     /// block and says so on stderr. `None` keeps `B'` in memory.
     pub disk_b: Option<String>,
+    /// Disk-backed echelon (the `m = 4`, `N = 20` enabler): when set to a
+    /// directory, each elimination maps its triangular echelon (row `l` =
+    /// the pivot with lead `l`, `nq - l` entries) into a sparse file there
+    /// (MAP_SHARED) instead of holding it resident, and reads and writes
+    /// the pivot rows through the mapping; the file is removed when the
+    /// step's consumer has taken the rows out. A failed mapping falls back
+    /// to the resident echelon and says so on stderr. `None` keeps the
+    /// echelon in memory. The mapping changes no key, row or count.
+    pub disk_echelon: Option<String>,
     /// Override for the reduce pass's rows-per-block size (`per_task`).
     /// An algorithmic parameter, not measurement-only: the block size sets
     /// the `full_rank_exit` skip granularity, so `muladds` and
@@ -2952,6 +2961,7 @@ impl TowerF4Options {
             record_trace: false,
             record_reuse: None,
             disk_b: None,
+            disk_echelon: None,
             per_task: None,
             replay: None,
             weights: None,
@@ -3597,6 +3607,9 @@ pub(crate) struct ElimStats {
     /// Input (`disk_b`): directory for the mapped `B'` files, or `None`
     /// for the resident `B'`.
     pub(crate) disk_b_dir: Option<String>,
+    /// Input (`disk_echelon`): directory for the mapped echelon files, or
+    /// `None` for the resident echelon.
+    pub(crate) disk_echelon_dir: Option<String>,
     /// Input (`per_task`): override for the reduce pass's rows-per-block
     /// size.
     pub(crate) per_task_override: Option<usize>,
@@ -3656,9 +3669,11 @@ impl Drop for MmapRegion {
     }
 }
 
-/// One step's `B'` mapped into a sparse file: row `k` lives at `offs[k]`
-/// with `lens[k]` entries. The file is removed when the store drops.
-struct DiskB {
+/// One step's mapped block in a sparse file: row `k` lives at `offs[k]`
+/// with `lens[k]` entries. `stem` names the file family (`pkm-<stem>-<step>-<pid>.bin`),
+/// so one directory can hold several per-step blocks (the `B'` block and
+/// the echelon). The file is removed when the store drops.
+pub(crate) struct DiskB {
     region: MmapRegion,
     /// Held only to keep the fd open until after `region` munmaps; never
     /// read.
@@ -3677,10 +3692,11 @@ impl Drop for DiskB {
 }
 
 impl DiskB {
-    fn new(dir: &str, step: usize, lens: Vec<u32>) -> std::io::Result<DiskB> {
+    fn new(dir: &str, step: usize, lens: Vec<u32>, stem: &str) -> std::io::Result<DiskB> {
         std::fs::create_dir_all(dir)?;
         let total: u64 = lens.iter().map(|&l| l as u64).sum();
-        let path = std::path::Path::new(dir).join(format!("pkm-b-{step}-{}.bin", std::process::id()));
+        let path = std::path::Path::new(dir)
+            .join(format!("pkm-{stem}-{step}-{}.bin", std::process::id()));
         let file = std::fs::OpenOptions::new()
             .create(true)
             .read(true)
@@ -3752,6 +3768,74 @@ impl BStore {
                 let (off, len) = (d.offs[j] as usize, d.lens[j] as usize);
                 debug_assert_eq!(len, vals.len());
                 d.region.as_u32_mut(off, len).copy_from_slice(vals);
+            }
+        }
+    }
+}
+
+/// The backing of one elimination's echelon: resident rows, or the
+/// triangular pivot matrix mapped from a file
+/// ([`TowerF4Options::disk_echelon`]). Row `l` -- the pivot with lead `l`,
+/// stored from Q column `l` on -- holds `nq - l` entries in both stores;
+/// the disk store keeps them out of RAM and lets the kernel page them to
+/// the file. A column that never became a lead reads as its tail length of
+/// zeros on disk and as empty in RAM; every reader indexes a lead, which
+/// is stored before it is read, so the two agree on every row they touch.
+pub(crate) enum EchelonStore {
+    Ram(Vec<Vec<u32>>),
+    Disk(DiskB),
+}
+
+impl EchelonStore {
+    /// The backing for one step's echelon over `nq` Q columns. The
+    /// triangular layout -- row `l` at the prefix-sum offset of `nq - l`
+    /// entries -- is exactly `DiskB` with those lens, so the mapping
+    /// reuses it; a failed mapping falls back to the resident echelon.
+    fn new(nq: usize, dir: Option<&str>, step: usize) -> EchelonStore {
+        match dir {
+            Some(dir) if nq > 0 => {
+                let lens: Vec<u32> = (0..nq).map(|l| (nq - l) as u32).collect();
+                match DiskB::new(dir, step, lens, "ech") {
+                    Ok(d) => EchelonStore::Disk(d),
+                    Err(e) => {
+                        eprintln!("disk-backed echelon: mapping failed ({e}); falling back to resident");
+                        EchelonStore::Ram(vec![Vec::new(); nq])
+                    }
+                }
+            }
+            _ => EchelonStore::Ram(vec![Vec::new(); nq]),
+        }
+    }
+    /// Row `l`, as the reduce pass reads it.
+    fn row(&self, l: usize) -> &[u32] {
+        match self {
+            EchelonStore::Ram(v) => &v[l],
+            EchelonStore::Disk(d) => d.region.as_u32(d.offs[l] as usize, d.lens[l] as usize),
+        }
+    }
+    /// Store the new pivot with lead `l` (its `nq - l` entries).
+    fn set_lead(&mut self, l: usize, vals: &[u32]) {
+        match self {
+            EchelonStore::Ram(v) => v[l] = vals.to_vec(),
+            EchelonStore::Disk(d) => {
+                let (off, len) = (d.offs[l] as usize, d.lens[l] as usize);
+                debug_assert_eq!(len, vals.len());
+                d.region.as_u32_mut(off, len).copy_from_slice(vals);
+            }
+        }
+    }
+    /// Take the pivot with lead `l` out, as the step's consumer does once
+    /// elimination ends; the row reads as empty afterwards, as `mem::take`
+    /// left it resident.
+    fn take_lead(&mut self, l: usize) -> Vec<u32> {
+        match self {
+            EchelonStore::Ram(v) => std::mem::take(&mut v[l]),
+            EchelonStore::Disk(d) => {
+                let (off, len) = (d.offs[l] as usize, d.lens[l] as usize);
+                let region = d.region.as_u32_mut(off, len);
+                let out = region.to_vec();
+                region.fill(0);
+                out
             }
         }
     }
@@ -3938,7 +4022,7 @@ pub(crate) fn eliminate(
             .collect();
         match st.disk_b_dir.as_deref() {
             Some(dir) if !lens.is_empty() && lens.iter().map(|&l| l as u64).sum::<u64>() > 0 => {
-                match DiskB::new(dir, st.progress_step, lens) {
+                match DiskB::new(dir, st.progress_step, lens, "b") {
                     Ok(d) => BStore::Disk(d),
                     Err(e) => {
                         eprintln!("disk-backed B': mapping failed ({e}); falling back to resident");
@@ -4021,10 +4105,10 @@ pub(crate) fn eliminate(
     st.ms_reducers = (residues_started - started).as_secs_f64() * 1e3;
     st.emit("residue_start", 0, n_s);
 
-    // 2 and 3. The S-rows, in chunks. `ech[l]` is the pivot with lead `l`
-    // (a Q index), stored from `l` on, with 1 at `l`; empty when there is
-    // none. `leads` is ascending.
-    let mut ech: Vec<Vec<u32>> = vec![Vec::new(); nq];
+    // 2 and 3. The S-rows, in chunks. `ech` row `l` is the pivot with lead
+    // `l` (a Q index), stored from `l` on, with 1 at `l`; empty when there
+    // is none. `leads` is ascending.
+    let mut ech = EchelonStore::new(nq, st.disk_echelon_dir.as_deref(), st.progress_step);
     let mut leads: Vec<u32> = Vec::new();
     // A task reduces a block of rows together, one reducer at a time, so
     // that each dense row it reads is read once per block rather than once
@@ -4104,7 +4188,7 @@ pub(crate) fn eliminate(
                             if rec_deps {
                                 used_old[r].push(l);
                             }
-                            work += kern.sub(&mut acc[r * nq + lu..(r + 1) * nq], a, &ech[lu]);
+                            work += kern.sub(&mut acc[r * nq + lu..(r + 1) * nq], a, ech.row(lu));
                         }
                     }
                 }
@@ -4157,17 +4241,18 @@ pub(crate) fn eliminate(
                     if rec_deps {
                         used.push(l);
                     }
-                    st.muladds += kern.sub(&mut acc[lu..], a, &ech[lu]);
+                    st.muladds += kern.sub(&mut acc[lu..], a, ech.row(lu));
                 }
             }
             let Some(l) = acc.iter().position(|&x| fp.reduce(x) != 0) else {
                 continue;
             };
             let inv = fp.inv(fp.reduce(acc[l]));
-            ech[l] = acc[l..]
+            let row: Vec<u32> = acc[l..]
                 .iter()
                 .map(|&x| fp.mul(fp.reduce(x), inv) as u32)
                 .collect();
+            ech.set_lead(l as usize, &row);
             let at = new_leads.partition_point(|&m| m < l as u32);
             new_leads.insert(at, l as u32);
             st.useful.push(rows[i] as u32);
@@ -4199,14 +4284,15 @@ pub(crate) fn eliminate(
     })
 }
 
-/// The pivots an elimination finds, as it leaves them. `rows[l]`, for each
-/// `l` of `leads` (ascending), is the pivot whose lead is the `Q` column `l`,
-/// which is column `q_col[l]` of the step: monic, dense over the `Q` columns
-/// from `l` on. The other `rows` are empty.
+/// The pivots an elimination finds, as it leaves them. `rows.row(l)`, for
+/// each `l` of `leads` (ascending), is the pivot whose lead is the `Q`
+/// column `l`, which is column `q_col[l]` of the step: monic, dense over
+/// the `Q` columns from `l` on. The other rows are empty (resident) or all
+/// zeros (mapped); only leads are ever read.
 pub(crate) struct Echelon {
     pub(crate) q_col: Vec<u32>,
     pub(crate) leads: Vec<u32>,
-    pub(crate) rows: Vec<Vec<u32>>,
+    pub(crate) rows: EchelonStore,
 }
 
 impl Echelon {
@@ -4217,7 +4303,7 @@ impl Echelon {
             .iter()
             .map(|&l| {
                 let mut row = Row::default();
-                for (i, &v) in self.rows[l as usize].iter().enumerate() {
+                for (i, &v) in self.rows.row(l as usize).iter().enumerate() {
                     if v != 0 {
                         row.cols.push(self.q_col[l as usize + i]);
                         row.vals.push(v);
@@ -5171,6 +5257,7 @@ fn f4_tower_cached(
             record_deps: opts.record_trace,
             reuse_path: opts.record_reuse.clone(),
             disk_b_dir: opts.disk_b.clone(),
+            disk_echelon_dir: opts.disk_echelon.clone(),
             per_task_override: opts.per_task,
             progress: opts.on_progress,
             progress_step: rep.steps,
@@ -5240,7 +5327,7 @@ fn f4_tower_cached(
                 Elem::new(
                     q_monos.clone(),
                     l,
-                    std::mem::take(&mut ech_rows[l as usize]),
+                    ech_rows.take_lead(l as usize),
                 )
             })
             .collect();
@@ -6316,6 +6403,71 @@ mod tests {
         let left = std::fs::read_dir(&dir).map(|d| d.count()).unwrap_or(0);
         let _ = std::fs::remove_dir(&dir);
         assert_eq!(left, 0, "the mapped files are removed when the elimination ends");
+    }
+
+    #[test]
+    fn disk_backed_echelon_is_identity_with_the_resident_one() {
+        use rand::SeedableRng;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static PROGRESS_CALLS: AtomicUsize = AtomicUsize::new(0);
+        static FILE_SEEN: AtomicUsize = AtomicUsize::new(0);
+        static ECH_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+        fn note_progress(p: &TowerF4Progress) {
+            PROGRESS_CALLS.fetch_add(1, Ordering::Relaxed);
+            // While a step is in elimination its echelon file exists: the
+            // mapping is made before the chunks run and lives until the
+            // step's consumer takes the rows out.
+            if matches!(p.phase, "residue" | "eliminate_done") {
+                if let Some(dir) = ECH_DIR.get() {
+                    if let Ok(rd) = std::fs::read_dir(dir) {
+                        for e in rd.flatten() {
+                            if e.file_name().to_string_lossy().starts_with("pkm-ech-") {
+                                FILE_SEEN.fetch_add(1, Ordering::Relaxed);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut rng = rand::rngs::StdRng::seed_from_u64(20261212);
+        let p = 97u64; // 2^5 | 96
+        let t = 3usize;
+        let (r0, _) = kummer_block(p, t, 0);
+        let (r1, _) = kummer_block(p, t, t);
+        let ring = TowerRing {
+            p,
+            rules: [r0, r1].concat(),
+            n_free: 0,
+        };
+        let g = biquadratic(&mut rng, &ring, t, None);
+        let base = f4_tower(&[g.clone()], &ring, &TowerF4Options::new(64));
+        let dir = std::env::temp_dir().join(format!("pkm_diskech_test_{}", std::process::id()));
+        let _ = ECH_DIR.set(dir.clone());
+        let opts = TowerF4Options {
+            disk_echelon: Some(dir.to_str().unwrap().to_string()),
+            on_progress: Some(note_progress),
+            ..TowerF4Options::new(64)
+        };
+        let rec = f4_tower(&[g], &ring, &opts);
+        // The mapping must not change a single counted thing.
+        assert_eq!(base.muladds, rec.muladds, "disk-backed echelon changed the run");
+        assert_eq!(base.inconsistent, rec.inconsistent);
+        assert_eq!(base.timed_out, rec.timed_out);
+        assert_eq!(base.solving_degree_max, rec.solving_degree_max);
+        // The disk path must actually have been taken: progress fired (the
+        // elimination ran) and the mapped echelon file was seen in flight.
+        assert!(
+            PROGRESS_CALLS.load(Ordering::Relaxed) > 0,
+            "no step ran, so the identity is vacuous"
+        );
+        assert!(
+            FILE_SEEN.load(Ordering::Relaxed) > 0,
+            "the mapped echelon was never in flight (the mapping fell back?)"
+        );
+        // DiskB::drop unlinks each step's file; the directory is left empty.
+        let left = std::fs::read_dir(&dir).map(|d| d.count()).unwrap_or(0);
+        let _ = std::fs::remove_dir(&dir);
+        assert_eq!(left, 0, "the mapped files are removed when the echelon is consumed");
     }
 
     // ── Weighted gradings (radix-2^k presentations of the same tower) ──

@@ -2671,6 +2671,7 @@ fn measure_tower(
     trace: bool,
     reuse_out: Option<String>,
     disk_b: Option<String>,
+    disk_echelon: Option<String>,
     per_task: Option<usize>,
     full_rank_exit: bool,
     sig: Option<sig_fp_tower::SigOptions>,
@@ -2713,6 +2714,7 @@ fn measure_tower(
     opts.full_rank_exit = full_rank_exit;
     opts.record_reuse = reuse_out;
     opts.disk_b = disk_b;
+    opts.disk_echelon = disk_echelon;
     opts.per_task = per_task;
     opts = opts.with_weights(weights);
     if trace {
@@ -3077,6 +3079,10 @@ struct Args {
     /// `f4_fp_tower` only: map each step's B' into a sparse file in this
     /// directory (nvme) instead of holding it resident.
     disk_b: Option<String>,
+    /// `f4_fp_tower` only: map each step's triangular echelon into a sparse
+    /// file in this directory (nvme) instead of holding it resident (the
+    /// m=4 N=20 enabler; the resident echelon is the anonymous OOM wall).
+    disk_echelon: Option<String>,
     /// `f4_fp_tower` only: override the reduce pass's rows-per-block size
     /// (algorithmic parameter; see `TowerF4Options::per_task`).
     per_task: Option<usize>,
@@ -3324,6 +3330,7 @@ fn parse_args() -> Args {
         trace: false,
         reuse_out: None,
         disk_b: None,
+        disk_echelon: None,
         per_task: None,
         full_rank_exit: true,
         sig: sig_fp_tower::SigOptions::default(),
@@ -3368,6 +3375,12 @@ fn parse_args() -> Args {
         if args[i] == "--disk-b" {
             i += 1;
             a.disk_b = Some(args[i].clone());
+            i += 1;
+            continue;
+        }
+        if args[i] == "--disk-echelon" {
+            i += 1;
+            a.disk_echelon = Some(args[i].clone());
             i += 1;
             continue;
         }
@@ -3867,6 +3880,7 @@ fn run_cell(cell: &Cell, a: &Args, sink: &mut Sink) -> bool {
                     a.trace,
                     a.reuse_out.clone(),
                     a.disk_b.clone(),
+                    a.disk_echelon.clone(),
                     a.per_task,
                     a.full_rank_exit,
                     (a.engine == Engine::Sig).then_some(a.sig),
