@@ -1,0 +1,10 @@
+PASS                      8 thm   0 trusted  research/pencil_scan_20261212/proof/Coverage.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Coverage.rows' depends on axioms: [propext, Quot.sound]
+'Coverage.splitCol' depends on axioms: [propext, Quot.sound]
+'Coverage.columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Coverage.remove' depends on axioms: [propext, Quot.sound]
+'Coverage.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Coverage with --fresh
+leanchecker --fresh -v Coverage exited 0
+fed0c978485e454d98c8f6e7fc008b7b87484681c4ae827652040d9f7ee53646  Coverage.lean
