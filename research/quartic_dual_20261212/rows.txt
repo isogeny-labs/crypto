@@ -1,0 +1,3 @@
+contact, row cancellation, slope and diffusivity exact modulo z^4+4z-4
+15 quadratic and product identities, 14 wrong mixed signs rejected
+324 exact moving witness jets, 288 fail without row derivatives, 320 fail without repair

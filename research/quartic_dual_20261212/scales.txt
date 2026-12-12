@@ -1,0 +1,2 @@
+17360 rational second-disk rotations, endpoints and strict ordering
+9768 recurrence checks with fixed losses, doubled scale and corrected argument
