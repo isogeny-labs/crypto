@@ -55,4 +55,3 @@ The multivariate diagnostic constructs the full homogeneous coefficient matrix f
     diff -u multivariate.csv /tmp/semaev-pencil-global.csv
 
 ![Maximum raw coefficient degree before and after root-free polynomial row reduction on the six-summand fixture.](regularity.svg)
-
