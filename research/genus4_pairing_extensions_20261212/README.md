@@ -83,6 +83,36 @@ By contrast, `8124` with rows `0020/0200/2000/0002` already
 descends as a cross pairing to degree two and has 1,024 quartic
 lifts, including `080110`.
 
+### Two counts by hand
+
+For M267 we can recover the whole base-field row. Write the matrix
+in the bases above with $u$ odd modulo four and all other parameters
+binary.
+
+$$
+C=\begin{pmatrix}
+u&2b&2c\\
+2d&2e&2f\\
+2g&2h&2i
+\end{pmatrix}.
+$$
+
+Comparing the nine generator products under the two displayed
+actions gives $h=0$ from $(Z,[Y])$, $i=1$ from $(Z,[R])$,
+$e=1$ from $(2Y,[X])$, and $b+g+h=1$ modulo two from $(Z,[X])$.
+The other products add no conditions. The lower block divided by
+two is automatically invertible. The two choices for $u$ and four
+free bits $b,c,d,f$ give **32** equivariant perfect pairings.
+Exactly **16** have $f=0$, the doubling test. All 16 satisfy
+the quartic row condition since $C(2Z,-)$ has row $(2,0,0)$.
+
+For M007 the result in degree four is **zero** even before testing
+extensions. Its subgroup generators $X,2Z,R$ have trace IDs
+`1157 8888 020a` and dual IDs `001d 0011 006c`. Frobenius to the
+fourth power sends $X$ to $X+2Z$ inside $L$ and acts trivially on
+$Q$. Equivariance would force $C(2Z,q)=0$ for every $q$, contrary
+to perfection.
+
 ## The extension criterion
 
 The same argument works for either kernel under the fixed
