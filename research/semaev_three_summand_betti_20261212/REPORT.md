@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. Doubled orders two through eleven are settled universally. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. Doubled orders two through eleven and order thirteen are settled universally. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -179,6 +179,38 @@ q_j(B)=\frac{F_C(2B)/F_\alpha(2B)}{F_C(B)/F_\alpha(B)},
 \]
 To see this, the off-diagonal coefficient after extracting the scalar is \(-q_j(B)=s_R^2m_1(B)/(m_0(B)y(B+R)y(B-R))\). Its ratio to the residue-zero coefficient has the same divisor as the displayed quotient by the formula for \(\operatorname{div}m_0\) and inversion. If \(C\ne O\), both ratios tend to one at \(B=O\). If \(C=O\), the two zeros in the evaluation ratios at \(B\) near \(O\) are \(R-[2]B\) and \(R+B\). The limiting ratios are \(1/2\) and \(2\), respectively, so \(q_j\) tends to four, as does the displayed quotient. This supplies the normalized scalar recurrence without computing individual principal functions. The remaining arithmetic problem is the trace and identity criterion for its ordered product in the other residues.
 
+### The trace is constant along the conductor
+
+For every target and residue the physical monodromy trace is constant as the conductor point varies. The scalar factor removed in passing to the scalar recurrence is the orbit product of \(m_0(B)y(B+R)/s_R\). This product has zero divisor: the norm of the divisor of \(m_0\) is \(4(\bar R)-\pi_*[2]^*(-C)\) for \(\pi:E\to\bar E\), whereas the norm of the divisor of \(y(B+R)\) is \(\pi_*[2]^*(-C)-4(\bar R)\). For the latter identity use \([2]^{-1}(-C)=-R-j\alpha+E[2]\). Hence the scalar factor is a nonzero constant, and we can check regularity for the trace of the normalized product. The trace is invariant under cyclic relabelling and under reversing orientation. Reversal conjugates the actual transport to its inverse, which has the same trace because the determinant is one. Thus at an inversion-fixed point of \(\bar E\) the local expansion of the trace is even in an anti-invariant parameter \(z\).
+
+Write \(q_i=q_j(B-i\alpha)\). The normalized trace is \((-1)^N\) times the matching polynomial of the cycle with edge weights \(-q_i\), evaluated at unit monomer weight. This follows directly by expanding the two-by-two matrices: selecting a \(-q_i\) transition forces the consecutive lower-left transition, so no two adjacent edges are selected. All possible poles lie over \(2B\in\langle\alpha\rangle\). If \(C=\pm\alpha\), all weights are one and there is nothing to show. Otherwise consider the four branch values.
+
+If \(N=2h\) is even, at the image of \(O\) the weights at \(i=\pm1\) vanish, \(q_0=1+O(z^2)\), and the total pole order in any monomial is at most two. The only poles come from \(B-i\alpha=\pm C\), with a possible double pole when \(C\) is 2-torsion. In terms choosing neither neighbor of zero, summing over the choice of edge zero gives the factor \(1-q_0\) and cancels possible poles. Terms choosing a neighbor have at worst a simple pole, excluded by evenness. At the other image of original 2-torsion, every weight is regular since \([2](B-i\alpha)\) is an even multiple of \(\alpha\) and \(B-i\alpha\) is outside the subgroup. The two remaining branch values have representatives \(B=R+T\) for \(T\in E[2]\). At such a representative the only poles are the two adjacent pairs \((0,1)\) and \((h,h+1)\), each simple. Reduce \(j\) modulo \(h\). The case \(C\ne\pm\alpha\) then has \(1\le j\le h-2\), and the zero weights at the indices congruent to \(j+1,-j\) modulo \(h\) separate the two pole pairs on both arcs. For the double-pole coefficient, delete the zero weights and reflect the connected path containing one pole pair by \(i\mapsto1-i\). Its two contributions are opposite because the regular weights agree under reflection and the simple-pole residues change sign. Hence the double pole cancels. Evenness excludes a simple pole.
+
+If \(N=2h+1\) is odd, at a nonzero 2-torsion representative there is just one adjacent pole pair \((h,h+1)\), so at worst a simple pole. At the origin branch the same pair is present. When \(C=O\) it is the only pair and the same argument applies. Otherwise also allow the simple poles at \(i=\pm d\), where \(x(C)=x([d]\alpha)\) with \(2\le d\le h\), accounting for double poles if they coincide with the adjacent pair. The edges \(\pm1\) have zero weights and \(q_0=1+O(z^2)\). Terms choosing neither neighbor of zero carry a factor \(1-q_0\), so they have at worst a simple pole. Terms choosing a neighbor have no double pole when \(d=2\) since those weights have order at least two there, or when \(d=h-1,h\) since no matching can select three pole factors. In the remaining range a potential double pole must choose both \(\pm d\), one pole of the adjacent pair, and one of the zero weights \(\pm1\). The two selected edges \(\pm d\) cut the remaining matching into two intervals. The interval containing the adjacent pair is reflection invariant and disjoint from the interval containing \(\pm1\). The two choices in that interval cancel in the coefficient of the double pole, by opposite residues and equal reflected regular weights. All simple poles are excluded by evenness.
+
+This exhausts the poles on the proper pencil base and gives the claimed constancy. The value of this constant as the curve and target vary still requires an arithmetic calculation. [Exact Laurent matching checks](branch_trace.py).
+
+### A Tate cusp value and generic vanishing
+
+At a Tate cusp where \(\alpha\) is represented in the multiplicative uniformization by a primitive \(N\)-th root \(a\), the physical trace tends to the sum of the \(N\)-th powers of the two primitive sixth roots. This works in characteristic zero and in characteristic greater than three prime to \(N\). To see the scalar normalization, translate by 2-torsion so that \(R\) is represented by a unit \(r\) with \(r^2=a\). Let \(d=2j+1\), \(t=ra^j\), and write \(r_j(B)=m_{0,j}(B)/m_{0,0}(B)\), using the subscript \(j\) to distinguish the two residues. The divisor formulas above give
+\[
+\operatorname{div}(r_j)=(-C)-(-\alpha)-[2]^*((-C)-(-\alpha))
+ +10j\big((-R)-(R)\big)+4j\big((\alpha)-(-\alpha)\big).
+\]
+The four halfpoints over \(-C\) can be represented by \(\pm t^{-1},\pm t^{-1}q^{1/2}\) for Tate parameter \(q\), and similarly by \(\pm r^{-1},\pm r^{-1}q^{1/2}\) for \(-\alpha\). The product of all divisor representatives to their signed multiplicities is one. Thus a quotient of Tate theta functions for this divisor is periodic without an additional monomial factor. As \(q\) tends to zero on a generic unit argument \(w\), the half-valuation terms contribute a constant independent of \(w\). The unit-valuation terms give, up to normalization,
+\[
+\frac{w-a^{-d}}{w-a^{-1}}\,
+\frac{w^2-r^{-2}}{w^2-t^{-2}}\,
+\left(\frac{w-r^{-1}}{w-r}\right)^{10j}
+\left(\frac{w-a}{w-a^{-1}}\right)^{4j}.
+\]
+Here one may use the product \(\theta(w)=(1-w)\prod_{k\ge1}(1-q^kw)(1-q^k/w)\) and its transformation \(\theta(qw)=-w^{-1}\theta(w)\) to justify both claims. At \(w=1\), the expression is \(a^{-j}\) if \(C\ne O\), and \(a^{-j}/2\) if \(C=O\) after cancellation. The actual normalized values of \(r_j\) there are one and one half, respectively, as in the local evaluation calculation. Thus the normalization factor is \(a^j\). The norm of this limiting expression over the \(a\)-orbit is one: every numerator and denominator root is matched by translation in the orbit and \((a^j)^N=1\). The norm of \(r_j\), which is constant in \(B\), therefore tends to one.
+
+To evaluate the normalized recurrence itself at the cusp, choose \(B\) of valuation strictly between zero and one fourth. All abscissae in the \(B\) and \([2]B\) orbits tend to zero in Tate coordinates, while the unit torsion abscissae have nonzero finite limits whenever the points are not \(O\). Hence every \(q_i\) tends to one. The scalar product differs from that of residue zero by the norm of \(r_j\), so it tends to \((-1)^N\). The residue-zero constant matrix has primitive cubic eigenvalues, giving the asserted sixth-root trace.
+
+In particular, when \(6\nmid N\) and the characteristic is zero or prime to \(6N\), each residue has generic rank zero on the order-\(N\) parameter curve. The cusp trace differs from two, so the rational trace function is not identically two on that integral curve. Consequently only finitely many geometric parameters at that level can have a defect. This does not exclude exceptional parameters or control the other Tate cusps.
+
 ### Doubled order five
 
 For \(N=5\), translation by 2-torsion allows \(R\) of order five. There is a Weierstrass model with \(R=(0,0)\), tangent \(y=0\), and
@@ -301,7 +333,26 @@ The coefficient of the newest unknown in this equation is a unit, so the expansi
 
 For each of the five residues, write the scalar recurrence step with its numerator and denominator and divide out the smaller of their two powers of \(z\). The order of the determinant of the product is the sum of the absolute valuations of the \(q_j(B-i\alpha)\). It is eight for residues one through four and four for residue five. This follows directly from the simple zeros and poles of \(F_C/F_\alpha\) at the nonzero torsion points and the behavior at \(O\) when \(C=O\). The relevant abscissa expansions at nonzero torsion points have nonzero linear coefficients since the order is odd. Therefore those valuations are uniform for all admissible parameters in characteristic greater than three. Only the first five coefficients of the normalized product are needed in the first four cases, and the first three in the last case. The polynomial-series certificate verifies that the trace order is half the determinant order and that the squared leading trace coefficient equals the leading determinant coefficient in all five cases.
 
-These equalities can be reduced integrally modulo the monic parameter equation. In the geometric formulas the inverses used before taking leading coefficients are units on every admissible family, or nonzero leading coefficients of the differences just described. Therefore the equalities of leading coefficients specialize to every such target. The ratio \(T^2/D\) tends to one, excluding a fixed vector in the determinant-one transport. The residue-zero formula and duality finish the doubled-order-eleven case. [Formal trace certificate](order_eleven.py).
+These equalities can be reduced integrally modulo the monic parameter equation. In the geometric formulas the inverses used before taking leading coefficients are units on every admissible family, or nonzero leading coefficients of the differences just described. Therefore the equalities of leading coefficients specialize to every such target. The ratio \(T^2/D\) tends to one, excluding a fixed vector in the determinant-one transport. The residue-zero formula and duality finish the doubled-order-eleven case. [Formal trace certificate](odd_trace.py).
+
+### Generic ranks at doubled order twelve
+
+For \(N=12\) it remains to determine the generic ranks at residues one and two, since the half-period symmetry and duality give all others from these and residue zero. Apply the order-twelve Tate parameterization above to \(\alpha\) itself, and scale abscissae by \((8h)^2\). The normalized products in residues one and two both satisfy \(T^2=4D\) by integral polynomial calculation. The first is a scalar matrix. The second is nonscalar on every admissible specialization. To see the latter uniformly, specialize its projective matrix at the origin of \(E_B\). The only poles in the recurrence weights are at indices five and seven. After dividing the corresponding matrices by their simple poles, the leading product is
+\[
+\begin{pmatrix}1&1\\-1&-1\end{pmatrix}.
+\]
+The nonpolar weights are obtained by substituting the torsion abscissae into \(q_2\). The only resulting parameter denominator is a power of \(h-2\), and \(h=2\) is inadmissible in the Tate form. Thus this is a nonscalar projective limit for every target of doubled order twelve. [Polynomial product certificate](order_trace.py) · [Nonscalar limit](order_twelve_limit.py).
+
+The sign of the actual trace is again constant on the parameter line. To descend it from a chosen half \(R\) of \(\alpha\), translate the three summands simultaneously by a point of \(E[2]\). This changes the target by the same point, leaves the difference \(B\) unchanged, and commutes with normalized evaluation and conductor gluing. It therefore conjugates the actual transport. The trace descends along the étale torsor of halves of \(\alpha\) to the integral order-twelve Tate parameter line. The F17 example has positive trace in both residues, fixing the sign everywhere. The resulting generic ranks over the first half period are \((2,2,1,1,2,2)\). In particular the universal formulas in residues zero, five, six and eleven follow from the residue-zero and half-period arguments. The other initial degrees still require a separate check for each target.
+
+### Doubled order thirteen
+
+The same formal method applies in the cubic parameter field. For Tate \(\alpha\), compare \([6]\alpha\) and \([7]\alpha\); the latter is the sum of \([3]\alpha\) and \([4]\alpha\). Equality of abscissae gives
+\[
+v^3-(t^4-5t^3+9t^2-4t+2)v^2-(t^3-6t^2+3t-1)v-t^3=0,
+\qquad v=b/c,\quad t=c/(v-1).
+\]
+It is monic, and specializing \(t=2\) gives an irreducible cubic over \(\mathbb Q\), so the parameter ring embeds in the cubic function field used in the calculation. The required points run up to \([6]\alpha\), obtained by doubling \([3]\alpha\). Using the same formal coordinates and valuations, the determinant orders are eight for residues one through five and four for residue six. The checker gives half those orders for the trace and squared leading trace coefficient equal to the leading determinant coefficient in all six cases. The expansion divisions are valid after specialization for every admissible target, for the same odd-order valuation reasons as at order eleven. Thus the normalized ratio tends to one and there are no defects in any residue at doubled order thirteen. [Formal trace certificates](odd_trace.py).
 
 ## Complete examples over F7, F11 and F13
 
@@ -329,9 +380,12 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     /tmp/semaev-betti > /tmp/semaev-betti.csv
     diff -u replay.csv /tmp/semaev-betti.csv
     python3 endpoint.py
+    python3 branch_trace.py
     python3 order_five.py
     python3 order_trace.py
-    python3 order_eleven.py
+    python3 order_trace.py 12  # longer integral product check
+    python3 order_twelve_limit.py
+    python3 odd_trace.py
     python3 order_six.py
     python3 order_six_initial.py
     python3 sweep.py | /tmp/semaev-betti --square-sweep > /tmp/semaev-square.csv

@@ -37,6 +37,21 @@ def family(order):
         points = [(ZERO, ZERO), (ZERO, -b*scale), (b, b*c),
                   (c*scale, b*scale-c*scale**2-c*c*scale), (x4, -x4*(v-1)**3), (x5, ZERO)]
         return (scale-c)**2-4*b, -(scale-c)*b*scale, b*b*scale**2, -b**3*scale**2, points, (c*scale, x5), 1
+    if order == 12:
+        scale = 8*v
+        ab = (v-4)*(v-2)
+        smaller = v*v-6*v+12
+        larger = v*v-4*v+8
+        bnum, cnum = ab*smaller*larger, ab*smaller
+        b = 4*bnum
+        points = [
+            (ZERO, ZERO), (ZERO, -32*v*bnum), (b, 4*bnum*cnum),
+            (8*v*cnum, 32*v*bnum-64*v*v*cnum-8*v*cnum*cnum),
+            (16*ab*larger, 16*(v-4)**2*(v-2)**4*larger),
+            (2*v*bnum, -2*v*(v-4)*(v-2)**5*smaller*larger),
+            (-32*(v-2)*smaller, ZERO),
+        ]
+        return (scale-cnum)**2-4*b, -(scale-cnum)*b*scale, b*b*scale**2, -b**3*scale**2, points, (8*v*cnum, 2*v*bnum), 4
     raise ValueError(f"unsupported order {order}")
 
 
@@ -102,6 +117,9 @@ def verify(order):
         trace, determinant = add(a, d), sub(mul(a, d), mul(b, c))
         assert not any(sub(sq(trace), scale(determinant, trace_ratio)))
         print(f"order {order}, residue {residue}: squared trace = {trace_ratio} * determinant", flush=True)
+        if order == 12 and residue == 1:
+            assert not any(b) and not any(c) and not any(sub(a, d))
+            print("order 12, residue 1: scalar matrix product", flush=True)
 
 
 if __name__ == "__main__":
