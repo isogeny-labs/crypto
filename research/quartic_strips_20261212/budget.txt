@@ -1,0 +1,5 @@
+v 2380/1000, delta 327883509/1000000000: margins in ppm, eight 122, bridge 25, intermediate mean 1223, short 157, extreme 2557
+v 2380/1000, delta 327883510/1000000000: margins in ppm, eight 122, bridge 25, intermediate mean 1223, short 157, extreme 2557
+v 2500/1000, delta 327883509/1000000000: margins in ppm, eight 850, bridge 69, intermediate mean 656, short 123, extreme 1989
+v 2500/1000, delta 327883510/1000000000: margins in ppm, eight 850, bridge 69, intermediate mean 656, short 123, extreme 1989
+both lists pass, endpoint 0.14734352 < b < 0.14734353
