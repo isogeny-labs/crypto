@@ -1,4 +1,4 @@
-"""Certify the order-36 third square defect in prime fields and the middle branch signs."""
+"""Certify the order-36 third square defect and the rank-one branch signs."""
 
 from argparse import ArgumentParser
 
@@ -9,9 +9,20 @@ from sympy import isprime
 
 import transport
 from second_square import TATE_B, TATE_D, EllipticFunction, tate_add
-from third_square import RING, admissible_points, interpolate_witness, residual_matrix, sparse_evaluator
+from third_square import (
+    RING, ZERO, admissible_points, interpolate_witness, lift_witness, residual_matrix, sparse_evaluator,
+)
 
 PRIME = 131071
+LIFT_PRIMES = (
+    65537, 23004013, 23005013, 23006021, 23007011, 23008003, 23009023,
+    23010017, 23011031, 23012047, 23013007, 23014003, 23015011,
+    61000001, 61001033, 61002023, 61003027, 61004039, 61005001,
+    61006009, 61007027, 61008001, 61009031, 61010021, 61011053,
+)
+INTEGRAL_SCALE = (
+    270375834297612323013806977558747297239013217201029727227503639914639505425118705317314839834862279709440361721286780
+)
 
 
 def order_thirty_six_factor():
@@ -142,6 +153,52 @@ def verify_middle_branch():
     print("Verified all six rank-one reflection signs at the order-18 branch")
 
 
+def verify_scalar_fiber():
+    prime = 29
+    field = fq_default_ctx(modulus=fmpz_mod_poly_ctx(prime)([27, 2, 0, 1]), var="z")
+    zero, one = field(0), field(1)
+    curve_a, curve_b = one, field(28)
+
+    def add(left, right):
+        if left is None or right is None:
+            return right if left is None else left
+        x, y = left
+        u, v = right
+        if x == u and y == -v:
+            return None
+        slope = (3*x*x+curve_a)/(2*y) if x == u else (v-y)/(u-x)
+        out_x = slope*slope-x-u
+        return out_x, slope*(x-out_x)-y
+
+    target = one, one
+    alpha = add(target, target)
+    subgroup = [None]
+    for _ in range(18):
+        subgroup.append(add(subgroup[-1], alpha))
+    assert subgroup[-1] is None and all(point is not None for point in subgroup[1:-1])
+    point = field([20, 14, 23]), field([21, 13, 24])
+    x, y = point
+    assert y*y == x*x*x+curve_a*x+curve_b
+    assert add(point, point) not in subgroup
+
+    x_alpha, x_center = alpha[0], subgroup[7][0]
+    inverse_alpha = alpha[0], -alpha[1]
+    identity = ((one, zero), (zero, one))
+    product = identity
+    difference = point
+    for _ in range(18):
+        x = difference[0]
+        twice_x = add(difference, difference)[0]
+        numerator = (twice_x-x_center)*(x-x_alpha)
+        denominator = (twice_x-x_alpha)*(x-x_center)
+        assert numerator != zero and denominator != zero
+        step = ((-one, -numerator/denominator), (one, zero))
+        product = transport.compose(step, product)
+        difference = add(difference, inverse_alpha)
+    assert difference == point and product == identity
+    print("Verified identity transport at a regular residue-three fiber in characteristic 29.")
+
+
 def verify_interpolation(prime):
     if prime <= 3 or not isprime(prime):
         raise ValueError("interpolation requires a prime greater than three")
@@ -150,6 +207,24 @@ def verify_interpolation(prime):
              for entry in row] for row in residual_matrix()]
     interpolate_witness(rows, level, prime, weight_bound=85, canonical=True)
     print(f"Verified a nonzero weight-85 kernel vector modulo the order-36 factor in characteristic {prime}")
+
+
+def verify_integer_witness(polynomials, level, witness):
+    assert any(witness) and all(not value or value.degrees()[0] < 36 for value in witness)
+    assert all(not (sum((entry*value for entry, value in zip(row, witness)), ZERO) % level)
+               for row in polynomials)
+    print("Verified the integer third-square kernel vector modulo the order-36 factor.")
+
+
+def verify_integer_interpolation():
+    level = RING.from_dict({(i, j): value for i, j, value in order_thirty_six_factor()})
+    polynomials = residual_matrix()
+    rows = [[[(tuple(map(int, exponents)), int(value)) for exponents, value in entry.terms()]
+             for entry in row] for row in polynomials]
+    images = ((prime, interpolate_witness(rows, level, prime, weight_bound=85, canonical=True))
+              for prime in LIFT_PRIMES)
+    witness = lift_witness(images, INTEGRAL_SCALE, (0, 0))
+    verify_integer_witness(polynomials, level, witness)
 
 
 def emit_order_eighteen_fixtures(prime):
@@ -175,12 +250,19 @@ if __name__ == "__main__":
     mode.add_argument("--branch-only", action="store_true")
     mode.add_argument("--interpolate", type=int, metavar="PRIME")
     mode.add_argument("--fixtures", type=int, metavar="PRIME")
+    mode.add_argument("--integer", action="store_true", help="reconstruct and verify the integer witness")
+    mode.add_argument("--scalar-fiber", action="store_true", help="verify the regular rank jump in residue three")
     args = parser.parse_args()
     if args.interpolate is not None:
         verify_interpolation(args.interpolate)
     elif args.fixtures is not None:
         emit_order_eighteen_fixtures(args.fixtures)
+    elif args.integer:
+        verify_integer_interpolation()
+    elif args.scalar_fiber:
+        verify_scalar_fiber()
     else:
         verify_middle_branch()
         if not args.branch_only:
+            verify_scalar_fiber()
             verify()

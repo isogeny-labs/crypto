@@ -183,26 +183,31 @@ def interpolate_witness(rows, level, prime, weight_bound=WEIGHT_BOUND, *, canoni
     raise ValueError("interpolation did not produce an exact kernel vector")
 
 
-def reconstruct_witness(rows, level):
-    # The normalization here sets coefficient (15, 4) of the first polynomial to one.
-    # This scale was found by simultaneous rational reconstruction. The final integer
-    # row identities are checked independently of how the scale was obtained.
-    combined = [dict() for _ in rows[0]]
+def lift_witness(images, scale, normalization):
+    combined = None
     modulus = 1
-    for prime in PRIMES:
-        image = interpolate_witness(rows, level, prime)
-        assert image[0][(15, 4)] == 1
+    for prime, image in images:
+        assert image[0][normalization] == 1
+        if combined is None:
+            combined = [dict() for _ in image]
         inverse = pow(modulus, -1, prime)
         for current, residue in zip(combined, image):
             for exponent in current.keys() | residue.keys():
                 value = current.get(exponent, 0)
-                target = INTEGRAL_SCALE*residue.get(exponent, 0)
+                target = scale*residue.get(exponent, 0)
                 current[exponent] = value + modulus*((target - value)*inverse % prime)
         modulus *= prime
         print(f"Reconstructed integral witness modulo {modulus.bit_length()} bits", flush=True)
+    assert combined is not None
     half = modulus // 2
     return [RING.from_dict({exponent: value if value <= half else value - modulus
                            for exponent, value in polynomial.items()}) for polynomial in combined]
+
+
+def reconstruct_witness(rows, level):
+    # The final integer row identities are independent of how the scale was obtained.
+    images = ((prime, interpolate_witness(rows, level, prime)) for prime in PRIMES)
+    return lift_witness(images, INTEGRAL_SCALE, (15, 4))
 
 
 def verify(modular=False):
