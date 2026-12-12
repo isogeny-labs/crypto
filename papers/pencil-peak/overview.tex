@@ -1,0 +1,45 @@
+\page{15}
+\head{15. Two ways to spend the allowance}
+We construct a family with integer startup length $d\ge1$
+in units of $p$ draws per stream, and an optional additional
+first delay $a_0\ge0$ in the same units. In the construction
+$d$ is unrelated to the interval radius of §5.
+For fixed choices the following bounds hold, with absolute
+space factors and some $D_0$ independent of the choices.
+\[
+ M=O(p/d),\quad
+ W\le3h+gp(F+B+D_0+3d+a_0).
+\]
+The path cap and failure bound remain the ones in §1.
+The sampler keeps selected receipts during startup, then adds
+all later receipts. The first edge touching each prescribed
+endpoint in each color is always retained if it appears.
+
+\begin{center}
+\begin{tikzpicture}[x=.86cm,y=.82cm]
+\foreach \y/\w/\lab in {2/6.5/first,1/5.2/second,0/8/third}{
+\node[anchor=east] at (-.2,\y) {\lab};
+\fill[sea!20] (0,\y-.25) rectangle (2,\y+.25);
+\draw[ink] (0,\y-.25) rectangle (\w,\y+.25);
+\draw[ink] (2,\y-.25)--(2,\y+.25);
+\node at (1,\y) {$dp$};
+\node at (3.6,\y) {full suffix};}
+\node[align=left,anchor=west] at (8.4,1) {Endpoints kept\\from draw one};
+\end{tikzpicture}
+
+\small Startup affects which other coupons are remembered.
+\end{center}
+
+\textbf{Peak.} Take $a_0=0$ and $d=\lfloor(D-D_0)/3\rfloor$
+for sufficiently large fixed $D$. This gives $O(p/(1+D))$
+bits, matching §13 in expectation and for the best cap.
+
+\textbf{Small switch.} Alternatively take $d=1$ and
+$a_0=\lfloor D-D_0-3\rfloor$. Section 28 gives the additional
+small switch bound with linear peak. These are different
+allocations of the same resource. We do not claim simultaneous
+optimal constants as the allowance varies.
+
+\textbf{Uniformity.} For §29 we also allow $1\le d\le\sqrt A$
+with $a_0=0$. All timing estimates below are uniform there.
+For fixed $a_0$ the asymptotic onset may depend on it.

@@ -1,0 +1,44 @@
+\page{12}
+\head{12. Charge the actual decision}
+Grant the decoder all future randomness, suffix inputs and later
+sums after §9's transcript. They are independent of the hidden
+prefix given that transcript. Suppose a submitted edge would need
+the first $kp$ draws and lies outside $D_*$. We can identify such
+a claim from transcript and future. The sums are distinct except
+with probability $O(1/p)$, and we can check whether its coupon
+appeared later in the first stream. Take the first such claim
+if any. Conditional on the record and future its risk of being
+absent is at least $100^{-k}$. The probability of such a submission
+with distinct sums is at most $100^k\eta$.
+
+Before purchase three form the graph of the actual second edges,
+actual suffix edges and actually present first-prefix edges in
+$D_*$. On $G_k$ and $X\le F+k/2$, every opposite gap in §11
+survives in this graph even after completing the second matching.
+A qualifying $b$ with a valid interval therefore traps the
+component of $s$ inside $U$.
+
+Apply §5 to that smaller graph with $X,Y\le H$.
+The translate count uses the original extended tapes and hence
+also clears the smaller graph. Even granting the complete third
+matching now requires failure, a repeated sum or such a risky
+claim on every trapping translate. In (2) replace $\eta$ by
+$\eta+O(1/p)+100^k\eta$. The resulting bound remains negligible
+for every fixed $k$.
+
+\head{Where the work goes}
+The event $G_k,\ X\le F+k/2$ is decided before $b$.
+Intersect with §11's count event and then reveal $b$.
+By the preceding obstruction, charging early exits and invalid
+intervals as in §8,
+\[
+ \frac{c_6 e^k}{A}\Pp(G_k,\ X\le F+k/2)
+ \le \Pp(Y>H)+\text{negligible error}.
+\]
+This argument never conditions on the future space maximum.
+Only now use §10 and the $o(1)$ probability of leaving
+before completing the cuts by §8. Thus
+\[
+ \Pp\{M\le p/(10000k)\}\le
+ \Pp(X>F+k/2)+O(e^{-k}P_F)+o(1).\tag{5}
+\]

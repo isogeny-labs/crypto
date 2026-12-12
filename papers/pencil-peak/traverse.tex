@@ -1,0 +1,45 @@
+\page{26}
+\head{26. Implicit vertices and ports}
+Split the complete two-color path of §3 into consecutive
+chunks of size $d^2$, allowing a short last chunk. The affine
+coordinate and the displayed order in §3 convert in either
+direction in constant work. In detail, the position of residue
+$z$ in zero-based indexing is zero at zero, $2z-1$ for
+$1\le z\le(p-1)/2$ and $2(p-z)$ otherwise. Compute the inverse
+of $b-a$ once by powering in $O(\log p)$ work.
+
+Contract each chunk whose internal path edges are all retained.
+Leave all vertices of every damaged chunk separate. Put a flag
+on each damaged chunk and use §25's rank directory to give the
+singletons dense addresses. For example reserve one address per
+chunk and $d^2$ more per damaged chunk, using the rank times
+$d^2$ plus the offset for a singleton. A search step carries its
+original label, so needs no inverse rank operation.
+
+\head{A cap on damaged chunks}
+Count before allocating singleton records. Abort if there are more than $\lceil p/d^4\rceil$ damaged
+chunks. Every missing internal edge requires a missing coupon
+in the first $pm$ suffix draws of its color. Each edge is used
+at most once, since the complete path has no repetitions.
+Count even all constants missing on the two fixed suffixes.
+Their combined mean is at most $2p e^{-m}$ and variance at
+most that mean. Since $d^4 e^{-m}=o(1)$, Chebyshev charges
+$O(d^8/p)=o(\eta\delta/L)$ to this abort.
+The number of reserved addresses is $O(p/d^2)$.
+The test and directory take one linear pass and $O(p/d)$ bits.
+
+\head{Port numbers}
+For a contracted chunk list the three possible color edges
+at each label in order. For singletons list just three.
+Skip loops, absent edges and ports leading to the same
+contracted vertex. Parallel ports cause no difficulty.
+An incoming port records the local offset of the entry label
+and the color. Applying its involution recovers the original
+parent label. A cursor for the next port, an incoming port and
+a visited bit per reserved address cost
+\[
+ O((p/d^2)\log_2(2d))=O(p/d)
+\]
+bits in packed fields. The sum of actual port counts is at
+most $3p$. Contraction preserves connectivity since every
+collapsed chunk contains its retained internal path.

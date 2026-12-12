@@ -1,0 +1,42 @@
+\page{10}
+\head{10. A small transition cannot predict many hits}
+For a fixed list of $l$ distinct coupons, the probability that
+all appear in $p$ uniform draws is at most
+\[
+ (1-(1-1/p)^p)^l\le(2/3)^l
+\]
+eventually. Indeed conditioning on missing the last coupon
+only increases the chance that all the others appear. Replace
+every copy of the last by a uniform other coupon. Thus intersecting
+the previous hits with the last hit costs at most the unconditional
+hit factor. Iterate.
+
+Put $m_0=\lceil p/(100k)\rceil$. Suppose a cell for some pair
+of states makes $m_0$ distinct coupons each present with
+probability above $99/100$. Select the first such list in a
+fixed order. By Markov, at least half the cell contains at least
+$0.98m_0$ of them. On an unconditional word this many hits cost
+at most
+\[
+ \sum_{j\le .02m_0}\binom{m_0}{j}(2/3)^{.98m_0}
+ \le \exp(-m_0/4)
+\]
+eventually. For instance the sum of binomial coefficients is at
+most $(1+x)^{m_0}x^{-.02m_0}$ at $x=1/49$.
+So the whole cell has probability at most $2e^{-m_0/4}$.
+
+\head{Count pairs on the original tapes}
+With $b_0=\lfloor p/(10000k)\rfloor$, there are at most
+$2^{2b_0+2}$ ordered pairs of binary strings of length at most
+$b_0$. Union over pairs and $k$ positions on independent full
+tapes prepared in advance. The chance of any such cell containing
+the word actually drawn there is at most
+\[
+ 2k\,2^{2b_0+2}e^{-m_0/4}=o(1).
+\]
+This is uniform in the fixed coins and first sum. Outside this
+exception, if the first $k$ cuts and the initial state are short,
+the reliable set $D_*$ at §9 has size less than $p/100$
+by the local implication and $k(m_0-1)<p/100$.
+Only those cuts have been examined. In particular no restriction
+has been imposed on the suffix by conditioning on a future peak.
