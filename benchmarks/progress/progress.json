@@ -157,12 +157,12 @@
       "sha256": "95485dfd5a3c23e120474d55320bb6eaf3c5c7557978a2e9039681f53cae6d78"
     }
   ],
-  "latest_record": "20261210T1118Z-rootfind-v1-v2-p31-isolated",
+  "latest_record": "20261212T0651Z-split-pdp-m5-bal-221-deg14-nnz40m-l0",
   "note": "Every value is quoted from the record it names, in that record's unit. Percentages and ratios under 'derived' are computed here from those values and are not measurements. Series in different units are never compared. 31 digest-pinned historical measured records are excluded from all series and derived comparisons; recorded status counts retain them. See integrity_exclusions in progress.json and PROGRESS.md for reasons.",
   "records": {
-    "censored": 45,
+    "censored": 46,
     "invalid": 39,
-    "measured": 396,
+    "measured": 397,
     "open": 70
   },
   "repo": "crypto",
@@ -70763,6 +70763,75 @@
       ],
       "problem": "prime-field-rootfind-runtime",
       "unit": "wall_s"
+    },
+    {
+      "better": "lower",
+      "first": 2.62616,
+      "latest": 2.62616,
+      "latest_derived": {},
+      "metric": "m5_balanced221_over_m5_affine_chain",
+      "points": [
+        {
+          "commit": "ab8959877537",
+          "date": "2026-12-12",
+          "derived": {},
+          "n": null,
+          "record": "20261212T0651Z-split-pdp-m5-bal-221-deg14-nnz40m-l0",
+          "reference": null,
+          "reference_kind": null,
+          "spread": null,
+          "summary": "m=5 completed cell (replay of session ECBS1h556464e1c8d9 is bitwise identical in ops, solving degree and recovered scalar): all 8 records verify; 0 oversize, 0 budget_exceeded, 0 pairs_above_bound; 13 and 22 honest refutations. Cheapest is the affine left chain (S(w=0.1) 169.05M); the balanced 2+2+1 tree costs 2.63x it (443.95M) and 1.26x the projective chain (352.18M) because its forced S4 join (degree 12) raises solving degree 6 -> 10 while the chain's three S3 links stay at 6. The m=4 balanced advantage does not generalise to m=5.",
+          "value": 2.62616
+        }
+      ],
+      "problem": "prime-field-split-pdp",
+      "unit": "ratio"
+    },
+    {
+      "better": "lower",
+      "first": 1.26051,
+      "latest": 1.26051,
+      "latest_derived": {},
+      "metric": "m5_balanced221_over_m5_projective_chain",
+      "points": [
+        {
+          "commit": "ab8959877537",
+          "date": "2026-12-12",
+          "derived": {},
+          "n": null,
+          "record": "20261212T0651Z-split-pdp-m5-bal-221-deg14-nnz40m-l0",
+          "reference": null,
+          "reference_kind": null,
+          "spread": null,
+          "summary": "m=5 completed cell (replay of session ECBS1h556464e1c8d9 is bitwise identical in ops, solving degree and recovered scalar): all 8 records verify; 0 oversize, 0 budget_exceeded, 0 pairs_above_bound; 13 and 22 honest refutations. Cheapest is the affine left chain (S(w=0.1) 169.05M); the balanced 2+2+1 tree costs 2.63x it (443.95M) and 1.26x the projective chain (352.18M) because its forced S4 join (degree 12) raises solving degree 6 -> 10 while the chain's three S3 links stay at 6. The m=4 balanced advantage does not generalise to m=5.",
+          "value": 1.26051
+        }
+      ],
+      "problem": "prime-field-split-pdp",
+      "unit": "ratio"
+    },
+    {
+      "better": "lower",
+      "first": 10.0,
+      "latest": 10.0,
+      "latest_derived": {},
+      "metric": "m5_balanced221_solving_degree_max",
+      "points": [
+        {
+          "commit": "ab8959877537",
+          "date": "2026-12-12",
+          "derived": {},
+          "n": null,
+          "record": "20261212T0651Z-split-pdp-m5-bal-221-deg14-nnz40m-l0",
+          "reference": null,
+          "reference_kind": null,
+          "spread": null,
+          "summary": "m=5 completed cell (replay of session ECBS1h556464e1c8d9 is bitwise identical in ops, solving degree and recovered scalar): all 8 records verify; 0 oversize, 0 budget_exceeded, 0 pairs_above_bound; 13 and 22 honest refutations. Cheapest is the affine left chain (S(w=0.1) 169.05M); the balanced 2+2+1 tree costs 2.63x it (443.95M) and 1.26x the projective chain (352.18M) because its forced S4 join (degree 12) raises solving degree 6 -> 10 while the chain's three S3 links stay at 6. The m=4 balanced advantage does not generalise to m=5.",
+          "value": 10.0
+        }
+      ],
+      "problem": "prime-field-split-pdp",
+      "unit": "count"
     },
     {
       "better": "lower",

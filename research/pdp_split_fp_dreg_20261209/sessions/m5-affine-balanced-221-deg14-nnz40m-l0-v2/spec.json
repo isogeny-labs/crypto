@@ -1,0 +1,86 @@
+{
+  "schema": "ecbench.spec/v2",
+  "label": "Split-PDP m=5: affine balanced 2+2+1 tree vs chains, degree=14, max_nnz=40M",
+  "description": "Frozen 2026-12-12 before execution, after the first m=5 cell was censored on every arm. Diagnosis from that cell: the 2+2+1 arm reported pairs_above_bound=48/78 because its S4 join has degree 12, above the degree=8 cap; the chain arms reported oversize=calls, which the tower solver raises when dense elimination entries exceed max_dense (default = max_nnz = 1,000,000). Both are resource/degree refusals, not refutations: max_nnz_max was 221,789 and there were zero refutations. This cell raises degree to 14 and max_nnz to 40,000,000 on the same instance, targets and arms. PROTOCOL section 17; the censored first cell is preserved as its own record and is not reused.",
+  "curve_policy": {
+    "mode": "diagnostic",
+    "off_panel_reason": "reuses the frozen m=4 split fixture (same curve, tower and target) so the only changed variable is the m=5 encoding"
+  },
+  "arms": [
+    {
+      "name": "rho-neg",
+      "role": "reference",
+      "method": {
+        "id": "rho.negation"
+      }
+    },
+    {
+      "name": "m5-affine-chain",
+      "role": "baseline",
+      "method": {
+        "id": "ic.pipeline",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "oracle": "pkm-semaev:m=5,mode=chain,engine=f4,degree=14,trace=0,descent=1,grid_crossover=0,max_nnz=40000000",
+          "targets": "walk",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000"
+        }
+      }
+    },
+    {
+      "name": "m5-affine-balanced-221",
+      "role": "candidate",
+      "method": {
+        "id": "ic.pipeline",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "oracle": "pkm-semaev:m=5,mode=chain,tree=2+2+1,engine=f4,degree=14,trace=0,descent=1,grid_crossover=0,max_nnz=40000000",
+          "targets": "walk",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000"
+        }
+      }
+    },
+    {
+      "name": "m5-projective-chain",
+      "role": "candidate",
+      "method": {
+        "id": "ic.pipeline",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "oracle": "pkm-semaev:m=5,mode=projective,engine=f4,degree=14,trace=0,descent=1,grid_crossover=0,max_nnz=40000000",
+          "targets": "walk",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000"
+        }
+      }
+    }
+  ],
+  "measurement": {
+    "isolation_required": "L0",
+    "order": "alternate_measured",
+    "rounds": 1,
+    "seed": 20261212,
+    "algorithm_seed_round": "measured_index",
+    "timeout_seconds": 7200,
+    "warmup": 0
+  },
+  "workloads": {
+    "curves": [
+      {
+        "kind": "prime_explicit",
+        "p": 769,
+        "a": 2,
+        "b": 5,
+        "group_order": 751,
+        "r": 751,
+        "gx": 0,
+        "gy": 92
+      }
+    ],
+    "target_kind": "public",
+    "target_seed": 20261212,
+    "targets_per_curve": 2
+  }
+}

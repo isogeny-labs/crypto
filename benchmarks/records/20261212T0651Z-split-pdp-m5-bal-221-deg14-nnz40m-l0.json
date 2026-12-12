@@ -1,0 +1,116 @@
+{
+  "branch": "research/split-pdp-e2e-iteration-20261211",
+  "closed_utc": "2026-12-12T07:09:09+00:00",
+  "commands": [
+    {
+      "argv": [
+        "./target/release/ecbench",
+        "run",
+        "--spec",
+        "research/pdp_split_fp_dreg_20261209/specs/m5-affine-balanced-221-deg14-nnz40m.json",
+        "--out",
+        "research/pdp_split_fp_dreg_20261209/sessions/m5-affine-balanced-221-deg14-nnz40m-l0-v2",
+        "--cpus",
+        "none",
+        "--allow-busy",
+        "--quiet",
+        "--w-cal",
+        "0.10486668228345639",
+        "--w-cal-method",
+        "best-of-N timing",
+        "--w-cal-host",
+        "wrx90"
+      ],
+      "cwd": ".",
+      "exit": 0,
+      "started_utc": "2026-12-12T06:51:19+00:00",
+      "wall_s": 1044.766
+    }
+  ],
+  "commit": "ab89598775378629996d4df3f3ed2227d5eb2546",
+  "commit_dirty": true,
+  "created_utc": "2026-12-12T06:51:11+00:00",
+  "curve_uid": null,
+  "entries": [
+    "research/pdp_split_fp_dreg_20261209"
+  ],
+  "host": {
+    "cpu": "AMD Ryzen Threadripper PRO 9975WX 32-Cores",
+    "cpus_online": 64,
+    "hostname": "wrx90",
+    "isolation": "unstated",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43"
+  },
+  "id": "20261212T0651Z-split-pdp-m5-bal-221-deg14-nnz40m-l0",
+  "metrics": [
+    {
+      "baseline": 1.0,
+      "better": "lower",
+      "n": null,
+      "name": "m5_balanced221_over_m5_affine_chain",
+      "note": "S(w=0.1) 443,946,069.993 / 169,051,789.925; balanced 2+2+1 is the most expensive arm at m=5, opposite of m=4 (0.134x)",
+      "reference": null,
+      "reference_kind": null,
+      "spread": null,
+      "unit": "ratio",
+      "value": 2.62616
+    },
+    {
+      "baseline": 1.0,
+      "better": "lower",
+      "n": null,
+      "name": "m5_balanced221_over_m5_projective_chain",
+      "note": "S(w=0.1) 443,946,069.993 / 352,181,370.226",
+      "reference": null,
+      "reference_kind": null,
+      "spread": null,
+      "unit": "ratio",
+      "value": 1.26051
+    },
+    {
+      "baseline": null,
+      "better": "lower",
+      "n": null,
+      "name": "m5_balanced221_solving_degree_max",
+      "note": "forced S4 join is degree 12, raising sd_max to 10; the chain's three S3 links stay at 6",
+      "reference": null,
+      "reference_kind": null,
+      "spread": null,
+      "unit": "count",
+      "value": 10.0
+    }
+  ],
+  "problem": "prime-field-split-pdp",
+  "raw": [
+    {
+      "bytes": 2377,
+      "path": "research/pdp_split_fp_dreg_20261209/sessions/m5-affine-balanced-221-deg14-nnz40m-l0-v2/session.json",
+      "s3_uri": "s3://setec-astronomy-artifacts/store/sha256/0a/0a6e026ee5ed9d44d54337a741e649a218760eeec5e74f4666cb165116823290",
+      "sha256": "0a6e026ee5ed9d44d54337a741e649a218760eeec5e74f4666cb165116823290",
+      "uploaded": false
+    },
+    {
+      "bytes": 87881,
+      "path": "research/pdp_split_fp_dreg_20261209/sessions/m5-affine-balanced-221-deg14-nnz40m-l0-v2/records.jsonl",
+      "s3_uri": "s3://setec-astronomy-artifacts/store/sha256/a2/a23c126cd557e0a18fbbcc915ee687783d1bfbea1e6aad9cbae2ab9114c1b26c",
+      "sha256": "a23c126cd557e0a18fbbcc915ee687783d1bfbea1e6aad9cbae2ab9114c1b26c",
+      "uploaded": false
+    }
+  ],
+  "repo": "crypto",
+  "reports": {
+    "pdf": "benchmarks/20261212-split-pdp-m5-221/REPORT.pdf",
+    "png": [
+      "benchmarks/20261212-split-pdp-m5-221/m5_e2e_solving_degree.png"
+    ],
+    "svg": [
+      "benchmarks/20261212-split-pdp-m5-221/m5_e2e_solving_degree.svg"
+    ]
+  },
+  "schema": "bench.record/v1",
+  "session": null,
+  "slug": "split-pdp-m5-bal-221-deg14-nnz40m-l0",
+  "status": "measured",
+  "summary": "m=5 completed cell (replay of session ECBS1h556464e1c8d9 is bitwise identical in ops, solving degree and recovered scalar): all 8 records verify; 0 oversize, 0 budget_exceeded, 0 pairs_above_bound; 13 and 22 honest refutations. Cheapest is the affine left chain (S(w=0.1) 169.05M); the balanced 2+2+1 tree costs 2.63x it (443.95M) and 1.26x the projective chain (352.18M) because its forced S4 join (degree 12) raises solving degree 6 -> 10 while the chain's three S3 links stay at 6. The m=4 balanced advantage does not generalise to m=5.",
+  "validation": null
+}

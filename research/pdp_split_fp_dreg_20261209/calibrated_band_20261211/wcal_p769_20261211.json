@@ -1,0 +1,1 @@
+{"add_ns":27.44909,"add_spread":8.136626205094595,"curve":{"a":2,"b":5,"p":769},"host":"wrx90","method":"best-of-N timing","mul_ns":2.878495,"mul_spread":27.099682299257076,"note":"wall-clock minimum of N rounds, same process; not perf-ipc","ops_per_round":200000,"rounds":30,"schema":"ecbench.wcal/v1","w_cal":0.10486668228345639}

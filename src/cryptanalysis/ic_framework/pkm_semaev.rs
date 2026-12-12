@@ -365,6 +365,39 @@ fn affine_s3_balanced_m4(
     ]
 }
 
+/// Five summands with an **affine balanced 2+2+1 tree**: two independent
+/// `S₃` pair sums and one `S₄(u₀, x₄, u₁, x_R)` join.
+///
+/// The join has to be `S₄`: it consumes three legs (`u₀`, `x₄`, `u₁`) plus the
+/// target, and `S₃` would express only a three-term sum.  The balanced shape
+/// is the m=5 analogue of the m=4 pair/join tree — both pair sums are
+/// independent, so neither is forced to be the negation of a triple the way
+/// the 4th slot of an `S₄(x₂,x₃,x₄,u₁)` middle link forces
+/// `u₁ = −(x₂+x₃+x₄)`.  Which arrangement yields more decompositions per
+/// system and cheaper F4 is an empirical question for the matched E2E cell,
+/// not a claim made here.
+///
+/// Layout: `x₀..x₄, u₀, u₁`.  As for the m=4 affine balanced form, an
+/// identity pair sum has no affine abscissa, so identity joins are not
+/// represented; the guarded/projective chain remains the completeness control.
+fn affine_s3_balanced_m5_221(
+    leaves: &[Pol],
+    target: &Pol,
+    aux_start: usize,
+    a: u64,
+    b: u64,
+    p: u64,
+) -> Vec<Pol> {
+    assert_eq!(leaves.len(), 5);
+    let u0 = Pol::var(leaves[0].n, aux_start);
+    let u1 = Pol::var(leaves[0].n, aux_start + 1);
+    vec![
+        s3(&leaves[0], &leaves[1], &u0, a, b, p),
+        s3(&leaves[2], &leaves[3], &u1, a, b, p),
+        s4(&u0, &leaves[4], &u1, target, a, b, p),
+    ]
+}
+
 /// Balanced four-leaf split with one product variable per finite leaf pair.
 /// `s=x1+x2` remains a linear expression; `q=x1*x2` is an extra free
 /// variable, lowering each pair-link input degree from six to four.
@@ -2003,6 +2036,9 @@ impl PkmSemaevOracle {
             "equations_by_target_x_power":prep.eqs.iter().map(|parts|parts.iter().map(Self::polynomial_artifact).collect::<Vec<_>>()).collect::<Vec<_>>(),
             "grid_x":prep.v.iter().map(ToString::to_string).collect::<Vec<_>>(),"original_equation_degrees":prep.degrees,
             "original_equation_recipe":match self.mode {
+                PkmMode::Chain if self.balanced_tree && self.m == 5 => {
+                    "balanced m=5 2+2+1 tree: two affine S3 pair sums joined by S4(u0,x4,u1,xR); identity joins are not represented"
+                }
                 PkmMode::Chain if self.balanced_tree => {
                     "balanced m=4 S3 pair sums with affine intermediate x coordinates; identity joins are not represented"
                 }
@@ -2049,6 +2085,14 @@ impl PkmSemaevOracle {
                 if self.m == 4 && matches!(self.mode, PkmMode::Projective | PkmMode::Chain) =>
             {
                 true
+            }
+            // `tree=2+2+1` is the five-summand balanced form.  The name is
+            // explicit because the topology is not the m=4 pair/join tree.
+            Some("2+2+1") if self.m == 5 && self.mode == PkmMode::Chain => true,
+            Some("2+2+1") => {
+                return Err(
+                    "pkm-semaev: tree=2+2+1 needs m=5,mode=chain (affine balanced 2+2+1)".into(),
+                )
             }
             Some("balanced") => {
                 return Err("pkm-semaev: tree=balanced needs m=4,mode=chain or projective".into())
@@ -3385,6 +3429,14 @@ impl PkmSemaevOracle {
             _ => None,
         };
         let n_free_base = match self.mode {
+            // The m=5 `2+2+1` tree has exactly two auxiliaries (two pair sums
+            // and one join), not the `m − 2` chain auxiliaries; an unused free
+            // slot would leave the system positive-dimensional.
+            PkmMode::Chain | PkmMode::Projective
+                if self.balanced_tree && self.m == 5 =>
+            {
+                2
+            }
             PkmMode::Chain | PkmMode::Projective => m - 2,
             PkmMode::Full => 0,
             PkmMode::Sym => m,
@@ -3546,7 +3598,11 @@ impl PkmSemaevOracle {
                 }
                 (PkmMode::Chain, _) if self.balanced_tree => {
                     let leaves: Vec<_> = (0..m).map(&x).collect();
-                    affine_s3_balanced_m4(&leaves, &xr, n_t, a, b, p)
+                    if m == 5 {
+                        affine_s3_balanced_m5_221(&leaves, &xr, n_t, a, b, p)
+                    } else {
+                        affine_s3_balanced_m4(&leaves, &xr, n_t, a, b, p)
+                    }
                 }
                 (PkmMode::Chain, _) => {
                     let u = |k: usize| Pol::var(n, n_t + k);
@@ -7728,6 +7784,78 @@ mod tests {
                 PkmSemaevOracle::new(if spec.starts_with("m=3") { 3 } else { 2 }, 2, 1);
             assert!(oracle.read_params(&params).is_err(), "{spec}");
         }
+        // The m=5 2+2+1 tree is affine-chain only; every other arity or mode
+        // is a different topology and fails closed rather than measuring the
+        // left chain under a balanced name.
+        let (_, params) = Params::parse_spec("pkm-semaev:m=5,mode=chain,tree=2+2+1").unwrap();
+        assert!(PkmSemaevOracle::new(5, 2, 1).read_params(&params).is_ok());
+        for (m, spec) in [
+            (4, "m=4,mode=chain,tree=2+2+1"),
+            (5, "m=5,mode=projective,tree=2+2+1"),
+            (3, "m=3,mode=chain,tree=2+2+1"),
+        ] {
+            let (_, params) = Params::parse_spec(&format!("pkm-semaev:{spec}")).unwrap();
+            assert!(
+                PkmSemaevOracle::new(m, 2, 1).read_params(&params).is_err(),
+                "{spec}"
+            );
+        }
+    }
+
+    /// The five-summand 2+2+1 tree is exact on a generic finite witness: both
+    /// independent pair sums and the `S₄` join vanish on a planted 5-term sum.
+    #[test]
+    fn affine_balanced_m5_221_finite_witness() {
+        let inst = instance();
+        let curve = &inst.curve;
+        let fb = base(&inst, 3);
+        let g = fb.points[0];
+        let q = fb
+            .points
+            .iter()
+            .copied()
+            .find(|pt| pt.x != g.x)
+            .expect("two distinct base abscissae");
+        let mut ops = GroupOps::default();
+        let pair = curve.add(&mut ops, g, q);
+        let doubled = curve.add(&mut ops, pair, pair);
+        let target = curve.add(&mut ops, doubled, q);
+        assert!(!pair.infinity && !target.infinity);
+
+        let (_, params) = Params::parse_spec("pkm-semaev:m=5,mode=chain,tree=2+2+1").unwrap();
+        let mut oracle = PkmSemaevOracle::new(5, 3, 1);
+        oracle.read_params(&params).unwrap();
+        let prepared = oracle.build_system_fixed(curve, None, None);
+        assert_eq!(prepared.ring.n_free, 2);
+        assert_eq!(prepared.eqs.len(), 3);
+
+        // x₀,x₁,x₂,x₃,x₄,u₀,u₁ — the layout `build_system_fixed` uses.
+        const N: usize = 7;
+        let n = N;
+        let leaves = [g.x, q.x, g.x, q.x, q.x].map(|x| Pol::constant(n, x, curve.p));
+        let target_x = Pol::constant(n, target.x, curve.p);
+        let equations = affine_s3_balanced_m5_221(&leaves, &target_x, 5, curve.a, curve.b, curve.p);
+        let evaluate = |f: &Pol, values: &[u64; N]| {
+            f.terms.iter().fold(0, |acc, (exponents, coefficient)| {
+                let term = exponents
+                    .iter()
+                    .zip(values)
+                    .fold(*coefficient, |v, (e, x)| {
+                        mulm(
+                            v,
+                            crate::cryptanalysis::residual_walk::pow_mod(*x, *e as u64, curve.p),
+                            curve.p,
+                        )
+                    });
+                addm(acc, term, curve.p)
+            })
+        };
+        // Every equation vanishes on (leaves, u₀ = x(g+q), u₁ = x(g+q), target):
+        // pair sums u₀ = g+q and u₁ = g+q, and the S₄ join
+        // S₄(u₀, x₄, u₁, x_R) holds because u₀ + x₄ + u₁ = 2g + 3q = target.
+        assert!(equations
+            .iter()
+            .all(|f| evaluate(f, &[g.x, q.x, g.x, q.x, q.x, pair.x, pair.x]) == 0));
     }
 
     #[test]
@@ -8063,6 +8191,40 @@ mod tests {
                     .decompose(&ctx(&inst), &fb, &mut ops, &mut ctr, target)
                     .unwrap_or_else(|| panic!("{spec}: planted target not decomposed"));
                 assert_eq!(got.len(), 4);
+                assert_eq!(sum(&inst.curve, &fb, &got), target, "{spec}");
+                assert!(ops.adds > 0, "{spec}: the lift re-adds on the ledger");
+            }
+        }
+    }
+
+    #[test]
+    fn affine_balanced_m5_kummer_planted_decompositions() {
+        // The small prime-order instance keeps this gate inside the host's
+        // memory budget: the m=5 tower at t=3 on the 13M-bit instance makes F4
+        // allocate matrices large enough to be killed on a contended host.
+        // The code path exercised is the same one the E2E cell uses.
+        let inst = small_prime_order_instance();
+        let fb = base(&inst, 3);
+        assert!(fb.columns >= 3, "the t = 3 tower carries points");
+        let mut rng = StdRng::seed_from_u64(13);
+        for spec in [
+            "m=5,mode=chain,tree=2+2+1",
+            "m=5,mode=chain",
+            "m=5,mode=projective",
+        ] {
+            let mut o = oracle(&inst, &fb, 5, 3, spec);
+            for _ in 0..2 {
+                let idx: Vec<usize> = (0..5).map(|_| rng.gen_range(0..fb.points.len())).collect();
+                let target = sum(&inst.curve, &fb, &idx);
+                if target.infinity {
+                    continue;
+                }
+                let mut ops = GroupOps::default();
+                let mut ctr = OracleCounters::default();
+                let got = o
+                    .decompose(&ctx(&inst), &fb, &mut ops, &mut ctr, target)
+                    .unwrap_or_else(|| panic!("{spec}: planted target not decomposed"));
+                assert_eq!(got.len(), 5);
                 assert_eq!(sum(&inst.curve, &fb, &got), target, "{spec}");
                 assert!(ops.adds > 0, "{spec}: the lift re-adds on the ledger");
             }

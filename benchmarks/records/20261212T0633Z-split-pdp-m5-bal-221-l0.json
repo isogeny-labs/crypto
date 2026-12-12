@@ -1,0 +1,73 @@
+{
+  "branch": "research/split-pdp-e2e-iteration-20261211",
+  "closed_utc": "2026-12-12T06:48:19+00:00",
+  "commands": [
+    {
+      "argv": [
+        "./target/release/ecbench",
+        "run",
+        "--spec",
+        "research/pdp_split_fp_dreg_20261209/specs/m5-affine-balanced-221.json",
+        "--out",
+        "research/pdp_split_fp_dreg_20261209/sessions/m5-affine-balanced-221-l0",
+        "--cpus",
+        "none",
+        "--allow-busy",
+        "--quiet",
+        "--w-cal",
+        "0.10486668228345639",
+        "--w-cal-method",
+        "best-of-N timing",
+        "--w-cal-host",
+        "wrx90"
+      ],
+      "cwd": ".",
+      "exit": 0,
+      "started_utc": "2026-12-12T06:33:05+00:00",
+      "wall_s": 51.927
+    }
+  ],
+  "commit": "ab89598775378629996d4df3f3ed2227d5eb2546",
+  "commit_dirty": true,
+  "created_utc": "2026-12-12T06:33:00+00:00",
+  "curve_uid": null,
+  "entries": [
+    "research/pdp_split_fp_dreg_20261209"
+  ],
+  "host": {
+    "cpu": "AMD Ryzen Threadripper PRO 9975WX 32-Cores",
+    "cpus_online": 64,
+    "hostname": "wrx90",
+    "isolation": "unstated",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43"
+  },
+  "id": "20261212T0633Z-split-pdp-m5-bal-221-l0",
+  "metrics": [
+    {
+      "baseline": null,
+      "better": "neutral",
+      "n": null,
+      "name": "m5_balanced_arm_censored",
+      "note": "all 4 arms hit budget_exceeded on every solver call (16/16 and 26/26) and recovered via the exhaustive fallback; balanced arm pairs_above_bound=48/78 (S4 join degree 12 > degree=8); chain arms oversize=calls (dense entries > max_dense = max_nnz = 1,000,000). Censored: no cost comparison.",
+      "reference": null,
+      "reference_kind": null,
+      "spread": null,
+      "unit": "count",
+      "value": 1.0
+    }
+  ],
+  "problem": "prime-field-split-pdp",
+  "raw": [],
+  "repo": "crypto",
+  "reports": {
+    "pdf": null,
+    "png": [],
+    "svg": []
+  },
+  "schema": "bench.record/v1",
+  "session": null,
+  "slug": "split-pdp-m5-bal-221-l0",
+  "status": "censored",
+  "summary": "m=5 first cell censored: every arm refused by the degree/\u0434ense caps and recovered via fallback; kept as the diagnosis that motivated the degree=14/max_nnz=40M retry.",
+  "validation": null
+}

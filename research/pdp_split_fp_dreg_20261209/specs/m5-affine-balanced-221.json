@@ -1,0 +1,86 @@
+{
+  "schema": "ecbench.spec/v2",
+  "label": "Split-PDP m=5: affine balanced 2+2+1 tree vs affine-left and projective chain",
+  "description": "Frozen 2026-12-12 before execution. First matched arity-panel for the five-summand split: does the m=4 affine-balanced win (0.134x affine-left at calibrated price, merged PR #7704) survive as the balanced 2+2+1 topology at m=5? Same instance as the m=4 cell so the tower and target machinery are identical; arms are all m=5, so this is an internal arity panel, not a comparison against the m=4 arms. PROTOCOL section 15; affine identity joins are not represented, and nothing here is a total-cost or matched-rho claim.",
+  "curve_policy": {
+    "mode": "diagnostic",
+    "off_panel_reason": "reuses the frozen m=4 split fixture (same curve, tower and target) so the only changed variable is the m=5 encoding"
+  },
+  "arms": [
+    {
+      "name": "rho-neg",
+      "role": "reference",
+      "method": {
+        "id": "rho.negation"
+      }
+    },
+    {
+      "name": "m5-affine-chain",
+      "role": "baseline",
+      "method": {
+        "id": "ic.pipeline",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "oracle": "pkm-semaev:m=5,mode=chain,engine=f4,degree=8,trace=0,descent=1,grid_crossover=0,max_nnz=1000000",
+          "targets": "walk",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000"
+        }
+      }
+    },
+    {
+      "name": "m5-affine-balanced-221",
+      "role": "candidate",
+      "method": {
+        "id": "ic.pipeline",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "oracle": "pkm-semaev:m=5,mode=chain,tree=2+2+1,engine=f4,degree=8,trace=0,descent=1,grid_crossover=0,max_nnz=1000000",
+          "targets": "walk",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000"
+        }
+      }
+    },
+    {
+      "name": "m5-projective-chain",
+      "role": "candidate",
+      "method": {
+        "id": "ic.pipeline",
+        "params": {
+          "factor_base": "prime-kummer:t=2,g=1",
+          "oracle": "pkm-semaev:m=5,mode=projective,engine=f4,degree=8,trace=0,descent=1,grid_crossover=0,max_nnz=1000000",
+          "targets": "walk",
+          "linalg": "incremental-gauss",
+          "max_trials": "200000"
+        }
+      }
+    }
+  ],
+  "measurement": {
+    "isolation_required": "L0",
+    "order": "alternate_measured",
+    "rounds": 1,
+    "seed": 20261212,
+    "algorithm_seed_round": "measured_index",
+    "timeout_seconds": 7200,
+    "warmup": 0
+  },
+  "workloads": {
+    "curves": [
+      {
+        "kind": "prime_explicit",
+        "p": 769,
+        "a": 2,
+        "b": 5,
+        "group_order": 751,
+        "r": 751,
+        "gx": 0,
+        "gy": 92
+      }
+    ],
+    "target_kind": "public",
+    "target_seed": 20261212,
+    "targets_per_curve": 2
+  }
+}

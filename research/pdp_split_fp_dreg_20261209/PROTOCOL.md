@@ -281,3 +281,80 @@ Timeouts, truncations, `budget_exceeded` and censored cells stay in the record
 and cannot support a completed-cost comparison.  A lower operation count on a
 censored arm is work before an earlier stop, not a speedup.  The full band and
 unpriced counters are reported as before.
+
+## 16. Calibrated-price band resolution of the frozen cells (added 2026-12-12, analysis only)
+
+**Question.** The §5a band left every IC-vs-IC pair unresolved because at `w = 0`
+all arms tie exactly: the charged phase is identical between arms and the whole
+solver cost is unpriced native work.  Does a host-measured calibrated weight
+`w_cal` (owner rule 2026-11-12) rank them, and at what price?
+
+**Design.** `ecbench wcal` on the frozen cells' own curve
+(`icv1-fp10-t19-93f72902`, `y² = x³ + 2x + 5`, `F_769`), best-of-N timing of one
+mulmod against one ecbench group addition, labelled `best-of-N timing` (never
+perf-ipc).  Then re-read the two committed sessions
+(`m4-affine-balanced-l0-v2`, `m4-t3-all-nnz40m-l0`) with
+`ecbench band --w-cal … --ranks` and `ecbench compare --w-cal …`.  No arm is
+re-run: the readings are analyses of frozen records and operation counts, which
+are load-insensitive.
+
+**Acceptance.** Report the tool's own outputs, including
+`ranked_at_calibrated_price` and the band verdict, without overriding either.
+State the w_cal value, method, host, and the host load at the reading.  If the
+strict flag is false, say so and report the ordering at each of 0, `w_cal` and
+10·`w_cal` separately; do not relabel a one-sided ordering as a ranked pair.
+Cross-check `w_cal` against the 2026-11-12 positive control and explain any
+difference in units.  No new `benchmarks/` row and no total-cost or matched-rho
+claim.
+
+## 17. Five-summand balanced `2+2+1` tree (frozen before its first run)
+
+**Question.** The m=4 affine balanced pair/join tree is the cheapest split at
+t=2 and t=3 after calibrated pricing (README §3t).  Does the balanced shape
+generalise to five summands, and is the `2+2+1` tree cheaper than the m=5 affine
+left chain on the same instance?
+
+**Object.** `pkm-semaev:m=5,mode=chain,tree=2+2+1`: two independent `S₃` pair
+links plus one `S₄(u₀, x₄, u₁, x_R)` join, all affine
+(`affine_s3_balanced_m5_221`).  The `S₄` join is required — it consumes three
+legs (`u₀`, `x₄`, `u₁`) plus the target, where `S₃` would express only a
+three-term sum.  The alternative `2+3` arrangement (middle link
+`S₄(x₂,x₃,x₄,u₁)`) is a different topology, not measured in this cell.
+
+**Gates, before any number is read.**
+
+1. Parameter gate: `tree=2+2+1` is accepted only with `m=5,mode=chain`; every
+   other arity or mode fails closed (`unsupported_retained_options_fail_closed`).
+2. Exactness gate: every equation vanishes on a planted generic five-term sum
+   with distinct pair sums (`affine_balanced_m5_221_finite_witness`).
+3. Production gate: on the t=3 Kummer base, planted five-point targets are
+   decomposed and re-summed to the target for the `2+2+1`, affine-left and
+   projective arms (`affine_balanced_m5_kummer_planted_decompositions`).
+
+**Design.** `specs/m5-affine-balanced-221.json`: the frozen m=4 fixture's curve,
+tower (`prime-kummer:t=2,g=1`) and accounting, two fresh public targets (seed
+`20261212`), arms `m5-affine-chain` (baseline), `m5-affine-balanced-221`,
+`m5-projective-chain` and `rho-neg`, `max_nnz=1000000`, `degree=8`.  All arms are
+m=5, so this is an internal arity panel; it is **not** a comparison against the
+m=4 arms and cannot ratchet their baseline.
+
+**Acceptance.** Every record must recover and verify its target; retain
+`budget_exceeded`, truncation and timeouts.  Report per-arm solver operations,
+`solving_degree_max`, `S` at 0/0.1/1 and at the calibrated weight, with every
+unpriced counter listed per arm.  A win or loss is reported as measured; an
+arithmetic or coverage surprise is reported, not tuned away.  Affine identity
+joins are not represented; the projective chain stays the completeness control.
+No total-cost or matched-rho claim.
+
+**Result (2026-12-12, appended after the runs).** The first cell
+(`ECBS1hcfd797049bf6`, `degree=8`, `max_nnz=10^6`) was censored on every arm
+and is preserved, not used: the `2+2+1` arm reported `pairs_above_bound` (its
+`S₄` join is degree 12) and both chains reported `oversize` (dense elimination
+entries above `max_dense`, which defaults to `max_nnz`); `refutations = 0` in
+every cell, so these were resource refusals.  The retry at `degree=14`,
+`max_nnz=40,000,000` (`ECBS1h556464e1c8d9`, bitwise reproduced by
+`ECBS1h5da04c0c2f67`) completed on every arm: the affine left chain is cheapest
+at `S(w=0.1) = 169.05M`, and the balanced `2+2+1` tree costs 2.63× it because
+its `S₄` join raises `solving_degree_max` from 6 to 10.  Reported as a
+negative result with its mechanism in README §3u; no total-cost or matched-rho
+claim follows.
