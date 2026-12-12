@@ -1,0 +1,9 @@
+prime=3 differences=27 nonzero isotropic=8 peak excluding origin=2 origin=6
+prime=5 differences=125 nonzero isotropic=24 peak excluding origin=4 origin=20
+prime=7 differences=343 nonzero isotropic=48 peak excluding origin=6 origin=42
+prime=11 differences=1331 nonzero isotropic=120 peak excluding origin=10 origin=110
+prime=13 differences=2197 nonzero isotropic=168 peak excluding origin=12 origin=156
+prime=17 differences=4913 nonzero isotropic=288 peak excluding origin=16 origin=272
+prime=19 differences=6859 nonzero isotropic=360 peak excluding origin=18 origin=342
+prime=23 differences=12167 nonzero isotropic=528 peak excluding origin=22 origin=506
+prime=29 differences=24389 nonzero isotropic=840 peak excluding origin=28 origin=812
