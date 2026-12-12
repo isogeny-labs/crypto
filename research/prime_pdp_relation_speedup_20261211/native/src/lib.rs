@@ -1251,7 +1251,7 @@ pub fn build_decomposition_table_dp(engine: &Engine, m: usize) -> DecompositionT
     for &p in &all {
         states.entry(p).or_insert_with(|| vec![p]);
     }
-    for level in 1..m {
+    for _level in 1..m {
         let mut next: HashMap<Pt, Vec<Pt>> = HashMap::new();
         for (s, wit) in &states {
             for &p in &all {

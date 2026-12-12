@@ -338,7 +338,7 @@ fn main() {
                 }
             }
             let (hold_cov, hold_st) = eval_model(&c, m, b0, best, holdout);
-            let (base_hold_cov, base_hold_st) = eval_model(&c, m, b0, Model::Base, holdout);
+            let (base_hold_cov, _base_hold_st) = eval_model(&c, m, b0, Model::Base, holdout);
             let (_, base_all_st) = eval_model(&c, m, b0, Model::Base, &targets);
             let mut charged = pilot_total.clone();
             charged.add(&hold_st);
@@ -612,7 +612,9 @@ fn main() {
             let mut rows: Vec<Vec<U>> = Vec::new();
             let mut rank = 0;
             let mut used = 0usize;
-            for (r, tuple) in table.map.iter() {
+            let mut entries: Vec<_> = table.map.iter().collect();
+            entries.sort_by_key(|(r, _)| (r.x, r.y));
+            for (r, tuple) in entries {
                 let Some(t) = dlog_direct_table(&c, g, *r, n) else {
                     continue;
                 };
