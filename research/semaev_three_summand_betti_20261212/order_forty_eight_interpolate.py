@@ -1,4 +1,4 @@
-"""Check order-forty-eight pole cancellations by exact integer interpolation."""
+"""Check pole cancellations at even half-periods by exact interpolation."""
 
 from argparse import ArgumentParser
 from functools import cache
@@ -12,14 +12,15 @@ from order_forty_eight import odd_abscissa, primitive_level
 
 
 @cache
-def level_abscissa(index):
-    index = min(index % 48, -index % 48)
+def level_abscissa(index, half_period=24):
+    order = 2*half_period
+    index = min(index % order, -index % order)
     assert index
-    if index == 24:
+    if index == half_period:
         return constant(0)
-    if index > 12:
+    if index > half_period//2:
         # Translation by the cyclic two-torsion point sends x to b/x.
-        return divide(constant(B), multiple(24-index)[0])
+        return divide(constant(B), multiple(half_period-index)[0])
     return multiple(index)[0]
 
 
@@ -42,17 +43,22 @@ def specialize(packed, a_value, polynomial):
                         for b in range(max(terms, default=0)+1)]) for terms in packed]
 
 
-def pole_data(kind, residue):
-    center = level_abscissa(2*residue+1)
+def pole_data(kind, residue, half_period=24):
+    assert half_period % 2 == 0
+
+    def abscissa(index):
+        return level_abscissa(index, half_period)
+
+    center = abscissa(2*residue+1)
     endpoint = weight(constant(0), None, center)
     if kind == "origin":
-        weights = [weight(level_abscissa(i), level_abscissa(2*i), center)
-                   for i in range(2*residue+2, 24)]
+        weights = [weight(abscissa(i), abscissa(2*i), center)
+                   for i in range(2*residue+2, half_period)]
         extra_degree = max(map(weighted_degree, endpoint))
     else:
         weights = [tuple(entry % QUARTIC for entry in
-                         weight(odd_abscissa(i), level_abscissa(23-2*i), center))
-                   for i in range(10-residue, -1, -1)]
+                         weight(odd_abscissa(i), abscissa(half_period-1-2*i), center))
+                   for i in range(half_period//2-2-residue, -1, -1)]
         # Reflection substitutes b/s for s and multiplies by s^3.
         extra_degree = 6
     degree = 2*sum(max(map(weighted_degree, pair)) for pair in weights)+extra_degree
@@ -64,9 +70,10 @@ def coefficient_bound(kind, weights, endpoint, level):
         return sum(abs(int(c))*s_radius**s*b_radius**b
                    for (s, _, b), c in polynomial.terms())
 
-    b_remainder = level-B**128
+    level_degree = level.degrees()[2]
+    b_remainder = level-B**level_degree
     b_radius = 1
-    while norm(b_remainder, 1, b_radius) > b_radius**128:
+    while norm(b_remainder, 1, b_radius) > b_radius**level_degree:
         b_radius *= 2
     quartic_remainder = QUARTIC-S**4
     s_radius = 1
@@ -138,12 +145,14 @@ def root_product_grid(degree, bound, bits, prefix):
     return values
 
 
-def verify_pole(kind, residue, shard, shards, values=None, prime_power=False, root_bits=None, prefix=0):
-    weights, endpoint, degree = pole_data(kind, residue)
-    level = primitive_level()
-    # The reductions preserve the declared weights because b^128 and s^4
+def verify_pole(kind, residue, shard, shards, values=None, prime_power=False, root_bits=None, prefix=0,
+                half_period=24, level_polynomial=primitive_level):
+    weights, endpoint, degree = pole_data(kind, residue, half_period=half_period)
+    level = level_polynomial()
+    level_degree = level.degrees()[2]
+    # The reductions preserve the declared weights because the b and s leading terms
     # attain the respective weighted degrees and both leading terms are monic.
-    assert weighted_degree(level) == 256 and (level-B**128).degrees()[2] < 128
+    assert weighted_degree(level) == 2*level_degree and (level-B**level_degree).degrees()[2] < level_degree
     assert weighted_degree(QUARTIC) == 8 and (QUARTIC-S**4).degrees()[0] < 4
     polynomial = fmpz_poly
     if prime_power:

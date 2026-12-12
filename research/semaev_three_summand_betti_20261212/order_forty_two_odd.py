@@ -3,16 +3,37 @@
 from argparse import ArgumentParser
 from collections import defaultdict
 from functools import cache, reduce
-from math import gcd
+from math import gcd, prod
 
 from flint import fmpz_mpoly_ctx, fmpz_poly
 
 from doubled_thirty_six import multiple
 from level_remainder import vanishes
+from order_forty_eight_interpolate import root_product_grid
 from order_forty_two_jump import primitive_level
 
 
-def verify_interpolation(weights, middle, ordinate_square, level, residue, grid):
+def odd_coefficient_bound(level, ordinate_square, weights, middle):
+    def norm(polynomial, radius):
+        return sum(sum(abs(int(value)) for value in coefficient.coeffs())*radius**power
+                   for power, coefficient in enumerate(polynomial))
+
+    radius = 1
+    while norm(level[:-1], radius) > radius**(len(level)-1):
+        radius *= 2
+    ordinate_radius = 1
+    square_norm = norm(ordinate_square, radius)
+    while ordinate_radius**2 < square_norm:
+        ordinate_radius *= 2
+
+    def pair_norm(pair):
+        return norm(pair[0], radius)+ordinate_radius*norm(pair[1], radius)
+
+    path_bound = prod(max(scale, sum(map(pair_norm, pair))) for pair, scale in weights)
+    return path_bound**2*sum(norm(part, radius) for part in middle)
+
+
+def verify_interpolation(weights, middle, ordinate_square, level, residue, grid, root_bits=None, prefix=0):
     shard, shards, values = grid
     ring = level.context()
 
@@ -77,6 +98,12 @@ def verify_interpolation(weights, middle, ordinate_square, level, residue, grid)
     ordinate_square = pack(ordinate_square, 2*ordinate_power)
     middle_power = max(polynomial.degrees()[-1] for polynomial in middle)
     middle = tuple(pack(polynomial, middle_power) for polynomial in middle)
+    if root_bits is not None:
+        coefficient_bound = odd_coefficient_bound(monic, ordinate_square, weights, middle)
+        root_grid = root_product_grid(bound, coefficient_bound, root_bits, prefix)
+        print(f"Coefficient bound below 2^{coefficient_bound.bit_length()}. Root-product grid size {len(root_grid)}.",
+              flush=True)
+        values = root_grid[shard::shards]
     if values is None:
         values = [(i+1)//2 * (1 if i % 2 else -1) for i in range(shard, bound+1, shards)]
     print(f"Odd-half residue {residue}: degree bound {bound}, checking {len(values)} values.", flush=True)
@@ -114,7 +141,8 @@ def verify_interpolation(weights, middle, ordinate_square, level, residue, grid)
     print(f"Verified all {len(values)} selected odd-half specializations in residue {residue}.", flush=True)
 
 
-def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_factors=False, grid=None):
+def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_factors=False,
+           grid=None, root_bits=None, prefix=0):
     assert half_period % 2
     order = 2*half_period
     ring = fmpz_mpoly_ctx.get(("a", "s"))
@@ -185,7 +213,7 @@ def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_fa
         assert not numerator_odd and not denominator_odd
         if grid is not None:
             verify_interpolation(list(map(weight, weights)), (middle_numerator, middle_denominator),
-                                 ordinate_product_square, level, residue, grid)
+                                 ordinate_product_square, level, residue, grid, root_bits, prefix)
             continue
         first, second = (-one, zero), (one, zero)
         for numerator, denominator in map(weight, weights):

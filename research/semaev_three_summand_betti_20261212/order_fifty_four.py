@@ -3,7 +3,7 @@
 from argparse import ArgumentParser
 from fractions import Fraction
 from functools import cache
-from math import gcd
+from math import gcd, prod
 
 from flint import fmpz_mod_poly_ctx, fmpz_poly, fq_default_ctx
 
@@ -12,7 +12,7 @@ from doubled_thirty_six import (
 )
 from level_remainder import vanishes
 from order_forty_eight_interpolate import coefficients_in_a as pack_coefficients_in_a
-from order_forty_eight_interpolate import specialize, weighted_degree
+from order_forty_eight_interpolate import root_product_grid, specialize, weighted_degree
 from order_forty_two_jump import LOWER_ORDER, coefficients_in_a
 from order_forty_two_odd import verify as verify_odd
 from transport import regular_scalar_derivative
@@ -106,26 +106,28 @@ def verify_middle_poles(distance):
 
 
 @cache
-def level_abscissa(index):
-    index = min(index % 54, -index % 54)
+def level_abscissa(index, half_period=27):
+    order = 2*half_period
+    index = min(index % order, -index % order)
     assert index
-    if index == 27:
+    if index == half_period:
         return constant(0)
-    if index > 13:
-        return divide(constant(B), multiple(27-index)[0])
+    if index > half_period//2:
+        return divide(constant(B), multiple(half_period-index)[0])
     return multiple(index)[0]
 
 
-def origin_path(residue):
-    center = level_abscissa(2*residue+1)
-    weights = [weight(level_abscissa(i), level_abscissa(2*i), center)
-               for i in range(2*residue+2, 27)]
+def origin_path(residue, half_period=27):
+    center = level_abscissa(2*residue+1, half_period)
+    weights = [weight(level_abscissa(i, half_period), level_abscissa(2*i, half_period), center)
+               for i in range(2*residue+2, half_period)]
     return weights, weight(constant(0), None, center)
 
 
-def origin_square_root(residue):
+def origin_square_root(residue, half_period=27):
     # x(P+Q)x(P-Q)=((x(P)x(Q)-b)/(x(P)-x(Q)))^2 and x(P-Q)=1.
-    left, right = level_abscissa(residue+1), level_abscissa(residue)
+    left = level_abscissa(residue+1, half_period)
+    right = level_abscissa(residue, half_period)
     return divide(subtract(multiply(left, right), constant(B)), subtract(left, right))
 
 
@@ -167,18 +169,37 @@ def primitive_origin_weights(weights):
     return primitive, factor
 
 
-def verify_origin_grid(residue, shard=0, shards=1, values=None, root_sign=None):
-    weights, endpoint = origin_path(residue)
+def origin_coefficient_bound(level, weights, endpoint, linear):
+    degree = max(level)
+
+    def norm(polynomial, radius):
+        return sum(sum(abs(int(value)) for value in coefficient.coeffs())*radius**power
+                   for power, coefficient in polynomial.items())
+
+    lower = {power: coefficient for power, coefficient in level.items() if power < degree}
+    radius = 1
+    while norm(lower, radius) > radius**degree:
+        radius *= 2
+    path_bound = prod(max(scale, sum(norm(part, radius) for part in pair)) for pair, scale in weights)
+    return path_bound**(1 if linear else 2)*sum(norm(part, radius) for part in endpoint)
+
+
+def verify_origin_grid(residue, shard=0, shards=1, values=None, root_sign=None,
+                       half_period=27, level_polynomial=primitive_level, root_bits=None, prefix=0):
+    weights, endpoint = origin_path(residue, half_period)
     weights, last_factor = primitive_origin_weights(weights)
     if root_sign is None:
         numerator, denominator = endpoint
         endpoint = numerator*last_factor**2, denominator
     else:
-        numerator, denominator = origin_square_root(residue)
+        numerator, denominator = origin_square_root(residue, half_period)
         endpoint = numerator, denominator*last_factor
-    level = primitive_level()
+    level = level_polynomial()
+    level_degree = level.degrees()[2]
+    leading = int(level[(0, 0, level_degree)])
+    scale = abs(leading)
     # Reduction in b preserves the (1,2) weight of every numerator.
-    assert weighted_degree(level) == 324 and (level+3*B**162).degrees()[2] < 162
+    assert leading and weighted_degree(level) == 2*level_degree
     first_degree, second_degree = weighted_degree(weights[0][1]), 0
     for numerator, denominator in weights[1:]:
         first_degree, second_degree = max(first_degree+weighted_degree(denominator),
@@ -190,16 +211,22 @@ def verify_origin_grid(residue, shard=0, shards=1, values=None, root_sign=None):
         degree = max(first_degree+numerator_degree, second_degree+denominator_degree)
 
     def pack_pair(pair):
-        # Substitute b=t/3 and clear the same denominator in both entries.
+        # Substitute b=t/scale and clear the same denominator in both entries.
         power = max(entry.degrees()[2] for entry in pair)
         packed = (pack_coefficients_in_a(entry)[0] for entry in pair)
-        packed = [{j: coefficient*3**(power-j) for j, coefficient in entry.items()} for entry in packed]
-        return packed, 3**power
+        packed = [{j: coefficient*scale**(power-j) for j, coefficient in entry.items()} for entry in packed]
+        return packed, scale**power
 
     packed_weights = list(map(pack_pair, weights))
     packed_endpoint, _ = pack_pair(endpoint)
-    packed_level = [{j: -coefficient*3**(161-j) for j, coefficient in
-                     pack_coefficients_in_a(level+3*B**162)[0].items()} | {162: fmpz_poly([1])}]
+    lower_level = pack_coefficients_in_a(level-leading*B**level_degree)[0]
+    packed_level = [{j: coefficient*(leading//scale)*scale**(level_degree-1-j)
+                     for j, coefficient in lower_level.items()} | {level_degree: fmpz_poly([1])}]
+    if root_bits is not None:
+        bound = origin_coefficient_bound(packed_level[0], packed_weights, packed_endpoint, root_sign is not None)
+        grid = root_product_grid(degree, bound, root_bits, prefix)
+        print(f"Coefficient bound below 2^{bound.bit_length()}. Root-product grid size {len(grid)}.", flush=True)
+        values = grid[shard::shards]
     if values is None:
         values = [(i+1)//2 * (1 if i % 2 else -1) for i in range(shard, degree+1, shards)]
     print(f"Origin residue {residue}: degree bound {degree}, checking {len(values)} values.", flush=True)
@@ -256,6 +283,8 @@ if __name__ == "__main__":
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--shards", type=int, default=1)
     parser.add_argument("--values", type=int, nargs="+", help="check selected interpolation values")
+    parser.add_argument("--root-bits", type=int, help="use a root-product certificate with larger samples")
+    parser.add_argument("--prefix", type=int, default=0, help="include this many small samples in a root-product grid")
     args = parser.parse_args()
     if not 0 <= args.shard < args.shards:
         parser.error("require 0 <= shard < shards")
@@ -263,6 +292,11 @@ if __name__ == "__main__":
         parser.error("shards and selected values require an interpolation grid")
     if args.root_sign is not None and args.origin is None and args.origin_grid is None:
         parser.error("a root sign requires --origin or --origin-grid")
+    if args.root_bits is not None and (args.root_bits < 1 or args.values or
+                                      (args.origin_grid is None and args.odd_grid is None)):
+        parser.error("a positive root magnitude requires a grid without selected values")
+    if args.prefix < 0 or (args.prefix and args.root_bits is None):
+        parser.error("a nonnegative prefix can be included in a root-product grid")
     if args.distance_four:
         verify_middle_poles(4)
     elif args.middle_poles:
@@ -275,11 +309,12 @@ if __name__ == "__main__":
             else:
                 verify_split_origin(residue, args.root_sign)
     elif args.origin_grid is not None:
-        verify_origin_grid(args.origin_grid, args.shard, args.shards, args.values, args.root_sign)
+        verify_origin_grid(args.origin_grid, args.shard, args.shards, args.values, args.root_sign,
+                           root_bits=args.root_bits, prefix=args.prefix)
     elif args.odd:
         verify_odd(args.odd, half_period=27, level_polynomial=primitive_level, reduce_factors=not args.direct)
     elif args.odd_grid is not None:
         verify_odd([args.odd_grid], half_period=27, level_polynomial=primitive_level,
-                   grid=(args.shard, args.shards, args.values))
+                   grid=(args.shard, args.shards, args.values), root_bits=args.root_bits, prefix=args.prefix)
     else:
         verify_scalar_jumps()
