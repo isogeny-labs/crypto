@@ -36,7 +36,9 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Determine polynomial row degrees on Semaev section pencils (PR #7886, Codex, started 2026-12-12, branch codex/semaev-polynomial-row-basis-20261212)
+- [ ] Bound the first nonzero full-chart Semaev certificate degree (Codex, started 2026-12-12, branch codex/semaev-multivariate-row-slopes-20261212)
+
+- [x] Determine polynomial row degrees on Semaev section pencils (PR #7886, Codex, started 2026-12-12, branch codex/semaev-polynomial-row-basis-20261212)
 
 - [x] Prove a branch-free trace projection bound for Semaev membership (PR #7885, Codex, started 2026-12-12, branch codex/semaev-trace-projection-20261212)
 
