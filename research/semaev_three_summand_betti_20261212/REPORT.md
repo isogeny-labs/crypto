@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty and thirty-six. The transport trace is universal at doubled orders two through forty-two and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty and thirty-six. The transport trace is universal at doubled orders two through forty-four and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -351,7 +351,7 @@ The certificate was checked at every level from two through thirty. Residues wit
 
 The reduced replays certify every doubled order from thirty-one through forty-one. The reductions leave 152 cusp and residue pairs at order thirty-six, 180 at order thirty-eight, 380 at order thirty-nine, 189 at order forty and 420 at order forty-one. The trace is two at order thirty-six and differs from two at each other order in this range, where it excludes slope-one defects in every admissible characteristic.
 
-Doubled order forty-four passed 230 cusp and residue checks. Its trace differs from two in every admissible characteristic, so it has no slope-one defects.
+Doubled orders forty-three and forty-four passed 462 and 230 cusp and residue checks, respectively. Their traces differ from two in every admissible characteristic, so neither order has slope-one defects.
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
