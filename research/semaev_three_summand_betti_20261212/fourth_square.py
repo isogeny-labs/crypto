@@ -401,20 +401,22 @@ def nodal_constant_matrix(shifted):
     b_powers = [b**i for i in range(max(i for i, _ in exponents)+1)]
     d_powers = [d**j for j in range(max(j for _, j in exponents)+1)]
     monomials = {(i, j): 2**(scale-8*i-3*j)*b_powers[i]*d_powers[j] for i, j in exponents}
-    matrix = []
-    for row in shifted:
-        entries = [sum((coefficient*monomials[exponent] for exponent, coefficient in entry.terms()),
-                       fmpz_poly()) for entry in row]
+    def divide_content(entries):
         common = fmpz_poly()
         for entry in entries:
             common = common.gcd(entry)
             if common == 1:
                 break
         assert common
-        matrix.append([RING.from_dict({(0, i): coefficient for i, coefficient in
-                                      enumerate((entry//common).coeffs()) if coefficient})
-                       for entry in entries])
-    return matrix
+        return [entry//common for entry in entries]
+
+    rows = [divide_content([sum((coefficient*monomials[exponent]
+                                 for exponent, coefficient in entry.terms()), fmpz_poly())
+                            for entry in row]) for row in shifted]
+    columns = [divide_content(column) for column in zip(*rows)]
+    return [[RING.from_dict({(0, i): coefficient for i, coefficient in enumerate(entry.coeffs())
+                             if coefficient})
+             for entry in row] for row in zip(*columns)]
 
 
 def verify_nodal_bound(matrix, relations=2):
