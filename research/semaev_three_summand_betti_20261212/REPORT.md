@@ -1032,11 +1032,11 @@ For the slope-one class \(r=3n\), the minimal resolution on the generic level is
  \longrightarrow M\longrightarrow0 .
 \]
 
-The fourth initial defect vanishes at all 896 doubled-order-forty-eight targets enumerated over \(\mathbb F_{13^2}\), \(\mathbb F_{17^2}\) and \(\mathbb F_{19^2}\). The respective counts are 128, 384 and 384. The replay enumerates the nonsingular Tate parameters and uses the group law to select marked points of exact order 96. It evaluates the 222-row fourth square presentation by restriction of scalars. Run `python3 quadratic_sweep.py --fourth-order-96 13 17 19` to repeat these finite checks. [Quadratic special-target replay](quadratic_sweep.py)
+The fourth initial defect vanishes at all 1,664 doubled-order-forty-eight targets enumerated over \(\mathbb F_{13^2}\), \(\mathbb F_{17^2}\), \(\mathbb F_{19^2}\) and \(\mathbb F_{29^2}\). The respective counts are 128, 384, 384 and 768. The replay enumerates the nonsingular Tate parameters and uses the group law to select marked points of exact order 96. It evaluates the 222-row fourth square presentation by restriction of scalars. Run `python3 quadratic_sweep.py --fourth-order-96 13 17 19 29` to repeat these finite checks. [Quadratic special-target replay](quadratic_sweep.py)
 
 ### A low-residue control at doubled order fifty-four
 
-Over \(\mathbb F_{107}\), take \(E:y^2=x^3+x\) and \(R=(2,44)\). The curve has 108 rational points, and \(R\) has exact order 108. The exact square maps in base degrees fourteen and seventeen have full ranks 45 and 54, so \(\delta_4=\delta_5=0\) on this fixture. Prime-to-characteristic lifting and openness give generic vanishing of both initial defects on the characteristic-zero order-fifty-four level. [Fixture](extra-fixtures.csv) · [Replay](replay.rs)
+Over \(\mathbb F_{107}\), take \(E:y^2=x^3+x\) and \(R=(2,44)\). The curve has 108 rational points, and \(R\) has exact order 108. The exact square maps in base degrees fourteen, seventeen and twenty have full ranks 45, 54 and 63, so \(\delta_4=\delta_5=\delta_6=0\) on this fixture. Prime-to-characteristic lifting and openness give generic vanishing of these initial defects on the characteristic-zero order-fifty-four level. [Fixture](extra-fixtures.csv) · [Replay](replay.rs)
 
 
 At doubled order fifty-four the four winding shards each passed 70 checks in residues four through thirteen. The general results for residues zero through three and the even-order reflection and half-period symmetries cover the other residues. The physical trace is two at every admissible target. Run `python3 tate_trace.py 54 --shards 4 --shard I --residues 4 5 6 7 8 9 10 11 12 13` for each shard index. [Order-fifty-four trace replay](tate_trace.py)
@@ -1044,8 +1044,22 @@ At doubled order fifty-four the four winding shards each passed 70 checks in res
 
 The same characteristic-107 fixture has a regular scalar pencil point with nonzero derivative in residues nine through thirteen. Its coordinates are \((58,2-z)\) over the field defined by \(z^2+103z+2\). Reflection gives the witnesses for residues fourteen through seventeen. The simple-jump lifting argument makes all nine middle and nine dual line bundles trivial at the generic characteristic-zero level, and upper semicontinuity gives positive initial defects at every admissible target in these residues. The universal central pole calculations apply to the two-torsion center in residue thirteen and its neighboring centers in residues twelve and fourteen. These three ranks are one everywhere. [Scalar-fiber replay](order_fifty_four.py)
 
-The remaining path at distance four from the half-period has a simple pole in residues eleven and fifteen. Normalize the half-period to abscissa zero and \(x(\alpha)=1\). Its continuant numerator factors as the excluded order-six factor times a polynomial of bidegree \((9,18)\). The primitive level equation of bidegree \((81,162)\) comes from the order-six abscissa equation for \([9]\alpha\). The exact resultant of the degree-nine factor with the level equation, up to sign, is
+The remaining origin paths have distances four, six and eight from the half-period. Normalize \(x([27]\alpha)=0\) and \(x(\alpha)=1\). The primitive level equation of bidegree \((81,162)\) comes from the order-six abscissa equation for \([9]\alpha\). The continuant numerators factor over the integers, and every factor has a resultant against the level equation of the form \(\pm c b^u(b-1)^v\).
+
+| Degree in \(a\) | \(c\) | \(u\) | \(v\) |
+|---:|---:|---:|---:|
+| 1, factor \(4ab+3b^2+6b-1\) | \(2^{162}3\) | 27 | 216 |
+| 1, factor \(4a-b^2+6b+3\) | \(2^{162}\) | 0 | 216 |
+| 4 | \(2^{648}\) | 54 | 864 |
+| 9 | \(2^{1458}3^9\) | 117 | 1,944 |
+| 24 | \(2^{3888}\) | 314 | 5,184 |
+| 48 | \(2^{7776}\) | 634 | 10,368 |
+
+To prove these resultants, use the Newton polygons in \(a\) of each factor and of the level equation. A resultant is the product of the two leading-coefficient powers and the differences of all paired roots. The order of each difference is at least the smaller of its two root orders, including the case where one root is identically zero. At \(b=0\) the resulting lower bounds are the displayed values of \(u\). At \(b=1\), first substitute \(b=(1+t)^2\) and \(a=x-2(1+t)\). Translation in \(a\) preserves the resultant and the substitution for \(b\) preserves order at \(b=1\). This gives the displayed lower bounds \(v\). At infinity the coefficient orders are negatives of their degrees in \(b\). The root bounds give an upper bound of \(u+v\) on the degree. These constraints determine the resultant up to a scalar, and exact evaluation at \(b=2\) gives its absolute value. The degree-nine and degree-twenty-four resultants also passed independent integer interpolation.
+
+The resultant factors are units on the admissible chart. Thus the exterior origin poles survive every admissible specialization, and trace two makes these transport ranks one. The scalar-fiber argument now gives
 \[
- 2^{1458}3^9 b^{117}(b-1)^{1944}.
+  \delta_{54k+j}=k+1
+  \qquad (9\le j\le17\text{ or }36\le j\le44)
 \]
-The replay proves this by exact interpolation with the fixed-size Sylvester determinant. Since all four factors in the displayed expression are units on the admissible chart, the corresponding origin poles survive specialization. Thus \(\delta_{54k+j}=k+1\) over every admissible target for \(11\le j\le15\) and \(38\le j\le42\). [Distance-four pole replay](order_fifty_four.py)
+at every admissible target. Run `python3 order_fifty_four.py --middle-poles 4 6 8` for the exact bounds and resultant values. [Middle-pole replay](order_fifty_four.py)

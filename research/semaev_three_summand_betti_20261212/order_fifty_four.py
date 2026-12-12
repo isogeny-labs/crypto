@@ -1,14 +1,17 @@
 """Replay simple scalar fibers in the middle residues at doubled order fifty-four."""
 
 from argparse import ArgumentParser
+from fractions import Fraction
+from functools import cache
 
-from flint import fmpz_mod_poly_ctx, fq_default_ctx
+from flint import fmpz_mod_poly_ctx, fmpz_poly, fq_default_ctx
 
-from doubled_thirty_six import A, B, ONE, ZERO, constant, divide, fraction, multiple, path, weight
-from order_forty_two_jump import LOWER_ORDER, verify_resultant_by_interpolation
+from doubled_thirty_six import A, B, ONE, S, ZERO, constant, divide, fraction, multiple, path, weight
+from order_forty_two_jump import LOWER_ORDER, coefficients_in_a
 from transport import regular_scalar_derivative
 
 
+@cache
 def primitive_level():
     numerator, denominator = multiple(9)[0]
     level, _ = fraction(
@@ -20,17 +23,79 @@ def primitive_level():
     return level
 
 
-def verify_distance_four():
-    center = divide(constant(B), multiple(4)[0])
+def newton_root_orders(polynomial, sign):
+    orders = {}
+    for (_, i, j), _ in polynomial.terms():
+        i, j = int(i), int(j)
+        orders[i] = min(orders.get(i, sign*j), sign*j)
+    hull = []
+    for i, order in sorted(orders.items()):
+        while len(hull) >= 2:
+            x, y = hull[-2]
+            u, v = hull[-1]
+            if (v-y)*(i-u) < (order-v)*(u-x):
+                break
+            hull.pop()
+        hull.append((i, order))
+    roots = []
+    for (i, v), (j, w) in zip(hull, hull[1:]):
+        roots.extend([Fraction(v-w, j-i)]*(j-i))
+    return hull[-1][1], hull[0][0], roots
+
+
+def resultant_order_bound(left, right, sign=1):
+    left_leading, left_zero, left_roots = newton_root_orders(left, sign)
+    right_leading, right_zero, right_roots = newton_root_orders(right, sign)
+    assert not (left_zero and right_zero)
+    left_degree, right_degree = left_zero+len(left_roots), right_zero+len(right_roots)
+    return (left_leading*right_degree + right_leading*left_degree
+            + left_zero*sum(right_roots) + right_zero*sum(left_roots)
+            + sum(min(a, b) for a in left_roots for b in right_roots))
+
+
+@cache
+def centered_level():
+    return primitive_level().compose(S, A-2*(B+1), (B+1)**2)
+
+
+def verify_resultant(factor, content, b_order, unit_order):
+    level = primitive_level()
+    assert resultant_order_bound(factor, level) == b_order
+    # b=(1+t)^2 preserves the order at b=1. Center a at -2(1+t)
+    # to compare root orders around the singular branch.
+    centered = factor.compose(S, A-2*(B+1), (B+1)**2)
+    assert resultant_order_bound(centered, centered_level()) == unit_order
+    assert -resultant_order_bound(factor, level, -1) == b_order+unit_order
+    left = fmpz_poly([coefficient(2) for coefficient in coefficients_in_a(factor)])
+    right = fmpz_poly([coefficient(2) for coefficient in coefficients_in_a(level)])
+    assert left.degree() == factor.degrees()[1] and right.degree() == level.degrees()[1]
+    assert abs(int(left.resultant(right))) == content*2**b_order
+
+
+def verify_middle_poles(distance):
+    center = divide(constant(B), multiple(distance)[0])
     weights = (weight(divide(constant(B), multiple(i)[0]), multiple(2*i)[0], center)
-               for i in (3, 2, 1))
+               for i in range(distance-1, 0, -1))
     first, second = path(weights, ONE, ZERO)
     numerator, denominator = weight(constant(0), None, center)
     pole = denominator*first**2 - numerator*second**2
-    factor, remainder = divmod(pole, LOWER_ORDER)
-    assert not remainder and factor.degrees() == (0, 9, 18)
-    verify_resultant_by_interpolation(factor, primitive_level(), (2**1458*3**9, 117, 1944))
-    print("Verified the genuine origin pole in residues eleven and fifteen.", flush=True)
+    content, factors = pole.factor()
+    assert abs(content) == 1
+    expected = {4: [1, 9], 6: [1, 1, 4, 9, 24], 8: [1, 9, 24, 48]}
+    assert sorted(factor.degrees()[1] for factor, _ in factors) == expected[distance]
+    powers = {
+        1: (2**162, 0, 216),
+        4: (2**648, 54, 864),
+        9: (2**1458*3**9, 117, 1944),
+        24: (2**3888, 314, 5184),
+        48: (2**7776, 634, 10368),
+    }
+    for factor, _ in factors:
+        if factor in (LOWER_ORDER, -LOWER_ORDER):
+            verify_resultant(factor, 2**162*3, 27, 216)
+        else:
+            verify_resultant(factor, *powers[factor.degrees()[1]])
+    print(f"Verified the genuine origin poles at distance {distance} from the half-period.", flush=True)
 
 
 def verify_scalar_jumps():
@@ -48,8 +113,15 @@ def verify_scalar_jumps():
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--distance-four", action="store_true", help="check the distance-four pole resultant")
-    if parser.parse_args().distance_four:
-        verify_distance_four()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--distance-four", action="store_true", help="check the distance-four pole resultant")
+    modes.add_argument("--middle-poles", type=int, choices=(4, 6, 8), nargs="+",
+                       help="verify origin poles at the selected distances")
+    args = parser.parse_args()
+    if args.distance_four:
+        verify_middle_poles(4)
+    elif args.middle_poles:
+        for distance in args.middle_poles:
+            verify_middle_poles(distance)
     else:
         verify_scalar_jumps()

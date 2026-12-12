@@ -27,3 +27,4 @@ p,a,curve_b,target_x,target_y,base_degree,expected_square_defect
 107,1,0,2,44,14,0
 107,1,0,2,44,17,0
 83,1,18,7,6,26,1
+107,1,0,2,44,20,0
