@@ -16,7 +16,7 @@
   <text x="46" y="207" font-size="11.5" fill="#333">stored states drop from |G| to ~b^k per half; query pays the scan</text>
   <text x="46" y="230" font-size="11.5" fill="#333">p=4093 (n=3967), b=30, m=4: DP 3966 states / 94080 adds</text>
   <text x="46" y="247" font-size="11.5" fill="#333">vs split 404+404 states / 1680 adds (4.9x fewer states, 56x fewer adds)</text>
-  <text x="46" y="267" font-size="11" fill="#666">holds on every fixture, including saturated half-sums (p=101)</text>
+  <text x="46" y="267" font-size="11" fill="#666">holds on every fixture; no fixture actually saturates its halves (p=101: 24 of 90 points)</text>
 
   <rect x="610" y="85" width="540" height="200" rx="10" fill="#eafaf1" stroke="#1e8449" stroke-width="1.5"/>
   <text x="880" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#196f3d">CORRECTNESS</text>
@@ -31,10 +31,11 @@
   <rect x="180" y="320" width="820" height="150" rx="10" fill="#fef9e7" stroke="#b7950b" stroke-width="1.5"/>
   <text x="590" y="344" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d6608">MATCHED WORKLOAD (construction + queries, same LCG targets)</text>
   <text x="196" y="368" font-size="11.5" fill="#333">split total below DP at every measured N: ratios 0.023 (N=32) to 0.303 (N=2048) at p=4093;</text>
-  <text x="196" y="385" font-size="11.5" fill="#333">0.046 to 0.728 at p=1019. Found rate 100% both arms. Ranking unchanged across the §5a band.</text>
-  <text x="196" y="405" font-size="11.5" fill="#333">derived (labeled) flip beyond the measured range: N ~ 2800 (p=1019), N ~ 7000 (p=4093)</text>
-  <text x="196" y="425" font-size="11.5" fill="#333">rank control: no full-rank cell on the batch curves — the table stays a relation diagnostic</text>
-  <text x="196" y="445" font-size="11.5" fill="#333">units: group additions only; roots, hashing, memory, witness clones unpriced and shared</text>
+  <text x="196" y="385" font-size="11.5" fill="#333">0.046 to 0.728 at p=1019. Found rate 100% both arms. Split wins at w=0,0.1 in every measured cell;</text>
+  <text x="196" y="402" font-size="11.5" fill="#333">(p=1019, N=2048) unresolved at w=1 — DP arm wins there (26390 vs 32526 priced ops, w* ~ 0.52).</text>
+  <text x="196" y="419" font-size="11.5" fill="#333">derived (labeled) flips beyond the measured range: w=0 at N ~ 2852 / ~ 7057; w=1 at N ~ 1623 / ~ 3820</text>
+  <text x="196" y="436" font-size="11.5" fill="#333">rank control: no full-rank cell on the batch curves — the table stays a relation diagnostic</text>
+  <text x="196" y="450" font-size="11.5" fill="#333">units: group additions only; roots, hashing, memory, witness clones unpriced and shared</text>
 
   <text x="590" y="510" text-anchor="middle" font-size="11" fill="#555">
     Evidence: native/runs/raw-result.json · construction/overlap/workload/rank panels · prior art: PR #7876, benchmarks 20261012-pdp-root-finder

@@ -78,7 +78,7 @@ fn main() {
             split.stats.group_adds < dp.stats.group_adds
         );
         construction_json.push(format!(
-            "{{\"p\":{},\"a\":{},\"b\":{},\"box\":{},\"m\":{},\"group_order\":{},\"dp_states\":{},\"dp_adds\":{},\"split_left\":{},\"split_right\":{},\"split_adds\":{},\"half_sums_saturate\":{}}}",
+            "{{\"p\":{},\"a\":{},\"b\":{},\"box\":{},\"m\":{},\"group_order\":{},\"dp_states\":{},\"dp_adds\":{},\"split_left\":{},\"split_right\":{},\"split_adds\":{},\"b_squared_ge_group_order\":{}}}",
             p, a, b, box_pts, m, n_all, dp.map.len(), dp.stats.group_adds,
             split.left_states(), split.right_states(), split.stats.group_adds,
             b0 * b0 >= n_all

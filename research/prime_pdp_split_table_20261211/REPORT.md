@@ -40,11 +40,14 @@ reported as failure, not reinterpreted.
 | p=1019, b=20 | 1044 | 1043 | 24342 | 404 (202+202) | 880 |
 | p=4093 prime order n=3967, b=30 | 3967 | 3966 | 94080 | 808 (404+404) | 1680 |
 
-The construction advantage holds on every fixture, including where the half
-sums saturate (p=101): the DP final map must cover the whole group with
-4-fold sums, while the split halves only hold 2-fold sums, and queries
-compose them. On the large fixture the split stores 4.9x fewer states and
-pays 56x fewer construction additions.
+The construction advantage holds on every fixture. No fixture actually
+saturates its halves: the p=101 half tables hold 24 of the 90 affine points
+(the x<11 box contains 8 points, so 2-fold sums cannot cover the group), even
+though b^2 >= |G| there — the JSON flag records that bound condition, not
+measured saturation. The advantage comes from the DP final map having to
+cover the whole group with 4-fold sums while the split halves only hold
+2-fold sums, which queries then compose. On the large fixture the split
+stores 4.9x fewer states and pays 56x fewer construction additions.
 
 ### Overlap panel
 
@@ -52,15 +55,23 @@ On p=1019 (1043 targets) and p=4093 (3966 targets), every group point:
 split found set equals the DP found set exactly (misses = 0 on both), every
 witness sums exactly to its target, and every found point is in the DP map.
 The feared misses from the right table's internal rule did not materialize at
-these densities: every DP-reachable point has at least one decomposition that
-passes both the right table's construction rule and the full rule chain.
+m=4 on these fixtures: every DP-reachable point has at least one decomposition
+that passes both the right table's construction rule and the full rule chain.
+At m=3 they do materialize, concretely: the rank panel below yields 0 usable
+rows at p=101 (vs 2 from the prior DP study) and 4 at p=1019 (vs 8), so
+`split_found` is a proper subset of `dp_found` at m=3 — the canonical-witness
+concatenation can fail the boundary rule. The equality claim is scoped to the
+measured m=4 cells.
 
 ### Matched workload panel (LCG targets, seed 0x20261211, m = 4)
 
 Totals charge construction plus all query work; DP queries are one table
 lookup per target (0 group additions), split queries are the measured scan.
 
-| N | p=1019 split adds | ratio | p=4093 split adds | ratio |
+The "split adds" column is query-only additions; the "ratio" column is
+total-based (construction + queries over the DP's construction-only total).
+
+| N | p=1019 query adds | ratio (totals) | p=4093 query adds | ratio (totals) |
 |---|---|---|---|---|
 | 32 | 245 | 0.046 | 504 | 0.023 |
 | 128 | 925 | 0.074 | 1715 | 0.036 |
@@ -70,12 +81,16 @@ lookup per target (0 group additions), split queries are the measured scan.
 | 2048 | 16847 | 0.728 | 26816 | 0.303 |
 
 Found rate is 100% at every cell for both arms. The split arm wins at every
-measured N on both fixtures. The win is linear-with-N, not free: a derived
-(labeled extrapolation from the measured per-target scan cost) puts the flip
-at N ~ 2800 for p=1019 and N ~ 7000 for p=4093, beyond which the DP arm's
-single-lookup queries win. At the §5a band weights (0, 0.1, 1 per native
-op) the ranking is unchanged at every measured cell, because the gap is
-5-40x while lookups are charged at most 1 per op.
+measured N on both fixtures at w=0 and w=0.1. The win is linear-with-N, not
+free: the counted-adds gap across cells is 1.37x (p=1019, N=2048) to 43x
+(p=4093, N=32). Per §5a, ranking is reported only where it holds at every
+weight in the band, so the cell (p=1019, N=2048) is **unresolved at the band
+boundary**: at w=1 the DP arm wins there, 26390 vs 32526 priced ops (split
+17727 adds + 14799 lookups vs DP 24342 adds + 2048 lookups; per-cell flip
+threshold w* ~ 0.52), while every other measured cell keeps the split arm.
+Flip points (derived, labeled): from the N=2048 per-target scan rates,
+w=0-only flips are at N ~ 2852 (p=1019) and N ~ 7057 (p=4093); at w=1 they
+move to N ~ 1623 and N ~ 3820.
 
 ### Rank control
 
@@ -83,8 +98,10 @@ Same curves and method as the prior study's matched rank panel (prime-
 subgroup logarithms via an independent direct table, deterministic order):
 **no measured cell reached full rank** with split-table relations either
 (p=1019 m=3: 4 rows used, rank 4/14). The table remains a relation
-diagnostic, not a solver-ready relation source; the rank gap is unchanged
-from the DP table's.
+diagnostic, not a solver-ready relation source. "The rank gap is unchanged
+from the DP table's" holds only in the weak sense that neither reaches full
+rank: the split arm's usable rows are strictly fewer in 2 of the 3 m=3 cells
+(see the overlap section).
 
 ## Prior work checked
 
