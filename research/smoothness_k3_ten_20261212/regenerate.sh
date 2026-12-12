@@ -12,7 +12,8 @@ patch --fuzz=0 -o "$tmp/parent.rs" ../smoothness_k3_partition_20261212/generate.
 patch --fuzz=0 -o "$tmp/all.rs" "$tmp/parent.rs" < all.patch
 patch --fuzz=0 -o "$tmp/lanes.rs" "$tmp/all.rs" < lanes.patch
 cd "$tmp"
-for f in all lanes; do
+sed '/\.step_by(stride)/a\        .filter(|q| matches!(*q, 26 | 63 | 148))' all.rs > target.rs
+for f in all lanes target; do
     # Exit immediately after writing the requested discovery prefix.
     sed '/serial += 1;/a\                if serial == std::env::args().nth(5).unwrap().parse::<usize>().unwrap() { return; }' "$f.rs" > run.rs
     rustc -O --edition=2021 -L "${LD_LIBRARY_PATH%%:*}" run.rs -o "$f"
