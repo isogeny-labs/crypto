@@ -1,6 +1,6 @@
-"""Certify the degree-four multiplication rank for every order-four target."""
+"""Certify the two necessary multiplication ranks for every order-four target."""
 
-from sympy import GF, QQ, Matrix, Poly, factor, gcd, lcm, symbols
+from sympy import GF, QQ, Matrix, Poly, factor, gcd, lcm, resultant, symbols
 from sympy.polys.matrices import DomainMatrix
 
 s = symbols("s")
@@ -20,11 +20,11 @@ def exponent_sum(left, right):
     return tuple(a + b for a, b in zip(left, right))
 
 
-def norm_matrix():
-    source = terms(3)
-    target = {term: i for i, term in enumerate(terms(5))}
-    matrix = Matrix.zeros(2 * len(target), 5 * len(source))
-    for slot in range(2):
+def norm_matrix(base, degree):
+    source = terms(degree)
+    target = {term: i for i, term in enumerate(terms(degree + 2))}
+    matrix = Matrix.zeros((base - 2) * len(target), (base + 1) * len(source))
+    for slot in range(base - 2):
         for j, form in enumerate(quadrics):
             for i, term in enumerate(source):
                 for exponent, coefficient in form.items():
@@ -33,12 +33,12 @@ def norm_matrix():
     return matrix
 
 
-def products(basis):
-    source = terms(3)
-    target = {term: i for i, term in enumerate(terms(4))}
-    matrix = Matrix.zeros(3 * basis.rows, 5 * len(target))
+def products(basis, base, degree):
+    source = terms(degree)
+    target = {term: i for i, term in enumerate(terms(degree + 1))}
+    matrix = Matrix.zeros(3 * basis.rows, (base + 1) * len(target))
     for j, variable in enumerate(((1, 0, 0), (0, 1, 0), (0, 0, 1))):
-        for slot in range(5):
+        for slot in range(base + 1):
             for i, term in enumerate(source):
                 col = slot * len(target) + target[exponent_sum(term, variable)]
                 matrix[j * basis.rows:(j + 1) * basis.rows, col] = basis[:, slot * len(source) + i]
@@ -53,15 +53,16 @@ def integral_kernel(matrix):
         row = [factor(entry * denominator) for entry in row]
         divisor = gcd(row)
         basis[i, :] = Matrix([[factor(entry / divisor) for entry in row]])
-    assert basis.rows == 8
     assert all(Poly(entry, s).get_domain().is_ZZ for entry in basis)
     assert (matrix * basis.transpose()).applyfunc(factor).is_zero_matrix
     return basis
 
 
-def main():
-    matrix = norm_matrix()
-    image = products(integral_kernel(matrix))
+def transition_endpoint():
+    matrix = norm_matrix(4, 3)
+    basis = integral_kernel(matrix)
+    assert basis.rows == 8
+    image = products(basis, 4, 3)
     rows = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 21)
     cols = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 24, 29, 44)
     determinant = factor(image.extract(rows, cols).det(method="domain-ge"))
@@ -70,10 +71,27 @@ def main():
     for parameter in (1, 2, 3):
         basis = DomainMatrix.from_Matrix(matrix.subs(s, parameter)).convert_to(GF(5)).nullspace()
         assert basis.shape[0] == 8
-        rank = DomainMatrix.from_Matrix(products(basis.to_Matrix())).convert_to(GF(5)).rank()
+        rank = DomainMatrix.from_Matrix(products(basis.to_Matrix(), 4, 3)).convert_to(GF(5)).rank()
         assert rank == 19
         print(f"p=5, s={parameter}: multiplication rank {rank}")
 
 
+def square_order_two():
+    matrix = norm_matrix(5, 4)
+    basis = integral_kernel(matrix)
+    assert basis.rows == 6
+    image = products(basis, 5, 4)
+    first = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19)
+    second = (0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 18, 19)
+    common = 2 * 6**10 * s**19 * (4*s - 1)
+    factors = (s*s + 24*s + 16, (s + 4) * (3*s + 4))
+    for columns, remaining in zip((first, second), factors):
+        determinant = factor(image[:, list(columns)].det(method="domain-ge"))
+        assert factor(determinant - common * remaining) == 0
+        print(f"base-five integral minor: {determinant}")
+    assert resultant(*factors, s) == 2**13
+
+
 if __name__ == "__main__":
-    main()
+    transition_endpoint()
+    square_order_two()

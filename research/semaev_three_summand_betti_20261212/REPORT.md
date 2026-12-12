@@ -132,6 +132,16 @@ m_0 & 0
 \]
 The generic rank of \(\mathcal E_j\) is the dimension of the fixed space of the ordered product over the \(N\) translates. This leaves two related questions: evaluate the product in terms of target torsion, and recover the splitting degrees of its fixed-value bundle at the nongeneric fibers.
 
+### Translation invariance and doubled order two
+
+For any \(T\in E[2]\), simultaneous translation of the three summands by \(T\) sends sum \(R\) to sum \(R+T\). Translation by \(T\) commutes with negation and induces a projective automorphism of the abscissa line. It also identifies the section planes by a linear isomorphism of the complete linear systems. Consequently the two norm surfaces are identified by a product of projective automorphisms, preserving the twists, row modules and Betti ranks. In particular fixing \([2]R\) fixes the Betti ranks among its lifts. If \(N\) is odd, a lift of order \(N\) can be used by taking \(T=[N]R\).
+
+For \(N=2\), every target has order four. Use the normalized family in the base-degree-four endpoint calculation. In base degree five the slope-one square map has size 18. The same symbolic checker constructs six integral polynomial kernel vectors in degree four and gives two minors of their coordinate multiples. After removing the common factor \(2\cdot6^{10}s^{19}(4s-1)\), they are
+\[
+s^2+24s+16,\qquad (s+4)(3s+4).
+\]
+Their resultant is \(2^{13}\). Since \(p>3\) and the nonsingular parameters have \(s(4s-1)\ne0\), at least one size-18 minor is nonzero. This proves \(\delta_1=0\) for every admissible target of doubled order two. With \(\delta_0=0\), the paired residue bound proves absence of simultaneous terms in every base degree. [Integral minors](endpoint.py).
+
 ### The transport determinant
 
 The product has determinant one for every admissible target and residue. Reversing a component changes \((B,U)\) to \((-B,U+B)\), interchanges its two point lines, and reverses its two ends. The even hyperplane twist and the invariant abscissa gauge therefore give \(m_1(B)=1/m_0(-B)\). With \(\alpha=[2]R\), let \(F_0\) be the norm of \(m_0\) under \(E\to\bar E=E/\langle\alpha\rangle\). The determinant is \((-1)^N F_0(\bar B)/F_0(-\bar B)\).
@@ -157,7 +167,7 @@ For each of these targets the initial defects are \((0,1,1,1,1,2)\) in residues 
 |---|---:|---:|---:|---:|---:|---:|---:|
 | \(\delta_{j+6k}\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
 
-The same order panel includes 16 selected targets with doubled-target orders two through five. All their initial defects vanish, so all base degrees have no defect by paired residue recovery. One of these targets has order five in characteristic five. These controls establish an all-degree comparison on the panel. An arithmetic formula for every admissible target remains open. [Transport certificate](transport.py) · [Order panel](order-panel.csv) · [F7 periodicity check](period-six.csv).
+The same order panel includes 16 selected targets with doubled-target orders two through five. The proof above treats doubled order two universally. All their initial defects vanish, so all base degrees have no defect by paired residue recovery. One of these targets has order five in characteristic five. These controls establish an all-degree comparison on the panel. An arithmetic formula for every admissible target remains open. [Transport certificate](transport.py) · [Order panel](order-panel.csv) · [F7 periodicity check](period-six.csv).
 
 ## An order-twelve example over F17
 
