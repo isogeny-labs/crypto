@@ -226,3 +226,112 @@ The Lean build printed `[propext]` for the first theorem and
 between the finite combinatorial model and polynomial quotients, and the
 arbitrary-graph argument, remain outside the formalization. These degree
 comparisons alone provide no runtime bound for a solver.
+
+## 3. Varying only the redundant equations
+
+Keep every Boolean equation and product definition. Allow arbitrary
+omissions among the two incidence equations per edge. The entire embedded
+affine ideal stays fixed. For either endpoint i of an edge ij we have
+
+    x_i u − u = (x_i − 1)(u − x_i x_j) + x_j(x_i² − x_i).
+
+Thus every omitted equation follows from equations we keep, even before
+taking radicals. The filtration, T and H_full stay fixed as well.
+
+**Example.** Take edges 12 and 34 with u = x₁x₂ and v = x₃x₄. Both rows
+keep ten quadratics in the same six variables. Their listed series agree
+through degree three. In the second row the extra degree-four monomial is
+x₁u x₃v.
+
+| Omitted equations | H_list | D_list | D_full |
+| --- | --- | ---: | ---: |
+| x₁u − u and x₂u − u | 1 + 6t + 11t² + 6t³ | 4 | 3 |
+| x₁u − u and x₃v − v | 1 + 6t + 11t² + 6t³ + t⁴ | 5 | 3 |
+
+For one edge losing j incidences the factor is 1 + 3t + jt².
+Each omission frees one quadratic. No cubic survives the squares and
+the product of the two endpoints. Multiplying the factors gives the
+table. Repeating the rows r times gives listed thresholds 3r + 1 and
+4r + 1 with identical full threshold 2r + 1.
+
+### Exact effect for an arbitrary graph
+
+Write c(v) for the number of retained incidences at v, Z for the vertices
+with c(v) = 0, and α for the largest size of an independent set, with
+α of the empty graph equal to zero. The listed series and threshold are
+
+    H_list(t) = Σ over independent I of t^(#I) (1+t)^(m − Σ_{v in I} c(v))
+    D_list    = 1 + m + α(G[Z]).
+
+An independent set I of vertex variables rules out one edge variable per
+retained incidence it meets. These variables are distinct since no edge
+joins two members of I. Each other edge variable is optional. This gives
+the series. The largest degree for I is m + Σ_{v in I} (1 − c(v)).
+Discarding every vertex outside Z preserves independence and never lowers
+that value. A largest independent set in G[Z] attains the resulting bound.
+
+Consequently even one omission increases the degree-two coefficient by
+one, but the threshold rises above its complete-list value exactly when
+some nonisolated vertex loses its last incidence. For example, deleting
+just one incidence at the center of a two-edge star leaves its threshold
+unchanged. The isolated vertices are always in Z.
+
+### Sharp range at a fixed equation count
+
+Let U be the q nonisolated vertices, so s = n − q. Fix exactly k omissions,
+0 ≤ k ≤ 2m. Set b = 1 + m + s, and f = max(0, q − (2m − k)).
+The attainable D_list values are **every integer** between these endpoints.
+
+| Endpoint | Value |
+| --- | --- |
+| Minimum | b + min α(G[S]) over S ⊆ U with #S = f |
+| Maximum | b + max #I over independent I ⊆ U with Σ_{v in I} deg(v) ≤ k |
+
+**Minimum.** Each retained incidence covers just one vertex. At least f
+members of U have no retained incidence. Taking any f of them gives a
+lower bound by monotonicity of α. If f > 0, choose a minimizing S and
+retain exactly one incidence at every vertex of U outside S. This uses
+q − f = 2m − k incidences. If f = 0, cover all U and retain any remaining
+quota. In both cases the lower bound is attained.
+
+**Maximum.** For an independent set I of nonisolated vertices to lie
+in Z requires exactly the indicated degree sum in omissions at its
+vertices. Conversely, omit these incidences and fill any remaining quota
+arbitrarily. Extra omissions cannot reduce α. This gives the upper endpoint.
+
+**No gaps.** Two sets of k omitted incidences can be connected by swapping
+one omission at a time. A swap can remove at most one vertex from Z and
+add at most one. Deleting a vertex reduces α by at most one, and adding
+one raises it by at most one. Thus the net change in D_list belongs to
+{−1, 0, 1}. A path between the two extrema visits every intermediate value.
+
+For m disjoint edges without isolated vertices, let h be the number of
+edges losing at least one incidence. The threshold is 1 + m + h. With k
+omissions, h ranges from ceil(k/2) to min(k,m). For any h in this interval,
+omit both incidences on k − h edges and one incidence on 2h − k other
+edges. This also covers m = k = 0. The largest spread on a matching is
+floor(m/2), attained at k = m.
+
+### Checks and formal scope
+
+The Rust replay above also runs `all_omissions`. It tests every labelled
+graph and omission pattern through four vertices. Each possible edge is
+absent or present with one of four masks. This gives 1 + 1 + 5 + 125 +
+15,625 = 15,757 cases. It compares every coefficient and the threshold
+against direct counts of monomials for the retained equations. For each
+graph and k it also compares the exact observed set of thresholds to the
+predicted interval. The check computes α separately by branching on which
+endpoint of an induced edge to exclude.
+
+```sh
+lean -o /tmp/IncidenceRange.olean IncidenceRange.lean
+```
+
+[IncidenceRange.lean](IncidenceRange.lean) models each edge of a matching
+by a pair of omission flags. `IncidenceRange.bounds` gives the necessary
+inequalities for a list of masks. `IncidenceRange.attainable` gives the
+converse too, for all natural m, k and h. Lean 4.35.0 printed
+`[propext, Classical.choice, Quot.sound]` for both. The ideal identity,
+the translation from h to the threshold, and the general graph formulas
+and interval argument are written proofs. The finite checks supplement
+these arguments without extending the scope of the Lean theorems.

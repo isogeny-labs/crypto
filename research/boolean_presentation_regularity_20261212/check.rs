@@ -23,9 +23,12 @@ fn equations(n: usize, graph: &[Edge]) -> Vec<(usize, usize, usize)> {
 // Count squarefree monomials by including or excluding the first variable.
 // Including it rules out every variable paired with it in a leading form.
 fn listed(n: usize, graph: &[Edge]) -> Series {
-    let vars = n + graph.len();
+    count_monomials(n + graph.len(), equations(n, graph))
+}
+
+fn count_monomials(vars: usize, forms: Vec<(usize, usize, usize)>) -> Series {
     let mut forbidden = vec![0usize; vars];
-    for (i, j, _) in equations(n, graph) {
+    for (i, j, _) in forms {
         assert_eq!(forbidden[i] & (1 << j), 0);
         forbidden[i] |= 1 << j;
         forbidden[j] |= 1 << i;
@@ -230,4 +233,155 @@ fn ambient_field_checks() {
             assert_eq!(ranks(&points, p), full);
         }
     }
+}
+
+// Bit 2e removes the first endpoint incidence of edge e, bit 2e+1 the second.
+fn after_omissions(n: usize, graph: &[Edge], omitted: usize) -> Series {
+    let mut incidence = 0;
+    let mut eq = equations(n, graph);
+    eq.retain(|&(v, u, _)| {
+        if v < n && u >= n {
+            let retain = omitted & (1 << incidence) == 0;
+            incidence += 1;
+            retain
+        } else {
+            true
+        }
+    });
+    assert_eq!(incidence, 2 * graph.len());
+    assert_eq!(
+        eq.len() + omitted.count_ones() as usize,
+        n + 4 * graph.len()
+    );
+    count_monomials(n + graph.len(), eq)
+}
+
+fn omission_formula(n: usize, graph: &[Edge], omitted: usize) -> (Series, usize) {
+    let mut retained = vec![0; n];
+    for (e, &(i, j)) in graph.iter().enumerate() {
+        if omitted & (1 << (2 * e)) == 0 {
+            retained[i] += 1;
+        }
+        if omitted & (1 << (2 * e + 1)) == 0 {
+            retained[j] += 1;
+        }
+    }
+    let mut h = vec![];
+    let mut alpha = 0;
+    for subset in 0usize..1 << n {
+        if graph
+            .iter()
+            .any(|&(i, j)| subset & (1 << i) != 0 && subset & (1 << j) != 0)
+        {
+            continue;
+        }
+        let k = subset.count_ones() as usize;
+        let blocked: usize = retained
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| subset & (1 << i) != 0)
+            .map(|(_, count)| *count)
+            .sum();
+        if blocked == 0 {
+            alpha = alpha.max(k);
+        }
+        let free = graph.len() - blocked;
+        if h.len() <= k + free {
+            h.resize(k + free + 1, 0);
+        }
+        let mut choose = 1;
+        for d in 0..=free {
+            h[k + d] += choose;
+            choose = choose * (free - d) / (d + 1);
+        }
+    }
+    (h, graph.len() + alpha + 1)
+}
+
+#[test]
+fn all_omissions() {
+    let mut total = 0;
+    for n in 0..=4 {
+        let pairs = edges(n);
+        let mut count = 0;
+        for id in 0usize..1 << pairs.len() {
+            let g: Vec<_> = pairs
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| id & (1 << i) != 0)
+                .map(|(_, e)| *e)
+                .collect();
+            let original = listed(n, &g);
+            let mut observed = vec![std::collections::BTreeSet::new(); 2 * g.len() + 1];
+            for mask in 0usize..1 << (2 * g.len()) {
+                let actual = after_omissions(n, &g, mask);
+                let (h, d) = omission_formula(n, &g, mask);
+                assert_eq!(actual, h, "{g:?}, mask {mask}");
+                assert_eq!(actual.len(), d);
+                observed[mask.count_ones() as usize].insert(d);
+                assert_eq!(
+                    actual.get(2).copied().unwrap_or(0),
+                    original.get(2).copied().unwrap_or(0) + mask.count_ones() as usize
+                );
+                count += 1;
+            }
+            for (k, values) in observed.into_iter().enumerate() {
+                let (lo, hi) = range(n, &g, k);
+                assert_eq!(
+                    values.into_iter().collect::<Vec<_>>(),
+                    (lo..=hi).collect::<Vec<_>>(),
+                    "{g:?}, k={k}"
+                );
+            }
+        }
+        assert_eq!(count, 5usize.pow(pairs.len() as u32));
+        total += count;
+    }
+    assert_eq!(total, 15757);
+    let g = [(0, 1), (2, 3)];
+    assert_eq!(after_omissions(4, &g, 0b0011), [1, 6, 11, 6]);
+    assert_eq!(after_omissions(4, &g, 0b0101), [1, 6, 11, 6, 1]);
+}
+
+// Predict the two extrema without enumerating incidence masks.
+// Isolated vertices contribute separately to every independence number.
+fn range(n: usize, g: &[Edge], k: usize) -> (usize, usize) {
+    let mut degree = vec![0usize; n];
+    for &(i, j) in g {
+        degree[i] += 1;
+        degree[j] += 1;
+    }
+    let active = (0..n)
+        .filter(|&v| degree[v] > 0)
+        .fold(0usize, |m, v| m | (1 << v));
+    let q = active.count_ones() as usize;
+    let forced = q.saturating_sub(2 * g.len() - k);
+    let mut alpha = vec![0usize; 1 << n];
+    let (mut lo, mut hi) = (n, 0);
+    for s in 0usize..1 << n {
+        if s & !active != 0 {
+            continue;
+        }
+        let size = s.count_ones() as usize;
+        if let Some(&(i, j)) = g
+            .iter()
+            .find(|&&(i, j)| s & (1 << i) != 0 && s & (1 << j) != 0)
+        {
+            alpha[s] = alpha[s ^ (1 << i)].max(alpha[s ^ (1 << j)]);
+        } else {
+            alpha[s] = size;
+            let cost: usize = (0..n)
+                .filter(|&i| s & (1 << i) != 0)
+                .map(|i| degree[i])
+                .sum();
+            if cost <= k {
+                hi = hi.max(size);
+            }
+        }
+        if size == forced {
+            lo = lo.min(alpha[s]);
+        }
+    }
+    let base = 1 + g.len() + n - q;
+    (base + lo, base + hi)
 }
