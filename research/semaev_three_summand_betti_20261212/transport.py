@@ -315,6 +315,25 @@ def check_half_period_branch():
         print(f"p=7, residue {j}: identity transport and antidiagonal branch action")
 
 
+def check_order_nine_sign():
+    global P, CURVE_A, CURVE_B, MODULUS_CONSTANT, R
+    P, CURVE_A, CURVE_B, MODULUS_CONSTANT = 11, 1, 3, 2
+    F.inverse.cache_clear()
+    R = F(4), F(4)
+    alpha = add(R, R)
+    assert multiple(9, alpha) is O and multiple(3, alpha) is not O
+    identity = ((F(1), F(0)), (F(0), F(1)))
+    cycles = regular_cycles(alpha, 9)
+    for residue in (1, 2, 3, 4):
+        cycle = next(cycle for cycle in cycles if valid_frames(residue, cycle))
+        matrix = identity
+        for difference, _, halves in cycle:
+            matrix = compose(transport(residue, difference, halves), matrix)
+        (a, b), (c, d) = matrix
+        assert a*d - b*c == 1 and a+d == -2
+        print(f"p=11, order 9 residue {residue}: transport trace -2")
+
+
 def main():
     cases = (
         (7, 3, 1, 2, 1, 1, (2, 1, 2)),
@@ -326,6 +345,7 @@ def main():
         check_case(*case)
     check_zero_center()
     check_half_period_branch()
+    check_order_nine_sign()
 
 
 if __name__ == "__main__":

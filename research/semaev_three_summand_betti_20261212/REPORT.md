@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. Doubled orders two through six are settled universally. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. Doubled orders two through ten are settled universally. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -262,6 +262,31 @@ For \(N=6\), this applies to \(\mathcal E_0\to\mathcal E_3\) and \(\mathcal E_2\
 
 For every \(6\mid N\), the same modification from residues zero and \(h-1\) gives \(\delta_{h+kN}=\delta_{h-1+kN}=2k+1\), universally. If \(6\nmid N\) and \(N\) is even, these residues have rank zero by the half-period symmetry and duality.
 
+### Doubled orders seven through ten
+
+For these orders a short exact polynomial calculation proves absence of defects in the remaining residues. Put the point \(\alpha\) in Tate normal form with parameters \(b,c\), and let \(v=b/c\). For order seven, \(x([4]\alpha)=x([3]\alpha)\) gives \(c=v(v-1)\) and \(b=vc\). For order eight, \([4]\alpha\) is 2-torsion, giving \(2b^2-bc^2-3bc+c^2=0\), hence \(c=(2v-1)(v-1)/v\). The scaled abscissa \(u=v^2x\) removes the denominators. For order nine, equality of the abscissae of \([4]\alpha\) and \([5]\alpha\) gives \(c^2-c(v-1)-(v-1)^3=0\). With \(t=c/(v-1)\) it becomes \(v=t^2-t+1\). Finally, for order ten the equality for \([4]\alpha\) and \([6]\alpha\) gives
+\[
+c^2(v+1)-3cv(v-1)+v(v-1)^2=0.
+\]
+With the same \(t\), this gives \(v=-t^2/(t^2-3t+1)\) and the scaled abscissa \(u=(t^2-3t+1)^2x\). These substitutions cover every admissible point of the respective exact orders. Indeed \(b,c\ne0\), and \(v=1\) would put \([2]\alpha\) and \([3]\alpha\) at the same abscissa, forcing order five.
+
+The equalities above follow from
+\[
+x([4]\alpha)=\frac{b(b-c)}{c^2},\quad
+x([5]\alpha)=\frac{-bc(b-c^2-c)}{(b-c)^2},\quad
+x([6]\alpha)=\frac{(b-c)(b^2-bc-c^3)}{(b-c^2-c)^2}.
+\]
+The checker evaluates each normalized recurrence matrix as a polynomial pair in the abscissa and completed-square ordinate, using the addition formula with the displayed rational multiples of \(\alpha\). Polynomial reduction by \(Y^2=g(u)\) gives the identities below for the traces \(T\) and determinants \(D\) of the products on the indicated residues. A common polynomial factor can be canceled at any step. Multiplying the identity back by all canceled factors gives an integral identity before specialization, so the conclusion applies in every characteristic greater than three. For an admissible parameter the original denominators are nonzero as rational functions of the generic vertex.
+
+| Doubled order | Residues checked | Identity |
+|---|---|---|
+| 7 | 1, 2, 3 | \(T^2=D\) |
+| 8 | 1 | \(T^2=D\) |
+| 9 | 1, 2, 3, 4 | \(T^2=4D\) |
+| 10 | 1, 2 | \(T^2=D\) |
+
+For orders seven, eight and ten, \(T^2/D=1\) excludes a fixed vector in the actual determinant-one transport. For order nine the identity gives physical trace two or minus two. After translating by 2-torsion, take \(R=[5]\alpha\) in the order-nine Tate family. The trace is constant on this integral parameter line with two and three inverted, by the same sign argument as for order six. Exact specialization over F11 gives minus two in every checked residue. This excludes fixed vectors. The residue-zero formula, duality, and the half-period symmetry for even orders cover the omitted residues. [Polynomial trace certificates](order_trace.py) · [Trace-sign specialization](transport.py).
+
 ## Complete examples over F7, F11 and F13
 
 The selected order-six targets are \((2,1)\) on \(y^2=x^3+3x+1\) over \(\mathbb F_7\), \((1,4)\) on \(y^2=x^3+4\) over \(\mathbb F_{11}\), and \((6,4)\) on \(y^2=x^3+x+2\) over \(\mathbb F_{13}\). The quoted order is that of the doubled target. For each, the transport checker specializes in a quartic extension at regular conductor cycles. It gives fixed dimension one at a specialization for residue \(1\), and identity transport at 23 distinct pencil fibers for each of \(0\) and \(2\). The half-period result gives the corresponding generic ranks in residues \(3,4,5\).
@@ -289,6 +314,7 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     diff -u replay.csv /tmp/semaev-betti.csv
     python3 endpoint.py
     python3 order_five.py
+    python3 order_trace.py
     python3 order_six.py
     python3 order_six_initial.py
     python3 sweep.py | /tmp/semaev-betti --square-sweep > /tmp/semaev-square.csv
