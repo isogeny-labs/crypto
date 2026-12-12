@@ -22,7 +22,6 @@ fn cases() -> Vec<Vec<[usize; 2]>> {
         .collect()
 }
 use std::ffi::{c_char, c_void};
-use std::ptr::null;
 type H = *mut c_void;
 #[link(name = "highs")]
 extern "C" {
@@ -187,6 +186,8 @@ impl LP {
         );
         self.rows.extend(cs);
     }
+    // One virtual column per forced pair. Both endpoints together can meet a
+    // single list only once. Combine lists first, then round the coefficient.
     fn cuts(&self, parts: Vec<Vec<List>>) -> Vec<Cut> {
         let mut seen = vec![0u8; K];
         let mut stamp = vec![0; K];
@@ -226,6 +227,8 @@ impl LP {
             })
             .collect()
     }
+    // Discard inactive inequalities to make the next LP smaller. The final proof
+    // may use any subset of the valid inequalities.
     unsafe fn trim(&mut self, y: &[f64]) {
         let n = self.rows.len();
         if n < 2450 {
@@ -269,6 +272,7 @@ impl LP {
                 charge[j] += w * v as f64;
             }
         }
+        // Price every omitted eligible class against the current dual solution.
         let mut missing = (START..N)
             .filter(|&j| self.allow[j] && self.idx[j] < 0 && charge[j] > 1.0000001)
             .collect::<Vec<_>>();
@@ -317,39 +321,30 @@ unsafe fn solve() {
             .unwrap()
             .unsigned_abs() as usize;
     }
-    let mut groups = vec![vec![]; 2];
+    // The mixed universe includes both endpoints of every joint support.
+    let mut mixed = vec![];
     for (i, r) in cs.iter().enumerate() {
         let v = r
             .iter()
             .filter(|[x, y]| x == y)
             .map(|e| e[0])
             .collect::<Vec<_>>();
-        if v.len() > 0 && v.iter().all(|&x| g[x] == 1) {
-            groups[0].push(i);
-        }
-        if v.len() > 0
+        if !v.is_empty()
             && v.iter().all(|&x| g[x] > 0)
             && v.iter().any(|&x| g[x] == 2)
             && v.iter().any(|&x| g[x] == 1)
         {
-            groups[1].push(i);
+            mixed.push(i);
         }
     }
     let mut set = std::collections::BTreeSet::new();
-    for &i in &groups[1] {
+    for &i in &mixed {
         for &[x, y] in &cs[i] {
             set.extend([x, y]);
         }
     }
     let mode = std::env::args().nth(1).unwrap().parse::<usize>().unwrap();
-    if mode % 2 == 1 {
-        for &i in &groups[0] {
-            for &[x, z] in &cs[i] {
-                set.remove(&x);
-                set.remove(&z);
-            }
-        }
-    }
+    assert!(matches!(mode, 2 | 4));
     let mut live = std::collections::BTreeSet::new();
     for j in std::fs::read_to_string("active-mixed")
         .unwrap()
@@ -423,6 +418,8 @@ unsafe fn solve() {
 
     let id = std::env::args().nth(2).unwrap().parse::<usize>().unwrap();
     let stride = std::env::args().nth(3).unwrap().parse::<usize>().unwrap();
+    // Split an unresolved group by forced index. For a single remaining pair,
+    // branch on a fractional ordinary class and process both children.
     let mut open = (id..176)
         .step_by(stride)
         .filter(|&q| valid(q))
@@ -628,6 +625,8 @@ unsafe fn solve() {
 
             if epoch >= 4 {
                 let n = tight.len();
+                // Search triples by inclusion-exclusion. For three lists the rounded
+                // cost equals the union mass plus the triple intersection mass.
                 let mut shared = vec![0.; n * n];
                 let mut rev = vec![vec![]; K];
                 let mut live = vec![];
