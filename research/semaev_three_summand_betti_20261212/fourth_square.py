@@ -556,10 +556,28 @@ def verify_bivariate_controls(matrix):
         print(f"Verified the proposed product over the integers at b={b}, d={d}.", flush=True)
 
 
-def verify_modular_slices(matrix, prime, parameters, native=None, check_local=False):
+def pack_parameter_coefficients(matrix, prime):
+    """Store each coefficient in b as a modular polynomial in d."""
+    zero = nmod_poly([], prime)
+
+    def packed(entry):
+        coefficients = [[] for _ in range(entry.degrees()[0]+1)]
+        for (i, j), value in entry.terms():
+            series = coefficients[int(i)]
+            degree = int(j)
+            series.extend([0]*(degree+1-len(series)))
+            series[degree] = int(value) % prime
+        return [nmod_poly(series, prime) if series else zero for series in coefficients]
+
+    return [[packed(entry) for entry in row] for row in matrix]
+
+
+def verify_modular_slices(matrix, prime, parameters, native=None, check_local=False, start=0):
+    parameters = tuple(parameters)
     shifted, extracted = strip_parameter_power(matrix)
     levels = [bivariate_level(order) for order in (12, 24, 36, 48)]
     bounds = proved_quotient_bounds()
+    packed_matrix = pack_parameter_coefficients(shifted, prime) if len(parameters) > 3 else None
 
     @cache
     def d_power(parameter, exponent):
@@ -573,10 +591,9 @@ def verify_modular_slices(matrix, prime, parameters, native=None, check_local=Fa
 
     b = nmod_poly([0, 1], prime)
     scale = pow(2, 2106, prime)*pow(3, 879, prime) % prime
-    for index, parameter in enumerate(parameters):
+    for index, parameter in enumerate(parameters, start=start):
         remaining = quotient_slice_size(bounds, index)
         if not remaining:
-            print(f"F{prime}: the preceding slices prove the full modular identity.")
             break
         discriminant = specialize_slice(DISCRIMINANT_FACTOR, parameter)
         level_product = prod(specialize_slice(level, parameter) for level in levels)
@@ -604,7 +621,11 @@ def verify_modular_slices(matrix, prime, parameters, native=None, check_local=Fa
             if excluded(value):
                 samples.append((value, int(expected(value))))
         assert len(samples) == remaining
-        specialized = [[specialize_slice(entry, parameter) for entry in row] for row in shifted]
+        if packed_matrix is None:
+            specialized = [[specialize_slice(entry, parameter) for entry in row] for row in shifted]
+        else:
+            specialized = [[nmod_poly([int(f(parameter)) for f in entry], prime) for entry in row]
+                           for row in packed_matrix]
         if native is not None:
             packed = array("Q", (prime, len(specialized), len(samples), len(local_targets)))
             for row in specialized:
@@ -626,7 +647,42 @@ def verify_modular_slices(matrix, prime, parameters, native=None, check_local=Fa
                     return nmod_mat([[int(entry(value)) for entry in row] for row in specialized], prime)
             for value, determinant in samples:
                 assert evaluate(value, 0).det() == determinant, (prime, value, parameter)
-        print(f"F{prime}: verified the entire slice d={parameter} with {len(samples)} evaluations.", flush=True)
+        print(f"F{prime}: verified slice {index} at d={parameter} with {len(samples)} evaluations.", flush=True)
+
+
+def split_grid_parameters(prime, count):
+    """Select distinct split slices that keep the local boundary factors disjoint."""
+    levels = [bivariate_level(order) for order in (12, 24, 36, 48)]
+    inverse_eight = pow(8, -1, prime)
+    inverse_256 = pow(256, -1, prime)
+    parameters = []
+    # Restrict s to one representative of each nonzero pair {s,-s}.
+    for s in range(1, (prime+1)//2):
+        parameter = (s*s-9)*inverse_eight % prime
+        center = s**4+18*s*s-27
+        roots = ((center+8*s**3)*inverse_256 % prime, (center-8*s**3)*inverse_256 % prime)
+        if not all(roots) or not all(int(level(root, parameter)) % prime
+                                     for root in (0, *roots) for level in levels):
+            continue
+        parameters.append(parameter)
+        if len(parameters) == count:
+            return parameters
+    raise ValueError(f"Only {len(parameters)} eligible split slices over F{prime}, needs {count}.")
+
+
+def verify_modular_grid(matrix, prime, native=None, window=None):
+    bounds = proved_quotient_bounds()
+    total = sum(quotient_slice_size(bounds, index) > 0 for index in range(bounds[1]+1))
+    start, count = window if window is not None else (0, total)
+    stop = start+count
+    if start < 0 or count < 1 or stop > total:
+        raise ValueError(f"Grid window must be contained in the {total} slices.")
+    parameters = split_grid_parameters(prime, stop)[start:]
+    verify_modular_slices(matrix, prime, parameters, native, check_local=True, start=start)
+    if start == 0 and stop == total:
+        print(f"Verified the full fourth determinant identity over F{prime}.", flush=True)
+    else:
+        print(f"F{prime}: verified grid indices [{start}, {stop}) of {total}.", flush=True)
 
 
 def verify_integer_tate_line(matrix):
@@ -686,8 +742,11 @@ if __name__ == "__main__":
     line.add_argument("--bivariate-controls", action="store_true", help="test the proposed product off d=0")
     line.add_argument("--modular-slices", type=int, nargs="+", metavar="D",
                       help="verify complete determinant slices at the given d-values")
+    line.add_argument("--modular-grid", action="store_true", help="verify the complete split-slice grid")
     parser.add_argument("--slice-prime", type=int, default=65537, help="prime for the modular slice checks")
     parser.add_argument("--native-slices", metavar="EXECUTABLE", help="use the compiled FLINT slice evaluator")
+    parser.add_argument("--grid-window", type=int, nargs=2, metavar=("START", "COUNT"),
+                        help="verify consecutive zero-based indices of the modular grid")
     parser.add_argument("--slice-boundaries", action="store_true",
                         help="verify local orders on each split slice to shorten its interpolation")
     line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
@@ -707,14 +766,16 @@ if __name__ == "__main__":
         parser.error("require at least one nodal relation")
     if args.nodal_degree < 0:
         parser.error("nodal relation degree must be nonnegative")
-    if args.modular_slices:
+    if args.grid_window and not args.modular_grid:
+        parser.error("--grid-window requires --modular-grid")
+    if args.modular_slices or args.modular_grid:
         prime = args.slice_prime
         if prime <= 608 or not isprime(prime):
             parser.error("modular slice checks require a prime above 608")
-        if len({value % prime for value in args.modular_slices}) != len(args.modular_slices):
+        if args.modular_slices and len({value % prime for value in args.modular_slices}) != len(args.modular_slices):
             parser.error("modular slice parameters must be distinct in the field")
     elif args.native_slices or args.slice_boundaries:
-        parser.error("--native-slices and --slice-boundaries require --modular-slices")
+        parser.error("--native-slices and --slice-boundaries require a modular replay")
     if args.level_factors:
         verify_level_factors()
         raise SystemExit(0)
@@ -733,6 +794,8 @@ if __name__ == "__main__":
     elif args.modular_slices:
         verify_modular_slices(matrix, args.slice_prime, args.modular_slices, args.native_slices,
                               check_local=args.slice_boundaries)
+    elif args.modular_grid:
+        verify_modular_grid(matrix, args.slice_prime, args.native_slices, args.grid_window)
     elif args.local_controls:
         verify_local_controls(matrix)
     elif args.nodal_bound is not None:
