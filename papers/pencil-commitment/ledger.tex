@@ -1,0 +1,52 @@
+\page{10}
+\head{10. Implementation and cost ledger}
+The source prices include supplying uniform elements and immutable
+receipts. Count each internal word operation at unit cost, including
+branching, comparisons, field operations, integer arithmetic,
+addressing and movement. A word holds an $O(\log p)$-bit integer,
+an address or a counter for the realized trace. Report peak storage
+as well as work. There is no bit-time or memory rental claim.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\hline
+Per group & Paid preparation and work & Word bound\\ \hline
+Setup & thresholds, flags, heads, root lookup & $O(p)$\\
+Control & four walks, product lists, counters & $O(K+N')$\\
+Input & roots, rejections, indices, movement & $O(1+N')$\\
+Graph & breadth first searches on three matchings & $O(pJ')$\\
+Output & path and independent receipt check & $O(p)$\\ \hline
+\end{tabular}
+\end{center}
+Here $N',J'$ count group draws and checks. Store one root per
+square. Check input ranges. Reject zero or nonsquare discriminants
+$a^2-4u$. Recover roots $(a\pm\sqrt{a^2-4u})/2$ at sum $a$,
+order them and recheck sum and product. Store a first valid hit per
+constant per block with both arcs, signs and receipt index.
+Charge repetitions. Traverse each alternating walk once by the
+involutions, looking up required products in the first table.
+Mark the chosen products in subsequent blocks and decrement a
+missing counter on first arrival. No optimal-policy table is needed.
+
+Follow search parents from $t$, independently reread the original
+receipts, check indices, sums, products, roots and orientation, and
+verify the accumulated vector in every coordinate. A simple path
+uses at most $p-1$ edges. Peak space including the entire trace
+is $O(p+I+N)$ words. No setup is shared between targets.
+
+\head{Thresholds to bounded additive error}
+Find $\lfloor q\rfloor$ by comparing integer multiples of $gp$
+to $h$, using doubling and binary search. Its binary length $U$
+satisfies $L\le U=O(L)$ eventually. Replace $L$ by $U$ in upper
+thresholds, choosing $K=\lceil32U/\widehat A\rceil$ where
+$\widehat A=\log U+O(1)=A+O(1)$. Compute $\log U$ and
+$\log\widehat A$ within fixed error. For example use the binary
+length of each integer part times $\log 2$, approximating $\log 2$
+by $\sum_{i=1}^{U}2^{-i}/i$ with error at most $2^{-U}$.
+Exact rationals here use polynomially many bits and operations in
+$L$, fitting the stated word and $o(p)$ work. Add fixed slack so
+the first and second baselines round upward by $O(1)$. The bounds
+use only $K=\Theta(L/A)$, $8U/K<B$ eventually, and exponents at
+least as large as required. Mean internal work is $O(pA)$.
+Thus $g=\Omega(A)$ suffices for an $O(gp)$ remainder.

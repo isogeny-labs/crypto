@@ -1,0 +1,57 @@
+\page{07}
+\head{7. A policy that can use either direction}
+Use independent groups of at most three purchases. Write
+$K=\lceil32L/A\rceil$. Round all draw thresholds up. Section 10
+gives arithmetic allowing constant slack. For ordinary access,
+take a first block of $px$ draws for $B\le x\le F$, aiming at
+$x=F$. Then buy $b$. If the sums coincide or any of the four
+sides has fewer than $2K$ path steps, count the group as failed and restart. This costs
+$O(K/p)$ probability by §2. On a valid path each endpoint has
+two options for every $1\le i\le K$:
+\[
+ \underbrace{b,a,b,\ldots,a,b}_{i\text{ steps of color }b}
+ \qquad\text{or}\qquad
+ \underbrace{a,b,a,b,\ldots,a,b}_{i\text{ steps of color }b}.
+\]
+An option is available if all its first-color coupons have arrived.
+Take the largest $k\le K$ available at both endpoints, allowing
+different directions. This exists since the first option at one
+step needs no $a$ edge. Fix a tie rule using the first option.
+
+\begin{center}
+\begin{tikzpicture}[scale=.94]
+\foreach \i in {0,2,4,6,8}{
+\draw[sea,very thick] (\i,0)--(\i+1,0);}
+\foreach \i in {1,3,5,7}{
+\draw[ink,very thick] (\i,0)--(\i+1,0);}
+\draw[white,line width=3pt] (2.15,0)--(2.85,0);
+\draw[rust,very thick,dashed] (2,0)--(3,0);
+\foreach \i in {0,...,9}{\fill[ink] (\i,0) circle (.075);}
+\node[below] at (5,0) {$s$};
+\node[above,rust] at (2.5,.15) {\small gap};
+\draw[->,sea,thick] (5,.45)--(8,.45) node[midway,above] {\small available};
+\foreach \i in {4,6,8}{\node[below,sea] at (\i+.5,-.1) {$a$};}
+\foreach \i in {3,5,7}{\node[below,ink] at (\i+.5,-.1) {$b$};}
+\end{tikzpicture}
+
+\small The path is known after purchase two. Only the $a$ receipts
+have been sampled when choosing the direction.
+\end{center}
+
+Draw at least $p\max(B,8L/k)$ times from $b$ and continue until all
+required second-color coupons on the chosen walks arrive. At most
+$2K$ such coupons are specified before drawing from $b$. The extra
+mean wait divided by $p$ is at most $2Ke^{-B}=O(1)$ by summing
+individual residual waits.
+
+For $1\le i<K$, $k\le i$ requires some endpoint to have a missing
+$a$ edge on both options of size $i+1$. Their lists are disjoint,
+of sizes $i,i+1$. Thus conditional on valid coefficients,
+$\Pp(k\le i)\le2i(i+1)e^{-2x}$. By telescoping reciprocals,
+\[
+ \E[1/k]-1/K=\sum_{i<K}\frac{\Pp(k\le i)}{i(i+1)}
+ \le2(K-1)e^{-2x}.
+\]
+See \texttt{Commitment.totalCost}. Since $8L/K<B$ eventually,
+$\E Y\le B+O(1+LK e^{-2x})=B+O(1+A e^{-2(x-B)})$.
+At $x=F$ this is $B+O(1)$.
