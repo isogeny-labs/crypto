@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through twenty-eight and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through thirty and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -227,7 +227,7 @@ Clear the smaller of those two orders in each matrix. If the resulting product h
 
 The characteristic-zero conclusion specializes to every admissible target in characteristic greater than three. For level prime to the characteristic, use a smooth lift and the finite étale torsion subgroup for the level point and its half. If the level is divisible by the characteristic, the existence of the required geometric torsion point implies ordinarity. The canonical Serre--Tate lift over Witt vectors has split connected and étale parts of its ordinary \(p\)-divisible group, and lifts the étale primary point along with the prime-to-characteristic part. At a regular conductor point of the special fiber all transport evaluations lift as units, so their traces specialize. This applies to the trace value and hence the no-fixed-vector conclusion whenever \(6\nmid N\). [Exact Tate cusp verifier](tate_trace.py).
 
-The certificate was checked at every level from two through twenty-eight. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
+The certificate was checked at every level from two through thirty. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
 
 | Doubled order | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -237,9 +237,9 @@ The certificate was checked at every level from two through twenty-eight. Residu
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Checks | 160 | 150 | 195 | 315 | 288 | 264 | 441 | 333 | 576 |
 
-| Doubled order | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Checks | 650 | 567 | 495 | 1000 | 780 | 825 | 1053 | 1248 |
+| Doubled order | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Checks | 650 | 567 | 495 | 1000 | 780 | 825 | 1053 | 1248 | 798 | 1755 |
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -328,7 +328,35 @@ Use the sum of the lines \(\ell_Q\) with these residues. Subtract its value at \
 \]
 with residues taken in the invariant parameter. These steps reduce the search to a four-by-four boundary system. They leave the possible simple poles of the recurrence at \(H\) and \(H+\alpha\); checking the entire recurrence also removes any constant residual. The verifier performs this final check as a polynomial identity in the generic elliptic function field. The four boundary equations can be dependent, as occurs in the initial residues, for which the explicit witnesses above apply. [Construction and full recurrence check](residue_chains.py).
 
-For \(j=3\) the exact boundary system has full rank, and both rational recurrence coefficients vanish in the generic elliptic function field. This gives the same primitive cubic multipliers. The valuation argument of residue two applies to the specialization of either solution, including when \([7]\alpha=O\), so the physical trace is \(\zeta_6^N+\zeta_6^{-N}\) in residue three at every admissible order. In particular rank is zero if \(6\nmid N\) and at least one if \(6\mid N\). Determining when both specialized solution columns are independent at multiples of six requires additional information.
+For \(j=3\) the exact boundary system has full rank, and both rational recurrence coefficients vanish in the generic elliptic function field. This gives the same primitive cubic multipliers. The valuation argument of residue two applies to the specialization of either solution, including when \([7]\alpha=O\), so the physical trace is \(\zeta_6^N+\zeta_6^{-N}\) in residue three at every admissible order. In particular rank is zero if \(6\nmid N\) and at least one if \(6\mid N\). The determinant calculation below distinguishes ranks one and two at multiples of six.
+
+### Residue-three ranks from a simple determinant zero
+
+Use the normalized coordinates from residue one and write \(x_i=x([i]\alpha)\), \(y_i=y([i]\alpha)\), \(D=4a-b^2\), \(h=8y_2\), and \(J=-D^3y_3\). The calculation checks the polynomial factors
+\[
+\begin{aligned}
+ A_7&=16D^2h^2(x_4-x_3), & A_8&=-64h^3y_4,\\
+ A_9&=-4D^2J^2(x_6-x_3), & A_{15}&=J^2 A_9^2\frac{x_9-x_6}{x_3-x_2},\\
+ B_6&=8D^3J^3y_6/h, & B_9&=D^3A_9^3 y_9/J.
+\end{aligned}
+\]
+The integer-chain normalization has denominator dividing a power of two times \(A_7 A_8 A_{15}\), and the halfpoint amplitudes have denominators dividing a power of two times \(A_7^2 A_8 A_9 A_{15}\). For \(6\mid N\) and \(N\ge18\), these are units by the point orders. The unnormalized chain weights are also regular there. The doubles \([2i]\alpha\), \(2\le i\le6\), are finite and have abscissa distinct from \(x_1\), while \(x_i\ne x_7\). In the halfpoint algebra the inverse weights involve \(x_3-x_7\), \(x_5-x_7\), and \(x(H-[k]\alpha)\) for \(k\le2\), all nonzero. The constant evaluations at \(-[6]\alpha\) and its two forward translates have no halfpoint poles because their doubles are even multiples of \(\alpha\).
+
+For the two solution columns let \(X(P)\) be the two-by-two matrix they form, with the first column \((f_\zeta(P),\zeta^{-1}f_\zeta(P+\alpha))^{\mathsf T}\) and the second given by \(\zeta^2\). The limit of \(\det X(P)/(\zeta-\zeta^2)\) at the origin is
+\[
+ -\frac{D^4 A_9 B_6 B_9}{256h^2 A_7^4 A_8^4}.
+\]
+This is a unit times \(y_6y_9\) in the stated orders. The quotient of \(\det X(P)\) by the determinant function \(W_3(P)\) is constant in \(P\) for a generic translating point, since the quotient is translation invariant. The determinant function can be normalized at the origin throughout these specializations because its divisor avoids the origin. Thus the displayed limit detects the vanishing of the determinant at the generic conductor point. For every multiple of six from order twenty-four onward the determinant is nonzero, so both fixed vectors survive. [Exact determinant and denominator checks](residue_chains.py).
+
+At order eighteen let the translating point move on the fixed elliptic curve as \(\alpha_s=\alpha_0+P_s\), for a formal point \(P_s\) of invariant parameter \(s\). The coefficient denominators above are units and both columns remain nonzero, because their functions retain residue one at the origin. The ordinate \(y_9\) vanishes simply: multiplication by nine is étale and the ordinate is a local parameter at a nonzero two-torsion point. All other factors in the limit are units. The determinant function formula holds for the generic translating point, by the Tate identity with independently varying parameter and translating point. It then specializes as a rational identity of the normalized divisor function. Consequently \(\det X_s(P)=s c(P)+O(s^2)\) with \(c(P)\ne0\) at generic \(P\).
+
+Write \(M_s\) for the normalized product of eighteen steps. Since both cubic multipliers have eighteenth power one, \(M_s(P)X_s(P)=X_s(P-[18]\alpha_s)\). Expanding this identity at \(s=0\) gives
+\[
+ M_0(P)=I-\frac{18}{c(P)}(\partial_P X_0(P))\operatorname{adj}(X_0(P)),
+\]
+where \(\partial_P\) is the invariant derivative on the fixed curve. The two columns of \(X_0\) are proportional, say \(v,rv\). Their multiplier relation gives \(r(P+\alpha_0)=\zeta r(P)\), so the pole divisor of \(r\) is translation invariant and nonempty. As a ratio of two sections with common pole bound of degree \(6j+1=19\), it has degree at most nineteen. The orbits have size eighteen, hence its pole divisor is one full orbit of simple poles. Therefore \(\partial_P r\ne0\), and the derivative times the adjugate in the displayed formula is nonzero. The normalized and physical products agree at even order. This proves rank one at order eighteen in every admissible characteristic.
+
+The rank is also one at order twelve by the residue-two calculation and symmetry, and two at order six by the half-period calculation. Outside multiples of six the trace gives rank zero. Together these give all residue-three ranks, and the paired residues follow by duality and the half period.
 
 
 ### Doubled order five

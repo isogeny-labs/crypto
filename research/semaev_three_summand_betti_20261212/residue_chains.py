@@ -2,7 +2,7 @@
 
 from sys import argv
 
-from residue_one import A, B, X, EllipticFunction, add, line, negate
+from residue_one import A, B, X, EllipticFunction, add, leading_coefficient_in_x, line, negate
 from residue_two import BASIS, ONE, ZERO, halfpoint_inverse, halfpoint_product, halfpoint_trace, weighted_lines
 
 CUBIC_POWERS = ((1, 0), (0, 1), (-1, -1))
@@ -22,6 +22,47 @@ def solve_boundary(rows):
             if i != column and row[column]:
                 rows[i] = [entry - row[column]*value for entry, value in zip(row, rows[column])]
     return [row[-1] for row in rows]
+
+
+def integral_polynomial(value):
+    assert not value.odd and value.denominator == 1
+    return value.even
+
+
+def check_residue_three_determinant(multiples, normalization, coefficients, wronskian):
+    x2, y2 = multiples[2]
+    x3, y3 = multiples[3]
+    x4, y4 = multiples[4]
+    x6, y6 = multiples[6]
+    x9, y9 = add(multiples[6], multiples[3])
+    d = 4*A - B**2
+    h = B*d - 8
+    assert EllipticFunction(h) == 8*y2
+    ordinate_three = integral_polynomial(EllipticFunction(-d**3)*y3)
+    order_seven = integral_polynomial(EllipticFunction(16*d**2*h**2)*(x4 - x3))
+    order_eight = integral_polynomial(EllipticFunction(-64*h**3)*y4)
+    order_nine = integral_polynomial(EllipticFunction(-4*d**2*ordinate_three**2)*(x6 - x3))
+    order_fifteen = integral_polynomial(
+        EllipticFunction(ordinate_three**2*order_nine**2)*(x9 - x6) / (x3 - x2)
+    )
+    six_ordinate = integral_polynomial(EllipticFunction(8*d**3*ordinate_three**3, 0, h)*y6)
+    nine_ordinate = integral_polynomial(EllipticFunction(d**3*order_nine**3, 0, ordinate_three)*y9)
+
+    # Powers of two are units in the admissible characteristics.
+    assert not ((2**20*order_seven*order_eight*order_fifteen) % normalization.denominator)
+    amplitude_denominator = 2**20*order_eight*order_nine*order_fifteen*order_seven**2
+    assert all(not (amplitude_denominator % coefficient.denominator) for coefficient in coefficients)
+    degree = wronskian.denominator.degrees()[2]
+    assert wronskian.even.degrees()[2] == degree
+    assert 2*wronskian.odd.degrees()[2] + 3 < 2*degree
+    limit = EllipticFunction(
+        leading_coefficient_in_x(wronskian.even), 0, leading_coefficient_in_x(wronskian.denominator)
+    )
+    assert limit == EllipticFunction(
+        -d**4*order_nine*six_ordinate*nine_ordinate,
+        0,
+        256*h**2*order_seven**4*order_eight**4,
+    )
 
 
 def verify(residue):
@@ -133,6 +174,10 @@ def verify(residue):
     assert not (u - before_v + recurrence_weight*(after_v - after_u))
     assert not (v + before_u - before_v - recurrence_weight*after_u)
     print(f"Verified generic cubic-multiplier recurrence in residue {residue}", flush=True)
+    if residue == 3:
+        wronskian = (u - v)*after_u + v*after_v
+        check_residue_three_determinant(multiples, normalization, coefficients, wronskian)
+        print("Verified residue-three determinant limit and amplitude denominators", flush=True)
 
 
 if __name__ == "__main__":
