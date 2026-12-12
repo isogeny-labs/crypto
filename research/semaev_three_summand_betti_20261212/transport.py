@@ -1,4 +1,4 @@
-"""Certify generic conductor transport ranks on the order-six and order-twelve fixtures."""
+"""Certify generic conductor transport ranks on synthetic prime-field fixtures."""
 
 from collections import Counter
 from functools import cache
@@ -334,6 +334,61 @@ def check_order_nine_sign():
         print(f"p=11, order 9 residue {residue}: transport trace -2")
 
 
+def check_order_eighteen():
+    global P, CURVE_A, CURVE_B, MODULUS_CONSTANT
+    P, CURVE_A, CURVE_B, MODULUS_CONSTANT = 29, 1, 28, 5
+    F.inverse.cache_clear()
+    i = symbols("i")
+    assert Poly(i**4 + i + MODULUS_CONSTANT, i, modulus=P).is_irreducible
+    alpha = multiple(2, (F(1), F(1)))
+    order = 18
+    assert multiple(order, alpha) is O
+    assert all(multiple(k, alpha) is not O for k in (6, 9))
+    offsets = [multiple(-k, alpha) for k in range(order)]
+    abscissa = alpha[0]
+    centers = [multiple(2 * j + 1, alpha)[0] for j in range(order // 2)]
+    # Eleven disjoint translation orbits give more than 10 * order zeros.
+    # Each entry of the normalized product has poles bounded by the sum
+    # of the step pole divisors, each of degree at most 2 + 4 * 2.
+    witnesses = (
+        ((0, 0, 0, 26), (0, 24, 13, 25)),
+        ((0, 0, 1, 12), (2, 14, 16, 15)),
+        ((0, 0, 1, 17), (2, 1, 5, 28)),
+        ((0, 0, 2, 23), (1, 21, 0, 26)),
+        ((0, 0, 4, 3), (1, 24, 17, 12)),
+        ((0, 0, 5, 5), (0, 27, 9, 23)),
+        ((0, 0, 6, 10), (1, 19, 22, 23)),
+        ((0, 0, 6, 18), (0, 20, 9, 26)),
+        ((0, 0, 7, 3), (1, 21, 23, 12)),
+        ((0, 0, 8, 1), (2, 2, 22, 26)),
+        ((0, 0, 8, 22), (2, 1, 24, 11)),
+    )
+    seen = set()
+    ranks = (2, 2, 2, 1, 1, 1, 2, 2, 2)
+    zero, one = F(0), F(1)
+    for witness_index, (x_coefficients, y_coefficients) in enumerate(witnesses):
+        x, y = F(*x_coefficients), F(*y_coefficients)
+        assert y*y == x*x*x + CURVE_A*x + CURVE_B
+        orbit = [add((x, y), offset) for offset in offsets]
+        assert O not in orbit and len(set(orbit)) == order and seen.isdisjoint(orbit)
+        seen.update(orbit)
+        doubled = [multiple(2, point) for point in orbit]
+        assert O not in doubled
+        for center, rank in zip(centers, ranks):
+            if rank == 1 and witness_index != 0:
+                continue
+            assert all(point[0] not in (abscissa, center) for point in orbit + doubled)
+            matrix = ((one, zero), (zero, one))
+            for (t, _), (u, _) in zip(orbit, doubled):
+                q = (u - center) * (t - abscissa) / ((u - abscissa) * (t - center))
+                matrix = compose(((-one, -q), (one, zero)), matrix)
+            (a, b), (c, d) = matrix
+            assert (a+d)*(a+d) == 4*(a*d-b*c)
+            assert (a == d and b == c == zero) == (rank == 2)
+    assert len(seen) > 10 * order
+    print(f"p={P}, order {order}: first half-period ranks {ranks}", flush=True)
+
+
 def main():
     cases = (
         (7, 3, 1, 2, 1, 1, (2, 1, 2)),
@@ -346,6 +401,7 @@ def main():
     check_zero_center()
     check_half_period_branch()
     check_order_nine_sign()
+    check_order_eighteen()
 
 
 if __name__ == "__main__":

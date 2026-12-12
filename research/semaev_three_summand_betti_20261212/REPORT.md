@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. The transport trace is universal at doubled orders two through twenty. This settles the full Betti table through order twenty apart from the remaining splitting data at orders twelve and eighteen. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve and order-eighteen fixtures. The transport trace is universal at doubled orders two through twenty-two. This settles the full Betti table through order twenty-two apart from the remaining splitting data at orders twelve and eighteen. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -191,25 +191,25 @@ If \(N=2h+1\) is odd, at a nonzero 2-torsion representative there is just one ad
 
 This exhausts the poles on the proper pencil base and gives the claimed constancy. The value of this constant as the curve and target vary still requires an arithmetic calculation. [Exact Laurent matching checks](branch_trace.py).
 
-### A Tate cusp value and generic vanishing
+### Exact scalar normalization and the unit Tate cusp
 
-At a Tate cusp where \(\alpha\) is represented in the multiplicative uniformization by a primitive \(N\)-th root \(a\), the physical trace tends to the sum of the \(N\)-th powers of the two primitive sixth roots. This works in characteristic zero and in characteristic greater than three prime to \(N\). To see the scalar normalization, translate by 2-torsion so that \(R\) is represented by a unit \(r\) with \(r^2=a\). Let \(d=2j+1\), \(t=ra^j\), and write \(r_j(B)=m_{0,j}(B)/m_{0,0}(B)\), using the subscript \(j\) to distinguish the two residues. The divisor formulas above give
+Work first over a characteristic-zero Tate field, where \(\alpha\) is represented by a primitive \(N\)-th root \(a\) and a half \(R\) is represented by a unit \(r\) with \(r^2=a\). Write \(d=2j+1\) and let \(r_j(B)=m_{0,j}(B)/m_{0,0}(B)\). The divisor formulas give
 \[
 \operatorname{div}(r_j)=(-C)-(-\alpha)-[2]^*((-C)-(-\alpha))
  +10j\big((-R)-(R)\big)+4j\big((\alpha)-(-\alpha)\big).
 \]
-The four halfpoints over \(-C\) can be represented by \(\pm t^{-1},\pm t^{-1}q^{1/2}\) for Tate parameter \(q\), and similarly by \(\pm r^{-1},\pm r^{-1}q^{1/2}\) for \(-\alpha\). The product of all divisor representatives to their signed multiplicities is one. Thus a quotient of Tate theta functions for this divisor is periodic without an additional monomial factor. As \(q\) tends to zero on a generic unit argument \(w\), the half-valuation terms contribute a constant independent of \(w\). The unit-valuation terms give, up to normalization,
+For a multiplicative representative \(w\) of \(B\), put \(\theta(w)=(1-w)\prod_{k\ge1}(1-q^kw)(1-q^k/w)\). The quotient with the required divisor and value at \(O\) is
 \[
-\frac{w-a^{-d}}{w-a^{-1}}\,
-\frac{w^2-r^{-2}}{w^2-t^{-2}}\,
-\left(\frac{w-r^{-1}}{w-r}\right)^{10j}
-\left(\frac{w-a}{w-a^{-1}}\right)^{4j}.
+r_j(B)=a^{-j}\frac{\theta(wa^d)}{\theta(wa)}
+\frac{\theta(w^2a)}{\theta(w^2a^d)}
+\left(\frac{\theta(wr)}{\theta(w/r)}\right)^{10j}
+\left(\frac{\theta(w/a)}{\theta(wa)}\right)^{4j}.
 \]
-Here one may use the product \(\theta(w)=(1-w)\prod_{k\ge1}(1-q^kw)(1-q^k/w)\) and its transformation \(\theta(qw)=-w^{-1}\theta(w)\) to justify both claims. At \(w=1\), the expression is \(a^{-j}\) if \(C\ne O\), and \(a^{-j}/2\) if \(C=O\) after cancellation. The actual normalized values of \(r_j\) there are one and one half, respectively, as in the local evaluation calculation. Thus the normalization factor is \(a^j\). The norm of this limiting expression over the \(a\)-orbit is one: every numerator and denominator root is matched by translation in the orbit and \((a^j)^N=1\). The norm of \(r_j\), which is constant in \(B\), therefore tends to one.
+The multipliers under \(w\mapsto qw\) cancel using \(\theta(qw)=-w^{-1}\theta(w)\). The transformation \(\theta(w^{-1})=-w^{-1}\theta(w)\) gives value one at \(w=1\) if \(C\ne O\). If \(C=O\), the factor \(\theta(w)/\theta(w^2)\) has limit one half and the remaining factors give one. These are exactly the local values of \(r_j\).
 
-To evaluate the normalized recurrence itself at the cusp, choose \(B\) of valuation strictly between zero and one fourth. All abscissae in the \(B\) and \([2]B\) orbits tend to zero in Tate coordinates, while the unit torsion abscissae have nonzero finite limits whenever the points are not \(O\). Hence every \(q_i\) tends to one. The scalar product differs from that of residue zero by the norm of \(r_j\), so it tends to \((-1)^N\). The residue-zero constant matrix has primitive cubic eigenvalues, giving the asserted sixth-root trace.
+Each theta ratio has norm one over the \(a\)-orbit. Its arguments at all the orbit points agree in the numerator and denominator after reindexing. For the squared arguments use \(d-1=2j\) and shift the index by \(j\), which works even when \(N\) is even. The factor \(a^{-j}\) also has norm one. It follows that the scalar orbit product is exactly the residue-zero product \((-1)^N\). The normalized product therefore has determinant one and the physical trace is \((-1)^N\) times its trace. This is a rational identity on the integral characteristic-zero level curve for \(R\): the formal Tate family at a unit cusp has nonconstant elliptic invariant, so it maps its fraction field injectively. If \(N\) is odd, unit cusps with \(r\) of order \(N\) and \(2N\) cover both possible orders of the half. The lifting argument below extends the identity to all admissible characteristics greater than three.
 
-In particular, when \(6\nmid N\) and the characteristic is zero or prime to \(6N\), each residue has generic rank zero on the order-\(N\) parameter curve. The cusp trace differs from two, so the rational trace function is not identically two on that integral curve. Consequently only finitely many geometric parameters at that level can have a defect. This does not exclude exceptional parameters or control the other Tate cusps.
+To evaluate the trace at this cusp, choose \(B\) of valuation strictly between zero and one fourth. All abscissae in the \(B\) and \([2]B\) orbits tend to zero in Tate coordinates, while the nonzero unit torsion abscissae have nonzero finite limits. Hence every \(q_i\) tends to one. The constant normalized step then has primitive cubic eigenvalues. Multiplying the trace of its \(N\)-th power by \((-1)^N\) gives \(\zeta_6^N+\zeta_6^{-N}\). In particular, in characteristic zero, when \(6\nmid N\) the trace differs from two on a dense open of the order-\(N\) parameter curve. At most finitely many geometric parameters at that level can have a defect.
 
 ### An exact all-cusp certificate at a fixed level
 
@@ -227,7 +227,7 @@ Clear the smaller of those two orders in each matrix. If the resulting product h
 
 The characteristic-zero conclusion specializes to every admissible target in characteristic greater than three. For level prime to the characteristic, use a smooth lift and the finite étale torsion subgroup for the level point and its half. If the level is divisible by the characteristic, the existence of the required geometric torsion point implies ordinarity. The canonical Serre--Tate lift over Witt vectors has split connected and étale parts of its ordinary \(p\)-divisible group, and lifts the étale primary point along with the prime-to-characteristic part. At a regular conductor point of the special fiber all transport evaluations lift as units, so their traces specialize. This applies to the trace value and hence the no-fixed-vector conclusion whenever \(6\nmid N\). [Exact Tate cusp verifier](tate_trace.py).
 
-The certificate was checked at every level from two through twenty. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
+The certificate was checked at every level from two through twenty-two. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
 
 | Doubled order | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -236,6 +236,10 @@ The certificate was checked at every level from two through twenty. Residues wit
 | Doubled order | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Checks | 160 | 150 | 195 | 315 | 288 | 264 | 441 | 333 | 576 |
+
+| Doubled order | 21 | 22 |
+|---|---:|---:|
+| Checks | 650 | 567 |
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
@@ -426,3 +430,16 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     diff -u period-six.csv /tmp/semaev-period-six.csv
 
 ![Exact Betti counts over F5 at base degree 15 for two doubled-target orders.](betti.svg)
+
+
+### The order-eighteen fixture
+
+Take \(E:y^2=x^3+x+28\) over \(\mathbb F_{29}\) with \(R=(1,1)\) and \(N=18\). The normalized recurrence has a scalar cycle product in residues zero through two and six through eight. A certificate uses eleven disjoint translation orbits in the quartic field defined by \(u^4+u+5\). Each \(q_i\) has a pole divisor of degree at most ten, since \(F_C/F_\alpha\) has degree at most two and doubling has degree four. Every entry of the matrix product lies in the space with poles bounded by the sum of these step pole divisors, of degree at most \(10N\). A scalar specialization yields zero for both off-diagonal entries and the difference of the diagonal entries. As cyclic shifts conjugate the product by invertible matrices, each zero extends to the full orbit. The eleven orbits give \(11N\) distinct zeros and hence an identically scalar product. In residues three through five, a regular nonscalar specialization rules out generic identity. With trace two the resulting ranks in the first half period are \((2,2,2,1,1,1,2,2,2)\). [Transport certificate](transport.py).
+
+The square-map replay gives \((0,0,0,1,1,1)\) in the first six residues, including the known zero at residue zero. Duality and the degree bound force the first three bundles to be \(\mathcal O(-1)^2\) and their dual-paired bundles to be \(\mathcal O^2\). The rank-two half-period modification then gives \(\mathcal O\oplus\mathcal O(-1)\) in residues six through eleven. The three rank-one bundles with a nonzero initial defect are trivial, and half-period injection makes their partners trivial too. Consequently, writing \(n=18k+j\) with \(0\le j<18\), the defect is
+
+| Residue \(j\) | 0–2 | 3–5 | 6–8 | 9–11 | 12–14 | 15–17 |
+|---|---:|---:|---:|---:|---:|---:|
+| Defect \(\delta_n\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
+
+This gives every slope-one row of the minimal Betti table for this target. [Exact square fixtures](extra-fixtures.csv) · [Square-map replay](replay.rs).
