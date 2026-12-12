@@ -1,5 +1,6 @@
 \page{11}
 \head{11. Aligned epochs for the online archive}
+Write $U_w=1+\log(p/w)$ for the storage scale per product.
 Let $b=\lfloor p/w\rfloor$ and $E=bw$. Then $p/2<E\le p$.
 Restart the epoch counter at each installation. Each epoch
 has $E$ positions, possibly fewer at the end. A local draw
@@ -9,6 +10,7 @@ $i=jE+r$ with $0\le r<E$ is in block
 \]
 Keep the low part $\lfloor r/w\rfloor$ for each product on
 its first hit in a fixed field of $\lceil\log_2 b\rceil$ bits.
+Since $b\le p/w$, this costs $O(U_w)$ bits.
 For $b=1$ this field is implicit. Initialize unused fields to zero.
 Store the epoch of that first hit by the masks in §12.
 
