@@ -129,6 +129,7 @@ def export_native_input(matrix, destination=None):
 
 
 def verify_integer_crt(matrix, executable, jobs):
+    verify_degree_bounds(matrix, candidate_factors())
     bound, _ = coefficient_difference_bound(matrix)
     primes = list(crt_primes(bound))
     executable = executable.resolve(strict=True)
@@ -204,19 +205,23 @@ def modular_matrix_evaluator(matrix, prime):
     return evaluate
 
 
-def verify_modular_grid(matrix, shard, shards, prime=65537):
+def verify_degree_bounds(matrix, factors):
     def weighted_degree(polynomial, b_weight, d_weight):
         return max((b_weight*i + d_weight*j for (i, j), _ in polynomial.terms()), default=-1)
 
     weights = ((1, 0), (0, 1), (2, 1))
     bounds = tuple(determinant_degree_bound(matrix, lambda entry: weighted_degree(entry, *w)) for w in weights)
     assert bounds == (565, 989, 1220)
-    b_bound, d_bound, total_bound = bounds
-    factors = candidate_factors()
     for (b_weight, d_weight), bound in zip(weights, bounds):
         degree = (379*b_weight + 56*weighted_degree(factors[0], b_weight, d_weight)
                   + sum(weighted_degree(factor, b_weight, d_weight) for factor in factors[1:]))
         assert degree <= bound
+    return bounds
+
+
+def verify_modular_grid(matrix, shard, shards, prime=65537):
+    factors = candidate_factors()
+    b_bound, d_bound, total_bound = verify_degree_bounds(matrix, factors)
     evaluate = modular_matrix_evaluator(matrix, prime)
     factor_terms = [[(int(i), int(j), int(value) % prime) for (i, j), value in factor.terms()]
                     for factor in factors]

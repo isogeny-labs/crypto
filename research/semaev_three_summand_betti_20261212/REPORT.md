@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty, thirty-six and forty-two. The transport trace is universal at doubled orders two through forty-eight and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at doubled orders six, twelve, eighteen and twenty-four and generic tables at doubled orders thirty, thirty-six and forty-two. The transport trace is universal at doubled orders two through forty-eight and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first three initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -203,9 +203,9 @@ The same product also holds over the integers on the transverse parameter line \
 \]
 The right side has degree 308 in \(d\), and the determinant degree bound is 989. Exact agreement at 990 integer values proves the identity. It specializes in every admissible characteristic and gives the exact support of the third defect on the nonsingular part of this line. Run `python3 third_determinant.py --b-one` for this comparison.
 
-### The full third determinant in three characteristics
+### The integral third determinant
 
-In characteristics 65537, 2305843009213693951 and 2305843009213693921, the exact polynomial factorization is
+The exact polynomial factorization over the integers is
 \[
  \det M_3(b,d)=2^{421}3^{228}b^{379}\Delta_{\mathrm T}(b,d)^{56}
               G(b,d)H_{24}(b,d)H_{36}(b,d).
@@ -214,13 +214,13 @@ Row and column bounds give \(b\)-degree at most 565, \(d\)-degree at most 989 an
 
 The tighter grid needs 357,840 evaluations. At characteristic 65537 independent native FLINT elimination passed all 409,019 evaluations of a grid using the looser weighted bound 1342. The regenerated matrix export matched the one used by the native calculation byte for byte. At the prime \(2^{61}-1\), native elimination passed all 357,840 evaluations. Replay the tighter grid with `python3 third_determinant.py --modular-grid`, optionally adding `--prime 2305843009213693951` or splitting rows with `--shards 4 --shard I` for each \(I=0,1,2,3\). [Full modular determinant replay](third_determinant.py).
 
-At the prime 2305843009213693921, a shorter certificate first checked \(b\)-adic order at least 379 at each of the 990 values of \(d\). For each \(d\), choose a basis of relations among the constant rows, replace independent rows by these relations, and divide the resulting rows by their common powers of \(b\). The replacements have invertible determinant over the prime field, so the extracted powers certify the lower bound. Each coefficient below \(b^{379}\) is a polynomial of \(d\)-degree at most 989. Its vanishing at all 990 values proves that \(b^{379}\) divides the original determinant. The difference divided by that factor has \(b\)-degree at most 186 and weighted degree at most 462. Interpolation uses 51,799 evaluations on this smaller grid, taking positive \(b\) values so the common factor cancels pointwise.
-
-The discriminant and \(b\) are units on the chart. For \(N>6\) the division identities imply that \(G,H_{24},H_{36}\) vanish only at their indicated marked orders. In all three characteristics, over the algebraic closure, \(\delta_3=1\) at doubled orders six, twelve and eighteen and zero at every other doubled order. At doubled order twenty-four the generic table thus holds at every target in these characteristics. At doubled orders thirty and thirty-six this settles residue three and its half-period partner.
+Each of the other 35 reconstruction primes passed a shorter certificate that first checked \(b\)-adic order at least 379 at each of the 990 values of \(d\). For each \(d\), choose a basis of relations among the constant rows, replace independent rows by these relations, and divide the resulting rows by their common powers of \(b\). The replacements have invertible determinant over the prime field, so the extracted powers certify the lower bound. Each coefficient below \(b^{379}\) is a polynomial of \(d\)-degree at most 989. Its vanishing at all 990 values proves that \(b^{379}\) divides the original determinant. The difference divided by that factor has \(b\)-degree at most 186 and weighted degree at most 462. Interpolation uses 51,799 evaluations on this smaller grid, taking positive \(b\) values so the common factor cancels pointwise.
 
 For integer reconstruction, bound each matrix entry on the complex unit torus by its coefficient \(\ell^1\) norm. Scale the columns by positive powers of two before applying Hadamard's inequality, then divide by the product of the scales. The smaller bound for the matrix and its transpose bounds the determinant on the torus, and Fourier extraction bounds each coefficient. Bound the proposed product by multiplying its factors' coefficient norms.
 
-An assignment bound on the entry coefficient valuations shows that every determinant term is divisible by \(2^{121}3^{40}\). The proposed product has the same divisor. After removing this common content, the absolute value of every coefficient difference is below \(2^{2146}\), as checked by `python3 third_determinant.py --coefficient-bound`. The 36 primes printed by `--crt-primes` have a 2,196-bit product, above \(2^{2147}\). Agreement modulo those primes proves the integer identity.
+An assignment bound on the entry coefficient valuations shows that every determinant term is divisible by \(2^{121}3^{40}\). The proposed product has the same divisor. After removing this common content, the absolute value of every coefficient difference is below \(2^{2146}\), as checked by `python3 third_determinant.py --coefficient-bound`. All 36 distinct primes printed by `--crt-primes` passed. The exact batch made 34,650 local valuation checks and 2,170,805 determinant comparisons. Their 2,196-bit product exceeds \(2^{2147}\), so every coefficient of the difference is zero. The regenerated native input agrees byte for byte with the batch input and has SHA-256 digest `7e088f1fb700f01190a8e410569352c37b461bd54ae266fd9b9fa4e09be709bc`. [Verified prime counts](third_determinant_crt.csv).
+
+The discriminant and \(b\) are units on the chart. For \(N>6\) the factor \(G\) is a unit and the division identities give zeros of \(H_{24}H_{36}\) exactly at doubled orders twelve and eighteen. Their transport rank bounds give defect one at both orders. The established low-order tables cover \(N\le6\). Thus \(\delta_3=1\) exactly at doubled orders six, twelve and eighteen, and is zero at every other doubled order, in every admissible characteristic and in characteristic zero. This completes the doubled-order-twenty-four table and settles residue three and its half-period partner at doubled orders thirty, thirty-six and forty-two.
 
 To reproduce the short grid, build the native verifier against 64-bit FLINT. The final command below runs a whole prime. The last two arguments may instead select a zero-based shard and the total shard count.
 
@@ -231,7 +231,7 @@ python3 third_determinant.py --crt-primes > /tmp/semaev-third-primes.txt
 /tmp/semaev-third-verify 2305843009213693921 0 1 < /tmp/semaev-third-matrix.txt
 ```
 
-To replay the entire integer certificate, run `python3 third_determinant.py --verify-crt /tmp/semaev-third-verify --jobs 4`. The driver regenerates the matrix, requires all 990 local valuations and 51,799 determinant evaluations for each prime, and checks the modulus product against the coefficient bound.
+To replay the entire integer certificate, run `python3 third_determinant.py --verify-crt /tmp/semaev-third-verify --jobs 4`. The driver regenerates the matrix and verifies the determinant and product degree bounds. It uses the short grid at every prime and checks the modulus product against the coefficient bound.
 
 [Native replay](third_determinant_native.c)
 
@@ -752,7 +752,7 @@ Divide its entries by their common factor \(s\). In the resulting relation the t
 
 Suppose that on the special conductor fiber the matrix vanishes at the chosen point and some entry has nonzero first derivative there. If the reduction of \(s\) were a unit there, the two square factors would both vanish at the point. Each off-diagonal entry would vanish to order at least two, and the diagonal would also vanish to order at least two by the relation. Therefore \(s\) has a zero there. Its reduction is a nonzero power series because there is a nonzero first derivative in the matrix. Weierstrass preparation gives a zero of \(s\) on the generic characteristic-zero fiber, as in the preceding order-eighteen proof. The rank jump is thus present on the generic level.
 
-### The generic order-twenty-four table
+### The universal doubled-order-twenty-four table
 
 Over \(\mathbb F_{37}\) take \(E:y^2=x^3+x+36\) and \(R=(4,17)\), with doubled order twenty-four. In the quadratic field \(z^2+33z+2=0\), the point \(B=(8+33z,31+4z)\) gives regular identity transport in residues four and five. In both cases the invariant derivative is nonzero. For residues seven and six the centers are the respective negatives of the centers for four and five, so the normalized recurrence weights coincide. The same simple rank jump occurs in all four residues. The normalizing scalar is one and does not change the identity or the vanishing order. [Simple rank-jump replay](order_twenty_four.py).
 
@@ -770,13 +770,9 @@ The denominator is nonzero by the orders of the marked multiples. Substituting t
 \]
 is exactly \(2^{216}b^{30}(b-1)^{324}\). All addition and doubling denominators here are units at order twenty-four. This resultant excludes a zero lower-left entry in every admissible characteristic. The same origin block argument therefore proves nonidentity in residues four and seven. All eight rank-one lines in the middle residue pairs are trivial at every target.
 
-Residues zero through three have rank two. At the generic level their initial defects vanish. For the first three this follows from the universal initial formulas. For residue three, the order-forty-eight factor on \(d=0\) is coprime to the third determinant in characteristic 65537 by the exact factor check. An admissible root gives a target with \(\delta_3=0\). A characteristic-zero lift and openness of full rank give the generic vanishing. The dual and half-period formulas now give the table below at the generic level. The only remaining initial-defect question at this doubled order is whether residue three can jump at a special target.
+Residues zero through three have rank two and zero initial defects at every admissible target. The integral third determinant gives the last vanishing. The two-section upper dual bundles are trivial everywhere by semicontinuity and the rank bound. In each low rank-two residue and its dual the degree bounds force the respective splittings \(\mathcal O(-1)^2\) and \(\mathcal O^2\). The half-period modification gives \(\mathcal O\oplus\mathcal O(-1)\) for the two other partners. Together with the trivial middle lines this makes the table below universal.
 
-
-At special targets only residues three and fifteen can depart from the generic table. Indeed \(\delta_{20}=2\) generically and hence at every target by upper semicontinuity and the rank-two bound. Thus \(\mathcal E_{20}\) is always trivial and \(\mathcal E_8\) has the fixed half-period splitting \(\mathcal O\oplus\mathcal O(-1)\). The other residues are already fixed by the universal initial formulas, the rank-two half-period calculation, and the rank-one argument above.
-
-In the remaining pair the half-period degree increase forces \(\deg\mathcal E_3\le-1\), while duality with \(\mathcal E_{20}\) gives \(\deg\mathcal E_3\ge-2\). Hence \(\delta_3\) is zero or one and the determinant of \(M_3\) distinguishes them. If it is zero the generic table applies. If it is one, \(\delta_{27}=2\) gives \(\mathcal E_3=\mathcal O\oplus\mathcal O(-2)\) and the generic splitting in residue fifteen, while \(\delta_{27}=3\) gives \(\mathcal E_3=\mathcal O\oplus\mathcal O(-1)\) and \(\mathcal E_{15}=\mathcal O^2\). The two cases follow from the splitting-degree bounds and the half-period degree increase. Thus at any doubled-order-twenty-four target, at most two exact square maps distinguish every possible change to the displayed table.
-
+At the larger doubled orders some low rank-two residues still require an initial defect check. Whenever the low bundle \(\mathcal E_j\) has a trivial rank-two dual bundle and its degree increases by one in the half-period modification, these bounds allow \(\delta_j=0\) or \(1\). A zero gives the generic splitting. If \(\delta_j=1\) and \(\delta_{j+N}=2\), then \(\mathcal E_j=\mathcal O\oplus\mathcal O(-2)\) and its half-period partner has the generic splitting. If \(\delta_j=1\) and \(\delta_{j+N}=3\), then \(\mathcal E_j=\mathcal O\oplus\mathcal O(-1)\) and its half-period partner is \(\mathcal O^2\).
 
 The exact sweep of the primitive order-forty-eight Tate factor gives \(\delta_3=0\) at all 4,728 rational points in the 44 prime fields from 37 through 257. The replay regenerates the monic factor from the ordinate of \([24]R\). Its degree-eight companion in that numerator comes from the ordinate of \([8]R\), which cannot vanish at a target of order forty-eight. The replay checks the exact order of each rational fixture before evaluating \(M_3\). Run `python3 order_twenty_four.py --third-sweep PRIME ...` with the chosen characteristics. [Order-forty-eight sweep](order_twenty_four.py).
 
@@ -834,7 +830,7 @@ j&0\!-\!4&5\!-\!9&10\!-\!14&15\!-\!19&20\!-\!24&25\!-\!29\\
 \delta_n&2k&k+1&2k+1&2k+1&k+1&2k+2.
 \end{array}
 \]
-At special targets only residues three, four, eighteen and nineteen can differ. The generic upper dual bundles in residues twenty-six and twenty-five have two sections, so they are universally trivial by semicontinuity and the rank bound. For each of \(j=3,4\), the determinant test in residue \(j\) and, when positive, the exact check in residue \(j+30\) distinguish the same two possible rank-two changes described at doubled order twenty-four.
+At special targets only residues four and nineteen can differ. The integral third determinant gives \(\delta_3=0\) everywhere. The upper dual bundle in residue twenty-five is trivial by semicontinuity and the rank bound. The initial square check in residue four and, when positive, the check in residue thirty-four distinguish the two possible rank-two changes described in the order-twenty-four section.
 
 
 ### Doubled order thirty-six
@@ -859,7 +855,7 @@ j&0\!-\!5&6\!-\!11&12\!-\!17&18\!-\!23&24\!-\!29&30\!-\!35\\
 \delta_{36k+j}&2k&k+1&2k+1&2k+1&k+1&2k+2 .
 \end{array}
 \]
-At special targets only residues \(3,4,5,21,22,23\) could differ. For \(j=3,4,5\) the generic dual bundle in residue \(35-j\) is trivial everywhere by upper semicontinuity and the rank-two bound. The half-period partner on that side is therefore fixed as well. The initial check in residue \(j\) and, when positive, the check in \(j+36\) distinguish the two possible rank-two changes described at doubled order twenty-four.
+At special targets only residues \(4,5,22,23\) can differ. The integral determinant gives \(\delta_3=0\) everywhere. For \(j=4,5\) the dual bundle in residue \(35-j\) is trivial everywhere by semicontinuity and the rank-two bound. The half-period partner on that side is therefore fixed. The initial check in residue \(j\) and, when positive, the check in \(j+36\) distinguish the two possible rank-two changes described in the order-twenty-four section.
 
 
 ### Quadratic-field checks for the special-target gaps
@@ -909,7 +905,7 @@ j&0\!-\!6&7\!-\!13&14\!-\!20&21\!-\!27&28\!-\!34&35\!-\!41\\
 \delta_n&2k&k+1&2k+1&2k+1&k+1&2k+2.
 \end{array}
 \]
-Upper semicontinuity and the universal rank-two bound make the upper dual bundles trivial everywhere. Thus only residues \(3,4,5,6,24,25,26,27\) can differ at a special target. For each \(j=3,4,5,6\), the initial defect \(\delta_j\), and when positive the defect \(\delta_{j+42}\), distinguish the possible rank-two changes by the paired-residue and half-period formulas above.
+Upper semicontinuity and the universal rank-two bound make the upper dual bundles trivial everywhere. The integral determinant gives \(\delta_3=0\) everywhere. Thus only residues \(4,5,6,25,26,27\) can differ at a special target. For each \(j=4,5,6\), the initial defect \(\delta_j\), and when positive the defect \(\delta_{j+42}\), distinguish the possible rank-two changes by the paired-residue and half-period formulas above.
 
 ### First transport certificates at doubled order forty-eight
 
