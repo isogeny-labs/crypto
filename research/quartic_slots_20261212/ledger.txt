@@ -1,0 +1,6 @@
+strict rank margins ppm [450000, 561050, 1025543, 272140, 72140, 60819] [377369, 266119]
+z=Q(107747821, 125000000) u=Q(0, 1) first order=133363 ppm target=147957 ppm smallest strict gap=56 ppm box gap=16753 ppm
+z=Q(107747821, 125000000) u=Q(1, 40) first order=133363 ppm target=144615 ppm smallest strict gap=63 ppm box gap=146 ppm
+z=Q(861982569, 1000000000) u=Q(0, 1) first order=133363 ppm target=147957 ppm smallest strict gap=56 ppm box gap=16753 ppm
+z=Q(861982569, 1000000000) u=Q(1, 40) first order=133363 ppm target=144615 ppm smallest strict gap=63 ppm box gap=146 ppm
+rejected g=39, unscaled box loss, old mesh, both balance shifts
