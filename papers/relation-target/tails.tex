@@ -1,0 +1,45 @@
+\page{05}
+\head{5. Rare failures have a different price}
+Continue to use $c=2qm/n$. For $c\to\infty$, $c=O(\log n)$,
+we will show
+\[
+ \Pp(T>m)\sim 2e^{-c},\qquad
+ \Pp(F>m)\sim ne^{-c}\quad\text{if also }ne^{-c}\to0.
+\]
+The leading events are isolated vertices. To justify the relative
+errors even for very small probabilities we first bound larger components.
+
+For one specified vertex let $B_k$ be the probability its component has
+size $k$, $2\le k\le n/2$. Choose the other vertices and a spanning
+tree, place its edges in distinct slots, and forbid crossing edges in
+the remaining slots. For $c$ large enough $m\ge n$, so
+\[
+ B_k\le
+ \binom{n-1}{k-1}k^{k-2}
+ \left(\frac{c}{n-1}\right)^{k-1}
+ \exp\left[-\frac{ck(n-k)}{n-1}
+              +\frac{(k-1)qk(n-k)}M\right].
+\]
+The correction in the exponent is at most $k$.
+Using $j!\ge(j/e)^j$ bounds the prefactor by $(e^2c)^{k-1}$.
+For $k\le n/4$ sum the geometric majorant
+$(e^3c)^k e^{-3ck/4}$ starting at two. For $k>n/4$ use
+$(e^3c)^k e^{-ck/2}$ starting above $n/4$. The two sums together
+are $o(e^{-c})$ as $n,c\to\infty$ with no upper restriction on $c$.
+For the second sum, eventually the ratio is at most $e^{-c/3}$.
+
+A given vertex is isolated with probability
+$u=(1-2q/n)^m\le e^{-c}$. A specified pair of vertices are both
+isolated with probability $v=(1-q(2n-3)/M)^m$.
+For $c=O(\log n)$, expanding the logarithms gives
+$u=e^{-c+O(c/n)}$ and $v=e^{-2c+O(c/n)}$.
+If the target fails, at least one endpoint lies in a component of size
+at most $n/2$. Conversely either endpoint being isolated suffices.
+The bounds $2u-v$ and $2u+2\sum B_k$ prove the first equivalent.
+For full rank use $nu-\binom n2v$ and $nu+n\sum B_k$.
+
+Taking $c=a\log n+\log 2$ for the target or
+$c=(1+a)\log n$ for full rank, shift by any fixed $\pm\epsilon$.
+The failure probability divided by $n^{-a}$ tends to
+$e^{\mp\epsilon}$. Monotonicity and the vanishing grid spacing
+give both high-confidence budgets, with the constants in §1.

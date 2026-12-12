@@ -1,0 +1,49 @@
+\page{08}
+\head{8. When cheaper rows matter}
+Choose the budget $m$ at the same success level in both arms.
+For each arm let $H$ denote its expected bill excluding the stage
+being compared. Include setup, invalid attempts, conversions, data
+movement, search and checking exactly once. A mandatory per-attempt
+stage at fixed incremental price $u$ and a per-valid-row stage at
+price $v$ give
+\[
+ W=H+mu+mqv.
+\]
+This is an expectation at a deterministic attempt cap. A hard upper
+budget must allow $L=m$ valid rows, or allocate and account for a
+separate probability of overflow. A charge only for rank gains would
+use $\E R_m$, whereas a charge for distinct pairs would use
+$M[1-(1-q/M)^m]$. For variable prices use expected sums on the
+reached records, since conditioning on useful rows can change prices.
+
+Write $K_i=m_i(u_i+q_i v_i)$ for fixed prices. A factor $s>1$
+for arm 1 against arm 0 holds in expectation exactly when
+\[
+ K_0-sK_1\ \ge\ sH_1-H_0.
+\]
+For common $H$, a strict order improvement holds exactly when
+$H+K_1=o(K_0)$, meaning $W_1/W_0\to0$. If only the processing
+price changes, the representation control forces the same $m$.
+If setup grows, bill it even on failed prefixes. For example, saving
+one unit per valid row against $2mq$ extra setup loses $mq$ in
+expectation. If the direct stream exposes the pair already, both
+optional charges can be zero in §7. No positive charge for redundant
+algebra can improve the order of that baseline.
+
+\head{Conditional pencil schedules}
+Suppose instead that each valid row must incur one of three extra
+prices $\Theta(d^j)$, $j=7,4,3$, uniformly in its history. Assume
+$H=\Theta(gm+n)$ and no further costs. At the target quantiles
+the total order becomes
+\[
+ \Theta\big(m(g+qd^j)\big).
+\]
+At fixed $q,g$ and growing $d$, moving from seven to four saves
+a factor of order $d^3$ within this restricted comparison.
+At $q=d^{-7}$ and $g=1$, all three totals have the same order.
+A price due even on rejection instead replaces $qd^j$ by $d^j$.
+These are conditional schedules inspired by
+\href{https://github.com/isogeny-labs/crypto/pull/7865}{the coordinate study}.
+Its seventh-order event concerns a supplied frame, and cubic and
+quartic prices depend on the permitted transformations. No stage of
+this stream has been shown to require that calculation.

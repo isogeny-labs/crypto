@@ -1,0 +1,46 @@
+\page{06}
+\head{6. Full rank at fixed confidence and in expectation}
+Let $Z$ count isolated vertices. For each fixed $j\ge1$,
+when $c=\log n+x+o(1)$ with $x$ fixed,
+\[
+ \E\binom Zj=\binom nj
+ \left(1-\frac{q[j(n-j)+\binom j2]}M\right)^m
+ \longrightarrow \frac{e^{-jx}}{j!}.
+\]
+Indeed all pairs meeting those labels are forbidden in every slot.
+Inclusion-exclusion truncated at consecutive even and odd orders
+bounds $\Pp(Z=0)$ by partial sums converging to $\exp(-e^{-x})$.
+By §5 the chance of disconnection with no isolates is at most
+$n\sum B_k=o(1)$. Hence
+\[
+ \Pp(2qF/n-\log n\le x)\longrightarrow e^{-e^{-x}}.
+\]
+Rounding changes $c$ by at most $2/n$. The continuous strictly
+increasing limit gives the fixed quantile in §1.
+
+\head{Why the mean follows}
+Write $Y=2qF/n-\log n$. The right tail for $x\ge0$ is bounded by
+$C e^{-x}$ for all sufficiently large $n$, by the unrestricted
+geometric estimates of §5 and $u\le e^{-c}$ at the rounded budget.
+
+For the left tail take the floor budget at $c=\log n-x$ with
+$0\le x\le\log n$ and denote its grid value by $c'$. The isolation
+mean $nu$ is bounded below by a constant times $e^x$.
+Since $v/u^2\le\exp(O(c'/n))$, the second-moment estimate is
+\[
+ \Pp(Y\le-x)\le\Pp(Z=0)
+ \le\frac{\operatorname{Var}(Z)}{(nu)^2}
+ \le \frac1{nu}+O(\log n/n).
+\]
+There is no left tail past $\log n$. Thus the integral of the last
+error term is $O(\log^2 n/n)$ and the remaining tails have uniformly
+vanishing integrals beyond a growing cutoff. Integration of the limiting
+tails now gives $\E Y\to\gamma$, since the limit has the law of
+$-\log E$ for a mean-one exponential $E$, with mean
+$-\int_0^\infty e^{-u}\log u\,du=\gamma$.
+
+These bounds allow small $q$ without hiding rejected attempts. They
+also explain why plugging a mean into a fixed-confidence cost comparison
+can fail. At $2qm/n\to 2$, the limiting target success probability
+is strictly below one, while full rank has vanishing probability
+by the left-tail bound.

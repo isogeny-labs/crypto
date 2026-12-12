@@ -1,0 +1,53 @@
+\page{02}
+\head{2. What a relation buys}
+Draw the multigraph of the valid prefix, retaining the receipt of
+every occurrence. Let $C_m$ be its number of components including
+isolates after $m$ attempts, and $R_m$ the row rank. Then
+\[
+ R_m=n-C_m,\qquad T\le m\iff s,t\text{ are connected},\qquad
+ F\le m\iff C_m=1.
+\]
+A path telescopes with signs given by its orientation. Conversely,
+testing against the indicator of the component of $s$ annihilates
+every row and gives one on the target if $t$ lies outside.
+The component indicators are independent. A spanning forest supplies
+$n-C_m$ independent rows by peeling leaves, proving the rank formula.
+This applies also in characteristic two. Every new valid row increases
+rank exactly when it joins two different components.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \a/\name in {0/{Certificate exists},8/{Target still missing}}{
+\begin{scope}[shift={(\a,0)}]
+\fill[sea!6,rounded corners] (-.65,-1.05) rectangle (6.35,1.38);
+\node[ink] at (2.85,.96) {\textbf{\name}};
+\draw[thick,sea] (0,0)--(1.9,0);
+\ifnum\a=0 \draw[thick,sea] (1.9,0)--(3.8,0);
+\else \draw[thick,rust] (3.8,0)--(5.7,0); \fi
+\foreach \x/\v in {0/s,1.9/u,3.8/t,5.7/v}{
+\node[circle,draw=ink,fill=white,minimum size=7mm] at (\x,0) {$\v$};}
+\node at (2.85,-.72) {two rows, rank two};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+Even identical rank histories $0,1,2$ do not settle the question.
+In the left prefix the second row completes the target. In the right
+prefix it joins two previously isolated vertices. Repeating either
+last row adds a valid observation and no rank.
+
+\head{Representation control}
+For a common invertible right action $B$, coefficients $w$ satisfy
+$wA=b$ exactly when $wAB=bB$. Every prefix rank and every admissible
+certificate is preserved, pathwise, including on a failed prefix.
+Changing only the matrix is invalid. For instance, exchanging $t$ and
+$u$ takes a lone target edge to a different edge. General mixing of
+future rows into an earlier prefix also violates sequential access.
+
+For a concrete paid control, list vertices by order of first appearance
+in the budgeted prefix, then append unseen vertices in label order.
+Construct forward and inverse tables, check both compositions on all
+labels and verify every remapped endpoint and the target by reversal.
+Keep orientation signs and original receipts. This takes $O(n+m)$
+additional word work and at most $O(n+m)$ extra words. The choice may
+depend on the prefix because it is used only at that budget. A dense
+map needs its own ledger.

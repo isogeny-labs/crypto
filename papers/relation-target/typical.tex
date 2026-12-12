@@ -1,0 +1,49 @@
+\page{04}
+\head{4. Typical target budgets from component counts}
+Put $c=2qm/n$. We show, for $c$ approaching a fixed positive value $x$,
+\[
+ \Pp(T\le m)\longrightarrow (1-r)^2,\qquad
+ r=\text{smallest nonnegative solution of } r=e^{-x(1-r)} .
+\]
+The proof differentiates expected rank through secant bounds. It does
+not assume a giant-component law for the stream with replacement.
+
+Fix $k$. On a given $k$-set, a particular labelled tree is a component
+if all its $h=k-1$ edges occur and every other edge touching the set is
+absent. Put $B=k(n-k)+\binom k2$ and $w=q/M$. Counting placements of
+one occurrence per required edge bounds this probability between
+\[
+ (m)_h w^h(1-Bw)^{m-h}
+ \quad\text{and}\quad
+ (m)_h w^h(1-(B-h)w)^{m-h}.
+\]
+The lower count insists on exactly one occurrence each. Both are
+asymptotic to $(x/n)^h e^{-kx}$, uniformly along the allowed sequences
+of $q$. Any connected simple support on $k$ vertices containing a cycle
+needs at least $k$ distinct edges, hence contributes only $O(1)$ in
+expected number for fixed $k$, by the same placement bound.
+Trees on $k$ labels number $k^{k-2}$ (one for $k=1$), by the
+Prüfer code that removes the least leaf and records its neighbor
+until two vertices remain. Decoding removes the least label absent
+from the remaining code and finally joins the last two.
+
+Components larger than $K$ contribute at most $n/K$ to the count.
+Consequently $\E C_m/n\to g(x)=U(xe^{-x})/x$, where
+\[
+ U(z)=\sum_{k\ge1}k^{k-2}z^k/k!,\qquad W(z)=zU'(z)=ze^{W(z)}.
+\]
+Indeed marking the root gives a labelled set of rooted branches,
+with the exponential accounting for the unordered partition of labels
+among them. Iterating from zero counts bounded heights, hence gives
+the least solution by monotone convergence. For $0<z<1/e$ it is
+below one. Differentiation gives $U=W-W^2/2$ using zero constants.
+At $z=xe^{-x}$ we have $W=xr$. Thus for $x\ne1$,
+$-2g'(x)=2r-r^2$.
+
+For the last step, linearly interpolate $\E R_m/n$ on the grid
+$2qm/n$. Its slopes are $\Pp(T>m)/2$ by §3 and decrease. Each slope
+is bounded between secants on either side. Pass to the limit with
+fixed secant width, then shrink it to zero. This gives the stated law
+off one, and monotonicity and continuity of $r$ give it at one too.
+For $x\le1$, $r=1$. Above one, inversion gives the unique success
+quantile in §1, including $p=1/2$.

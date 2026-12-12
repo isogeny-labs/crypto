@@ -1,0 +1,52 @@
+\page{09}
+\head{9. A reuse trap and the missing evidence}
+Draw one uniform pair once. On every attempt independently accept
+with probability $q$, returning that same pair whenever accepted.
+Every single draw has exactly the prescribed marginal law. For $n>2$,
+\[
+ \Pp(T\le m)=\frac{1-(1-q)^m}{M},\qquad
+ \Pp(F\le m)=0,\qquad \E T=\infty .
+\]
+Independent acceptance bits cannot repair reuse of the fixture. In
+particular a one-draw histogram and a high rate of valid rows do not
+justify the rank balance in §3. This control violates independence
+across draws. It is outside the law of the main theorem.
+
+\head{What would connect a pencil to this comparison?}
+For direct application of the formulas, supply the following evidence.
+
+\begin{enumerate}
+\item Specify a candidate space and deterministic validation producing
+a failure or an oriented pair with a checkable receipt. Prove soundness
+of the row and of the final combination for the same fixed target.
+If only some combinations lift, connection need no longer suffice.
+\item Prove the conditional probabilities $1-q$ and $q/M$ for each
+possible outcome after every positive-probability history. The chain
+rule gives the stated stream law and the law implies these conditional
+probabilities. A weaker model needs separate justification for the
+particular statistics used. A rank curve alone misses the §2 example.
+\item Establish the actual charge and frequency on each branch,
+including recognition, exceptional inputs, discarded candidates,
+mapping, storage and reversals. For expectation it suffices to justify
+the expected aggregate charges in §8. A high-probability kernel bound
+alone does not control exceptional cost. Include the cost of obtaining
+the promised inputs if the source does not supply them.
+\item Compare against the cheapest demonstrated direct access to the
+same verified output at matched success. A claim of an unavoidable
+stage additionally needs a lower bound against bypassing it. Section 7
+gives an explicit bypass for the exposed incidence stream.
+\end{enumerate}
+
+Identical Hilbert dimensions in the coordinate study supply none of
+the required receipts. One could append an independent stream or
+the reused stream above to the very same calculation, with identical
+kernel cost and radically different target success. Thus those data
+alone cannot identify the answer. No comparison against generic
+discrete-logarithm algorithms follows.
+
+\small
+\textbf{Background.} A. Frieze and M. Karoński,
+\href{https://www.math.cmu.edu/~af1p/BOOK.pdf}{\emph{Introduction to Random Graphs}},
+August 2026 version, Theorems 2.14 and 4.1 and equations (2.10), (2.17).
+Sections 4--6 derive the required estimates directly for attempts with
+replacement and failures. No new observations are used.
