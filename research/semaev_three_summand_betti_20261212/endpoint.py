@@ -1,4 +1,4 @@
-"""Certify the two necessary multiplication ranks for every order-four target."""
+"""Certify symbolic multiplication ranks for the order-three and order-four families."""
 
 from sympy import GF, QQ, Matrix, Poly, factor, gcd, lcm, resultant, symbols
 from sympy.polys.matrices import DomainMatrix
@@ -20,12 +20,12 @@ def exponent_sum(left, right):
     return tuple(a + b for a, b in zip(left, right))
 
 
-def norm_matrix(base, degree):
+def norm_matrix(base, degree, forms=quadrics):
     source = terms(degree)
     target = {term: i for i, term in enumerate(terms(degree + 2))}
     matrix = Matrix.zeros((base - 2) * len(target), (base + 1) * len(source))
     for slot in range(base - 2):
-        for j, form in enumerate(quadrics):
+        for j, form in enumerate(forms):
             for i, term in enumerate(source):
                 for exponent, coefficient in form.items():
                     row = slot * len(target) + target[exponent_sum(term, exponent)]
@@ -92,6 +92,37 @@ def square_order_two():
     assert resultant(*factors, s) == 2**13
 
 
+def square_order_three():
+    flex_quadrics = list(quadrics)
+    flex_quadrics[1] = {term: coefficient for term, coefficient in quadrics[1].items() if term != (0, 0, 2)}
+    basis = integral_kernel(norm_matrix(5, 4, flex_quadrics))
+    assert basis.rows == 6
+    image = products(basis, 5, 4)
+    first = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 18, 19)
+    second = (0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 18, 19)
+    common = 2**16 * 3**12 * s**26 * (27*s - 4)
+    for columns, remaining in ((first, 2 * (3*s + 4)), (second, s + 4)):
+        determinant = factor(image[:, list(columns)].det(method="domain-ge"))
+        assert factor(determinant - common * remaining) == 0
+        print(f"order-three integral minor: {determinant}")
+    assert resultant(3*s + 4, s + 4, s) == 8
+
+    horizontal_quadrics = (
+        {(0, 1, 1): 2},
+        {(0, 2, 0): 1, (1, 0, 1): 2},
+        {(1, 1, 0): 2, (0, 0, 2): -1},
+        {(2, 0, 0): 1},
+    )
+    basis = integral_kernel(norm_matrix(5, 4, horizontal_quadrics))
+    assert basis.rows == 6
+    image = products(basis, 5, 4)
+    columns = (0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18, 19)
+    determinant = image[:, list(columns)].det(method="domain-ge")
+    assert determinant == 2**14 * 3**6
+    print(f"horizontal-flex integral minor: {determinant}")
+
+
 if __name__ == "__main__":
     transition_endpoint()
     square_order_two()
+    square_order_three()

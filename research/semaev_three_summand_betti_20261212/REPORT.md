@@ -155,6 +155,30 @@ Indeed the degree-one zero \(Q_0(B)=-[4j+1]R-[2]B\) meets the two evaluation gra
 
 Push the divisor to \(\bar E\). The terms at \(-C,\alpha,-\alpha\) cancel since they lie in the orbit of \(O\). The terms at \(R,-R\) contribute \(4(\bar R)\). If \(N\) is odd, the four points over \(-C\) map one-to-one onto \(\bar E[2]\); their coefficients in the resulting divisor, including the contribution of \(\bar R\), are all odd. If \(N\) is even, these points map two-to-one onto \(\bar R\) and its translate by the unique nonzero image of \(E[2]\). Indeed \(R-[j+1]\alpha\) lies over \(-C\). The resulting coefficients are then even. In either case the divisor is supported on inversion-fixed points, so \(F_0(\bar B)/F_0(-\bar B)\) is a constant. The local inversion sign at any point of its divisor is minus one in the odd case and plus one in the even case. This cancels \((-1)^N\). The norm uses the free constant translation subgroup, so the same argument applies when the characteristic divides \(N\).
 
+### Residue zero and the first small orders
+
+For \(j=0\), let \(\ell_R(B)\) and \(\ell_{-R}(B)\) be the tangent functions at \(R\) and \(-R\), normalized to have leading coefficient one on the ordinate. The divisor computed above for \(m_0\) is the divisor of \(\ell_{-R}(B)/(\ell_R(B)y(B+R))\). The constant factor is \(s_R\). Indeed when \(B\) tends to \(O\), both evaluation graphs converge to \(U=R\) with a nonzero section in the chosen gauges, so \(m_0\) tends to one. The ratio of tangents tends to one and \(y(B+R)\) tends to \(s_R\). Since \(m_1(B)=1/m_0(-B)\), the residue-zero transport is
+\[
+M(B)=\frac{\ell_{-R}(B)}{\ell_R(B)}\,G(B-\alpha)
+\begin{pmatrix}-1&-1/s_R\\ s_R&0\end{pmatrix}G(B)^{-1},
+\qquad G(B)=\operatorname{diag}(y(B+R),1).
+\]
+The tangent ratio has constant norm under translation, since its zeros and poles at \(\pm R,\pm\alpha\) pair under that translation. Its norm is \((-1)^N\). For odd \(N\), compute at a quotient 2-torsion point different from \(\bar R\) and \(O\). The orbit pairs under negation except for its unique lifted 2-torsion point, where the ratio is minus one. For even \(N\), choose the quotient 2-torsion point outside the image of \(E[2]\) other than \(\bar R\). The orbit consists entirely of negation pairs, so the norm is one. The displayed constant matrix has order three. Its negative has order six with neither eigenvalue one in any nonidentity power. Thus \(r_0=2\) if \(6\mid N\), and otherwise \(r_0=0\).
+
+By duality this determines residue \(N-1\) as well. If \(6\mid N\), the initial defect at zero is zero and the two negative splitting degrees have sum at least minus two jointly with the dual residue. Hence \(\mathcal E_0\simeq\mathcal O(-1)^2\) and \(\mathcal E_{N-1}\simeq\mathcal O^2\). Their defect formulas are \(\delta_{kN}=2k\) and \(\delta_{N-1+kN}=2(k+1)\). For \(N=4\), the zero rank in residues zero and three extends to both other residues by the half-period symmetry. This proves universal vanishing at doubled order four.
+
+For \(N=3\), only the self-paired residue one remains. Translate the target by 2-torsion when needed, so it has order three. Its tangent is a flex. For a nonhorizontal tangent, scale its slope to one and center the target at \((0,s)\). The flex condition gives \(y^2=x^3+x^2+2sx+s^2\), with discriminant \(s^3(4-27s)\). Its shifted norm coefficients are those of the order-four family above with the term \(-sw^2\) deleted from the second quadric. The symbolic checker gives two minors of size 18 whose common factor is a unit times \(s^{26}(27s-4)\) and whose remaining factors are \(3s+4\) and \(s+4\). Their resultant is eight. For a horizontal flex the curve is \(y^2=x^3+s^2\), and scaling over the algebraic closure puts \(s=1\). The corresponding integral minor is \(2^{14}3^6\). Thus \(\delta_1=0\) in both flex families for every \(p>3\), and the paired-residue bound gives zero generic rank in the remaining class. [Symbolic minors](endpoint.py).
+
+### Scalar recurrence for the other residues
+
+Write \(C=[4j+2]R\). For general \(j\), the change of basis by \(G(B)\operatorname{diag}(1/s_R,1)\) writes the local transport as a nonzero scalar times
+\[
+\begin{pmatrix}-1&-q_j(B)\\1&0\end{pmatrix},\qquad
+q_j(B)=\frac{F_C(2B)/F_\alpha(2B)}{F_C(B)/F_\alpha(B)},
+\quad F_T(B)=x(B)-x(T)\ (T\ne O),\quad F_O(B)=1.
+\]
+To see this, the off-diagonal coefficient after extracting the scalar is \(-q_j(B)=s_R^2m_1(B)/(m_0(B)y(B+R)y(B-R))\). Its ratio to the residue-zero coefficient has the same divisor as the displayed quotient by the formula for \(\operatorname{div}m_0\) and inversion. If \(C\ne O\), both ratios tend to one at \(B=O\). If \(C=O\), the two zeros in the evaluation ratios at \(B\) near \(O\) are \(R-[2]B\) and \(R+B\). The limiting ratios are \(1/2\) and \(2\), respectively, so \(q_j\) tends to four, as does the displayed quotient. This supplies the normalized scalar recurrence without computing individual principal functions. The remaining arithmetic problem is the trace and identity criterion for its ordered product in the other residues.
+
 ## Complete examples over F7, F11 and F13
 
 The selected order-six targets are \((2,1)\) on \(y^2=x^3+3x+1\) over \(\mathbb F_7\), \((1,4)\) on \(y^2=x^3+4\) over \(\mathbb F_{11}\), and \((6,4)\) on \(y^2=x^3+x+2\) over \(\mathbb F_{13}\). The quoted order is that of the doubled target. For each, the transport checker specializes in a quartic extension at regular conductor cycles. It gives fixed dimension one at a specialization for residue \(1\), and identity transport at 23 distinct pencil fibers for each of \(0\) and \(2\). The half-period result gives the corresponding generic ranks in residues \(3,4,5\).
@@ -167,7 +191,7 @@ For each of these targets the initial defects are \((0,1,1,1,1,2)\) in residues 
 |---|---:|---:|---:|---:|---:|---:|---:|
 | \(\delta_{j+6k}\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
 
-The same order panel includes 16 selected targets with doubled-target orders two through five. The proof above treats doubled order two universally. All their initial defects vanish, so all base degrees have no defect by paired residue recovery. One of these targets has order five in characteristic five. These controls establish an all-degree comparison on the panel. An arithmetic formula for every admissible target remains open. [Transport certificate](transport.py) · [Order panel](order-panel.csv) · [F7 periodicity check](period-six.csv).
+The same order panel includes 16 selected targets with doubled-target orders two through five. The proofs above treat doubled orders two, three and four universally. All their initial defects vanish, so all base degrees have no defect by paired residue recovery. One of these targets has order five in characteristic five. These controls establish an all-degree comparison on the panel. An arithmetic formula for every admissible target remains open. [Transport certificate](transport.py) · [Order panel](order-panel.csv) · [F7 periodicity check](period-six.csv).
 
 ## An order-twelve example over F17
 

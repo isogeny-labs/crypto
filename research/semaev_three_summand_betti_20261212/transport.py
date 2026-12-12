@@ -172,6 +172,17 @@ def transport(j, difference, halves):
         assert all(divisor[point] == 0 and zero != point for point in (R, end))
         ratios.append(principal_value(divisor, zero, end) / principal_value(divisor, zero, R))
     m0, m1 = ratios
+    alpha = add(R, R)
+    center = multiple(2 * j + 1, alpha)
+    doubled = add(difference, difference)
+    if center is O:
+        expected = (difference[0] - alpha[0]) / (doubled[0] - alpha[0])
+    else:
+        expected = ((doubled[0] - center[0]) * (difference[0] - alpha[0])) / ((doubled[0] - alpha[0]) * (difference[0] - center[0]))
+    start_ordinate = add(difference, R)[1]
+    end_ordinate = -end[1]
+    observed = -(R[1] * R[1] * m1) / (m0 * start_ordinate * end_ordinate)
+    assert observed == expected
     return ((end[1] * m0 / R[1], m1), (m0, F(0)))
 
 
@@ -250,6 +261,21 @@ def check_case(prime, curve_a, curve_b, x, y, modulus_constant, ranks):
         print(f"p={P}, residue {j}: fixed dimension {rank} on {checked} distinct fibers", flush=True)
 
 
+def check_zero_center():
+    global P, CURVE_A, CURVE_B, MODULUS_CONSTANT, R
+    P, CURVE_A, CURVE_B, MODULUS_CONSTANT = 5, 3, 0, 4
+    F.inverse.cache_clear()
+    R = F(1), F(2)
+    alpha = add(R, R)
+    assert alpha is not O and multiple(5, alpha) is O
+    cycles = [cycle for cycle in regular_cycles(alpha, 5) if valid_frames(2, cycle)]
+    assert cycles
+    for cycle in cycles:
+        for difference, _, halves in cycle:
+            transport(2, difference, halves)
+    print(f"p=5, residue 2: zero-center recurrence on {len(cycles)} distinct fibers", flush=True)
+
+
 def main():
     cases = (
         (7, 3, 1, 2, 1, 1, (2, 1, 2)),
@@ -259,6 +285,7 @@ def main():
     )
     for case in cases:
         check_case(*case)
+    check_zero_center()
 
 
 if __name__ == "__main__":
