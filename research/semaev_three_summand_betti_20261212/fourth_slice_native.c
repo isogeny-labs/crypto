@@ -31,6 +31,14 @@ static int row_is_zero(const nmod_mat_t matrix, size_t row, size_t size)
     return 1;
 }
 
+static int column_is_zero(const nmod_mat_t matrix, size_t column, size_t size)
+{
+    for (size_t i = 0; i < size; ++i)
+        if (nmod_mat_entry(matrix, i, column))
+            return 0;
+    return 1;
+}
+
 static int check_local_order(const polynomial *entries, size_t size, size_t width,
                              unsigned long prime, unsigned long root, unsigned long target,
                              int complete)
@@ -42,22 +50,45 @@ static int check_local_order(const polynomial *entries, size_t size, size_t widt
         exit(2);
     for (size_t k = 0; k < width; ++k)
         nmod_mat_init(layers[k], size, size, prime);
+    nmod_t modulus;
+    nmod_init(&modulus, prime);
     nmod_poly_t input, shifted;
     nmod_poly_init(input, prime);
     nmod_poly_init(shifted, prime);
+    unsigned long *prefix = calloc(width, sizeof(*prefix));
+    if (!prefix)
+        exit(2);
     for (size_t i = 0; i < size; ++i) {
         for (size_t j = 0; j < size; ++j) {
             const polynomial *entry = &entries[i * size + j];
             if (!entry->length)
                 continue;
-            nmod_poly_zero(input);
-            for (size_t k = 0; k < entry->length; ++k)
-                nmod_poly_set_coeff_ui(input, k, entry->coefficients[k]);
-            nmod_poly_taylor_shift(shifted, input, root);
-            for (size_t k = 0; k < entry->length && k < width; ++k)
-                nmod_mat_entry(layers[k], i, j) = nmod_poly_get_coeff_ui(shifted, k);
+            const size_t length = entry->length < width ? entry->length : width;
+            if (!root) {
+                for (size_t k = 0; k < length; ++k)
+                    nmod_mat_entry(layers[k], i, j) = entry->coefficients[k];
+            } else if (complete) {
+                nmod_poly_zero(input);
+                for (size_t k = 0; k < entry->length; ++k)
+                    nmod_poly_set_coeff_ui(input, k, entry->coefficients[k]);
+                nmod_poly_taylor_shift(shifted, input, root);
+                for (size_t k = 0; k < length; ++k)
+                    nmod_mat_entry(layers[k], i, j) = nmod_poly_get_coeff_ui(shifted, k);
+            } else {
+                /* Horner's rule at root+z, retaining only the needed jet. */
+                for (size_t k = 0; k < length; ++k)
+                    prefix[k] = 0;
+                for (size_t k = entry->length; k > 0; --k) {
+                    for (size_t l = length - 1; l > 0; --l)
+                        prefix[l] = nmod_addmul(prefix[l - 1], prefix[l], root, modulus);
+                    prefix[0] = nmod_addmul(entry->coefficients[k - 1], prefix[0], root, modulus);
+                }
+                for (size_t k = 0; k < length; ++k)
+                    nmod_mat_entry(layers[k], i, j) = prefix[k];
+            }
         }
     }
+    free(prefix);
     nmod_poly_clear(shifted);
     nmod_poly_clear(input);
 
@@ -93,6 +124,27 @@ static int check_local_order(const polynomial *entries, size_t size, size_t widt
         }
         if (order >= target || exhausted)
             break;
+        if (!root && complete) {
+            /* Remove visible column factors before forming another kernel. */
+            for (size_t j = 0; j < size; ++j) {
+                size_t shift = 0;
+                while (shift < width && column_is_zero(layers[shift], j, size))
+                    ++shift;
+                if (shift == width) {
+                    order = target;
+                    break;
+                }
+                order += shift;
+                if (!shift)
+                    continue;
+                for (size_t k = 0; k < width; ++k)
+                    for (size_t i = 0; i < size; ++i)
+                        nmod_mat_entry(layers[k], i, j) = k + shift < width
+                            ? nmod_mat_entry(layers[k + shift], i, j) : 0;
+            }
+            if (order >= target)
+                break;
+        }
         if (complete) {
             while (width > 1 && nmod_mat_is_zero(layers[width - 1]))
                 --width;
