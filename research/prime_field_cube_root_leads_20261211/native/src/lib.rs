@@ -840,6 +840,34 @@ impl Engine {
         out
     }
 
+    /// Count-guided greedy walk for **any** decomposition (not lexLeast).
+    /// Both extensions are queried; the one with more completions is chosen.
+    /// This changes search order only; the decoded tuple is still verified.
+    pub fn find_any_greedy(&self, r: Pt, m: usize) -> (Option<(String, Vec<Pt>)>, Stats) {
+        let mut total = Stats::default();
+        let mut prefix = Vec::new();
+        let n = m * (self.ell + 1);
+        for _ in 0..n {
+            let mut counts = [0u64; 2];
+            for (i, bit) in [false, true].into_iter().enumerate() {
+                prefix.push(bit);
+                let (count, st) = self.count_general_semaev(r, m, &prefix);
+                total.add(&st);
+                counts[i] = count;
+                prefix.pop();
+            }
+            let choice = match (counts[0], counts[1]) {
+                (0, 0) => return (None, total),
+                (a, b) if b > a => true,
+                _ => false,
+            };
+            prefix.push(choice);
+        }
+        let s: String = prefix.iter().map(|&b| if b { '1' } else { '0' }).collect();
+        let pts = self.decode_complete(r, m, &prefix);
+        (pts.map(|p| (s, p)), total)
+    }
+
     /// Decode a complete prefix into a point tuple and verify genericity and
     /// the target sum.
     pub fn decode_complete(&self, r: Pt, m: usize, prefix: &[bool]) -> Option<Vec<Pt>> {
@@ -1314,6 +1342,41 @@ mod tests {
                 rx,
                 ry
             );
+        }
+    }
+
+    #[test]
+    fn greedy_walk_finds_valid_decomposition_when_one_exists() {
+        for (p, a, b) in [(37, 2, 5), (101, 3, 7), (251, 1, 9)] {
+            let c = Curve::new(p, a, b);
+            for m in [2usize, 3, 4] {
+                let e = Engine::new(c, m);
+                let pts: Vec<Pt> = (0..p).flat_map(|x| c.points_with_x(x)).collect();
+                for &r in pts.iter().take(8) {
+                    let (canonical, _) = e.lexleast(r, m, "semaev");
+                    let (greedy, _) = e.find_any_greedy(r, m);
+                    assert_eq!(
+                        canonical.is_some(),
+                        greedy.is_some(),
+                        "p={} m={} R={:?}",
+                        p,
+                        m,
+                        r
+                    );
+                    if let Some((_, pts)) = greedy {
+                        assert!(e
+                            .decode_complete(
+                                r,
+                                m,
+                                &e.encode_tuple(&pts)
+                                    .chars()
+                                    .map(|ch| ch == '1')
+                                    .collect::<Vec<_>>()
+                            )
+                            .is_some());
+                    }
+                }
+            }
         }
     }
 

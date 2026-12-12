@@ -11,7 +11,7 @@ also implemented and measured.
 
 - `REPORT.md` — the derived leads, S3 quadratic derivation, cost model, measured evidence,
   falsification conditions, remaining gap, and source receipts.
-- `native/` — standalone Rust crate. `cargo test --release`: 9/9. `cargo run --release`: all hard
+- `native/` — standalone Rust crate. `cargo test --release`: 10/10. `cargo run --release`: all hard
   checks pass; writes `native/runs/raw-result.json` and `native/runs/run-output-20261211.txt`.
 
 Scope: toy/synthetic prime-field curves only; no deployed target, no cube-root or rho claim;

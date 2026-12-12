@@ -111,12 +111,24 @@ Low-bit/quotient filters, Coppersmith small roots, 3-torsion/descent, and specia
 not reused as new leads: the cited barrier and lattice records close or sharply bound those scopes.
 Any revival must name the new structure and its measured discriminator.
 
+### Lead F — count-guided greedy search (tested, negative)
+
+The engine needs any decomposition, not necessarily the lexicographic minimum, so a greedy walk that
+chooses the extension with the larger measured count is a plausible search-order lead. It was
+implemented and compared with the canonical walk on identical targets, with separate cold engines.
+The greedy walk is correct wherever a decomposition exists, but it is **more expensive on every
+nonzero case** in the panel: it evaluates both extensions at every level and high-count branches do
+not reduce the remaining work. Example (`p = 1019, m = 3`): canonical 18–19 oracle calls and
+1,632–1,756 group adds; greedy 30 calls and 2,106 adds. The full 30-row panel is in
+`raw-result.json` under `search_panel`. Decision: rejected for this oracle; retained as a negative
+result, not as a future direction.
+
 ## 3. What was executed
 
 Native crate: `research/prime_field_cube_root_leads_20261211/native/`.
 
 ```
-cargo test --release   # 9/9 tests pass
+cargo test --release   # 10/10 tests pass
 cargo run --release    # all hard checks pass
 ```
 
@@ -255,6 +267,13 @@ prefixes, clamp zero counters to one for logarithms, and describe direct countin
 complete walks. The brute-force recursion counter does not charge its curve additions. Accordingly
 these are descriptive prototype measurements, not a component performance claim or an asymptotic estimate.
 
+### 3.7 Search-order panel (Lead F, negative)
+
+Thirty paired search cases at `m = 2,3,6` verify that the greedy walk returns a valid decomposition
+exactly when the canonical walk does. On the nonzero `m = 2/3` cases the greedy arm uses more oracle
+calls and more group additions throughout; the `m = 6` no-decomposition cases are retained but are
+not informative about search cost. This falsifies Lead F for the present oracle.
+
 ## 4. Decision and remaining gap
 
 - **Lead A/B/C: supported at component scope.** The algebraic S3-chain oracle is exact, prefix-aware,
@@ -264,6 +283,8 @@ these are descriptive prototype measurements, not a component performance claim 
 - **Not a cube-root solution.** The oracle still enumerates `B^{m−1}` candidates at general `m`; the
   practical `m = 6` gap and the ETH network-value evaluation remain open. No statement about a
   deployed curve, a matched-rho win, or a general asymptotic exponent is made.
+- **Lead F: rejected.** Count-guided greedy search is correct but uniformly more expensive on the
+  measured nonzero cases (§3.7).
 - **Next discriminating steps:** (1) measure the general chain's branching and total field work at
   `m = 4..6`, not only its correctness; (2) test Lead D on the smallest `m = 3`/`m = 4` systems,
   killing it if elimination reproduces the candidate enumeration; (3) integrate Lead E's dilation

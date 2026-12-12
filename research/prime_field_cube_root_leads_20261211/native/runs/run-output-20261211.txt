@@ -133,6 +133,36 @@ cache p=251 m=2: shared-cache fresh solves=32 hits=32 | cold-cache solves=64 | i
 cache p=251 m=3: shared-cache fresh solves=66 hits=539 | cold-cache solves=188 | identical lexLeast=true
 cache p=1019 m=2: shared-cache fresh solves=64 hits=162 | cold-cache solves=128 | identical lexLeast=true
 cache p=1019 m=3: shared-cache fresh solves=194 hits=1487 | cold-cache solves=564 | identical lexLeast=true
+search p=37 m=2 R=(3,1) canonical calls/adds=2/4 greedy calls/adds=2/4 valid=true
+search p=37 m=2 R=(3,36) canonical calls/adds=2/4 greedy calls/adds=2/4 valid=true
+search p=37 m=3 R=(3,1) canonical calls/adds=2/8 greedy calls/adds=2/8 valid=true
+search p=37 m=3 R=(3,36) canonical calls/adds=2/8 greedy calls/adds=2/8 valid=true
+search p=37 m=6 R=(3,1) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=37 m=6 R=(3,36) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=101 m=2 R=(2,18) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=101 m=2 R=(2,83) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=101 m=3 R=(2,18) canonical calls/adds=18/370 greedy calls/adds=24/444 valid=true
+search p=101 m=3 R=(2,83) canonical calls/adds=19/394 greedy calls/adds=24/444 valid=true
+search p=101 m=6 R=(2,18) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=101 m=6 R=(2,83) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=251 m=2 R=(0,3) canonical calls/adds=17/104 greedy calls/adds=24/128 valid=true
+search p=251 m=2 R=(0,248) canonical calls/adds=15/98 greedy calls/adds=24/128 valid=true
+search p=251 m=3 R=(0,3) canonical calls/adds=17/326 greedy calls/adds=24/400 valid=true
+search p=251 m=3 R=(0,248) canonical calls/adds=18/350 greedy calls/adds=24/400 valid=true
+search p=251 m=6 R=(0,3) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=251 m=6 R=(0,248) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=1019 m=2 R=(0,101) canonical calls/adds=22/106 greedy calls/adds=28/116 valid=true
+search p=1019 m=2 R=(0,918) canonical calls/adds=22/104 greedy calls/adds=28/116 valid=true
+search p=1019 m=3 R=(0,101) canonical calls/adds=18/1632 greedy calls/adds=30/2106 valid=true
+search p=1019 m=3 R=(0,918) canonical calls/adds=19/1756 greedy calls/adds=30/2106 valid=true
+search p=1019 m=6 R=(0,101) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=1019 m=6 R=(0,918) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=4093 m=2 R=(0,64) canonical calls/adds=25/104 greedy calls/adds=32/112 valid=true
+search p=4093 m=2 R=(0,4029) canonical calls/adds=23/98 greedy calls/adds=32/112 valid=true
+search p=4093 m=3 R=(0,64) canonical calls/adds=21/3694 greedy calls/adds=36/4624 valid=true
+search p=4093 m=3 R=(0,4029) canonical calls/adds=22/3898 greedy calls/adds=36/4624 valid=true
+search p=4093 m=6 R=(0,64) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
+search p=4093 m=6 R=(0,4029) canonical calls/adds=2/0 greedy calls/adds=2/0 valid=true
 general p=37 m=2 R=(3,1) count=0 dp=0 quadratic_solves=7 group_adds=4 dp_transitions=36 OK
 general p=37 m=2 R=(3,36) count=0 dp=0 quadratic_solves=0 group_adds=4 dp_transitions=36 OK
 general p=37 m=3 R=(3,1) count=0 dp=0 quadratic_solves=25 group_adds=8 dp_transitions=4 OK

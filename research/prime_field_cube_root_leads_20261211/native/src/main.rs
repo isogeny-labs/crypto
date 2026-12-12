@@ -157,6 +157,39 @@ fn main() {
         }
     }
 
+    // Search-order lead: canonical lexLeast vs count-guided greedy, with
+    // separate cold engines per arm. The greedy result is any valid
+    // decomposition, not necessarily the lexicographic minimum.
+    let mut search_json = Vec::new();
+    for (p, a, b) in curves {
+        let c = Curve::new(p, a, b);
+        let pts: Vec<Pt> = (0..p).flat_map(|x| c.points_with_x(x)).collect();
+        for m in [2usize, 3, 6] {
+            for &r in pts.iter().take(2) {
+                let e1 = Engine::new(c, m);
+                let (canonical, sc) = e1.lexleast(r, m, "semaev");
+                let e2 = Engine::new(c, m);
+                let (greedy, gc) = e2.find_any_greedy(r, m);
+                let mut ok = canonical.is_some() == greedy.is_some();
+                if let Some((_, pts)) = &greedy {
+                    let enc = e2.encode_tuple(pts);
+                    let bits: Vec<bool> = enc.chars().map(|ch| ch == '1').collect();
+                    ok &= e2.decode_complete(r, m, &bits).is_some();
+                }
+                hard_ok &= ok;
+                let _ = writeln!(
+                    report,
+                    "search p={} m={} R=({},{}) canonical calls/adds={}/{} greedy calls/adds={}/{} valid={}",
+                    p, m, r.x, r.y, sc.oracle_calls, sc.group_adds, gc.oracle_calls, gc.group_adds, ok
+                );
+                search_json.push(format!(
+                    "{{\"p\":{},\"m\":{},\"R\":[{},{}],\"canonical_calls\":{},\"canonical_group_adds\":{},\"greedy_calls\":{},\"greedy_group_adds\":{},\"ok\":{}}}",
+                    p, m, r.x, r.y, sc.oracle_calls, sc.group_adds, gc.oracle_calls, gc.group_adds, ok
+                ));
+            }
+        }
+    }
+
     // General-m panel: exact count equality with the DP and the candidate
     // chain's measured work at m=2..6. This is the enumeration-growth record
     // that any Lead-D compression must beat.
@@ -348,13 +381,14 @@ fn main() {
     println!("HARD CHECKS: {}", if hard_ok { "PASS" } else { "FAIL" });
 
     let json = format!(
-        "{{\n  \"schema\": \"prime-field-cube-root-leads/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"panel\": [{}],\n  \"end_to_end\": [{}],\n  \"fits\": [{}],\n  \"cache_panel\": [{}],\n  \"general_panel\": [{}],\n  \"notes\": [\"algebraic Semaev-chain oracle vs partial-sum DP and brute force; exact counts and recovery only; no speed or asymptotic claim\"]\n}}\n",
+        "{{\n  \"schema\": \"prime-field-cube-root-leads/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"panel\": [{}],\n  \"end_to_end\": [{}],\n  \"fits\": [{}],\n  \"cache_panel\": [{}],\n  \"general_panel\": [{}],\n  \"search_panel\": [{}],\n  \"notes\": [\"algebraic Semaev-chain oracle vs partial-sum DP and brute force; exact counts and recovery only; no speed or asymptotic claim\"]\n}}\n",
         hard_ok,
         rows_json.join(",\n    "),
         e2e_json.join(",\n    "),
         fits_json.join(",\n    "),
         cache_json.join(",\n    "),
-        general_json.join(",\n    ")
+        general_json.join(",\n    "),
+        search_json.join(",\n    ")
     );
     std::fs::create_dir_all("runs").expect("runs dir");
     std::fs::write("runs/raw-result.json", &json).expect("write raw result");
