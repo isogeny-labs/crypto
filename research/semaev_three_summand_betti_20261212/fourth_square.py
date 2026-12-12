@@ -7,6 +7,7 @@ from functools import cache
 from hashlib import sha256
 from itertools import product
 from math import gcd, lcm, prod
+from pathlib import Path
 from sqlite3 import connect
 from subprocess import run
 
@@ -641,9 +642,7 @@ def verify_modular_slices(matrix, prime, parameters, native=None, check_local=Fa
                 continue
         discriminant = specialize_slice(DISCRIMINANT_FACTOR, parameter)
         level_product = prod(specialize_slice(level, parameter) for level in levels)
-        excluded = b*discriminant*level_product
         parameter_order, nodal_order = EXPECTED_BOUNDARY
-        expected = scale*b**(parameter_order-extracted)*discriminant**nodal_order*level_product
         local_targets = []
         if check_local:
             roots = [int(root) for root, multiplicity in discriminant.roots() if multiplicity == 1]
@@ -660,11 +659,14 @@ def verify_modular_slices(matrix, prime, parameters, native=None, check_local=Fa
                 print(f"F{prime}: verified the entire slice d={parameter} by its local orders.", flush=True)
                 continue
         samples = []
-        for value in range(prime):
-            if len(samples) == remaining:
-                break
-            if excluded(value):
-                samples.append((value, int(expected(value))))
+        if remaining:
+            excluded = b*discriminant*level_product
+            expected = scale*b**(parameter_order-extracted)*discriminant**nodal_order*level_product
+            for value in range(prime):
+                if excluded(value):
+                    samples.append((value, int(expected(value))))
+                    if len(samples) == remaining:
+                        break
         assert len(samples) == remaining
         if packed_matrix is None and len(parameters) > 3:
             packed_matrix = pack_parameter_coefficients(shifted, prime)
@@ -721,9 +723,45 @@ def split_grid_parameters(prime, count):
     raise ValueError(f"Only {len(parameters)} eligible split slices over F{prime}, needs {count}.")
 
 
-def verify_modular_grid(matrix, prime, native=None, window=None, checkpoint_path=None):
+def modular_grid_size():
     bounds = proved_quotient_bounds()
-    total = sum(quotient_slice_size(bounds, index) > 0 for index in range(bounds[1]+1))
+    return sum(quotient_slice_size(bounds, index) > 0 for index in range(bounds[1]+1))
+
+
+def checkpoint_intervals(indices):
+    spans = []
+    for index in indices:
+        if spans and index == spans[-1][1]:
+            spans[-1] = (spans[-1][0], index+1)
+        else:
+            spans.append((index, index+1))
+    return ", ".join(f"[{start}, {stop})" for start, stop in spans) or "none"
+
+
+def report_grid_checkpoint(path):
+    uri = Path(path).resolve().as_uri()+"?mode=ro"
+    with closing(connect(uri, uri=True)) as db:
+        rows = db.execute("SELECT run_id, grid_index, evaluations FROM verified_slices "
+                          "ORDER BY run_id, grid_index").fetchall()
+    runs = {}
+    for run_id, index, evaluations in rows:
+        runs.setdefault(run_id, {})[index] = evaluations
+    if not runs:
+        print("No saved grid positions.")
+    total = modular_grid_size()
+    bounds = proved_quotient_bounds()
+    for run_id, positions in runs.items():
+        for index, evaluations in positions.items():
+            if not 0 <= index < total or evaluations != max(0, quotient_slice_size(bounds, index)-
+                                                             remaining_boundary_degree()):
+                raise ValueError(f"Inconsistent checkpoint record for grid index {index}.")
+        print(f"{run_id}: {len(positions)}/{total} positions, {sum(positions.values())} determinant evaluations.")
+        print(f"Verified indices: {checkpoint_intervals(positions)}")
+        print(f"Pending indices: {checkpoint_intervals(i for i in range(total) if i not in positions)}")
+
+
+def verify_modular_grid(matrix, prime, native=None, window=None, checkpoint_path=None):
+    total = modular_grid_size()
     start, count = window if window is not None else (0, total)
     stop = start+count
     if start < 0 or count < 1 or stop > total:
@@ -799,6 +837,7 @@ if __name__ == "__main__":
     line.add_argument("--modular-slices", type=int, nargs="+", metavar="D",
                       help="verify complete determinant slices at the given d-values")
     line.add_argument("--modular-grid", action="store_true", help="verify the complete split-slice grid")
+    line.add_argument("--grid-status", metavar="DATABASE", help="show checkpointed grid coverage")
     parser.add_argument("--slice-prime", type=int, default=65537, help="prime for the modular slice checks")
     parser.add_argument("--native-slices", metavar="EXECUTABLE", help="use the compiled FLINT slice evaluator")
     parser.add_argument("--grid-window", type=int, nargs=2, metavar=("START", "COUNT"),
@@ -838,6 +877,9 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if args.nodal_profiles:
         verify_nodal_profiles()
+        raise SystemExit(0)
+    if args.grid_status is not None:
+        report_grid_checkpoint(args.grid_status)
         raise SystemExit(0)
     matrix = square_rows(residual_matrix())
     if args.tate_line:
