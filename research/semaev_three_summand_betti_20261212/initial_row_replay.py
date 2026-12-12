@@ -3,7 +3,7 @@
 from argparse import ArgumentParser
 
 import numpy as np
-from flint import nmod, nmod_mat
+from flint import fmpz_mod_ctx, fmpz_mod_mat, nmod, nmod_mat
 from sympy import isprime
 
 from endpoint import exponent_sum, terms
@@ -12,24 +12,44 @@ from quadratic_sweep import has_target_order
 from resolution_witness import column_matrix, kernel, products, tate_parameters
 
 
-def initial_kernel(prime, b, d, base, degree):
+def packed_arithmetic(prime, quadrics):
+    return sum(map(len, quadrics[:3]))*(prime-1)**2 < 2**63
+
+
+def residue_kernel(rows, prime, packed):
+    if packed:
+        return kernel(nmod_mat(rows, prime))
+    matrix = fmpz_mod_mat(rows, fmpz_mod_ctx(prime))
+    reduced, rank = matrix.rref()
+    pivots = [next(j for j in range(matrix.ncols()) if reduced[i, j]) for i in range(rank)]
+    basis = []
+    for free in sorted(set(range(matrix.ncols()))-set(pivots)):
+        column = [0]*matrix.ncols()
+        column[free] = 1
+        for i, pivot in enumerate(pivots):
+            column[pivot] = -int(reduced[i, free]) % prime
+        basis.append(column)
+    return basis
+
+
+def initial_kernel(prime, quadrics, base, degree):
     initial = terms(degree)
     count = len(initial)
     raised = terms(degree+2)
     index = {term: i for i, term in enumerate(raised)}
-    assert set(QUADRICS[3]) == {(2, 0, 0)} and QUADRICS[3][2, 0, 0](b, d) == 1
-    assert sum(map(len, QUADRICS[:3]))*(prime-1)**2 < 2**63
-    multipliers = [[(int(value(b, d)) % prime,
-                     [index[exponent_sum(term, monomial)] for term in initial])
-                    for monomial, value in quadric.items()] for quadric in QUADRICS[:3]]
+    assert quadrics[3] == {(2, 0, 0): 1}
+    packed = packed_arithmetic(prime, quadrics)
+    dtype = np.int64 if packed else object
+    multipliers = [[(value % prime, [index[exponent_sum(term, monomial)] for term in initial])
+                    for monomial, value in quadric.items()] for quadric in quadrics[:3]]
     remainder_size = len(raised)-count
     assert raised[remainder_size:] == [exponent_sum(term, (2, 0, 0)) for term in initial]
 
-    basis = np.eye(3*count, dtype=np.int64)
+    basis = np.eye(3*count, dtype=dtype)
     previous = np.split(basis, 3)
     remainders = []
     for _ in range(base-2):
-        coefficients = np.zeros((len(raised), 3*count), dtype=np.int64)
+        coefficients = np.zeros((len(raised), 3*count), dtype=dtype)
         for entry, multiplier in zip(previous, multipliers):
             for value, destinations in multiplier:
                 coefficients[destinations] -= value*entry
@@ -37,19 +57,27 @@ def initial_kernel(prime, b, d, base, degree):
         # The norm equation requires a zero remainder when divided by u^2.
         remainders.append(coefficients[:remainder_size].copy())
         previous = [previous[1], previous[2], coefficients[remainder_size:]]
-    return kernel(nmod_mat(np.vstack(remainders).tolist(), prime))
+    return residue_kernel(np.vstack(remainders).tolist(), prime, packed)
 
 
-def square_rank(prime, b, d, base):
+def square_rank_from_quadrics(prime, quadrics, base):
     assert base >= 5 and (base-2) % 3 == 0
     degree = 4*((base-2)//3)
-    basis = initial_kernel(prime, b, d, base, degree)
+    basis = initial_kernel(prime, quadrics, base, degree)
     assert len(basis) == base+1
     shifts = [0, 0, 0]
     graded_basis = [(degree, vector) for vector in basis]
     image = products(graded_basis, shifts, degree+1)
-    rank = column_matrix(image, 3*len(terms(degree+1)), prime).rank()
+    if packed_arithmetic(prime, quadrics):
+        rank = column_matrix(image, 3*len(terms(degree+1)), prime).rank()
+    else:
+        rank = fmpz_mod_mat([list(row) for row in zip(*image)], fmpz_mod_ctx(prime)).rank()
     return rank, len(image)
+
+
+def square_rank(prime, b, d, base):
+    quadrics = [{term: int(value(b, d)) for term, value in quadric.items()} for quadric in QUADRICS]
+    return square_rank_from_quadrics(prime, quadrics, base)
 
 
 def verify(prime, curve_a, curve_b, x, y, base, expected_defect):
