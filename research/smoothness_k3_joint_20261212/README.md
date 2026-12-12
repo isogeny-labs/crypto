@@ -1,5 +1,7 @@
 # A conditional packing bound for K3 fixture 4
 
+[Report and chart](REPORT.pdf) · [TeX](REPORT.tex) · [Case table](records/cases.tsv) · [Verification](records/verify.txt) · [Replay](replay.sh)
+
 The [earlier interval](../smoothness_k3_four_20261212/) was 25 to 34 classes. **Every feasible dictionary needs at least 27.** With the [earlier witness](../smoothness_k3_four_20261212/records/witness) the current interval is 27 to 34. The corresponding sum for separate dictionaries on resolved fixtures is 40 to 47, including [13 on fixture 8](../smoothness_k3_eight_min_20261212/) and zero on fixtures 5 and 7. Fixtures 1, 2, 3 and 6 stay open. [pcc:unverified]
 
 ## What is being minimized
@@ -58,3 +60,9 @@ Inside each compressed file a blank line separates certificates. Each header sta
 ## Replay
 
 Run `bash replay.sh` in this directory with Rust, Bash, xz and the [prior replay dependencies](../smoothness_k3_four_20261212/README.md). By default this starts from traces and runs the inherited controls. A fresh `EXPORT_DIR` retains the outputs. For a shorter repeat, set `PRIOR_DIR` to the prior replay's export directory. The script checks the inherited digests and compares the integer output and full branch table byte for byte.
+
+For optional discovery use the [pinned native HiGHS build](../smoothness_k3_eight_min_20261212/README.md), with the library directory first on `LD_LIBRARY_PATH`. Run `bash regenerate.sh "$EXPORT_DIR"` after replay. It reads the prior projection and the checked set of active mixed classes. It compares the regenerated certificates against the decompressed proof. [pcc:unverified]
+
+The [generator](generate27.rs) uses a continuous covering problem for each group of forced choices, with a convex combination of the choices and one additional count constraint on B. It adds endpoint lists by choosing the less expensive endpoint under current class and forced-pair weights, using the inherited list for ties. The initial groups split by pair-index parity. Groups that do not yield a usable dual are split by alternating index. A separate binary search on class presence handles the remaining six individual pairs. The second generation matched all 120 certificates and all 20 compressed bundles byte for byte. The intermediate result of 26 can be regenerated separately with [generate.rs](generate.rs) from the earlier study's `projection.tsv` and `top/` directory. [pcc:unverified]
+
+The [session journal](../../docs/session-logs/2026-12-12.md) records search attempts and failed controls. Neither Lean nor research-kb MCP was available here.
