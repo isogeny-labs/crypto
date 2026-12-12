@@ -3,8 +3,9 @@
 from argparse import ArgumentParser
 from collections import defaultdict
 from functools import cache, reduce
+from math import gcd
 
-from flint import fmpq_poly, fmpz_mpoly_ctx, fmpz_poly
+from flint import fmpz_mpoly_ctx, fmpz_poly
 
 from doubled_thirty_six import multiple
 from level_remainder import vanishes
@@ -21,32 +22,49 @@ def verify_interpolation(weights, middle, ordinate_square, level, residue, grid)
         even, odd = pair
         return max(2*degree(even), 2*degree(odd)+5 if odd else 0)
 
-    def pack(polynomial):
+    level_degree = level.degrees()[-1]
+    leading = int(level[(0, level_degree)])
+    assert degree(level) == level_degree and leading
+    scale = abs(leading)
+    ordinate_power = (ordinate_square.degrees()[-1]+1)//2
+
+    def pack(polynomial, power, sign=1):
+        # Substitute s=t/scale and clear denominators.
         coefficients = defaultdict(dict)
         for (a_degree, s_degree), coefficient in polynomial.terms():
-            coefficients[s_degree][a_degree] = int(coefficient)
+            assert s_degree <= power
+            coefficients[s_degree][a_degree] = int(coefficient)*sign*scale**(power-s_degree)
         packed = []
         for j in range(max(coefficients, default=-1)+1):
             terms = coefficients[j]
             packed.append(fmpz_poly([terms.get(i, 0) for i in range(max(terms, default=0)+1)]))
         return packed
 
-    level_degree = level.degrees()[-1]
-    assert degree(level) == level_degree and level[(0, level_degree)]
+    def pack_weight(weight):
+        power = max(part.degrees()[-1]+i*ordinate_power
+                    for pair in weight for i, part in enumerate(pair) if part)
+        return tuple(tuple(pack(part, power-i*ordinate_power) for i, part in enumerate(pair))
+                     for pair in weight)
+
     assert degree(ordinate_square) <= 5
     bound = sum(max(map(pair_weight, pair)) for pair in weights)+max(map(degree, middle))
-    weights = [tuple(tuple(map(pack, part)) for part in pair) for pair in weights]
-    level, ordinate_square = pack(level), pack(ordinate_square)
-    middle = tuple(map(pack, middle))
+    weights = list(map(pack_weight, weights))
+    s = level.context().gens()[-1]
+    monic = pack(level-leading*s**level_degree, level_degree-1, leading//scale)
+    monic += [fmpz_poly()]*(level_degree-len(monic)) + [fmpz_poly([1])]
+    # The scaled ordinate is Z=scale^ordinate_power*Y.
+    ordinate_square = pack(ordinate_square, 2*ordinate_power)
+    middle_power = max(polynomial.degrees()[-1] for polynomial in middle)
+    middle = tuple(pack(polynomial, middle_power) for polynomial in middle)
     if values is None:
         values = [(i+1)//2 * (1 if i % 2 else -1) for i in range(shard, bound+1, shards)]
     print(f"Odd-half residue {residue}: degree bound {bound}, checking {len(values)} values.", flush=True)
 
     for index, value in enumerate(values, start=1):
         def specialize(packed):
-            return fmpq_poly([coefficient(value) for coefficient in packed])
+            return fmpz_poly([coefficient(value) for coefficient in packed])
 
-        modulus, square = specialize(level), specialize(ordinate_square)
+        modulus, square = specialize(monic), specialize(ordinate_square)
 
         def product(left, right):
             a, b = left
@@ -57,12 +75,15 @@ def verify_interpolation(weights, middle, ordinate_square, level, residue, grid)
             even, odd = pair
             return (even**2-square*(odd**2 % modulus)) % modulus
 
-        zero, one = fmpq_poly(), fmpq_poly([1])
+        zero, one = fmpz_poly(), fmpz_poly([1])
         first, second = (-one, zero), (one, zero)
         for numerator, denominator in weights:
             left = product(tuple(map(specialize, denominator)), first)
             right = product(tuple(map(specialize, numerator)), second)
             first, second = tuple(-a-b for a, b in zip(left, right)), left
+            common = gcd(*(int(part.content()) for part in first+second))
+            if common > 1:
+                first, second = tuple(part//common for part in first), tuple(part//common for part in second)
         numerator, denominator = map(specialize, middle)
         assert not (denominator*norm(first)-numerator*norm(second)) % modulus, (residue, value)
         if index % 100 == 0:
@@ -120,13 +141,13 @@ def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_fa
                 x_even, x_odd, x_denominator = s, zero, one
             else:
                 (x_marked, x_marked_denominator), (rho, rho_denominator) = point(offset)
-                # The ordinate of the translating point is rho times the marked ordinate.
-                slope_denominator = rho_denominator**2*(s*x_marked_denominator-x_marked)**2
-                slope_even = b*(a+2*s)*rho_denominator**2 + marked_ordinate_square*rho**2
-                x_even = (slope_even*x_marked_denominator**3
-                          - ((a+s)*x_marked_denominator+x_marked)*slope_denominator)
-                x_odd = -2*rho*rho_denominator*x_marked_denominator**3
-                x_denominator = slope_denominator*x_marked_denominator
+                # Use the curve equation before clearing denominators in the addition formula.
+                x_square = x_marked*x_marked
+                denominator_square = x_marked_denominator*x_marked_denominator
+                x_even = s*rho_denominator*(x_square+2*(a+s)*x_marked*x_marked_denominator
+                                           + b*denominator_square)
+                x_odd = -2*rho*denominator_square
+                x_denominator = rho_denominator*(s*x_marked_denominator-x_marked)**2
             doubled, doubled_denominator = abscissa(2*offset+half_period)
             above = doubled*center_denominator-doubled_denominator*center_numerator
             below = doubled-doubled_denominator
@@ -146,6 +167,9 @@ def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_fa
         first, second = (-one, zero), (one, zero)
         for numerator, denominator in map(weight, weights):
             left, right = multiply(denominator, first), multiply(numerator, second)
+            if reduce_factors:
+                common = reduce(lambda u, v: u.gcd(v), left+right, zero)
+                left, right = tuple(part//common for part in left), tuple(part//common for part in right)
             first, second = tuple(-x-y for x, y in zip(left, right)), left
         # Reflection reverses the weights and conjugates the ordinate product.
         # Split the path matching polynomial by the use of its middle edge.
