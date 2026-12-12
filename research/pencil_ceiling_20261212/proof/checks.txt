@@ -1,0 +1,11 @@
+PASS                      6 thm   0 trusted  research/pencil_ceiling_20261212/proof/Ceiling.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Ceiling.four' depends on axioms: [propext, Quot.sound]
+'Ceiling.many' depends on axioms: [propext, Quot.sound]
+'Ceiling.nonvertical' depends on axioms: [propext, Quot.sound]
+'Ceiling.mixed' depends on axioms: [propext, Quot.sound]
+'Ceiling.pay' depends on axioms: [propext]
+'Ceiling.classify' depends on axioms: [propext, Quot.sound]
+replaying Ceiling with --fresh
+leanchecker --fresh -v Ceiling exited 0
+86e5aae66dbe17417069a78db0e58b2bcb51bf0de268323091f6600f7f416f7b  Ceiling.lean
