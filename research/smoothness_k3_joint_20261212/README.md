@@ -28,3 +28,17 @@ The [checker](verify.rs) splits the forced choices by parity of their zero-based
 | [Odd](records/proof-1) | 451 | 336 | 242969870 | 10000004 | 1060811 |
 
 Each record gives the one-based row, weight and hexadecimal endpoint choices. Read bits low first in each digit, skipping singletons. Zero selects the first endpoint. The [verification log](records/verify.txt) counts 262,277 support checks and 261,570 load additions for the weighted lists. The two certificate files occupy 45,204 bytes together. [pcc:unverified]
+
+## Two disjoint requirements
+
+The [subsystem check](subsets.rs) uses the absolute value of the ninth coordinate of a class label. Call it the type. These are consequences of the original word family. The weighted bound above does not need them.
+
+* For 24 rows all singleton supports have type one. Their universe A contains 2,190 classes including joint endpoints. A singleton class covers at most 10 of the rows and a specific two-class edge at most two. No edge uses a type-one class. With four slots and at most two of type one, the maximum is therefore 22. Three type-one slots give at most 20 by complete enumeration, leaving room for at most one other endpoint. Exactly 3,200 sets of four work, on 64 distinct classes. Each set contains 22835 or 28132. [pcc:unverified]
+* For 12 rows the singleton types are exactly one and two. Their universe B contains 796 classes. The checker evaluates all 83,743,180 triples including their internal edges. The best covers 11 rows. Of the four-class sets, 38,416 cover all rows, on 124 distinct classes. Each successful set already works via singleton supports. [pcc:unverified]
+* Free all 46 classes in the intersection. This promotes edges touching a free endpoint to singleton choices and gives credit for any fully free word. Even then three classes cover at most 11 of the 12 rows. Hence every dictionary needs four classes in A and four more in B outside A. The resulting eight-class requirement is local to these 36 rows and cannot simply be added to the weighted bound. [pcc:unverified]
+
+The quadruple check orders the classes by incidence count including every joint opportunity. Once three larger classes have been chosen, every remaining uncovered row must contain the last class. If the largest remaining incidence count is too small, the entire branch can be skipped. Otherwise a fourth candidate must occur on every missing row before its actual words are tested. All six possible internal edges are then accounted for. [pcc:unverified]
+
+## Replay
+
+Run `bash replay.sh` in this directory with Rust, Bash and the [prior replay dependencies](../smoothness_k3_four_20261212/README.md). By default this starts from traces and runs the inherited controls. A fresh `EXPORT_DIR` retains the outputs. For a shorter repeat, set `PRIOR_DIR` to the prior replay's export directory. The script checks the inherited digests and compares the integer output and full branch table byte for byte.
