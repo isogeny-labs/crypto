@@ -31,7 +31,7 @@ Invertibility gives multiplier ring $R$, and ordinary absolute simplicity keeps 
 
 ## What changes
 
-For line tuples of total rank $d$ with radical $M$ the new step bounds the two contributions at normalized weight seven by $O(d M^{-1/4})$ in dimension for **finite** coefficients. Proper odd divisors leave one genus-two degree-two problem. Harmonic decay on Siegel space, polynomial truncation and separate integrals for the three unipotent types give the needed power. The proof also allows every fixed exponent below $1/(\sqrt2(1+2\sqrt5))$ in place of $1/4$.
+For line tuples of total rank $d$ with radical $M$ the new step bounds the two contributions at normalized weight seven by $O(d M^{-1/4})$ in dimension for **finite** coefficients. Proper odd divisors leave one genus-two degree-two problem. Harmonic decay on Siegel space, polynomial truncation and separate integrals for the three unipotent types give the needed power. The proof also allows every fixed exponent below $2/(\sqrt2(1+2\sqrt5))$ in place of $1/4$.
 
 The unrestricted sieve reaches the point where the mean and both largest errors meet. For classes we use it above $W=p^{-5/1176}$, then rebalance the existing angular estimate and extend the small-mass cutoff. The class saving improves by $29/12936$ over $3/22$ and remains $5/1176$ short of $1/7$. To close that gap one would need additional control of angular errors or another way of dividing by the mass. The proof here gives no uniform weight-seven saving for growing algebraic types.
 

@@ -8,7 +8,7 @@ $$
 The group $\Gamma=\mathrm{Sp}_4(\mathbf Z)$ acts on the second block only. On the possibly disconnected $d$-sheeted cover of $\Gamma(4)\backslash G/K$ associated to this action, the dimension of square-integrable harmonic two-forms is
 $$
  \ll_\delta d M^{-\delta},\qquad
- 0<\delta<\frac{1}{\sqrt2(1+2\sqrt5)}.
+ 0<\delta<\frac{2}{\sqrt2(1+2\sqrt5)}.
  \tag{1}
 $$
 In particular take $\delta=1/4$. The empty level and bounded levels can be absorbed. [pcc:unverified]
