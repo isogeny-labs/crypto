@@ -1,0 +1,49 @@
+\page{03}
+\head{3. A computable law for the third pencil}
+At $2L$ use the limiting cuts of §2 with $w=0$. Given $K=k$,
+sort $k$ independent uniform points. They partition the interval into
+$k+1$ pieces. Place the two target points independently. On the circle
+$\mathbb R/\mathbb Z$ write $f(u)=2\min(u,1-u)$ using $0\le u<1$.
+Let $S_i$ be the inverse image under $f$ of piece $i$. Endpoints have
+zero measure. Draw one uniform circle shift $a$ for the entire block.
+
+Each attempt independently draws a blank with probability $1/2$,
+otherwise a uniform $u$ and joins the pieces containing $f(u)$ and
+$f(a-u)$. This is a limiting probability model, not a simulation.
+Given $a$ the probability of an unordered bridge $i\ne l$ is exactly
+\[
+ w_{il}(a)=|S_i\cap(a-S_l)| ,
+\]
+where bars denote length. Both orientations contribute equally.
+Use the remaining probability for no change. Starting from separate
+pieces, let $P(a)$ be this transition matrix on partitions, merging
+the chosen pieces. Let $g_G$ indicate common membership for the target
+pieces or a single part for full rank. Then
+\[
+ B_G(j)=\E\big[\delta_{\rm singletons}P(a)^j g_G\big].
+\]
+Using the final number of parts minus one instead of $g_G$ gives
+the limiting rank deficit distribution by testing each possible value.
+The same construction with successive powers gives the joint process.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\y/\c in {0/3.1/sea,3.1/7.8/rust,7.8/13/ink}{
+\draw[\c,line width=3pt] (\x+.07,0)--(\y-.07,0);}
+\foreach \x in {3.1,7.8}{\draw[ink,dashed] (\x,-.35)--(\x,.4);}
+\draw[sea,thick] (1.3,0) to[bend left=36] (5.3,0);
+\draw[ink,thick] (6.7,0) to[bend left=36] (10.7,0);
+\node at (1.3,-.5) {$s$};
+\node at (10.7,-.5) {$t$};
+\node at (6.5,-.85) {\small Two missing edges and two bridges between the resulting pieces};
+\end{tikzpicture}
+\end{center}
+To justify the limit, the normalized path index of field residue $v$
+divided by $p$ differs from $f(v/p)$ by at most $1/p$. A finite
+draw may be represented by a fair coin and uniform label $v$ on
+heads, using the pair $v,b-v$. Count a fixed point as blank. Each
+nontrivial edge then has mass $1/p$. This representation is for the
+graph law only. Rounding uniform points to the grids therefore gives
+convergence for every fixed $k,j$, as no continuous endpoint hits a
+boundary with positive probability. Truncate the count using §2.
+The common shift must be integrated \emph{after} taking the power.

@@ -1,0 +1,49 @@
+\page{05}
+\head{5. Uniform bounds for one surviving cut}
+For a nonempty proper union of old pieces take its smaller side
+$S\subset\F$, $m=|S|\le p/2$. Set
+\[
+ d_b=|S\setminus(b-S)|,\qquad d'(a)=|S\setminus(S+a)|.
+\]
+There are $d_b$ crossing pairs. Given $b$, survival for $j$ attempts
+has probability $(1-d_b/p)^j$. The following estimates apply to
+arbitrary $S$, even after conditioning on its full history.
+
+Since the defect is half a symmetric difference, translation defects
+are subadditive. For $4d\le m$, let $n$ count translations of defect
+at most $d$. Sums of $k$ such translations have defect at most $kd$.
+For $4kd\le m$ every sum has overlap at least $3m/4$, and the sum
+of overlaps over all translations is $m^2$. Hence
+\[
+ 3\min(p,k(n-1)+1)\le4m,\qquad n\le16d+1 .
+\]
+For the first inequality apply sumset growth below. The second is
+the Lean theorem \texttt{nearPeriods}. For $d>0$ take
+$k=\lfloor m/(4d)\rfloor\ge m/(8d)$ and use $k(n-1)\le2m$.
+For zero take $k>2m$. Composing two reflections of defect at most
+$d$ gives a translation of defect at most $2d$. Fixing one such
+reflection proves $\#\{b:d_b\le d\}\le32d+1$ for $8d\le m$.
+There is at most one zero.
+
+\textbf{Sumset argument.} Nonempty sets $A,B$ of sizes $a,b$ in
+$\F$ have sumset size at least $\min(p,a+b-1)$. For $a+b>p$ every
+translate of $-B$ meets $A$. Otherwise if all sums lay in a set $C$
+of size $a+b-2$, the polynomial $\prod_{c\in C}(X+Y-c)$ would
+vanish on $A\times B$. Its coefficient of $X^{a-1}Y^{b-1}$ is
+a nonzero binomial modulo $p$. Yet this coefficient equals the sum
+of grid values divided at each point by the products of differences
+from the other labels on each axis. Indeed univariate Lagrange
+interpolation extracts the leading coefficient through degrees $a-1$
+and $b-1$, and any higher individual power forces the other below
+its threshold. This proves the required contradiction.
+
+\textbf{Survival estimate.} For $1\le j\le p$, averaging over $b$
+gives an upper bound
+\[
+ C/j+\exp(-jm/(8p)).
+\]
+For positive defects at most $m/8$ sum the exponential weights by
+parts using cumulative count $\le33d$. Their contribution is at most
+$33/[p(e^{j/p}-1)]$. Add $1/p$ for zero and bound all larger defects
+by the displayed exponential. For $j\ge p$, excluding zero, the
+average is at most $e^{-(j-p)/p}$ times the bound at $p$.

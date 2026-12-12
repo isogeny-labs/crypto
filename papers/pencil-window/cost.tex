@@ -1,0 +1,50 @@
+\page{10}
+\head{10. Pricing the comparison}
+At the boundary $u=B_G(0)$ we have $m_u\ge2L-O_y(\log p)$.
+To see this, for $0\le d\le C\log p$ just before $2L$, put $w=d/p$.
+For $a\le p/2$ required edges of one color after $m=L$ or $L-d$
+draws, inclusion-exclusion gives
+\[
+ \sum_i(-1)^i\binom ai(1-i/p)^m
+ =\exp[-(a/p)e^{-(m-p\log p)/p}]+O_y(\log p/p).
+\]
+Replacing $(a)_i$ by $a^i$ costs at most $\binom i2 a^{i-1}$
+by counting repeated indices. For $i\le a$ the relative loss versus
+$e^{-mi/p}$ is at most $2mi^2/p^2$ by the logarithm series.
+Summing against the exponential series proves the uniform bound,
+also for the extension beyond $a$. The constants are independent
+of fixed $C$ once $d\le p$. Counts in the two colors differ from
+$pD/2$ by bounded rounding under the uniform-position coupling,
+except for collisions of probability $O(1/p)$. Thus success is
+$A_G(w)+O_y(\log p/p)$. Its derivative at zero is strictly negative.
+Take $C$ sufficiently large. Finite inversion resolves the remaining
+integer uncertainty without assuming a continuous third-block law.
+
+\textbf{Direct access.} Charge $g\ge1$ units for each exact field
+draw from an external sequential service with immutable receipts,
+and a unit per word access, comparison, branch, index or field operation.
+At a fixed cap $m$ the draw charge is $g(m+\lceil m/L\rceil)$.
+A word holds a field element or an address or counter for the horizon.
+Initialize a $p$-entry table and store $v$ at $v^2$ for every label.
+Check coefficient ranges and block consistency, reject a zero or
+unrepresented discriminant $b^2-4c$, compute $(b\pm v)/2$ otherwise
+and recheck sum and product. Scan the entire prefix including failures.
+Store both signed arcs with receipt indices. Breadth-first search from
+$s$ uses a queue and parent arcs. Require all labels reached in the
+full arm. Independently reread the output path's at most $p-1$
+indexed receipts, check bounds, distinct roots, signs and equations,
+and sum into a fresh array for comparison with the target.
+
+Setup and final checks cost $O(p)$, receipt processing and graph work
+$O(m+p)$, and peak space including receipts $O(m+p)$ words.
+No procedure seeing at most $m$ receipts can exceed prefix feasibility.
+At matched success the direct order $\Theta(gm+p)$ thus matches
+necessary draw work. At every fixed success the ratio of full to
+target budgets tends to one, even where their corrections differ.
+The finer formulas concern attempts, not measured runtime. Identical
+prefixes test reproducibility only. No cryptographic transfer follows.
+
+\small
+Background on blank coupons: A. Frieze and M. Karoński,
+\href{https://www.math.cmu.edu/~af1p/BOOK.pdf}{\emph{Introduction to Random Graphs}},
+Lemma 10.2. The fixed-horizon estimates here use direct counting.

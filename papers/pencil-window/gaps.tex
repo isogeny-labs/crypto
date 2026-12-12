@@ -1,0 +1,48 @@
+\page{07}
+\head{7. Why very small components matter}
+In §6 the grid on $v$ has mesh $j/p\to0$. For small shifts the
+union bound on missing required bridges gives $k e^{-v+O_k(j/p)}$.
+The contribution from shifts bounded away from zero decays exponentially
+for the fixed configuration. Integration on both sides of zero gives
+\[
+ 2\int_0^\infty [1-(1-e^{-v})^{N_k}]\,dv=2H_{N_k}
+\]
+by substituting $1-e^{-v}$. On configurations with $m_*>\delta p$
+the cut bound of §5 times $j$ is uniformly bounded for fixed
+$\delta>0,k$. Thus bounded convergence applies there. We now account
+for the part a pointwise limit would miss.
+
+\textbf{One thin piece.} Fix $R>0$ and consider spacings at most
+$Rp/j$ labels. Each specified spacing in the sorted continuum list
+has density $k(1-x)^{k-1}$ at length $x$, by uniform order statistics.
+The probability of two such short spacings is $O_k((R/j)^2)$
+for fixed $R$ and large $j$, by simplex volume (impossible for $k=1$).
+The discrete estimates on the scale $1/j$ agree: drawing with
+replacement costs $O_k(1/p)$ in total variation, and rounding changes
+a spacing by $O(1/p)$ in normalized length. After multiplication by
+$j$ both errors near any fixed rescaled threshold vanish.
+
+For one specified spacing of length $v/j$, $0<v<R$, the remaining
+spacings rescaled to total one are uniform on their simplex. This
+follows from the constant joint density, and supplies a coupling as
+$j$ varies. The short piece shrinks to a finite set on the circle.
+For almost every fixed shift it does not meet its reflection eventually.
+Its probability per draw of a bridge to the rest is then
+$v/j+O_k(1/p)$. The other pieces, after collapsing the short one,
+have a connected support graph of positive weights almost surely, by
+the period argument of §6 applied to the remaining boundaries.
+With one remaining piece this holds automatically. With probability
+tending to one these other pieces are therefore connected by the
+$j$ draws. The two target labels avoid the shrinking piece with
+probability tending to one. Thus only full rank has a residual
+failure term, $e^{-v}$. Bounded convergence in the rescaled integral
+gives $k(k+1)\int_0^R e^{-v}\,dv$ summing over all spacings.
+
+\textbf{Between scales.} For $Rp/j<m_*\le\delta p$, the $C/j$
+term of §5 costs $O_k(\delta)$ after scaling by $j$. The exponential
+term costs $O_k((1+R)e^{-R/8})$ by the spacing bound of §6.
+Let $R$ grow and $\delta$ decrease. This proves §6. Averaging over
+the counts gives $C_G$ of §1 since $\E K(K+1)=\lambda^2+2\lambda$
+in the limit. The same constant applies to $j(1-B_G(j))$ by
+taking $p$ sufficiently large for each fixed $j$ so the fixed-step
+error is below $j^{-2}$ and $p\ge j^2$.

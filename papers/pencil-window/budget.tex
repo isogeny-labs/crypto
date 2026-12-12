@@ -1,0 +1,41 @@
+\page{09}
+\head{9. Mean and confidence corrections}
+For the last case of §8, two fresh complete and distinct matchings
+have success probability bounded below by a positive constant by §2.
+Thus even from scratch, independent pairs of blocks cost $O_y(L)$
+in expectation. Exceptional incompleteness or another repetition
+therefore costs $o(L)$ conditionally. For the ordinary case take
+the first matching complete and third distinct. With probability
+tending to one the required number of third edges exceeds
+$p/\log p$, by uniform positions. By time $(1-\eta)L$ for fixed
+$0<\eta<1$ their expected missing count diverges. Distinct missing
+indicators have nonpositive covariance since $1-2/p\le(1-1/p)^2$,
+so success then is negligible. At the end of the third block its
+missing count has bounded exponential moments by §2. The $O(p)$
+per-cut restart bound now costs $O_y(p)$ in expectation. This proves
+the conditional mean assertion, including histories already successful.
+
+\textbf{Early savings.} For $0\le w\le L/p$ let
+$m=L-\lfloor wp\rfloor$. With different first coefficients, even
+ignoring all first-color requirements, $d$ specified second edges
+must have appeared. Their probability of all appearing is at most
+$(1-(1-1/p)^m)^d$. Indeed conditioning one coupon absent and replacing
+its draws by uniform other outcomes can only help all previous
+requirements, so conditioning on previous hits cannot increase
+its hit probability. Iterate. A path distance $l$ requires at least
+$\lfloor l/2\rfloor$ such edges and each distance has probability
+at most $2/p$. Summing a geometric series bounds early success by
+$O_y(e^{-w}+1/p)$ since $(1-1/p)^m\ge c_y e^w/p$.
+Coincident coefficients add at most $1/p$. During block one success
+is at most $1/p$. The constant errors integrate to $O_y(\log p/p)$.
+Integrating §2 and using §8 proves the signed mean in §1.
+
+\textbf{Fixed success $u\in(0,1)$.} Let $m_u$ be the first integer
+budget reaching $u$. If $u<A_G(0)$ then
+$m_u=2L-pw+o(p)$ for the unique $w>0$ solving $A_G(w)=u$,
+by strict monotonicity. If $B_G(j-1)<u<B_G(j)$ for $j\ge1$,
+then $m_u=2L+j$ eventually. At exact equality $u=B_G(j)$,
+$j\ge1$, the only possibilities eventually are $2L+j$ and
+$2L+j+1$, decided by the finite rule in §4.
+At $u=B_G(0)$ monotonicity gives $m_u=2L+o(p)$ and
+$m_u\le2L+1$ eventually. We sharpen the lower side below.
