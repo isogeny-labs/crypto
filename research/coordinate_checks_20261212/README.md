@@ -29,7 +29,7 @@ Then α/W = λ, 4β/W² = x and 8γ²/W³ = y. Substitution gives U/W² = u and 
 
 ## Deterministic regression checks
 
-The native test uses OpenSSL's named prime256v1 group. It checks p and a, then builds G through 65536G by successive additions. For each point it compares direct affine doubling with OpenSSL EC_POINT_dbl and verifies every normalized Jacobian result against the same reference. The eight scales are 1, 2, 3, 7, 2⁶⁴, 2¹²⁸+1, p−2 and p−1. Input scaling is test setup. The implementation checks the intermediate denominator and each stage's operation counts. It tests infinity separately in both OpenSSL and Jacobian coordinates.
+The native test uses OpenSSL's named prime256v1 group. It checks p and a, then builds G through 65536G by successive additions. For each point it compares direct affine doubling with OpenSSL EC_POINT_dbl and compares every normalized Jacobian result against the same reference. The eight scales are 1, 2, 3, 7, 2⁶⁴, 2¹²⁸+1, p−2 and p−1. Input scaling is test setup. The implementation checks the intermediate denominator and each stage's operation counts. It tests infinity separately in both OpenSSL and Jacobian coordinates.
 
 All 65,536 affine checks, 524,288 scaled checks and the identity checks passed with G++ 14.2, GMP 6.3.0 and OpenSSL 3.5.7. The scales share a point and the points form a fixed prefix. No random streams, confidence intervals or independent sample interpretation apply. OpenSSL supplies a separate library implementation and could share the underlying formula. The algebra above covers the remaining inputs. [pcc:unverified]
 
