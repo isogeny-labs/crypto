@@ -567,17 +567,73 @@ fn main() {
         }
     }
 
+    // Batch-table rank control: the stored decompositions must be usable as
+    // relations, not merely cheap lookups. Targets are assigned their exact
+    // logarithms by an independent direct table solely to form the relation
+    // rows; rank is computed over the prime subgroup order.
+    let mut rank_json = Vec::new();
+    for p in [101u64, 251, 1019] {
+        let Some((c, n, g)) = prime_order_curve(p) else {
+            continue;
+        };
+        for m in [2usize, 3] {
+            let e = Engine::new(c, m);
+            let table = build_decomposition_table(&e, m);
+            let mut f = Vec::new();
+            for x in 0..e.b {
+                f.extend(e.by_x[x as usize].clone());
+            }
+            let cols = f.len();
+            let mut rows: Vec<Vec<U>> = Vec::new();
+            let mut rank = 0;
+            let mut used = 0usize;
+            for (r, tuple) in table.map.iter() {
+                let Some(t) = dlog_direct_table(&c, g, *r, n) else {
+                    continue;
+                };
+                let mut row = vec![0u64; cols + 1];
+                for pnt in tuple {
+                    let idx = f.iter().position(|&q| q == *pnt).unwrap();
+                    row[idx] = m_add(row[idx], 1, n);
+                }
+                row[cols] = t;
+                rows.push(row);
+                used += 1;
+                rank = echelon(&mut rows, cols, n);
+                if rank == cols {
+                    break;
+                }
+            }
+            let _ = writeln!(
+                report,
+                "rank p={} n={} m={}: table rows used={} rank={}/{} (full={})",
+                p,
+                n,
+                m,
+                used,
+                rank,
+                cols,
+                rank == cols
+            );
+            rank_json.push(format!(
+                "{{\"p\":{},\"n\":{},\"m\":{},\"rows_used\":{},\"rank\":{},\"columns\":{},\"full_rank\":{}}}",
+                p, n, m, used, rank, cols, rank == cols
+            ));
+        }
+    }
+
     println!("{}", report);
     println!("HARD CHECKS: {}", if hard_ok { "PASS" } else { "FAIL" });
     let json = format!(
-        "{{\n  \"schema\": \"prime-pdp-relation-speedup/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"selection_panel\": [{}],\n  \"coverage_panel\": [{}],\n  \"holdout_panel\": [{}],\n  \"predictor_panel\": [{}],\n  \"tradeoff_panel\": [{}],\n  \"batch_panel\": [{}],\n  \"notes\": [\"direct PDP box-selection and batch-table measurements; no external asymptotic papers; no speed or asymptotic claim\"]\n}}\n",
+        "{{\n  \"schema\": \"prime-pdp-relation-speedup/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"selection_panel\": [{}],\n  \"coverage_panel\": [{}],\n  \"holdout_panel\": [{}],\n  \"predictor_panel\": [{}],\n  \"tradeoff_panel\": [{}],\n  \"batch_panel\": [{}],\n  \"rank_panel\": [{}],\n  \"notes\": [\"direct PDP box-selection and batch-table measurements; no external asymptotic papers; no speed or asymptotic claim\"]\n}}\n",
         hard_ok,
         selection_json.join(",\n    "),
         coverage_json.join(",\n    "),
         holdout_json.join(",\n    "),
         predictor_json.join(",\n    "),
         tradeoff_json.join(",\n    "),
-        batch_json.join(",\n    ")
+        batch_json.join(",\n    "),
+        rank_json.join(",\n    ")
     );
     std::fs::create_dir_all("runs").expect("runs dir");
     std::fs::write("runs/raw-result.json", &json).expect("write raw result");

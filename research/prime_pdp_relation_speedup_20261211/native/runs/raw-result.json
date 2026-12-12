@@ -74,5 +74,11 @@
     {"p":251,"m":3,"table_entries":12,"build_group_adds":44,"tuples_enumerated":32,"targets":8,"found":4,"lookup_ok":true,"oracle_group_adds":352,"oracle_quadratic_solves":616,"oracle_relations":16,"table_cost_per_entry":3.6666666666666665,"oracle_cost_per_relation":22},
     {"p":1019,"m":2,"table_entries":470,"build_group_adds":1260,"tuples_enumerated":1224,"targets":8,"found":4,"lookup_ok":true,"oracle_group_adds":64,"oracle_quadratic_solves":256,"oracle_relations":8,"table_cost_per_entry":2.6808510638297873,"oracle_cost_per_relation":8},
     {"p":1019,"m":3,"table_entries":426,"build_group_adds":2534,"tuples_enumerated":2352,"targets":8,"found":8,"lookup_ok":true,"oracle_group_adds":3904,"oracle_quadratic_solves":1488,"oracle_relations":192,"table_cost_per_entry":5.948356807511737,"oracle_cost_per_relation":20.333333333333332}],
+  "rank_panel": [{"p":101,"n":83,"m":2,"rows_used":20,"rank":12,"columns":12,"full_rank":true},
+    {"p":101,"n":83,"m":3,"rows_used":10,"rank":8,"columns":8,"full_rank":true},
+    {"p":251,"n":271,"m":2,"rows_used":16,"rank":14,"columns":14,"full_rank":true},
+    {"p":251,"n":271,"m":3,"rows_used":0,"rank":0,"columns":2,"full_rank":false},
+    {"p":1019,"n":997,"m":2,"rows_used":41,"rank":28,"columns":28,"full_rank":true},
+    {"p":1019,"n":997,"m":3,"rows_used":8,"rank":8,"columns":8,"full_rank":true}],
   "notes": ["direct PDP box-selection and batch-table measurements; no external asymptotic papers; no speed or asymptotic claim"]
 }

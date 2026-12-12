@@ -82,6 +82,13 @@ single-target or asymptotic cost reduction: setup enumerates the tuple populatio
 to the reachable-point table, and the table supplies one canonical relation per reachable point.
 The result is useful only when enough relations are collected to amortize that setup.
 
+**Rank control.** On prime-order fixtures, the stored decompositions were converted to relation rows
+(using an independent direct log table only to assign the known right-hand sides) and reduced over
+the subgroup order. Full rank was reached at `p = 101` (`m = 2,3`), `p = 251` (`m = 2`), and
+`p = 1019` (`m = 2,3`). The `p = 251, m = 3` fixture supplied **zero usable rows** on its tiny box,
+so table coverage is curve-dependent and the positive batch result is not a universal full-rank
+claim. Raw outcomes are in `rank_panel`.
+
 ### Lead D — what would still be needed for a drastic cost reduction
 
 The missing object is now precise: a **cheap predictor or shared structure that lowers work per
@@ -106,7 +113,8 @@ cargo run --release    # all hard checks pass
 Artifacts:
 
 - `native/runs/raw-result.json` — `selection_panel`, `coverage_panel`, `holdout_panel`,
-  `predictor_panel`, `tradeoff_panel`, and `batch_panel`, with explicit per-target counters;
+  `predictor_panel`, `tradeoff_panel`, `batch_panel`, and `rank_panel`, with explicit per-target
+  counters and the table's rank outcomes;
 - `native/runs/run-output-20261211.txt` — the complete console record;
 - `pipeline.svg` — the visual summary.
 

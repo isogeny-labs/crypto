@@ -124,3 +124,9 @@ batch p=1019 m=2: table entries=470 build adds=1260 tuples=1224 | 8 targets foun
   per-relation: table setup/entry=2.68 | oracle adds/relation=8.00 (relations=8)
 batch p=1019 m=3: table entries=426 build adds=2534 tuples=2352 | 8 targets found=8 lookup_ok=true | per-target oracle adds=3904 quads=1488
   per-relation: table setup/entry=5.95 | oracle adds/relation=20.33 (relations=192)
+rank p=101 n=83 m=2: table rows used=20 rank=12/12 (full=true)
+rank p=101 n=83 m=3: table rows used=10 rank=8/8 (full=true)
+rank p=251 n=271 m=2: table rows used=16 rank=14/14 (full=true)
+rank p=251 n=271 m=3: table rows used=0 rank=0/2 (full=false)
+rank p=1019 n=997 m=2: table rows used=41 rank=28/28 (full=true)
+rank p=1019 n=997 m=3: table rows used=8 rank=8/8 (full=true)

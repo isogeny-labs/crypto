@@ -32,7 +32,7 @@ pub struct Curve {
     pub b: U,
 }
 
-fn m_add(a: U, b: U, p: U) -> U {
+pub fn m_add(a: U, b: U, p: U) -> U {
     ((a as u128 + b as u128) % p as u128) as U
 }
 fn m_sub(a: U, b: U, p: U) -> U {
