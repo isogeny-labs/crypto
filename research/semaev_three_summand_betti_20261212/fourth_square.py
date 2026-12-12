@@ -261,13 +261,13 @@ def strip_parameter_power(matrix):
 
 def strip_parameter_relations(matrix, relation_degree):
     """Extract parameter powers using relations among the rows at b=0."""
-    terms = [{(j, int(i), int(d)): int(value) for j, entry in enumerate(row)
-              for (i, d), value in entry.terms()} for row in matrix]
+    original = matrix.copy()
+    terms = [{(j, int(d)): int(value) for j, entry in enumerate(row)
+              for (i, d), value in entry.terms() if i == 0} for row in original]
     size = len(matrix)
     shifts = range(relation_degree+1)
-    coordinates = sorted({(j, d+shift) for row in terms for j, i, d in row
-                          if i == 0 for shift in shifts})
-    constant_rows = [[row.get((j, 0, d-shift), 0) for j, d in coordinates]
+    coordinates = sorted({(j, d+shift) for row in terms for j, d in row for shift in shifts})
+    constant_rows = [[row.get((j, d-shift), 0) for j, d in coordinates]
                      for shift in shifts for row in terms]
     nonzero_columns = [tuple(j for j, value in enumerate(row) if value) for row in constant_rows]
     prime = 65537
@@ -300,16 +300,23 @@ def strip_parameter_relations(matrix, relation_degree):
     def combine(free_index, support, relation):
         shift, row = divmod(free_index, size)
         denominator = lcm(*(int(coefficient.denominator) for coefficient in relation))
-        combined = {(j, i, d+shift): denominator*value for (j, i, d), value in terms[row].items()}
+        weights = {row: denominator*D**shift}
         for pivot, coefficient in zip(support, relation):
             if coefficient:
                 assert pivot < free_index
                 pivot_shift, pivot_row = divmod(pivot, size)
                 scale = int(coefficient.numerator)*(denominator//int(coefficient.denominator))
-                for (j, i, d), value in terms[pivot_row].items():
-                    key = j, i, d+pivot_shift
-                    combined[key] = combined.get(key, 0)-scale*value
-        return {key: value for key, value in combined.items() if value}
+                weights[pivot_row] = weights.get(pivot_row, ZERO)-scale*D**pivot_shift
+        combined = [ZERO]*size
+        for row, weight in weights.items():
+            if weight:
+                for j, entry in enumerate(original[row]):
+                    if entry:
+                        combined[j] = combined[j]+weight*entry
+        return combined
+
+    def valuation(combined):
+        return min(int(i) for entry in combined for (i, _), _ in entry.terms())
 
     for k, free_index in enumerate(free_rows):
         if solution is not None:
@@ -320,17 +327,14 @@ def strip_parameter_relations(matrix, relation_degree):
             support = [pivot for i, pivot in enumerate(pivots) if reduced[i, free_index]]
             thin = solve(support, [free_index]) if support else None
             combined = combine(free_index, support, [thin[i, 0] for i in range(len(support))])
-            if any(i == 0 for _, i, _ in combined):
+            if valuation(combined) == 0:
                 full = solve(pivots, [free_index])
                 combined = combine(free_index, pivots, [full[i, 0] for i in range(len(pivots))])
-        power = min(i for _, i, _ in combined)
+        power = valuation(combined)
         assert power > 0
         powers.append(power)
-        content = gcd(*combined.values())
-        entries = [{} for _ in matrix]
-        for (j, i, d), value in combined.items():
-            entries[j][i-power, d] = value//content
-        matrix[free_index % size] = [RING.from_dict(entry) for entry in entries]
+        content = gcd(*(int(entry.content()) for entry in combined))
+        matrix[free_index % size] = [entry//(content*B**power) if entry else ZERO for entry in combined]
     return matrix, sum(powers)
 
 
