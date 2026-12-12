@@ -36,7 +36,9 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Test denominator-cleared recurrence for smaller membership certificates (PR #7874, Codex, started 2026-12-12, branch codex/semaev-remainder-obstruction-20261212)
+- [ ] Prove degree/size tradeoffs for retained Semaev recurrence checkpoints (Codex, started 2026-12-12, branch codex/semaev-checkpoint-tradeoff-20261212)
+
+- [x] Test denominator-cleared recurrence for smaller membership certificates (PR #7874, Codex, started 2026-12-12, branch codex/semaev-remainder-obstruction-20261212)
 
 - [x] Derive exact symbolic Semaev elimination degree and materialization bounds (PR #7873, Codex, started 2026-12-12, branch codex/semaev-elimination-degree-20261212)
 
