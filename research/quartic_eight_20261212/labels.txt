@@ -1,0 +1,4 @@
+q=3 old=[[1600, 0, 0], [0, 8694, 2898], [0, 0, 8748]] block single=81 pair=11442
+H order=243 splitting field=7 operator basis=81
+q=5 old=[[24336, 0, 0], [0, 234250, 93700], [0, 0, 468750]] block single=313 pair=268634
+H order=3125 splitting field=11 operator basis=625

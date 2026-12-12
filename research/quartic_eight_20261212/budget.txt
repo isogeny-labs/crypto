@@ -1,0 +1,2 @@
+delta in (0.2584,0.2585), b in (0.14307,0.14309)
+pairs=100 monomials=1930 diagonal gcd sum=1750
