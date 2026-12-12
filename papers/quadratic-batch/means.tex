@@ -1,0 +1,48 @@
+\page{08}
+\head{8. Means, rank yield and reuse}
+At a fixed positive value of $m/p$ the probability of a certificate
+need not be near one. Expectations therefore require a separate
+argument. At the next complete block boundary after $3p$ attempts
+the success probability stays bounded below by §6. Start over on
+independent groups of that length. Success in any one group suffices,
+so $T/p$ has a uniform geometric tail on that grid. We may integrate
+the limiting tail. With $u=\rho(x)$ and $x=-\log(1-u)/u$,
+\[
+ \lim \E T/p
+ =\int_0^\infty(1-\rho(x)^2)\,dx
+ =\int_0^1 2u\frac{-\log(1-u)}u\,du=2 .
+\]
+The second equality integrates the tail by layers, including the
+interval $0\le x\le1$. Similarly $F/h$ converges in probability to
+one by §7. Restarting at whole blocks just beyond $2h$ gives a uniform
+geometric bound for $F/h$. This proves both mean assertions.
+
+\head{What the prefix rank records}
+At $m/p\to x>0$, let $Z_x$ be total progeny in the branching process
+of §6, with reciprocal zero for infinite size. Then
+\[
+ R_m/p\ \longrightarrow\ 1-\E[1/Z_x]
+ \quad\text{in probability and mean}.
+\]
+Each component contributes one to the sum over vertices of reciprocal
+component size. For fixed $K$ the proportions at sizes below $K$
+converge by differences of the cutoff limits in §6. The omitted
+normalized contribution is at most $1/K$. This also explains why
+the intermediate result need not rely on an exact fresh-draw
+rank balance at finite $p$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{lll}
+\hline
+Source at $L=\lceil\sqrt p\rceil$ & Mean target attempts & Valid rate\\ \hline
+Fresh polynomial on each draw & $2p$ & $r/p$\\
+Same pencil within each block & $(2+o(1))p$ & $r/p$\\
+Same pair within each block (§3) & $(1+o(1))p^{3/2}$ & $r/p$\\ \hline
+\end{tabular}
+\end{center}
+The final row uses the artificial Bernoulli control. It has no
+polynomial receipt requirement. This is a comparison of attempts
+and a counterexample to transferring from success rates alone.
+Only the first two rows can be compared under the identical
+polynomial input contract of §10. No measured timing is implied.

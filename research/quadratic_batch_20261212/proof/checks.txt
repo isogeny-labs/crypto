@@ -1,0 +1,17 @@
+PASS                      9 thm   0 trusted  research/quadratic_batch_20261212/proof/Pencil.lean
+'Pencil.receipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pencil.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pencil.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Pencil with --fresh
+Replay completed
+ok    Pencil.Walk.brecOn  []
+ok    Pencil.copies.eq_1  []
+ok    Pencil.copies.eq_2  []
+ok    Pencil.copies.eq_def  []
+ok    Pencil.one  [propext, Classical.choice, Quot.sound]
+ok    Pencil.receipt  [propext, Classical.choice, Quot.sound]
+ok    Pencil.reflect  [propext, Classical.choice, Quot.sound]
+ok    Pencil.translate  [propext, Classical.choice, Quot.sound]
+ok    Pencil.two  [propext, Classical.choice, Quot.sound]
+audited 9 theorems in [Pencil]; 0 failing, 0 trusted (native_decide)
+675af955502f726c7c76beea504862b189aab48bfd6c203ae7d0dfcaaace7e93  Pencil.lean

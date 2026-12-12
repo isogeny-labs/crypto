@@ -1,0 +1,11 @@
+Title: How long can a quadratic pencil be reused?
+Author: Anonymous
+Category: math.PR
+Keywords: polynomial pencils, incidence matrices, random graphs, dependent sampling
+
+A quadratic with distinct roots supplies a signed incidence difference.
+We compare the time to certify one prescribed difference with the time
+to full rank when the linear coefficient is reused in blocks. We give
+finite laws for every block length, prove agreement with independent
+sampling in an intermediate range, and derive the different waiting
+law for long blocks. All comparisons charge polynomial input and checks.

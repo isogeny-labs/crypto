@@ -1,0 +1,50 @@
+\page{05}
+\head{5. Many pencils with substantial reuse}
+Throughout §§5--8 allow $L=1$ or $\log^4 p\le L\le p/\log^2p$.
+We give a common proof of the limiting laws. Fix a budget $m$ with
+$x=m/p$ bounded below by a positive constant and $x=O(\log p)$.
+
+For growing $L$, sandwich $m$ by the preceding and following whole
+block boundaries $BL$. In each block replace its draw count by a
+Poisson count of mean $(1\pm\eta)L$, $\eta=1/\log^{5/4}p$.
+Use the same infinite constant stream for each version of that block.
+The probability of a wrong ordering is smaller than every inverse
+power of $p$, by a union bound over the $O(p\log p)$ blocks and
+the tail $2\exp(-\eta^2 L/3)$ per block. This bound follows by applying
+the exponential Markov inequality at the optimizing tilt to the
+Poisson generating function $\exp(\mu(z-1))$, using
+$\eta-\log(1+\eta)$ and $-\eta-\log(1-\eta)$ at least $\eta^2/3$
+for small $\eta$. Only increasing graph events are sandwiched.
+Write $z=(1\pm\eta)BL/p=x+o(1)$.
+
+Given the list of coefficients, independent Poisson counts split
+among the $p$ possible constants in each block. Indeed the joint
+generating function factors by substituting the average of the
+individual variables for the single argument. Thus distinct edges
+have independent counts of means
+\[
+ w_{ij}=z D_{ij},\qquad D_{ij}=B^{-1}\#\{k:b_k=i+j\}.
+\]
+Keep the diagonal in $D$ to make row sums one, but ignore its loops.
+For $L=1$ instead sandwich the total number of draws by Poisson counts
+of means $(1\pm\eta)m$ and split among all polynomial receipts.
+This gives the same description with $D_{ij}=1/p$ and $z=(1\pm\eta)x$.
+
+\head{Uniform mixing of the coefficient list}
+Except with probability smaller than every inverse power,
+\[
+ \max D_{ij}=o(1/\log p),\qquad
+ \left|\sum_{i\in S,j\in U}D_{ij}-|S||U|/p\right|
+ \le \delta\sqrt{|S||U|},\quad\delta=o(1).
+\]
+Indeed $B\gg\log^2p$ in the sense $B\ge c_0\log^2p$. For a fixed
+sum the probability of frequency at least $v=\log^{-3/2}p$ is
+at most $(e/(pv))^{Bv}$ by choosing the occurrences. Union bound
+over $p$ sums. Each nonconstant normalized additive character is
+mapped by $D$ to the opposite character times its sample mean.
+For the real and imaginary parts the variables have mean zero in
+$[-1,1]$, with exponential moment bounded by $\cosh t\le e^{t^2/2}$
+by convexity. Hence with $\delta=\log^{-1/4}p$ the chance any such
+mean exceeds $\delta$ in modulus is at most $4p e^{-B\delta^2/4}$.
+Orthogonality by the geometric sum and Cauchy--Schwarz give the
+displayed bound for all sets simultaneously.

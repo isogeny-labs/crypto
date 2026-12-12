@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION SOURCES\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/d37256d55dba40e906803b46cc87ae6f93d626ea/research/quadratic_batch_20261212/#1}{#2}}
+\title{How long can a quadratic pencil be reused?}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries How long can a quadratic pencil be reused?\par}
+\textit{Anonymous\hfill December 2026}
+
+Consider one synthetic index-calculus accounting question. If each
+candidate has exactly the right distribution, can batching make a
+prescribed certificate more expensive? We derive the relation source
+from a polynomial, give a range of reuse with unchanged limiting laws,
+and exhibit a different law with the very same one-draw frequencies.
+
+\head{1. Setup and main results}
+Fix distinct $s,t\in\F$ for an odd prime $p$. A sequential receipt is
+the polynomial $X^2-bX+c$. Draw $c$ uniformly and independently each
+time. Use a fresh independent uniform $b$ for each block of $L$ draws.
+A pair of distinct field roots $i<j$ in representative order yields
+$e_i-e_j$. All other receipts fail. Return a checked combination of
+observed rows equal to $e_s-e_t$. Let $T$ be first feasibility and $F$
+first rank $p-1$, counting all attempts. Write $h=p\log p$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{lll}
+\hline
+Block length & Mean $T$ & Mean $F$\\ \hline
+$1$ & $2p$ exactly & $\sim h$\\
+$\log^4p\le L\le p/\log^2p$ & $\sim 2p$ & $\sim h$\\
+$L\ge(1+\epsilon)h$ & $\sim L+h$ & $\sim L+h$\\ \hline
+\end{tabular}
+\end{center}
+Here and below $\epsilon>0$ is fixed. At fixed success probability
+$u\in(0,1)$, the first two rows have target budget
+$p[-\log(1-\sqrt u)/\sqrt u+o(1)]$ and full budget
+$h-p\log(-\log u)+o(p)$. For the last row both budgets are
+$L+h+O_u(p)$ with different continuous limits on the $p$ scale.
+Thus even at $L=2h$ the one-target penalty relative to fresh sampling
+grows logarithmically. Counting full rank in its place can miss this loss.
+
+We give finite laws for every $L$. Our sharp asymptotic ranges leave
+a transition region open. No cryptographic input or timing is used.
+The \src{PROTOCOL.md}{protocol}, \src{proof/Pencil.lean}{Lean proofs}
+and \src{proof/README.md}{proof map} distinguish the checked algebra
+from the written probability and cost arguments.
+
+\input{law}
+\input{controls}
+\input{finite}
+\input{couple}
+\input{giant}
+\input{tail}
+\input{means}
+\input{long}
+\input{cost}
+\input{scope}
+\end{document}
