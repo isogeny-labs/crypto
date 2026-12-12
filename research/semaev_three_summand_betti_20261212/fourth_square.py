@@ -583,35 +583,36 @@ def verify_modular_slices(matrix, prime, parameters, native=None, check_local=Fa
         excluded = b*discriminant*level_product
         parameter_order, nodal_order = EXPECTED_BOUNDARY
         expected = scale*b**(parameter_order-extracted)*discriminant**nodal_order*level_product
+        local_targets = []
         if check_local:
             roots = [int(root) for root, multiplicity in discriminant.roots() if multiplicity == 1]
             if len(roots) != 2 or not all(roots) or not all(level_product(x) for x in (0, *roots)):
                 raise ValueError(f"Slice d={parameter} requires disjoint and split boundary factors.")
-            order, _ = local_determinant_valuation(shifted, prime, 0, parameter)
-            assert order+extracted >= parameter_order, (prime, parameter, order)
-            for root in roots:
-                order, _ = local_determinant_valuation(shifted, prime, root, parameter)
-                assert order >= nodal_order, (prime, parameter, root, order)
+            local_targets = [(0, parameter_order-extracted), *((root, nodal_order) for root in roots)]
+            if native is None:
+                for root, target in local_targets:
+                    order, _ = local_determinant_valuation(shifted, prime, root, parameter)
+                    assert order >= target, (prime, parameter, root, order)
             remaining = max(0, remaining-remaining_boundary_degree())
-            if remaining == 0:
+            if remaining == 0 and native is None:
                 print(f"F{prime}: verified the entire slice d={parameter} by its local orders.", flush=True)
                 continue
         samples = []
         for value in range(prime):
+            if len(samples) == remaining:
+                break
             if excluded(value):
                 samples.append((value, int(expected(value))))
-                if len(samples) == remaining:
-                    break
         assert len(samples) == remaining
         specialized = [[specialize_slice(entry, parameter) for entry in row] for row in shifted]
         if native is not None:
-            packed = array("Q", (prime, len(specialized), len(samples)))
+            packed = array("Q", (prime, len(specialized), len(samples), len(local_targets)))
             for row in specialized:
                 for entry in row:
                     coefficients = list(map(int, entry.coeffs()))
                     packed.append(len(coefficients))
                     packed.extend(coefficients)
-            for point in samples:
+            for point in local_targets+samples:
                 packed.extend(point)
             run([native], input=packed.tobytes(), check=True)
         else:
