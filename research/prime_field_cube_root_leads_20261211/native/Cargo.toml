@@ -1,0 +1,18 @@
+[package]
+name = "prime-field-cube-root-leads"
+version = "0.1.0"
+edition = "2021"
+publish = false
+autobins = false
+
+[workspace]
+
+[lib]
+name = "prime_field_cube_root_leads"
+path = "src/lib.rs"
+
+[[bin]]
+name = "prime-field-cube-root-leads"
+path = "src/main.rs"
+
+[dependencies]

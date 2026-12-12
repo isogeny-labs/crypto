@@ -1,12 +1,18 @@
 # Prime-field cube-root ECDLP: new decomposition-oracle leads
 
-Task T-194, 2026-12-11. Draft tracking PR; the ACTIVE.md line is pending release of a conflicting
-Conductor scope (T-193).
+Task T-194, 2026-12-11. PR #7867.
 
-Goal: derive and test new leads for the prime-field cube-root ECDLP algorithm. The recorded
-binding gap is the m=6 decomposition oracle: the balanced 3+3 MITM engine costs about p^1/2 per
-residual against the p^1/3 envelope. This directory will contain the derived leads, their cost
-models and falsification conditions, and native Rust experiments with exact recovery controls.
+The recorded cube-root lane is blocked by the decomposition oracle: generic balanced 3+3 MITM costs
+about `p^1/2` per residual, while the Kaarelson mirror's counting engine uses a partial-sum DP and a
+lexLeast walk. This study derives new leads and executes the first: an **algebraic Semaev-chain
+counting oracle** with exact prefix constraints, cross-checked against the DP and brute force and
+used in end-to-end toy scalar recovery.
 
-Scope: toy/synthetic prime-field curves only; no deployed target, no unqualified cube-root or rho
-claim; all results [pcc:unverified].
+- `REPORT.md` — the derived leads, S3 quadratic derivation, cost model, measured evidence,
+  falsification conditions, remaining gap, and source receipts.
+- `native/` — standalone Rust crate. `cargo test --release`: 6/6. `cargo run --release`: all hard
+  checks pass; writes `native/runs/raw-result.json` and `native/runs/run-output-20261211.txt`.
+
+Scope: toy/synthetic prime-field curves only; no deployed target, no cube-root or rho claim;
+`[pcc:unverified]` throughout. The general algorithm remains open; the report names the next
+discriminating experiments.
