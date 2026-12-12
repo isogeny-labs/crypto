@@ -919,7 +919,7 @@ f\bar g+g\bar f+g\bar g.
 \]
 The replay checks that this expression vanishes modulo the quartic and the primitive level polynomial. Together with the origin calculation this removes every possible pole in residue seven. The transport product is constant and scalar by cyclic conjugation. Its determinant is one, and the unit Tate cusp gives the positive sign. Prime-to-level lifting specializes the identity at every admissible target. Thus residues seven, sixteen, thirty-one and forty have rank two. [Exact pole replay](order_forty_eight.py)
 
-For the middle residues, use \(E:y^2=x^3+x+18\) over \(\mathbb F_{83}\) and \(R=(7,6)\), whose double has order forty-eight. One regular difference point over the field defined by \(z^{24}+z^2+2\) has identity transport and nonzero derivative in each of residues eight through eleven. This supplies the four simple-jump witnesses for their reflected and dual pairs. At the same target the square maps in base degrees fourteen, seventeen and twenty have full ranks 45, 54 and 63, so the corresponding initial defects vanish on a nonempty characteristic-zero open of the level. [Scalar-fiber replay](order_forty_eight.py) · [Initial square fixtures](extra-fixtures.csv)
+For the middle residues, use \(E:y^2=x^3+x+18\) over \(\mathbb F_{83}\) and \(R=(7,6)\), whose double has order forty-eight. One regular difference point over the field defined by \(z^{24}+z^2+2\) has identity transport and nonzero derivative in each of residues eight through eleven. This supplies the four simple-jump witnesses for their reflected and dual pairs. At the same target the square maps in base degrees fourteen, seventeen, twenty and twenty-three have full ranks 45, 54, 63 and 72, so the corresponding initial defects vanish on a nonempty characteristic-zero open of the level. [Scalar-fiber replay](order_forty_eight.py) · [Initial square fixtures](extra-fixtures.csv)
 
 
 In residues nine and ten, the origin pole numerators are nonzero at every admissible level point. After the unit parameter factor \(b\) is removed, their resultants with the primitive level polynomial are, up to sign,
@@ -929,3 +929,19 @@ In residues nine and ten, the origin pole numerators are nonzero at every admiss
 2^{1024}b^{84}(b-1)^{1368},
 \]
 respectively. These formulas follow from exact interpolation of the individual factor resultants, or direct exact computation for the linear factors. The normalization has \(b\ne0,1\), so these are genuine poles. They rule out scalar transport in the two residues and their companions fourteen and thirteen. [Middle pole replay](order_forty_eight.py)
+
+
+The fourth square check gives \(\delta_7=0\) on the generic characteristic-zero level. The rank-two paired-degree bound then makes \(\mathcal E_7=\mathcal O(-1)^2\) and \(\mathcal E_{40}=\mathcal O^2\) there. The half-period construction gives \(\mathcal O\oplus\mathcal O(-1)\) for \(\mathcal E_{16}\) and \(\mathcal E_{31}\). Thus the generic defects in residues \(7,16,31,40\) at index \(48k+j\) are \(2k,2k+1,2k+1,2k+2\), respectively. Both exact cancellations also hold in residue six. For this larger odd-half calculation, the replay separates the reduced quartic expression into its four coefficients in \(s\) and checks each quotient by the level polynomial in \(a,b\). The transport identity follows by the same scalar argument. Since the base-degree-twenty square map has full rank, the generic defects in residues \(6,17,30,41\) at index \(48k+j\) are \(2k,2k+1,2k+1,2k+2\), respectively.
+
+### Torsion factors of near-center pole numerators
+
+Let \(N=2h\) with \(h\) even, and place the center at \([h-d]\alpha\) for \(d=2m+1\in\{1,3,5,7\}\). Assume \(h>\max(2,6m)\). Write \(T=[h]\alpha\) and normalize \(x(T)=0\), \(x(\alpha)=1\). The \(d-1\) steps on one half of the origin path use offsets \(d-1,\ldots,1\). Their abscissae are \(b/x([i]\alpha)\) and \(x([2i]\alpha)\), and the center has abscissa \(b/x([d]\alpha)\). Thus the pole numerator depends only on \(d\) and the normalized curve, and the calculation can be reused across levels.
+
+The replay factors this numerator over the integers. Apart from \(b\), every irreducible factor divides a numerator of one of the following equations:
+\[
+x([3k]\alpha)^2=b\quad(1\le k\le m),\qquad
+x([m+1]\alpha)=x([m]\alpha)\quad(m>0).
+\]
+For \(d=3\) it also uses \(x([2]\alpha)=b\). The integer content has only the prime factors two and three. The first equation forces \([6k]\alpha=T\), since translation by \(T\) sends a nonzero abscissa \(x\) to \(b/x\). The second forces \([2m+1]\alpha=O\), and the extra equation forces the marked point to have order at most six. These are excluded by \(h>\max(2,6m)\). The regular arc weights are units: the indices at the doubled abscissae are even and the center index is odd, and the undoubled indices occur strictly between the center and \(T\). Thus the pole numerator survives every admissible specialization.
+
+At doubled order forty-eight the four distances give residues eight through eleven, and reflection gives twelve through fifteen. This proves a genuine pole in all eight residues. At any of these levels where the trace is two, the nonidentity transport has a one-dimensional fixed space. [Exact torsion-factor replay](even_middle.py)

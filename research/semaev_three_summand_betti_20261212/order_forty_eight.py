@@ -9,8 +9,7 @@ from doubled_thirty_six import (
     A, B, CUBIC, G, ONE, QUARTIC, RING, S, ZERO, add, constant, divide,
     fraction, multiple, multiply, path, square, subtract, weight,
 )
-from first_square import prime_to_six
-from order_forty_two_jump import verify_resultant_by_interpolation
+from even_middle import verify_distance
 from transport import regular_scalar_derivative
 
 
@@ -53,12 +52,15 @@ def reflect(polynomial):
     return RING.from_dict({(3-i, j, k+i): int(value) for (i, j, k), value in polynomial.terms()})
 
 
-def verify_poles(residue):
+def verify_origin(residue):
     center = divide(constant(B), multiple(23-2*residue)[0])
-    level = primitive_level()
-    assert not origin_coefficient(residue, center) % level
+    assert not origin_coefficient(residue, center) % primitive_level()
     print(f"Verified origin pole cancellation in residue {residue}.", flush=True)
 
+
+def verify_poles(residue):
+    verify_origin(residue)
+    center = divide(constant(B), multiple(23-2*residue)[0])
     def odd_weight(offset):
         numerator, denominator = weight(odd_abscissa(offset),
                                         divide(constant(B), multiple(1+2*offset)[0]), center)
@@ -67,8 +69,17 @@ def verify_poles(residue):
     first, second = path((odd_weight(offset) for offset in range(10-residue, -1, -1)),
                          -ONE, ONE, QUARTIC)
     # The central vertex may be unmatched or matched along one of its two edges.
-    criterion = (first*reflect(second) + second*reflect(first) + second*reflect(second)) % QUARTIC
-    assert not criterion % level
+    total = first+second
+    criterion = (total*reflect(total)-first*reflect(first)) % QUARTIC
+    components = [{}, {}, {}, {}]
+    for (i, j, k), coefficient in criterion.terms():
+        components[i][0, j, k] = int(coefficient)
+    level = primitive_level()
+    for terms in components:
+        coefficient = RING.from_dict(terms)
+        if coefficient:
+            quotient = coefficient / level
+            assert quotient*level == coefficient
     print(f"Verified the odd-half paths in residue {residue}.", flush=True)
 
 
@@ -85,23 +96,7 @@ def verify_scalar_jumps():
 
 
 def verify_middle_poles(residue):
-    center = divide(constant(B), multiple(23-2*residue)[0])
-    level = primitive_level()
-    content, factors = origin_coefficient(residue, center).factor()
-    assert prime_to_six(content) == 1
-    expected = {4: (2**512, 42, 684)}
-    if residue == 9:
-        expected.update({3: (2**384, 25, 512), 16: (2**2048, 168, 2736)})
-    for factor, _ in factors:
-        degree = factor.degrees()[1]
-        if degree == 0:
-            assert factor in (B, -B)
-        elif degree == 1 and residue == 10:
-            resultant = factor.resultant(level, 1)
-            boundary = 2**128*(B-1)**171
-            assert resultant in (boundary, -boundary, B**21*boundary, -B**21*boundary)
-        else:
-            verify_resultant_by_interpolation(factor, level, expected[degree])
+    verify_distance(23-2*residue)
     print(f"Verified the genuine origin pole in residue {residue}.", flush=True)
 
 
@@ -109,13 +104,19 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--residue", type=int, choices=(4, 5, 6, 7), nargs="+", default=(7,))
+    modes.add_argument("--origin-only", type=int, choices=(4, 5, 6, 7), nargs="+")
     modes.add_argument("--scalar-only", action="store_true")
-    modes.add_argument("--middle", type=int, choices=(9, 10), nargs="+")
+    modes.add_argument("--middle", type=int, choices=(8, 9, 10, 11), nargs="+")
     args = parser.parse_args()
-    if args.middle:
+    if args.origin_only:
+        for residue in args.origin_only:
+            verify_origin(residue)
+    elif args.middle:
         for residue in args.middle:
             verify_middle_poles(residue)
-    elif not args.scalar_only:
+    elif args.scalar_only:
+        verify_scalar_jumps()
+    else:
         for residue in args.residue:
             verify_poles(residue)
-    verify_scalar_jumps()
+        verify_scalar_jumps()
