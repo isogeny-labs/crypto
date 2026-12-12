@@ -1,0 +1,47 @@
+\page{03}
+\head{3. Three controls and a contrasting form of reuse}
+For fixed $b$ the target is attainable exactly for $s+t=b$. Then
+$T$ is geometric with mean $p$. Otherwise $T=\infty$. Always
+$F=\infty$ and expected prefix rank after $m$ draws is
+$r[1-(1-1/p)^m]$ by linearity on distinct edges.
+
+For a fresh fair choice between two fixed distinct coefficients, every
+path edge costs one coupon of probability $1/(2p)$ per attempt.
+Let $d$ be path distance between $s,t$. With $H_d=\sum_{i=1}^d1/i$,
+\[
+ \Pp(T\le m)=\sum_{j=0}^d(-1)^j\binom dj(1-j/(2p))^m,\qquad
+ \E T=2pH_d.
+\]
+Use inclusion-exclusion on missing edges and sum the geometric waits
+for successive new coupons. Replace $d$ by $p-1$ for $F$. Expected
+rank is $(p-1)[1-(1-1/(2p))^m]$. Thus even at the same valid rate,
+the chosen endpoints matter. Adjacent and opposite end labels give
+different orders of work.
+
+For fresh uniform $b$, call rank after $m$ attempts $R_m$. By symmetry
+the expected probability that a uniform edge crosses components equals
+$\Pp(T>m)$. The next independent draw therefore gives
+\[
+ \E R_m=q\sum_{i=0}^{m-1}\Pp(T>i),\qquad
+ \E T=(p-1)/q=2p .
+\]
+The first formula sums rank increments, and the second follows since
+each pair eventually occurs. This is the identity of
+\href{https://github.com/isogeny-labs/crypto/pull/7905}{the earlier incidence study}.
+A repeated pencil need not satisfy its fresh-draw premise.
+
+\head{The repeated-pair control}
+We credit the \href{https://github.com/isogeny-labs/crypto/pull/7905\#issuecomment-7645290361}{written review of that study}
+for the following distinct model. Draw one uniform pair per block and
+emit it at every success of independent Bernoulli $q$ trials. A complete
+block contributes one effective opportunity of probability
+$Q=1-(1-q)^L$. For $B$ blocks and $j<L$ extra draws the number of
+productive blocks is a binomial $(B,Q)$ plus an independent Bernoulli
+$1-(1-q)^j$. Conditional on that count their pairs are independent
+uniform draws. Thus the successful block index has mean $(p-1)/Q$.
+The first acceptance inside it has conditional mean
+$1/q-L(1-q)^L/Q$ by the finite geometric sum, independent of the
+chosen pair given success. Adding the preceding complete blocks gives
+$\E T=1/q+L(p-2)/Q$. In contrast, a pencil block can earn $r$
+different edges. For $p\ge5$ two draws from one pencil have positive
+probability of two disjoint edges, impossible under pair reuse.

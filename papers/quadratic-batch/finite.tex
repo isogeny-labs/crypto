@@ -1,0 +1,43 @@
+\page{04}
+\head{4. Finite laws and bounds for arbitrary block lengths}
+Use the partition of the $p$ labels into graph components. Let $P_b$
+be the transition matrix applying a uniformly sampled constant at
+coefficient $b$. For each matching edge give weight $1/p$ to merging
+its endpoint blocks (possibly the same block). Put the remaining
+$1-r/p$ on no change. Add contributions to the same transition.
+With row distributions define
+\[
+ A_j=p^{-1}\sum_{b\in\F} P_b^j,\qquad
+ \nu_{BL+j}=\nu_0 A_L^B A_j,\quad 0\le j<L,
+\]
+where $\nu_0$ is concentrated on singletons. Conditioning on each
+independent pencil proves the formula. Sum its mass on separated
+endpoints or on partitions with more than one part for the respective
+tails. Averaging $p-C$ gives expected rank. Quantiles are first budgets
+with the required mass. Sum tails for means, or restrict $A_L$ to
+unfinished states and use its geometric resolvent against the sum of
+within-block unfinished probabilities for $0\le j<L$.
+
+\head{A uniform geometric bound}
+Write $\theta=1-(1-1/p)^L$. In a given partition, for each component
+of size at most $p/2$ designate one label. Its reflection under the
+next random $b$ is uniform, hence outside with probability at least
+one half. Conditional on this, the corresponding edge appears with
+probability $\theta$. Every component thus touched merges with at
+least one other component. Merging $k\ge2$ old components decreases
+their count by $k-1\ge k/2$. There are at least $C-1$ small components.
+No independence between their touches is needed. Therefore
+\[
+ \Pp(F>BL)\le\E(C_{BL}-1)\le(p-1)(1-\theta/4)^B.
+\]
+This justifies the resolvent and gives $\E F=O((p+L)\log p)$ by
+summing the minimum of one and this bound and using
+$\theta\ge1-e^{-L/p}$. It also bounds $T$.
+
+At every attempt the probability of an edge incident to $s$ is at
+most $1/p$ conditional on the entire coefficient schedule. Thus
+$\Pp(T>m)\ge(1-1/p)^m$. Also $\Pp(T>L)\ge1-1/p$ since the first
+matching alone requires $b=s+t$. Together they give
+$\E T=\Omega(p+L)$ and the same lower order at fixed confidence
+as $p$ grows. The finite formula retains partial blocks regardless
+of whether these bounds meet.

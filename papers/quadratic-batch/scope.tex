@@ -1,0 +1,54 @@
+\page{11}
+\head{11. Transfer, limitations and checks}
+Under matched success the synthetic pencil gives a source of actual
+rows for the incidence problem of
+\href{https://github.com/isogeny-labs/crypto/pull/7905}{the prior study}.
+The source is independent and uniform for $L=1$. In the intermediate
+range §§5--8 give separate proofs even though the fresh-draw argument
+fails. At long reuse the law changes substantially. On identical
+receipts a cheaper representation cannot reduce the number of candidates
+needed for feasibility.
+
+If optional algebra is proposed in a comparison, write $H_i$ for
+all other expected work at the respective matched-success caps,
+including draw costs. For a fixed extra price $v_i$ on each valid
+row, total expected work is $H_i+m_i qv_i$. Saving a factor $s>1$
+with arm one requires and suffices that
+\[
+ m_0qv_0-s m_1qv_1\ge sH_1-H_0 .
+\]
+This uses only linearity for the price, not for target feasibility.
+For example at $L=2h$, a lower extra price on every valid row may
+still lose to fresh direct access, since just the required draw work
+grows by a logarithmic factor when $g$ is common. The direct procedure
+does not require the
+\href{https://github.com/isogeny-labs/crypto/pull/7865}{earlier Hilbert kernel}.
+No cost exponent from that calculation can be credited here as a
+necessary stage.
+
+\head{Checks against stronger readings}
+\begin{itemize}
+\item A target equal to a first matching edge is possible with probability
+$1/p$ in a uniform block. It has not been removed from the laws.
+Equal successive coefficients remain possible even at very long $L$.
+\item At $p=3$ a pencil has only one possible pair. Under random blocks
+the repeated-pair control then gives the exact block graph law. This
+prevents a strict distinction for every odd prime.
+\item The finite partition calculation covers all block lengths.
+We do not interpolate the sharp laws to every smaller block length
+or across the gap between $p/\log^2p$ and $(1+\epsilon)p\log p$.
+In particular at $L=p\log p$ the probability of an incomplete first
+matching need not vanish.
+\item A polynomial receipt certifies an incidence difference by the
+definition of this synthetic problem. There is no proof here that it
+certifies an external relation, yields a cryptographic output or
+improves on a generic discrete-logarithm algorithm.
+\end{itemize}
+
+\small
+\textbf{Background.} A. Frieze and M. Karoński,
+\href{https://www.math.cmu.edu/~af1p/BOOK.pdf}{\emph{Introduction to Random Graphs}},
+August 2026 version, Theorem 4.1, for the ordinary connectivity
+benchmark. The conditional graph, coefficient mixing and stopping laws
+above are derived for the specified polynomial experiment. No random
+trials or performance observations enter the proofs.

@@ -1,0 +1,51 @@
+\page{10}
+\head{10. A complete comparison on polynomial inputs}
+An external sequential source provides exact uniform field draws at
+$g\ge1$ units each and immutable coefficient receipts. Charge one
+unit per word access, check, branch, index or field operation. A word
+holds a field element, index or address at the given horizon. This
+model prices exact sampling externally and makes no bit-cost claim.
+The direct procedure reads a deterministic budget $m$ even on failures.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{ll}
+\hline
+Stage & Charge for the random block model\\ \hline
+Draws & $g(m+\lceil m/L\rceil)$, constants and coefficients\\
+Setup & $O(p)$ table, graph heads, parents, queue and check vector\\
+Receipt and extraction & $O(m)$ records, status checks, roots and reversals\\
+Graph and search & $O(m+p)$ storage writes, queue and arc accesses\\
+Certificate & $O(p)$ original reads, root tests, field updates and comparison\\ \hline
+\end{tabular}
+\end{center}
+Initialize $p$ empty slots. For each $y\in\F$ store $y$ at index
+$y^2$. Compute $1/2$ once. Check indices, coefficient ranges and block
+consistency. Look up $b^2-4c$, rejecting zero or an empty slot.
+Recover $(b\pm y)/2$, order the endpoints and recheck sum and product.
+Keep both arcs with receipt index and sign. Breadth-first search from
+$s$ records parent arcs. Require all labels visited in the full arm.
+On success trace a simple path, independently reread the selected
+receipts, verify their indices, roots and orientation, accumulate signed
+differences and compare every entry with $e_s-e_t$. No general matrix
+elimination is necessary. Failure still incurs the prefix and search
+cost. Peak space including receipts is $O(p+m)$ words.
+
+A paired control discovers an affine normalization from the first
+two distinct label values in root order of arrival, using identity
+if unavailable. Map them to zero and one. For $x'=ux+v$, transform
+$(b,c)$ to $(ub+2v,u^2c+uvb+v^2)$, also moving the target.
+Check the inverse, reverse signs as necessary and verify on original
+receipts. Charge a full extra pass and $O(p+m)$ work. This preserves
+each prefix test. Independent streams compare distributions only.
+
+No procedure with access to at most $m$ receipts can beat the prefix
+feasibility probability. At fixed confidence the necessary budget is
+$\Omega(p)$, so $\Theta(gm+p)$ direct cost matches the unavoidable
+draw order at the optimal cap. In particular the fresh arm pays for
+two draws per attempt, and reusing $b$ can save that constant even
+without a change in relation yield. For expected work until success,
+doubling checkpoints starting at $p$ and retaining receipts costs
+$O(g(p+\E T))$ by geometric summation, against $g\E T$ necessary.
+The full comparison uses $F$ instead. A known fixed coefficient is
+free, and a fair two-way selection needs a priced independent bit.

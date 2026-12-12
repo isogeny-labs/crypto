@@ -1,0 +1,51 @@
+\page{07}
+\head{7. Full rank and moving confidence}
+Keep the range of §5, and condition on a good list in either sandwich.
+For $x\to\infty$, $x=O(\log p)$, the probability that a given vertex
+is isolated is $e^{-z(1-D_{ii})}\sim e^{-x}$ uniformly. For any fixed
+$j$ vertices the joint probability is
+$\exp[-z(j-O(j^2\max D_{ij}))]\sim e^{-jx}$, since loops are excluded
+and internal edges counted only once. Here the error in the exponent
+is $o(1)$, which is why we controlled the largest entry separately.
+
+For a given vertex the probability of a component of size $k$,
+$2\le k\le p/2$, is at most
+\[
+ \frac{k^{k-2}}{(k-1)!}\,z^{k-1}
+ \exp[-zk(1-k/p-\delta)].
+\]
+Indeed, condition on the vertex set and require absence across its cut
+using §5. Sum over spanning trees on $k$ labelled positions with the
+specified root at position one. Each edge is present with probability
+at most its mean. Extending the sum over distinct vertex assignments
+to all assignments allows leaf summation by the row sums of $D$.
+The factor $(k-1)!$ removes the ordering. The tree count follows
+from the Prüfer code of successive neighbors of the least leaf, decoded
+by attaching the least label absent from the remaining word.
+
+For $k\le p/4$ the exponential rate per vertex is at least $2z/3$
+eventually. For larger $k$ use $z/3$. The factorial bound
+$j!\ge(j/e)^j$ bounds the remaining factor by $(e^2 z)^k$ for
+$z\ge1$. Summing the resulting two geometric series starting at two
+and above $p/4$ gives $o(e^{-x})$. All estimates hold uniformly on
+good lists and their exceptional probabilities are negligible even
+relative to $e^{-x}$.
+
+At $x=\log p+y+o(1)$, for fixed $y$, the expected binomial moments
+of order $j$ of the isolate count tend to $e^{-jy}/j!$.
+Even and odd inclusion-exclusion sums therefore squeeze the probability
+of no isolates to $\exp(-e^{-y})$. The probability of any component
+of size two through $p/2$ is $o(1)$ by the union bound. Both bounding
+graphs give the same limit, proving the full quantile.
+
+For target failure one endpoint must be in a component of size at
+most $p/2$. Either endpoint isolated suffices. The intersection of
+these isolation events is $O(e^{-2x})$. Similarly use all $p$ vertices
+for full rank. In both sandwiches this gives
+\[
+ \Pp(T>m)\sim 2e^{-x},\qquad
+ \Pp(F>m)\sim pe^{-x}\quad\text{when }pe^{-x}\to0
+\]
+with the extra condition only for $F$. For failure $p^{-a}$ at fixed
+$a>0$, the two budgets divided by $p$ are $a\log p+\log 2+o(1)$
+and $(1+a)\log p+o(1)$ by shifting either threshold by $\pm\epsilon$.

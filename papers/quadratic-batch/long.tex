@@ -1,0 +1,45 @@
+\page{09}
+\head{9. Long batches and the second pencil}
+Let $L\ge(1+\epsilon)h$. The probability the first matching is
+incomplete is at most $r e^{-L/p}$. The next coefficient repeats
+with probability $1/p$. When the coefficients differ, consider the
+ideal prefix with the entire first matching present. At time
+$L+j$ the true and ideal tests differ in probability by at most
+$r e^{-L/p}+1/p$. This comparison does not condition the two
+coefficients on a favorable target or on a successful collection.
+
+Given distinct coefficients the path of §2 has the two endpoints
+$s,t$ in uniformly random distinct positions. Indeed affine maps
+$x\mapsto ux+v$ with $u\ne0$ act on coefficients by $b\mapsto ub+2v$,
+regularly on ordered distinct coefficient pairs. Orient each path
+from the fixed point of the first reflection. Applying the uniform
+map to a reference path makes inverse images of $s,t$ uniform
+distinct. The number $D$ of second edges between them differs from
+half the position distance by at most one. Thus $D/p$ tends in law
+to $|U-V|/2$ for independent uniform $U,V$ on $[0,1]$.
+
+For any required $d$ second edges, the probability all have appeared
+by $j$ further draws is
+$\sum_{i=0}^d(-1)^i\binom di(1-i/p)^j$. Use $d=D$ for the target
+and $d=r$ for full rank. At $j=\lfloor h+yp\rfloor$ each fixed
+unsigned term tends, if $d/p\to w$, to $w^i e^{-iy}/i!$.
+The terms are bounded by $e^{i(1-y)}/i!$ and the fixed-order
+approximation is uniform over $d\le r$. Consequently
+\[
+ \begin{aligned}
+ \Pp(T\le L+j)&\to \int_0^1 2(1-z)\exp(-ze^{-y}/2)\,dz,\\
+ \Pp(F\le L+j)&\to \exp(-e^{-y}/2).
+ \end{aligned}
+\]
+These continuous strictly increasing laws give the quantiles in §1.
+The ideal rank at this time is $r$ plus the number of distinct second
+edges. Its expectation is $r[2-(1-1/p)^j]$ with error at most
+$p(r e^{-L/p}+1/p)$ for the real rank.
+
+For the means group the real stream into independent pairs of blocks.
+The chance of a group failing to connect everything is at most
+$\beta=1/p+2r e^{-L/p}=o(1)$. Hence
+$\Pp(F>2kL)\le\beta^k$. Together with the two limiting laws this
+gives uniform integrability and convergence of both times divided by
+$L+h$ to one in mean. This argument allows arbitrarily long blocks.
+It does not assert an additive $o(p)$ error in the means.

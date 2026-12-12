@@ -1,0 +1,53 @@
+\page{06}
+\head{6. One target in the intermediate regime}
+Suppose $m/p\to x>0$. Conditional on any list satisfying §5,
+explore the component of one vertex in the independent Poisson graph.
+Until $K$ vertices are discovered, for fixed $K$, the total mean
+from the current vertex to undiscovered vertices is
+$z(1-O(K\max D_{ij}))$. These edges have not been exposed.
+The probability of two or more arrivals on any such edge in that
+step is at most $\sum_j w_{ij}^2/2=o(1)$. Stop immediately on
+discovering $K$ vertices. Consequently the chance of reaching $K$
+converges uniformly to $a_K(x)$, the chance a branching process
+starting from one individual with independent Poisson $x$ offspring
+has total progeny at least $K$. This follows by coupling at most
+$K$ steps, adding independent Poisson differences of the means.
+
+The fraction in components of size at least $K$ converges in
+probability to $a_K(x)$. For the second moment take two uniform
+roots and stop the first exploration exactly at the cutoff or
+exhaustion, testing edges one at a time. The second root lies in
+the discovered set with probability at most $K/p$. Off that set
+all internal edges are untested. The second exploration can hit the
+first set via untested edges with probability at most
+$K^2 z\max D_{ij}$, and all previously tested crossing edges are
+absent. This proves convergence of the second moment to the square.
+
+As $K$ grows, $a_K(x)$ decreases to the survival probability $\rho(x)$.
+Iterating the offspring generating function from zero counts extinction
+by successive generations, so $1-\rho$ is the least fixed point of
+$u=e^{-x(1-u)}$. By convexity $\rho=0$ for $x\le1$, and above one
+the positive solution satisfies $x=-\log(1-\rho)/\rho$, continuous
+and strictly increasing as a function of $\rho$.
+
+\head{Joining the large pieces}
+For $x>1$ use first the counts of mean $(x-\tau)D_{ij}$ with
+$0<\tau<x-1$. Reserve independent counts of remaining mean at least
+$(\tau/2)D_{ij}$. Among components of size at least $K$, each split
+into two groups both of size at least $\alpha p$ has probability at
+most $\exp(-\tau\alpha^2 p/4)$ of no reserved edge across it by §5.
+There are at most $2^{p/K}$ splits. Choose $K$ large after fixing
+$\tau,\alpha$. If their total size exceeds $3\alpha p$, one joined
+component must contain all but at most $\alpha p$ of these vertices.
+Otherwise a split exists, by accumulating pieces smaller than
+$\alpha p$ if needed.
+
+Let $\alpha,\tau$ decrease and use the first count at intensity $z$
+as an upper bound, taking $K$ arbitrarily large. The largest size
+divided by $p$ tends in probability to $\rho(x)$ and the second to
+zero, also for $x\le1$ by that upper bound. The sandwich transfers
+the largest size and total fraction above each fixed cutoff.
+Unconditionally affine relabelling preserves the law and is transitive
+on ordered distinct pairs. Thus $\Pp(T\le m)$ is the expected fraction
+of connected pairs, tending to $\rho(x)^2$. This proves the target
+quantile in §1.
