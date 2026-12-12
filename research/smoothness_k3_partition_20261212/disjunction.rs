@@ -52,9 +52,12 @@ pub(super) fn check(
     live: &BTreeSet<usize>,
     threshold: usize,
     zero: &[bool],
+    fixed_set: &[usize],
 ) {
+    let repair = threshold == 0;
+    assert_eq!(repair, !fixed_set.is_empty());
     let prefix = format!("{threshold}-");
-    let budget = 26;
+    let budget = if repair { 31 } else { 26 };
     let pairs = &rows[276];
     let mut proofs = BTreeMap::<(usize, usize), BTreeMap<Path, (usize, i64, i64, i64)>>::new();
     let mut catalog = std::fs::File::create(format!("{d}/{prefix}packing.tsv")).unwrap();
@@ -77,8 +80,14 @@ pub(super) fn check(
         let coefficient = i64::from(head.next().unwrap().parse::<i32>().unwrap());
         assert!(k == 4 || coefficient >= 0);
 
-        assert_eq!(num(head.next().unwrap()), threshold);
-        let gamma = i64::from(head.next().unwrap().parse::<u32>().unwrap());
+        if !repair {
+            assert_eq!(num(head.next().unwrap()), threshold);
+        }
+        let gamma = if repair {
+            0
+        } else {
+            i64::from(head.next().unwrap().parse::<u32>().unwrap())
+        };
         let path = head.map(|s| s.parse::<i32>().unwrap()).collect::<Path>();
         assert!(path.len() <= 24);
         let mut assigned = BTreeSet::new();
@@ -167,6 +176,16 @@ pub(super) fn check(
         assert!(raw_cap > 0);
         let mut hits = 0;
         for (t, &(a, b)) in pairs.iter().enumerate() {
+            if repair
+                && !fixed_set
+                    .iter()
+                    .copied()
+                    .filter(|&j| j != a && j != b)
+                    .map(|j| j as i32)
+                    .eq(path.iter().copied())
+            {
+                continue;
+            }
             if !eligible(a) || !eligible(b) || assigned.contains(&a) || assigned.contains(&b) {
                 continue;
             }
@@ -221,8 +240,17 @@ pub(super) fn check(
             let paths = proofs
                 .get(&(k, t))
                 .unwrap_or_else(|| panic!("uncovered case {k} pair {t}"));
-            let chosen = partition(&paths.keys().map(|p| p.as_slice()).collect::<Vec<_>>())
-                .unwrap_or_else(|| panic!("incomplete case {k} pair {t}"));
+            let chosen = if repair {
+                vec![fixed_set
+                    .iter()
+                    .copied()
+                    .filter(|&j| j != a && j != b)
+                    .map(|j| j as i32)
+                    .collect::<Vec<_>>()]
+            } else {
+                partition(&paths.keys().map(|p| p.as_slice()).collect::<Vec<_>>())
+                    .unwrap_or_else(|| panic!("incomplete case {k} pair {t}"))
+            };
             for p in chosen {
                 let (id, rem, margin, raw_margin) = &paths[&p];
                 raw_pass += usize::from(*raw_margin > 0);
@@ -246,6 +274,13 @@ pub(super) fn check(
     println!(
         "PACKING proofs={files} terms={terms} triples={triples} checks={checks} loads={loads}"
     );
+    if repair {
+        println!(
+            "RETAINED classes={} leaves={leaves} min_margin={gap} minimum=34",
+            fixed_set.len()
+        );
+        return;
+    }
     println!(
         "SPLIT pairs=176 cases=352 inactive={impossible} leaves={leaves} min_margin={gap} excluded={threshold} budget=28"
     );

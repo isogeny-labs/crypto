@@ -1,5 +1,6 @@
 //! Independent verifier. Every charged constraint must hit every original support.
 mod disjunction;
+mod repairs;
 #[path = "../smoothness_k3_joint_20261212/subsets.rs"]
 mod subsets;
 use std::collections::BTreeSet;
@@ -99,8 +100,10 @@ fn main() {
     }
     assert_eq!(zero.iter().filter(|&&v| v).count(), 8640);
     for threshold in [12, 23] {
-        disjunction::check(&d, &rows, &universe, &live, threshold, &zero);
+        disjunction::check(&d, &rows, &universe, &live, threshold, &zero, &[]);
     }
+    let core = repairs::check(&d, &rows, &zero);
+    disjunction::check(&d, &rows, &universe, &live, 0, &zero, &core);
 }
 #[cfg(test)]
 mod tests {

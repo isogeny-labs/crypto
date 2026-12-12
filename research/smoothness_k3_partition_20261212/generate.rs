@@ -21,6 +21,7 @@ fn cases() -> Vec<Vec<[usize; 2]>> {
         .collect()
 }
 use std::ffi::{c_char, c_void};
+
 type H = *mut c_void;
 #[link(name = "highs")]
 extern "C" {
@@ -224,13 +225,13 @@ impl LP {
             })
             .collect()
     }
-    unsafe fn trim(&mut self, y: &[f64]) {
+    unsafe fn trim(&mut self, y: &[f64], keep: usize) {
         let n = self.rows.len();
         if n < 2450 {
             return;
         }
         let mut m = (0..n)
-            .map(|i| (i >= 3 && i + 250 < n && y[i].abs() < 1e-9) as i32)
+            .map(|i| (i >= keep && i + 250 < n && y[i].abs() < 1e-9) as i32)
             .collect::<Vec<_>>();
         let mut i = 0;
         self.rows.retain(|_| {
@@ -413,53 +414,48 @@ unsafe fn solve() {
         mode == 2,
     );
     let threshold = std::env::args().nth(4).unwrap().parse::<u8>().unwrap();
-    let marked = |j: usize| g[j] != 0;
-    let mut co = (START..N)
-        .filter(|&j| marked(j))
-        .map(|j| (j, 1))
-        .collect::<Vec<_>>();
-    for (j, &[a, b]) in pairs.iter().enumerate() {
-        let t = marked(a) as u8 + marked(b) as u8;
-        if t > 0 {
-            co.push((N + j, t));
+    let repair = threshold == 0;
+    let budget = if repair { 31 } else { 26 };
+    let target = budget as f64 + 0.00005;
+    if !repair {
+        let marked = |j: usize| g[j] != 0;
+        let mut co = (START..N)
+            .filter(|&j| marked(j))
+            .map(|j| (j, 1))
+            .collect::<Vec<_>>();
+        for (j, &[a, b]) in pairs.iter().enumerate() {
+            let t = marked(a) as u8 + marked(b) as u8;
+            if t > 0 {
+                co.push((N + j, t));
+            }
         }
-    }
-    if threshold < 16 {
-        lp.add(
-            vec![Cut {
-                parts: vec![],
-                b: threshold,
-                co,
-            }],
-            false,
-        );
-    } else {
-        // Limit the complementary count. A priced slack column keeps restricted
-        // models feasible. No slack variable appears in the integer replay.
-        lp.add(
-            vec![Cut {
-                parts: vec![],
-                b: 28 - threshold,
-                co,
-            }],
-            false,
-        );
-        Highs_changeRowBounds(lp.h, 2, -1e30, (28 - threshold) as f64);
-        assert_eq!(
-            Highs_addCols(
-                lp.h,
-                1,
-                &(if mode == 2 { 4. } else { 1. }),
-                &0.,
-                &1e30,
-                1,
-                &0,
-                &2,
-                &(-1.)
-            ),
-            0
-        );
-        lp.cols.push(0);
+        if threshold < 16 {
+            lp.add(
+                vec![Cut {
+                    parts: vec![],
+                    b: threshold,
+                    co,
+                }],
+                false,
+            );
+        } else {
+            // Limit the complementary count. A priced slack column keeps restricted
+            // models feasible. No slack variable appears in the integer replay.
+            lp.add(
+                vec![Cut {
+                    parts: vec![],
+                    b: 28 - threshold,
+                    co,
+                }],
+                false,
+            );
+            Highs_changeRowBounds(lp.h, 2, -1e30, (28 - threshold) as f64);
+            assert_eq!(
+                Highs_addCols(lp.h, 1, &1., &0., &1e30, 1, &0, &2, &(-1.)),
+                0
+            );
+            lp.cols.push(0);
+        }
     }
     let rs = lp.cuts(
         rows.into_iter()
@@ -474,7 +470,31 @@ unsafe fn solve() {
         .step_by(stride)
         .filter(|&q| valid(q))
         .collect::<std::collections::BTreeSet<_>>();
-    let mut todo = vec![(open.iter().copied().collect::<Vec<_>>(), Vec::<i32>::new())];
+    let mut todo = vec![];
+    let mut common = Vec::<usize>::new();
+    if repair {
+        common = std::fs::read_to_string("retained")
+            .unwrap()
+            .split_whitespace()
+            .map(|s| s.parse().unwrap())
+            .collect();
+        lp.extend(&common);
+        let mut groups = std::collections::BTreeMap::new();
+        for &q in &open {
+            let fixed = common
+                .iter()
+                .copied()
+                .filter(|j| !pairs[q].contains(j))
+                .map(|j| j as i32)
+                .collect::<Vec<_>>();
+            groups.entry(fixed).or_insert(vec![]).push(q);
+        }
+        for (p, b) in groups {
+            todo.push((b, p));
+        }
+    } else {
+        todo.push((open.iter().copied().collect::<Vec<_>>(), Vec::<i32>::new()));
+    }
     let mut serial = 0;
     let mut previous = Vec::<i32>::new();
     let mut epoch = 0;
@@ -511,28 +531,31 @@ unsafe fn solve() {
                 missing.len(),
                 now.elapsed().as_millis()
             );
-            if obj > 26.00005 && missing.is_empty() {
+            if obj > target && missing.is_empty() {
                 let coeff = (y[1] * 1e7).round() as i64;
                 assert!(mode == 2 || coeff >= 0);
                 let mut charge = vec![0i64; K];
                 let mut value = 0;
-                let gamma = (y[2] * if threshold < 16 { 1e7 } else { -1e7 }).round() as i64;
-                assert!(gamma >= 0);
-                let mut cert = format!("{mode} {coeff} {threshold} {gamma}");
+                let mut cert = format!("{mode} {coeff}");
+                if !repair {
+                    let gamma = (y[2] * if threshold < 16 { 1e7 } else { -1e7 }).round() as i64;
+                    assert!(gamma >= 0);
+                    cert += &format!(" {threshold} {gamma}");
+                }
                 for &v in &path {
                     cert += &format!(" {v}");
                 }
                 cert.push('\n');
                 for (t, (r, &w)) in lp.rows.iter().zip(&y).enumerate().skip(1) {
                     let w = (w * 1e7).round() as i64;
-                    if w == 0 || t >= 3 && w < 0 {
+                    if w == 0 || t >= if repair { 2 } else { 3 } && w < 0 {
                         continue;
                     }
                     value += w * r.b as i64;
                     for &(j, u) in &r.co {
                         charge[j] += w * u as i64;
                     }
-                    if t <= 2 {
+                    if t == 1 || !repair && t == 2 {
                         continue;
                     }
                     cert += &format!("{w}");
@@ -554,7 +577,7 @@ unsafe fn solve() {
                     }
                     cert.push('\n');
                 }
-                let mut rem = 26;
+                let mut rem = budget;
                 for &v in &path {
                     if v > 0 {
                         rem -= 1;
@@ -574,9 +597,16 @@ unsafe fn solve() {
                     .filter(|&j| value - charge[N + j] > cap * rem)
                     .collect::<Vec<_>>();
                 assert!(batch.iter().all(|j| solved.contains(j)));
-                if path.is_empty() {
-                    for j in &solved {
-                        open.remove(j);
+                for &j in &solved {
+                    if path.is_empty()
+                        || repair
+                            && common
+                                .iter()
+                                .filter(|k| !pairs[j].contains(k))
+                                .map(|j| *j as i32)
+                                .eq(path.iter().copied())
+                    {
+                        open.remove(&j);
                     }
                 }
                 println!("PROOF {serial} {cap} solved {solved:?}");
@@ -585,9 +615,14 @@ unsafe fn solve() {
                 serial += 1;
                 break;
             }
-            if (batch.len() > 1 && step >= 4 && obj < 25.85 && epoch >= 12)
-                || (batch.len() > 1 && step >= 10 && epoch >= 16 && obj < 26.00005)
-            {
+            let split = if repair {
+                (step >= 2 && obj < 30.85 && epoch >= 10)
+                    || (step >= 7 && epoch >= 14 && obj < target)
+            } else {
+                (step >= 4 && obj < 25.85 && epoch >= 12)
+                    || (step >= 10 && epoch >= 16 && obj < target)
+            };
+            if batch.len() > 1 && split {
                 let mut left = vec![];
                 let mut right = vec![];
                 for (p, &j) in batch.iter().enumerate() {
@@ -597,12 +632,13 @@ unsafe fn solve() {
                         right.push(j);
                     }
                 }
-                todo.push((right, vec![]));
-                todo.push((left, vec![]));
+                todo.push((right, path.clone()));
+                todo.push((left, path.clone()));
                 break;
             }
-            if batch.len() == 1
-                && obj < 26.00005
+            if !repair
+                && batch.len() == 1
+                && obj < target
                 && ((step >= 8 && obj < 25.94 && epoch >= 19) || step >= 18)
             {
                 assert!(path.len() < 12, "unresolved forced pair {q}");
@@ -625,9 +661,9 @@ unsafe fn solve() {
                 break;
             }
             assert!(step < 90);
-            lp.trim(&y);
+            lp.trim(&y, if repair { 2 } else { 3 });
             lp.extend(&missing);
-            if obj > 26.00005 {
+            if obj > target {
                 continue;
             }
             let mut add = vec![];
