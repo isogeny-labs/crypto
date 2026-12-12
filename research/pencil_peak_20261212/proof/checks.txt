@@ -1,0 +1,8 @@
+PASS                     16 thm   0 trusted  research/pencil_peak_20261212/proof/Blocks.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Blocks.first' depends on axioms: [propext]
+'Blocks.miss_bound' depends on axioms: [propext, Quot.sound]
+'Blocks.localize' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Blocks with --fresh
+leanchecker --fresh -v Blocks exited 0
+aee9440ffaaf2048a3aa49c00c1c90b6bbde53ead581a0ea91339706c6e9a4bb  Blocks.lean
