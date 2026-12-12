@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through twenty-six and in residue one at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve, order-eighteen and order-twenty-four fixtures. The transport trace is universal at doubled orders two through twenty-six and in residues one and two at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -279,6 +279,35 @@ The corresponding recurrence columns are \((f_\zeta(P),\zeta^{-1}f_\zeta(P+\alph
 -\frac{x([2]\alpha)^4 y([3]\alpha)}{4 y([2]\alpha)^2}.
 \]
 The same polynomial verification computes this limit by the leading abscissa coefficients. The leading denominator is \(-64D^2h^2\), so the formula specializes at every admissible \(N>4\). The two columns are therefore generically independent unless \(N=6\). Iterating around the orbit gives eigenvalues \(\zeta^N,\zeta^{2N}\) on the normalized product. The physical eigenvalues acquire the factor \((-1)^N\). Thus residue one has rank zero when \(6\nmid N\) and rank two when \(6\mid N\) and \(N\ge12\). At \(N=6\), either solution remains nonzero because \(f_\zeta\) has a simple pole at \([2]\alpha\) with residue \(\zeta^2\) in the invariant parameter. This gives trace two there, and the order-six calculation below gives rank one. Duality and the half period give the same conclusions in the paired residues.
+
+### Residue two at arbitrary order
+
+Use the same normalized elliptic equation, now with \(C=[5]\alpha\). Put \(q_i=q_2([i]\alpha)\), let \(H\) range over the four halves of \(-\alpha\), and write \(Q_H=q_2(H-\alpha)\). The generic meromorphic solution can be written as \(U+\zeta V\) after subtracting the values at \(-[4]\alpha\) from the two expressions
+\[
+\begin{aligned}
+ U_0(P)&=s\big((1-q_3)\ell_{[2]\alpha}(P)+\ell_{[3]\alpha}(P)\big)
+       +\sum_H S(x(H))\ell_{H-\alpha}(P),\\
+ V_0(P)&=-\ell_\alpha(P)+s\big((1-q_3)\ell_{[2]\alpha}(P)-\ell_{[4]\alpha}(P)\big)
+       -\sum_H \frac{S(x(H))}{Q_H}\ell_H(P).
+\end{aligned}
+\]
+Here \(s\) and the four coefficients of the cubic \(S\) are the factored rational amplitudes in the verifier. The sums can be computed over the quartic algebra \(K(u)=u^4-2bu^2-8u+b^2-4a=0\), since \(x(H)=u\) and \(y(H)=1+u(b-u^2)/2\) by the doubling equation. To evaluate the shifted sum, \(\ell_{H-\alpha}(P)-\ell_H(P+\alpha)-\ell_{-\alpha}(P)\) is constant as a function of \(P\): the three simple-pole divisors of these functions cancel with their residues. This constant cancels when subtracting the value at \(-[4]\alpha\).
+
+The verifier checks the two rational coefficient identities obtained by substituting \(U+\zeta V\) into the recurrence and reducing \(\zeta^2=-1-\zeta\), just as in residue one. The two sums of finite-pole residues give residue one at the origin for each \(f_\zeta\), ensuring that the solution is nonzero on the generic family. [Exact function-field verification and factored witness](residue_two.py).
+
+For the spectral conclusion, this generic solution specializes to a nonzero meromorphic solution at every characteristic-zero target with \(N>2\), including when one of its written coefficients has a pole. To see this, pass through the normalized target \((a_0,b_0)\) along \(a=a_0+s,\ b=b_0+\lambda s\) with \(\lambda\) transcendental over the target field. Over the power series ring the elliptic curve is smooth, so the local ring at the generic point of its special fiber is a discrete valuation ring with uniformizer \(s\). Divide the solution by its valuation power of \(s\). This preserves the recurrence, whose coefficients are units at that generic point. Translations by \(\pm\alpha\) preserve the valuation. Hence reduction gives a nonzero solution over the special elliptic function field after the harmless extension by \(\lambda\). If \([5]\alpha=O\) at the target, the ratio \(F_C(2P)/F_C(P)\) specializes to one, giving exactly the origin convention for \(q_2\). The physical product has eigenvalue \((-1)^N\zeta^N\), and determinant one gives the other eigenvalue. The trace identity then specializes to all admissible characteristics greater than three by the level-point lifting argument above.
+
+For ranks at the higher multiples of six, one can instead specialize both displayed solutions directly. Write \(x_i=x([i]\alpha)\) and \(y_i=y([i]\alpha)\). Up to powers of two and \(D=4a-b^2=-4x_2\), the witness coefficients use only the two denominators
+\[
+ 4D^2(x_3-x_2),\qquad -4D^8 y_3^2(x_6-x_3).
+\]
+The verifier checks these equalities for the polynomial factors appearing in the witness. The remaining point evaluations have regular denominators for \(6\mid N\), \(N\ge12\): the raw constants involve the points through \(-[4]\alpha\), and a halfpoint denominator can vanish only if the point doubles to \(\pm\alpha\). This cannot occur at \(-[3]\alpha\) or \(-[4]\alpha\) in these orders. Use \(1/Q_H=x_3(x(H-\alpha)-x_5)/((x_3-x_5)x(H-\alpha))\). A zero denominator would require \(x(H-\alpha)=x(\alpha)\) or \(x_3=x_5\), which would force an excluded small order.
+
+The determinant of the two columns divided by \(\zeta-\zeta^2\) has limit at the origin
+\[
+\frac{x_2^8 y_3^3 y_6}{4y_2^3(x_3-x_2)^4}.
+\]
+The exact replay computes the leading terms and checks that the leading denominator remains a unit whenever \(D\), \(y_2\) and \(x_3-x_2\) are nonzero. Thus for every \(6\mid N\), \(N\ge18\), the residue-two product is the identity. At order twelve the nonscalar calculation below gives rank one, and at order six the residue has rank two. Outside multiples of six the trace excludes a fixed vector. Duality and the half-period symmetry transfer these ranks to the paired residues.
 
 ### Doubled order five
 
