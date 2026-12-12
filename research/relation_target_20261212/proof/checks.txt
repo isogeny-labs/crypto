@@ -1,0 +1,21 @@
+PASS                     14 thm   0 trusted  research/relation_target_20261212/proof/Relation.lean
+'RelationCost.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RelationCost.balance' depends on axioms: [propext, Quot.sound]
+replaying Relation with --fresh
+Replay completed
+ok    RelationCost.Path.brecOn  []
+ok    RelationCost.Span.brecOn  []
+ok    RelationCost.add  [propext, Quot.sound]
+ok    RelationCost.balance  [propext, Quot.sound]
+ok    RelationCost.certificate  [propext, Classical.choice, Quot.sound]
+ok    RelationCost.invariant  [propext, Quot.sound]
+ok    RelationCost.row.eq_1  []
+ok    RelationCost.tally.eq_1  []
+ok    RelationCost.tally_add  [propext, Quot.sound]
+ok    RelationCost.tally_congr  [propext, Quot.sound]
+ok    RelationCost.tally_perm  [propext, Quot.sound]
+ok    RelationCost.words.eq_1  []
+ok    RelationCost.words.eq_2  []
+ok    RelationCost.words.eq_def  []
+audited 14 theorems in [Relation]; 0 failing, 0 trusted (native_decide)
+568effa6a57a8c05bf28db71be7dd5fde5e46adc2528b3fb1d14ab68e553b50c  Relation.lean
