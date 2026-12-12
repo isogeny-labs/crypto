@@ -526,6 +526,17 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACTS_AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ vars.ARTIFACTS_AWS_REGION || 'us-west-2' }}
         run: python3 tools/artifacts/artifacts.py pull research/cover_transfer_assessment_20261013
+      - name: Regenerate cover-transfer assessment on dispatch
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/build_cover_transfer_assessments.mjs --write
+      - name: Upload regenerated cover-transfer assessment
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cover-transfer-assessment-${{ github.sha }}
+          path: docs/curves/cover-transfer-assessments.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Check deterministic catalog-wide assessment generation
         run: node scripts/build_cover_transfer_assessments.mjs --check
       - name: Reject incomplete and incorrect catalog memberships
