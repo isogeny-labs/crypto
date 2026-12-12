@@ -1,4 +1,4 @@
-"""Certify the generic conductor transport ranks on three order-six fixtures."""
+"""Certify generic conductor transport ranks on the order-six and order-twelve fixtures."""
 
 from collections import Counter
 from functools import cache
@@ -179,7 +179,7 @@ def compose(left, right):
     return tuple(tuple(sum(left[i][r] * right[r][j] for r in range(2)) for j in range(2)) for i in range(2))
 
 
-def regular_cycles(alpha):
+def regular_cycles(alpha, order):
     field = [F(*coefficients) for coefficients in product(range(P), repeat=4)]
     roots = {}
     for y in field:
@@ -190,14 +190,14 @@ def regular_cycles(alpha):
         halves.setdefault(add(point, point), []).append(point)
     classes = []
     seen = set()
-    offsets = [multiple(-k, alpha) for k in range(6)]
+    offsets = [multiple(-k, alpha) for k in range(order)]
     for difference in points:
         if difference in seen:
             continue
         orbit = [add(difference, offset) for offset in offsets]
         seen.update(orbit)
         seen.update(map(negate, orbit))
-        if any(point is O or point[1] == 0 for point in orbit) or len({point[0] for point in orbit}) != 6:
+        if any(point is O or point[1] == 0 for point in orbit) or len({point[0] for point in orbit}) != order:
             continue
         ends = [add(R, negate(point)) for point in orbit]
         if any(end is O or end[1] == 0 or len(halves.get(end, ())) != 4 for end in ends):
@@ -215,7 +215,7 @@ def valid_frames(j, cycle):
     return True
 
 
-def check_case(prime, curve_a, curve_b, x, y, modulus_constant):
+def check_case(prime, curve_a, curve_b, x, y, modulus_constant, ranks):
     global P, CURVE_A, CURVE_B, MODULUS_CONSTANT, R
     P, CURVE_A, CURVE_B, MODULUS_CONSTANT = prime, curve_a, curve_b, modulus_constant
     F.inverse.cache_clear()
@@ -224,11 +224,12 @@ def check_case(prime, curve_a, curve_b, x, y, modulus_constant):
     assert Poly(i**4 + i + MODULUS_CONSTANT, i, modulus=P).is_irreducible
     assert (y * y - x * x * x - CURVE_A * x - CURVE_B) % P == 0
     alpha = add(R, R)
-    assert multiple(6, alpha) is O and all(multiple(k, alpha) is not O for k in range(1, 6))
+    order = 2 * len(ranks)
+    assert multiple(order, alpha) is O and all(multiple(k, alpha) is not O for k in range(1, order))
     identity = ((F(1), F(0)), (F(0), F(1)))
-    cycles = regular_cycles(alpha)
-    for j in range(3):
-        limit = 1 if j == 1 else 23
+    cycles = regular_cycles(alpha, order)
+    for j, rank in enumerate(ranks):
+        limit = 1 if rank == 1 else 4 * order - 1
         checked = 0
         for cycle in cycles:
             if not valid_frames(j, cycle):
@@ -236,8 +237,9 @@ def check_case(prime, curve_a, curve_b, x, y, modulus_constant):
             matrix = identity
             for difference, _, halves in cycle:
                 matrix = compose(transport(j, difference, halves), matrix)
-            if j == 1:
+            if rank == 1:
                 (a, b), (c, d) = matrix
+                assert a * d - b * c == 1
                 assert matrix != identity and (a - 1) * (d - 1) - b * c == 0
             else:
                 assert matrix == identity
@@ -245,12 +247,18 @@ def check_case(prime, curve_a, curve_b, x, y, modulus_constant):
             if checked == limit:
                 break
         assert checked == limit
-        print(f"p={P}, residue {j}: fixed dimension {1 if j == 1 else 2} on {checked} distinct fibers", flush=True)
+        print(f"p={P}, residue {j}: fixed dimension {rank} on {checked} distinct fibers", flush=True)
 
 
 def main():
-    for fixture in ((7, 3, 1, 2, 1, 1), (11, 0, 4, 1, 4, 2), (13, 1, 2, 6, 4, 1)):
-        check_case(*fixture)
+    cases = (
+        (7, 3, 1, 2, 1, 1, (2, 1, 2)),
+        (11, 0, 4, 1, 4, 2, (2, 1, 2)),
+        (13, 1, 2, 6, 4, 1, (2, 1, 2)),
+        (17, 1, 15, 4, 7, 4, (2, 2, 1, 1, 2, 2)),
+    )
+    for case in cases:
+        check_case(*case)
 
 
 if __name__ == "__main__":

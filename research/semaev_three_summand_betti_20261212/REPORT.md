@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and a closed formula on three order-six fixtures. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -132,6 +132,19 @@ m_0 & 0
 \]
 The generic rank of \(\mathcal E_j\) is the dimension of the fixed space of the ordered product over the \(N\) translates. This leaves two related questions: evaluate the product in terms of target torsion, and recover the splitting degrees of its fixed-value bundle at the nongeneric fibers.
 
+### The transport determinant
+
+The product has determinant one for every admissible target and residue. Reversing a component changes \((B,U)\) to \((-B,U+B)\), interchanges its two point lines, and reverses its two ends. The even hyperplane twist and the invariant abscissa gauge therefore give \(m_1(B)=1/m_0(-B)\). With \(\alpha=[2]R\), let \(F_0\) be the norm of \(m_0\) under \(E\to\bar E=E/\langle\alpha\rangle\). The determinant is \((-1)^N F_0(\bar B)/F_0(-\bar B)\).
+
+Write \(C=[4j+2]R\). As a function of \(B\), the divisor of \(m_0\) is
+\[
+(-C)-[2]^*(-C)-(10j+2)(R)+(4j+1)(\alpha)
+ +(10j+6)(-R)-(4j+2)(-\alpha).
+\]
+Indeed the degree-one zero \(Q_0(B)=-[4j+1]R-[2]B\) meets the two evaluation graphs at \(B=-C\) and \([2]B=-C\), respectively. The frame divisors along the two graphs are \((10j+2)(R)-(4j+1)(\alpha)\) at the exit and \((10j+6)(-R)-(4j+2)(-\alpha)\) at entry. In a rational family of the principal functions \(g_0\), vertical divisor terms have the same order on both graphs and cancel in the ratio.
+
+Push the divisor to \(\bar E\). The terms at \(-C,\alpha,-\alpha\) cancel since they lie in the orbit of \(O\). The terms at \(R,-R\) contribute \(4(\bar R)\). If \(N\) is odd, the four points over \(-C\) map one-to-one onto \(\bar E[2]\); their coefficients in the resulting divisor, including the contribution of \(\bar R\), are all odd. If \(N\) is even, these points map two-to-one onto \(\bar R\) and its translate by the unique nonzero image of \(E[2]\). Indeed \(R-[j+1]\alpha\) lies over \(-C\). The resulting coefficients are then even. In either case the divisor is supported on inversion-fixed points, so \(F_0(\bar B)/F_0(-\bar B)\) is a constant. The local inversion sign at any point of its divisor is minus one in the odd case and plus one in the even case. This cancels \((-1)^N\). The norm uses the free constant translation subgroup, so the same argument applies when the characteristic divides \(N\).
+
 ## Complete examples over F7, F11 and F13
 
 The selected order-six targets are \((2,1)\) on \(y^2=x^3+3x+1\) over \(\mathbb F_7\), \((1,4)\) on \(y^2=x^3+4\) over \(\mathbb F_{11}\), and \((6,4)\) on \(y^2=x^3+x+2\) over \(\mathbb F_{13}\). The quoted order is that of the doubled target. For each, the transport checker specializes in a quartic extension at regular conductor cycles. It gives fixed dimension one at a specialization for residue \(1\), and identity transport at 23 distinct pencil fibers for each of \(0\) and \(2\). The half-period result gives the corresponding generic ranks in residues \(3,4,5\).
@@ -145,6 +158,12 @@ For each of these targets the initial defects are \((0,1,1,1,1,2)\) in residues 
 | \(\delta_{j+6k}\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
 
 The same order panel includes 16 selected targets with doubled-target orders two through five. All their initial defects vanish, so all base degrees have no defect by paired residue recovery. One of these targets has order five in characteristic five. These controls establish an all-degree comparison on the panel. An arithmetic formula for every admissible target remains open. [Transport certificate](transport.py) · [Order panel](order-panel.csv) · [F7 periodicity check](period-six.csv).
+
+## An order-twelve example over F17
+
+On \(y^2=x^3+x+15\) over \(\mathbb F_{17}\), the target \((4,7)\) has doubled-target order twelve. Transport ranks in the first half period are \((2,2,1,1,2,2)\). The rank-two claims use 47 regular fibers to kill each size-23 minor, whose degree is at most 46. For each rank-one claim, one regular fiber and a positive initial defect suffice. The half-period recurrence gives the ranks in the other six residues.
+
+Exact coefficient kernels give initial defects \((0,0,1,1,1,1,1,1)\) for \(0\le j\le7\). In residues eight and nine the half-period injection gives a defect at least one, and the rank-one bound makes it one. The remaining residues ten and eleven have defect two by the paired-residue bound with residues one and zero. In all pairs the degrees are now forced: the rank-one bundles are trivial, and the rank-two pairs have two trivial summands and two summands of degree minus one. If \(j=\lfloor(n\bmod 12)/2\rfloor\) and \(k=\lfloor n/12\rfloor\), the defect is the entry in column \(j\) of the order-six table above. This doubling of the residue scale is proved for the specified fixture. [Initial square ranks](order-twelve.csv) · [Transport certificate](transport.py).
 
 ## Exact rank replay
 
@@ -160,6 +179,8 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     python3 transport.py
     /tmp/semaev-betti --square-sweep < order-panel-fixtures.csv > /tmp/semaev-order-panel.csv
     diff -u order-panel.csv /tmp/semaev-order-panel.csv
+    for b in 5 8 11 14 17 20 23; do printf '17,1,15,4,7,%s\n' "$b"; done | /tmp/semaev-betti --square-sweep > /tmp/semaev-order-twelve.csv
+    diff -u order-twelve.csv /tmp/semaev-order-twelve.csv
     printf '%s\n' 7,3,1,2,1,11 7,3,1,2,1,14 7,3,1,2,1,23 | /tmp/semaev-betti --square-sweep > /tmp/semaev-period-six.csv
     diff -u period-six.csv /tmp/semaev-period-six.csv
 
