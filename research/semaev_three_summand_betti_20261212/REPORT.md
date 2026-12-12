@@ -203,6 +203,22 @@ The same product also holds over the integers on the transverse parameter line \
 \]
 The right side has degree 308 in \(d\), and the determinant degree bound is 989. Exact agreement at 990 integer values proves the identity. It specializes in every admissible characteristic and gives the exact support of the third defect on the nonsingular part of this line. Run `python3 third_determinant.py --b-one` for this comparison.
 
+### The full third determinant in characteristic 65537
+
+Over (mathbb F_{65537}[b,d]) the exact factorization is
+[
+ det M_3(b,d)=2^{421}3^{228}b^{379}Delta_{mathrm T}(b,d)^{56}
+              G(b,d)H_{24}(b,d)H_{36}(b,d).
+]
+Row and column bounds give (b)-degree at most 565, (d)-degree at most 989 and degree at most 1220 for weights ((2,1)) on the determinant. The same bounds hold for the proposed product. Let (F) be their difference. At the (k)-th abscissa (d=k), suppose (P_k=prod_{i=0}^{k-1}(d-i)) already divides (F). Then (F/P_k) has (b)-degree at most (min(565,lfloor(1220-k)/2
+floor)). Since (P_k(k)=k!) is a unit, one more evaluation than this bound forces (F/P_k) to vanish on the line (d=k). Induction through (k=989) makes (F) divisible by a polynomial of (d)-degree 990, so (F=0).
+
+The replay needs 357,840 evaluations. Independent native FLINT elimination passed all 409,019 evaluations in a superset obtained by using the looser weighted bound 1342. The independently regenerated matrix export matched the one used by the native calculation byte for byte. To rerun with the tighter bound, run `python3 third_determinant.py --modular-grid` or partition the rows with `--shards 4 --shard I` for each (I=0,1,2,3). [Full modular determinant replay](third_determinant.py).
+
+The discriminant and (b) are units on the chart. For (N>6) the division identities imply that (G,H_{24},H_{36}) vanish only at their indicated marked orders. Thus in this characteristic (delta_3=1) at doubled orders six, twelve and eighteen and zero at every other doubled order, over the algebraic closure. At doubled order twenty-four this makes the entire displayed generic table universal in characteristic 65537. At doubled orders thirty and thirty-six it settles residue three and its half-period partner. The two-parameter integer identity remains open.
+
+### The integral kernel on the order-twenty-four target locus
+
 The replay regenerates a nonzero integer vector in the kernel of the residual matrix modulo \(H_{24}\). It interpolates finite-field vectors from one-dimensional kernels at nonsingular points on the curve, using a common denominator and the monomials \(b^i d^j\) with \(i<16\) and \(2i+j\le46\). The images at ten primes are combined by the Chinese remainder theorem. The common scale found by simultaneous rational reconstruction is \(36232562696134089043305\), and the reconstructed coefficients have at most 144 bits. The certificate is the exact zero remainder of all 119 integer row products modulo \(H_{24}\), with a nonzero vector whose entries have \(b\)-degree below sixteen. The replay regenerates the coefficients and verifies these identities directly. [Integer third square-map kernel replay](third_square.py).
 
 Independently, in characteristic 65537, verified row and column bounds give weighted degree at most 1,342 for every full minor with weights two on \(b\) and one on \(d\). Since \(H_{24}\) is monic of degree sixteen in \(b\) and weighted degree 32, its resultant with such a minor has degree at most 21,472 in \(d\). Each root in \(b\) has pole order at most twice that of \(d\) over infinity, and the product of the evaluations at the sixteen roots gives the resultant. The residual rank check passed at 21,473 distinct \(d\)-values with nonsingular points of \(H_{24}\), forcing every such resultant to vanish in this characteristic.
