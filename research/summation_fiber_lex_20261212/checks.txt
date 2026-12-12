@@ -20,4 +20,5 @@ S4 p=4294967291 w=64 t=569855711 roots=6 basis=3 certificate and full match
 S4 p=4294967291 w=96 t=569855711 roots=6 basis=3 certificate and full match
 S4 p=4294967291 w=128 t=569855711 roots=6 basis=3 certificate and full match
 S4 p=4294967291 w=160 t=569855711 roots=6 basis=3 certificate and full match
+Batched recursion matched every nonempty case, term for term.
 All certificates passed. Reversing S4 input preserved the full output.
