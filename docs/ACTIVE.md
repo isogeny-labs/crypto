@@ -36,6 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [x] Integrate S4 fiber interpolation into crypto, ic and the Semaev example (Codex, started 2026-12-12, branch codex/s4-fiber-cli-20261212, PR #7911)
+- [x] Bound exceptional genus-three sign orbits by a power saving (Codex, started 2026-12-12, branch lane/quartic-density-20261212, PR #7915)
 - [x] Derive split S4 lex interpolation bounds and check the reduced basis in Rust (Codex, started 2026-12-12, branch codex/s4-fiber-lex-20261212, PR #7897)
 - [x] Scope the pcc-gate.yml sign job: on push to main sign only claims changed in that push, and add a workflow_dispatch claim_id input to sign one claim on demand (the first run tried to Lean-build all 192 projects / 1621 theorem claims and cannot finish in 60 min) (Claude Code, started/completed 2026-12-12, branch claude/magical-fermat-9ibbe5, PR #7870 merged). Dispatched to sign PCC-20261203-45cf81: Lean proof gate PASS in CI and the verdict was signed with ci-main, but see the blocked item below.
 - [blocked] Land the signed pcc verdict for PCC-20261203-45cf81 on main (reach standing `verified`). The sign job computes and signs the verdict correctly, but its `git push origin HEAD:main` is rejected by the `main` ruleset (id 25687816: pull_request + 3 required status checks). The ledger has never held a verdict for this reason. Needs an owner decision on how CI verdicts land on protected main (see "Blocked / questions for the owner") (Claude Code, 2026-12-12, branch claude/magical-fermat-9ibbe5, PR #7878)
