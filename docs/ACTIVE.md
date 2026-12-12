@@ -36,8 +36,11 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Publish the plane-quartic and genus 2–4 hyperelliptic pencil relation proofs and exact synthetic replays (Codex, started 2026-12-12, branch codex/higher-genus-pencil-relations-20261212, PR #7868). Publication of the research files awaits a Conductor claim check.
+- [x] Publish the plane-quartic and genus 2–4 hyperelliptic pencil relation proofs and exact synthetic replays (Codex, 2026-12-12, branch codex/higher-genus-pencil-relations-20261212, draft PR #7868). Follow-up covers rank, coset density, quadratic labels, factor curves, and finite quartic chart inversion. [pcc:unverified]
+- [x] Scope the pcc-gate.yml sign job: on push to main sign only claims changed in that push, and add a workflow_dispatch claim_id input to sign one claim on demand (the first run tried to Lean-build all 192 projects / 1621 theorem claims and cannot finish in 60 min) (Claude Code, started/completed 2026-12-12, branch claude/magical-fermat-9ibbe5, PR #7870 merged). Dispatched to sign PCC-20261203-45cf81: Lean proof gate PASS in CI and the verdict was signed with ci-main, but see the blocked item below.
+- [blocked] Land the signed pcc verdict for PCC-20261203-45cf81 on main (reach standing `verified`). The sign job computes and signs the verdict correctly, but its `git push origin HEAD:main` is rejected by the `main` ruleset (id 25687816: pull_request + 3 required status checks). The ledger has never held a verdict for this reason. Needs an owner decision on how CI verdicts land on protected main (see "Blocked / questions for the owner") (Claude Code, 2026-12-12, branch claude/magical-fermat-9ibbe5, PR #7878)
 - [ ] Rotate the pcc ci-main verdict key to the owner-generated keypair: update pcc/keyring.json public_key to 9a2067b9ace7575e8f22b2f91f96425e3804f9b104a0f8761616d73eba21b62c (owner ran pcc keygen off-session; secret in PCC_SIGNING_KEY); owner then sets PCC_KEYRING_SHA256=597e4322da9f82b67239af773aa4af71bd57fd95a56024a77bf0bad477ed4499 (Claude Code, started 2026-12-11, branch claude/magical-fermat-9ibbe5)
+- [ ] Find a drastic speedup for prime-field PDP relation finding, excluding the external asymptotic papers (OpenCode, started 2026-12-11, branch research/prime-pdp-relation-speedup-20261211, PR #7876): research/prime_pdp_relation_speedup_20261211/ — measured dilation/shift selection (coverage gains but selection cost/overfit), cheap predictors (small inconsistent first-hit changes), and a batch decomposition table (mixed conditional amortized outcomes; no measured full-rank cell, so not solver-ready); no drastic single-target reduction found, [pcc:unverified]. Follow-up: non-enumerative table construction below the DP state space or a held-out predictor that lowers total work per relation.
 - [x] Certify the full K3 dictionary height and size tradeoff (Codex, started 2026-12-11, branch codex/k3-frontier-20261211, PR #7855)
 - [x] Minimize unrestricted four-letter K3 pair dictionaries (Codex, started 2026-12-11, branch codex/k3-unrestricted-20261211, PR #7852)
 - [x] Minimize fixed K3 pair-sum dictionaries (Codex, started 2026-12-11, branch codex/k3-dictionary-20261211, PR #7848)
@@ -1677,6 +1680,31 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 - [x] Assemble the two frozen run specs for the current best prime-field ECDLP lead (the PKM / radical-symmetric divisor tower solving-degree question) into one dispatch-ready card — (a) the lead-1 F4 profiling run: for a single PKM `m=3`, `fp20` toy-rung solve, read the exact F4 terminating solving degree against the `lfd-summation-systems` LFD bound and compare its op-count to a GBLA/M4GB reference on the byte-identical Macaulay matrix (`profile`/`perf` for %-peak); (b) the host-blocked D(8,3) / corrected sparse-PKM relation-finder panel: cell 1 of `RES-parallel-lead-chase-20261204` (`workspace:docs/notes/parallel-lead-chase-20261204/HOST_DISPATCH_HANDOFF.md`) plus the Panel A protocol and `gamma < 3.5` ADVANCE / `gamma >= 3.5` KILL gate of `research/prime_leads_chase_20261113/CONTINUATION_PROTOCOL.md`, so a host-capable session can dispatch either without re-deriving parameters (claude, started 2026-12-10, branch aburan28/laughing-carson-2blaef, new dir `research/prime_field_best_lead_runspecs_20261210/`). Owner request ("pull the exact run spec for the profiling step and the host-blocked D(8,3) spec, open it as a task"). Spec-assembly only; no experiment run (both are host-/profiling-tool-blocked), so execution stays a tracked follow-up; the D(8,3) cell is a degree diagnostic, not a rho-beating arm (optimistic E≈0.43 withdrawn under the whole-solve charge). Authorized scope: public/toy synthetic targets only. (done 2026-12-10: card `research/prime_field_best_lead_runspecs_20261210/README.md`, PR #7688; the two runs themselves remain a host-/profiling-tool-blocked follow-up — Spec A local F4 profiling, Spec B Panel A + D(8,3) cell 1.) [pcc:unverified]
 
 ## Blocked / questions for the owner
+
+- pcc signed verdicts cannot land on protected `main` (2026-12-12). The `sign`
+  job in `.github/workflows/pcc-gate.yml` now (PR #7870) scopes its claim set,
+  installs elan, and on a `workflow_dispatch` for `claim_id=PCC-20261203-45cf81`
+  it **passed the Lean proof gate and signed a `pass` verdict** with the
+  `ci-main` key — then `git push origin HEAD:main` was rejected:
+  `GH013 … Changes must be made through a pull request … 3 of 3 required status
+  checks are expected` (ruleset id 25687816). This is why `pcc/ledger.jsonl` has
+  **never** held a verdict and no claim has ever reached `verified`. The verdict
+  signature only covers `{claim_id, claim_sha256, commit, verdict}` (pcc.py
+  `verdict_subject`), independent of the ledger chain, so a signed verdict is
+  transportable into a normal PR. **Owner decision needed — how should CI
+  verdicts land on protected `main`?**
+  1. Add the `pcc-gate` sign job / `github-actions` bot to the `main` ruleset's
+     bypass actors (repo Settings → Rules), so its direct push is allowed.
+     Smallest change; preserves the direct-append design in
+     `docs/SABOTAGE_RESISTANCE.md`. (Recommended.)
+  2. Store a PAT/App token secret so the sign job can open an auto-merging PR
+     with the verdict (the default `GITHUB_TOKEN` cannot, since its PRs don't
+     trigger the required checks).
+  3. Have the sign job emit the signed verdict as a build artifact and a
+     producer session land it via an ordinary PR (the keyring signature is the
+     trust anchor; a producer cannot forge it and the gate re-verifies it).
+     No new secret or setting, but it revises the delivery path described in the
+     sabotage-resistance contract. `[pcc:unverified]`
 
 - Fixed E40 m8 filter saturation audit (tracking-only PR #6772; analytic result PR #6783 merged): `scripts/checkpoint.sh push` and `gate` exited 1 before any formal producer call because this runtime has no AWS profile `ecc-challenges-new` or checkpoint upload token. Native protocol, producer, independent verifier and local scratch custody are on main; the mathematical M61 model correction is reviewable. Restore checkpoint transport before the frozen 70-subset replay and mutation refusal. `[pcc:unverified]`
 
