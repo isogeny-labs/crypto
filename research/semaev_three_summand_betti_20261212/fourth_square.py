@@ -433,6 +433,28 @@ def valuation_at_zero(polynomial):
     return next(i for i, coefficient in enumerate(polynomial.coeffs()) if coefficient)
 
 
+def integer_determinant(rows):
+    row_contents = [gcd(*row) or 1 for row in rows]
+    divided = [[value//common for value in row] for row, common in zip(rows, row_contents)]
+    column_contents = [gcd(*column) or 1 for column in zip(*divided)]
+    primitive = [[value//common for value, common in zip(row, column_contents)] for row in divided]
+    return int(fmpz_mat(primitive).det()) * prod(row_contents) * prod(column_contents)
+
+
+def verify_bivariate_controls(matrix):
+    shifted, extracted = strip_parameter_power(matrix)
+    levels = [bivariate_level(order) for order in (12, 24, 36, 48)]
+    controls = ((1, 1), (1, 2), (2, 1), (2, 2), (3, -1), (3, 4))
+    for b, d in controls:
+        discriminant = int(DISCRIMINANT_FACTOR(b, d))
+        level_product = prod(int(level(b, d)) for level in levels)
+        assert b and discriminant and level_product
+        expected = 2**2106 * 3**879 * b**(1577-extracted) * discriminant**120 * level_product
+        actual = integer_determinant([[int(entry(b, d)) for entry in row] for row in shifted])
+        assert actual == expected, (b, d)
+        print(f"Verified the proposed product over the integers at b={b}, d={d}.", flush=True)
+
+
 def verify_integer_tate_line(matrix):
     specialized = [[specialize(entry) for entry in row] for row in matrix]
     row_degrees, column_degrees = determinant_degree_bounds(specialized)
@@ -473,11 +495,7 @@ def verify_integer_tate_line(matrix):
         powers = [[p_power*q_power for q_power in powers_q] for p_power in powers_p]
         evaluated = [[sum(c*powers[k][l] for k, l, c in entry) for entry in row]
                      for row in entries]
-        row_content = [gcd(*row) or 1 for row in evaluated]
-        divided = [[value//common for value in row] for row, common in zip(evaluated, row_content)]
-        column_content = [gcd(*column) or 1 for column in zip(*divided)]
-        primitive = [[value//common for value, common in zip(row, column_content)] for row in divided]
-        actual = int(fmpz_mat(primitive).det()) * prod(row_content) * prod(column_content)
+        actual = integer_determinant(evaluated)
         expected = 2**2106 * 3**879 * p**1697 * (16*p-27*q)**120 * q**degree_gap
         for factor in level_factors:
             expected *= sum(int(value)*p**i*q**(factor.degree()-i) for i, value in enumerate(factor.coeffs()))
@@ -491,6 +509,7 @@ if __name__ == "__main__":
     line.add_argument("--tate-line", action="store_true", help="factor the d=0 determinant modulo 65537")
     line.add_argument("--integer-line", action="store_true", help="factor the d=0 determinant over the integers")
     line.add_argument("--bivariate-bounds", action="store_true", help="bound a direct bivariate CRT replay")
+    line.add_argument("--bivariate-controls", action="store_true", help="test the proposed product off d=0")
     line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
     line.add_argument("--nodal-profiles", action="store_true", help="compare the first four nodal profiles")
     line.add_argument("--level-factors", action="store_true", help="verify the four primitive level factors")
@@ -511,6 +530,8 @@ if __name__ == "__main__":
         verify_integer_tate_line(matrix)
     elif args.bivariate_bounds:
         estimate_bivariate_replay(matrix)
+    elif args.bivariate_controls:
+        verify_bivariate_controls(matrix)
     elif args.local_controls:
         verify_local_controls(matrix)
     elif args.parameter_bound:
