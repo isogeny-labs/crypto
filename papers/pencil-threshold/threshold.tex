@@ -1,0 +1,84 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/20f4d53ae02f5f9630201c5bacefab25662e047d/research/pencil_threshold_20261212/#1}{#2}}
+\title{When one observation changes the deadline}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries When one observation changes the deadline\par}
+\textit{Anonymous\hfill December 2026}
+
+For one synthetic index-calculus certificate an independent schedule
+and an adaptive one face the same risk of missing at least one
+prescribed label. The next obstruction separates them.
+A single decision to stay longer when a label is untouched removes
+the leading contribution from six possible isolated pairs.
+
+\head{1. Sharp feasibility theorem}
+Fix distinct labels in an odd prime field of size $p$. A random
+quadratic pencil costs $h$ and each receipt costs $g$. Distinct
+roots supply a signed incidence row. Require a checked difference
+of the prescribed labels or explicit failure. Take natural logs,
+fixed rational $\beta>1$ and
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad
+ \eta=q^{-\beta},\quad T=\beta L+\log 2,\quad
+ \delta=\eta^{1/3},\quad g\delta/L\to\infty .
+\]
+Require failure probability at most $\eta$. Under §2 access
+and §§10--11 word and exact price conventions, the infimum
+hard work caps over all histories are
+\[
+ \boxed{\begin{aligned}
+ \text{Independent}\quad &3h+gp(T+C_*\delta+o(\delta)),\\
+ \text{Adaptive}\quad &3h+gp(T+o(\delta)),\qquad
+ C_*=6/2^{4/3}.
+ \end{aligned}}
+\]
+Thus with allowance $3h+gp(T+C\delta)$ for any fixed
+$0<C<C_*$ only adaptive access is feasible eventually.
+The adaptive construction costs $3h+gp(31T/48+o(1))$ on
+average. Full rank first is infeasible on this scale.
+
+For each fixed rational $C>C_*$, define $z_C$ by
+$2^{-1/3}(e^{2z_C}+2e^{-z_C})=C$, $z_C>0$.
+Under that allowance the optimal independent unconditional mean is
+\[
+ 3h+gp(2T/3-z_C+o(1)).
+\]
+The shared leading price remains $3h$. We refine the
+\href{https://github.com/isogeny-labs/crypto/pull/7951}{previous deadline analysis},
+adapting its access, endpoint and geometric arguments below.
+The equality case at the exact finite cap and the optimal
+adaptive mean are left open.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Directions.lean}{Lean proof}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Fresh replay}
+\input{access}
+\input{lower}
+\input{pairs}
+\input{optimum}
+\input{lift}
+\input{fixed}
+\input{switch}
+\input{early}
+\input{prices}
+\input{ledger}
+\end{document}

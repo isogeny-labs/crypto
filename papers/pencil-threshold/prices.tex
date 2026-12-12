@@ -1,0 +1,42 @@
+\page{10}
+\head{10. Precision at a shrinking margin}
+We specify the resolution required of the exact price interface.
+Compare $h$ with integer multiples of $g$, and $g$ with integer
+word costs. Find $U=\lfloor h/g\rfloor$ by doubling and binary
+search in $O(\log p)$ comparisons. Then $Q=\lfloor U/p\rfloor$.
+Knowing only $Q$ would be too coarse. For example at $q=Q+1/2$,
+$\log q-\log Q$ is of order $1/Q$, larger than $\delta$ for
+$\beta>3$. Truncate $U/p$ to $P=\lceil100(1+\beta)J\rceil$
+fractional bits for an error in $q$ below $1/p+2^{-P}$.
+
+Compute $T,\delta,k_0$ to error $o(\delta/J^3)$. For rational
+powers use bisection with integer powers, retaining $P$ fractional
+bits. For logs scale into $[1,2]$ and take $P$ terms of
+$2\sum_{i\ge0}u^{2i+1}/(2i+1)$, $u=(v-1)/(v+1)$ for $\log v$,
+including $\log 2$. The tail is at most $3(1/3)^{2P+1}$ by
+geometric summation. Rounding and scaling errors are
+$O(1/p+(J+1)2^{-P})$ here. Exact rationals with polynomially many
+bits and operations in $J$ fit the word and $o(p)$ work since
+$q=o(\log p)$. Multiply by $p$ before rounding draw counts.
+
+\head{Choosing the horizon}
+For the unrestricted cap infima take
+$\tau=T+(C_*+1/J)\delta$ with $z=0$ in §7, and
+$\tau=T+\delta/J$ in §8, up to $o(\delta/J)$ including rounding.
+Equation (4) and its adaptive version give failure at most $\eta$.
+Local costs add $o(gp\delta)$ by §11.
+
+For fixed rational $C>C_*$ reserve an explicit local allowance.
+Take $\widehat\delta$ as computed above. Let $r$ be the largest
+integer at most $J$ with $g\ge\lceil r^2 J/\widehat\delta\rceil$.
+Eventually $r\to\infty$. With $\rho=1/r\ge1/J$ we have
+$J/g=O(\delta\rho^2)$. Use
+\[
+ \tau=T+(C-\rho)\delta,\qquad f(z)=C-3\rho,\quad z>0 .
+\]
+Bisect for $u=e^z>1$ in $k_0(u^2+2/u)=C-3\rho$ using the
+computed $k_0$, then take its log. The root stays bounded away
+from one and infinity, with derivative bounded below there.
+The errors in $\tau,z$ are $o(\delta/J)$ and $o(1/J)$.
+Thus (4) gives reliability and $z\to z_C$. The remaining
+$gp\delta(\rho+o(\rho))$ covers all internal work.

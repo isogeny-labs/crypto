@@ -1,0 +1,44 @@
+\page{09}
+\head{9. Only two graph checks}
+Let $J$ be the binary length of $\lfloor q\rfloor$, so $J=\Theta(L)$.
+Check after $\lceil p/J\rceil$ draws of the third block.
+If necessary take the entire remaining allowance and check once
+more. We show the first check fails with probability $o(1/L)$,
+so the expected third length in units of $p$ is $o(1)$.
+This argument is about the mean only. Reliability uses the
+full horizon in §§7--8.
+
+Use fixed prefixes of $\lfloor pT/4\rfloor$ on each earlier tape,
+available in all constructions. In the two-copy estimate of §7
+each dual step crossing one of those tapes contributes a factor
+at most $e^{-T/8+O(1/p)}$. A third step contributes at most
+$e^{-1/(2J)}$. Counting arbitrary six-way walks would fail since
+$6e^{-1/(2J)}>1$.
+
+\head{Keep the direction of a straight run}
+Put $a=128J^2$, $c=4J$, $D=a+32J$ and $b=a+16J$.
+The two directions across the third color have weight $a$,
+the other four weight one. After division by $D$ these weights
+majorize the step factors, since $e^{-1/(2J)}\le a/D$.
+Even after removing a factor $e^{-T/16}$ on one earlier step
+the bound holds for large $p$.
+
+A simple circuit never immediately reverses. The sum of products
+of integer weights over such nonreversing words of length $\ell$
+from a free start is at most $2b^\ell$ for $\ell\ge1$.
+Indeed bound suffix sums of length $r$ by $b^r$ after a third
+direction and $cb^r$ after another. The induction needs
+\[
+ a+4c=b,\qquad 2a+3c\le cb.
+\]
+The free first step uses $2a+4c\le2b$.
+\texttt{Directions.thirdPrefix} proves the word bound.
+
+Write $\theta=b/D\le1-1/(10J)$. A short circuit must use at
+least one earlier direction to enclose area. Counting starts
+as in §6, their total cost is
+$O(e^{-T/16}\sum_{\ell\ge1}\ell^2\theta^\ell)
+=O(e^{-T/16}J^3)$ by differentiating the geometric series.
+Long circuits cost $O(pJ\theta^R)$, also $o(1/L)$ since
+$R/J\gg\log p$ with diverging ratio.
+Adding $O(R^4/p)$ exceptions gives the required estimate.

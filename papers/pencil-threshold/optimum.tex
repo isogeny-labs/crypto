@@ -1,0 +1,43 @@
+\page{05}
+\head{5. The centered optimization}
+Let $G=\{M\le\tau/12\}$. By (2) its complement has probability
+$O(e^{-\tau/6})$ and contributes $o(1)$ to every expected length.
+On $G$ all lengths lie in $[\tau/6,5\tau/12]$ since the deviations
+sum to zero. All six probabilities from §4 have relative error
+$o(1)$ against their exponentials, uniformly. Opposite-end
+intersections are at most $e^{-7\tau/3}=o(\eta\delta)$ each.
+Thus by §3 and inclusion-exclusion, putting $k_0=2^{-1/3}$,
+\[
+ \frac{\tau-T}{\delta}
+ \ \ge\ k_0\,\E\!\left[\mathbf1_G\sum_{i=1}^3 e^{2d_i}\right]-o(1).
+ \tag{3}
+\]
+The relative error is harmless by (2). Pointwise the sum is at
+least three by convexity. This gives the independent cap lower
+bound $C_*=3k_0$. It suffices to consider bounded corrections
+since §3 rules out a negative unbounded correction and a larger
+positive one already satisfies the lower bound.
+
+\head{A mixture cannot buy a later third block more cheaply}
+Under the prescribed cap with $C>C_*$, define
+\[
+ f(z)=k_0(e^{2z}+2e^{-z}),\qquad f(z_C)=C,\quad z_C>0 .
+\]
+The function is strictly convex, minimized at zero, and increasing
+to infinity on the positive half-line. At fixed $d_3=z$ the first
+two terms in (3) are minimized at $d_1=d_2=-z/2$.
+Jensen on the conditional law on $G$ gives
+\[
+ f(\E[d_3\mid G])\le(C+o(1))/\Pp(G)=C+o(1).
+\]
+Consequently $\E d_3\le z_C+o(1)$, including the discarded tail.
+Every path reaching purchase three has used at least $p(x_1+x_2)$
+draws. The possible loss in this bound from early exits is at most
+$p\tau(\eta+O(p^{-1/4}))=o(p)$ by (1). Hence
+\[
+ \frac{W-3h}{gp}\ge 2T/3-z_C-o(1).
+\]
+The argument never replaces a random prefix selected from the
+observations by an independent one. Conditioning on \emph{planned}
+lengths is what allowed §4. The adaptive policy in §8 shows why
+the distinction matters.

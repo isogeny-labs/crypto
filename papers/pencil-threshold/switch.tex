@@ -1,0 +1,52 @@
+\page{08}
+\head{8. A single decision before the second installation}
+Take the same horizon scale as in §7. Draw for $7\tau/24$ in
+the first block. If both prescribed labels have been touched,
+leave immediately. Otherwise extend to $9\tau/24$. Buy the
+second and third sums in turn, dividing the remaining draws
+equally. Round each split within one draw. Check only as in §9.
+
+\begin{center}
+\begin{tikzpicture}[x=.42cm,y=.75cm]
+\foreach \x/\y/\labeltext in {7/1.45/Both touched,9/0/Extend}{
+\fill[sea] (0,\y) rectangle (\x,\y+.8);
+\fill[ink] (\x,\y) rectangle ({12+\x/2},\y+.8);
+\fill[rust] ({12+\x/2},\y) rectangle (24,\y+.8);
+\node[anchor=east] at (-.3,\y+.4) {\small \labeltext};
+\node[white] at ({\x/2},\y+.4) {$\x$};
+\node[white] at ({6+.75*\x},\y+.4) {$\pgfmathparse{12-\x/2}\pgfmathprintnumber{\pgfmathresult}$};
+\node[white] at ({18+.25*\x},\y+.4) {$\pgfmathparse{12-\x/2}\pgfmathprintnumber{\pgfmathresult}$};}
+\draw[densely dashed] (7,-.3)--(7,2.65);
+\end{tikzpicture}
+
+\small Planned draw counts in twenty-fourths of the common horizon.
+\end{center}
+
+Fix good coefficients. Each endpoint has one touching constant
+per draw conditional on the past. Thus even across the switch
+the two triangles cost at most $2(1-1/p)^n$ together on the
+completed word. The longer circuits of §7 can be counted on
+both deterministic allocations and summed, with no conditioning.
+
+\head{Where the six rhombi go}
+On the short branch neither a second-color nor a third-color
+internal edge can give a closed rhombus. The first edge at its
+endpoint has already arrived. A first-color internal edge needs
+four outside crossings closed and costs at most
+$\exp(-17\tau/12+O(1/p))$ per endpoint.
+
+On the extended branch the second and third internal choices each
+cost at most $\exp(-11\tau/8+O(1/p))$ on the deterministic longer
+allocation. For a first-color internal edge the raw exponent
+$5\tau/4$ is too small. But closure of its boundary involves
+\emph{only} the last two tapes. Independently, choosing this branch
+costs probability at most $2\exp(-7\tau/24+O(1/p))$.
+The combined exponent is $37\tau/24$.
+
+All three exponents exceed $4\tau/3$. Thus (4) holds with the
+entire $f(z)$ term removed. Conditional on good coefficients the
+extended branch changes the expected first two lengths by at most
+$O(L e^{-7\tau/24})$. Bad coefficients contribute $o(1)$.
+The first two together therefore cost $31T/48+o(1)$ in units
+of $p$ draws. This is a construction price, with no claim of
+optimal adaptive mean.

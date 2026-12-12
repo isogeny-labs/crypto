@@ -1,0 +1,48 @@
+\page{04}
+\head{4. Six pairs outside the untouched events}
+Consider an independent schedule with $\tau=n/p=T+O(\delta)$
+as in §3. Fix its private tape. Generate a word of length $n$
+without consulting exits. Truncate the first two planned blocks
+at the horizon and give \emph{all} remaining draws to the third.
+Let $x_i$ be these three lengths divided by $p$, even when zero.
+Every success occurs within this enlarged graph, except possibly
+one using fewer purchases and more draws, already charged in §3.
+
+Write $a_i$ for sum $i$. For either endpoint $v$ and any $i$
+look at the pair $P_{vi}=\{v,a_i-v\}$. Discard $O(1/p)$ bad
+coefficient tapes. We require distinct sums, distinct labels
+within each pair, exclusion of the other endpoint, and no loops
+on these labels in any color. For opposite endpoints require
+their two pairs disjoint with no matching edge between them,
+for any choices of colors. These exclusions cost $O(1/p)$:
+each violation equates two labels or their sum to a coefficient,
+giving a nontrivial affine constraint. For example
+$a_i-s+a_j-t=a_k$ has a nonzero coefficient even for repeated
+indices. Equal offsets with the same index would force $s=t$.
+
+\head{An event with an observed internal edge}
+Require both endpoints touched in color $i$ and neither label of
+$P_{vi}$ touched in either other color. This forces a closed pair
+excluding the target partner and is disjoint from the untouched
+union. Each other color must avoid exactly two constants. Hence
+the probability, conditional on good sums and the schedule, is
+\[
+ (1-2/p)^{p(\tau-x_i)}\,u_i,\qquad
+ 1-2e^{-x_i}\le u_i\le1,
+\]
+where $u_i$ is the chance of the two touches.
+Events at one endpoint for different colors are mutually exclusive.
+For opposite endpoints the forbidden constants are disjoint
+in each tape by the exclusions above. Dropping the required hits,
+the intersection probability is at most
+$e^{-2(\tau-x_i)-2(\tau-x_j)}$.
+
+Put $d_i=x_i-\tau/3$, $M=\max_i d_i$. Just the event for
+the largest block at one endpoint costs at least
+$c e^{-4\tau/3} e^{2M}$ for an absolute $c>0$, uniformly.
+Subtracting §3's untouched probability from the allowance $\eta$
+and averaging yields
+\[
+ \E e^{2M}=O(1). \tag{2}
+\]
+This uses $e^{-4T/3}=2^{-4/3}\eta\delta$.

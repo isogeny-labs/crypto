@@ -1,0 +1,53 @@
+\page{02}
+\head{2. What the collector can do}
+Work over $\F$ for odd prime $p$. Before seeing any data fix
+distinct labels $s,t$. Pay $h$ to install a pencil and reveal its
+independent uniform coefficient $b$. Pay $g$ for each fresh uniform
+constant $u$ at the active pencil, yielding a receipt
+$X^2-bX+u$. Pay for the first purchase, failures and repetitions.
+No preview, choice of coefficient or return to an earlier pencil
+is allowed. Old receipts remain usable.
+
+A split receipt with distinct roots $i,j$ gives $e_i-e_j$ oriented
+by representative order. All other receipts fail. Since $i+j=b$
+and $ij=u$, the possible edges are the matching under
+$x\mapsto b-x$, excluding the fixed point. Each has a distinct
+constant, hence probability $1/p$ per draw. A valid output lists
+observed indices and signed contributions whose sum is independently
+checked against $e_s-e_t$. A path telescopes to this vector.
+Conversely a component indicator excludes any disconnected pair.
+Removing leaves shows that a spanning forest gives independent
+rows, hence rank equals $p$ minus component count. Full rank first
+means additionally requiring connectivity of the entire graph.
+
+\head{Two classes, one deadline}
+Adaptive policies choose draws and installations using the observed
+prefix and private coins. Precommitted schedules fix their sequence
+of block lengths independently of the stream. This includes mixtures,
+unequal, zero and infinite lengths. Both classes can stop early on
+success or report terminal failure at any time. A failed policy
+cannot resume. Require a deterministic work bound on every history
+and failure probability at most $\eta=q^{-\beta}$.
+The mean averages over \emph{all} histories. Prices $g,h\ge1$
+include the external source of uniform elements and immutable
+receipts. Internal word work is additional (§§10--11).
+
+\head{Two bills}
+Minimize the deterministic cap allowing failure at most $\eta$.
+Also price mean work $W$ at prescribed caps. Let $I,N$ count
+installations and draws. Include discarded work in both bills.
+Any retry must fit inside the cap. All estimates concern a
+single prescribed difference without sharing.
+
+A schedule may fix its lengths using private randomness before
+observing the receipts. The adaptive construction in §8 changes
+the first length according to one test of the first block only.
+It never sees a future sum before purchase. No change to the
+input encoding, observation prices or verification is involved.
+
+At its own pencil a prescribed edge appears after a geometric waiting time of
+mean $p$, yet the wait can exceed every finite cap. Also,
+conditional on stopping at the first hit after exactly $p$
+draws, the edge is present with certainty. At a deterministic
+prefix of length $p$ the miss probability tends to $e^{-1}$.
+We will count only on fixed tapes or on an explicit tree.
