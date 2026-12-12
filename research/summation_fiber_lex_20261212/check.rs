@@ -1,6 +1,7 @@
 //! Deterministic equivalence and boundary checks. Run via check.sh.
 use crypto_lib::cryptanalysis::f4_fp::{normalise, Ordering, Poly};
 pub use crypto_lib::{cryptanalysis, gcd};
+mod certificate;
 mod fiber;
 #[allow(dead_code, clippy::all)]
 #[path = "../summation_split_scaling_20261208/generator.rs"]
@@ -11,11 +12,19 @@ mod reference;
 type Point = [u64; 3];
 
 fn compare(points: &[Point], input: &Poly, domains: &[Vec<u64>], p: u64) -> Vec<Poly> {
-    let expected =
-        reference::basis_with_limits(input, domains, p, reference::Limits::scaled()).unwrap();
-    assert_eq!(points.len(), expected.1);
+    let expected = reference::basis_with_limits(input, domains, p, reference::Limits::scaled());
     let got = fiber::basis(points, p).unwrap();
-    assert_eq!(got, expected.0, "p={p}, points={}", points.len());
+    assert!(certificate::check(points, &got, p));
+    if points.len() > 600 {
+        assert_eq!(expected, Err("too many points for interpolation"));
+    } else {
+        assert_eq!(
+            expected,
+            Ok((got.clone(), points.len())),
+            "p={p}, points={}",
+            points.len()
+        );
+    }
     got
 }
 
@@ -105,13 +114,18 @@ fn s4(p: u64, domain: Vec<u64>, target: u64, dense: bool) {
         assert!(points.len() >= w * w - w);
     }
     let count = points.len();
+    let status = if count > 600 {
+        "certificate, reference refused"
+    } else {
+        "certificate and full match"
+    };
     let domains = vec![domain; 3];
     let result = compare(&points, &input, &domains, p);
     points.reverse();
     assert_eq!(fiber::basis(&points, p).unwrap(), result);
     assert!(result.len() <= 4 * (w + 1) + 1);
     println!(
-        "S4 p={p} w={w} t={target} roots={count} basis={} match",
+        "S4 p={p} w={w} t={target} roots={count} basis={} {status}",
         result.len()
     );
 }
@@ -138,9 +152,15 @@ fn main() {
     assert!(fiber::basis(&[[1, 7, 2]], 7).is_err());
     assert!(fiber::basis(&[[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0], [4, 0, 0]], 5).is_err());
     assert!(fiber::basis(&[], 1u64 << 32).is_err());
+    assert!(certificate::check(&ragged, &got, 5));
+    let mut bad = got.clone();
+    let g = bad.iter_mut().find(|g| g[0].0 == [2, 0, 0]).unwrap();
+    g[2].1 = 2;
+    assert!(!certificate::check(&ragged, &bad, 5));
+    assert!(!certificate::check(&ragged, &got[1..], 5));
     exhaustive();
     // Select the larger Frobenius sign class for the dense family.
-    for p in [5u64, 7, 11, 13, 17, 19, 23] {
+    for p in [5u64, 7, 11, 13, 17, 19, 23, 29, 37] {
         let (positive, negative): (Vec<_>, Vec<_>) =
             (0..p).partition(|&x| (0..p).any(|y| y * y % p == (x * x * x + x + 1) % p));
         let domain = if positive.len() >= negative.len() {
@@ -157,5 +177,5 @@ fn main() {
             s4(p, domain, t, false);
         }
     }
-    println!("All reduced lex bases matched, including reversed input.");
+    println!("All certificates passed. Reversing S4 input preserved the full output.");
 }
