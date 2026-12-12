@@ -269,13 +269,23 @@ def strip_parameter_relations(matrix, relation_degree):
                           if i == 0 for shift in shifts})
     constant_rows = [[row.get((j, 0, d-shift), 0) for j, d in coordinates]
                      for shift in shifts for row in terms]
+    nonzero_columns = [tuple(j for j, value in enumerate(row) if value) for row in constant_rows]
     prime = 65537
 
-    def pivot_columns(rows):
+    def modular_pivots(rows):
         reduced, rank = nmod_mat([[value % prime for value in row] for row in rows], prime).rref()
-        return [next(j for j in range(reduced.ncols()) if reduced[i, j]) for i in range(rank)]
+        pivots = [next(j for j in range(reduced.ncols()) if reduced[i, j]) for i in range(rank)]
+        return reduced, pivots
 
-    pivots = pivot_columns(zip(*constant_rows))
+    def solve(pivots, free_rows):
+        active_columns = sorted({j for i in pivots for j in nonzero_columns[i]})
+        _, reduced_columns = modular_pivots([[constant_rows[i][j] for j in active_columns] for i in pivots])
+        columns = [active_columns[j] for j in reduced_columns]
+        pivot_matrix = fmpz_mat([[constant_rows[i][j] for i in pivots] for j in columns])
+        right = fmpz_mat([[constant_rows[i][j] for i in free_rows] for j in columns])
+        return pivot_matrix.solve(right)
+
+    reduced, pivots = modular_pivots(zip(*constant_rows))
     if len(pivots) == len(constant_rows):
         return matrix, 0
     # Keep the first dependent multiple of any row. Coefficients of equal
@@ -284,17 +294,14 @@ def strip_parameter_relations(matrix, relation_degree):
     for index in sorted(set(range(len(constant_rows))) - set(pivots)):
         dependent.setdefault(index % size, index)
     free_rows = list(dependent.values())
-    columns = pivot_columns([constant_rows[i] for i in pivots])
-    pivot_matrix = fmpz_mat([[constant_rows[i][j] for i in pivots] for j in columns])
-    right = fmpz_mat([[constant_rows[i][j] for i in free_rows] for j in columns])
-    solution = pivot_matrix.solve(right)
+    solution = solve(pivots, free_rows) if relation_degree < 5 and pivots else None
     powers = []
-    for k, free_index in enumerate(free_rows):
+
+    def combine(free_index, support, relation):
         shift, row = divmod(free_index, size)
-        relation = [solution[i, k] for i in range(len(pivots))]
         denominator = lcm(*(int(coefficient.denominator) for coefficient in relation))
         combined = {(j, i, d+shift): denominator*value for (j, i, d), value in terms[row].items()}
-        for pivot, coefficient in zip(pivots, relation):
+        for pivot, coefficient in zip(support, relation):
             if coefficient:
                 assert pivot < free_index
                 pivot_shift, pivot_row = divmod(pivot, size)
@@ -302,7 +309,20 @@ def strip_parameter_relations(matrix, relation_degree):
                 for (j, i, d), value in terms[pivot_row].items():
                     key = j, i, d+pivot_shift
                     combined[key] = combined.get(key, 0)-scale*value
-        combined = {key: value for key, value in combined.items() if value}
+        return {key: value for key, value in combined.items() if value}
+
+    for k, free_index in enumerate(free_rows):
+        if solution is not None:
+            combined = combine(free_index, pivots, [solution[i, k] for i in range(len(pivots))])
+        else:
+            # The modular support selects a smaller exact solve. Combining the
+            # full rows also checks coefficients outside its pivot columns.
+            support = [pivot for i, pivot in enumerate(pivots) if reduced[i, free_index]]
+            thin = solve(support, [free_index]) if support else None
+            combined = combine(free_index, support, [thin[i, 0] for i in range(len(support))])
+            if any(i == 0 for _, i, _ in combined):
+                full = solve(pivots, [free_index])
+                combined = combine(free_index, pivots, [full[i, 0] for i in range(len(pivots))])
         power = min(i for _, i, _ in combined)
         assert power > 0
         powers.append(power)
@@ -310,7 +330,7 @@ def strip_parameter_relations(matrix, relation_degree):
         entries = [{} for _ in matrix]
         for (j, i, d), value in combined.items():
             entries[j][i-power, d] = value//content
-        matrix[row] = [RING.from_dict(entry) for entry in entries]
+        matrix[free_index % size] = [RING.from_dict(entry) for entry in entries]
     return matrix, sum(powers)
 
 
