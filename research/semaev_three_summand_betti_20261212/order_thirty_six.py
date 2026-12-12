@@ -1,14 +1,15 @@
-"""Certify the third square defect on the order-36 target locus in characteristic 131071."""
+"""Certify the order-36 third square defect in prime fields and the middle branch signs."""
 
 from argparse import ArgumentParser
 
 import numpy as np
 from flint import fmpz_mod_poly_ctx, fq_default_ctx, fq_default_poly_ctx, nmod_mpoly_ctx
 from scipy.optimize import linear_sum_assignment
+from sympy import isprime
 
 import transport
 from second_square import TATE_B, TATE_D, EllipticFunction, tate_add
-from third_square import admissible_points, residual_matrix, sparse_evaluator
+from third_square import RING, admissible_points, interpolate_witness, residual_matrix, sparse_evaluator
 
 PRIME = 131071
 
@@ -124,7 +125,7 @@ def verify_middle_branch():
         cycle.append((difference, end, halves))
 
     identity = ((F(1), F(0)), (F(0), F(1)))
-    for residue, sign in ((4, 1), (13, -1)):
+    for residue, sign in ((3, 1), (4, 1), (5, 1), (12, -1), (13, -1), (14, -1)):
         assert transport.valid_frames(residue, cycle)
         steps = [transport.transport(residue, difference, halves) for difference, _, halves in cycle]
         matrix = identity
@@ -138,13 +139,28 @@ def verify_middle_branch():
         m0, m1 = steps[0][1][0], steps[0][0][1]
         assert m0*m1 == 1
         assert (m1*vector[1], m0*vector[0]) == tuple(sign*entry for entry in vector)
-    print("Verified the middle-residue reflection signs at the order-18 branch")
+    print("Verified all six rank-one reflection signs at the order-18 branch")
+
+
+def verify_interpolation(prime):
+    if prime <= 3 or not isprime(prime):
+        raise ValueError("interpolation requires a prime greater than three")
+    level = RING.from_dict({(i, j): value for i, j, value in order_thirty_six_factor()})
+    rows = [[[(tuple(map(int, exponents)), int(value)) for exponents, value in entry.terms()]
+             for entry in row] for row in residual_matrix()]
+    interpolate_witness(rows, level, prime, weight_bound=85, canonical=True)
+    print(f"Verified a nonzero weight-85 kernel vector modulo the order-36 factor in characteristic {prime}")
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--branch-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--branch-only", action="store_true")
+    mode.add_argument("--interpolate", type=int, metavar="PRIME")
     args = parser.parse_args()
-    verify_middle_branch()
-    if not args.branch_only:
-        verify()
+    if args.interpolate is not None:
+        verify_interpolation(args.interpolate)
+    else:
+        verify_middle_branch()
+        if not args.branch_only:
+            verify()

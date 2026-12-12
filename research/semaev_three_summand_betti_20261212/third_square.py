@@ -110,15 +110,41 @@ def sample_kernels(rows, curve_terms, sample_count, prime):
     raise ValueError("too few admissible samples for interpolation")
 
 
-def interpolate_witness(rows, level, prime):
+def canonical_denominators(evaluation, annihilator, kernel_values, prime):
+    """Intersect the denominator constraints before interpolating the numerators."""
+    sampled_basis = evaluation
+    coefficient_basis = None
+    annihilator_values = np.array(annihilator.entries(), dtype=np.int64).reshape(
+        annihilator.nrows(), annihilator.ncols()
+    )
+    for column in range(1, kernel_values.shape[1]):
+        weighted = nmod_mat((annihilator_values*kernel_values[:, column] % prime).tolist(), prime)
+        width = sampled_basis.ncols()
+        kernel, dimension = (weighted*sampled_basis).nullspace()
+        if not dimension:
+            raise ValueError("denominator constraints have trivial intersection")
+        if dimension == width:
+            continue
+        basis_change = nmod_mat(width, dimension,
+                                [kernel[i, j] for i in range(width) for j in range(dimension)], prime)
+        sampled_basis = sampled_basis*basis_change
+        coefficient_basis = basis_change if coefficient_basis is None else coefficient_basis*basis_change
+    assert coefficient_basis is not None
+    canonical, dimension = coefficient_basis.transpose().rref()
+    assert dimension == coefficient_basis.ncols()
+    return canonical.transpose(), dimension
+
+
+def interpolate_witness(rows, level, prime, weight_bound=WEIGHT_BOUND, *, canonical=False):
     ring = nmod_mpoly_ctx.get(("b", "d"), prime)
     curve_terms = [(int(i), int(j), int(value) % prime) for (i, j), value in level.terms()]
     curve = ring.from_dict({(i, j): value for i, j, value in curve_terms})
     factors = curve.factor()[1]
     assert len(factors) == 1 and factors[0][1] == 1
 
-    # A common denominator and all column numerators have b-degree below 16.
-    basis = [(i, j) for i in range(16) for j in range(WEIGHT_BOUND - 2*i + 1)]
+    # Reduce the common denominator and every numerator to standard monomials.
+    basis = [(i, j) for i in range(max(i for i, _, _ in curve_terms))
+             for j in range(weight_bound - 2*i + 1)]
     dimension = len(basis)
     samples = sample_kernels(rows, curve_terms, dimension + 80, prime)
     values = np.array([[pow(b, i, prime)*pow(d, j, prime) % prime for i, j in basis] for b, d, _ in samples],
@@ -130,11 +156,14 @@ def interpolate_witness(rows, level, prime):
     annihilator = nmod_mat(deficiency, len(samples),
                            [int(left_columns[row, col]) for col in range(deficiency) for row in range(len(samples))],
                            prime)
-    constraints = []
-    for column in range(1, len(rows[0])):
-        weighted = nmod_mat((values*kernel_values[:, column, None] % prime).tolist(), prime)
-        constraints.extend(int(entry) for entry in (annihilator*weighted).entries())
-    denominators, count = nmod_mat(len(constraints)//dimension, dimension, constraints, prime).nullspace()
+    if canonical:
+        denominators, count = canonical_denominators(evaluation, annihilator, kernel_values, prime)
+    else:
+        constraints = []
+        for column in range(1, len(rows[0])):
+            weighted = nmod_mat((values*kernel_values[:, column, None] % prime).tolist(), prime)
+            constraints.extend(int(entry) for entry in (annihilator*weighted).entries())
+        denominators, count = nmod_mat(len(constraints)//dimension, dimension, constraints, prime).nullspace()
     assert count > 0
     pivots, rank = evaluation.transpose().rref()
     assert rank == dimension
