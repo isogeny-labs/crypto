@@ -36,6 +36,8 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
+- [ ] Prove and replay fully constrained fixed-target Semaev regularity (PR #7871, Codex, started 2026-12-12, branch codex/semaev-factor-base-regularity-20261212)
+
 - [ ] Publish proof and replay for fixed-target Semaev regularity (PR #7869, Codex, started 2026-12-12, branch codex/fixed-target-semaev-regularity-20261212)
 - [ ] Rotate the pcc ci-main verdict key to the owner-generated keypair: update pcc/keyring.json public_key to 9a2067b9ace7575e8f22b2f91f96425e3804f9b104a0f8761616d73eba21b62c (owner ran pcc keygen off-session; secret in PCC_SIGNING_KEY); owner then sets PCC_KEYRING_SHA256=597e4322da9f82b67239af773aa4af71bd57fd95a56024a77bf0bad477ed4499 (Claude Code, started 2026-12-11, branch claude/magical-fermat-9ibbe5)
 - [x] Certify the full K3 dictionary height and size tradeoff (Codex, started 2026-12-11, branch codex/k3-frontier-20261211, PR #7855)
