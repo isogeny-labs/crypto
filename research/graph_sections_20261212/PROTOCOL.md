@@ -1,0 +1,5 @@
+# Matched three-point section certificates
+
+Apply the [static definition and checks](../doubling_degree_20261212/PROTOCOL.md) with auxiliary-first lex to each of the five presentations in [#7917](https://github.com/isogeny-labs/crypto/pull/7917). The section substitutes an affine line for y, leaving the input x symbolic and its monic cubic equation. Each section has three distinct points. For addition the second point is fixed. These statements concern proper zero-dimensional ideals and are distinct from an unrestricted two-input addition graph.
+
+On each of P-224, P-256, P-384, P-521 and secp256k1 take i = 1 through 32. The line joins iG and (i+32)G. The third point is −(2i+32)G. For addition use Q = 128G. The absolute point indices rule out a pole, a repeated point or a vertical line on these prime-order groups. Require all three x roots and all output coordinates to agree with OpenSSL. Check the elimination identity via interpolation at those three points. Both generator orders, no tuning or random inputs. Count only the stated forward operations. Exact arithmetic and cap failures must be visible. No speed or solver transfer claim. [pcc:unverified]
