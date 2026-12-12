@@ -1,0 +1,8 @@
+# Verification plan for the enlarged axis
+
+Freeze this file by hash on the draft before measuring. All tests are synthetic and deterministic. They check parts of a proposed mathematical argument. [pcc:unverified]
+
+* **Geometry.** Use integer enclosures for the primitive determinant, the pure test, and the reference bound at both outer slopes. Check the collar inequalities, the normal and the chamber joins. Verify the spherical linear majorant on at least 1,000 directions with exact arithmetic. Include failures for the earlier support at the new rate, a larger inadmissible axis, and a smaller spherical exponent without the curved contribution.
+* **Plane.** Directly conjugate symmetric integral blocks with rational shear, enumerate the joint entry and determinant constraints, and compare with an independent interval count for the free entry. Include both zero and nonzero lower corner, nontrivial shear, a cut by the minor and a failure of dropping the shortest-vector cutoff or the shear. Test level divisibilities and exceptional-product cancellation with repeated identity factors.
+* **Budget.** Use integer radical bounds and positive denominator clearing. Test the proposed radius 2.06, the principal split, entry and area costs, mixing, rank savings, overlap and both lists with every affine endpoint and the log balance. Explore a larger radius only subject to strict margins. Keep failures from the old geometry, a too-large radius and the old class transition. Record any corrections.
+* Hash all Rust programs and expected outputs. Deny warnings and enable overflow checks. Require local replay and a clean recursive run through #7981. Keep the computations independent of the analytic and geometric claims.
