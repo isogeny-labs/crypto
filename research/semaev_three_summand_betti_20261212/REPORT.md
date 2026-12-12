@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty, thirty-six and forty-two. The transport trace is universal at doubled orders two through forty-seven and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and universal tables at orders six, twelve and eighteen and generic tables at orders twenty-four, thirty, thirty-six and forty-two. The transport trace is universal at doubled orders two through forty-eight and in residues one, two and three at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. The first two initial defects are classified at every target. Both the transport ranks and the splitting degrees are known at doubled order eighteen. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -230,6 +230,8 @@ python3 third_determinant.py --export-native > /tmp/semaev-third-matrix.txt
 python3 third_determinant.py --crt-primes > /tmp/semaev-third-primes.txt
 /tmp/semaev-third-verify 2305843009213693921 0 1 < /tmp/semaev-third-matrix.txt
 ```
+
+To replay the entire integer certificate, run `python3 third_determinant.py --verify-crt /tmp/semaev-third-verify --jobs 4`. The driver regenerates the matrix, requires all 990 local valuations and 51,799 determinant evaluations for each prime, and checks the modulus product against the coefficient bound.
 
 [Native replay](third_determinant_native.c)
 
@@ -945,3 +947,10 @@ x([m+1]\alpha)=x([m]\alpha)\quad(m>0).
 For \(d=3\) it also uses \(x([2]\alpha)=b\). The integer content has only the prime factors two and three. The first equation forces \([6k]\alpha=T\), since translation by \(T\) sends a nonzero abscissa \(x\) to \(b/x\). The second forces \([2m+1]\alpha=O\), and the extra equation forces the marked point to have order at most six. These are excluded by \(h>\max(2,6m)\). The regular arc weights are units: the indices at the doubled abscissae are even and the center index is odd, and the undoubled indices occur strictly between the center and \(T\). Thus the pole numerator survives every admissible specialization.
 
 At doubled order forty-eight the four distances give residues eight through eleven, and reflection gives twelve through fifteen. This proves a genuine pole in all eight residues. At any of these levels where the trace is two, the nonidentity transport has a one-dimensional fixed space. [Exact torsion-factor replay](even_middle.py)
+
+
+### Trace and middle splittings at doubled order forty-eight
+
+The complete winding computation for residues four, five, eight, nine, ten and eleven passed 150 exact cusp checks in four shards of sizes \(42,36,36,36\). The trace formulas already proved for residues zero through three and the identity calculations in residues six and seven complete the first half up to reflection. Half-period and dual symmetry then give trace two in every residue, at every admissible target. One can repeat a shard with `python3 tate_trace.py 48 --shard 0 --shards 4 --residues 4 5 8 9 10 11`. The verifier packs the cyclotomic series into integer polynomials and tracks the common integer scalars removed during the transfer product. [Exact cusp replay](tate_trace.py)
+
+The eight middle residues have genuine poles and hence rank one by the trace calculation. The four simple scalar jumps on the characteristic-eighty-three fixture lift to the generic characteristic-zero level. The paired-degree bound makes the middle lines and their duals trivial there. Upper semicontinuity and prime-to-level lifting then give triviality on every admissible fiber by the universal rank-one bound. Thus \(\delta_{48k+j}=k+1\) for \(8\le j\le15\) and \(32\le j\le39\). The rank-two certificates for residues four and five remain separate from this conclusion.

@@ -1,14 +1,21 @@
 """Certify transport trace regularity at every Tate cusp of a supplied level."""
 
+from argparse import ArgumentParser
 from functools import lru_cache
 from math import gcd, prod
-from sys import argv
 
 from flint import fmpz_poly
 from sympy import Poly, cyclotomic_poly, factorint, symbols
 
 
-def verify_level(level):
+def verify_level(level, shard=0, shards=1, selected=None, progress=False):
+    last_residue = (level - 2) // 4 if level % 2 == 0 else level // 2
+    residues = range(1, last_residue + 1) if selected is None else selected
+    if not all(1 <= residue <= last_residue for residue in residues):
+        raise ValueError(f"order {level} needs residues between 1 and {last_residue}")
+    if not 0 <= shard < shards <= level//2+1:
+        raise ValueError(f"invalid winding shard for order {level}")
+
     variable = symbols("w")
     zero, one = fmpz_poly(), fmpz_poly([1])
     root = fmpz_poly([0, 1])
@@ -38,14 +45,23 @@ def verify_level(level):
         return fmpz_poly(result)
 
     def series_product(left, right, precision):
-        packed = (pack(left[:precision+1]) * pack(right[:precision+1])).truncate((precision + 1) * block)
-        coefficients = packed.coeffs()
+        product = (left * right).truncate((precision + 1) * block)
         if block == 1:
-            return [fmpz_poly([value]) for value in coefficients] + [zero]*(precision + 1-len(coefficients))
-        return [fmpz_poly(coefficients[i * block:(i + 1) * block]) % modulus for i in range(precision + 1)]
-
-    def add(left, right):
-        return [a + b for a, b in zip(left, right)]
+            return product
+        coefficients = product.coeffs()
+        reduced = [0] * len(coefficients)
+        if modulus == binomial_modulus:
+            degree = modulus.degree()
+            for offset in range(0, len(coefficients), block):
+                inner = coefficients[offset:offset+degree]
+                for i, value in enumerate(coefficients[offset+degree:offset+block]):
+                    inner[i] -= value
+                reduced[offset:offset+len(inner)] = inner
+        else:
+            for offset in range(0, len(coefficients), block):
+                value = fmpz_poly(coefficients[offset:offset+block]) % modulus
+                reduced[offset:offset+len(value)] = value.coeffs()
+        return fmpz_poly(reduced)
 
     def subtract(left, right):
         return [a - b for a, b in zip(left, right)]
@@ -74,7 +90,7 @@ def verify_level(level):
 
     checks = 0
     # Negating the marked point reverses the cycle and preserves its trace.
-    for winding in range(level // 2 + 1):
+    for winding in range(shard, level // 2 + 1, shards):
         alpha_exponent = 3 * winding
         # Galois conjugation and t -> zeta_(3N)^ell t act on the unit exponent
         # by k -> u*k + ell*winding, with u a unit modulo the level.
@@ -82,10 +98,10 @@ def verify_level(level):
         root_order = prod(power for prime, power in prime_powers if winding_gcd % prime == 0)
         modulus, roots = root_field(root_order)
         block = 2 * modulus.degree() - 1
+        binomial_modulus = one+root**modulus.degree()
         abscissa.cache_clear()
         # At even level the weights agree for j, j+h and h-1-j, where h=N/2.
-        last_residue = (level - 2) // 4 if level % 2 == 0 else level // 2
-        for residue in range(1, last_residue + 1):
+        for residue in residues:
             center_multiple = 2 * residue + 1
             if center_multiple % level in (1, level - 1):
                 continue
@@ -114,10 +130,9 @@ def verify_level(level):
             center_x = None if center_is_origin else abscissa(
                 center_multiple, center_multiple * alpha_exponent, abscissa_precision
             )
-            identity = [one] + [zero] * precision
-            blank = [zero] * (precision + 1)
-            a00, a01, a10, a11 = identity, blank, blank, identity
+            a00, a01, a10, a11 = one, zero, zero, one
             determinant_leading = one
+            scalar_scale = 1
             for i, (numerator_order, denominator_order) in enumerate(valuations):
                 exponent = 1 - i * alpha_exponent
                 x = abscissa(-i, exponent, abscissa_precision)
@@ -128,34 +143,56 @@ def verify_level(level):
                 x_alpha = subtract(x, alpha_x)[x_alpha_order:x_alpha_order+precision+1]
                 doubled_alpha = subtract(doubled, alpha_x)[doubled_alpha_order:doubled_alpha_order+precision+1]
                 if center_is_origin:
-                    numerator, denominator = x_alpha, doubled_alpha
+                    numerator, denominator = pack(x_alpha), pack(doubled_alpha)
                 else:
                     x_center_order = min(x_val, center_distance)
                     doubled_center_order = min(doubled_val, center_distance)
                     x_center = subtract(x, center_x)[x_center_order:x_center_order+precision+1]
                     doubled_center = subtract(doubled, center_x)[doubled_center_order:doubled_center_order+precision+1]
-                    numerator = series_product(doubled_center, x_alpha, precision)
-                    denominator = series_product(doubled_alpha, x_center, precision)
-                assert numerator[0] and denominator[0]
-                determinant_leading = field_product(determinant_leading, field_product(numerator[0], denominator[0]))
+                    numerator = series_product(pack(doubled_center), pack(x_alpha), precision)
+                    denominator = series_product(pack(doubled_alpha), pack(x_center), precision)
+                # Removing a common integer scales both rows equally.
+                common = gcd(int(numerator.content()), int(denominator.content()))
+                numerator, denominator = numerator // common, denominator // common
+                numerator_leading, denominator_leading = numerator.truncate(block), denominator.truncate(block)
+                assert numerator_leading and denominator_leading
+                determinant_leading = field_product(determinant_leading, field_product(numerator_leading, denominator_leading))
                 shift = min(numerator_order, denominator_order)
-                numerator = ([zero] * (numerator_order-shift) + numerator)[:precision+1]
-                denominator = ([zero] * (denominator_order-shift) + denominator)[:precision+1]
+                numerator = numerator.left_shift((numerator_order-shift)*block)
+                denominator = denominator.left_shift((denominator_order-shift)*block)
                 a00, a01, a10, a11 = (
-                    [-a-b for a, b in zip(series_product(denominator, a00, precision), series_product(numerator, a10, precision))],
-                    [-a-b for a, b in zip(series_product(denominator, a01, precision), series_product(numerator, a11, precision))],
+                    -series_product(denominator, a00, precision)-series_product(numerator, a10, precision),
+                    -series_product(denominator, a01, precision)-series_product(numerator, a11, precision),
                     series_product(denominator, a00, precision),
                     series_product(denominator, a01, precision),
                 )
-            trace = add(a00, a11)
-            trace_order = next(i for i, coefficient in enumerate(trace) if coefficient)
+                # Keep the exact scale removed from the product for the trace comparison.
+                common_scale = gcd(*(int(poly.content()) for poly in (a00, a01, a10, a11)))
+                if common_scale > 1:
+                    a00, a01, a10, a11 = tuple(poly // common_scale for poly in (a00, a01, a10, a11))
+                    scalar_scale *= common_scale
+            trace = a00+a11
+            trace_order = next(i//block for i, coefficient in enumerate(trace.coeffs()) if coefficient)
+            trace_leading = trace.right_shift(trace_order*block).truncate(block)
             expected = 4 if level % 3 == 0 else 1
             assert 2 * trace_order == determinant_order
-            assert field_product(trace[trace_order], trace[trace_order]) == expected * determinant_leading
+            assert scalar_scale**2 * field_product(trace_leading, trace_leading) == expected * determinant_leading
             checks += 1
-    print(f"order {level}: {checks} exact cyclotomic cusp and residue checks", flush=True)
+        if progress:
+            print(f"order {level} winding {winding} verified", flush=True)
+    scope = f" in winding shard {shard}/{shards}" if shards > 1 else ""
+    if selected is not None:
+        scope += f" for residues {','.join(map(str, selected))}"
+    print(f"order {level}: {checks} exact cyclotomic cusp and residue checks{scope}", flush=True)
 
 
 if __name__ == "__main__":
-    for level in (map(int, argv[1:]) if len(argv) > 1 else range(2, 31)):
-        verify_level(level)
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("levels", nargs="*", type=int, default=range(2, 31))
+    parser.add_argument("--shard", type=int, default=0)
+    parser.add_argument("--shards", type=int, default=1)
+    parser.add_argument("--residues", type=int, nargs="+", help="check only these residue representatives")
+    parser.add_argument("--progress", action="store_true", help="report each completed winding")
+    args = parser.parse_args()
+    for level in args.levels:
+        verify_level(level, args.shard, args.shards, args.residues, args.progress)

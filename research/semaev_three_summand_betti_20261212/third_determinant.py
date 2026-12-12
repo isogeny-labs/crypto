@@ -1,7 +1,12 @@
 """Verify the third-square determinant on Tate lines or a modular grid."""
 
 from argparse import ArgumentParser
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from math import gcd, isqrt, prod
+from pathlib import Path
+from subprocess import PIPE, STDOUT, run
+from tempfile import TemporaryDirectory
+
 from flint import fmpz_mat, fmpz_poly, nmod_mat, nmod_mpoly_ctx
 from scipy.optimize import linear_sum_assignment
 from sympy import isprime, prevprime
@@ -115,11 +120,47 @@ def crt_primes(bound):
         modulus *= prime
 
 
-def export_native_input(matrix):
+def export_native_input(matrix, destination=None):
     assert len(matrix) == 107 and all(len(row) == 107 for row in matrix)
     for polynomial in [entry for row in matrix for entry in row] + list(candidate_factors()):
         terms = list(polynomial.terms())
-        print(len(terms), *(value for (i, j), coefficient in terms for value in (i, j, coefficient)))
+        print(len(terms), *(value for (i, j), coefficient in terms for value in (i, j, coefficient)),
+              file=destination)
+
+
+def verify_integer_crt(matrix, executable, jobs):
+    bound, _ = coefficient_difference_bound(matrix)
+    primes = list(crt_primes(bound))
+    executable = executable.resolve(strict=True)
+    modulus = 1
+    with TemporaryDirectory(prefix="semaev-third-crt-") as directory:
+        matrix_path = Path(directory) / "matrix.txt"
+        with matrix_path.open("w") as destination:
+            export_native_input(matrix, destination)
+
+        def verify_prime(prime):
+            with matrix_path.open() as source:
+                result = run([str(executable), str(prime), "0", "1"], stdin=source,
+                             stdout=PIPE, stderr=STDOUT, text=True)
+            expected = f"Prime {prime} shard 0/1 passed: 990 valuations, 51799 determinant evaluations"
+            lines = result.stdout.splitlines()
+            if result.returncode != 0 or not lines or lines[-1] != expected:
+                raise RuntimeError(f"Native replay failed for {prime}\n{result.stdout}")
+            return prime
+
+        with ThreadPoolExecutor(max_workers=jobs) as workers:
+            checks = [workers.submit(verify_prime, prime) for prime in primes]
+            try:
+                for count, check in enumerate(as_completed(checks), start=1):
+                    prime = check.result()
+                    modulus *= prime
+                    print(f"Verified prime {prime} ({count}/{len(primes)})", flush=True)
+            except BaseException:
+                for check in checks:
+                    check.cancel()
+                raise
+    assert modulus > 2*bound
+    print(f"Verified the integer determinant identity with a {modulus.bit_length()}-bit modulus.")
 
 
 def verify(matrix, b_one=False):
@@ -213,12 +254,17 @@ if __name__ == "__main__":
     modes.add_argument("--coefficient-bound", action="store_true", help="bound the integer coefficient difference")
     modes.add_argument("--export-native", action="store_true", help="write the integer native replay input")
     modes.add_argument("--crt-primes", action="store_true", help="list primes sufficient for integer reconstruction")
+    modes.add_argument("--verify-crt", type=Path, metavar="NATIVE_VERIFIER",
+                       help="replay the integer proof with the compiled native verifier")
     parser.add_argument("--prime", type=int, default=65537)
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--shards", type=int, default=1)
+    parser.add_argument("--jobs", type=int, default=1, help="concurrent prime checks for --verify-crt")
     args = parser.parse_args()
     if not 0 <= args.shard < args.shards:
         parser.error("require 0 <= shard < shards")
+    if args.jobs < 1:
+        parser.error("require jobs >= 1")
     if args.modular_grid and not (989 < args.prime < 2**63 and isprime(args.prime)):
         parser.error("require a prime strictly between 989 and 2**63")
     matrix = square_rows(residual_matrix())
@@ -233,5 +279,7 @@ if __name__ == "__main__":
     elif args.crt_primes:
         bound, _ = coefficient_difference_bound(matrix)
         print(*crt_primes(bound), sep="\n")
+    elif args.verify_crt:
+        verify_integer_crt(matrix, args.verify_crt, args.jobs)
     else:
         verify(matrix, args.b_one)
