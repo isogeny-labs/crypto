@@ -50,6 +50,13 @@ transitioning a `|G| ~ p` DP state space. This is a component change in the coun
 not a cube-root result: at the cube-root arity the remaining enumeration is still exponential in
 `m`, and the ETH network-value engine remains the scaling obligation.
 
+**Prior-art boundary.** S3 quadratic pair oracles and chained-S3 root search are already recorded
+(`research/notes/index-calculus/RESEARCH_RESIDUAL_WALKS.md` §10; `docs/ml-dataset/PRIME-ROOT-CHAIN.md`;
+Semaev's chained construction, arXiv:1504.01175 §3). The defensible contribution here is narrower:
+exact **ordered-generic, prefix-constrained counting** and its integration into the mirror's
+lexLeast walk, with the external mirror vectors above. No novelty claim is made for S3 chaining
+itself.
+
 **Falsification.** Any count mismatch against the DP or brute-force reference, any accepted
 non-generic tuple, or any failure of the planted full-prefix control invalidates the mechanism. A
 cost claim would additionally require the quadratic-solve count to fail to scale as `B`/`B²` on the
@@ -67,13 +74,14 @@ lexicographic minimum; a prefix with no completion must return zero. The panel i
 one-bit, two-bit, and full planted prefixes. Failure of any of these controls kills the prefix
 composition even if the unprefixed count is right.
 
-### Lead C — cross-prefix quadratic caching (next implementation)
+### Lead C — cross-prefix quadratic caching (implemented)
 
-The lexLeast walk revisits the same `(x,t)` quadratic across many prefixes. A content-addressed
-cache of `solve_quadratic(x,t)` (and, for `m = 3`, of the second quadratic per intermediate `xS`)
-should remove repeated root work without changing the count. This is an engineering lead, not an
-exponent lead. Acceptance: identical counts and lexLeast strings with fewer quadratic root computations across
-the full walk; kill if cache lookup/allocation costs more than the saved computations.
+The lexLeast walk revisits the same `(x,t)` quadratic across many prefixes. The engine now carries a
+content-addressed cache of `solve_quadratic(x,t)` (and, for `m = 3`, of the second quadratic per
+intermediate `xS`). Cache hits are counted separately from fresh root computations; the returned
+roots and counts are identical. This is an engineering lead, not an exponent lead. Acceptance:
+identical counts and lexLeast strings with fewer fresh root computations across the full walk; kill
+if cache lookup/allocation costs more than the saved computations. The measured panel is in §3.4.
 
 ### Lead D — resultant or character-sum compression of the chain (open)
 
@@ -107,7 +115,7 @@ Any revival must name the new structure and its measured discriminator.
 Native crate: `research/prime_field_cube_root_leads_20261211/native/`.
 
 ```
-cargo test --release   # 6/6 tests pass
+cargo test --release   # 8/8 tests pass
 cargo run --release    # all hard checks pass
 ```
 
@@ -121,7 +129,15 @@ Five curve fixtures `(p,a,b) = (37,2,5), (101,3,7), (251,1,9), (1019,5,11), (409
 full-prefix control. **129/129 oracle cases agree exactly** between the algebraic oracle, the
 partial-sum DP, and (where run) brute-force enumeration. The lexLeast walk matches brute-force
 lexicographic minima on the test cases. Negative controls (no-completion prefixes, non-generic
-x-collisions, off-target sums) return zero or reject as required.
+x-collisions, off-target sums) return zero or reject as required. Cells where brute force was not
+run carry `brute_count: null` and `brute_stats: null`, never a copied value.
+
+**External mirror crosscheck.** The committed mirror binary
+`research/kaarelson_mirror_20261210/engine_lexleast.rs` was compiled independently and run on eight
+identical inputs. The new engine's lexLeast strings and decoded points match it exactly, including
+`p = 251, B = 16` (the power-of-two case that pins the mirror's `Nat.size B` width). Output:
+`native/runs/external-mirror-crosscheck.txt`; the same eight vectors are pinned in
+`tests::mirror_encoding_vectors`.
 
 ### 3.2 Operation counts (all panel rows retained, including zero-count cases)
 
@@ -130,23 +146,23 @@ x-collisions, off-target sums) return zero or reject as required.
 
 | p | m | sem_quad | sem roots | sem_adds | dp_adds | dp_trans | brute tuples |
 |--:|--:|--:|--:|--:|--:|--:|--:|
-| 37 | 2 | 53 | 33 | 33 | 161 | 241 | 161 |
-| 37 | 3 | 180 | 96 | 0 | 0 | 16 | 0 |
-| 101 | 2 | 93 | 58 | 33 | 385 | 513 | 385 |
-| 101 | 3 | 307 | 230 | 290 | 290 | 386 | 385 |
-| 251 | 2 | 113 | 90 | 57 | 1,345 | 1,537 | 1,345 |
-| 251 | 3 | 611 | 382 | 242 | 274 | 354 | 321 |
-| 1019 | 2 | 225 | 258 | 65 | 8,977 | 9,505 | not run |
-| 1019 | 3 | 1,811 | 2,238 | 2,114 | 12,994 | 13,218 | not run |
-| 4093 | 2 | 449 | 426 | 33 | 27,649 | 28,513 | not run |
-| 4093 | 3 | 3,491 | 4,838 | 4,290 | 43,610 | 43,914 | not run |
+| 37 | 2 | 14 | 33 | 33 | 161 | 241 | 161 |
+| 37 | 3 | 24 | 112 | 0 | 0 | 48 | 0 |
+| 101 | 2 | 23 | 58 | 33 | 385 | 513 | 385 |
+| 101 | 3 | 36 | 230 | 290 | 290 | 386 | 385 |
+| 251 | 2 | 33 | 162 | 81 | 2,353 | 2,689 | 2,353 |
+| 251 | 3 | 86 | 382 | 242 | 274 | 354 | 321 |
+| 1019 | 2 | 65 | 346 | 81 | 11,969 | 12,673 | not run |
+| 1019 | 3 | 220 | 2,238 | 2,114 | 12,994 | 13,218 | not run |
+| 4093 | 2 | 129 | 658 | 41 | 42,497 | 43,825 | not run |
+| 4093 | 3 | 494 | 6,882 | 5,890 | 54,922 | 55,354 | not run |
 
 Descriptive five-size log–log fits (not asymptotic estimates):
 
 | m | Semaev group-add exponent | DP group-add exponent | Semaev quadratic-solve exponent | DP transition exponent |
 |--:|--:|--:|--:|--:|
-| 2 | 0.0443 | 1.1443 | 0.4423 | 1.0638 |
-| 3 | 1.5480 | 2.1139 | 0.6560 | 1.6499 |
+| 2 | 0.0947 | 1.2347 | 0.4685 | 1.1542 |
+| 3 | 1.6055 | 2.1557 | 0.6691 | 1.5187 |
 
 The theoretically relevant columns are the quadratic-solve counts (`~B` at `m = 2`, `~B²` at
 `m = 3`) and the DP's state-transition counts. The group-add columns are small because most
@@ -157,9 +173,13 @@ The fits are reported descriptively over five different curve fixtures, not as a
 
 The oracle drives the actual lexLeast walk, anchor relations, and target descent. The fixture uses
 prime-order, **non-anomalous** curves found by a deterministic scan, a doubled factor-base box when
-the minimal-coverage box is too small for full rank, and a direct discrete-log table for the
-factor-base setup. Every returned relation is checked by curve arithmetic and the final scalar by
-`[k]G = Q`.
+the minimal-coverage box is too small for full rank, and a direct discrete-log table **only as an
+independent control**. The recovery path extracts factor-base logarithms from the full-rank relation
+system and uses those recovered values for the target; the direct table is compared afterwards and
+is never an input to the recovery. The target is presented to the recovery path by its coordinates;
+the known scalar is used only for the final fixture equality check. Every returned relation is
+checked by curve arithmetic and the final scalar by `[k]G = Q`. Anchor and target oracle statistics
+are retained in `raw-result.json`.
 
 | p | subgroup order n | m | result |
 |--:|--:|--:|---|
@@ -172,23 +192,66 @@ factor-base setup. Every returned relation is checked by curve arithmetic and th
 | 1019 | 997 | 2 | recovered; rank 52/52 after 185 attempts |
 | 1019 | 997 | 3 | recovered; rank 16/16 after 65 attempts |
 
-This is a correctness demonstration of the algebraic engine in the full toy pipeline. It is **not**
-a fully charged cold-cost comparison: the direct log table and the enlarged box are fixture choices,
-and no rho or wall-time claim is made.
+This is a correctness demonstration of the algebraic engine in the full toy pipeline, with the
+factor-base logarithms recovered from the relation system and independently control-checked. It is
+**not** a fully charged cold-cost comparison: the enlarged box is a fixture choice, the control
+table is extra verification work, and no rho or wall-time claim is made.
+
+### 3.4 Cross-prefix cache panel (Lead C)
+
+Four targets per cell, each driven through the complete lexLeast walk. The shared arm reuses one
+engine (and its root cache) across all four; the cold arm constructs a fresh engine per target.
+`fresh computations` counts only actual quadratic root computations; `hits` are cache reads. Every shared
+and cold lexLeast result is identical.
+
+| p | m | shared fresh computations | shared cache hits | cold computations | identical |
+|--:|--:|--:|--:|--:|:--|
+| 101 | 2 | 19 | 65 | 38 | yes |
+| 101 | 3 | 30 | 393 | 92 | yes |
+| 251 | 2 | 32 | 32 | 64 | yes |
+| 251 | 3 | 56 | 467 | 160 | yes |
+| 1019 | 2 | 64 | 162 | 128 | yes |
+| 1019 | 3 | 170 | 1,349 | 500 | yes |
+
+The cache removes about half the fresh root computations at `m = 2` and about two-thirds at `m = 3`
+on this panel, with no semantic change. This is a measured engineering component result; wall time
+and memory are not claimed.
+
+### 3.5 Review corrections and counter limits
+
+An independent static review of the first draft found four concrete defects, all fixed before this
+report:
+
+1. The prefix width initially used `bit_length(B−1)` while appending sign bits; the mirror uses
+   `Nat.size B = bit_length(B)`. The engine now uses the mirror width and is pinned to the external
+   mirror binary on eight vectors (§3.1). The upstream `netlib.py` x-only encoding is a different
+   interface and is not silently mixed in.
+2. The first fixture consumed directly tabulated factor-base logs. Recovery now extracts them from
+   the relation system; the direct table is only an independent equality control (§3.3).
+3. Not-run brute-force cells were serialized with the DP count. They are now explicit JSON nulls.
+4. Unsupported oracle selections now raise an error instead of silently falling back to the DP.
+
+Counter scope: quadratic root computations, group additions, DP transitions, and recursion leaves
+are different unpriced units. Tonelli–Shanks work, inversions, hash-table operations, allocations,
+factor-base construction, and memory are omitted. The fits aggregate mixed curve fixtures and
+prefixes, clamp zero counters to one for logarithms, and describe direct counting calls rather than
+complete walks. The brute-force recursion counter does not charge its curve additions. Accordingly
+these are descriptive prototype measurements, not a component performance claim or an asymptotic estimate.
 
 ## 4. Decision and remaining gap
 
-- **Lead A/B: supported at component scope.** The algebraic S3-chain oracle is exact, prefix-aware,
-  and changes the counting mechanism from a `p`-sized DP to quadratic root solving. The measured
-  counters separate the mechanisms as predicted.
+- **Lead A/B/C: supported at component scope.** The algebraic S3-chain oracle is exact, prefix-aware,
+  and changes the counting mechanism from a `p`-sized DP to quadratic root computations. The measured
+  counters separate the mechanisms as predicted, and the cross-prefix cache preserves every result
+  while removing repeated computations.
 - **Not a cube-root solution.** The oracle still enumerates `B^{m−1}` candidates at general `m`; the
   practical `m = 6` gap and the ETH network-value evaluation remain open. No statement about a
   deployed curve, a matched-rho win, or a general asymptotic exponent is made.
-- **Next discriminating steps:** (1) implement Lead C caching and measure a full lexLeast walk;
-  (2) extend the chain counter to general `m` with explicit branching/cost accounting; (3) test Lead D
-  on the smallest `m = 3`/`m = 4` systems, killing it if elimination reproduces the candidate
-  enumeration; (4) integrate Lead E's dilation schedule only after the oracle's per-model cost is
-  measured.
+- **Next discriminating steps:** (1) extend the chain counter to general `m` with explicit
+  branching/cost accounting; (2) test Lead D on the smallest `m = 3`/`m = 4` systems, killing it if
+  elimination reproduces the candidate enumeration; (3) integrate Lead E's dilation schedule only
+  after the oracle's per-model cost is measured; (4) profile the cache's allocation/memory cost before
+  any wall-time claim.
 
 ## 5. Sources checked (KB and primary/lab records)
 
@@ -205,6 +268,8 @@ Accepted KB sources:
 - `source:00b370a23944294a5295e364ef4c6b10` —
   `crypto-autoresearcher:knowledge/leads/ecdlp/exotic/LEAD-EXO-gag-holant-semaev-chain.yaml`
   (the GAG/Holant chain and its proposed falsifiers).
+- `source:3521256f8ad48be7bc21220f69ffa44f` — existing S3 root-finding record identified by the
+  independent review; the local records below were read directly for the overlap boundary.
 
 Lab/primary records read directly:
 
@@ -218,7 +283,9 @@ Lab/primary records read directly:
   EXTRACTION-T3-OBLIGATION1}.md` (the DP oracle, lexLeast walk, and remaining ETH engine);
 - `research/kaarelson_coverage_20261118/RESULT.md` (model-averaged coverage);
 - upstream `fast-ecdlp` reference `scripts/network/{netlib.py,check_network.py,brute_force.py}`
-  (read as specification; no Python is used by the new engine).
+  (read as specification; no Python is used by the new engine);
+- `research/notes/index-calculus/RESEARCH_RESIDUAL_WALKS.md` and `docs/ml-dataset/PRIME-ROOT-CHAIN.md`
+  (prior S3 quadratic/chained root finding; the novelty boundary in §2, Lead A).
 
 ## 6. Reproduction
 

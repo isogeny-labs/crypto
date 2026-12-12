@@ -50,18 +50,18 @@ p=101 m=3 R=(3,89) prefix=0 semaev=4 dp=4 brute=4 OK
 p=101 m=3 R=(3,89) prefix=01 semaev=4 dp=4 brute=4 OK
 p=101 m=3 R=(85,99) prefix=010001100100 semaev=1 dp=1 brute=1 OK
 p=251 m=2 R=(0,3) prefix=<empty> semaev=4 dp=4 brute=4 OK
-p=251 m=2 R=(0,3) prefix=0 semaev=2 dp=2 brute=2 OK
-p=251 m=2 R=(0,3) prefix=01 semaev=1 dp=1 brute=1 OK
+p=251 m=2 R=(0,3) prefix=0 semaev=4 dp=4 brute=4 OK
+p=251 m=2 R=(0,3) prefix=01 semaev=2 dp=2 brute=2 OK
 p=251 m=2 R=(0,248) prefix=<empty> semaev=4 dp=4 brute=4 OK
-p=251 m=2 R=(0,248) prefix=0 semaev=2 dp=2 brute=2 OK
-p=251 m=2 R=(0,248) prefix=01 semaev=1 dp=1 brute=1 OK
+p=251 m=2 R=(0,248) prefix=0 semaev=4 dp=4 brute=4 OK
+p=251 m=2 R=(0,248) prefix=01 semaev=2 dp=2 brute=2 OK
 p=251 m=2 R=(3,87) prefix=<empty> semaev=0 dp=0 brute=0 OK
 p=251 m=2 R=(3,87) prefix=0 semaev=0 dp=0 brute=0 OK
 p=251 m=2 R=(3,87) prefix=01 semaev=0 dp=0 brute=0 OK
 p=251 m=2 R=(3,164) prefix=<empty> semaev=0 dp=0 brute=0 OK
 p=251 m=2 R=(3,164) prefix=0 semaev=0 dp=0 brute=0 OK
 p=251 m=2 R=(3,164) prefix=01 semaev=0 dp=0 brute=0 OK
-p=251 m=2 R=(10,212) prefix=0000011010 semaev=1 dp=1 brute=1 OK
+p=251 m=2 R=(10,212) prefix=000000011010 semaev=1 dp=1 brute=1 OK
 p=251 m=3 R=(0,3) prefix=<empty> semaev=4 dp=4 brute=4 OK
 p=251 m=3 R=(0,3) prefix=0 semaev=4 dp=4 brute=4 OK
 p=251 m=3 R=(0,3) prefix=01 semaev=2 dp=2 brute=2 OK
@@ -75,75 +75,81 @@ p=251 m=3 R=(3,164) prefix=<empty> semaev=4 dp=4 brute=4 OK
 p=251 m=3 R=(3,164) prefix=0 semaev=4 dp=4 brute=4 OK
 p=251 m=3 R=(3,164) prefix=01 semaev=2 dp=2 brute=2 OK
 p=251 m=3 R=(237,152) prefix=000001100110 semaev=1 dp=1 brute=1 OK
-p=1019 m=2 R=(0,101) prefix=<empty> semaev=2 dp=2 brute=2 OK
-p=1019 m=2 R=(0,101) prefix=0 semaev=2 dp=2 brute=2 OK
-p=1019 m=2 R=(0,101) prefix=01 semaev=2 dp=2 brute=2 OK
-p=1019 m=2 R=(0,918) prefix=<empty> semaev=2 dp=2 brute=2 OK
-p=1019 m=2 R=(0,918) prefix=0 semaev=2 dp=2 brute=2 OK
-p=1019 m=2 R=(0,918) prefix=01 semaev=2 dp=2 brute=2 OK
-p=1019 m=2 R=(1,400) prefix=<empty> semaev=2 dp=2 brute=2 OK
-p=1019 m=2 R=(1,400) prefix=0 semaev=0 dp=0 brute=0 OK
-p=1019 m=2 R=(1,400) prefix=01 semaev=0 dp=0 brute=0 OK
-p=1019 m=2 R=(1,619) prefix=<empty> semaev=2 dp=2 brute=2 OK
-p=1019 m=2 R=(1,619) prefix=0 semaev=0 dp=0 brute=0 OK
-p=1019 m=2 R=(1,619) prefix=01 semaev=0 dp=0 brute=0 OK
-p=1019 m=2 R=(692,491) prefix=111100111010 semaev=1 dp=1 brute=1 OK
-p=1019 m=3 R=(0,101) prefix=<empty> semaev=24 dp=24 brute=24 OK
-p=1019 m=3 R=(0,101) prefix=0 semaev=20 dp=20 brute=20 OK
-p=1019 m=3 R=(0,101) prefix=01 semaev=4 dp=4 brute=4 OK
-p=1019 m=3 R=(0,918) prefix=<empty> semaev=24 dp=24 brute=24 OK
-p=1019 m=3 R=(0,918) prefix=0 semaev=20 dp=20 brute=20 OK
-p=1019 m=3 R=(0,918) prefix=01 semaev=4 dp=4 brute=4 OK
-p=1019 m=3 R=(1,400) prefix=<empty> semaev=24 dp=24 brute=24 OK
-p=1019 m=3 R=(1,400) prefix=0 semaev=20 dp=20 brute=20 OK
-p=1019 m=3 R=(1,400) prefix=01 semaev=4 dp=4 brute=4 OK
-p=1019 m=3 R=(1,619) prefix=<empty> semaev=24 dp=24 brute=24 OK
-p=1019 m=3 R=(1,619) prefix=0 semaev=20 dp=20 brute=20 OK
-p=1019 m=3 R=(1,619) prefix=01 semaev=4 dp=4 brute=4 OK
-p=1019 m=3 R=(737,2) prefix=100000100001100 semaev=1 dp=1 brute=1 OK
-p=4093 m=2 R=(0,64) prefix=<empty> semaev=2 dp=2 brute=2 OK
-p=4093 m=2 R=(0,64) prefix=0 semaev=1 dp=1 brute=1 OK
-p=4093 m=2 R=(0,64) prefix=01 semaev=1 dp=1 brute=1 OK
-p=4093 m=2 R=(0,4029) prefix=<empty> semaev=2 dp=2 brute=2 OK
-p=4093 m=2 R=(0,4029) prefix=0 semaev=1 dp=1 brute=1 OK
-p=4093 m=2 R=(0,4029) prefix=01 semaev=1 dp=1 brute=1 OK
-p=4093 m=2 R=(1,671) prefix=<empty> semaev=0 dp=0 brute=0 OK
-p=4093 m=2 R=(1,671) prefix=0 semaev=0 dp=0 brute=0 OK
-p=4093 m=2 R=(1,671) prefix=01 semaev=0 dp=0 brute=0 OK
-p=4093 m=2 R=(1,3422) prefix=<empty> semaev=0 dp=0 brute=0 OK
-p=4093 m=2 R=(1,3422) prefix=0 semaev=0 dp=0 brute=0 OK
-p=4093 m=2 R=(1,3422) prefix=01 semaev=0 dp=0 brute=0 OK
-p=4093 m=2 R=(882,540) prefix=10101001100000 semaev=1 dp=1 brute=1 OK
-p=4093 m=3 R=(0,64) prefix=<empty> semaev=46 dp=46 brute=46 OK
-p=4093 m=3 R=(0,64) prefix=0 semaev=32 dp=32 brute=32 OK
-p=4093 m=3 R=(0,64) prefix=01 semaev=4 dp=4 brute=4 OK
-p=4093 m=3 R=(0,4029) prefix=<empty> semaev=46 dp=46 brute=46 OK
-p=4093 m=3 R=(0,4029) prefix=0 semaev=32 dp=32 brute=32 OK
-p=4093 m=3 R=(0,4029) prefix=01 semaev=4 dp=4 brute=4 OK
-p=4093 m=3 R=(1,671) prefix=<empty> semaev=40 dp=40 brute=40 OK
-p=4093 m=3 R=(1,671) prefix=0 semaev=30 dp=30 brute=30 OK
-p=4093 m=3 R=(1,671) prefix=01 semaev=4 dp=4 brute=4 OK
-p=4093 m=3 R=(1,3422) prefix=<empty> semaev=40 dp=40 brute=40 OK
-p=4093 m=3 R=(1,3422) prefix=0 semaev=30 dp=30 brute=30 OK
-p=4093 m=3 R=(1,3422) prefix=01 semaev=4 dp=4 brute=4 OK
-p=4093 m=3 R=(1093,3275) prefix=010001011001100 semaev=1 dp=1 brute=1 OK
-e2e p=37 n=31 m=2: true (rank 8/8, attempts 29, recovered true)
-e2e p=37 n=31 m=3: true (rank 4/4, attempts 14, recovered true)
-e2e p=101 n=83 m=2: true (rank 20/20, attempts 33, recovered true)
-e2e p=101 n=83 m=3: true (rank 12/12, attempts 24, recovered true)
-e2e p=251 n=271 m=2: true (rank 32/32, attempts 103, recovered true)
-e2e p=251 n=271 m=3: true (rank 10/10, attempts 34, recovered true)
-e2e p=1019 n=997 m=2: true (rank 52/52, attempts 185, recovered true)
-e2e p=1019 n=997 m=3: true (rank 16/16, attempts 65, recovered true)
-agg p=37 m=2: semaev quadratic_solves=53 roots=33 group_adds=33 | dp group_adds=161 transitions=241 | brute tuples=161
-agg p=37 m=3: semaev quadratic_solves=180 roots=96 group_adds=0 | dp group_adds=0 transitions=16 | brute tuples=0
-agg p=101 m=2: semaev quadratic_solves=93 roots=58 group_adds=33 | dp group_adds=385 transitions=513 | brute tuples=385
-agg p=101 m=3: semaev quadratic_solves=307 roots=230 group_adds=290 | dp group_adds=290 transitions=386 | brute tuples=385
-agg p=251 m=2: semaev quadratic_solves=113 roots=90 group_adds=57 | dp group_adds=1345 transitions=1537 | brute tuples=1345
-agg p=251 m=3: semaev quadratic_solves=611 roots=382 group_adds=242 | dp group_adds=274 transitions=354 | brute tuples=321
-agg p=1019 m=2: semaev quadratic_solves=225 roots=258 group_adds=65 | dp group_adds=8977 transitions=9505 | brute tuples=0
-agg p=1019 m=3: semaev quadratic_solves=1811 roots=2238 group_adds=2114 | dp group_adds=12994 transitions=13218 | brute tuples=0
-agg p=4093 m=2: semaev quadratic_solves=449 roots=426 group_adds=33 | dp group_adds=27649 transitions=28513 | brute tuples=0
-agg p=4093 m=3: semaev quadratic_solves=3491 roots=4838 group_adds=4290 | dp group_adds=43610 transitions=43914 | brute tuples=0
-fit m=2: semaev group-add exponent 0.0443, DP group-add exponent 1.1443; semaev quadratic-solve exponent 0.4423, DP transition exponent 1.0638 (5 sizes)
-fit m=3: semaev group-add exponent 1.5480, DP group-add exponent 2.1139; semaev quadratic-solve exponent 0.6560, DP transition exponent 1.6499 (5 sizes)
+p=1019 m=2 R=(0,101) prefix=<empty> semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(0,101) prefix=0 semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(0,101) prefix=01 semaev=0 dp=0 brute=not_run OK
+p=1019 m=2 R=(0,918) prefix=<empty> semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(0,918) prefix=0 semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(0,918) prefix=01 semaev=0 dp=0 brute=not_run OK
+p=1019 m=2 R=(1,400) prefix=<empty> semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(1,400) prefix=0 semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(1,400) prefix=01 semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(1,619) prefix=<empty> semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(1,619) prefix=0 semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(1,619) prefix=01 semaev=2 dp=2 brute=not_run OK
+p=1019 m=2 R=(692,491) prefix=01111000111010 semaev=1 dp=1 brute=not_run OK
+p=1019 m=3 R=(0,101) prefix=<empty> semaev=24 dp=24 brute=not_run OK
+p=1019 m=3 R=(0,101) prefix=0 semaev=20 dp=20 brute=not_run OK
+p=1019 m=3 R=(0,101) prefix=01 semaev=4 dp=4 brute=not_run OK
+p=1019 m=3 R=(0,918) prefix=<empty> semaev=24 dp=24 brute=not_run OK
+p=1019 m=3 R=(0,918) prefix=0 semaev=20 dp=20 brute=not_run OK
+p=1019 m=3 R=(0,918) prefix=01 semaev=4 dp=4 brute=not_run OK
+p=1019 m=3 R=(1,400) prefix=<empty> semaev=24 dp=24 brute=not_run OK
+p=1019 m=3 R=(1,400) prefix=0 semaev=20 dp=20 brute=not_run OK
+p=1019 m=3 R=(1,400) prefix=01 semaev=4 dp=4 brute=not_run OK
+p=1019 m=3 R=(1,619) prefix=<empty> semaev=24 dp=24 brute=not_run OK
+p=1019 m=3 R=(1,619) prefix=0 semaev=20 dp=20 brute=not_run OK
+p=1019 m=3 R=(1,619) prefix=01 semaev=4 dp=4 brute=not_run OK
+p=1019 m=3 R=(737,2) prefix=100000100001100 semaev=1 dp=1 brute=not_run OK
+p=4093 m=2 R=(0,64) prefix=<empty> semaev=2 dp=2 brute=not_run OK
+p=4093 m=2 R=(0,64) prefix=0 semaev=2 dp=2 brute=not_run OK
+p=4093 m=2 R=(0,64) prefix=01 semaev=1 dp=1 brute=not_run OK
+p=4093 m=2 R=(0,4029) prefix=<empty> semaev=2 dp=2 brute=not_run OK
+p=4093 m=2 R=(0,4029) prefix=0 semaev=2 dp=2 brute=not_run OK
+p=4093 m=2 R=(0,4029) prefix=01 semaev=1 dp=1 brute=not_run OK
+p=4093 m=2 R=(1,671) prefix=<empty> semaev=0 dp=0 brute=not_run OK
+p=4093 m=2 R=(1,671) prefix=0 semaev=0 dp=0 brute=not_run OK
+p=4093 m=2 R=(1,671) prefix=01 semaev=0 dp=0 brute=not_run OK
+p=4093 m=2 R=(1,3422) prefix=<empty> semaev=0 dp=0 brute=not_run OK
+p=4093 m=2 R=(1,3422) prefix=0 semaev=0 dp=0 brute=not_run OK
+p=4093 m=2 R=(1,3422) prefix=01 semaev=0 dp=0 brute=not_run OK
+p=4093 m=2 R=(882,540) prefix=0101010001100000 semaev=1 dp=1 brute=not_run OK
+p=4093 m=3 R=(0,64) prefix=<empty> semaev=46 dp=46 brute=not_run OK
+p=4093 m=3 R=(0,64) prefix=0 semaev=46 dp=46 brute=not_run OK
+p=4093 m=3 R=(0,64) prefix=01 semaev=14 dp=14 brute=not_run OK
+p=4093 m=3 R=(0,4029) prefix=<empty> semaev=46 dp=46 brute=not_run OK
+p=4093 m=3 R=(0,4029) prefix=0 semaev=46 dp=46 brute=not_run OK
+p=4093 m=3 R=(0,4029) prefix=01 semaev=14 dp=14 brute=not_run OK
+p=4093 m=3 R=(1,671) prefix=<empty> semaev=40 dp=40 brute=not_run OK
+p=4093 m=3 R=(1,671) prefix=0 semaev=40 dp=40 brute=not_run OK
+p=4093 m=3 R=(1,671) prefix=01 semaev=10 dp=10 brute=not_run OK
+p=4093 m=3 R=(1,3422) prefix=<empty> semaev=40 dp=40 brute=not_run OK
+p=4093 m=3 R=(1,3422) prefix=0 semaev=40 dp=40 brute=not_run OK
+p=4093 m=3 R=(1,3422) prefix=01 semaev=10 dp=10 brute=not_run OK
+p=4093 m=3 R=(1093,3275) prefix=001000010110001100 semaev=1 dp=1 brute=not_run OK
+cache p=101 m=2: shared-cache fresh solves=19 hits=65 | cold-cache solves=38 | identical lexLeast=true
+cache p=101 m=3: shared-cache fresh solves=30 hits=393 | cold-cache solves=92 | identical lexLeast=true
+cache p=251 m=2: shared-cache fresh solves=32 hits=32 | cold-cache solves=64 | identical lexLeast=true
+cache p=251 m=3: shared-cache fresh solves=56 hits=467 | cold-cache solves=160 | identical lexLeast=true
+cache p=1019 m=2: shared-cache fresh solves=64 hits=162 | cold-cache solves=128 | identical lexLeast=true
+cache p=1019 m=3: shared-cache fresh solves=170 hits=1349 | cold-cache solves=500 | identical lexLeast=true
+e2e p=37 n=31 m=2: true (rank 8/8, attempts 29, relation-logs==control true, anchor calls/adds 304/724, target calls/adds 16/54, recovered true)
+e2e p=37 n=31 m=3: true (rank 4/4, attempts 14, relation-logs==control true, anchor calls/adds 101/503, target calls/adds 25/107, recovered true)
+e2e p=101 n=83 m=2: true (rank 20/20, attempts 33, relation-logs==control true, anchor calls/adds 511/1841, target calls/adds 14/45, recovered true)
+e2e p=101 n=83 m=3: true (rank 12/12, attempts 24, relation-logs==control true, anchor calls/adds 460/9269, target calls/adds 18/407, recovered true)
+e2e p=251 n=271 m=2: true (rank 32/32, attempts 103, relation-logs==control true, anchor calls/adds 1793/5292, target calls/adds 22/53, recovered true)
+e2e p=251 n=271 m=3: true (rank 10/10, attempts 34, relation-logs==control true, anchor calls/adds 378/4689, target calls/adds 27/367, recovered true)
+e2e p=1019 n=997 m=2: true (rank 52/52, attempts 185, relation-logs==control true, anchor calls/adds 3327/8711, target calls/adds 21/101, recovered true)
+e2e p=1019 n=997 m=3: true (rank 16/16, attempts 65, relation-logs==control true, anchor calls/adds 778/20175, target calls/adds 25/469, recovered true)
+agg p=37 m=2: semaev quadratic_solves=14 roots=33 group_adds=33 | dp group_adds=161 transitions=241 | brute tuples=161
+agg p=37 m=3: semaev quadratic_solves=24 roots=112 group_adds=0 | dp group_adds=0 transitions=48 | brute tuples=0
+agg p=101 m=2: semaev quadratic_solves=23 roots=58 group_adds=33 | dp group_adds=385 transitions=513 | brute tuples=385
+agg p=101 m=3: semaev quadratic_solves=36 roots=230 group_adds=290 | dp group_adds=290 transitions=386 | brute tuples=385
+agg p=251 m=2: semaev quadratic_solves=33 roots=162 group_adds=81 | dp group_adds=2353 transitions=2689 | brute tuples=2353
+agg p=251 m=3: semaev quadratic_solves=86 roots=382 group_adds=242 | dp group_adds=274 transitions=354 | brute tuples=321
+agg p=1019 m=2: semaev quadratic_solves=65 roots=346 group_adds=81 | dp group_adds=11969 transitions=12673 | brute tuples=0
+agg p=1019 m=3: semaev quadratic_solves=220 roots=2238 group_adds=2114 | dp group_adds=12994 transitions=13218 | brute tuples=0
+agg p=4093 m=2: semaev quadratic_solves=129 roots=658 group_adds=41 | dp group_adds=42497 transitions=43825 | brute tuples=0
+agg p=4093 m=3: semaev quadratic_solves=494 roots=6882 group_adds=5890 | dp group_adds=54922 transitions=55354 | brute tuples=0
+fit m=2: semaev group-add exponent 0.0947, DP group-add exponent 1.2347; semaev quadratic-solve exponent 0.4685, DP transition exponent 1.1542 (5 sizes)
+fit m=3: semaev group-add exponent 1.6055, DP group-add exponent 2.1557; semaev quadratic-solve exponent 0.6691, DP transition exponent 1.5187 (5 sizes)

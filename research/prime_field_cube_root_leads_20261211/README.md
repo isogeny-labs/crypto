@@ -6,11 +6,12 @@ The recorded cube-root lane is blocked by the decomposition oracle: generic bala
 about `p^1/2` per residual, while the Kaarelson mirror's counting engine uses a partial-sum DP and a
 lexLeast walk. This study derives new leads and executes the first: an **algebraic Semaev-chain
 counting oracle** with exact prefix constraints, cross-checked against the DP and brute force and
-used in end-to-end toy scalar recovery.
+used in end-to-end toy scalar recovery. A content-addressed root cache across lexLeast prefixes is
+also implemented and measured.
 
 - `REPORT.md` — the derived leads, S3 quadratic derivation, cost model, measured evidence,
   falsification conditions, remaining gap, and source receipts.
-- `native/` — standalone Rust crate. `cargo test --release`: 6/6. `cargo run --release`: all hard
+- `native/` — standalone Rust crate. `cargo test --release`: 8/8. `cargo run --release`: all hard
   checks pass; writes `native/runs/raw-result.json` and `native/runs/run-output-20261211.txt`.
 
 Scope: toy/synthetic prime-field curves only; no deployed target, no cube-root or rho claim;

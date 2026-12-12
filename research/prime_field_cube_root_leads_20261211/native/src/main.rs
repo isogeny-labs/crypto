@@ -8,8 +8,8 @@ use std::fmt::Write as _;
 
 fn stats_json(s: &Stats) -> String {
     format!(
-        "{{\"quadratic_solves\":{},\"roots_seen\":{},\"group_adds\":{},\"dp_transitions\":{},\"tuples_enumerated\":{},\"oracle_calls\":{}}}",
-        s.quadratic_solves, s.roots_seen, s.group_adds, s.dp_transitions, s.tuples_enumerated, s.oracle_calls
+        "{{\"quadratic_solves\":{},\"roots_seen\":{},\"group_adds\":{},\"dp_transitions\":{},\"tuples_enumerated\":{},\"oracle_calls\":{},\"cache_hits\":{}}}",
+        s.quadratic_solves, s.roots_seen, s.group_adds, s.dp_transitions, s.tuples_enumerated, s.oracle_calls, s.cache_hits
     )
 }
 
@@ -78,12 +78,12 @@ fn main() {
                     e.count_m3_semaev(r, &prefix)
                 };
                 let (dc, ds) = e.count_dp(r, m, &prefix);
-                let (bc, bs) = if p <= 251 {
-                    e.count_brute(r, m, &prefix)
+                let brute = if p <= 251 {
+                    Some(e.count_brute(r, m, &prefix))
                 } else {
-                    (dc, Stats::default())
+                    None
                 };
-                let ok = sc == dc && (p > 251 || sc == bc);
+                let ok = sc == dc && brute.as_ref().map_or(true, |(bc, _)| sc == *bc);
                 hard_ok &= ok;
                 let _ = writeln!(
                     report,
@@ -99,15 +99,61 @@ fn main() {
                     },
                     sc,
                     dc,
-                    bc,
+                    brute
+                        .as_ref()
+                        .map(|(bc, _)| bc.to_string())
+                        .unwrap_or_else(|| "not_run".into()),
                     if ok { "OK" } else { "MISMATCH" }
                 );
                 rows_json.push(format!(
                     "{{\"p\":{},\"a\":{},\"b\":{},\"m\":{},\"R\":[{},{}],\"prefix\":\"{}\",\"semaev_count\":{},\"dp_count\":{},\"brute_count\":{},\"ok\":{},\"semaev_stats\":{},\"dp_stats\":{},\"brute_stats\":{}}}",
-                    p, a, b, m, r.x, r.y, pref, sc, dc, bc, ok,
-                    stats_json(&ss), stats_json(&ds), stats_json(&bs)
+                    p, a, b, m, r.x, r.y, pref, sc, dc,
+                    brute
+                        .as_ref()
+                        .map(|(bc, _)| bc.to_string())
+                        .unwrap_or_else(|| "null".into()),
+                    ok,
+                    stats_json(&ss),
+                    stats_json(&ds),
+                    brute
+                        .as_ref()
+                        .map(|(_, bs)| stats_json(bs))
+                        .unwrap_or_else(|| "null".into())
                 ));
             }
+        }
+    }
+
+    // Lead C: cross-prefix quadratic caching. A shared engine is reused across
+    // targets; the reference creates a fresh engine (cold cache) per target.
+    // The lexLeast strings must be identical.
+    let mut cache_json = Vec::new();
+    for p in [101u64, 251, 1019] {
+        for m in [2usize, 3] {
+            let c = Curve::new(p, if m == 2 { 3 } else { 3 }, 7);
+            let mut shared = Engine::new(c, m);
+            let pts: Vec<Pt> = (0..p).flat_map(|x| c.points_with_x(x)).collect();
+            let mut cold = Stats::default();
+            let mut warm = Stats::default();
+            let mut same = true;
+            for &r in pts.iter().take(4) {
+                let (a, sa) = shared.lexleast(r, m, "semaev");
+                warm.add(&sa);
+                let fresh = Engine::new(c, m);
+                let (b, sb) = fresh.lexleast(r, m, "semaev");
+                cold.add(&sb);
+                same &= a == b;
+            }
+            hard_ok &= same;
+            let _ = writeln!(
+                report,
+                "cache p={} m={}: shared-cache fresh solves={} hits={} | cold-cache solves={} | identical lexLeast={}",
+                p, m, warm.quadratic_solves, warm.cache_hits, cold.quadratic_solves, same
+            );
+            cache_json.push(format!(
+                "{{\"p\":{},\"m\":{},\"shared_fresh_solves\":{},\"shared_cache_hits\":{},\"cold_solves\":{},\"identical\":{}}}",
+                p, m, warm.quadratic_solves, warm.cache_hits, cold.quadratic_solves, same
+            ));
         }
     }
 
@@ -262,11 +308,12 @@ fn main() {
     println!("HARD CHECKS: {}", if hard_ok { "PASS" } else { "FAIL" });
 
     let json = format!(
-        "{{\n  \"schema\": \"prime-field-cube-root-leads/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"panel\": [{}],\n  \"end_to_end\": [{}],\n  \"fits\": [{}],\n  \"notes\": [\"algebraic Semaev-chain oracle vs partial-sum DP and brute force; exact counts and recovery only; no speed or asymptotic claim\"]\n}}\n",
+        "{{\n  \"schema\": \"prime-field-cube-root-leads/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"panel\": [{}],\n  \"end_to_end\": [{}],\n  \"fits\": [{}],\n  \"cache_panel\": [{}],\n  \"notes\": [\"algebraic Semaev-chain oracle vs partial-sum DP and brute force; exact counts and recovery only; no speed or asymptotic claim\"]\n}}\n",
         hard_ok,
         rows_json.join(",\n    "),
         e2e_json.join(",\n    "),
-        fits_json.join(",\n    ")
+        fits_json.join(",\n    "),
+        cache_json.join(",\n    ")
     );
     std::fs::create_dir_all("runs").expect("runs dir");
     std::fs::write("runs/raw-result.json", &json).expect("write raw result");
