@@ -47,9 +47,16 @@ def manifest_paths(manifest, label):
 
 def check_current_manifest(manifest):
     framed = bytearray()
+    repo_root = Path.cwd().resolve()
     for entry in manifest["entries"]:
         path_bytes = entry["path"].encode("utf-8")
-        source = Path(entry["path"]).read_bytes()
+        source_path = Path(entry["path"])
+        if source_path.is_absolute() or ".." in source_path.parts:
+            raise ValueError(f"source manifest path escapes repository: {entry['path']}")
+        resolved = (repo_root / source_path).resolve(strict=True)
+        if not resolved.is_relative_to(repo_root):
+            raise ValueError(f"source manifest path escapes repository: {entry['path']}")
+        source = resolved.read_bytes()
         if entry["bytes"] != len(source) or entry["sha256"] != hashlib.sha256(source).hexdigest():
             raise ValueError(f"current source manifest does not match {entry['path']}")
         framed.extend(len(path_bytes).to_bytes(8, "big"))
