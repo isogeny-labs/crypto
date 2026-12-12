@@ -34,6 +34,10 @@ Poly interpolate(const Poly& x,const Triple& abscissa,const Triple& value) {
     }
     return out;
 }
+#include "block.hpp"
+#include "stages.hpp"
+bool staged=false;
+bool blocks_only=false;
 void sections(const Curve& c) {
     const Geometry geo(c);
     std::vector<Point> multiples;
@@ -47,12 +51,18 @@ void sections(const Curve& c) {
     }
     const auto fixed=geo.read(multiples[128]);
     for (int i=1;i<=32;++i) {
+        if (staged && i>8) break;
         const Point& P=multiples[i];
         const Point& Q=multiples[i+32];
         auto R=geo.add(P,Q);
         check(EC_POINT_invert(geo.e,R.get(),nullptr),"point inverse");
+        if (staged) { stages(geo,c,i,P,Q,R); continue; }
         const auto A=geo.read(P), B=geo.read(Q);
         const Z slope=mod((B.y-A.y)*inv(B.x-A.x)), offset=mod(A.y-slope*A.x);
+        if (blocks_only) {
+            block_check(geo,c,i,Poly(slope)*var(0)+Poly(offset),P,Q,R);
+            continue;
+        }
         for (bool dbl:{true,false}) {
             Triple X,U,V,W,Mval;
             int j=0;
@@ -94,7 +104,12 @@ void sections(const Curve& c) {
     }
 }
 }
-int main() {
-    header();
+int main(int argc,char** argv) {
+    blocks_only=argc==2 && std::string(argv[1])=="--blocks";
+    staged=argc==2 && std::string(argv[1])=="--stages";
+    check(blocks_only || staged || argc==1,"usage: check [--blocks|--stages]");
+    if (staged) std::cout<<"stage,";
+    if (blocks_only) std::cout<<"curve,case,k,x_degree,y_degree,deg_I,deg_H_mod_g,sd,derived_rows,derived_columns,check\n";
+    else header();
     panel(sections);
 }

@@ -7,3 +7,7 @@ On each of P-224, P-256, P-384, P-521 and secp256k1 take i = 1 through 32. The l
 ### Follow-up after the local graph checks
 
 Keep the same 160 sections. For a single reduced block in [#7916](https://github.com/isogeny-labs/crypto/pull/7916), with the inverse guard implied by coprimality, certify the static lex degree for v > u > x at depths one through eight. Test the required units, nonconstant H residue and quadratic u residue on every section. Check the normal forms using OpenSSL and a second calculation in the quotient by the section cubic. Materialize the original static matrix at depth one as a cross-check. Label larger matrix dimensions as derived. No timing extrapolation. [pcc:unverified]
+
+### Staged comparison
+
+On sections 1 through 8 of each field, for every form and both generator orders, carry the three output points through eight successive local Macaulay systems. At each stage the current three abscissas parameterize the section. Reconstruct y by degree-at-most-two interpolation. Use the monic cubic with these roots, an inverse guard and the same graph equations. Check every image against OpenSSL and preserve the ordering of the three inputs. Report the peak local degree and cumulative matrix work separately from the one-block degree. Reparameterization and checks are outside the forward counters. [pcc:unverified]
