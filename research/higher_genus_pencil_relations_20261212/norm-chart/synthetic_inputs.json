@@ -1,0 +1,761 @@
+{
+  "quartic-small-0": {
+    "curve": {
+      "p": 13,
+      "nu": 2,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 13
+    },
+    "auxiliary_divisor": [
+      [
+        13,
+        82
+      ],
+      [
+        14,
+        113
+      ],
+      [
+        16,
+        99
+      ]
+    ]
+  },
+  "quartic-small-1": {
+    "curve": {
+      "p": 17,
+      "nu": 3,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 34
+    },
+    "auxiliary_divisor": [
+      [
+        17,
+        93
+      ],
+      [
+        18,
+        24
+      ],
+      [
+        19,
+        26
+      ]
+    ]
+  },
+  "quartic-small-2": {
+    "curve": {
+      "p": 17,
+      "nu": 3,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 34
+    },
+    "auxiliary_divisor": [
+      [
+        145,
+        67
+      ],
+      [
+        227,
+        255
+      ],
+      [
+        240,
+        186
+      ]
+    ]
+  },
+  "hyperelliptic-g2-small-0": {
+    "curve": {
+      "p": 11,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 2,
+      "shift": 11
+    },
+    "auxiliary_divisor": [
+      [
+        25,
+        19
+      ],
+      [
+        33,
+        45
+      ]
+    ]
+  },
+  "hyperelliptic-g2-small-1": {
+    "curve": {
+      "p": 11,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 2,
+      "shift": 11
+    },
+    "auxiliary_divisor": [
+      [
+        11,
+        14
+      ],
+      [
+        14,
+        38
+      ]
+    ]
+  },
+  "hyperelliptic-g3-small-0": {
+    "curve": {
+      "p": 17,
+      "nu": 3,
+      "family": "hyperelliptic",
+      "genus": 3,
+      "shift": 17
+    },
+    "auxiliary_divisor": [
+      [
+        196,
+        272
+      ],
+      [
+        223,
+        279
+      ],
+      [
+        251,
+        161
+      ]
+    ]
+  },
+  "hyperelliptic-g3-small-1": {
+    "curve": {
+      "p": 17,
+      "nu": 3,
+      "family": "hyperelliptic",
+      "genus": 3,
+      "shift": 17
+    },
+    "auxiliary_divisor": [
+      [
+        18,
+        101
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        22,
+        126
+      ]
+    ]
+  },
+  "hyperelliptic-g4-small-0": {
+    "curve": {
+      "p": 19,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 4,
+      "shift": 19
+    },
+    "auxiliary_divisor": [
+      [
+        112,
+        157
+      ],
+      [
+        178,
+        43
+      ],
+      [
+        320,
+        288
+      ],
+      [
+        339,
+        174
+      ]
+    ]
+  },
+  "hyperelliptic-g4-small-1": {
+    "curve": {
+      "p": 19,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 4,
+      "shift": 19
+    },
+    "auxiliary_divisor": [
+      [
+        19,
+        137
+      ],
+      [
+        20,
+        28
+      ],
+      [
+        27,
+        9
+      ],
+      [
+        30,
+        152
+      ]
+    ]
+  },
+  "quartic-g3-p31-positive": {
+    "curve": {
+      "p": 31,
+      "nu": 3,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 31
+    },
+    "auxiliary_divisor": [
+      [
+        66,
+        27
+      ],
+      [
+        826,
+        118
+      ],
+      [
+        958,
+        435
+      ]
+    ]
+  },
+  "quartic-g3-p31-independent": {
+    "curve": {
+      "p": 31,
+      "nu": 3,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 31
+    },
+    "auxiliary_divisor": [
+      [
+        36,
+        784
+      ],
+      [
+        37,
+        506
+      ],
+      [
+        38,
+        53
+      ]
+    ]
+  },
+  "quartic-g3-p67-positive": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        727,
+        3017
+      ],
+      [
+        1553,
+        1801
+      ],
+      [
+        3034,
+        1536
+      ]
+    ]
+  },
+  "quartic-g3-p67-independent": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        68,
+        1891
+      ],
+      [
+        69,
+        2536
+      ],
+      [
+        70,
+        10
+      ]
+    ]
+  },
+  "quartic-g3-p67-degenerate": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        727,
+        3017
+      ],
+      [
+        727,
+        3017
+      ],
+      [
+        3034,
+        1536
+      ]
+    ]
+  },
+  "quartic-g3-p67-off-curve": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "quartic",
+      "genus": 3,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        727,
+        0
+      ],
+      [
+        1553,
+        1801
+      ],
+      [
+        3034,
+        1536
+      ]
+    ]
+  },
+  "hyperelliptic-g2-p31-positive": {
+    "curve": {
+      "p": 31,
+      "nu": 3,
+      "family": "hyperelliptic",
+      "genus": 2,
+      "shift": 31
+    },
+    "auxiliary_divisor": [
+      [
+        65,
+        148
+      ],
+      [
+        791,
+        194
+      ]
+    ]
+  },
+  "hyperelliptic-g2-p31-independent": {
+    "curve": {
+      "p": 31,
+      "nu": 3,
+      "family": "hyperelliptic",
+      "genus": 2,
+      "shift": 31
+    },
+    "auxiliary_divisor": [
+      [
+        31,
+        137
+      ],
+      [
+        33,
+        201
+      ]
+    ]
+  },
+  "hyperelliptic-g2-p67-positive": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 2,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        2932,
+        3141
+      ],
+      [
+        3293,
+        364
+      ]
+    ]
+  },
+  "hyperelliptic-g2-p67-independent": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 2,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        67,
+        1987
+      ],
+      [
+        72,
+        1601
+      ]
+    ]
+  },
+  "hyperelliptic-g2-p67-degenerate": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 2,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        2932,
+        3141
+      ],
+      [
+        2932,
+        3141
+      ]
+    ]
+  },
+  "hyperelliptic-g2-p67-off-curve": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 2,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        2932,
+        0
+      ],
+      [
+        3293,
+        364
+      ]
+    ]
+  },
+  "hyperelliptic-g3-p31-positive": {
+    "curve": {
+      "p": 31,
+      "nu": 3,
+      "family": "hyperelliptic",
+      "genus": 3,
+      "shift": 31
+    },
+    "auxiliary_divisor": [
+      [
+        353,
+        90
+      ],
+      [
+        673,
+        441
+      ],
+      [
+        903,
+        652
+      ]
+    ]
+  },
+  "hyperelliptic-g3-p31-independent": {
+    "curve": {
+      "p": 31,
+      "nu": 3,
+      "family": "hyperelliptic",
+      "genus": 3,
+      "shift": 31
+    },
+    "auxiliary_divisor": [
+      [
+        31,
+        422
+      ],
+      [
+        33,
+        158
+      ],
+      [
+        36,
+        439
+      ]
+    ]
+  },
+  "hyperelliptic-g3-p67-positive": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 3,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        582,
+        970
+      ],
+      [
+        3008,
+        1545
+      ],
+      [
+        4324,
+        3817
+      ]
+    ]
+  },
+  "hyperelliptic-g3-p67-independent": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 3,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        67,
+        2268
+      ],
+      [
+        68,
+        1728
+      ],
+      [
+        70,
+        2206
+      ]
+    ]
+  },
+  "hyperelliptic-g3-p67-degenerate": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 3,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        582,
+        970
+      ],
+      [
+        582,
+        970
+      ],
+      [
+        4324,
+        3817
+      ]
+    ]
+  },
+  "hyperelliptic-g3-p67-off-curve": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 3,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        582,
+        0
+      ],
+      [
+        3008,
+        1545
+      ],
+      [
+        4324,
+        3817
+      ]
+    ]
+  },
+  "hyperelliptic-g4-p31-positive": {
+    "curve": {
+      "p": 31,
+      "nu": 3,
+      "family": "hyperelliptic",
+      "genus": 4,
+      "shift": 31
+    },
+    "auxiliary_divisor": [
+      [
+        32,
+        497
+      ],
+      [
+        255,
+        549
+      ],
+      [
+        548,
+        835
+      ],
+      [
+        629,
+        108
+      ]
+    ]
+  },
+  "hyperelliptic-g4-p31-independent": {
+    "curve": {
+      "p": 31,
+      "nu": 3,
+      "family": "hyperelliptic",
+      "genus": 4,
+      "shift": 31
+    },
+    "auxiliary_divisor": [
+      [
+        31,
+        475
+      ],
+      [
+        32,
+        495
+      ],
+      [
+        34,
+        423
+      ],
+      [
+        37,
+        479
+      ]
+    ]
+  },
+  "hyperelliptic-g4-p67-positive": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 4,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        78,
+        3226
+      ],
+      [
+        346,
+        4185
+      ],
+      [
+        804,
+        2590
+      ],
+      [
+        3293,
+        2231
+      ]
+    ]
+  },
+  "hyperelliptic-g4-p67-independent": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 4,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        67,
+        2127
+      ],
+      [
+        72,
+        1833
+      ],
+      [
+        73,
+        1019
+      ],
+      [
+        76,
+        1109
+      ]
+    ]
+  },
+  "hyperelliptic-g4-p67-degenerate": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 4,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        78,
+        3226
+      ],
+      [
+        78,
+        3226
+      ],
+      [
+        804,
+        2590
+      ],
+      [
+        3293,
+        2231
+      ]
+    ]
+  },
+  "hyperelliptic-g4-p67-off-curve": {
+    "curve": {
+      "p": 67,
+      "nu": 2,
+      "family": "hyperelliptic",
+      "genus": 4,
+      "shift": 67
+    },
+    "auxiliary_divisor": [
+      [
+        78,
+        0
+      ],
+      [
+        346,
+        4185
+      ],
+      [
+        804,
+        2590
+      ],
+      [
+        3293,
+        2231
+      ]
+    ]
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "quartic-small-0": {
+    "reference_subsets": 19,
+    "decompositions": [],
+    "rational_norm_vectors": 2
+  },
+  "quartic-small-1": {
+    "reference_subsets": 14374,
+    "decompositions": [],
+    "rational_norm_vectors": 1
+  },
+  "quartic-small-2": {
+    "reference_subsets": 14374,
+    "decompositions": [
+      [
+        [
+          1,
+          228
+        ],
+        [
+          2,
+          165
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          4,
+          27
+        ],
+        [
+          10,
+          71
+        ],
+        [
+          12,
+          263
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 3
+  },
+  "hyperelliptic-g2-small-0": {
+    "reference_subsets": 560,
+    "decompositions": [
+      [
+        [
+          3,
+          51
+        ],
+        [
+          5,
+          107
+        ],
+        [
+          7,
+          107
+        ],
+        [
+          8,
+          65
+        ]
+      ]
+    ]
+  },
+  "hyperelliptic-g2-small-1": {
+    "reference_subsets": 560,
+    "decompositions": []
+  },
+  "hyperelliptic-g3-small-0": {
+    "reference_subsets": 13440,
+    "decompositions": [
+      [
+        [
+          5,
+          209
+        ],
+        [
+          7,
+          252
+        ],
+        [
+          8,
+          152
+        ],
+        [
+          10,
+          97
+        ],
+        [
+          15,
+          154
+        ],
+        [
+          16,
+          97
+        ]
+      ]
+    ]
+  },
+  "hyperelliptic-g3-small-1": {
+    "reference_subsets": 13440,
+    "decompositions": []
+  },
+  "hyperelliptic-g4-small-0": {
+    "reference_subsets": 2304,
+    "decompositions": [
+      [
+        [
+          0,
+          232
+        ],
+        [
+          4,
+          292
+        ],
+        [
+          6,
+          351
+        ],
+        [
+          8,
+          351
+        ],
+        [
+          11,
+          222
+        ],
+        [
+          12,
+          191
+        ],
+        [
+          13,
+          222
+        ],
+        [
+          15,
+          43
+        ]
+      ]
+    ]
+  },
+  "hyperelliptic-g4-small-1": {
+    "reference_subsets": 2304,
+    "decompositions": []
+  },
+  "quartic-g3-p31-positive": {
+    "contains": [
+      [
+        8,
+        339
+      ],
+      [
+        11,
+        824
+      ],
+      [
+        12,
+        352
+      ],
+      [
+        21,
+        119
+      ],
+      [
+        24,
+        929
+      ],
+      [
+        29,
+        883
+      ]
+    ]
+  },
+  "quartic-g3-p31-independent": {
+    "decompositions": []
+  },
+  "quartic-g3-p67-positive": {
+    "contains": [
+      [
+        4,
+        2360
+      ],
+      [
+        19,
+        4181
+      ],
+      [
+        29,
+        3713
+      ],
+      [
+        30,
+        830
+      ],
+      [
+        45,
+        1347
+      ],
+      [
+        49,
+        1563
+      ]
+    ]
+  },
+  "quartic-g3-p67-independent": {
+    "decompositions": []
+  },
+  "quartic-g3-p67-degenerate": {
+    "error": "auxiliary support needs distinct abscissae"
+  },
+  "quartic-g3-p67-off-curve": {
+    "error": "auxiliary point off curve"
+  },
+  "hyperelliptic-g2-p31-positive": {
+    "contains": [
+      [
+        0,
+        324
+      ],
+      [
+        16,
+        394
+      ],
+      [
+        20,
+        922
+      ],
+      [
+        30,
+        199
+      ]
+    ]
+  },
+  "hyperelliptic-g2-p31-independent": {
+    "decompositions": []
+  },
+  "hyperelliptic-g2-p67-positive": {
+    "contains": [
+      [
+        5,
+        4174
+      ],
+      [
+        9,
+        2561
+      ],
+      [
+        10,
+        3415
+      ],
+      [
+        27,
+        3296
+      ]
+    ]
+  },
+  "hyperelliptic-g2-p67-independent": {
+    "decompositions": []
+  },
+  "hyperelliptic-g2-p67-degenerate": {
+    "error": "auxiliary support needs distinct abscissae"
+  },
+  "hyperelliptic-g2-p67-off-curve": {
+    "error": "auxiliary point off curve"
+  },
+  "hyperelliptic-g3-p31-positive": {
+    "contains": [
+      [
+        1,
+        128
+      ],
+      [
+        3,
+        755
+      ],
+      [
+        4,
+        755
+      ],
+      [
+        14,
+        128
+      ],
+      [
+        17,
+        199
+      ],
+      [
+        27,
+        47
+      ]
+    ]
+  },
+  "hyperelliptic-g3-p31-independent": {
+    "decompositions": []
+  },
+  "hyperelliptic-g3-p67-positive": {
+    "contains": [
+      [
+        2,
+        2674
+      ],
+      [
+        19,
+        2277
+      ],
+      [
+        24,
+        1506
+      ],
+      [
+        27,
+        4299
+      ],
+      [
+        42,
+        3999
+      ],
+      [
+        55,
+        382
+      ]
+    ]
+  },
+  "hyperelliptic-g3-p67-independent": {
+    "decompositions": []
+  },
+  "hyperelliptic-g3-p67-degenerate": {
+    "error": "auxiliary support needs distinct abscissae"
+  },
+  "hyperelliptic-g3-p67-off-curve": {
+    "error": "auxiliary point off curve"
+  },
+  "hyperelliptic-g4-p31-positive": {
+    "contains": [
+      [
+        0,
+        668
+      ],
+      [
+        1,
+        864
+      ],
+      [
+        5,
+        548
+      ],
+      [
+        13,
+        47
+      ],
+      [
+        18,
+        237
+      ],
+      [
+        24,
+        409
+      ],
+      [
+        26,
+        495
+      ],
+      [
+        30,
+        793
+      ]
+    ]
+  },
+  "hyperelliptic-g4-p31-independent": {
+    "decompositions": []
+  },
+  "hyperelliptic-g4-p67-positive": {
+    "contains": [
+      [
+        0,
+        950
+      ],
+      [
+        16,
+        3141
+      ],
+      [
+        20,
+        4299
+      ],
+      [
+        26,
+        3154
+      ],
+      [
+        47,
+        1615
+      ],
+      [
+        53,
+        1260
+      ],
+      [
+        55,
+        4126
+      ],
+      [
+        60,
+        2029
+      ]
+    ]
+  },
+  "hyperelliptic-g4-p67-independent": {
+    "decompositions": []
+  },
+  "hyperelliptic-g4-p67-degenerate": {
+    "error": "auxiliary support needs distinct abscissae"
+  },
+  "hyperelliptic-g4-p67-off-curve": {
+    "error": "auxiliary point off curve"
+  }
+}

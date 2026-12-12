@@ -1,0 +1,254 @@
+{
+  "quartic-small-0": {
+    "subset": {
+      "candidates": 19,
+      "decompositions": 0,
+      "operations": {
+        "field_mul": 16167,
+        "field_add": 7593,
+        "field_inv": 125
+      },
+      "seconds": 0.010045,
+      "rss_kib": 45244,
+      "process_seconds": 0.419991
+    },
+    "coefficient": {
+      "candidates": 4826809,
+      "probe_survivors": [
+        344773,
+        24357,
+        1857,
+        153,
+        10,
+        2
+      ],
+      "rational_norm_vectors": 2,
+      "seconds": 0.844017,
+      "rss_kib": 57288,
+      "process_seconds": 1.275235
+    },
+    "solver": {
+      "decompositions": 0,
+      "rational_norm_vectors": 2,
+      "native_rss_kib": 22124,
+      "native_coefficient_updates": 308110882,
+      "seconds": 0.911354,
+      "rss_kib": 48316,
+      "process_seconds": 1.170681
+    }
+  },
+  "quartic-small-1": {
+    "subset": {
+      "candidates": 14374,
+      "decompositions": 0,
+      "operations": {
+        "field_mul": 10868455,
+        "field_add": 4830135,
+        "field_inv": 86255
+      },
+      "seconds": 5.749837,
+      "rss_kib": 45260,
+      "process_seconds": 5.993375
+    },
+    "coefficient": {
+      "candidates": 24137569,
+      "probe_survivors": [
+        1340977,
+        78791,
+        5175,
+        327,
+        19,
+        1
+      ],
+      "rational_norm_vectors": 1,
+      "seconds": 4.003576,
+      "rss_kib": 60380,
+      "process_seconds": 4.283592
+    },
+    "solver": {
+      "decompositions": 0,
+      "rational_norm_vectors": 1,
+      "native_rss_kib": 22352,
+      "native_coefficient_updates": 321889920,
+      "seconds": 1.0172,
+      "rss_kib": 47848,
+      "process_seconds": 1.272286
+    }
+  },
+  "quartic-small-2": {
+    "subset": {
+      "candidates": 14374,
+      "decompositions": 1,
+      "operations": {
+        "field_mul": 10861827,
+        "field_add": 4823219,
+        "field_inv": 86255
+      },
+      "seconds": 5.473609,
+      "rss_kib": 45260,
+      "process_seconds": 5.743454
+    },
+    "coefficient": {
+      "candidates": 24137569,
+      "probe_survivors": [
+        1340977,
+        78862,
+        5212,
+        342,
+        20,
+        3
+      ],
+      "rational_norm_vectors": 3,
+      "seconds": 3.839291,
+      "rss_kib": 60384,
+      "process_seconds": 4.086524
+    },
+    "solver": {
+      "decompositions": 1,
+      "rational_norm_vectors": 3,
+      "native_rss_kib": 22500,
+      "native_coefficient_updates": 320704672,
+      "seconds": 0.936219,
+      "rss_kib": 48412,
+      "process_seconds": 1.168329
+    }
+  },
+  "hyperelliptic-g2-small-0": {
+    "subset": {
+      "candidates": 560,
+      "decompositions": 1,
+      "operations": {
+        "field_mul": 171577,
+        "field_inv": 2246,
+        "field_add": 56911
+      },
+      "seconds": 0.087148,
+      "rss_kib": 45244,
+      "process_seconds": 0.347904
+    },
+    "solver": {
+      "decompositions": 1,
+      "rational_norm_vectors": 1,
+      "native_rss_kib": 1840,
+      "native_coefficient_updates": 11475,
+      "seconds": 0.050769,
+      "rss_kib": 47252,
+      "process_seconds": 0.284309
+    }
+  },
+  "hyperelliptic-g2-small-1": {
+    "subset": {
+      "candidates": 560,
+      "decompositions": 0,
+      "operations": {
+        "field_mul": 171415,
+        "field_inv": 2246,
+        "field_add": 56881
+      },
+      "seconds": 0.088299,
+      "rss_kib": 45240,
+      "process_seconds": 0.332965
+    },
+    "solver": {
+      "decompositions": 0,
+      "rational_norm_vectors": 0,
+      "native_rss_kib": 1840,
+      "native_coefficient_updates": 11025,
+      "seconds": 0.009126,
+      "rss_kib": 45984,
+      "process_seconds": 0.224958
+    }
+  },
+  "hyperelliptic-g3-small-0": {
+    "subset": {
+      "candidates": 13440,
+      "decompositions": 1,
+      "operations": {
+        "field_mul": 10256243,
+        "field_inv": 80647,
+        "field_add": 4489615
+      },
+      "seconds": 5.542388,
+      "rss_kib": 45272,
+      "process_seconds": 5.785718
+    },
+    "solver": {
+      "decompositions": 1,
+      "rational_norm_vectors": 2,
+      "native_rss_kib": 2128,
+      "native_coefficient_updates": 1068236,
+      "seconds": 0.075227,
+      "rss_kib": 48108,
+      "process_seconds": 0.300763
+    }
+  },
+  "hyperelliptic-g3-small-1": {
+    "subset": {
+      "candidates": 13440,
+      "decompositions": 0,
+      "operations": {
+        "field_mul": 10283099,
+        "field_inv": 80647,
+        "field_add": 4516768
+      },
+      "seconds": 5.427079,
+      "rss_kib": 45260,
+      "process_seconds": 5.671686
+    },
+    "solver": {
+      "decompositions": 0,
+      "rational_norm_vectors": 2,
+      "native_rss_kib": 2068,
+      "native_coefficient_updates": 1087191,
+      "seconds": 0.079992,
+      "rss_kib": 48096,
+      "process_seconds": 0.337685
+    }
+  },
+  "hyperelliptic-g4-small-0": {
+    "subset": {
+      "candidates": 2304,
+      "decompositions": 1,
+      "operations": {
+        "field_mul": 3571751,
+        "field_inv": 18440,
+        "field_add": 1828601
+      },
+      "seconds": 1.967775,
+      "rss_kib": 45288,
+      "process_seconds": 2.219574
+    },
+    "solver": {
+      "decompositions": 1,
+      "rational_norm_vectors": 4,
+      "native_rss_kib": 6908,
+      "native_coefficient_updates": 51184827,
+      "seconds": 0.340781,
+      "rss_kib": 48660,
+      "process_seconds": 0.577519
+    }
+  },
+  "hyperelliptic-g4-small-1": {
+    "subset": {
+      "candidates": 2304,
+      "decompositions": 0,
+      "operations": {
+        "field_mul": 3567191,
+        "field_inv": 18440,
+        "field_add": 1824605
+      },
+      "seconds": 1.904087,
+      "rss_kib": 45288,
+      "process_seconds": 2.148632
+    },
+    "solver": {
+      "decompositions": 0,
+      "rational_norm_vectors": 1,
+      "native_rss_kib": 5668,
+      "native_coefficient_updates": 49284001,
+      "seconds": 0.218357,
+      "rss_kib": 47696,
+      "process_seconds": 0.449101
+    }
+  }
+}
