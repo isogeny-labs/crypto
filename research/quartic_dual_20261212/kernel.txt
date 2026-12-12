@@ -1,0 +1,3 @@
+74052 heat jets, 67320 wrong defect signs rejected
+fourth-order tails pass, first-order tails fail, 99 Gaussian drift failures at t=X
+28 bounded and 20 directly summed dyadic tail sums below five in normalized units
