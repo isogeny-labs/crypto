@@ -1,0 +1,6 @@
+PASS                      5 thm   0 trusted  research/pencil_retention_20261212/proof/Omissions.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Omissions.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Omissions with --fresh
+b3555ad12a7ef9c44e23129dca40c509a46b8063b4b1a7b0bfb583e6f4dd9d3c  Omissions.lean
+leanchecker --fresh -v Omissions exited 0
