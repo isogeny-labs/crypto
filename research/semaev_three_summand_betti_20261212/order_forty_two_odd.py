@@ -1,17 +1,76 @@
 """Verify low-residue odd-half paths for odd half-periods."""
 
 from argparse import ArgumentParser
-from functools import cache
-from functools import reduce
+from collections import defaultdict
+from functools import cache, reduce
 
-from flint import fmpz_mpoly_ctx
+from flint import fmpq_poly, fmpz_mpoly_ctx, fmpz_poly
 
 from doubled_thirty_six import multiple
 from level_remainder import vanishes
 from order_forty_two_jump import primitive_level
 
 
-def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_factors=False):
+def verify_interpolation(weights, middle, ordinate_square, level, residue, grid):
+    shard, shards, values = grid
+
+    def degree(polynomial):
+        return max((i+j for (i, j), _ in polynomial.terms()), default=0)
+
+    def pair_weight(pair):
+        even, odd = pair
+        return max(2*degree(even), 2*degree(odd)+5 if odd else 0)
+
+    def pack(polynomial):
+        coefficients = defaultdict(dict)
+        for (a_degree, s_degree), coefficient in polynomial.terms():
+            coefficients[s_degree][a_degree] = int(coefficient)
+        packed = []
+        for j in range(max(coefficients, default=-1)+1):
+            terms = coefficients[j]
+            packed.append(fmpz_poly([terms.get(i, 0) for i in range(max(terms, default=0)+1)]))
+        return packed
+
+    level_degree = level.degrees()[-1]
+    assert degree(level) == level_degree and level[(0, level_degree)]
+    assert degree(ordinate_square) <= 5
+    bound = sum(max(map(pair_weight, pair)) for pair in weights)+max(map(degree, middle))
+    weights = [tuple(tuple(map(pack, part)) for part in pair) for pair in weights]
+    level, ordinate_square = pack(level), pack(ordinate_square)
+    middle = tuple(map(pack, middle))
+    if values is None:
+        values = [(i+1)//2 * (1 if i % 2 else -1) for i in range(shard, bound+1, shards)]
+    print(f"Odd-half residue {residue}: degree bound {bound}, checking {len(values)} values.", flush=True)
+
+    for index, value in enumerate(values, start=1):
+        def specialize(packed):
+            return fmpq_poly([coefficient(value) for coefficient in packed])
+
+        modulus, square = specialize(level), specialize(ordinate_square)
+
+        def product(left, right):
+            a, b = left
+            c, d = right
+            return (a*c+square*(b*d % modulus)) % modulus, (a*d+b*c) % modulus
+
+        def norm(pair):
+            even, odd = pair
+            return (even**2-square*(odd**2 % modulus)) % modulus
+
+        zero, one = fmpq_poly(), fmpq_poly([1])
+        first, second = (-one, zero), (one, zero)
+        for numerator, denominator in weights:
+            left = product(tuple(map(specialize, denominator)), first)
+            right = product(tuple(map(specialize, numerator)), second)
+            first, second = tuple(-a-b for a, b in zip(left, right)), left
+        numerator, denominator = map(specialize, middle)
+        assert not (denominator*norm(first)-numerator*norm(second)) % modulus, (residue, value)
+        if index % 100 == 0:
+            print(f"Checked {index} exact odd-half specializations.", flush=True)
+    print(f"Verified all {len(values)} selected odd-half specializations in residue {residue}.", flush=True)
+
+
+def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_factors=False, grid=None):
     assert half_period % 2
     order = 2*half_period
     ring = fmpz_mpoly_ctx.get(("a", "s"))
@@ -77,15 +136,19 @@ def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_fa
             common = reduce(lambda left, right: left.gcd(right), numerator+denominator, zero)
             return tuple(entry//common for entry in numerator), tuple(entry//common for entry in denominator)
 
+        weights = range((half_period-3)//2-residue, 0, -1)
+        (middle_numerator, numerator_odd), (middle_denominator, denominator_odd) = weight(0)
+        assert not numerator_odd and not denominator_odd
+        if grid is not None:
+            verify_interpolation(list(map(weight, weights)), (middle_numerator, middle_denominator),
+                                 ordinate_product_square, level, residue, grid)
+            continue
         first, second = (-one, zero), (one, zero)
-        for offset in range((half_period-3)//2-residue, 0, -1):
-            numerator, denominator = weight(offset)
+        for numerator, denominator in map(weight, weights):
             left, right = multiply(denominator, first), multiply(numerator, second)
             first, second = tuple(-x-y for x, y in zip(left, right)), left
         # Reflection reverses the weights and conjugates the ordinate product.
         # Split the path matching polynomial by the use of its middle edge.
-        (middle_numerator, numerator_odd), (middle_denominator, denominator_odd) = weight(0)
-        assert not numerator_odd and not denominator_odd
         if reduce_factors:
             u, v = first, second
             products = ((1, (middle_denominator, u[0], u[0])),

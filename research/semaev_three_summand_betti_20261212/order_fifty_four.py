@@ -225,16 +225,18 @@ if __name__ == "__main__":
                        help="verify an origin cancellation by exact interpolation")
     modes.add_argument("--odd", type=int, choices=range(4, 9), nargs="+",
                        help="verify cancellations at an odd half")
+    modes.add_argument("--odd-grid", type=int, choices=range(4, 9),
+                       help="verify an odd-half cancellation by exact interpolation")
     parser.add_argument("--direct", action="store_true", help="divide the expanded pole expression")
     parser.add_argument("--root-sign", type=int, choices=(-1, 1), help="use the signed linear origin identity")
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--shards", type=int, default=1)
-    parser.add_argument("--values", type=int, nargs="+", help="check selected origin interpolation values")
+    parser.add_argument("--values", type=int, nargs="+", help="check selected interpolation values")
     args = parser.parse_args()
     if not 0 <= args.shard < args.shards:
         parser.error("require 0 <= shard < shards")
-    if (args.shards != 1 or args.values) and args.origin_grid is None:
-        parser.error("shards and selected values require --origin-grid")
+    if (args.shards != 1 or args.values) and args.origin_grid is None and args.odd_grid is None:
+        parser.error("shards and selected values require an interpolation grid")
     if args.root_sign is not None and args.origin is None and args.origin_grid is None:
         parser.error("a root sign requires --origin or --origin-grid")
     if args.distance_four:
@@ -252,5 +254,8 @@ if __name__ == "__main__":
         verify_origin_grid(args.origin_grid, args.shard, args.shards, args.values, args.root_sign)
     elif args.odd:
         verify_odd(args.odd, half_period=27, level_polynomial=primitive_level, reduce_factors=not args.direct)
+    elif args.odd_grid is not None:
+        verify_odd([args.odd_grid], half_period=27, level_polynomial=primitive_level,
+                   grid=(args.shard, args.shards, args.values))
     else:
         verify_scalar_jumps()

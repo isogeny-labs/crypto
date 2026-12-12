@@ -6,7 +6,7 @@ from functools import cache
 import numpy as np
 from flint import fmpz_mod_poly_ctx, fq_default_ctx, fq_default_poly_ctx, nmod_mat
 from scipy.sparse import csr_matrix
-from sympy import isprime
+from sympy import factorint, isprime
 
 import fourth_square
 from order_twenty_four import order_forty_eight_factor
@@ -47,12 +47,16 @@ def has_target_order(b, d, order):
         doubled = curve_add(half, half, curve_a)
         return curve_add(doubled, point, curve_a) if n % 2 else doubled
 
-    divisors = (2, 3, 5) if order == 60 else (2, 3)
-    return multiple(order) is None and all(multiple(order//divisor) is not None for divisor in divisors)
+    return multiple(order) is None and all(multiple(order//divisor) is not None
+                                           for divisor in order_prime_divisors(order))
 
 
-def sweep(matrix, primes, fourth=False, order_ninety_six=False):
-    orders = (96,) if order_ninety_six else (60,) if fourth else (48, 60)
+@cache
+def order_prime_divisors(order):
+    return tuple(factorint(order))
+
+
+def sweep(matrix, primes, orders, record_defects=False):
     factor_functions = {48: order_forty_eight_factor, 60: order_sixty_factor}
     factors = [factor_functions[order]() if order in factor_functions else None for order in orders]
     terms = [[[(tuple(map(int, e)), int(c)) for e, c in entry.terms()] for entry in row] for row in matrix]
@@ -120,15 +124,16 @@ def sweep(matrix, primes, fourth=False, order_ninety_six=False):
                     restricted = np.block([[even, nonsquare*odd % prime], [odd, even]])
                     reduced = nmod_mat(restricted.tolist(), prime)
                     if not reduced.det():
-                        assert order_ninety_six, (prime, level, b, d)
-                        assert reduced.rank() == 2*size-2
+                        assert record_defects, (prime, level, b, d)
+                        nullity, remainder = divmod(2*size-reduced.rank(), 2)
+                        assert nullity and not remainder
                         defects[level] += 1
-                        print(f"Fourth defect at p={prime}, b={b}, d={d}.", flush=True)
+                        print(f"Fourth defect {nullity} at p={prime}, b={b}, d={d}.", flush=True)
                     counts[level] += 1
         summary = ", ".join(f"{count} order-{order} targets" for count, order in zip(counts, orders))
         print(f"F_{prime}^2: {summary}.", flush=True)
-        if order_ninety_six:
-            print(f"F_{prime}^2: {defects[0]} fourth defects at order 96.", flush=True)
+        if record_defects:
+            print(f"F_{prime}^2: {defects[0]} fourth defects at order {orders[0]}.", flush=True)
 
 
 if __name__ == "__main__":
@@ -137,7 +142,13 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--fourth", action="store_true", help="check the fourth defect at order 60")
     modes.add_argument("--fourth-order-96", action="store_true", help="check the fourth defect at order 96")
+    modes.add_argument("--fourth-order", type=int, help="check the fourth defect at the given marked order")
     args = parser.parse_args()
-    matrix = (fourth_square.square_rows(fourth_square.residual_matrix()) if args.fourth or args.fourth_order_96
-              else square_rows(residual_matrix()))
-    sweep(matrix, args.prime, args.fourth, args.fourth_order_96)
+    order = 96 if args.fourth_order_96 else args.fourth_order
+    if order is not None and order <= 3:
+        parser.error("marked target order must exceed three")
+    if args.fourth or order is not None:
+        matrix = fourth_square.square_rows(fourth_square.residual_matrix())
+        sweep(matrix, args.prime, (order if order is not None else 60,), record_defects=order is not None)
+    else:
+        sweep(square_rows(residual_matrix()), args.prime, (48, 60))
