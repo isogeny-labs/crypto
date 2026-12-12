@@ -3389,9 +3389,13 @@ The `m = 2` Kummer cell at `p = 3*2^30+1` (`v₂ = 30 ≥ 12`), `t = 12`,
 
 It joins the recorded line: `D = 5` through `N = 18`, `D = 6` at `N = 20`,
 staying 6 at `N = 22` (round 2, §11.7). No rise over three sizes (20, 22,
-24) — consistent with the A1(a) bounded reading (one rise per >10 in `N`); a
-second rise at `N = 28` (cell running, 48 h budget) would sharpen the growth
-rate, and its absence would extend the line to 8 in `N`.
+24) — consistent with the A1(a) bounded reading (one rise per >10 in `N`).
+A second rise at `N = 28` would have sharpened the growth rate, and its
+absence would have extended the line to 8 in `N`; the cell never produced a
+degree — it died three times (two OOMs under three-cell memory contention,
+a third at the step-30 memory wall with a 56.7 GB `B'` and nq 129K) and is
+recorded INCOMPLETE (§18.6). The bounded-`D` line therefore rests on
+`N = 20/22/24`.
 
 ### 18.3 The disk-backed `B'` (phases 1+2)
 
@@ -3450,11 +3454,52 @@ loop-interchange restructure if still device-bound.
 
 ### 18.5 What this round does not show
 
-No degree at `N = 28` yet (the cell is running). No `m >= 3` cell yet. The
+No degree at `N = 28` (the cell died three times; INCOMPLETE, §18.6). No
+degree at `m >= 3` yet: the `N = 21` cell is in flight (§18.6). The
 `T = 130` slowness at `N = 28` is measured at one step; the `N = 21` sweet
-spot is not known. The GAG presentation-planning protocol (graph lane) is
-frozen and merged (PR #7822); its run waits on the vault KEY and a compute
-window.
+spot is being measured by the in-flight run. The GAG presentation-planning
+protocol (graph lane) is frozen and merged (PR #7822); its run waits on the
+vault KEY and a compute window.
+
+### 18.6 The `N = 28` outcome and the `N = 21` deep-step run
+
+The `m = 2`, `N = 28` cell (48 h budget, `T = 4`) never reached a degree.
+It died three times: an OOM under three-cell memory contention (killed and
+relaunched at `T = 130`), a manual kill at the `T = 130`/`T = 4` switch, and
+a step-30 memory-wall death with a 56.7 GB `B'` and nq 129K. Its reuse
+histograms are kept (`research/pkm_m2_n28_20261211/`: `reuse.jsonl`,
+`reuse_t4.jsonl`, `reuse_t130.jsonl`); the cell is recorded INCOMPLETE.
+[pcc:unverified]
+
+The `m = 3`, `N = 21` cell (`t = 7`, `p = 3*2^30+1`, default seed
+`1347112276`, `--per-task` overridable) is the first `m >= 3` deep-step run
+and the `r^(1/2)` stepping stone to the cube root (§18.1). Two attempts:
+
+- `T = 4` (default block size): reached step 27 with the 295.5 GB `B'`
+  block I/O-bound at ~200 MB/s device reads (30–80 h projected for the
+  remaining steps); nq plateaued at 147–151K by steps 25–26. Killed for the
+  `T = 32` restart; the 26-dump histogram is preserved
+  (`research/pkm_m3_n21_20261211/reuse_t4_partial.jsonl`). [pcc:unverified]
+- `T = 32` (`--per-task 32`, relaunched 2026-12-12T11:35:55Z): the demand
+  is `T`-invariant (§18.4), so the larger blocks cut the cold `B'` re-reads
+  8× on the I/O-bound steps; the cost is the sequential echelon finalization
+  scaling with the chunk size, making the compute-bound middle steps ~8–12×
+  slower than `T = 4` (step 21 ~30 min, 22 ~28 min, 23 ~60 min, 24 ~3 h,
+  each ~12 min at `T = 4`). The nq progression reproduces the `T = 4` run
+  exactly (same seed): 20: 18,352, 21: 54,388, 22: 58,903, 23: 80,294,
+  24: 129,388, 25: ~151K. As of 2026-12-12T19:00Z the run is in step 25
+  (steps 1–24 dumped, `research/pkm_m3_n21_20261211/reuse.jsonl`); the
+  solving degree lands in `rows.jsonl` at completion. [pcc:unverified]
+
+The structural OOM wall the `T = 32` run threads is the resident echelon
+(~`nq^2/2` u32 entries, anonymous, `T`-independent, ~30–45 GB at nq ~150K):
+disk-backed `B'` does not touch it, and the decisive `m = 4`, `N = 20` cell
+projects ~100+ GB of it against a ~44 GB host. The fix is implemented this
+session (commit `0f7361dea51`, not yet compiled): `--disk-echelon DIR` maps
+the triangular pivot matrix into a sparse file through the same
+`DiskB`/`MmapRegion` machinery (row `l` = `nq - l` entries at the
+prefix-sum offset), with the resident fallback and an identity unit test
+that asserts the mapping was taken. It gates the `T = 64` `N = 20` launch.
 
 ## References
 
