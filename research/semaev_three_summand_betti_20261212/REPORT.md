@@ -202,6 +202,12 @@ Independently, in characteristic 65537, verified row and column bounds give weig
 
 The integer certificate makes all size-107 minors zero over the characteristic-zero fraction field of \(H_{24}\). Monic division in \(b\) therefore gives zero remainders over \(\mathbb Z[b,d]\), and the rank bound specializes to every geometric order-twenty-four target in every admissible characteristic. The residue-three transport rank of one gives \(\delta_3=1\) at doubled order twelve. The half-period injection makes both \(\mathcal E_3\) and \(\mathcal E_9\) trivial. This completes the order-twelve table: writing \(n=12k+j\) with \(0\le j<12\), the six consecutive groups of two residues have defects \((2k,k+1,2k+1,2k+1,k+1,2k+2)\).
 
+### The fourth defect has a square presentation
+
+In base degree fourteen the preimage basis has 4,320 columns. Unit pivots eliminate 4,098 columns, and removing duplicate constraints leaves 242 rows on 222 columns. Twenty of these rows are integer polynomial combinations of two other rows. For instance, with the rows numbered from zero, \(\rho_{47}=432b^2\rho_{48}+\rho_{50}\) and \(\rho_{122}=-b^3\rho_{123}+108\rho_{124}\). The exact row identities reduce the presentation to a square matrix \(M_4\) of size 222 over the admissible Tate chart. Thus the fourth defect at every admissible Tate parameter is the nullity of \(M_4\).
+
+The three integer determinants at \((b,d)=(1,0),(1,1),(1,2)\) have greatest common divisor \(2^{2106}3^{879}\). Every prime greater than three therefore leaves at least one nonzero evaluation. This proves that \(\det M_4\) is a nonzero polynomial over every admissible prime field and over characteristic zero, so the fourth defect vanishes on a dense open in each characteristic. [Fourth square-map replay](fourth_square.py).
+
 ### Translation invariance and doubled order two
 
 For any \(T\in E[2]\), simultaneous translation of the three summands by \(T\) sends sum \(R\) to sum \(R+T\). Translation by \(T\) commutes with negation and induces a projective automorphism of the abscissa line. It also identifies the section planes by a linear isomorphism of the complete linear systems. Consequently the two norm surfaces are identified by a product of projective automorphisms, preserving the twists, row modules and Betti ranks. In particular fixing \([2]R\) fixes the Betti ranks among its lifts. If \(N\) is odd, a lift of order \(N\) can be used by taking \(T=[N]R\).
