@@ -1,0 +1,56 @@
+\newpage
+\tagline{02}
+\head{2. A support barrier for every nonmonomial frame}
+In addition to A6--A7, write $P,Q$ for the truncations of
+$C(1,z),D(1,z)$ through degree five. Require their homogeneous
+degree-five resultant to be nonzero, and require the two-entry columns
+of their coefficients to be independent in pairs $(0,1),(4,5),(0,5)$.
+At $Z=1$ require the constant and linear columns of $C(y,1),D(y,1)$
+to be independent and $D(0,1)\ne0$. These tests cost $10+6+2+1=19$
+in coefficient degree. Each is nonzero as a polynomial by independence
+of the sampled coefficients (use $1,z^5$ for the resultant).
+Together with A6--A7 the degree bound is $E$. Apply the polynomial
+root bound of A7. No test depends on the frame or mixture.
+
+Write the first generator as
+\[
+ F=aA+bB=X^{d-5}R_X+Y^{d-5}R_Y+Z^{d-5}R_Z
+\]
+with quintic weights. Put $X^4(aX+bY)$ in the first weight,
+the high $Y$ tail in the second and the low tail together with
+$aXZ^4$ in the third. All three weights are nonzero for every first
+direction by the two end-column tests.
+
+A nonmonomial $S$ makes some linear form among the substituted
+$X,Y,Z$ involve two or more variables. Keep one of these variables
+as $U$, and specialize the other two variables to generic multiples
+of $V$. This cannot increase support. Varying these two scalars over
+the closure covers every point as $U,V$ vary, so every nonzero weight
+remains nonzero generically. Linear forms involving $U$ have distinct
+normalized $V$ coefficients generically by original independence.
+At least one has both coefficients nonzero.
+
+For $6\le k\le d-6$ the pure-axis terms make no contribution.
+Divide the coefficient of $U^{d-k}V^k$ by $\binom dk$. Each mixed
+term $(U+rV)^{d-5}\sum_j c_j U^{5-j}V^j$ contributes
+\[
+ r^k P_r(k),\qquad
+ P_r(k)=\sum_{j=0}^5 c_j r^{-j}
+ \frac{(k)_j(d-k)_{5-j}}{(d)_5},
+\]
+where $(x)_i$ is the falling product. The six basis polynomials
+are independent by triangular evaluation at $0,\ldots,5$. Thus each
+$P_r$ is nonzero of degree at most five.
+
+On sequences let $\delta_s f(k)=f(k+1)-sf(k)$. Six applications of
+$\delta_r$ kill $r^kP_r(k)$. On that space $\delta_s$ for $s\ne r$
+preserves nonvanishing by its leading coefficient factor $r-s$.
+If 18 consecutive entries vanished, kill all but one of the at most
+three frequencies. At most twelve operations leave at least six zeros,
+impossible for the surviving polynomial times an exponential since
+$p>d$. Hence at least $\lfloor(d-11)/18\rfloor\ge d/24$ entries survive.
+The first $\binom{d+1}3$ rows across degrees are all normalized
+without reduction within their blocks. They alone cost at least
+$d^4/168$. This includes frames with leading point on the base.
+The \src{proof/Orbit.lean}{Lean proof} checks the difference argument
+from explicit sequence hypotheses.

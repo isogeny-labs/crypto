@@ -48,3 +48,24 @@ zeros force the r summand to vanish by recurrence. The Lean theorem
 Thus support is at least floor((d−11)/18), at least d/24. Every
 first pivot normalizes the entire support, already forcing quartic work.
 No nonvanishing assumption at the leading point enters this argument.
+
+## Result and relevance to index calculus
+
+[Paper](../../papers/orbit-pencil-gap/orbit.pdf) · [Self-review](REVIEW.md) · [Lean scope and replay](proof/README.md) · [Next leads](LEADS.md#priorities-for-index-calculus)
+
+| First row of the mixture | Minimum over coordinates | Supplied / minimum on the high-cost event |
+|---|---|---|
+| Both entries nonzero | Θ(d⁴) | Θ(d³) |
+| Exactly one entry nonzero | Θ(d³) | Θ(d⁴) |
+
+For each fixed mixture the event has probability at least 1−3d²/p
+over the uniform input frame. Under a uniform independent mixture the
+second row of this table applies with probability 2/(p+1). Separately
+paying to recover the ordered generators always permits cubic work.
+Sections 3–4 cover permutations, including both possible cancellations.
+Sections 5–6 give the ratios and a break-even condition for total work.
+
+All arms return the same Hilbert function. To matter for index calculus,
+a lower matrix cost would have to reduce the total cost of producing and
+checking a certificate for one target. The first open test counts
+independent rank gains per attempted candidate, including failed attempts.

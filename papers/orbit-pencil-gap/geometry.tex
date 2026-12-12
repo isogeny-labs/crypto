@@ -1,0 +1,52 @@
+\newpage
+\tagline{06}
+\head{A2. Ruling out bad fibres over the algebraic closure}
+We first prove existence on a dense open set of the 24-dimensional
+coefficient space. For a finite pencil parameter $t$ consider $A+tB$
+on $Z=1$, writing $x=X/Z,y=Y/Z$. Singularity requires
+\[
+ H=d x^n+1+tn x^{n-1}y=0,
+\]
+the vertical derivative. In particular $x\ne0$. This hypersurface
+in $(x,y,t)$ has dimension two. The value and the $y$ derivative impose
+two independent linear conditions on $C$ at each such triple because
+we have the constant and linear monomials. A singularity on the base
+adds $B=0$, independently through $D$.
+
+For a singularity with degenerate Hessian and $H_x\ne0$, its determinant
+condition fixes one more independent jet of $C$ by the quadratic term.
+If $H_x=0$, then $t\ne0$ and $H_y=tnx^{n-1}\ne0$, so this determinant
+is already nonzero. Each bad incidence therefore has dimension at most
+$2+24-3=23$. Its projected closure has at most that dimension.
+
+\head{A3. Two points in one member}
+With distinct $y$ coordinates, the two vertical equations for a common
+$t$ leave at most three dimensions, since each is degree $n$ in its
+own $x$ with fixed nonzero leading coefficient. Two values and two
+first derivatives impose four independent conditions by cubic
+interpolation at the two distinct arguments. Thus the bad incidence
+has dimension at most $3+24-4=23$.
+
+At the same $y$ suppose the vertical coordinates are $x,r$.
+Equality of the two $y$ derivatives gives $t x^n=t r^n$.
+Consequently $x^n=r^n=u$, using $H=0$ when $t=0$.
+Subtracting values, then subtracting the vertical equations after
+multiplying each by its own coordinate, gives
+\[
+ (x-r)(u+1)=0,\qquad (x-r)(du+1)=0 .
+\]
+These force $x=r$ since $d-1\ne0$. This case is also checked in
+\href{https://github.com/isogeny-labs/crypto/blob/b25063aa6e8dd5b0ed03c1aa5731a15148364e3f/research/pencil_lefschetz_20261211/proof/Lefschetz.lean}{Lean}.
+
+\head{A4. Infinity and the last member}
+On $Y=1,Z=0$ the vertical equation is $x^{n-1}(dx+nt)=0$ with
+$x=X/Y$. This leaves one dimension in $x,t$. The value and transverse
+derivative impose two independent conditions through $Y^d,Y^{d-1}Z$
+in $C$. The remaining point $[1:0:0]$ lies on no finite member.
+
+The member $B$ is smooth for squarefree $D$ with $D(0,1)\ne0$.
+Its $X$ derivative forces $X=0$ or $Y=0$ at a singularity.
+The former contradicts simplicity of the binary roots, the latter
+leaves only $[1:0:0]$, where $B_Y=1$. This open condition is nonempty
+by $D=Y^d+Z^d$. All the open conditions meet since affine space is
+irreducible.

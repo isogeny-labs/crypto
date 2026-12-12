@@ -1,0 +1,55 @@
+\newpage
+\tagline{05}
+\head{5. What is attainable}
+Sections A7--A11 give a deterministic construction from the supplied
+arrays, with all costs in A15--A17. Its columns recover the hidden axes
+up to scale. The first direction therefore keeps exactly its original
+zero pattern. The lower bounds apply to its kernel alone, hence also
+when setup and verification are charged. For every $M$ the construction
+attains the minimum order. For a mixed first direction no alternative
+ambient transformation can restore cubic cost. For a pure direction,
+any work below $d^4/256\,000$ requires a permutation and rescaling of
+the hidden axes. This necessary condition does not assert that every
+permutation is cheap.
+
+For uniform ambient $T$ and each fixed $M$, with probability at least
+$1-3d^2/p$ the supplied work is between $d^7/960$ and $3d^7$
+(A12--A16). Thus on this event the supplied cost divided by the
+best coordinate-only cost lies in the following intervals. The bounds
+also hold for the charged recovered frame.
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{lcc}
+\hline
+First direction & Lower bound & Upper bound\\ \hline
+$ab\ne0$ & $d^3/(960\cdot5000)$ & $768\,000d^3$\\
+$ab=0$ & $d^4/(960\cdot4096)$ & $6d^4$\\ \hline
+\end{tabular}
+\end{center}
+Under independent uniform $M$ the cubic case holds with probability
+at least $1-3d^2/p-2/(p+1)$. The identity control has quartic order.
+Paid recovery of the ordered generators gives the quartic interval for
+every mixture on the high-cost event. It changes the comparison class.
+
+\head{6. Consequence for index-calculus accounting}
+Suppose a single-target comparison on the same attempted candidates
+actually needs such a kernel. Write $K_g,K_r$ for the two aggregate
+kernel charges including setup, and $H_g,H_r$ for all remaining field
+work including rejected attempts, relation validation, linear algebra
+outside this kernel and checking the target result. A factor $s$ in
+total field work requires
+\[
+ K_g-sK_r\ \ge\ sH_r-H_g.
+\]
+When the outside work is identical and positive, the total ratio is
+at most $1+K_g/H_g$. If both policies have the same verified outputs
+but different candidate counts, compute each total on its own full
+trace. A bound on one pivot computation alone cannot price either trace.
+
+Here every arm returns the same dimensions, already fixed by the
+complete-intersection degrees. The proof supplies no new relation,
+independent rank increment or target certificate. The open question
+is whether any indispensable relation-processing stage benefits after
+charging the complete single-target calculation. The
+\href{https://github.com/isogeny-labs/crypto/pull/7834}{separate finite audit}
+remains pending.

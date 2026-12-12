@@ -45,3 +45,32 @@ advantage for another task. That question still needs independent controls,
 ordinary inputs, complete cost accounting and a verified final output.
 The separate [#7834 audit](https://github.com/isogeny-labs/crypto/pull/7834)
 remains pending checkpoint access.
+
+## Priorities for index calculus
+
+The next comparison should use a synthetic relation matrix over a
+finite field, with one target vector fixed before sampling. A target
+certificate is a checked linear combination of accepted rows equal
+to that vector. These leads are open.
+
+1. **Cost per useful relation.** Count attempted candidates, valid rows,
+   repeats and increments in rank separately. Compare cheaper processing
+   on paired streams and repeat the comparison on independent streams.
+   A lower price per accepted row can disappear when divided by rank
+   gained. A relabelling by an invertible map must preserve all prefix
+   ranks and target membership if the target moves with the rows.
+2. **Cost to reach one target.** Compare the first verified certificate
+   with the time to span the whole space of possible relations. Can an
+   arm win on full rank yet lose on the designated target? Count failed
+   attempts and unfinished cases. Full rank is an upper bound on the
+   rows needed for membership, and can be a poor estimate of that cost.
+3. **End-to-end advantage.** Compare complete costs at equal success
+   probability against a direct baseline for the same synthetic output.
+   Charge setup once to this target, candidate generation and rejection,
+   verification, elimination, certificate construction and checking.
+   Record memory separately. If the advantage requires sharing setup
+   across targets or selecting exceptional inputs, reject the claim for
+   a single ordinary target.
+
+These are evaluation questions. Even an affirmative synthetic result
+would leave the comparison with generic discrete-logarithm algorithms open.

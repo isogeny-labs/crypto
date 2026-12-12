@@ -1,0 +1,13 @@
+Title: When changing coordinates cannot remove a generator penalty
+Author: Anonymous
+Category: math.AC
+Keywords: polynomial pencils, sparse elimination, Hilbert functions, coordinate changes
+
+For a family of plane pencils over large prime fields we study the least
+field work of a prescribed sparse Macaulay calculation over all ambient
+coordinate changes. We derive quartic cost for a mixed first generator
+and cubic cost for either pure direction. A support bound handles every
+nonmonomial change, and forced leading cancellations handle permutations
+even where a local denominator vanishes. Deterministic recovery with
+setup achieves both orders. The calculation preserves the output
+dimensions. Its cost alone cannot decide a single-target comparison.

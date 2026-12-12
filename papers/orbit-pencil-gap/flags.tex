@@ -1,0 +1,45 @@
+\newpage
+\tagline{03}
+\head{3. Counting visits when variables are permuted}
+A monomial matrix is a permutation times a diagonal. Diagonal
+substitution multiplies columns by units and changes the multiplier
+row scales by units. Induction on leading cancellations shows that
+each current row transforms by the same column scaling up to a scalar.
+Thus support and hit counts are unchanged. It suffices to put each
+of $X,Y,Z$ first in turn, with either ordering of the remaining pair.
+
+In A10 the rows of degree $d+k$ are inserted in two blocks. Denote
+the leading variable by $L$, the other two in descending order by
+$U,V$. Put $L=1$, writing $f,g$ for the two generators. Columns
+are ordered by increasing total $U,V$ degree and then decreasing
+$U$ power. Take second rows with multiplier $L^i U^j V^\ell$, where
+\[
+ d/3\le k\le d/2,\qquad d/8\le i\le d/4,\qquad
+ d/32\le j\le d/16,\qquad \ell=k-i-j .
+\]
+There are at least $(d/8)(d/10)(d/40)=d^3/3200$ such rows by
+integer rounding. In particular $\ell\ge d/48$.
+
+Suppose $f(0)\ne0$. First pivots fill all columns of degree through
+$k$. The multiplier subtracted there is the truncation of
+$U^jV^\ell g/f$ through degree $k$. Every nonzero coefficient is
+one hit, as detailed in A12. In particular any single-variable slice
+of $g/f$ through degree $i$ gives a lower bound on hits in this row.
+Take $ab\ne0$ and write the second mixture row as $(c,e)$.
+
+\textbf{Leading $X$.} On $Z=0$ the ratio through degree $i$ in
+$y=Y/X$ is $(c+ey)/(a+by)$. Every positive coefficient survives
+by $b\ne0$ and invertibility.
+
+\textbf{Leading $Z$.} On $Y=0$ the ratio through degree $i$ in
+$x=X/Z$ is $(g(0)+cx)/(f(0)+ax)$. Again every positive coefficient
+survives since $aD(0,1)(ae-bc)\ne0$.
+
+\textbf{Leading $Y$.} On $X=0$ the ratio through degree $i$ in
+$z=Z/Y$ is $G_5/F_5$, where $G_5=cP+eQ$, $F_5=aP+bQ$.
+The denominator has degree at least four by the $(4,5)$ test.
+The two polynomials are coprime. Hence this series is nonpolynomial.
+After index five there cannot be five consecutive zeros. Otherwise
+the recurrence obtained by multiplying by $F_5$ propagates the zeros
+forever. Indices six through $i$ therefore include at least
+$\lfloor(i-5)/5\rfloor\ge d/80$ nonzero coefficients.
