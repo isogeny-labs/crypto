@@ -1,6 +1,6 @@
 # Prime-field PDP relation finding: direct cost-reduction search
 
-Date: 2026-12-11. Conductor: T-201. Branch: `research/prime-pdp-relation-speedup-20261211`.
+Date: 2026-12-11. Conductor: T-201. Branch: `research/prime-pdp-relation-cost reduction-20261211`.
 PR: #7876. Tier: **toy**. Every measured value is `[pcc:unverified]`.
 
 ## 1. Scope and method
@@ -37,8 +37,8 @@ maps it back to the original target exactly.
 
 **Obstruction.** The full selection scan is much more expensive than the base first-hit search, and
 pilot-selected models can overfit. On the held-out panel, charged selection plus holdout work exceeds
-the base panel in every measured cell; one selected shift also failed to improve on the base
-holdout. This is not a speedup without a cheap, generalizable predictor.
+the base panel in every measured cell; one selected shift also failed to exceed the base
+holdout. This is not a cost reduction without a cheap, generalizable predictor.
 
 ### Lead B — cheap coordinate-only predictors (tested; small and inconsistent effects)
 
@@ -69,7 +69,7 @@ retains one witness per reachable partial sum instead of enumerating every tuple
 identical key set and valid witnesses on every cell.
 
 The **per-entry setup diagnostic** (setup additions divided by all reachable entries) is not a
-speedup claim: it uses a different denominator from a target batch. The matched comparison therefore
+cost reduction claim: it uses a different denominator from a target batch. The matched comparison therefore
 uses the same targets and one first-hit relation per found target, with DP setup plus counted lookup
 verification. At eight targets the direct/table ratios were:
 
@@ -90,7 +90,7 @@ amortized trend rather than a universal verdict:
 - `p = 1019, m = 3`: **0.304** at 64 targets (still behind);
 - all measured `m = 2` cells at 64 targets except `p = 101` remain behind.
 
-This is a **conditional amortized result on selected toy cells**, not a general batch speedup. Root
+This is a **conditional amortized result on selected toy cells**, not a general batch cost reduction. Root
 computations, hash-table work, allocations, and memory bandwidth remain unpriced; the ratios are in
 group-addition units only.
 
@@ -113,7 +113,7 @@ higher-coverage box or a lower per-entry setup average. The next discriminating 
 
 ## 3. Evidence and reproduction
 
-Native crate: `research/prime_pdp_relation_speedup_20261211/native/`.
+Native crate: `research/prime_pdp_relation_cost reduction_20261211/native/`.
 
 ```
 cargo test --release   # 10/10 arithmetic/oracle tests pass
@@ -135,7 +135,7 @@ hit; it is a correctness control, not a claim that every scanned decomposition w
 
 - **No drastic single-target PDP cost reduction was found.** Box selection and cheap predictors show
   coverage effects, but selection cost, overfitting, or small inconsistent first-hit changes prevent
-  a speedup claim.
+  a cost reduction claim.
 - **The batch table is a mixed, conditional amortized diagnostic.** It wins some small `m = 3`
   panels and loses others; the per-entry average alone is not evidence of a gain.
 - The general prime-field relation-finding exponent is unchanged. The next work must lower total
