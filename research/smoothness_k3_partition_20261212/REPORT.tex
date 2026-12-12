@@ -11,7 +11,7 @@
 \setlength{\parskip}{5pt}
 \setlength{\abovedisplayskip}{5pt}
 \setlength{\belowdisplayskip}{5pt}
-\newcommand{\source}[2]{\href{https://github.com/isogeny-labs/crypto/blob/0d1ab7a96008be057978a9d0507db1dd65839813/research/#1}{#2}}
+\newcommand{\source}[2]{\href{https://github.com/isogeny-labs/crypto/blob/7707488634b9258bd7f6773a75fe969f74169da2/research/#1}{#2}}
 \newcommand{\file}[2]{\source{smoothness_k3_partition_20261212/#1}{#2}}
 \newcommand{\rust}[2]{\source{smoothness_fp_20261205/native/surface-sections/src/k3/panel/profile/cover/fibres/uncapped/#1}{#2}}
 \newcommand{\head}[1]{\par\medskip{\large\sffamily\bfseries\color{sea}#1}\par}
@@ -69,4 +69,44 @@ The surplus measures excess demand over available load in integer units for each
 A \file{exchange.rs}{coordinated exchange search} left three uncovered orbits. Each of \file{records/repairs.tsv}{four additions} completes all three. Each completion keeps 9 of the \source{smoothness_k3_nested_20261212/records/shared}{previous 17 shared classes}. Keeping a \file{records/retained}{specified set of 13} from this new family forces an exact minimum of 34. \tagged
 
 The \old{upper.rs}{signed reader} inspected 765,428 words per completion and checked all 4,274 targets. Every single deletion loses coverage. See the \file{records/signed.txt}{signed results} and \file{replay.sh}{replay script}. These findings concern the finite fixture only. \tagged
+\newpage
+\titleline{SINGLE-CLASS SWAPS}{Can a sequence of swaps lead to 33?}
+\textbf{No, starting from any of the four new completions.} A move replaces one paid class with another while preserving full coverage. Each dictionary has 34 classes until a deletion succeeds. The \file{records/component.txt}{entire connected component} contains 1,002,144 dictionaries. None admits a deletion. \tagged
+
+\head{Distance from the first signed completion}
+Each bar counts dictionaries at a given minimum number of swaps. The starting dictionary is the only one at distance zero. \tagged
+\begin{center}
+\begin{tikzpicture}[x=.92cm,y=.017cm,font=\small\sffamily]
+\foreach \v/\label in {0/0,60/{60,000},120/{120,000},180/{180,000},240/{240,000}}{
+\draw[gray!30] (-.2,\v)--(12.95,\v);
+\node[anchor=east,text=ink] at (-.2,\v) {\label};
+}
+\foreach \i/\v in {0/0.001,1/0.035,2/0.567,3/6.874,4/42.982,5/131.596,6/223.456,7/240.586,8/188.585,9/111.733,10/43.641,11/10.248,12/1.84}{
+\fill[sea] (\i,0) rectangle +(.75,\v);
+\node[below,text=ink] at (\i+.375,0){\i};
+}
+\node[above,text=ink] at (7.375,240.586){240,586};
+\node[below,text=ink] at (6.375,-16.5){Minimum single-class swaps};
+\end{tikzpicture}
+\end{center}
+
+\head{Checking all possible moves}
+The \file{component.rs}{enumerator} starts at the first signed completion. For each covered row it intersects the paid supports that currently cover it. Removing a class loses exactly the rows whose intersections contain that class.
+
+For each deletion, choose one lost row. A replacement must cover it either as a singleton or as a partner of a class that survived the deletion. Test every such replacement on the other lost rows. All other rows remain covered. The \file{component.sh}{replay} compares complete sorted dictionaries and continues until every discovered dictionary has been processed.
+
+\begin{center}
+\small\sffamily
+\begin{tabular}{lr}
+\toprule
+Undirected swaps & 33,886,608\\
+Single deletions tested & 34,072,896\\
+Neighbors per dictionary & 12 to 213\\
+Dictionaries retaining the specified 13 & 101,904\\
+Dictionaries omitting at least one of the 13 & 900,240\\
+\bottomrule
+\end{tabular}\qquad\tagged
+\end{center}
+
+The four signed witnesses lie in this component. The traversal uses the full support table at each vertex. Other components and coordinated exchanges remain open. \tagged
 \end{document}

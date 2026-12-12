@@ -1,6 +1,6 @@
 # Which height-16 dictionaries are still possible on fixture 4?
 
-[One-page report and chart](REPORT.pdf) · [TeX](REPORT.tex) · [Replay](replay.sh) · [Integer results](records/verify.txt)
+[Report and charts](REPORT.pdf) · [TeX](REPORT.tex) · [Replay](replay.sh) · [Integer results](records/verify.txt)
 
 **If 28 paid classes suffice, between 17 and 22 must have zero ninth coordinate.** The other 6 to 11 have nonzero ninth coordinate. There are four new [signed completions](records/signed.txt) of size 34. Any dictionary containing [these 13 classes](records/retained) has minimum size 34. The unrestricted interval stays **28–34**. [pcc:unverified]
 
@@ -38,13 +38,13 @@ The [repair checker](repairs.rs) intersects all single-addition options on those
 
 The [enumerator](component.rs) stores sorted full dictionaries and uses exact equality. For each target row intersect the sets of paid classes in all currently realized minimal supports. An empty intersection means no deletion loses that row. For each class to be removed, collect the rows whose intersection contains it. The program would stop on a class with no such rows. To repair the first lost row with one new class, only its singleton options and partners of **surviving** classes can work. Intersect these options with the choices for every other lost row. All remaining rows stay covered. This generates every legal neighbor, with no restriction to the move bank. [pcc:unverified]
 
-The breadth-first traversal starts at the first signed completion and runs until every discovered dictionary has been processed. Its largest distance from that start is 12 swaps. Degrees range from 12 to 213. The component shares 15 classes, including both ends of its compulsory pair. The separate signed reader is used on the four seed witnesses. Traversal uses the full support table, with no polynomial replay per vertex. [pcc:unverified]
+The breadth-first traversal starts at the first signed completion and runs until every discovered dictionary has been processed. Its largest distance from that start is 12 swaps. Degrees range from 12 to 213. The component shares 15 classes, including both ends of its compulsory pair. A 33-class cover must introduce at least two new classes relative to every vertex. Otherwise it would be a direct deletion or a deletion from a one-swap neighbor. The separate signed reader is used on the four seed witnesses. Traversal uses the full support table, with no polynomial replay per vertex. [pcc:unverified]
 
 ## Reproduction
 
 Run `EXPORT_DIR=/absolute/new/path bash replay.sh` in this directory with the [prior dependencies](../smoothness_k3_nested_20261212/README.md). Omit `EXPORT_DIR` for temporary outputs. To reuse an earlier export, point `PRIOR_DIR` to a regenerated **nested** study. The run checks the inherited hashes, reconstructs each case table, checks the [export digests](EXPORTS.sha256) repeats the signed replay and checks the entire component. Use `bash component.sh "$EXPORT_DIR"` to repeat the traversal alone.
 
-Optional discovery uses the [pinned HiGHS library](../smoothness_k3_eight_min_20261212/README.md) first on `LD_LIBRARY_PATH`. Run `bash regenerate.sh "$EXPORT_DIR"`. The generator used 67, 448 and 175 numerical solves in table order. Solver status is never an input to verification. Each [compressed group](records/packed/) contains complete certificates from one hypothesis and mixed case. The count header extends the [prior encoding](../smoothness_k3_overlap_20261212/README.md) with the threshold and multiplier before any path. The retained-set records use the original header. [pcc:unverified]
+Optional discovery uses the [pinned HiGHS library](../smoothness_k3_eight_min_20261212/README.md) first on `LD_LIBRARY_PATH`. Run `bash regenerate.sh "$EXPORT_DIR"`. The generator used 67, 448 and 175 numerical solves in table order. All six generator runs reproduced the 68 certificates byte for byte. The longest job took 565.9 seconds on this run. Solver status is never an input to verification. Each [compressed group](records/packed/) contains complete certificates from one hypothesis and mixed case. The count header extends the [prior encoding](../smoothness_k3_overlap_20261212/README.md) with the threshold and multiplier before any path. The retained-set records use the original header. [pcc:unverified]
 
 To repeat the candidate search, run the following with a retained export.
 
