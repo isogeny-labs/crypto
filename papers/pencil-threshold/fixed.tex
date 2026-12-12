@@ -1,0 +1,44 @@
+\page{07}
+\head{7. Independent attainability}
+Use integer horizon $n$ with $\tau=n/p=T+O(\delta)$.
+Purchase three sums sequentially. Plan the first two lengths
+(in units of $p$) as $\tau/3-z/2$ each for bounded $z\ge0$,
+rounding to within one draw. The third gets the balance.
+Use only the two paid checks of §9. For reliability hypothetically
+finish even after early success.
+
+Ignore the bad sums from §§3, 4 and 6 at cost
+$O(R^4/p)=o(\eta\delta/L)$. A specified closed circuit crossing
+$i_j$ edges of color $j$ requires avoidance of at least $i_j/2$
+constants per color, or is impossible due to a stay.
+For a short surrounding circuit the full $i_j$ are distinct.
+Therefore the respective probability bounds are
+$\exp(-\sum i_j x_j/2)$ and $\exp(-\sum i_j x_j)$ on fixed tapes.
+
+\head{The first two shapes}
+A triangular-lattice circuit of length three encloses one vertex.
+The two endpoint triangles cost at most $2e^{-\tau}$ together.
+Every simple four-step circuit is a unit rhombus. Indeed the
+three unoriented step counts have identical parity by closure in
+the triangular lattice (reduce both coordinates modulo two).
+Thus four steps use two axes twice each, one step each way and
+no immediate reversal. A rhombus is the union of two adjacent
+unit triangles, so surrounds a neighboring black and white vertex.
+For a prescribed black endpoint there is just one such rhombus
+per choice of the internal edge. Its four crossings use each
+other color twice. The total cost of these six possibilities is
+at most $2\sum_i e^{-2(\tau-x_i)}$.
+
+Short circuits of length at least five cost
+$O(e^{-5m})$ altogether, where $m=\min_i x_i\ge7\tau/24-O(1/p)$
+eventually. Sum $C_0\ell^2(6e^{-m})^\ell$ from five.
+Long circuits cost $O(p(6e^{-m/2})^R)$.
+Both are $o(\eta\delta/L)$, also for the two allocations of §8.
+Thus uniformly for bounded $z$ the failure probability is at most
+\[
+ \eta\left(1-(\tau-T)+\delta f(z)+o(\delta/L)\right). \tag{4}
+\]
+Here rounding, the second exponential term of the Taylor expansion
+and replacing $\tau$ by $T$ in the pair term cost
+$O(\eta/p+\eta\delta^2)$. Section 10 puts the horizon just
+above the requirement and leaves room for all internal work.

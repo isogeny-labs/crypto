@@ -1,0 +1,47 @@
+\page{11}
+\head{11. Complete work and independent checks}
+Source prices include uniform elements and immutable receipts.
+Charge unit operations on words holding $O(\log p)$ bits,
+addresses or counters. Count field and integer operations, price
+comparisons, control, reads, writes and movement. Private coins
+are free only in lower bounds. The constructions need none.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\hline
+Stage & Paid work & Worst case\\ \hline
+Setup & thresholds, root table, graph heads & $O(p)$\\
+Stream & input, roots, rejection, deduplication & $O(pL)$\\
+Control & counters, endpoint flags and switches & $O(pL)$\\
+Checks & at most two breadth first searches & $O(p)$\\
+Output & reconstruction and independent validation & $O(p)$\\ \hline
+\end{tabular}
+\end{center}
+Tabulate a root per square. Check input ranges, reject zero or
+nonsquare discriminants $b^2-4u$, recover $(b\pm\sqrt{b^2-4u})/2$
+and recheck sum and product. Store the first valid receipt index,
+orientation and both arcs per constant per tape. Bill all failures
+and repetitions. Update touch flags only for valid edges.
+Each search scans at most three matchings. Recover a simple path
+and independently reread its receipts, checking acquisition,
+indices, roots, signs and the resulting sum in every coordinate.
+Peak space including the trace is $O(p+N)$ words. No setup is
+shared, and no cost is amortized over other targets.
+
+Thus worst-case internal work is $O(pL)=o(gp\delta)$.
+At fixed $C$ it is $O(gp\delta\rho^2)$ by §10.
+The mean follows from §9 and the first two lengths in §§7--8.
+Every upper bound counts early success and terminal failure
+under the very same policy. This completes the proof of §1.
+
+\head{A stricter output}
+Full rank first requires touching every label. With $d>0$
+untouched, the decrease is at most two with conditional mean at
+most $d/p$. Thus $\sum_{i=1}^d1/(i+1)$ drops by at most $1/p$
+in expectation per draw since each lost term is at most $1/d$.
+Summing to termination gives
+$\E N\ge p(1-\eta)\sum_{i=1}^p1/(i+1)$, impossible with the
+$O(pq)$ total draw allowance. A direct receipt suffices for the
+prescribed pair at rank one. These prices apply only to the
+specified synthetic output.

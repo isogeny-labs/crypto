@@ -1,0 +1,12 @@
+Title: When one observation changes the deadline
+Author: Anonymous
+Category: math.PR
+Keywords: adaptive sampling, incidence matrices, percolation, weighted walks
+
+We compare hard deadlines for a prescribed incidence difference in
+a random matching model over prime fields. Six possible isolated
+pairs impose a sharp correction on independent sampling schedules.
+One decision based on the first matching removes that correction.
+For caps above the independent threshold a convex optimization prices
+the mean through a bounded term with vanishing error. A weighted
+count of nonreversing walks justifies an early final-block check.
