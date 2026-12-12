@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/5f1cd39d4aa1555f00acaf52c88ec2beaa0b2f4b/research/pencil_length_20261212/#1}{#2}}
+\title{How long is one relation certificate?}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries How long is one relation certificate?\par}
+\textit{Anonymous\hfill December 2026}
+
+A sampler must certify one prescribed incidence difference using
+observed rows from successive random matchings. We determine
+the optimal length orders in a synthetic index-calculus model.
+Rare short periods in a lattice of translations force a larger
+worst-case cap than the mean suggests.
+
+\head{1. Length theorem}
+Use §2, odd prime field size $p$, installation price $h$,
+receipt price $g$, local costs in §§17--18 and natural logarithms.
+For fixed rational $\beta>1$ and $0<C<6/2^{4/3}$ set
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad A=\log L,
+ \quad\eta=q^{-\beta},\quad T=\beta L+\log 2,\quad\delta=\eta^{1/3}.
+\]
+Take $g\delta/L\to\infty$. Require failure at most $\eta$
+and every bill at most $3h+gp(T+C\delta)$.
+Let $Z$ count submitted terms, zero on silent failure, and
+$R_*=\sqrt{p/(\eta\delta)}$. Then over all admissible policies
+\[
+ \boxed{\inf\E Z=\Theta(\sqrt p),\qquad
+        \inf\sup Z=\Theta(R_*).}
+\]
+For $\sqrt p\le r\le cR_*$, with sufficiently small fixed $c>0$,
+the infimum of $\Pp(Z>r)$ is $\Theta(p/r^2)$.
+The same conclusions hold for net support on success, zero
+on failure. One policy attains all the upper orders and spends
+$3h+gp(2A-1.5\log A+O(1))$ in mean.
+
+\head{Proof guide}
+Sections 5--7 use both affine destinations and charge rare
+long distances to residual failure. Sections 8--10 control
+detours by counting distance layers. We include and adapt the
+timing, contour and allocation arguments of the
+\href{https://github.com/isogeny-labs/crypto/pull/7986}{deadline memory study}
+in §§3--4, 8 and 11--18. Section 19 gives moment orders
+and counterexamples. All bounds concern one synthetic certificate.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Layers.lean}{Lean proof}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Replay}
+\input{access}
+\input{lower}
+\input{controls}
+\input{affine}
+\input{thin}
+\input{deduction}
+\input{lift}
+\input{layers}
+\input{animals}
+\input{policies}
+\input{exposure}
+\input{span}
+\input{risk}
+\input{truncate}
+\input{means}
+\input{search}
+\input{ledger}
+\input{comparison}
+\input{conclusion}
+\end{document}

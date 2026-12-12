@@ -1,0 +1,11 @@
+Title: How long is one relation certificate?
+Author: Anonymous
+Category: math.PR
+Keywords: random matchings, finite fields, graph distance, relation collection
+
+A sampler must certify a prescribed incidence difference using rows
+observed in successive random matchings. We derive matching orders
+for expected length, intermediate tails and a worst-case cap under
+a deadline and failure constraint. Rare short periods force a large
+cap. A charge from distance layers to nearby missing edges controls
+the length of observed routes on a finite quotient.

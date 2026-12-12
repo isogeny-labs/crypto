@@ -1,0 +1,40 @@
+\page{15}
+\head{15. Spend part of the remaining failure on length}
+Consider the policy without the length veto first. Let $Z_0$
+be the number of rows it would submit, zero if no path is found.
+A walk between the black copies projects to a walk between the
+prescribed labels. Section 11 returns a shortest label path, so
+on good geometry and the event of §10,
+\[
+ Z_0\le D'\le 11G+10R
+\]
+at any first connection. It suffices that the first and second
+streams each supply $b_0p$ draws before the checks, as ensured
+by §11. A switch occurring because of an unusually early hit
+never shortens either of these deterministic prefixes.
+
+Let $\epsilon_p=O((R^4+K+1)/p)+o(p^{-10})$ cover all geometry
+and detour exceptions, including $b=a$. For integer
+$\sqrt p\le r\le p$ we have $10R\le r/2$ eventually, so by §5
+\[
+ \Pp(Z_0>r)\le C_1 p/r^2+\epsilon_p \tag{8}
+\]
+with, for example, $C_1=10^5$, using $\lfloor r/22\rfloor$.
+This is unconditional. In particular $\epsilon_p=o(\eta\delta)$.
+
+\head{An implementable limit}
+Choose a fixed integer $J_0$ with $C_1/J_0^2<C/8$ and use a
+limit $r_*=(J_0+o(1))R_*$ rounded as in §18.
+At first connection either submit the shortest path or report
+failure immediately. The additional failure probability by (8)
+is at most $(C/8+o(1))\eta\delta$. With §14 the total is at most
+$\eta$ eventually. Section 7 forces the order of this cap.
+
+\head{One policy for all radii}
+We have $Z\le Z_0$ and $Z\le r_*$ on every path. For
+$\sqrt p\le r\le r_*$ the additive error in (8) is $o(p/r^2)$.
+Above $r_*$ the tail is zero. Below $\sqrt p$ use probability
+one as an upper bound. Summing gives $\E Z=O(\sqrt p)$ since
+$\sum_{r\ge\sqrt p}p/r^2=O(\sqrt p)$. The output is a simple
+path or empty, so $S=Z$. Together with (3) this proves matching
+orders for the two expectations, caps and intermediate tails.

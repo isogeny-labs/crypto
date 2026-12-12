@@ -1,0 +1,45 @@
+\page{17}
+\head{17. Finding the certificate on the observed graph}
+For each stream allocate an array of $p$ slots indexed by the
+constant. Store presence and optionally the first receipt position.
+Reading a receipt, checking ranges, updating its slot and writing
+the trace take constant word work. Given a label $v$ and sum $b$,
+compute $w=b-v$. If $w=v$, allow a stay only in the lift.
+Otherwise test presence of $vw$. This checks both roots by sum
+and product. A stored nonsplitting constant can never supply a
+false edge. There is no need for a table of square roots.
+
+\head{Two breadth-first searches}
+In the lifted graph use vertices (side, label), alternating side
+on every step. The three possible neighbors have opposite side
+and the corresponding reflected label. This representation agrees
+with §8 since a coset of the kernel is determined by its label.
+The implementation only needs the reflected labels, even on the
+exceptional geometries. A search from the black source with a
+first-in first-out queue visits each vertex at most once. Each
+popped vertex offers three tests. Enqueuing only unvisited
+vertices gives nondecreasing distance order by induction over
+the queue layers. Charge $O(p)$ work including clearing.
+
+At first black connection run the same search once on labels
+alone, without stays. Save a parent and color on first discovery.
+The resulting shortest path has length at most $p-1$.
+Check the limit before committing any term. Follow parents
+from $t$ to $s$ and emit each term as
+$e_{\rm parent}-e_{\rm child}$ with the appropriate sign.
+This costs $O(p)$ work including transmission. The sum telescopes.
+No computation of the random periods, reference path or dual
+clusters is required by the sampler.
+
+\head{Independent terminal check}
+Store the frozen requests by color and product, verifying labels,
+sum, sign, coefficient and distinct roots. Scan the trace once,
+supplying matching indices and rejecting unfilled requests.
+Check the total vector at all labels. For this simple path the
+requests are distinct. Charge $O(p+N)$ work. The strict control
+adds explicit positions to each term and checks the exact
+positions on the same pass.
+
+The sampler and checker each use $O(p)$ words, including arrays,
+queues, path, counters and requests. The sealed trace takes
+$O(1+N)$ words. There is no feedback or revised submission.

@@ -1,0 +1,50 @@
+\page{02}
+\head{2. One output with two evidence rules}
+Over $\F$ for odd prime $p$ fix distinct $s,t$ before sampling.
+Pay $h\ge1$ per installation including the first to reveal an
+independent uniform sum $a$. No preview, selection or return.
+Pay $g\ge1$ per sequential receipt $X^2-aX+u$ with fresh
+independent uniform $u$. Keep a sealed immutable trace, inaccessible
+to the sampler. Bill repetitions and failures.
+Distinct roots $i,j$ give the row $e_i-e_j$ in representative
+order. Other receipts give nothing. Possible edges form the
+matching $v\mapsto a-v$ without the fixed point. Each nonloop
+edge has its own constant $ij$ and probability $1/p$ per draw.
+
+Return a combination of observed rows for $e_s-e_t$ or explicit
+failure. A path telescopes. A component indicator excludes any
+disconnected pair. Deleting leaves in a spanning forest gives rank $p$ minus component
+count. Use arbitrary observed prefixes and private coins.
+Allow early success or terminal failure equally. Every attempted
+certificate is final. Any invalid claim, including a cancelling
+one, fails. There is no verifier feedback or intermediate probe.
+
+\textbf{Strict.} Commit the entire list of oriented edges with
+coefficients and explicit receipt indices. The independent checker
+can now read the trace. It verifies all claims and the exact sum.
+
+\textbf{Scan.} Commit the same list without indices. In one paid
+scan the checker supplies indices and checks every claim. It may
+neither change the list nor pick a different path.
+
+\head{Three measures of size}
+Let $Z$ count every submitted term, including repeats, zero
+coefficients, cancellations and failed submissions. Set it to zero
+on explicit failure without submission. Let $S$ count distinct
+edges with nonzero net coefficient after collecting like terms
+in a valid certificate, zero on failure. Always $S\le Z$.
+On success its support must connect $s$ to $t$, by the component
+indicator applied to this support alone. Thus
+\[
+  \operatorname{dist}_{\rm complete}(s,t)
+  \le\operatorname{dist}_{\rm observed}(s,t)\le S\le Z .
+\]
+A shortest observed path attains the middle distance in both
+counts. The complete graph here means granting every edge in
+each of three sampled matchings, extending the installation tape
+if necessary. Section 3 excludes a fourth purchase.
+
+Write $I,N,W$ for installations, receipts and unconditional
+mean work. Bill all histories and local costs in §§17--18.
+There is no space cap. Report sampler, verifier and sealed
+trace space separately.

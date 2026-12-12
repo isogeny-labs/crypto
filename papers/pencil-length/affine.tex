@@ -1,0 +1,45 @@
+\page{05}
+\head{5. Two affine destinations}
+Prepare all sums $a,b,c$ even on histories that stop early.
+Assume $u=b-a\ne0$, losing probability $1/p$. Put
+\[
+ \lambda=(c-a)/u,\qquad d=(t-s)/u,\qquad f=(a-t-s)/u.
+\]
+Here $d$ is uniform nonzero and $\lambda,f$ are independent
+uniform field elements, independent of $d$. Indeed $u,a,c-a$
+are independent uniform before excluding zero.
+
+Starting from $s$, a walk in the full matchings alternates
+between labels
+\[
+ s+u(i+j\lambda)\qquad\text{and}\qquad
+ a-s-u(i+j\lambda).
+\]
+The pair starts at $(0,0)$. Going from the first type to the
+second subtracts $0,(1,0)$ or $(0,1)$ for sums $a,b,c$.
+Returning adds the corresponding vector. Thus after at most $r$
+steps we have $|i|+|j|\le r$, and reaching $t$ requires
+$i+j\lambda=d$ or $f$. We even permit a step at a fixed point.
+Such a stay can be dropped upon projection to the labels.
+
+\head{A short reference route with an inverse-square tail}
+Let $G$ be the shortest distance from the first copy of $s$
+to the first copy of $t$ in this complete two-copy graph.
+Every representation $i+j\lambda=d$ with $0\le i,j\le m$
+gives $G\le4m$ by going out with $a$ and back with $b$ or $c$.
+For $4\le r\le p$ take $m=\lfloor r/4\rfloor$.
+Temporarily allow uniform $d$ including zero. Count solutions
+in this square. Each pair succeeds with probability $1/p$.
+For two distinct pairs, different $j$ values determine exactly
+one $(\lambda,d)$, and equal $j$ values make joint success
+impossible. The count therefore has
+\[
+ \text{mean }(m+1)^2/p,\qquad
+ \text{variance at most the mean}.
+\]
+Chebyshev and conditioning back on $d\ne0$ give
+$\Pp(G>r\mid u\ne0)\le32p/r^2$.
+This is an existence bound. The sampler need not enumerate
+the square. For the proof fix one shortest reference path
+deterministically from the sums, before inspecting any receipts.
+On $u=0$ take $G=\infty$.
