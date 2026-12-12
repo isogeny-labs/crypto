@@ -1,0 +1,2 @@
+units=369600000000 target=1/7 near slopes=[1/10,4/5,1/10] angular cutoff=1/25
+threshold=9/56 terminal=81/500 mesh=7/250 critical=6/7 fiber gains=[1/8,1/6]
