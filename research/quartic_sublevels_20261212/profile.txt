@@ -1,0 +1,3 @@
+21 certified triangle failures on the actual capped domain
+four profile derivatives, 85 dyadic integrability comparisons
+370048 powered stress substitutions, 268800 wrong mixed signs, 347392 omitted derivative failures
