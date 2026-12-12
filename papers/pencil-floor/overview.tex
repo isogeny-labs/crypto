@@ -1,0 +1,50 @@
+\page{17}
+\head{17. A family uniform in the number of groups}
+Let $J$ be the bit length of $\lfloor q\rfloor$, so
+$J\sim L/\log 2$. For any design integer
+\[
+ 1\le d\le d_{\max}=\lfloor J/2000\rfloor\le L/1000,
+ \qquad E_d=6\lceil\log_2 d\rceil,
+\]
+we construct a sampler with
+\[
+ M=O(p/d),\qquad
+ W\le3h+gp(F+B+D_0+3d+2E_d).
+\]
+Here $D_0$ is a constant independent of $d,p$ and $d$ is
+unrelated to the interval radius in §5. Use $d$ groups per color,
+one newly active group per $p$ draws. The extra $E_d$ suffix
+batches per old color protect the traversal memory bound.
+The path cap and failure bound remain the ones in §1.
+The sampler keeps selected receipts during startup, then adds
+all later receipts. The first edge touching each prescribed
+endpoint in each color is always retained if it appears.
+
+\begin{center}
+\begin{tikzpicture}[x=.86cm,y=.82cm]
+\foreach \y/\w/\lab in {2/6.5/first,1/5.2/second,0/8/third}{
+\node[anchor=east] at (-.2,\y) {\lab};
+\fill[sea!20] (0,\y-.25) rectangle (2,\y+.25);
+\draw[ink] (0,\y-.25) rectangle (\w,\y+.25);
+\draw[ink] (2,\y-.25)--(2,\y+.25);
+\node at (1,\y) {$dp$};
+\node at (3.6,\y) {full suffix};}
+\node[align=left,anchor=west] at (8.4,1) {Endpoints kept\\from draw one};
+\end{tikzpicture}
+
+\small Startup affects which other coupons are remembered.
+\end{center}
+
+
+\head{Choice of group count}
+With only the path cap use $d=d_{\max}$. This gives $O(p/L)$
+peak and unconditional work $3h+\Theta(gpL)$, since the upper bound
+is immediate and the lower follows from §3 and the first $dp$
+draws on every successful history of this construction.
+
+With a mean allowance $D\ge\max(60,2D_0)$ take
+$d=\min(d_{\max},\lfloor D/30\rfloor)$. Indeed
+$3d+2E_d\le15d\le D/2$. This gives the uniform upper bound matching
+§16. Only an integer design limit truncated at $d_{\max}$ is
+needed. It can be supplied in $O(\log p)$ bits as part of the
+public budget. The algorithm never estimates $D$ from samples.

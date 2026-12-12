@@ -1,0 +1,51 @@
+\page{26}
+\head{26. Staggered collection of constants}
+Divide the $p$ product addresses in one color into $d$ consecutive
+groups of length at most $n_0=\lceil p/d\rceil$.
+During the $d$ startup epochs of $p$ draws each, activate one
+new group at the start of each epoch, in order. From activation
+store all hits to that group, regardless of whether they give a
+usable edge. Keep endpoint flags separately throughout.
+A group of age $i$ has seen $ip$ draws since activation at
+the last rebuild. Freeze ages after startup. During an epoch
+updates only fill holes.
+
+\begin{center}
+\begin{tikzpicture}[scale=.72]
+\foreach \i in {0,...,4}{
+\foreach \j in {0,...,4}{
+\pgfmathtruncatemacro{\age}{\j-\i}
+\ifnum\age<0
+\draw[gray!40] (1.55*\j,-.65*\i) rectangle ++(1.5,.6);
+\else
+\pgfmathtruncatemacro{\shade}{60-11*\age}
+\fill[sea!\shade] (1.55*\j,-.65*\i) rectangle ++(1.5,.6);
+\node at (1.55*\j+.75,-.65*\i+.3) {\age};
+\fi}}
+\node[anchor=west,align=left] at (8.2,-1) {One row per group.\\One column per epoch.\\Cells show age at entry.};
+\end{tikzpicture}
+\end{center}
+
+At age $i$ break the group into pieces of
+$w_i=2^{\lfloor i/2\rfloor}$ slots. Pad the last piece as full.
+Keep one flag per piece indicating whether it was incomplete at
+the rebuild. For flagged pieces only, keep the entire local
+bitmap packed in piece order. Freeze the flags between rebuilds
+even when the last hole fills. Thus incoming draws need no
+dynamic relocation. At age zero this costs $O(n_0)$ bits.
+
+\head{Cap every rebuild}
+Abort before allocation if the number of missing slots in an
+active group exceeds $\lceil 2n_0(2/3)^i\rceil$.
+This threshold is at least $2n_0 e^{-i/2}$. At deterministic
+age $i$ the count has mean at most $n_0 e^{-i}$ and variance
+at most its mean by §3. Chebyshev bounds overflow by $1/n_0$.
+Fixed extended tapes therefore charge at most
+$O(d^2/n_0)=o(\eta\delta/L)$ over all three colors and epochs.
+
+The flags plus payload cost at most
+$\lceil n_0/w_i\rceil+w_i\lceil 2n_0(2/3)^i\rceil$ bits.
+There is at most one group of each age per color. Both series
+of leading terms sum to $O(n_0)$ since $2\sqrt2/3<1$.
+Rounding costs $O(d2^{d/2})=o(n_0)$ uniformly since
+$d=O(\log q)$ and $q=o(\log p)$.

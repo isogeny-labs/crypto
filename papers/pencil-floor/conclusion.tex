@@ -1,0 +1,47 @@
+\page{30}
+\head{30. What changes with the work constraint?}
+Combine §§12, 16 and 17 with the path, risk and storage estimates
+in §§18--29. The order is the same for the infimum expected peak
+and the best pathwise cap. All entries below retain the original
+deadline and failure condition.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+\textbf{Evidence and mean allowance} & \textbf{Sampler bits}\\
+\hline
+Scan, no extra mean limit & $\Theta(p/L)$\\
+Scan, sufficiently large constant $D$ & $\Theta(p/(1+D))$\\
+Scan, growing $D$ & $\Theta(p/(1+\min(D,L)))$\\
+Explicit receipt indices, same allowances & $\Theta(p\log p)$
+\end{tabular}
+\end{center}
+
+\head{Where uniformity enters}
+A fixed number of early cells would miss streams paying nearly
+the full horizon. Section 11 charges a guess outside the unavoidable
+untouched event. Section 12 uses two sequential lists so even a
+deliberately structured second support is allowed. Interpolation
+uses a separate argument. For $k$ beyond the baseline, only
+seven labels are needed in the translate test of §16.
+
+On the upper side, simply substituting growing $d$ into a
+fixed-parameter proof would leave $d^4\exp(-B)$ unbounded at
+$d$ proportional to $L$. The extra suffixes in §17 fix this
+while consuming only $O(1+\log d)$ additional mean units.
+At the other extreme, discarding all startup draws would lose
+the leading endpoint estimate even for bounded $d$.
+
+\head{Limits}
+Equation (6) excludes $o(p/L)$ peak on any nonvanishing share
+of histories. Its dependence on a small tail probability and the
+optimal leading constants remain open. We make no assertion of
+linear peak with probability tending to one for a fixed allowance.
+The model prices a separate paid verifier and sealed trace.
+The $O(p)$ checker words alone can exceed this sampler allowance.
+
+The results concern one synthetic index-calculus relation
+certificate. They establish no empirical advantage, comparison
+with a generic algorithm or conclusion about discrete logarithms.
+The finite reflection argument is checked in Lean. The remaining
+mathematics and resource analysis await independent review.
