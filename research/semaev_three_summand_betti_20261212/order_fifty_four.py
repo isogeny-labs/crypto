@@ -3,9 +3,11 @@
 from argparse import ArgumentParser
 from fractions import Fraction
 from functools import cache
+from itertools import product
 from math import gcd, prod
 
-from flint import fmpz_mod_poly_ctx, fmpz_poly, fq_default_ctx
+from flint import fmpz_mod_poly_ctx, fmpz_poly, fq_default_ctx, fq_default_poly_ctx
+from sympy import isprime
 
 from doubled_thirty_six import (
     A, B, ONE, S, ZERO, constant, divide, fraction, multiple, multiply, path, subtract, weight,
@@ -184,8 +186,58 @@ def origin_coefficient_bound(level, weights, endpoint, linear):
     return path_bound**(1 if linear else 2)*sum(norm(part, radius) for part in endpoint)
 
 
+def verify_finite_origin_grid(prime, degree, level, weights, endpoint, residue, root_sign):
+    extension_degree = 1
+    while prime**extension_degree <= degree:
+        extension_degree += 1
+    field = fq_default_ctx(prime, extension_degree, var="z")
+    polynomial = fq_default_poly_ctx(field)
+
+    def pack(entry):
+        zero = fmpz_poly()
+        return [polynomial(entry.get(i, zero).coeffs()) for i in range(max(entry, default=-1)+1)]
+
+    level = pack(level)
+    weights = [(tuple(map(pack, pair)), scale % prime) for pair, scale in weights]
+    endpoint = tuple(map(pack, endpoint))
+    checked = set()
+    representatives = 0
+    for coordinates in product(range(prime), repeat=extension_degree):
+        value = field(list(coordinates))
+        if value in checked:
+            continue
+        conjugate = value
+        while conjugate not in checked:
+            checked.add(conjugate)
+            conjugate = conjugate**prime
+
+        def evaluate(entry):
+            return polynomial([coefficient(value) for coefficient in entry])
+
+        modulus = evaluate(level)
+        first, second = polynomial([1]), polynomial([])
+        for pair, scale in weights:
+            numerator, denominator = map(evaluate, pair)
+            first, second = -(denominator*first+numerator*second) % modulus, scale*first
+        numerator, denominator = map(evaluate, endpoint)
+        if root_sign is None:
+            remainder = denominator*first**2-numerator*second**2
+        else:
+            remainder = numerator*first+root_sign*denominator*second
+        assert not remainder % modulus, (residue, prime, value)
+        representatives += 1
+        if representatives % 100 == 0:
+            print(f"Checked {representatives} orbits covering {len(checked)} roots.", flush=True)
+        if len(checked) > degree:
+            print(f"Origin residue {residue} over F{prime}: {len(checked)} roots from "
+                  f"{representatives} orbits in F{prime}^{extension_degree}, degree bound {degree}.", flush=True)
+            return
+    raise AssertionError("extension field did not supply enough roots")
+
+
 def verify_origin_grid(residue, shard=0, shards=1, values=None, root_sign=None,
-                       half_period=27, level_polynomial=primitive_level, root_bits=None, prefix=0):
+                       half_period=27, level_polynomial=primitive_level, root_bits=None, prefix=0,
+                       characteristic=None):
     weights, endpoint = origin_path(residue, half_period)
     weights, last_factor = primitive_origin_weights(weights)
     if root_sign is None:
@@ -222,6 +274,11 @@ def verify_origin_grid(residue, shard=0, shards=1, values=None, root_sign=None,
     lower_level = pack_coefficients_in_a(level-leading*B**level_degree)[0]
     packed_level = [{j: coefficient*(leading//scale)*scale**(level_degree-1-j)
                      for j, coefficient in lower_level.items()} | {level_degree: fmpz_poly([1])}]
+    if characteristic is not None:
+        assert scale % characteristic
+        verify_finite_origin_grid(characteristic, degree, packed_level[0], packed_weights,
+                                  packed_endpoint, residue, root_sign)
+        return
     if root_bits is not None:
         bound = origin_coefficient_bound(packed_level[0], packed_weights, packed_endpoint, root_sign is not None)
         grid = root_product_grid(degree, bound, root_bits, prefix)
@@ -285,6 +342,7 @@ if __name__ == "__main__":
     parser.add_argument("--values", type=int, nargs="+", help="check selected interpolation values")
     parser.add_argument("--root-bits", type=int, help="use a root-product certificate with larger samples")
     parser.add_argument("--prefix", type=int, default=0, help="include this many small samples in a root-product grid")
+    parser.add_argument("--characteristic", type=int, help="check an entire origin identity in this prime field")
     args = parser.parse_args()
     if not 0 <= args.shard < args.shards:
         parser.error("require 0 <= shard < shards")
@@ -297,6 +355,10 @@ if __name__ == "__main__":
         parser.error("a positive root magnitude requires a grid without selected values")
     if args.prefix < 0 or (args.prefix and args.root_bits is None):
         parser.error("a nonnegative prefix can be included in a root-product grid")
+    if args.characteristic is not None and (args.characteristic <= 3 or not isprime(args.characteristic)
+                                            or args.origin_grid is None or args.values
+                                            or args.root_bits is not None or args.shards != 1):
+        parser.error("a prime above three requires --origin-grid without other grid options")
     if args.distance_four:
         verify_middle_poles(4)
     elif args.middle_poles:
@@ -310,7 +372,7 @@ if __name__ == "__main__":
                 verify_split_origin(residue, args.root_sign)
     elif args.origin_grid is not None:
         verify_origin_grid(args.origin_grid, args.shard, args.shards, args.values, args.root_sign,
-                           root_bits=args.root_bits, prefix=args.prefix)
+                           root_bits=args.root_bits, prefix=args.prefix, characteristic=args.characteristic)
     elif args.odd:
         verify_odd(args.odd, half_period=27, level_polynomial=primitive_level, reduce_factors=not args.direct)
     elif args.odd_grid is not None:
