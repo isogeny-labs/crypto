@@ -1,0 +1,44 @@
+\page{12}
+\head{12. Where the reliability margin goes}
+Exclude the bad coefficients and short sides in §§3, 9, 10.
+Their combined probability is $O((R^4+K)/p)=o(\eta\sigma)$.
+A short triangle encloses one vertex. At either black endpoint
+its closure means an untouched label, costing at most $e^{-\tau}$
+by (5). Long circuits cost $O(p(6e^{-m/2})^R)=o(\eta\sigma)$
+in all by §10. For short surrounding circuits of length
+$\ell\ge4$ we claim on every separating closed path
+\[
+ w\ge\tau+H_*+4(\ell-4),\qquad
+ H_*=\begin{cases}
+ \log(1/\sigma)+70 &\text{independent},\\
+ m-1 &\text{adaptive, including preview}.
+ \end{cases} \tag{6}
+\]
+
+If all colors occur then $w\ge\tau+(\ell-3)m$ suffices eventually.
+Two directions must each occur at least twice, by closure on
+independent axes. One direction alone is impossible.
+For the independent policy twice the smallest pair sum suffices
+by §9, with all remaining steps costing at least $m$ each.
+For either adaptive policy $y+z\ge3\tau/4$ and
+$x+z\ge(\tau+x)/2$. At fallback also
+$x+y\ge(\tau+x)/2-1/p$. These give (6).
+
+\head{The remaining case uses the observed walk}
+Suppose only $a,b$ occur and both walk tests succeeded.
+The entire chosen walk from the enclosed black endpoint stays
+inside the disk, since it crosses no closed edge.
+The $b$-first walk spans $3(k-1)/2+1/2$ horizontally, and
+the $a$-first one spans $3k/2$. Dual steps across $a$ are
+vertical and across $b$ move horizontally by $\pm3/2$.
+Spanning and returning forces $j\ge2k$. Thus
+$w-4\ell\ge2k(y-4)\ge\tau+10m$, as required.
+
+For clarity, at most $2(10\ell+5)^2$ starting faces suffice
+in the two boxes of §10. Summing (5) and (6) over shapes costs
+at most $10^9 e^{-\tau-H_*}$, since the series with terms
+$2(10\ell+5)^2 6^\ell e^{-4(\ell-4)}$ from four has ratio
+below $1/4$. This costs at most $\eta\sigma/100$ eventually.
+The two triangles cost at most $2e^{-\tau}\le
+\eta(1-\sigma/4)$ eventually. Hence the failure target holds
+with room for every exception.

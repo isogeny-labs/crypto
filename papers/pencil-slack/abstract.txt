@@ -1,0 +1,12 @@
+Title: One deadline, three sampling rules
+Author: Anonymous
+Category: math.PR
+Keywords: adaptive sampling, incidence matrices, reliability, percolation
+
+We price a prescribed incidence difference with a hard cap and
+a small failure allowance. Requiring both constraints of the same
+policy leaves the adaptive sampling correction unchanged through
+bounded error. Independent schedules incur a further logarithm
+of the inverse deadline margin. The lower bound counts failures
+disjoint from untouched endpoints. The upper bound treats variable
+allocations through a single inequality on a finite tree.

@@ -1,0 +1,46 @@
+\page{04}
+\head{4. The price of a predetermined switch}
+Precommit the planned first two lengths independently of all
+observations. Fix the schedule, including private choices.
+Use the full horizon $n=\lfloor p(T+\sigma)\rfloor$ even for
+a policy that stops early. Run down the first two planned lists
+in order, truncating at $n$, then fill any remainder from the
+third tape. This extended word is independent of the decision
+to stop in the sense that we generate it without consulting that
+decision. Let $D$ be the truncated first two lengths together
+divided by $p$.
+
+\head{A failure outside the endpoint events}
+Suppose $D\le 2T/3$. Name the three sums $a,b,c$.
+Exclude the exceptional sums in §3. The pair $\{s,c-s\}$
+has two labels and excludes $t$. The chance that no old edge
+touches this pair is at least
+\[
+ (1-2/p)^{pD}\ \ge\ \tfrac12 e^{-2D}.
+\]
+It remains a closed set even with the third matching complete.
+Independently of those old draws, require both $s,t$ to be touched
+on the third tape. This has probability at least
+$1-2e^{-(n/p-D)}\ge1/2$ eventually. These conditions force
+failure, disjoint from either endpoint remaining untouched in the
+extended word. An earlier success would also give a path in that
+word, unless it used more draws than the horizon and fewer purchases.
+The latter exception costs $O(p^{-1/4})$ unconditionally.
+
+Thus, averaging over schedules and using §3, for an absolute $c_0>0$,
+\[
+ \eta\ge \eta e^{-\sigma}+
+ c_0\E[e^{-2D}\mathbf1_{\{D\le2T/3\}}]-o(\eta\sigma).
+\]
+Beyond $2T/3$ even $e^{-4T/3}=o(\eta\sigma)$. Therefore
+$\E e^{-2D}=O(\eta\sigma)$. Convexity gives
+\[
+ \E D\ \ge\ \tfrac12(T+\log(1/\sigma))-O(1).
+\]
+Every history reaching purchase three pays for at least $pD$
+draws. The remaining probability times $n/p$ is $o(1)$ by (1).
+This proves the claimed lower bound, including mixtures.
+
+Counting the isolated pair alone would allow probability $\eta$
+instead of order $\eta\sigma$. The missing logarithm comes from
+the failure budget already spent on the two endpoints.
