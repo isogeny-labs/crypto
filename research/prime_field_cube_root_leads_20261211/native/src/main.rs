@@ -157,6 +157,34 @@ fn main() {
         }
     }
 
+    // General-m panel: exact count equality with the DP and the candidate
+    // chain's measured work at m=2..6. This is the enumeration-growth record
+    // that any Lead-D compression must beat.
+    let mut general_json = Vec::new();
+    for (p, a, b) in curves {
+        let c = Curve::new(p, a, b);
+        let pts: Vec<Pt> = (0..p).flat_map(|x| c.points_with_x(x)).collect();
+        for m in 2usize..=6 {
+            let e = Engine::new(c, m);
+            for &r in pts.iter().take(2) {
+                let (g, gs) = e.count_general_semaev(r, m, &[]);
+                let (d, ds) = e.count_dp(r, m, &[]);
+                let ok = g == d;
+                hard_ok &= ok;
+                let _ = writeln!(
+                    report,
+                    "general p={} m={} R=({},{}) count={} dp={} quadratic_solves={} group_adds={} dp_transitions={} {}",
+                    p, m, r.x, r.y, g, d, gs.quadratic_solves, gs.group_adds, ds.dp_transitions,
+                    if ok { "OK" } else { "MISMATCH" }
+                );
+                general_json.push(format!(
+                    "{{\"p\":{},\"m\":{},\"R\":[{},{}],\"count\":{},\"dp_count\":{},\"quadratic_solves\":{},\"group_adds\":{},\"dp_transitions\":{},\"ok\":{}}}",
+                    p, m, r.x, r.y, g, d, gs.quadratic_solves, gs.group_adds, ds.dp_transitions, ok
+                ));
+            }
+        }
+    }
+
     // End-to-end recoveries on prime-order toy curves.
     let mut e2e_json = Vec::new();
     for p in [37u64, 101, 251, 1019] {
@@ -320,12 +348,13 @@ fn main() {
     println!("HARD CHECKS: {}", if hard_ok { "PASS" } else { "FAIL" });
 
     let json = format!(
-        "{{\n  \"schema\": \"prime-field-cube-root-leads/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"panel\": [{}],\n  \"end_to_end\": [{}],\n  \"fits\": [{}],\n  \"cache_panel\": [{}],\n  \"notes\": [\"algebraic Semaev-chain oracle vs partial-sum DP and brute force; exact counts and recovery only; no speed or asymptotic claim\"]\n}}\n",
+        "{{\n  \"schema\": \"prime-field-cube-root-leads/v1\",\n  \"tier\": \"toy\",\n  \"hard_ok\": {},\n  \"panel\": [{}],\n  \"end_to_end\": [{}],\n  \"fits\": [{}],\n  \"cache_panel\": [{}],\n  \"general_panel\": [{}],\n  \"notes\": [\"algebraic Semaev-chain oracle vs partial-sum DP and brute force; exact counts and recovery only; no speed or asymptotic claim\"]\n}}\n",
         hard_ok,
         rows_json.join(",\n    "),
         e2e_json.join(",\n    "),
         fits_json.join(",\n    "),
-        cache_json.join(",\n    ")
+        cache_json.join(",\n    "),
+        general_json.join(",\n    ")
     );
     std::fs::create_dir_all("runs").expect("runs dir");
     std::fs::write("runs/raw-result.json", &json).expect("write raw result");

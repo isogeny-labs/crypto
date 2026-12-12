@@ -226,7 +226,15 @@ The cache removes about half the fresh root computations at `m = 2` and about tw
 on this panel, with no semantic change. This is a measured engineering component result; wall time
 and memory are not claimed.
 
-### 3.5 Review corrections and counter limits
+### 3.5 General-m enumeration panel
+
+The general chain was also run at `m = 2,3,4,5,6` on all five curve fixtures, two targets each:
+**50/50 exact count equality with the DP**. Zero-count targets are retained (several `m = 4` and
+`m = 6` targets have no generic decomposition on these tiny boxes), so the panel is not a
+positive-only selection. The per-cell quadratic-solve, group-add, and DP-transition counters are in
+`raw-result.json` under `general_panel`; they are the baseline that any Lead-D compression must beat.
+
+### 3.6 Review corrections and counter limits
 
 An independent static review of the first draft found four concrete defects, all fixed before this
 report:

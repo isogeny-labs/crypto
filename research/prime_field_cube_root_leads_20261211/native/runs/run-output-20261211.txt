@@ -133,6 +133,56 @@ cache p=251 m=2: shared-cache fresh solves=32 hits=32 | cold-cache solves=64 | i
 cache p=251 m=3: shared-cache fresh solves=66 hits=539 | cold-cache solves=188 | identical lexLeast=true
 cache p=1019 m=2: shared-cache fresh solves=64 hits=162 | cold-cache solves=128 | identical lexLeast=true
 cache p=1019 m=3: shared-cache fresh solves=194 hits=1487 | cold-cache solves=564 | identical lexLeast=true
+general p=37 m=2 R=(3,1) count=0 dp=0 quadratic_solves=7 group_adds=4 dp_transitions=36 OK
+general p=37 m=2 R=(3,36) count=0 dp=0 quadratic_solves=0 group_adds=4 dp_transitions=36 OK
+general p=37 m=3 R=(3,1) count=0 dp=0 quadratic_solves=25 group_adds=8 dp_transitions=4 OK
+general p=37 m=3 R=(3,36) count=0 dp=0 quadratic_solves=0 group_adds=8 dp_transitions=4 OK
+general p=37 m=4 R=(3,1) count=0 dp=0 quadratic_solves=49 group_adds=0 dp_transitions=0 OK
+general p=37 m=4 R=(3,36) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=0 OK
+general p=37 m=5 R=(3,1) count=0 dp=0 quadratic_solves=77 group_adds=0 dp_transitions=0 OK
+general p=37 m=5 R=(3,36) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=0 OK
+general p=37 m=6 R=(3,1) count=0 dp=0 quadratic_solves=49 group_adds=0 dp_transitions=0 OK
+general p=37 m=6 R=(3,36) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=0 OK
+general p=101 m=2 R=(2,18) count=0 dp=0 quadratic_solves=11 group_adds=0 dp_transitions=64 OK
+general p=101 m=2 R=(2,83) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=64 OK
+general p=101 m=3 R=(2,18) count=4 dp=4 quadratic_solves=36 group_adds=88 dp_transitions=32 OK
+general p=101 m=3 R=(2,83) count=4 dp=4 quadratic_solves=0 group_adds=88 dp_transitions=32 OK
+general p=101 m=4 R=(2,18) count=0 dp=0 quadratic_solves=60 group_adds=0 dp_transitions=80 OK
+general p=101 m=4 R=(2,83) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=80 OK
+general p=101 m=5 R=(2,18) count=0 dp=0 quadratic_solves=54 group_adds=64 dp_transitions=4 OK
+general p=101 m=5 R=(2,83) count=0 dp=0 quadratic_solves=0 group_adds=64 dp_transitions=4 OK
+general p=101 m=6 R=(2,18) count=0 dp=0 quadratic_solves=83 group_adds=0 dp_transitions=4 OK
+general p=101 m=6 R=(2,83) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=4 OK
+general p=251 m=2 R=(0,3) count=4 dp=4 quadratic_solves=16 group_adds=32 dp_transitions=256 OK
+general p=251 m=2 R=(0,248) count=4 dp=4 quadratic_solves=0 group_adds=32 dp_transitions=256 OK
+general p=251 m=3 R=(0,3) count=4 dp=4 quadratic_solves=76 group_adds=88 dp_transitions=32 OK
+general p=251 m=3 R=(0,248) count=4 dp=4 quadratic_solves=0 group_adds=88 dp_transitions=32 OK
+general p=251 m=4 R=(0,3) count=0 dp=0 quadratic_solves=60 group_adds=0 dp_transitions=80 OK
+general p=251 m=4 R=(0,248) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=80 OK
+general p=251 m=5 R=(0,3) count=28 dp=28 quadratic_solves=112 group_adds=3280 dp_transitions=160 OK
+general p=251 m=5 R=(0,248) count=28 dp=28 quadratic_solves=0 group_adds=3280 dp_transitions=160 OK
+general p=251 m=6 R=(0,3) count=0 dp=0 quadratic_solves=83 group_adds=0 dp_transitions=4 OK
+general p=251 m=6 R=(0,248) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=4 OK
+general p=1019 m=2 R=(0,101) count=2 dp=2 quadratic_solves=32 group_adds=16 dp_transitions=1296 OK
+general p=1019 m=2 R=(0,918) count=2 dp=2 quadratic_solves=0 group_adds=16 dp_transitions=1296 OK
+general p=1019 m=3 R=(0,101) count=24 dp=24 quadratic_solves=186 group_adds=488 dp_transitions=1372 OK
+general p=1019 m=3 R=(0,918) count=24 dp=24 quadratic_solves=0 group_adds=488 dp_transitions=1372 OK
+general p=1019 m=4 R=(0,101) count=0 dp=0 quadratic_solves=206 group_adds=0 dp_transitions=960 OK
+general p=1019 m=4 R=(0,918) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=960 OK
+general p=1019 m=5 R=(0,101) count=136 dp=136 quadratic_solves=170 group_adds=13856 dp_transitions=804 OK
+general p=1019 m=5 R=(0,918) count=136 dp=136 quadratic_solves=0 group_adds=13856 dp_transitions=804 OK
+general p=1019 m=6 R=(0,101) count=0 dp=0 quadratic_solves=319 group_adds=0 dp_transitions=1596 OK
+general p=1019 m=6 R=(0,918) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=1596 OK
+general p=4093 m=2 R=(0,64) count=2 dp=2 quadratic_solves=64 group_adds=16 dp_transitions=4356 OK
+general p=4093 m=2 R=(0,4029) count=2 dp=2 quadratic_solves=0 group_adds=16 dp_transitions=4356 OK
+general p=4093 m=3 R=(0,64) count=46 dp=46 quadratic_solves=396 group_adds=928 dp_transitions=5126 OK
+general p=4093 m=3 R=(0,4029) count=46 dp=46 quadratic_solves=0 group_adds=928 dp_transitions=5126 OK
+general p=4093 m=4 R=(0,64) count=0 dp=0 quadratic_solves=528 group_adds=0 dp_transitions=4200 OK
+general p=4093 m=4 R=(0,4029) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=4200 OK
+general p=4093 m=5 R=(0,64) count=592 dp=592 quadratic_solves=924 group_adds=57088 dp_transitions=6930 OK
+general p=4093 m=5 R=(0,4029) count=592 dp=592 quadratic_solves=0 group_adds=57088 dp_transitions=6930 OK
+general p=4093 m=6 R=(0,64) count=0 dp=0 quadratic_solves=778 group_adds=0 dp_transitions=5832 OK
+general p=4093 m=6 R=(0,4029) count=0 dp=0 quadratic_solves=0 group_adds=0 dp_transitions=5832 OK
 e2e p=37 n=31 m=2: true (rank 8/8, attempts 29, relation-logs==control true, anchor calls/adds 304/1492, target calls/adds 16/108, recovered true)
 e2e p=37 n=31 m=3: true (rank 4/4, attempts 14, relation-logs==control true, anchor calls/adds 101/1386, target calls/adds 25/237, recovered true)
 e2e p=37 n=31 m=6: true (rank 4/4, attempts 5, relation-logs==control true, anchor calls/adds 211/263241, target calls/adds 44/12358, recovered true)
