@@ -1,6 +1,6 @@
 # Exact symbolic base degree for fixed-target summation
 
-**Standing** Written proof. Finite replay and independent review pending. [pcc:unverified]
+**Standing** Written proof and exact producer-side replay. Independent review and Lean formalization remain pending. [pcc:unverified]
 
 Let \(k=\mathbb F_p\), \(p>3\), and \(E/k\) be nonsingular in short Weierstrass form. Fix a finite \(R\in E(k)\setminus E[2]\). For \(b\ge m\ge2\), let \(M\) be a **symbolic** degree-\(b\) binary form. The set of \(M\) admitting a degree-\(m\) factor whose abscissae have a signed sum \(R\) is a geometrically integral hypersurface in \(\mathbb P^b\), with exact degree
 \[
@@ -38,6 +38,16 @@ rows. Storing a dense matrix with all these slots takes \(CL\) field entries. Ev
 ## 3. Synthetic line fixtures
 
 Fix \(b-1\) abscissae of points \([3^i]G\) for \(0\le i<b-1\). The remaining abscissa varies on a line of base coefficients. Put \(T=3^{b-1}\) and take target \(R=[T]G\) with \(\operatorname{ord}(G)>3T\). Balanced ternary ensures that all signed sums of all \((m-1)\)-subsets of the fixed points are distinct. Their residual scalars \(T-s\) lie strictly inside \((T/2,3T/2)\), so their abscissae are distinct, finite, and absent from the fixed prefix. No choice of \(m\) fixed points can reach the target, since the sum of all fixed positive scalars is less than \(T/2\). Thus the line contains precisely \(\delta\) simple finite support points. All sign and order checks concern deliberately selected synthetic inputs.
+
+## Exact replay
+
+The Rust replay checks ten deterministic line fixtures at arities 2–5. At arities two and three it builds the independent \(S_3\) and degree-two Sylvester-resultant \(S_4\) polynomials. Their products on the line agree coefficient by coefficient, up to their computed leading scalars, with the monic product of the curve-law residuals. At arities four and five it checks the full signed residual census and the exact root count, without expanding the direct resultants. The largest line contains 1,120 distinct roots. The coefficient-only degree follows from the proof at every arity. [pcc:unverified] [Fixture data](fixtures.csv) · [Replay output](replay.csv).
+
+    rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes replay.rs -o /tmp/semaev-eliminant
+    /tmp/semaev-eliminant > /tmp/semaev-eliminant.csv
+    diff -u replay.csv /tmp/semaev-eliminant.csv
+
+![Exact symbolic degree and explicit compact matrix width in the nine-element fixtures. The two series are different quantities.](regularity.svg)
 
 ## Prior art
 
