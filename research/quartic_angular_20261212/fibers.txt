@@ -1,0 +1,3 @@
+parameter triples=14360 spurious residue hits=3904
+CRT misses=63 centered product second sum=144144
+gap orders=24 critical prefixes=12

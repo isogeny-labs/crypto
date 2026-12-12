@@ -1,0 +1,2 @@
+mixed columns=1536 nonzero=0, after perturbation=128, complex pairs=9
+split exponents=3696 min decay=1/2, triangular powers=64
