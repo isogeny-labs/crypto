@@ -6,6 +6,7 @@ mod families;
 mod forest;
 #[path = "../smoothness_k3_joint_20261212/subsets.rs"]
 mod subsets;
+mod thirds;
 use std::collections::BTreeSet;
 type Edge = (usize, usize);
 type Row = Vec<Edge>;

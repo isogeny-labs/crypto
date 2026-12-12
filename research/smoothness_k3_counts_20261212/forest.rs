@@ -201,6 +201,7 @@ pub(super) fn check(
         base.extend(line.split('\t').skip(1).take(2).map(num));
     }
     assert_eq!(base.len(), 4);
+    super::thirds::check(d, rows, zero, &pure, &required, &base, &masks);
     let mut hist = BTreeMap::new();
     let mut file = std::fs::File::create(format!("{d}/forest.tsv")).unwrap();
     writeln!(file, "index0\tsingletons\tzeros\tclasses").unwrap();

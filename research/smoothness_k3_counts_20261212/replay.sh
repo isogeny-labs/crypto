@@ -28,7 +28,7 @@ bash regression.sh "$tmp/check" "$out/base"
 xz -dc records/boundary/*.xz > "$out/boundary"
 "$tmp/check" "$out" boundary | tee "$tmp/bounds"
 cmp "$tmp/bounds" records/boundary.txt
-for file in mixed-pairs forest boundary-cases boundary-cost; do
+for file in mixed-pairs forest thirds boundary-cases boundary-cost; do
     cmp "$out/$file.tsv" "records/$file.tsv"
 done
 (cd "$out" && sha256sum --quiet -c "$here/EXPORTS.sha256")
