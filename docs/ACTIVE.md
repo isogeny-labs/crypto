@@ -36,7 +36,9 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Determine local transition invariants and global rational descent (PR #7877, Codex, started 2026-12-12, branch codex/semaev-state-descent-20261212)
+- [ ] Prove a branch-free trace projection bound for Semaev membership (PR #7885, Codex, started 2026-12-12, branch codex/semaev-trace-projection-20261212)
+
+- [x] Determine local transition invariants and global rational descent (PR #7877, Codex, started 2026-12-12, branch codex/semaev-state-descent-20261212)
 
 - [x] Prove degree/size tradeoffs for retained Semaev recurrence checkpoints (PR #7875, Codex, started 2026-12-12, branch codex/semaev-checkpoint-tradeoff-20261212)
 
