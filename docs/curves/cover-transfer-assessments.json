@@ -222,7 +222,7 @@
     },
     {
       "path": "scripts/test_verify_binary_transfer_source.mjs",
-      "sha256": "1ca8afc273a32ebf02adf6b43779673effe7a978652daeffd4a9f0ff1da55c9e",
+      "sha256": "a3904da8addb020cb05cf9e26f52f6da63f1a55f4cba8919bd7fd857c1eac954",
       "role": "binary producer-source mutation/substitution and current-worktree catalog-drift controls",
       "freshness": {
         "status": "supported",
@@ -925,7 +925,7 @@
     },
     {
       "path": ".github/workflows/curve-covers.yml",
-      "sha256": "2fb8fd1741e2a546b003d50e47a16226981180a6ae8b6e24a04cf64233c500d8",
+      "sha256": "0ae27b176a5c8aff9b30e1572dd4e01bc3f80c0c8f22910409cb46467298fc96",
       "role": "exact implementation-version dependency: .github/workflows/curve-covers.yml",
       "freshness": {
         "status": "supported",
