@@ -3,6 +3,7 @@ mod boundary;
 #[path = "../smoothness_k3_partition_20261212/disjunction.rs"]
 mod disjunction;
 mod families;
+mod forest;
 #[path = "../smoothness_k3_joint_20261212/subsets.rs"]
 mod subsets;
 use std::collections::BTreeSet;
@@ -89,8 +90,11 @@ fn main() {
     let (universe, live) = subsets::inspect(&d, &rows);
     families::check(&d, &rows, &universe, &live);
     let thresholds = match std::env::args().nth(2).as_deref() {
-        None => [11, 22],
-        Some("boundary") => return boundary::check(&d, &rows, &universe, &live, &zero),
+        Some("adjacent") => [11, 22],
+        None | Some("boundary") => {
+            boundary::check(&d, &rows, &universe, &live, &zero);
+            return forest::check(&d, &rows, &universe, &live, &zero);
+        }
         Some("regression") => [12, 23],
         _ => panic!("unknown run"),
     };
