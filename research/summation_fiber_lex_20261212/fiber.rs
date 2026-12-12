@@ -230,3 +230,6 @@ pub fn basis(points: &[Point], p: u64) -> Result<Vec<Poly>, &'static str> {
     }
     Ok(result)
 }
+
+#[path = "schedule.rs"]
+pub mod schedule;

@@ -15,6 +15,7 @@ fn compare(points: &[Point], input: &Poly, domains: &[Vec<u64>], p: u64) -> Vec<
     let expected = reference::basis_with_limits(input, domains, p, reference::Limits::scaled());
     let got = fiber::basis(points, p).unwrap();
     assert!(certificate::check(points, &got, p));
+    fiber::schedule::check(points, p, &got);
     if points.len() > 600 {
         assert_eq!(expected, Err("too many points for interpolation"));
     } else {
@@ -177,5 +178,6 @@ fn main() {
             s4(p, domain, t, false);
         }
     }
+    println!("Batched recursion matched every nonempty case, term for term.");
     println!("All certificates passed. Reversing S4 input preserved the full output.");
 }
