@@ -1,0 +1,2 @@
+positive frames=172208 nonorthogonal=169792
+reduced boxes=192 nonzero lower=4766 triangular=1344

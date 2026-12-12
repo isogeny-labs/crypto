@@ -1,0 +1,9 @@
+# Controls for direct plane unfolding
+
+Freeze by hash on the draft before measuring. Use deterministic integer checks of a proposed mathematical bound. [pcc:unverified]
+
+* **Lattice and orbit.** Enumerate determinant-minus-one gluings over several prime and composite moduli, check transitivity by elementary moves and the stabilizer index by a separate group count. Test the projected lattice congruence against ambient matrices, including shared factors between divisor and level. Exhibit failure of imposing only the level on the moving block.
+* **Real geometry.** Check normalized bivectors and the quadric identity, symplectic projection and exact norm scaling on rational or integral planes. Include distortion greater than one and a failure for orthogonal projection. Compare the determinant completion count in reduced coordinates with finite direct enumeration, including negative repeated eigenvalue, and show why the cusp cutoff matters.
+* **Quotient.** Compute actual single and ordered-pair orbits under the elliptic action at 2 and 3. Test projected-line upper bounds on scalar and nonscalar samples by explicitly counting fixed orbits. Include a failure for ignoring scalar signs or repeated factors.
+* **Budget.** Use integer enclosures and cleared positive denominators. Check v=2.12 and a larger admissible choice below 15/7, both lists, the moving-plane integral exponents, gcd terms, weight eight and all affine transitions and logarithmic balances. Retain the old radius barrier, an excessive radius and the previous transition failures.
+* Compile native Rust with warnings denied and overflow checks, hash programs and outputs, and replay the clean dependency chain through #7983. Document corrected controls. The tests are finite evidence only and do not certify the geometric or analytic inputs.
