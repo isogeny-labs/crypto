@@ -1,0 +1,46 @@
+\page{09}
+\head{9. One suffix must resolve all disagreements}
+Consider one tape at its $p$th draw as in §6. Fix distinct sums,
+coins and the other tapes. Group the prefixes reaching the cut
+by their entire state, including sampler, recorder, control and
+offsets. Take the cut just after processing draw $p$, allowing
+a pending terminal action. Include its data. Charge every channel from the past.
+The cell is fixed before drawing the chosen tape's suffix. We use the memory-state transfer
+of \href{https://arxiv.org/abs/1509.06257}{Roughgarden, proof of Theorem 1.10},
+here with random suffixes and a right to abort.
+
+Within a cell, give all histories the same fresh continuation.
+They now make the same decisions, stop at the same time and on
+submission induce the same frozen decision predicate. Call a
+continuation productive if this predicate accepts some list of
+length at most $P$. Actual success implies productivity.
+For each row, final presence is prefix presence or a later hit.
+By (4), on a productive continuation all histories agree on final
+presence. Thus every row on which two prefixes differ must
+occur later. This holds simultaneously for all such rows.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.9cm]
+\node[draw] (x) at (0,.65) {$a,b,c$};
+\node[draw] (y) at (0,-.65) {$a,c,d$};
+\node[draw,fill=sea!10] (s) at (2.5,0) {state};
+\node[draw] (f) at (6.1,0) {same future};
+\node[draw] (j) at (9.4,0) {judge};
+\draw[->] (x)--(s);\draw[->] (y)--(s);
+\draw[->,sea] (s)--(f);\draw[->] (f)--(j);
+\node at (6.1,-.78) {must supply $b,d$ on success};
+\end{tikzpicture}
+
+\small Letters in this diagram denote rows. An abort needs no judge.
+\end{center}
+
+\head{A dichotomy chosen before future draws}
+In a cell containing a prefix with $2m$ distinct usable rows of
+the cut color, choose that many from one such prefix. Either
+$m$ of them occur on every prefix in the cell, or $m$ of them
+must be hit on \emph{every} productive continuation. Indeed
+every selected row outside the intersection differs somewhere.
+The fixed list in either branch depends on the cell alone.
+\src{proof/Erasure.lean}{\texttt{Erasure.denseCell}} proves this
+partition and obligation given the common judgment on each
+productive continuation. No decision predicate on abort is assumed.

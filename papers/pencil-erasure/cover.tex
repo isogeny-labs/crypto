@@ -1,0 +1,48 @@
+\page{07}
+\head{7. From complete lists to membership}
+Fix an archive reachable on a successful history. Once coins
+are fixed, let $J$ be the set of lists accepted on this archive.
+There exists $x\in J$ with $|x|\le P$. Fix any such $x$,
+for instance the first in a fixed ordering. The choice uses
+only the decision function and the public bound.
+
+For a row identity $e$ let $x_e$ append to $x$ the coefficient
+pair $+1,-1$ on $e$. The sum is unchanged, both extra terms
+must have occurred and $|x_e|\le P+2$. Consequently on every
+submitting history with this archive,
+\[
+           x_e\in J\quad\Longleftrightarrow\quad e
+                      \text{ occurred}.                         \tag{4}
+\]
+On acceptance a block reported for the first appended term
+must also be genuine for every history with that archive.
+The decoder can choose a different witness for each proposed
+list. Only the output for $x_e$ matters.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.8cm]
+\draw[fill=sea!12] (0,0) rectangle (5,1);
+\draw[fill=rust!12] (5,0) rectangle (6.4,1);
+\draw[fill=rust!12] (6.4,0) rectangle (7.8,1);
+\node at (2.5,.5) {accepted list $x$};
+\node at (5.7,.5) {$+e$};\node at (7.1,.5) {$-e$};
+\draw[->] (7.9,.5)--(9.1,.5);
+\node[anchor=west] at (9.1,.5) {$J(x_e)$};
+\end{tikzpicture}
+
+\small One admissible alternative list. The extra terms sum to zero.
+\end{center}
+
+\head{A property of the function}
+This proof compares possible answers. No player enumerates lists,
+submits a probe, or makes an additional pass. It needs exactness
+for every single proposed list on the same record. If the record
+could adapt to its proposed list, the comparison would fail.
+For an erased history $J$ need not exist at all.
+
+In \src{proof/Erasure.lean}{Lean}, \texttt{Erasure.extension}
+checks the fold and occurrence criterion given the inverse
+updates. \texttt{Erasure.test} checks (4) with the two size
+limits. The two extra slots matter to this argument. With a
+one-term cap and only a direct target row accepted, all other
+observed rows could be invisible.

@@ -1,0 +1,46 @@
+\page{15}
+\head{15. One exact scan for any proposed list}
+Receive the entire list before accessing the frozen evidence.
+Use $P=P_*$ of §20. The checker admits up to $P_*+2$ terms.
+Budget even the largest alternative list.
+Reject malformed or oversized lists. Check distinct labels,
+coefficient range and orientation on each term. Sort the signed
+label contributions together with the negative target and require
+zero total at each label. Group duplicate requests while retaining
+all their term indices. Even cancelling claims require witnesses.
+This costs $O((1+P_*)\log p)$ steps and $O(1+P_*)$ words by
+merge sorting.
+
+\head{Request pages}
+For labels $v,z$ a request has sum $v+z$ and product $vz$.
+Reject more than three distinct requested sums. Per requested
+sum split product addresses into pages of
+$B_0=2^{\lfloor(\log_2 p)/4\rfloor}$ slots. Zero a directory
+of $\lceil p/B_0\rceil$ pointers and allocate a zeroed page
+only for each block containing a request. A slot holds a list
+of term indices. This takes at most
+\[
+ O(p/B_0+(1+P_*)B_0)=p^{3/4+o(1)}
+\]
+words including padding, and as many initialization steps.
+A lookup takes constant work. The index uses $o(p)$ bits.
+
+\head{Scan in installation order}
+Read the header, then each raw product or decoded first hit
+with its evidence. For membership scan each set bit. Resolve
+only slots with the actual sum and product. These determine
+the required pair by the monic quadratic identity. At the first
+match fill every linked request with the installation and its
+evidence, then mark the slot resolved. Raw positions use a
+running counter. A block number is local to the installation.
+On repeated sums, any matching installation suffices.
+Reject unresolved requests. Return only the decision under bare acceptance. In the universal
+control, a query for one installation filters by its header. For simple paths also
+check adjacency in order, signs, endpoints and distinct vertices
+by sorting a copy of the vertex sequence.
+
+No receipt is reread. All requests are filled at most once and
+no checker action influences the chosen list. Charging low-field
+copies, scans, supplied answers, movement and clearing gives
+$O(p+N)$ work since $k=O(1+N/p)$ in §14. Storage beyond the
+archive and its decoding arrays is $o(p)$ bits.
