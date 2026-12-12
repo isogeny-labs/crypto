@@ -111,14 +111,18 @@ def level_abscissa(index):
     return multiple(index)[0]
 
 
-def verify_origin(residue):
+def verify_origin(residue, direct=False):
     center = level_abscissa(2*residue+1)
     weights = (weight(level_abscissa(i), level_abscissa(2*i), center)
                for i in range(2*residue+2, 27))
     first, second = path(weights, ONE, ZERO)
     numerator, denominator = weight(constant(0), None, center)
-    assert vanishes(primitive_level(), ((1, (denominator, first, first)),
-                                        (-1, (numerator, second, second))))
+    level = primitive_level()
+    if direct:
+        assert not (denominator*first**2 - numerator*second**2) % level
+    else:
+        assert vanishes(level, ((1, (denominator, first, first)),
+                                (-1, (numerator, second, second))))
     print(f"Verified origin pole cancellation in residue {residue}.", flush=True)
 
 
@@ -145,6 +149,7 @@ if __name__ == "__main__":
                        help="verify cancellations at the origin")
     modes.add_argument("--odd", type=int, choices=range(4, 9), nargs="+",
                        help="verify cancellations at an odd half")
+    parser.add_argument("--direct", action="store_true", help="divide the expanded pole expression")
     args = parser.parse_args()
     if args.distance_four:
         verify_middle_poles(4)
@@ -153,8 +158,8 @@ if __name__ == "__main__":
             verify_middle_poles(distance)
     elif args.origin:
         for residue in args.origin:
-            verify_origin(residue)
+            verify_origin(residue, direct=args.direct)
     elif args.odd:
-        verify_odd(args.odd, half_period=27, level_polynomial=primitive_level, reduce_factors=True)
+        verify_odd(args.odd, half_period=27, level_polynomial=primitive_level, reduce_factors=not args.direct)
     else:
         verify_scalar_jumps()

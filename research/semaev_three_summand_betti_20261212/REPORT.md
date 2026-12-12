@@ -1036,7 +1036,7 @@ The fourth initial defect vanishes at all 1,664 doubled-order-forty-eight target
 
 ### A low-residue control at doubled order fifty-four
 
-Over \(\mathbb F_{107}\), take \(E:y^2=x^3+x\) and \(R=(2,44)\). The curve has 108 rational points, and \(R\) has exact order 108. The exact square maps in base degrees fourteen, seventeen, twenty and twenty-three have full ranks 45, 54, 63 and 72, so \(\delta_4=\delta_5=\delta_6=\delta_7=0\) on this fixture. Prime-to-characteristic lifting and openness give generic vanishing of these initial defects on the characteristic-zero order-fifty-four level. [Fixture](extra-fixtures.csv) · [Replay](replay.rs)
+Over \(\mathbb F_{107}\), take \(E:y^2=x^3+x\) and \(R=(2,44)\). The curve has 108 rational points, and \(R\) has exact order 108. The exact square maps in base degrees fourteen, seventeen, twenty, twenty-three and twenty-six have full ranks 45, 54, 63, 72 and 81, so \(\delta_j=0\) for \(4\le j\le8\) on this fixture. Prime-to-characteristic lifting and openness give generic vanishing of all five initial defects on the characteristic-zero order-fifty-four level. [Fixture](extra-fixtures.csv) · [Replay](replay.rs)
 
 
 At doubled order fifty-four the four winding shards each passed 70 checks in residues four through thirteen. The general results for residues zero through three and the even-order reflection and half-period symmetries cover the other residues. The physical trace is two at every admissible target. Run `python3 tate_trace.py 54 --shards 4 --shard I --residues 4 5 6 7 8 9 10 11 12 13` for each shard index. [Order-fifty-four trace replay](tate_trace.py)
@@ -1063,3 +1063,5 @@ The resultant factors are units on the admissible chart. Thus the exterior origi
   \qquad (9\le j\le17\text{ or }36\le j\le44)
 \]
 at every admissible target. Run `python3 order_fifty_four.py --middle-poles 4 6 8` for the exact bounds and resultant values. [Middle-pole replay](order_fifty_four.py)
+
+The odd-half cancellation also holds in residue eight. Use \(U=B-[14]\alpha\) for \([2]B=\alpha\), so \([2]U=[27]\alpha=T\). The same equations for \(s=x(U)\) and \(Y=y(U)y(\alpha)\) used at order forty-two apply. The cleared odd-half path expression is divisible over the integers by the primitive order-fifty-four polynomial after substituting \(b=s^2\). Run `python3 order_fifty_four.py --direct --odd 8` to replay the division. The origin cancellation is a separate condition for rank two in this residue. [Odd-half replay](order_forty_two_odd.py) · [Order-fifty-four entry point](order_fifty_four.py)
