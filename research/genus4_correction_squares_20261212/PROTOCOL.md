@@ -6,7 +6,7 @@ fixed genus four kernels over F11. Keep the subgroup, cross
 pairing and chosen representative when passing to degree four.
 
 Compute the map from quadratic correction orbits to quartic
-correction orbits by squaring the corrected operator. Prove a
+correction orbits by squaring the corrected operator. Give a
 criterion for a target to have a compatible root. For each class
 record the image size, multiplicities and missed targets. Separate
 roots of the original fourth power and roots of the identity.
