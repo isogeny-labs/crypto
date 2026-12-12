@@ -1,0 +1,30 @@
+  q=5 generator_power=[3]
+  q=25 generator_power=[3, 4]
+  q=125 generator_power=[2, 4, 4]
+p=5 orbits=123 degree_drops=1 N1_negative=2 N1_zero=6 N1_positive=238
+p=5 d=5 mass=624 normalized=624 classes=208 exceptional=0
+p=5 d=7 mass=11160 normalized=558 classes=558 exceptional=0
+  q=7 generator_power=[5]
+  q=49 generator_power=[4, 6]
+  q=343 generator_power=[5, 6, 6]
+p=7 orbits=186 degree_drops=0 N1_negative=2 N1_zero=2 N1_positive=368
+p=7 d=5 mass=3360 normalized=3360 classes=1120 exceptional=0
+p=7 d=7 mass=117648 normalized=19608 classes=2802 exceptional=1
+  q=11 generator_power=[8]
+  q=121 generator_power=[4, 10]
+  q=1331 generator_power=[8, 10, 10]
+p=11 orbits=767 degree_drops=4 N1_negative=2 N1_zero=4 N1_positive=1528
+p=11 d=5 mass=32208 normalized=32208 classes=10736 exceptional=0
+p=11 d=7 mass=2783880 normalized=25308 classes=25308 exceptional=0
+  q=13 generator_power=[11]
+  q=169 generator_power=[11, 12]
+  q=2197 generator_power=[2, 12, 12]
+p=13 orbits=892 degree_drops=2 N1_negative=2 N1_zero=2 N1_positive=1780
+p=13 d=5 mass=74256 normalized=74256 classes=24752 exceptional=0
+p=13 d=7 mass=8964072 normalized=57462 classes=57462 exceptional=0
+  q=17 generator_power=[14]
+  q=289 generator_power=[14, 16]
+  q=4913 generator_power=[12, 16, 16]
+p=17 orbits=2122 degree_drops=6 N1_negative=1 N1_zero=1 N1_positive=4242
+p=17 d=5 mass=283968 normalized=283968 classes=94656 exceptional=0
+p=17 d=7 mass=58619808 normalized=215514 classes=215514 exceptional=0
