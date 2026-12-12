@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. Exact replay identifies simultaneous generator and syzygy terms in the remaining slope-one class. Its general square-map rank is open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and a closed formula on an order-six fixture. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -82,11 +82,11 @@ For \(0\le j<N\), let \(\mathcal E_j=f_*(\mathcal B\otimes\mathcal L^j)\). The c
 
 Every summand of \(A_j\) and \(B_j\) has degree at most zero. Indeed their twists by \(\mathcal O(-1)\) have no sections. For \(A_j\) this follows from the bound \(-1\) on the largest summand degree of \(T\), since \(4j+2-4N-1<0\). For \(B_j\), the two conductor-line degrees become \(j-1-N\) and \(j-2-N\). Both bundles have rank \(2N\) and degree \(2j-1-2N\). For \(A_j\), use the Euler sequence and normalized row Euler characteristics \(4n+3\) and \(10n+10\) in the two adjacent row degrees. The result is \(\chi(A_j(k))=2(j+kN)-1\). For \(B_j\) the same polynomial follows directly from its two conductor-line degrees.
 
-Write \(\mathcal E_j=\bigoplus_i\mathcal O(c_{ji})\). Each \(c_{ji}\le0\) since \(\mathcal E_j\) injects into \(A_j\). The image of \(A_j\to B_j\) is a locally free subsheaf of \(B_j\), so its degree is at most zero as well. Taking degrees in the kernel-image sequence gives \(\deg\mathcal E_j\ge2j-1-2N\), so each \(c_{ji}\ge 2j-1-2N\). Projection gives
+Write \(\mathcal E_j=\bigoplus_i\mathcal O(c_{ji})\). Each \(c_{ji}\le0\) since \(\mathcal E_j\) injects into \(A_j\). Projection gives
 \[
 \delta_{j+kN}=\sum_i\max(0,k+c_{ji}+1),\qquad k\ge0.
 \]
-In particular the defect sequence is convex and eventually affine on each residue class. With \(B=2N+1-2j\), all terms are affine for \(k\ge B-1\). Thus exact square maps up through \(n=j+BN\) suffice to determine the defect for all \(n\) at this fixed target. The second differences recover the multiplicities of the splitting degrees. This gives a finite recovery rule. An explicit torsion formula for the splitting degrees remains open.
+The bounds below show that three consecutive exact degrees in each residue class determine every term.
 
 ### Generic gluing along the cycle
 
@@ -96,11 +96,47 @@ For fixed generic \(B\), the section map on the normalized component is the line
 
 The marked points of this component on the conductor are \(U=R\) and \(U=R-B\). At each of these points the unique section of each degree-one factor is nonzero for generic \(B\). In fact equality of either divisor-sum class with either marked point would require \(B=\pm(4j+2)R\) or \([2]B=\pm(4j+2)R\). Thus evaluation at either end is an isomorphism from a two-dimensional section space. Gluing through an edge identifies actual values in the common row-line and plane-cotangent fiber. The composition of these invertible maps around the cycle fixes exactly the values of global sections. In particular \(\operatorname{rank}\mathcal E_j\le2\) for every residue \(j\).
 
-The generic ranks at \(j\) and \(N-1-j\) agree. Adjunction gives \(\omega_Y=\mathcal O_Y(1,-1)\), and the rank-two Euler bundle satisfies \(\Omega_1^\vee\simeq \Omega_1(1)\). Consequently \(\mathcal B^\vee\otimes\omega_Y\simeq\mathcal B\otimes\mathcal L^{-1}\). On the generic fiber of the pencil, \(\mathcal L^N\) is trivial and the dualizing line is the restriction of \(\omega_Y\) up to a constant factor. Serre duality and Euler characteristic zero give the asserted equality of ranks.
+The generic ranks at \(j\) and \(j'=N-1-j\) agree. Adjunction gives \(\omega_Y=\mathcal O_Y(1,-1)\), and the rank-two Euler bundle satisfies \(\Omega_1^\vee\simeq \Omega_1(1)\). Consequently \(\mathcal B^\vee\otimes\omega_Y\simeq\mathcal B\otimes\mathcal L^{-1}\). The pencil map is flat because \(Y\) is integral and the base is a smooth curve. It is Gorenstein, with \(\omega_f=\omega_Y\otimes f^*\mathcal O(2)\). Relative duality and \(\mathcal L^N=f^*\mathcal O(1)\) identify the derived dual of the two-term complex \([A_j\to B_j]\) with \([A_{j'}\to B_{j'}](1)[1]\), where \((1)\) twists on the pencil base. If \(Q_j=\operatorname{coker}(A_j\to B_j)\), this gives \(Q_j^\vee\simeq\mathcal E_{j'}(1)\). Therefore the generic ranks are the same, say \(r_j\le2\), and the free quotient of \(Q_j\) is \(\mathcal E_{j'}^\vee(-1)\). Since \(A_j\) and \(B_j\) have equal Euler characteristics, taking Euler characteristics in the kernel-cokernel sequence yields
+\[
+\operatorname{length}(Q_{j,\mathrm{tors}})=r_j+\deg\mathcal E_j+\deg\mathcal E_{j'}.
+\]
+Neither degree is positive, so every splitting degree of \(\mathcal E_j\) is at least \(-r_j\ge-2\). The multiplicities of \(\mathcal O\), \(\mathcal O(-1)\), and \(\mathcal O(-2)\) are hence recovered by the first three terms of the sequence. Specifically, if \(d_k=\delta_{j+kN}\), their multiplicities are \(d_0\), \(d_1-2d_0\), and \(d_2-2d_1+d_0\), respectively. This determines the entire Betti table at every base degree using three exact square maps per residue class for each fixed target.
+
+### An explicit transport matrix
+
+Set \(s_R=y(R)\), \(X(Q)=x(Q)-x(R)\), and use the evaluation vector \(v(Q)=(X(Q)^2,X(Q),y(Q)+s_R)\), so \(v(-Q)=v(Q)-y(Q)v(R)/s_R\). In the degree-three bundle \(L\), take the meromorphic frame for these coordinates with divisor \(J=4(O)-(-R)\). This is the divisor \(2(O)+(R)\) of the usual frame minus the divisor of \(X\). Put \(J_B=t_B^*J\) and define the two divisors on the component parameterized by \(U\) by
+\[
+\begin{aligned}
+D_0&=(4j+1)J+(4j+2)J_B-(3j+1)P_B^*(2(O)),\\
+D_1&=(4j+2)J+(4j+1)J_B-(3j+1)P_B^*(2(O)).
+\end{aligned}
+\]
+Let \(Q_i\) be the unique point in the class of \(D_i\), and choose a function \(g_i\) with divisor \((Q_i)-D_i\). Then \(m_i=g_i(R-B)/g_i(R)\) is the ratio of section values between the two ends in the indicated frames. These ratios are independent of the scalar choices for \(g_i\). They can be constructed by principal-divisor arithmetic on the elliptic component, since the prescribed divisor of each function has degree and divisor sum zero.
+
+Orient the component at \(B\) from \(U=R\) to \(U=R-B\). The next component has parameter \(B-[2]R\). The basis at entry is \((v(R),v(R+B))\), and the value at the exit before negation is \(m_0 a\,v(R-B)+m_1 b\,v(R)\) when the entry coefficients are \((a,b)\). The cross-product gauges for the plane hyperplane line on the two sides differ by a sign, which disappears in the even twist \(4j+2\). The abscissa gauge comes from downstairs and is invariant. Using the identity for \(v(-Q)\), transport to the next entry is therefore
+\[
+\begin{pmatrix}
+-y(B-R)m_0/s_R & m_1\\
+m_0 & 0
+\end{pmatrix}.
+\]
+The generic rank of \(\mathcal E_j\) is the dimension of the fixed space of the ordered product over the \(N\) translates. This leaves two related questions: evaluate the product in terms of target torsion, and recover the splitting degrees of its fixed-value bundle at the nongeneric fibers.
+
+## Complete example over F7
+
+On \(y^2=x^3+3x+1\) with \(R=(2,1)\), the doubled target has order six. The transport checker specializes in \(\mathbb F_{7^4}\) at regular conductor cycles. It gives fixed dimension one at a specialization for residues \(1\) and \(4\), and identity transport at 23 distinct pencil fibers for each of \(0,2,3,5\). The first check gives an upper bound of one for the generic fixed dimension. The second checks suffice to prove generic fixed dimension two. Indeed \(A_j\) and \(B_j\) have all splitting degrees between \(-2\) and zero. The lower bound follows from \(H^1(B_j(1))=0\) and \(H^1(A_j(1))=0\); for the latter, use the cover and the lower bound \(-9\) on the summands of \(T\). Thus every size-11 minor of the rank-12 map \(A_j\to B_j\), in splitting coordinates, is a polynomial section of degree at most 22. It vanishes at the 23 fibers with two-dimensional fixed space and is identically zero. The rank bound from the cycle excludes fixed dimension above two generically.
+
+Exact degree kernels give \((d_0)_j=(0,1,1,1,1,2)\) for residues \(j=0,1,2,3,4,5\), where the \(j=0\) term is the degree-zero free module with \(r=0\). The number of zero summands is therefore known for every residue. Each paired rank-two residue pair has two zero summands in total and two strictly negative summands. Their degree sum is at least \(-2\) by the torsion-length formula, so both negative summands have degree \(-1\). In the paired rank-one residues the known section gives one zero summand in each. The result is
+
+| \(j=n\bmod 6\) | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| \(\delta_{j+6k}\) | \(2k\) | \(k+1\) | \(2k+1\) | \(2k+1\) | \(k+1\) | \(2k+2\) |
+
+[Transport certificate](transport.py) · [Initial square ranks and periodicity check](period-six.csv) · [Remaining initial square ranks](replay.csv).
 
 ## Exact rank replay
 
-The checker reconstructs and verifies homogeneous kernel bases, then eliminates their products by the three section coordinates. The main CSV covers 92 degrees on 27 synthetic fixture sets. Over \(\mathbb F_7\) on \(y^2=x^3+3x+1\) at \(R=(2,1)\), the doubled target has order six. Base degree five gives a square rank of 17 out of 18, and base degree 17 gives a square rank of 52 out of 54. The corresponding simultaneous Betti counts are one and two. A separate periodicity check in base degree 23 for the same target gives rank 70 out of 72, so \(\delta_1=1\) and \(\delta_7=2\) in one residue class modulo six. Convexity gives \(\delta_{1+6k}\ge 1+k\) for every \(k\ge0\) on this target. Controls with doubled-target orders 12 and 18 show that the rank defect can appear when the base degree increases at fixed target.
+The checker reconstructs and verifies homogeneous kernel bases, then eliminates their products by the three section coordinates. The main CSV covers 92 degrees on 27 synthetic fixture sets. Over \(\mathbb F_7\) on \(y^2=x^3+3x+1\) at \(R=(2,1)\), the doubled target has order six. Base degree five gives a square rank of 17 out of 18, and base degree 17 gives a square rank of 52 out of 54. The corresponding simultaneous Betti counts are one and two. A separate periodicity check in base degree 23 for the same target gives rank 70 out of 72, so \(\delta_1=1\) and \(\delta_7=2\) in one residue class modulo six. The proved formula predicts both values. Controls with doubled-target orders 12 and 18 show that the rank defect can appear when the base degree increases at fixed target.
 
 A second sweep checks the square maps at base degrees five and eight on all admissible pairs over \(\mathbb F_5,\mathbb F_7,\mathbb F_{11},\mathbb F_{13}\), up to coordinate scaling and target negation. It uses 672 fixture pairs and finds 24 defects, all of size one at doubled-target order six. These observations leave the general slope-one rank formula open. [Exact ranks](replay.csv) · [Extra fixtures](extra-fixtures.csv) · [Checker](replay.rs) · [Small-field sweep](sweep.py) · [Period-six replay](period-six.csv).
 
@@ -109,7 +145,8 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     diff -u replay.csv /tmp/semaev-betti.csv
     python3 endpoint.py
     python3 sweep.py | /tmp/semaev-betti --square-sweep > /tmp/semaev-square.csv
-    printf '%s\n' 7,3,1,2,1,23 | /tmp/semaev-betti --square-sweep > /tmp/semaev-period-six.csv
+    python3 transport.py
+    printf '%s\n' 7,3,1,2,1,11 7,3,1,2,1,14 7,3,1,2,1,23 | /tmp/semaev-betti --square-sweep > /tmp/semaev-period-six.csv
     diff -u period-six.csv /tmp/semaev-period-six.csv
 
 ![Exact Betti counts over F5 at base degree 15 for two doubled-target orders.](betti.svg)
