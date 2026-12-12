@@ -1,0 +1,48 @@
+\page{09}
+\head{9. Which first edges can be claimed?}
+Work now under strict verification. Grant the decoder the first
+sum $a$, the first length $pX$ and the independent private tape.
+This only strengthens the decoder. Any data-dependent tape position
+must still be in the state. Equivalently use fresh independent
+coins for the continuation. Think of the state as a one-way
+message as in \href{https://arxiv.org/abs/1509.06257}{Roughgarden,
+§1.9.2}. Here the query is selected by the continuation itself.
+
+Condition on reaching the switch, the granted information and
+the message. Call this record $R_0$. Given $R_0$, later inputs
+remain independent of the hidden first receipts. The sampler
+has exactly the same continuation on first prefixes giving that
+record and facing the same future. Sealing the trace until an
+irrevocable submission is essential to this assertion.
+
+Let $\epsilon=1/A$. Call a first matching edge \emph{available}
+if some position in the first prefix has conditional probability
+at least $1-\epsilon$ of holding its constant. Let $D(R_0)$
+be the set of available edges. For each take the least such
+position. They are distinct since $1-\epsilon>1/2$ eventually.
+
+\head{The cost of an unreliable guess}
+Consider submissions naming a first position with conditional
+probability below $1-\epsilon$ for its claimed edge. Conditional on
+the record and all future tapes, select the first such claim.
+Its chance of being wrong exceeds $\epsilon$, even if errors
+at different indices are correlated. Consequently
+\[
+ \Pp(\text{any such submission})\le\eta/\epsilon .
+\]
+No factor for the number of guesses is needed.
+
+Form a smaller graph just before purchase three using only
+\emph{observed} first edges in $D(R_0)$, and all observed second
+edges. Its component of $s$ is $S'$. As in §5, on a valid interval
+with $X,Y\le H$ and $S'\subseteq U$, at least $p/\sqrt q$
+third sums trap this graph outside negligible exceptions.
+Success then needs a first claim outside $D(R_0)$. The effective
+graph is fixed before the third sum, so
+\[
+ \Pp(I\ge3,\ X,Y\le H,\ S'\subseteq U,\ U\text{ valid})
+ \le (\eta+\eta/\epsilon)\sqrt q+\text{negligible error}.
+ \tag{5}
+\]
+This too is negligible. Guessed edges absent from the actual
+prefix cannot be used in a successful certificate.

@@ -1,0 +1,15 @@
+Title: The memory cost of naming receipts
+Author: Anonymous
+Category: math.PR
+Keywords: relation collection, random matchings, communication complexity, stopping times
+
+One prescribed incidence difference must be certified from paid
+quadratic receipts over an odd prime field. Under a joint deadline,
+mean and failure constraint, naming the receipts at submission
+requires asymptotically half the field size times its binary
+logarithm in bits before the second sum is known. The lower bound
+allows arbitrary compression, private randomness and adaptive
+stopping. It counts opposite gaps across unseen sums and then
+counts reliable position predictions. A paid terminal scan after
+edge commitment permits a linear number of bits at the same switch
+with identical sampling decisions.

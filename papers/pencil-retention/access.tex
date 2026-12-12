@@ -1,0 +1,44 @@
+\page{02}
+\head{2. One output with two evidence rules}
+Over $\F$ for odd prime $p$ fix distinct $s,t$ before sampling.
+Pay $h\ge1$ per installation including the first to reveal an
+independent uniform sum $a$. No preview, selection or return.
+Pay $g\ge1$ per sequential receipt $X^2-aX+u$ with fresh
+independent uniform $u$. Keep a sealed immutable trace, inaccessible
+to the sampler. Bill repetitions and failures.
+Distinct roots $i,j$ give the row $e_i-e_j$ in representative
+order. Other receipts give nothing. Possible edges form the
+matching $v\mapsto a-v$ without the fixed point. Each nonloop
+edge has its own constant $ij$ and probability $1/p$ per draw.
+
+Return a combination of observed rows for $e_s-e_t$ or explicit
+failure. A path telescopes. A component indicator excludes any
+disconnected pair. Deleting leaves gives rank $p$ minus component
+count. Use arbitrary observed prefixes and private coins.
+Allow early success or terminal failure equally. Every attempted
+certificate is final. Any invalid claim, including a cancelling
+one, fails. There is no verifier feedback or intermediate probe.
+
+\textbf{Strict.} Commit the entire list of oriented edges with
+coefficients and explicit receipt indices. The independent checker
+can now read the trace. It verifies all claims and the exact sum.
+
+\textbf{Scan.} Commit the same list without indices. In one paid
+scan the checker supplies indices and checks every claim. It may
+neither change the list nor pick a different path.
+
+\head{State at the switch}
+Immediately before learning the second sum, measure the length $S$
+of a lossless binary description of all state accessible to the
+continuation. Include handles, counters, timing signals, layout,
+randomness carried forward and partial output. No uncounted channel
+from past to future is available. Charge length metadata too,
+though the lower bound even permits free message boundaries.
+Variable lengths and arbitrary encodings are allowed. Set $S=0$
+if there is no switch. Fixed public inputs and a fixed algorithm
+are known. Fresh independent randomness may be used later.
+Report the sealed trace and peak space separately.
+
+Write $I,N,W$ for installations, draws and mean complete work.
+Prices include supplying the inputs. Bill the local work of §19
+and the evidence handling of §20 on every history.

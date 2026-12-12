@@ -1,0 +1,48 @@
+\page{11}
+\head{11. Many omissions force long second blocks}
+After the first decision, on reaching the switch with $X\le x_*$,
+let $V$ contain all labels $v\ne s$ of nonloop first edges outside
+$D(R_0)$ that have at least $D_*$ marks. Else take $V$ empty.
+The fixed prefix for marks may include independent unused draws.
+All this information still precedes the independent choice of $b$.
+Let $\mathcal B$ contain the sums $b_i(v)$ from marked distances
+of these labels. Then
+\[
+ |V|D_* \ \le\ r|\mathcal B|. \tag{6}
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=.8]
+\foreach \x in {0,1,2,3,4,5}{\draw[black!25] (\x,0)--(\x,3);}
+\foreach \y in {0,1,2,3}{\draw[black!25] (0,\y)--(5,\y);}
+\foreach \x/\y in {.5/2.5,2.5/2.5,4.5/2.5,1.5/1.5,2.5/1.5,.5/.5,3.5/.5}{
+\fill[sea] (\x,\y) circle (.12);}
+\draw[rust,thick] (2,0) rectangle (3,3);
+\node[above] at (2.5,3) {$i$};
+\foreach \y/\n in {2.5/1,1.5/2,.5/3}{\node[left] at (0,\y) {$v_{\n}$};}
+\node[align=left,anchor=west] at (6,1.5) {Each dot gives a second sum.\\Within a column, different labels\\always give different sums.};
+\end{tikzpicture}
+\end{center}
+
+Indeed the left counts a lower bound by rows. For each fixed
+$i$, the map $v\mapsto b_i(v)$ is injective, so each column
+has at most $|\mathcal B|$ marks. This is the Lean theorem
+\texttt{Omissions.forced}. It holds pointwise even for a selected
+subset, including both labels of the same omitted edge.
+
+If $b\in\mathcal B$ and $U$ is valid, one side is blocked by
+the omitted edge $E_i$. The other is blocked by an actual
+missing coupon $E_{-j}$ since the true prefix is no longer
+than the tested one. Thus $S'\subseteq U$ even with the second
+matching complete. Invalid intervals have unconditional probability
+$O(d/p)$. By (5), early exits and §8,
+\[
+ \frac{\E|\mathcal B|}{p}=\Pp(b\in\mathcal B)
+ \le \Pp(Y>H)+\text{negligible error}=O(1/A).
+\]
+Here $\E[(Y-B)_+]=O(1)$ and $H-B\ge9A$.
+By (6), $\E|V|/p=O(1/(Ar\alpha))=O(A^{-1/4})$.
+Also $\Pp(X>x_*)=O(1/\log A)$ by §8.
+Adding deficient labels, early exits and the one excluded label
+shows that the expected unavailable edge count is $o(p)$.
+Thus $|D(R_0)|=p/2-o(p)$ with high probability.

@@ -1,0 +1,48 @@
+\page{12}
+\head{12. Count messages, including lucky guesses}
+The positions selected in §9 are predictions. For each record
+their expected number of errors is at most $p\epsilon/2$ by
+linearity. Markov's inequality and §11 imply that for every fixed
+$0<\xi<1/4$ the number of correct distinct predictions is at least
+\[
+ m_*=\lfloor(1/2-\xi)p\rfloor
+\]
+with probability tending to one. The estimate concerns the
+entire set of predictions, including edges never queried by the
+actual continuation.
+
+\head{Counting without a stopped-prefix law}
+Fix the private tape and first sum. For every possible length
+of the first prefix and every candidate message, list the predicted
+positions and constants, skipping impossible records.
+The list is a fixed function of that record. The law used to
+score the list is now the \emph{unconditioned} uniform first
+tape. For any specified $m_*$ entries the chance of matching
+them all is $p^{-m_*}$ by distinct positions. There are at most
+$2^{p/2}$ subsets per record.
+
+By §3 there are only $O(1+pq)$ first lengths. All binary strings
+of at most $b_*=\lfloor(1/2-2\xi)p\log_2 p\rfloor$ bits number
+less than $2^{b_*+1}$ even if boundaries are free.
+Consequently the chance of a short state with that many correct
+predictions is at most
+\[
+ O(1+pq)\,2^{b_*+1+p/2}p^{-m_*}
+ \ \le\ 2^{-\xi p\log_2 p+O(p)}=o(1).
+\]
+We never condition a uniform tape on having generated the
+particular message. The bound is uniform in the fixed coins
+and first sum. Integrating and using the high-probability
+prediction count gives $\Pp(S\le b_*)=o(1)$.
+
+As $\xi$ is arbitrary, the lower limit in probability of
+$S/(p\log_2 p)$ is at least $1/2$. Nonnegativity gives the same
+lower limit for its mean. This constrains every eligible family.
+Policies wasting space can have a larger limit.
+Section 20 gives a matching worst-case construction.
+
+\head{Why a scan changes the argument}
+A sampler can know that an edge appeared without knowing a reliable
+position. Even two receipts in opposite orders can produce the same
+edge bitmap but require different indices. A verifier which fills
+in the positions after commitment removes the premise of §9.
