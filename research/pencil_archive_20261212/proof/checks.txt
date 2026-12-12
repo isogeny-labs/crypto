@@ -1,0 +1,13 @@
+PASS                     15 thm   0 trusted  research/pencil_archive_20261212/proof/Archive.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Archive.volume' depends on axioms: [propext, Quot.sound]
+'Archive.allWords' depends on axioms: [propext, Quot.sound]
+'Archive.wordBound' depends on axioms: [propext, Quot.sound]
+'Archive.restore' depends on axioms: [propext]
+'Archive.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Archive.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Archive.expandBound' depends on axioms: [propext, Quot.sound]
+'Archive.stateCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Archive with --fresh
+leanchecker --fresh -v Archive exited 0
+6141da04544bd14b69f5507425923596ab9780b388f727b35f92ceaca38d50dd  Archive.lean
