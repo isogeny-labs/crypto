@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="540" viewBox="0 0 1180 540" font-family="Helvetica,Arial,sans-serif">
+  <rect width="1180" height="540" fill="#fbfaf7"/>
+  <text x="590" y="34" text-anchor="middle" font-size="19" font-weight="bold" fill="#1a1a1a">
+    Prime-field PDP relation finding: what does and does not reduce work per relation
+  </text>
+  <text x="590" y="56" text-anchor="middle" font-size="12" fill="#555">
+    T-201 / PR #7876 · toy tier · exact arithmetic · [pcc:unverified]
+  </text>
+
+  <rect x="30" y="85" width="350" height="170" rx="10" fill="#fef9e7" stroke="#b7950b" stroke-width="1.5"/>
+  <text x="205" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d6608">A. BOX SELECTION</text>
+  <text x="46" y="133" font-size="11.5" fill="#333">dilation and shifted boxes can lower the</text>
+  <text x="46" y="150" font-size="11.5" fill="#333">smallest successful B sharply per target</text>
+  <text x="46" y="170" font-size="11.5" fill="#333">but full model search is orders of magnitude</text>
+  <text x="46" y="187" font-size="11.5" fill="#333">more work, and pilot choices can overfit</text>
+  <text x="46" y="207" font-size="11.5" fill="#333">transport control: every dilated hit maps back</text>
+  <text x="46" y="224" font-size="11.5" fill="#333">to the original target exactly</text>
+  <text x="46" y="246" font-size="11" fill="#666">verdict: obstructed, not a speedup</text>
+
+  <rect x="415" y="85" width="350" height="170" rx="10" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="590" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#922b21">B. CHEAP PREDICTORS</text>
+  <text x="431" y="133" font-size="11.5" fill="#333">centered boxes can raise coverage, but</text>
+  <text x="431" y="150" font-size="11.5" fill="#333">per-relation cost stays nearly flat:</text>
+  <text x="431" y="172" font-size="11.5" fill="#333">m=3, p=1019: 20.67 → 20.13 adds/relation</text>
+  <text x="431" y="189" font-size="11.5" fill="#333">m=3, p=4093: 20.02 → 19.86 adds/relation</text>
+  <text x="431" y="209" font-size="11.5" fill="#333">coverage and relation multiplicity change;</text>
+  <text x="431" y="226" font-size="11.5" fill="#333">work per relation does not</text>
+  <text x="431" y="248" font-size="11" fill="#666">verdict: falsified as a drastic speedup</text>
+
+  <rect x="800" y="85" width="350" height="170" rx="10" fill="#eafaf1" stroke="#1e8449" stroke-width="1.5"/>
+  <text x="975" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#196f3d">C. BATCH TABLE (POSITIVE)</text>
+  <text x="816" y="133" font-size="11.5" fill="#333">enumerate generic tuples once, store one</text>
+  <text x="816" y="150" font-size="11.5" fill="#333">canonical decomposition per reachable point</text>
+  <text x="816" y="170" font-size="11.5" fill="#333">later targets: hash lookup + exact re-addition</text>
+  <text x="816" y="190" font-size="11.5" fill="#333">measured setup cost per stored relation:</text>
+  <text x="816" y="207" font-size="11.5" fill="#333">3–6× below direct per-target oracle</text>
+  <text x="816" y="227" font-size="11.5" fill="#333">limits: tuple-population setup + table memory;</text>
+  <text x="816" y="244" font-size="11.5" fill="#333">batch scope only, no asymptotic claim</text>
+
+  <rect x="180" y="320" width="820" height="130" rx="10" fill="#eaf2f8" stroke="#2471a3" stroke-width="1.5"/>
+  <text x="590" y="344" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a5276">REMAINING GAP</text>
+  <text x="196" y="368" font-size="11.5" fill="#333">A drastic speedup needs lower work per relation, not merely higher coverage.</text>
+  <text x="196" y="388" font-size="11.5" fill="#333">Next: non-enumerative table construction, or a cheap predictor that survives held-out</text>
+  <text x="196" y="405" font-size="11.5" fill="#333">targets with selection cost charged; batch table must also prove relation independence/rank.</text>
+  <text x="196" y="425" font-size="11.5" fill="#333">No single-target, cube-root, rho, or deployed-curve claim is made.</text>
+
+  <text x="590" y="505" text-anchor="middle" font-size="11" fill="#555">
+    Evidence: native/runs/raw-result.json + run-output-20261211.txt · cargo test 10/10 · all hard checks pass
+  </text>
+</svg>

@@ -1,0 +1,126 @@
+select p=101 m=2 R=(2,18) base=null dilation=u6:B8 shift=s36:B8 transport=true
+  selection cost (group adds / root computations): base 0/52 dilation 232/640 shift 360/570
+select p=101 m=2 R=(2,83) base=null dilation=u6:B8 shift=s36:B8 transport=true
+  selection cost (group adds / root computations): base 0/52 dilation 232/640 shift 360/570
+select p=101 m=2 R=(3,12) base=16 dilation=u3:B4 shift=s60:B2 transport=true
+  selection cost (group adds / root computations): base 16/30 dilation 288/534 shift 292/480
+select p=101 m=2 R=(3,89) base=16 dilation=u3:B4 shift=s60:B2 transport=true
+  selection cost (group adds / root computations): base 16/30 dilation 288/534 shift 292/480
+select p=101 m=3 R=(2,18) base=4 dilation=u1:B4 shift=s48:B2 transport=true
+  selection cost (group adds / root computations): base 88/32 dilation 1576/2973 shift 1264/3200
+select p=101 m=3 R=(2,83) base=4 dilation=u1:B4 shift=s48:B2 transport=true
+  selection cost (group adds / root computations): base 88/32 dilation 1576/2973 shift 1264/3200
+select p=101 m=3 R=(3,12) base=4 dilation=u1:B4 shift=s0:B4 transport=true
+  selection cost (group adds / root computations): base 88/32 dilation 1656/2983 shift 1304/2785
+select p=101 m=3 R=(3,89) base=4 dilation=u1:B4 shift=s0:B4 transport=true
+  selection cost (group adds / root computations): base 88/32 dilation 1656/2983 shift 1304/2785
+select p=251 m=2 R=(0,3) base=8 dilation=u6:B2 shift=s195:B4 transport=true
+  selection cost (group adds / root computations): base 16/14 dilation 272/772 shift 420/758
+select p=251 m=2 R=(0,248) base=8 dilation=u6:B2 shift=s195:B4 transport=true
+  selection cost (group adds / root computations): base 16/14 dilation 272/772 shift 420/758
+select p=251 m=2 R=(3,87) base=32 dilation=u3:B2 shift=s120:B4 transport=true
+  selection cost (group adds / root computations): base 16/62 dilation 408/676 shift 380/710
+select p=251 m=2 R=(3,164) base=32 dilation=u3:B2 shift=s120:B4 transport=true
+  selection cost (group adds / root computations): base 16/62 dilation 408/676 shift 380/710
+select p=251 m=3 R=(0,3) base=4 dilation=u2:B2 shift=s0:B4 transport=true
+  selection cost (group adds / root computations): base 96/30 dilation 1624/359 shift 2016/5458
+select p=251 m=3 R=(0,248) base=4 dilation=u2:B2 shift=s0:B4 transport=true
+  selection cost (group adds / root computations): base 96/30 dilation 1624/359 shift 2016/5458
+select p=251 m=3 R=(3,87) base=4 dilation=u1:B4 shift=s0:B4 transport=true
+  selection cost (group adds / root computations): base 88/30 dilation 2248/3909 shift 2176/5367
+select p=251 m=3 R=(3,164) base=4 dilation=u1:B4 shift=s0:B4 transport=true
+  selection cost (group adds / root computations): base 88/30 dilation 2248/3909 shift 2176/5367
+select p=1019 m=2 R=(0,101) base=16 dilation=u14:B4 shift=s0:B16 transport=true
+  selection cost (group adds / root computations): base 16/30 dilation 384/1496 shift 368/1742
+select p=1019 m=2 R=(0,918) base=16 dilation=u14:B4 shift=s0:B16 transport=true
+  selection cost (group adds / root computations): base 16/30 dilation 384/1496 shift 368/1742
+select p=1019 m=2 R=(1,400) base=32 dilation=u2:B8 shift=s756:B4 transport=true
+  selection cost (group adds / root computations): base 16/62 dilation 304/1408 shift 352/1222
+select p=1019 m=2 R=(1,619) base=32 dilation=u2:B8 shift=s756:B4 transport=true
+  selection cost (group adds / root computations): base 16/62 dilation 304/1408 shift 352/1222
+select p=1019 m=3 R=(0,101) base=2 dilation=u1:B2 shift=s0:B2 transport=true
+  selection cost (group adds / root computations): base 88/8 dilation 2232/646 shift 2864/11355
+select p=1019 m=3 R=(0,918) base=2 dilation=u1:B2 shift=s0:B2 transport=true
+  selection cost (group adds / root computations): base 88/8 dilation 2232/646 shift 2864/11355
+select p=1019 m=3 R=(1,400) base=2 dilation=u1:B2 shift=s0:B2 transport=true
+  selection cost (group adds / root computations): base 88/8 dilation 3400/10364 shift 2560/13531
+select p=1019 m=3 R=(1,619) base=2 dilation=u1:B2 shift=s0:B2 transport=true
+  selection cost (group adds / root computations): base 88/8 dilation 3400/10364 shift 2560/13531
+coverage p=101 m=2 B=11: base 6/8 | best dilation u=2 8/8 (adds 128) | best shift s=0 6/8 (adds 96) | all-model adds dilation=944 shift=1016
+coverage p=101 m=3 B=5: base 4/8 | best dilation u=3 6/8 (adds 448) | best shift s=42 6/8 (adds 640) | all-model adds dilation=1232 shift=2256
+coverage p=251 m=2 B=16: base 6/8 | best dilation u=6 8/8 (adds 168) | best shift s=0 6/8 (adds 136) | all-model adds dilation=1368 shift=1248
+coverage p=251 m=3 B=7: base 4/8 | best dilation u=5 6/8 (adds 1488) | best shift s=135 6/8 (adds 1056) | all-model adds dilation=13248 shift=3760
+coverage p=1019 m=2 B=32: base 4/8 | best dilation u=6 8/8 (adds 160) | best shift s=441 8/8 (adds 192) | all-model adds dilation=1184 shift=1296
+coverage p=1019 m=3 B=11: base 8/8 | best dilation u=1 8/8 (adds 3904) | best shift s=0 8/8 (adds 3904) | all-model adds dilation=24312 shift=7712
+holdout p=101 m=2: chosen=Dilate(2) pilot coverage=2/2 holdout=6/6 base holdout=6/6 | charged selection+holdout adds=520 vs base-all adds=96
+holdout p=101 m=3: chosen=Dilate(3) pilot coverage=2/2 holdout=4/6 base holdout=2/6 | charged selection+holdout adds=1392 vs base-all adds=352
+holdout p=251 m=2: chosen=Dilate(3) pilot coverage=2/2 holdout=4/6 base holdout=4/6 | charged selection+holdout adds=656 vs base-all adds=136
+holdout p=251 m=3: chosen=Shift(105) pilot coverage=2/2 holdout=0/6 base holdout=2/6 | charged selection+holdout adds=9472 vs base-all adds=352
+holdout p=1019 m=2: chosen=Base pilot coverage=2/2 holdout=2/6 base holdout=2/6 | charged selection+holdout adds=448 vs base-all adds=64
+holdout p=1019 m=3: chosen=Shift(693) pilot coverage=2/2 holdout=4/6 base holdout=6/6 | charged selection+holdout adds=18536 vs base-all adds=3904
+predictor p=101 m=2: per-target min-x dilation 2/6 (adds 32) | centered shift 2/6 (adds 32) | shared min-x u=1 6/6 (adds 96) | base 6/6 (adds 96)
+predictor p=101 m=3: per-target min-x dilation 2/6 (adds 176) | centered shift 6/6 (adds 688) | shared min-x u=1 2/6 (adds 176) | base 2/6 (adds 176)
+predictor p=251 m=2: per-target min-x dilation 4/6 (adds 72) | centered shift 2/6 (adds 32) | shared min-x u=1 4/6 (adds 72) | base 4/6 (adds 72)
+predictor p=251 m=3: per-target min-x dilation 4/6 (adds 1200) | centered shift 6/6 (adds 1600) | shared min-x u=1 2/6 (adds 176) | base 2/6 (adds 176)
+predictor p=1019 m=2: per-target min-x dilation 2/6 (adds 32) | centered shift 0/6 (adds 0) | shared min-x u=1 2/6 (adds 32) | base 2/6 (adds 32)
+predictor p=1019 m=3: per-target min-x dilation 6/6 (adds 2928) | centered shift 6/6 (adds 800) | shared min-x u=1 6/6 (adds 2928) | base 6/6 (adds 2928)
+tradeoff p=101 m=2 B=5: base 0/16 adds=0 cost/found=null | centered 0/16 adds=0 cost/found=null
+  relations: base=0 cost/relation=null | centered=0 cost/relation=null
+tradeoff p=101 m=2 B=11: base 6/16 adds=96 cost/found=16.00 | centered 2/16 adds=32 cost/found=16.00
+  relations: base=12 cost/relation=8.00 | centered=4 cost/relation=8.00
+tradeoff p=101 m=2 B=22: base 10/16 adds=168 cost/found=16.80 | centered 8/16 adds=112 cost/found=14.00
+  relations: base=20 cost/relation=8.40 | centered=14 cost/relation=8.00
+tradeoff p=101 m=3 B=2: base 0/16 adds=0 cost/found=null | centered 6/16 adds=608 cost/found=101.33
+  relations: base=0 cost/relation=null | centered=24 cost/relation=25.33
+tradeoff p=101 m=3 B=5: base 6/16 adds=464 cost/found=77.33 | centered 14/16 adds=2480 cost/found=177.14
+  relations: base=20 cost/relation=23.20 | centered=116 cost/relation=21.38
+tradeoff p=101 m=3 B=10: base 14/16 adds=2496 cost/found=178.29 | centered 12/16 adds=4704 cost/found=392.00
+  relations: base=116 cost/relation=21.52 | centered=224 cost/relation=21.00
+tradeoff p=251 m=2 B=8: base 2/16 adds=40 cost/found=20.00 | centered 0/16 adds=0 cost/found=null
+  relations: base=4 cost/relation=10.00 | centered=0 cost/relation=null
+tradeoff p=251 m=2 B=16: base 12/16 adds=232 cost/found=19.33 | centered 4/16 adds=64 cost/found=16.00
+  relations: base=28 cost/relation=8.29 | centered=8 cost/relation=8.00
+tradeoff p=251 m=2 B=32: base 16/16 adds=616 cost/found=38.50 | centered 6/16 adds=128 cost/found=21.33
+  relations: base=76 cost/relation=8.11 | centered=16 cost/relation=8.00
+tradeoff p=251 m=3 B=3: base 0/16 adds=16 cost/found=null | centered 14/16 adds=1664 cost/found=118.86
+  relations: base=0 cost/relation=null | centered=76 cost/relation=21.89
+tradeoff p=251 m=3 B=7: base 4/16 adds=352 cost/found=88.00 | centered 16/16 adds=4864 cost/found=304.00
+  relations: base=16 cost/relation=22.00 | centered=232 cost/relation=20.97
+tradeoff p=251 m=3 B=14: base 16/16 adds=12816 cost/found=801.00 | centered 16/16 adds=11312 cost/found=707.00
+  relations: base=620 cost/relation=20.67 | centered=548 cost/relation=20.64
+tradeoff p=1019 m=2 B=16: base 4/16 adds=64 cost/found=16.00 | centered 0/16 adds=0 cost/found=null
+  relations: base=8 cost/relation=8.00 | centered=0 cost/relation=null
+tradeoff p=1019 m=2 B=32: base 6/16 adds=104 cost/found=17.33 | centered 0/16 adds=0 cost/found=null
+  relations: base=12 cost/relation=8.67 | centered=0 cost/relation=null
+tradeoff p=1019 m=2 B=64: base 14/16 adds=424 cost/found=30.29 | centered 8/16 adds=208 cost/found=26.00
+  relations: base=52 cost/relation=8.15 | centered=26 cost/relation=8.00
+tradeoff p=1019 m=3 B=5: base 8/16 adds=1984 cost/found=248.00 | centered 16/16 adds=2496 cost/found=156.00
+  relations: base=96 cost/relation=20.67 | centered=124 cost/relation=20.13
+tradeoff p=1019 m=3 B=11: base 14/16 adds=6832 cost/found=488.00 | centered 16/16 adds=4544 cost/found=284.00
+  relations: base=336 cost/relation=20.33 | centered=228 cost/relation=19.93
+tradeoff p=1019 m=3 B=22: base 16/16 adds=17984 cost/found=1124.00 | centered 16/16 adds=7072 cost/found=442.00
+  relations: base=892 cost/relation=20.16 | centered=356 cost/relation=19.87
+tradeoff p=4093 m=2 B=32: base 0/16 adds=0 cost/found=null | centered 2/16 adds=16 cost/found=8.00
+  relations: base=0 cost/relation=null | centered=2 cost/relation=8.00
+tradeoff p=4093 m=2 B=64: base 8/16 adds=192 cost/found=24.00 | centered 4/16 adds=32 cost/found=8.00
+  relations: base=24 cost/relation=8.00 | centered=4 cost/relation=8.00
+tradeoff p=4093 m=2 B=128: base 16/16 adds=832 cost/found=52.00 | centered 14/16 adds=288 cost/found=20.57
+  relations: base=104 cost/relation=8.00 | centered=36 cost/relation=8.00
+tradeoff p=4093 m=3 B=8: base 12/16 adds=4896 cost/found=408.00 | centered 10/16 adds=2944 cost/found=294.40
+  relations: base=240 cost/relation=20.40 | centered=144 cost/relation=20.44
+tradeoff p=4093 m=3 B=16: base 16/16 adds=13776 cost/found=861.00 | centered 14/16 adds=4528 cost/found=323.43
+  relations: base=688 cost/relation=20.02 | centered=228 cost/relation=19.86
+tradeoff p=4093 m=3 B=32: base 16/16 adds=21952 cost/found=1372.00 | centered 16/16 adds=7408 cost/found=463.00
+  relations: base=1096 cost/relation=20.03 | centered=368 cost/relation=20.13
+batch p=101 m=2: table entries=24 build adds=56 tuples=48 | 8 targets found=6 lookup_ok=true | per-target oracle adds=96 quads=88
+  per-relation: table setup/entry=2.33 | oracle adds/relation=8.00 (relations=12)
+batch p=101 m=3: table entries=12 build adds=44 tuples=32 | 8 targets found=4 lookup_ok=true | per-target oracle adds=352 quads=288
+  per-relation: table setup/entry=3.67 | oracle adds/relation=22.00 (relations=16)
+batch p=251 m=2: table entries=94 build adds=240 tuples=224 | 8 targets found=6 lookup_ok=true | per-target oracle adds=136 quads=128
+  per-relation: table setup/entry=2.55 | oracle adds/relation=8.50 (relations=16)
+batch p=251 m=3: table entries=12 build adds=44 tuples=32 | 8 targets found=4 lookup_ok=true | per-target oracle adds=352 quads=616
+  per-relation: table setup/entry=3.67 | oracle adds/relation=22.00 (relations=16)
+batch p=1019 m=2: table entries=470 build adds=1260 tuples=1224 | 8 targets found=4 lookup_ok=true | per-target oracle adds=64 quads=256
+  per-relation: table setup/entry=2.68 | oracle adds/relation=8.00 (relations=8)
+batch p=1019 m=3: table entries=426 build adds=2534 tuples=2352 | 8 targets found=8 lookup_ok=true | per-target oracle adds=3904 quads=1488
+  per-relation: table setup/entry=5.95 | oracle adds/relation=20.33 (relations=192)
