@@ -1,5 +1,7 @@
 # Which fixture 4 repairs can still improve the bound?
 
+[Report and chart](REPORT.pdf) · [TeX](REPORT.tex)
+
 **A dictionary of 33 or fewer classes must omit at least two of the [17 shared classes](records/shared).** Keeping any 16 forces a minimum of exactly 34. The unrestricted interval remains 28–34. The resolved sum for separate dictionaries is still 41–47, including [13 on fixture 8](../smoothness_k3_eight_min_20261212/) and zero on fixtures 5 and 7. Fixtures 1, 2, 3 and 6 remain open. [pcc:unverified]
 
 ## A smaller set of fixed classes
@@ -29,6 +31,6 @@ The other 46 forced choices are impossible under equality. The 153 [certificates
 
 Run `bash replay.sh` with the [prior dependencies](../smoothness_k3_overlap_20261212/README.md) to start from traces. A fresh `EXPORT_DIR` retains the outputs including the full case table. Set `PRIOR_DIR` to an already regenerated overlap-study export to reuse the earlier checks. The script checks inherited hashes, including every signed repair digest, and compares the complete table to [its digest](EXPORTS.sha256). The compact certificates use the [previous encoding](../smoothness_k3_overlap_20261212/README.md).
 
-For optional construction put the [pinned HiGHS library](../smoothness_k3_eight_min_20261212/README.md) first on `LD_LIBRARY_PATH`, then run `bash regenerate.sh "$EXPORT_DIR"`. The [generator](generate.rs) groups forced pairs by the retained classes outside each pair, splitting a group only when necessary. The reference run used 1,028 numerical solves. Solver output guides discovery only. The independent integer checker rejects incomplete coverage. [pcc:unverified]
+For optional construction put the [pinned HiGHS library](../smoothness_k3_eight_min_20261212/README.md) first on `LD_LIBRARY_PATH`, then run `bash regenerate.sh "$EXPORT_DIR"`. The [generator](generate.rs) groups forced pairs by the retained classes outside each pair, splitting a group only when necessary. The reference run used 1,028 numerical solves. A second run reproduced all 153 certificates byte for byte in 77.4 seconds. Solver output guides discovery only. The independent integer checker rejects incomplete coverage. [pcc:unverified]
 
 [Session log](../../docs/session-logs/2026-12-12.md). Lean and the research-kb MCP were unavailable.
