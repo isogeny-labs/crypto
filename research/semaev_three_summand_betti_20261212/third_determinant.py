@@ -1,9 +1,10 @@
 """Verify the third-square determinant on Tate lines or a modular grid."""
 
 from argparse import ArgumentParser
-from math import gcd, prod
-from flint import fmpz_mat, fmpz_poly
+from math import gcd, isqrt, prod
+from flint import fmpz_mat, fmpz_poly, nmod_mat, nmod_mpoly_ctx
 from scipy.optimize import linear_sum_assignment
+from sympy import isprime
 
 from first_square import DISCRIMINANT_FACTOR, ORDER_TWELVE_FACTOR, RING
 from order_thirty_six import order_thirty_six_factor
@@ -52,16 +53,35 @@ def determinant_degree_bound(matrix, degree=fmpz_poly.degree):
     return sum(rows) + sum(columns)
 
 
+def candidate_factors():
+    order_thirty_six = RING.from_dict({(i, j): value for i, j, value in order_thirty_six_factor()})
+    return DISCRIMINANT_FACTOR, ORDER_TWELVE_FACTOR, order_twenty_four_factor(), order_thirty_six
+
+
+def coefficient_difference_bound(matrix):
+    def coefficient_norm(polynomial):
+        return sum(abs(int(value)) for _, value in polynomial.terms())
+
+    def hadamard(norms):
+        return prod(isqrt(sum(value**2 for value in vector)) + 1 for vector in norms)
+
+    norms = [[coefficient_norm(entry) for entry in row] for row in matrix]
+    determinant_bound = min(hadamard(norms), hadamard(zip(*norms)))
+    discriminant, *levels = candidate_factors()
+    candidate_bound = (2**421 * 3**228 * coefficient_norm(discriminant)**56
+                       * prod(coefficient_norm(factor) for factor in levels))
+    return determinant_bound + candidate_bound
+
+
 def verify(matrix, b_one=False):
     evaluate_line = specialize_b_one if b_one else specialize
     matrix = [[evaluate_line(entry) for entry in row] for row in matrix]
     bound = determinant_degree_bound(matrix)
     assert bound == (989 if b_one else 561)
-    order_thirty_six = RING.from_dict({(i, j): value for i, j, value in order_thirty_six_factor()})
+    discriminant, *levels = candidate_factors()
     expected = (
         2**421 * 3**228 * evaluate_line(RING.gen(0))**379
-        * evaluate_line(DISCRIMINANT_FACTOR)**56 * evaluate_line(ORDER_TWELVE_FACTOR)
-        * evaluate_line(order_twenty_four_factor()) * evaluate_line(order_thirty_six)
+        * evaluate_line(discriminant)**56 * prod(evaluate_line(factor) for factor in levels)
     )
     assert expected.degree() == (308 if b_one else 547)
     for index in range(bound + 1):
@@ -77,9 +97,24 @@ def verify(matrix, b_one=False):
     print(f"Verified the integer determinant at {bound + 1} abscissae with {line}.")
 
 
-def verify_modular_grid(matrix, shard, shards):
-    prime = 65537
+def modular_matrix_evaluator(matrix, prime):
+    terms = [
+        [[((int(i), int(j)), int(value)) for (i, j), value in entry.terms()] for entry in row]
+        for row in matrix
+    ]
+    if max(len(entry) for row in terms for entry in row)*(prime-1)**2 < 2**63:
+        return sparse_evaluator(terms, prime)
+    modular_ring = nmod_mpoly_ctx.get(("b", "d"), prime)
+    modular_matrix = [[modular_ring.from_dict(dict(entry)) for entry in row] for row in terms]
 
+    def evaluate(b, d):
+        return nmod_mat([[int(entry(b, d)) if entry else 0 for entry in row]
+                         for row in modular_matrix], prime)
+
+    return evaluate
+
+
+def verify_modular_grid(matrix, shard, shards, prime=65537):
     def weighted_degree(polynomial, b_weight, d_weight):
         return max((b_weight*i + d_weight*j for (i, j), _ in polynomial.terms()), default=-1)
 
@@ -87,17 +122,12 @@ def verify_modular_grid(matrix, shard, shards):
     bounds = tuple(determinant_degree_bound(matrix, lambda entry: weighted_degree(entry, *w)) for w in weights)
     assert bounds == (565, 989, 1220)
     b_bound, d_bound, total_bound = bounds
-    order_thirty_six = RING.from_dict({(i, j): value for i, j, value in order_thirty_six_factor()})
-    factors = (DISCRIMINANT_FACTOR, ORDER_TWELVE_FACTOR, order_twenty_four_factor(), order_thirty_six)
+    factors = candidate_factors()
     for (b_weight, d_weight), bound in zip(weights, bounds):
         degree = (379*b_weight + 56*weighted_degree(factors[0], b_weight, d_weight)
                   + sum(weighted_degree(factor, b_weight, d_weight) for factor in factors[1:]))
         assert degree <= bound
-    matrix_terms = [
-        [[((int(i), int(j)), int(value)) for (i, j), value in entry.terms()] for entry in row]
-        for row in matrix
-    ]
-    evaluate = sparse_evaluator(matrix_terms, prime)
+    evaluate = modular_matrix_evaluator(matrix, prime)
     factor_terms = [[(int(i), int(j), int(value) % prime) for (i, j), value in factor.terms()]
                     for factor in factors]
     d_degree = max(j for terms in factor_terms for i, j, value in terms)
@@ -123,21 +153,28 @@ def verify_modular_grid(matrix, shard, shards):
             expected = scale * pow(b, 379, prime) * pow(values[0], 56, prime) * prod(values[1:]) % prime
             assert int(evaluate(b, d).det()) == expected, (b, d)
             count += 1
-    print(f"Verified {count} points in modular grid shard {shard} of {shards}.")
+    print(f"Verified {count} points modulo {prime} in grid shard {shard} of {shards}.")
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--b-one", action="store_true", help="verify the b=1 parameter line")
-    modes.add_argument("--modular-grid", action="store_true", help="verify the full identity modulo 65537")
+    modes.add_argument("--modular-grid", action="store_true", help="verify the full identity modulo a prime")
+    modes.add_argument("--coefficient-bound", action="store_true", help="bound the integer coefficient difference")
+    parser.add_argument("--prime", type=int, default=65537)
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--shards", type=int, default=1)
     args = parser.parse_args()
     if not 0 <= args.shard < args.shards:
         parser.error("require 0 <= shard < shards")
+    if args.modular_grid and not (989 < args.prime < 2**63 and isprime(args.prime)):
+        parser.error("require a prime strictly between 989 and 2**63")
     matrix = square_rows(residual_matrix())
     if args.modular_grid:
-        verify_modular_grid(matrix, args.shard, args.shards)
+        verify_modular_grid(matrix, args.shard, args.shards, args.prime)
+    elif args.coefficient_bound:
+        bound = coefficient_difference_bound(matrix)
+        print(f"Each coefficient difference has absolute value below 2^{bound.bit_length()}.")
     else:
         verify(matrix, args.b_one)
