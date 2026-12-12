@@ -1,4 +1,4 @@
-"""Verify the low-residue odd-half paths at doubled order 42."""
+"""Verify low-residue odd-half paths for odd half-periods."""
 
 from argparse import ArgumentParser
 from functools import cache
@@ -7,10 +7,13 @@ from functools import reduce
 from flint import fmpz_mpoly_ctx
 
 from doubled_thirty_six import multiple
+from level_remainder import vanishes
 from order_forty_two_jump import primitive_level
 
 
-def verify(residues):
+def verify(residues, half_period=21, level_polynomial=primitive_level, reduce_factors=False):
+    assert half_period % 2
+    order = 2*half_period
     ring = fmpz_mpoly_ctx.get(("a", "s"))
     a, s = ring.gens()
     one, zero = ring.constant(1), ring.constant(0)
@@ -30,12 +33,12 @@ def verify(residues):
 
     @cache
     def abscissa(index):
-        index = min(index % 42, -index % 42)
+        index = min(index % order, -index % order)
         assert index != 0
-        if index == 21:
+        if index == half_period:
             return zero, one
-        if index > 10:
-            numerator, denominator = point(21-index)[0]
+        if index > half_period//2:
+            numerator, denominator = point(half_period-index)[0]
             return b*denominator, numerator
         return point(index)[0]
 
@@ -49,7 +52,7 @@ def verify(residues):
         even, odd = value
         return even**2 - ordinate_product_square*odd**2
 
-    level = substitute_b(primitive_level())
+    level = substitute_b(level_polynomial())
     for residue in residues:
         center_numerator, center_denominator = abscissa(2*residue+1)
 
@@ -65,7 +68,7 @@ def verify(residues):
                           - ((a+s)*x_marked_denominator+x_marked)*slope_denominator)
                 x_odd = -2*rho*rho_denominator*x_marked_denominator**3
                 x_denominator = slope_denominator*x_marked_denominator
-            doubled, doubled_denominator = abscissa(2*offset+21)
+            doubled, doubled_denominator = abscissa(2*offset+half_period)
             above = doubled*center_denominator-doubled_denominator*center_numerator
             below = doubled-doubled_denominator
             numerator = ((x_even-x_denominator)*above, x_odd*above)
@@ -75,7 +78,7 @@ def verify(residues):
             return tuple(entry//common for entry in numerator), tuple(entry//common for entry in denominator)
 
         first, second = (-one, zero), (one, zero)
-        for offset in range(9-residue, 0, -1):
+        for offset in range((half_period-3)//2-residue, 0, -1):
             numerator, denominator = weight(offset)
             left, right = multiply(denominator, first), multiply(numerator, second)
             first, second = tuple(-x-y for x, y in zip(left, right)), left
@@ -83,8 +86,16 @@ def verify(residues):
         # Split the path matching polynomial by the use of its middle edge.
         (middle_numerator, numerator_odd), (middle_denominator, denominator_odd) = weight(0)
         assert not numerator_odd and not denominator_odd
-        condition = middle_denominator*norm(first) - middle_numerator*norm(second)
-        assert not condition % level, residue
+        if reduce_factors:
+            u, v = first, second
+            products = ((1, (middle_denominator, u[0], u[0])),
+                        (-1, (middle_denominator, ordinate_product_square, u[1], u[1])),
+                        (-1, (middle_numerator, v[0], v[0])),
+                        (1, (middle_numerator, ordinate_product_square, v[1], v[1])))
+            assert vanishes(level, products), residue
+        else:
+            condition = middle_denominator*norm(first) - middle_numerator*norm(second)
+            assert not condition % level, residue
         print(f"Verified the exact odd-half path in residue {residue}.", flush=True)
 
 

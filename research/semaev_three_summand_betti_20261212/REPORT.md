@@ -1036,7 +1036,7 @@ The fourth initial defect vanishes at all 1,664 doubled-order-forty-eight target
 
 ### A low-residue control at doubled order fifty-four
 
-Over \(\mathbb F_{107}\), take \(E:y^2=x^3+x\) and \(R=(2,44)\). The curve has 108 rational points, and \(R\) has exact order 108. The exact square maps in base degrees fourteen, seventeen and twenty have full ranks 45, 54 and 63, so \(\delta_4=\delta_5=\delta_6=0\) on this fixture. Prime-to-characteristic lifting and openness give generic vanishing of these initial defects on the characteristic-zero order-fifty-four level. [Fixture](extra-fixtures.csv) · [Replay](replay.rs)
+Over \(\mathbb F_{107}\), take \(E:y^2=x^3+x\) and \(R=(2,44)\). The curve has 108 rational points, and \(R\) has exact order 108. The exact square maps in base degrees fourteen, seventeen, twenty and twenty-three have full ranks 45, 54, 63 and 72, so \(\delta_4=\delta_5=\delta_6=\delta_7=0\) on this fixture. Prime-to-characteristic lifting and openness give generic vanishing of these initial defects on the characteristic-zero order-fifty-four level. [Fixture](extra-fixtures.csv) · [Replay](replay.rs)
 
 
 At doubled order fifty-four the four winding shards each passed 70 checks in residues four through thirteen. The general results for residues zero through three and the even-order reflection and half-period symmetries cover the other residues. The physical trace is two at every admissible target. Run `python3 tate_trace.py 54 --shards 4 --shard I --residues 4 5 6 7 8 9 10 11 12 13` for each shard index. [Order-fifty-four trace replay](tate_trace.py)

@@ -7,7 +7,9 @@ from functools import cache
 from flint import fmpz_mod_poly_ctx, fmpz_poly, fq_default_ctx
 
 from doubled_thirty_six import A, B, ONE, S, ZERO, constant, divide, fraction, multiple, path, weight
+from level_remainder import vanishes
 from order_forty_two_jump import LOWER_ORDER, coefficients_in_a
+from order_forty_two_odd import verify as verify_odd
 from transport import regular_scalar_derivative
 
 
@@ -98,6 +100,28 @@ def verify_middle_poles(distance):
     print(f"Verified the genuine origin poles at distance {distance} from the half-period.", flush=True)
 
 
+@cache
+def level_abscissa(index):
+    index = min(index % 54, -index % 54)
+    assert index
+    if index == 27:
+        return constant(0)
+    if index > 13:
+        return divide(constant(B), multiple(27-index)[0])
+    return multiple(index)[0]
+
+
+def verify_origin(residue):
+    center = level_abscissa(2*residue+1)
+    weights = (weight(level_abscissa(i), level_abscissa(2*i), center)
+               for i in range(2*residue+2, 27))
+    first, second = path(weights, ONE, ZERO)
+    numerator, denominator = weight(constant(0), None, center)
+    assert vanishes(primitive_level(), ((1, (denominator, first, first)),
+                                        (-1, (numerator, second, second))))
+    print(f"Verified origin pole cancellation in residue {residue}.", flush=True)
+
+
 def verify_scalar_jumps():
     modulus = fmpz_mod_poly_ctx(107)([2, 103, 1])
     field = fq_default_ctx(modulus=modulus, var="z")
@@ -117,11 +141,20 @@ if __name__ == "__main__":
     modes.add_argument("--distance-four", action="store_true", help="check the distance-four pole resultant")
     modes.add_argument("--middle-poles", type=int, choices=(4, 6, 8), nargs="+",
                        help="verify origin poles at the selected distances")
+    modes.add_argument("--origin", type=int, choices=range(4, 9), nargs="+",
+                       help="verify cancellations at the origin")
+    modes.add_argument("--odd", type=int, choices=range(4, 9), nargs="+",
+                       help="verify cancellations at an odd half")
     args = parser.parse_args()
     if args.distance_four:
         verify_middle_poles(4)
     elif args.middle_poles:
         for distance in args.middle_poles:
             verify_middle_poles(distance)
+    elif args.origin:
+        for residue in args.origin:
+            verify_origin(residue)
+    elif args.odd:
+        verify_odd(args.odd, half_period=27, level_polynomial=primitive_level, reduce_factors=True)
     else:
         verify_scalar_jumps()
