@@ -5,7 +5,7 @@ from functools import cache
 from itertools import product
 from math import gcd, prod
 
-from flint import fmpz_mat, fmpz_poly, nmod_poly
+from flint import fmpz_mat, fmpz_poly, nmod_mat, nmod_poly
 
 from first_square import (
     B, D, DISCRIMINANT_FACTOR, ONE, ZERO,
@@ -146,6 +146,73 @@ def estimate_bivariate_replay(matrix):
     print(f"Also certifying the discriminant power would leave {nodal_grid} evaluations per prime.")
 
 
+def local_determinant_valuation(matrix, prime, b_value, d_value):
+    """Use constant row operations and divide rows by their powers of the local parameter."""
+    size = len(matrix)
+    max_b, max_d = (max(entry.degrees()[variable] for row in matrix for entry in row)
+                   for variable in (0, 1))
+    d_powers = [pow(d_value, degree, prime) for degree in range(max_d+1)]
+    shift = nmod_poly([b_value, 1], prime)
+    coefficients = [[[0]*size for _ in matrix] for _ in range(max_b+1)]
+    for row_number, row in enumerate(matrix):
+        for column, entry in enumerate(row):
+            specialized = [0]*(max_b+1)
+            for (i, j), coefficient in entry.terms():
+                specialized[i] = (specialized[i] + int(coefficient)*d_powers[j]) % prime
+            shifted = nmod_poly(specialized, prime).compose(shift)
+            for k, coefficient in enumerate(shifted.coeffs()):
+                coefficients[k][row_number][column] = int(coefficient)
+
+    valuation = 0
+    nullities = []
+    while True:
+        for row in range(size):
+            order = next((k for k, layer in enumerate(coefficients) if any(layer[row])), None)
+            if order is None:
+                raise ArithmeticError("The specialized determinant is identically zero")
+            valuation += order
+            for k in range(len(coefficients)-order):
+                coefficients[k][row] = coefficients[k+order][row]
+            for k in range(len(coefficients)-order, len(coefficients)):
+                coefficients[k][row] = [0]*size
+        while not any(map(any, coefficients[-1])):
+            coefficients.pop()
+
+        kernel, nullity = nmod_mat(coefficients[0], prime).transpose().nullspace()
+        nullities.append(nullity)
+        if not nullity:
+            return valuation, nullities
+
+        basis = [[int(kernel[row, i]) for row in range(size)] for i in range(nullity)]
+        # An isolated coordinate in each relation gives a diagonal, invertible
+        # minor, so replacing these rows is an invertible constant operation.
+        replaced_rows = [
+            next(row for row, value in enumerate(relation)
+                 if value and all(not other[row] for other in basis if other is not relation))
+            for relation in basis
+        ]
+        transform = nmod_mat(basis, prime)
+        for layer in coefficients:
+            replacements = (transform*nmod_mat(layer, prime)).tolist()
+            for row, replacement in zip(replaced_rows, replacements):
+                layer[row] = list(map(int, replacement))
+        assert all(not any(coefficients[0][row]) for row in replaced_rows)
+
+
+def verify_local_controls(matrix):
+    prime = 2**61-1
+    d_value = 2
+    nodal_roots = (8, 3*pow(16, -1, prime) % prime)
+    for b_value in (0, *nodal_roots):
+        valuation, nullities = local_determinant_valuation(matrix, prime, b_value, d_value)
+        if b_value:
+            assert DISCRIMINANT_FACTOR(b_value, d_value) % prime == 0
+            assert valuation == 120 and nullities == [64, 36, 16, 4, 0]
+        else:
+            assert valuation == 1577
+        print(f"Verified valuation {valuation} at b={b_value}, d={d_value} modulo {prime}.", flush=True)
+
+
 def verify_tate_line(matrix):
     prime = 65537
     specialized = [[specialize(entry) for entry in row] for row in matrix]
@@ -229,6 +296,7 @@ if __name__ == "__main__":
     line.add_argument("--tate-line", action="store_true", help="factor the d=0 determinant modulo 65537")
     line.add_argument("--integer-line", action="store_true", help="factor the d=0 determinant over the integers")
     line.add_argument("--bivariate-bounds", action="store_true", help="bound a direct bivariate CRT replay")
+    line.add_argument("--local-controls", action="store_true", help="verify three local valuation controls")
     args = parser.parse_args()
     matrix = square_rows(residual_matrix())
     if args.tate_line:
@@ -237,6 +305,8 @@ if __name__ == "__main__":
         verify_integer_tate_line(matrix)
     elif args.bivariate_bounds:
         estimate_bivariate_replay(matrix)
+    elif args.local_controls:
+        verify_local_controls(matrix)
     else:
         verify_generic_rank(matrix)
         print("Verified the fourth square presentation and generic rank in every admissible characteristic.")
