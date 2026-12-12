@@ -1,0 +1,45 @@
+\page{11}
+\head{11. Fresh comparison and exact finite decisions}
+With fresh $b$ each pair has probability $1/p^2$ on every attempt.
+Let $x=m/p=a'\log p+O(1)$, $a'>0$ fixed. A given label is isolated
+with probability $(1-(p-1)/p^2)^m\sim e^{-x}$ and two specified
+labels with probability $(1-(2p-3)/p^2)^m\sim e^{-2x}$.
+For a given label the probability of component size $2\le k\le p/2$
+is at most
+\[
+ \binom{p-1}{k-1} k^{k-2}
+ (m/p^2)^{k-1}\exp[-(m-k+1)k(p-k)/p^2].
+\]
+Choose vertices and a spanning tree, assign its distinct draw slots,
+and forbid crossing edges elsewhere. The tree count is obtained by
+successively recording the neighbor of the smallest leaf until two
+labels remain, decoded by attaching the least label absent from the
+remaining word and finally joining the last two. Using
+$i!\ge(i/e)^i$, bound the terms up to $p/4$ by
+$(e^3x)^k e^{-3kx/4}$ and larger ones by $(e^3x)^k e^{-kx/2}$.
+Their sum is $o(e^{-x})$ by geometric summation.
+
+For a failed target one endpoint lies in a component of size at most
+$p/2$. For full rank some label does. Inclusion-exclusion through
+two terms on isolated labels and the upper bound just proved give
+failure equivalents $2e^{-x}$ and $pe^{-x}$ respectively, the latter
+when $pe^{-x}\to0$. Thus the fresh matched caps are
+\[
+ m_T^{\rm fr}=p[a\log p+\log(2/c)+o(1)],\qquad
+ m_F^{\rm fr}=p[(1+a)\log p-\log c+o(1)] .
+\]
+These rederive the needed specialization of the
+\href{https://github.com/isogeny-labs/crypto/pull/7913}{earlier mixing result}.
+
+\head{No unresolved finite tie}
+Use partitions of the $p$ labels. Let $Q_b$ move mass $1/p$ to
+the merger of each edge's two components and give the remaining
+$1-r/p$ to no change. Add self-transitions for redundant edges.
+For $M_d=p^{-1}\sum_b Q_b^d$ and $m=kL+j$, $0\le j<L$, the exact
+law from singletons is $\delta M_L^k M_j$. Sum on the unfinished
+partitions for the relevant goal. Use $\delta M_1^m$ for fresh.
+This follows by conditioning on coefficients and includes every retry.
+Each specific pair has positive probability on each independent block's
+first draw, so finite quantiles exist. Inverting these finite sums
+settles the bracketed ties for specified thresholds with exact comparison.
+This formula is a proof device. It is not the procedure priced below.
