@@ -3,11 +3,14 @@
 from argparse import ArgumentParser
 from fractions import Fraction
 from functools import cache
+from math import gcd
 
 from flint import fmpz_mod_poly_ctx, fmpz_poly, fq_default_ctx
 
 from doubled_thirty_six import A, B, ONE, S, ZERO, constant, divide, fraction, multiple, path, weight
 from level_remainder import vanishes
+from order_forty_eight_interpolate import coefficients_in_a as pack_coefficients_in_a
+from order_forty_eight_interpolate import specialize, weighted_degree
 from order_forty_two_jump import LOWER_ORDER, coefficients_in_a
 from order_forty_two_odd import verify as verify_odd
 from transport import regular_scalar_derivative
@@ -111,12 +114,16 @@ def level_abscissa(index):
     return multiple(index)[0]
 
 
-def verify_origin(residue, direct=False):
+def origin_path(residue):
     center = level_abscissa(2*residue+1)
-    weights = (weight(level_abscissa(i), level_abscissa(2*i), center)
-               for i in range(2*residue+2, 27))
+    weights = [weight(level_abscissa(i), level_abscissa(2*i), center)
+               for i in range(2*residue+2, 27)]
+    return weights, weight(constant(0), None, center)
+
+
+def verify_origin(residue, direct=False):
+    weights, (numerator, denominator) = origin_path(residue)
     first, second = path(weights, ONE, ZERO)
-    numerator, denominator = weight(constant(0), None, center)
     level = primitive_level()
     if direct:
         assert not (denominator*first**2 - numerator*second**2) % level
@@ -124,6 +131,45 @@ def verify_origin(residue, direct=False):
         assert vanishes(level, ((1, (denominator, first, first)),
                                 (-1, (numerator, second, second))))
     print(f"Verified origin pole cancellation in residue {residue}.", flush=True)
+
+
+def verify_origin_grid(residue, shard=0, shards=1, values=None):
+    weights, endpoint = origin_path(residue)
+    level = primitive_level()
+    # Reduction in b preserves the (1,2) weight of every numerator.
+    assert weighted_degree(level) == 324 and (level+3*B**162).degrees()[2] < 162
+    path_degree = sum(max(map(weighted_degree, pair)) for pair in weights)
+    degree = 2*path_degree + max(map(weighted_degree, endpoint))
+
+    def pack_pair(pair):
+        # Substitute b=t/3 and clear the same denominator in both entries.
+        power = max(entry.degrees()[2] for entry in pair)
+        packed = (pack_coefficients_in_a(entry)[0] for entry in pair)
+        return [{j: coefficient*3**(power-j) for j, coefficient in entry.items()} for entry in packed]
+
+    packed_weights = list(map(pack_pair, weights))
+    packed_endpoint = pack_pair(endpoint)
+    packed_level = [{j: -coefficient*3**(161-j) for j, coefficient in
+                     pack_coefficients_in_a(level+3*B**162)[0].items()} | {162: fmpz_poly([1])}]
+    if values is None:
+        values = [(i+1)//2 * (1 if i % 2 else -1) for i in range(shard, degree+1, shards)]
+    print(f"Origin residue {residue}: degree bound {degree}, checking {len(values)} values.", flush=True)
+    for index, value in enumerate(values, start=1):
+        modulus, = specialize(packed_level, value, fmpz_poly)
+        first, second = fmpz_poly([1]), fmpz_poly()
+        for packed_numerator, packed_denominator in packed_weights:
+            numerator = specialize([packed_numerator], value, fmpz_poly)[0]
+            denominator = specialize([packed_denominator], value, fmpz_poly)[0]
+            left = (denominator*first) % modulus
+            first, second = -(left+numerator*second) % modulus, left
+            common = gcd(int(first.content()), int(second.content()))
+            if common > 1:
+                first, second = first//common, second//common
+        numerator, denominator = (specialize([entry], value, fmpz_poly)[0] for entry in packed_endpoint)
+        assert not (denominator*(first**2 % modulus)-numerator*(second**2 % modulus)) % modulus, value
+        if index % 100 == 0:
+            print(f"Checked {index} exact specializations.", flush=True)
+    print(f"Verified all {len(values)} selected origin specializations in residue {residue}.", flush=True)
 
 
 def verify_scalar_jumps():
@@ -147,10 +193,19 @@ if __name__ == "__main__":
                        help="verify origin poles at the selected distances")
     modes.add_argument("--origin", type=int, choices=range(4, 9), nargs="+",
                        help="verify cancellations at the origin")
+    modes.add_argument("--origin-grid", type=int, choices=range(4, 9),
+                       help="verify an origin cancellation by exact interpolation")
     modes.add_argument("--odd", type=int, choices=range(4, 9), nargs="+",
                        help="verify cancellations at an odd half")
     parser.add_argument("--direct", action="store_true", help="divide the expanded pole expression")
+    parser.add_argument("--shard", type=int, default=0)
+    parser.add_argument("--shards", type=int, default=1)
+    parser.add_argument("--values", type=int, nargs="+", help="check selected origin interpolation values")
     args = parser.parse_args()
+    if not 0 <= args.shard < args.shards:
+        parser.error("require 0 <= shard < shards")
+    if (args.shards != 1 or args.values) and args.origin_grid is None:
+        parser.error("shards and selected values require --origin-grid")
     if args.distance_four:
         verify_middle_poles(4)
     elif args.middle_poles:
@@ -159,6 +214,8 @@ if __name__ == "__main__":
     elif args.origin:
         for residue in args.origin:
             verify_origin(residue, direct=args.direct)
+    elif args.origin_grid is not None:
+        verify_origin_grid(args.origin_grid, args.shard, args.shards, args.values)
     elif args.odd:
         verify_odd(args.odd, half_period=27, level_polynomial=primitive_level, reduce_factors=not args.direct)
     else:
