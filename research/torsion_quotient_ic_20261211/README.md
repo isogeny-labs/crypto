@@ -33,7 +33,12 @@ See `REPORT.md` for the full record, including the formal propositions and the A
 (`PLAN_AF.md`, predictions frozen before the data). `GOAL.md` states the next-phase goal: the two
 sufficiency gates (beta and the decomposition window), the two surviving surfaces with
 pre-registered experiments, the engineering goal (cofactor-dilution removal), and the closure
-criterion. `PRYM.md` chases the Prym/cover direction:
+criterion. **The engineering goal is now closed**: `eng/` (PLAN.md frozen before results,
+RESULT.md, harness `eng.rs`, raw `OUTPUT.txt`) runs the GOAL.md acceptance test on the three
+registered curves — all four measured items pass within 10% (relations-per-solve ratio k exact;
+pair-table memory k²; Bézout number k^m exact; total MITM collection k^(2/3) = 2.66/4.14/4.03 vs
+4), and the t-arm optimum is in parity with a prime-order control of the same subgroup order
+(ratios 1.0000/0.9949/0.9907). No win over rho is claimed. `PRYM.md` chases the Prym/cover direction:
 the measured Prym leads (Recillas/Smith's genus-3 exponent move, the Joux–Vitse weak-class cover
 base) live in full higher-genus groups over smaller base fields; for a prime-field instance only a
 cheaper decomposition algebra at matched base size and arity survives, with the relation-count
@@ -47,6 +52,7 @@ rustc -O -o tors tors.rs           && ./tors all    > results.txt
 rustc -O -o af af.rs               && ./af 24       > af_results.txt
 rustc -O -o af_dense af_dense.rs   && ./af_dense    > af_dense_results.txt
 rustc -O -o ext ext.rs             && ./ext         > ext_results.txt
+rustc -O -o eng eng/eng.rs         && ./eng         > eng/OUTPUT.txt
 python3 figure.py && rsvg-convert -f pdf -o figure.pdf figure.svg
 ```
 
