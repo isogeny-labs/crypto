@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Localize genus-three incidence near extreme trace (Codex, started 2026-12-12, branch lane/quartic-extreme-20261212, draft PR pending)
+- [ ] Localize genus-three incidence near extreme trace (Codex, started 2026-12-12, branch lane/quartic-extreme-20261212, PR #7967)
 - [x] Tighten the feasible count range for fixture 4 dictionaries of size 28 (Codex, started 2026-12-12, branch codex/k3-counts-20261212, PR #7958)
 - [x] Test coordinated exchanges and tighter class counts on K3 fixture 4 (Codex, started 2026-12-12, branch codex/k3-exchanges-20261212, PR #7954)
 - [x] Bound the fixture 4 dictionary by integer class partitions (Codex, started 2026-12-12, branch codex/k3-partition-20261212, PR #7948)
