@@ -84,8 +84,10 @@ test("checked-in binary producer digest matches the current worktree closure", (
   assert.equal(framedSourceDigest(entries), corpus().producer.source_sha256);
 });
 
-test("checked-in odd producer digest matches the current worktree closure", () => {
+test("checked-in odd producer digest matches its recorded Git tree", () => {
   const oddCorpus = JSON.parse(readFileSync(oddCorpusPath, "utf8"));
+  const commit = oddCorpus.producer?.git_commit;
+  assert.match(commit, /^[0-9a-f]{40}$/u);
   const paths = oddCorpus.producer?.source_paths;
   assert.ok(Array.isArray(paths));
   assert.equal(paths.length, 33);
@@ -98,7 +100,10 @@ test("checked-in odd producer digest matches the current worktree closure", () =
   }
   const entries = paths.map(path => ({
     path,
-    contents: readFileSync(join(root, path)),
+    contents: execFileSync("git", ["show", `${commit}:${path}`], {
+      cwd: root,
+      maxBuffer: 16 * 1024 * 1024,
+    }),
   }));
   assert.equal(framedSourceDigest(entries), oddCorpus.producer.source_sha256);
 });

@@ -213,6 +213,8 @@ jobs:
         run: |
           binary_producer_commit="$(jq -r .producer.git_commit docs/curves/binary-subgroup-transfer-certificates.json)"
           git fetch --no-tags --filter=blob:none --recurse-submodules=no origin "$binary_producer_commit"
+          odd_producer_commit="$(jq -r .producer.git_commit docs/curves/odd-subgroup-transfer-certificates.json)"
+          git fetch --no-tags --filter=blob:none --recurse-submodules=no origin "$odd_producer_commit"
           node scripts/test_verify_binary_transfer_source.mjs
           cargo test --lib hyperelliptic
           cargo test --lib binary_ecc::cover_transfer::tests
