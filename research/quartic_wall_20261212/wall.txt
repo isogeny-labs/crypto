@@ -1,0 +1,4 @@
+4949 disk pairs including the wall, exact cross residual
+axis 2570000/1000000, determinant slack > 508660 ppm, reference fails
+axis 2608800/1000000, determinant slack > 442 ppm, reference fails
+diagonal, disk contact cone and fallback pass, axis 2.609 rejected

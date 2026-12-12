@@ -1,0 +1,7 @@
+axis 25700/10000: small, triple main and triple error slacks 589600 244000 225400 ppm
+v 25700/10000, delta 327883509/1000000000: margins in ppm, eight 185, bridge 69, intermediate mean 323, short 145, extreme 1656
+v 25700/10000, delta 327883510/1000000000: margins in ppm, eight 185, bridge 69, intermediate mean 323, short 145, extreme 1656
+axis 26088/10000: small, triple main and triple error slacks 512000 166400 159400 ppm
+v 26088/10000, delta 327883509/1000000000: margins in ppm, eight 4007, bridge 106, intermediate mean 138, short 138, extreme 1471
+v 26088/10000, delta 327883510/1000000000: margins in ppm, eight 4007, bridge 106, intermediate mean 138, short 138, extreme 1471
+both lists pass, endpoint 0.14786166 < b < 0.14786167
