@@ -1,0 +1,51 @@
+\page{11}
+\head{11. Adaptive collection and a length veto}
+Take $n$ draws at most, with
+$\tau=n/p=T+C\delta/2+o(\delta)$ as priced in §18.
+Call the sums $a,b,c$ in order. Store all products.
+Use $x,y,z$ for draw counts divided by $p$, continuing early
+third exits hypothetically to the horizon. Put
+\[
+ F=A-\tfrac12\log A,\quad B=A-\log A,\quad
+ f=F+O(1)\ge F,\quad m=B+O(1)\ge B,\quad K=\lceil\tau/m\rceil
+\]
+with integer $f,m$. Eventually $f\ge m\ge b_0$.
+\head{First block and choice of walk}
+Use the complete path of the first two colors only after $b$
+is known. At either endpoint use one of these options with
+$k$ steps of color $b$, $1\le k\le K$.
+\[
+ b,a,b,\ldots,a,b \quad(k-1\text{ steps of }a),\qquad
+ a,b,a,b,\ldots,a,b \quad(k\text{ steps of }a).
+\]
+Equal sums or fewer than $2K$ steps available on any of the four
+sides cost $O(K/p)$ by §3. Report failure if detected when both
+sums are known. A loop at a prescribed first edge can likewise
+be declared failure.
+
+On the ordinary route wait for the $a$ edge at each of $s,t$
+and at least $pf$ receipts. Only then on normal completion buy
+$b$. Choose the largest $k$ for which each endpoint has an option
+with all $a$ edges retained. The first option always works at
+$k=1$. Use it on ties and allow different sides at the endpoints.
+
+\head{Two different timeouts}
+If the first test is incomplete at $\lfloor n/4\rfloor$,
+extend to $\lfloor3n/8\rfloor$, then divide the balance equally
+between the next two blocks, rounding the second down.
+
+Otherwise draw from $b$ until all its chosen edges are present
+and at least $\max(pm,\lceil n/k\rceil)$ draws are paid. Check
+at that minimum and each $p$ draws thereafter. Stop the block
+unconditionally at $\lfloor(n-px)/2\rfloor$ if still waiting,
+even if the minimum exceeds the cutoff.
+
+\head{The terminal choice}
+Give the balance to $c$. Check black-to-black connectivity
+in the observed lift after $b_0p$ third draws, then every $p$
+draws and at the end. Always open stays.
+On first connection find a shortest path in the observed label
+graph. If its length exceeds §15's limit, fail without submission.
+Otherwise commit that path. Fail if still disconnected at the end.
+All earlier checks are internal. The rule never asks which
+missing edges the checker might accept.

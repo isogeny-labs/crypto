@@ -1,0 +1,50 @@
+\page{09}
+\head{9. Count layers instead of building a detour}
+Work on the good torus in §8. Fix the complete reference path
+$\Gamma$ of length $G$ from §5, between the two black vertices.
+For an observed graph let $D'$ be the open distance between them.
+Assume it is finite and no all-closed simple dual circuit has
+length at least $R$. A dual edge is called closed when its
+crossed primal edge is closed.
+
+Two primal edges are near if they share a face, equivalently
+their duals share a vertex. Each has at most ten other near edges.
+Let $\mathcal B$ contain all closed edges reachable from a closed
+edge of $\Gamma$ through a sequence of near closed edges, including
+the starting edges. We claim
+\[
+                  D'\le G+10|\mathcal B| . \tag{4}
+\]
+
+\begin{center}
+\begin{tikzpicture}[scale=.8]
+\draw[ink,very thick] (-1,0)--(8,0);
+\node[below] at (7.5,0) {$\Gamma$};
+\draw[rust,very thick] (1,-1)--(1,.9)--(2.4,1.7)--(3.8,.9);
+\draw[sea,very thick] (3.8,.9)--(5.2,1.7);
+\foreach \x/\y in {1/-1,1/.9,2.4/1.7,3.8/.9,5.2/1.7}
+ \fill[ink] (\x,\y) circle (2.4pt);
+\node[rust,anchor=west] at (1.4,-.65) {closed dual edges of one cut};
+\node[sea,anchor=west] at (5.4,1.55) {first live contact};
+\end{tikzpicture}
+
+\small Follow the dual cut only up to its first open crossing.
+\end{center}
+
+For $0\le i<D'$ take the ball of radius $i$ about the black
+source in the open graph. Its cut in the full graph splits into
+simple dual circuits by the face parity of §8. Since $\Gamma$
+crosses the cut oddly, some circuit meets $\Gamma$ oddly.
+It must have an open crossing. Otherwise it is short by assumption,
+bounds a disk and separates the endpoints, contradicting open
+connectivity. Odd intersection alone on a torus would be
+insufficient for a circuit winding around a handle.
+
+Starting on $\Gamma$ follow this circuit to the first open crossing.
+Its primal edge is on $\Gamma$ or near $\mathcal B$. Its smaller
+endpoint distance is exactly $i$, since distances along an open
+edge differ by at most one. Distances may be capped at $D'$,
+including infinite ones. Different layers thus need distinct
+contacts. Counting slots proves (4).
+The \src{proof/Layers.lean}{Lean proof} checks this last argument
+from the cut trails through the slot count.

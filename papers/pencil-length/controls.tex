@@ -1,0 +1,46 @@
+\page{04}
+\head{4. Why the controls are infeasible}
+For an independent schedule at the stated cap prepare a fixed word
+of $n=\lfloor p(T+C\delta)\rfloor$ receipts, $\tau=n/p$.
+Here planned lengths are independent of sums and draws. Fix the private schedule. Truncate the first two
+planned lists in order at $n$ and grant the third all remaining
+draws. This enlarges the available graph for early termination of the whole plan,
+except for successes beyond $n$ with fewer purchases already charged
+in §3. Write $a_i,x_i$ for the three sums and lengths divided by $p$.
+
+For endpoint $v$ and color $i$, consider $P=\{v,a_i-v\}$.
+Exclude $O(1/p)$ coefficient tapes so all such pairs have size
+two and omit the opposite endpoint. Require distinct sums and no
+loops on these labels. For pairs at opposite endpoints require
+disjointness and no edge between them in any matching. Each
+violation requires a nontrivial affine equality, for instance
+$a_i-s+a_j-t=a_k$. With repeated indices it is still nontrivial,
+or impossible by $s\ne t$.
+
+Require both prescribed endpoints touched in color $i$ and
+neither member of $P$ touched in the other two colors. This
+closes the pair and is disjoint from the untouched union.
+Its probability on good sums is
+\[
+ u_i(1-2/p)^{p(\tau-x_i)},\qquad 1-2e^{-x_i}\le u_i\le1,
+\]
+where $u_i$ is the chance of both hits. Put $d_i=x_i-\tau/3$
+and $D_+=\max d_i$. Taking just the largest block and one endpoint
+costs at least $c_0 e^{-4\tau/3}e^{2D_+}$ for an absolute $c_0>0$.
+Averaging and subtracting the untouched union in §3 would force
+$\E e^{2D_+}=O(1)$ since $e^{-4T/3}=2^{-4/3}\eta\delta$.
+
+Thus $D_+\le\tau/12$ with probability $1-o(1)$. There every length
+is in $[\tau/6,5\tau/12]$. Events at the same endpoint exclude
+one another. Opposite-end intersections have disjoint forbidden
+constants on each tape, costing at most $e^{-7\tau/3}$ each
+even ignoring the hits. Hence the six events together cost at
+least $(2-o(1))e^{-4\tau/3}\sum_i e^{2d_i}-O(e^{-7\tau/3})$
+on this region. The sum is at least three by convexity.
+Feasibility would give $C\ge 6/2^{4/3}-o(1)$, impossible.
+
+Full rank first requires touching every label. At $d>0$ untouched
+the decrease is at most two with conditional mean at most $d/p$.
+Thus $\sum_{i=1}^d1/(i+1)$ drops by at most $1/p$ in expectation
+per draw. Summing forces $\E N\ge p(1-\eta)\sum_{i=1}^p1/(i+1)$,
+impossible by §3. A direct edge alone certifies the pair at rank one.

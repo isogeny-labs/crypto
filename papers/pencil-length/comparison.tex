@@ -1,0 +1,41 @@
+\page{19}
+\head{19. Consequences and controls}
+Although mean length is of order $\sqrt p$, the tail matters
+for storing or moving complete lists. For every fixed $\alpha>0$,
+both counts have the following optimal raw moment orders
+over the admissible policies.
+\[
+ \inf\E Z^\alpha\ \asymp\ \inf\E S^\alpha\ \asymp\
+ \begin{cases}
+ p^{\alpha/2} & 0<\alpha<2,\\
+ p L & \alpha=2,\\
+ pR_*^{\alpha-2} & \alpha>2.
+ \end{cases}
+\]
+Indeed integrate $\alpha r^{\alpha-1}$ times the tail probability,
+extending the integer bounds by floors and adjusting constants.
+Below $\sqrt p$ the integral is at most $p^{\alpha/2}$.
+Above it integrate a constant times $p r^{\alpha-3}$ up to
+a constant times $R_*$, using (3) for the lower bound and (8) for the upper bound with
+the cap. For $\alpha=2$ the logarithm of the ratio of the
+two scales is $(2\beta/3)L$. For the exhibited policy the
+variance is also of order $pL$ since the squared mean is $O(p)$.
+
+\head{Why the choice of path matters}
+A search tree certifies reachability without controlling depth.
+For example, choose distinct first sums with $s,t$ well apart
+on §3's path and let $c=s+t$. Such first sums exist by the
+uniform affine order, excluding $a=s+t$ and $b=s+t$. On a graph containing
+that segment and the direct edge, a depth-first search following
+the segment first can reach $t$ at depth of order $p$. A shortest
+path uses one term. This is a deterministic counterexample to
+a transfer of guarantees. It gives no estimate of typical depth.
+
+\head{Formatting, rank and collection}
+Explicit positions in §17 cost extra bits per term but do not
+change either order in §1. Repeating a row and its negative
+can inflate the list without changing support. The lower
+bound allows every such representation.
+Full rank and independent schedules fail different tests in §4.
+The chosen policy uses order $pA$ receipts in mean even though
+the final list has order $\sqrt p$ terms in mean.
