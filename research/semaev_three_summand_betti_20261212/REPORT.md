@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve and order-eighteen fixtures. The transport trace is universal at doubled orders two through twenty-two. This settles the full Betti table through order twenty-two apart from the remaining splitting data at orders twelve and eighteen. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six, order-twelve and order-eighteen fixtures. The transport trace is universal at doubled orders two through twenty-four and in residue one at every order. This settles the full Betti table at the checked orders away from the remaining higher multiple-of-six cases. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -227,7 +227,7 @@ Clear the smaller of those two orders in each matrix. If the resulting product h
 
 The characteristic-zero conclusion specializes to every admissible target in characteristic greater than three. For level prime to the characteristic, use a smooth lift and the finite étale torsion subgroup for the level point and its half. If the level is divisible by the characteristic, the existence of the required geometric torsion point implies ordinarity. The canonical Serre--Tate lift over Witt vectors has split connected and étale parts of its ordinary \(p\)-divisible group, and lifts the étale primary point along with the prime-to-characteristic part. At a regular conductor point of the special fiber all transport evaluations lift as units, so their traces specialize. This applies to the trace value and hence the no-fixed-vector conclusion whenever \(6\nmid N\). [Exact Tate cusp verifier](tate_trace.py).
 
-The certificate was checked at every level from two through twenty-two. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
+The certificate was checked at every level from two through twenty-four. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
 
 | Doubled order | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -237,11 +237,35 @@ The certificate was checked at every level from two through twenty-two. Residues
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Checks | 160 | 150 | 195 | 315 | 288 | 264 | 441 | 333 | 576 |
 
-| Doubled order | 21 | 22 |
-|---|---:|---:|
-| Checks | 650 | 567 |
+| Doubled order | 21 | 22 | 23 | 24 |
+|---|---:|---:|---:|---:|
+| Checks | 650 | 567 | 495 | 1000 |
 
 To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
+
+### Residue one at arbitrary order
+
+Assume \(N>4\) and normalize the elliptic equation to \(y^2=x^3+ax^2+bx+1\) with \(\alpha=(0,1)\), possible over an algebraic closure since \(\alpha\) is not two-torsion. For finite points \(P,Q\), use \(\ell_Q(P)=(y(P)+y(Q))/(x(P)-x(Q))\) and let \(m(P)\) denote the tangent slope at \(P\). Define two functions by subtracting the value at \(-[2]\alpha\) from each of the following expressions:
+\[
+U_0(P)=-\ell_{[2]\alpha}(P),\qquad
+V_0(P)=\ell_{-\alpha}([2]P)+m(P)-\ell_\alpha(P)-\ell_{[2]\alpha}(P).
+\]
+At a removable singularity interpret a line quotient by its regular value. The constants at \(-[2]\alpha\), with \(D=4a-b^2\) and \(h=4ab-b^3-8=8y([2]\alpha)\), are
+\[
+U_0(-[2]\alpha)=\frac{16a^2-16ab^2+3b^4+16b}{4h},\qquad
+V_0(-[2]\alpha)=\frac{D^2}{4h}.
+\]
+They are defined at every admissible order above four. Let \(U,V\) be the resulting functions. For either primitive cubic root \(\zeta\), set \(f_\zeta=U+\zeta V\). The residue-one recurrence with \(C=[3]\alpha\) satisfies the identity
+\[
+\zeta f_\zeta(P-\alpha)+f_\zeta(P)+\zeta^{-1}q_1(P)f_\zeta(P+\alpha)=0.
+\]
+For an exact verification, substitute the chord and tangent addition formulas, use \(y^2=x^3+ax^2+bx+1\), and reduce \(\zeta^2=-1-\zeta\). Writing \(U_\pm(P)=U(P\pm\alpha)\) and likewise for \(V\), the two numerators to check are those of \(U-V_-+q_1(V_+-U_+)\) and \(V+U_--V_--q_1U_+\). Both vanish as polynomials over the integers. The rational formulas specialize for every admissible \(N>4\): the point constants use only powers of two, \(x([2]\alpha)\ne0\), and \(y([2]\alpha)\ne0\) as denominators. The remaining denominators are nonzero functions because translation and doubling are dominant. [Exact function-field identity](residue_one.py).
+
+The corresponding recurrence columns are \((f_\zeta(P),\zeta^{-1}f_\zeta(P+\alpha))^{\mathsf T}\) and the same column with \(\zeta^2\). Their determinant divided by \(\zeta-\zeta^2\) is \((U-V)U_++VV_+\). Its limit at the elliptic origin is
+\[
+-\frac{x([2]\alpha)^4 y([3]\alpha)}{4 y([2]\alpha)^2}.
+\]
+The same polynomial verification computes this limit by the leading abscissa coefficients. The leading denominator is \(-64D^2h^2\), so the formula specializes at every admissible \(N>4\). The two columns are therefore generically independent unless \(N=6\). Iterating around the orbit gives eigenvalues \(\zeta^N,\zeta^{2N}\) on the normalized product. The physical eigenvalues acquire the factor \((-1)^N\). Thus residue one has rank zero when \(6\nmid N\) and rank two when \(6\mid N\) and \(N\ge12\). At \(N=6\), either solution remains nonzero because \(f_\zeta\) has a simple pole at \([2]\alpha\) with residue \(\zeta^2\) in the invariant parameter. This gives trace two there, and the order-six calculation below gives rank one. Duality and the half period give the same conclusions in the paired residues.
 
 ### Doubled order five
 
