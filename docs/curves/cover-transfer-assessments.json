@@ -637,7 +637,7 @@
     },
     {
       "path": "src/bin/curve_transfer_sweep.rs",
-      "sha256": "ed646cb264f291654190c8c379fcd23fcfe5b7f735318e67a42005b737f03557",
+      "sha256": "9a56df95a07f98119b2ba5df1b78d92873c01fd7d0660ee21877298e24dd3b69",
       "role": "parameter sweeper and runtime-constructor cross-check",
       "freshness": {
         "status": "supported",
