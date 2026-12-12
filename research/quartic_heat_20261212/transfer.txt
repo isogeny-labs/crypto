@@ -1,0 +1,6 @@
+higher rank margins in billionths [472141376, 126141376, 125820169]
+gain 861982568/1000000000, balanced log exponent between 893766211 and 893766212 billionths
+gain 861982568/1000000000: margins in ppm, eight 2935, bridge 121, intermediate mean 42, short 95, extreme 1375
+gain 861982569/1000000000, balanced log exponent between 893766211 and 893766212 billionths
+gain 861982569/1000000000: margins in ppm, eight 2935, bridge 121, intermediate mean 42, short 95, extreme 1375
+both lists pass, 0.14795792 < b < 0.14795793

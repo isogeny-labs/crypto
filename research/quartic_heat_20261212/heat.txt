@@ -1,0 +1,4 @@
+196 heat-polynomial coefficients
+1080 singular Gaussian derivative identities
+omitted heat defect rejected 9792 times
+36 even-shell sums below twice the first, critical a=1 has equal shells
