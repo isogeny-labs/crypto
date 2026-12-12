@@ -1,0 +1,49 @@
+\page{09}
+\head{9. Even if the only queries are terminal}
+Suppose every reachable terminal history, success or failure,
+must give correct answers to arbitrary queries on its archive.
+Allow the recorder to have no prefix decoder. At the cut in §6
+partition histories by the entire combined state. Keep the
+current sum, installation number and lengths fixed too.
+These headers take $O(\log p)$ bits by §3.
+
+From each state run the deterministic continuation with the
+same fixed coins, the same remaining installation values, and
+at each receipt of sum $b$ supply
+\[
+                          u=b^2/4.
+\]
+The quadratic has a repeated root, so no new edge appears.
+All finite continuations chosen this way have positive conditional
+input probability. The deadline forces termination. Even if the
+collector immediately aborts, the terminal decoder must work.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[draw,rounded corners] (a) at (0,.65) {prefix $x$};
+\node[draw,rounded corners] (b) at (0,-.65) {prefix $y$};
+\node[draw,fill=sea!10] (s) at (2.6,0) {state};
+\node[draw] (f) at (6.4,0) {terminal};
+\node[draw] (d) at (9.3,0) {answers};
+\draw[->] (a)--(s);\draw[->] (b)--(s);
+\draw[->,sea,thick] (s)--node[above]{no new edges}(f);
+\draw[->] (f)--(d);
+\end{tikzpicture}
+\end{center}
+
+The terminal answers are identical for every prefix in that
+cell. Presence is unchanged. Every occupied block reported for a
+usable product on the cut tape must intersect the prefix in
+a genuine hit, even for a block straddling the cut. Restrict
+the reported slots to the prefix. This proves exactly the
+common compatibility needed by §§7--8. No sampler or verifier
+actually runs this continuation as a subroutine.
+For lossless replay the identical terminal record even determines
+the exact prefix, justifying §4.
+
+\head{Where it stops}
+The proof uses universal answers on failures. A policy could
+otherwise discard its evidence upon seeing enough unusable
+receipts and fail on this continuation. It remains open here whether success-only auditing changes
+these orders. The proof also leaves open a checker that only
+judges complete path submissions.

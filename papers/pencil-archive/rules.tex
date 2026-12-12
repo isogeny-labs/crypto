@@ -1,0 +1,43 @@
+\page{02}
+\head{2. One target, four evidence rules}
+Fix distinct $s,t\in\F$. Pay $h$ to install each independent
+uniform sum $b$, with no preview, selection or return. Pay $g$
+per sequential receipt $X^2-bX+u$ with fresh independent uniform
+$u$. Only distinct roots $i,j$ give a row $e_i-e_j$ in representative
+order. The possible pairs form the matching $i\mapsto b-i$
+without the fixed point. Each has its own product $ij$, hence
+probability $1/p$ per draw. There are $(p-1)/2$ usable products.
+
+Allow adaptive prefix decisions, private coins, early success
+and explicit terminal failure. Commit just once to a complete list
+of rows with coefficients for $e_s-e_t$. A path telescopes.
+An indicator of a component rules out disconnected labels even
+using only the nonzero support. An independent verifier checks all
+terms and the sum in one sequential pass after commitment.
+Invalid claims fail, even cancelling ones. No probes or revision.
+
+\head{What the verifier may ask}
+Full replay retains the exact ordered trace, including unusable
+draws and installations. Otherwise an isolated trusted recorder
+sees each input once. It preserves the sums and lengths, and must
+answer any possible edge query per installation exactly, independently
+of the submitted list. Give absence or one occupied block of $w$
+local draws. Draw $i$ starting from zero has block $\lfloor i/w\rfloor$.
+The last may be partial. Position means $w=1$. Presence drops
+the block number. Any genuine witness suffices.
+
+Require this at every prefix, also considering in §9 the weaker
+terminal rule. The frozen archive can be scanned once for a list
+of queries chosen before reading. No reread of inputs, interaction
+with the sampler or outside memory. Answers on failures are a
+capability, with no compulsory query on an explicit abort.
+
+\head{Price the complete state}
+Count peak bits $M$ including private states, timing, addresses,
+layouts, transient copies, channels, recorder, archive, sampler,
+submission, verifier and working output. Allow arbitrary encodings
+and a fixed program with public parameters. Use §33's word prices.
+Charge all operations on all histories. Write $I,N,W$ for purchases,
+draws and unconditional mean work, $Z$ for submitted terms including
+failures and repeats (zero before submission), and $S$ for net
+support on success, zero otherwise. Thus $S\le Z$.

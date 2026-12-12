@@ -1,0 +1,50 @@
+\page{07}
+\head{7. Count compatible words for arbitrary block answers}
+Fix a tape of length $n+m$ over $p$ products and a decoder state.
+Select $m$ distinct required products. Each has an allowed list of
+at most $w$ positions. The lists may overlap, need not be intervals
+and may depend on the state. A word fits if it supplies at least
+one occurrence per required product in the allowed positions.
+Then at most
+\[
+                         w^m p^n \tag{4}
+\]
+distinct words fit. In particular, the decoder can choose any
+occurrence of a repeated product.
+
+\begin{center}
+\begin{tikzpicture}[x=.8cm,y=.85cm]
+\foreach \i/\a in {0/u,1/a,2/b,3/v,4/a,5/z}{
+\draw (\i,0) rectangle +(1,.75);
+\node at (\i+.5,.36) {$\a$};}
+\draw[very thick,sea] (0,-.1)--(3,-.1);
+\draw[very thick,rust] (1,.85)--(4,.85);
+\foreach \i/\a in {0/u,1/b,2/v,3/a,4/z}{
+\draw (\i,-1.6) rectangle +(1,.75);
+\node at (\i+.5,-1.24) {$\a$};}
+\draw[very thick,rust] (1,-.75)--(3,-.75);
+\draw[->,sea,very thick] (1.5,.03)--(1.5,-.62);
+\node[align=left,anchor=west] at (6.3,.35) {Choose the first $a$.\\Delete its slot.};
+\node[align=left,anchor=west] at (6.3,-1.2) {The slot of $b$\\moves left by one.};
+\end{tikzpicture}
+
+\small Overlapping allowable lists. The actual block rule is a special case.
+\end{center}
+
+\head{Deletion proof}
+Choose an allowed hit at position $i$ for the first required key.
+Remove it. Replace every remaining allowed index $j$ by $j$ for
+$j<i$ and by $\max(0,j-1)$ otherwise. A genuine hit for a different
+key cannot be at $i$. Thus every remaining requirement still has a
+witness. Recurse, branching at most $w$ ways per deletion.
+At the end there are $p^n$ residual words. Reinserting the
+deleted keys in reverse order at their recorded positions covers
+all fitting words. Invalid branches and duplicates only enlarge
+this cover.
+
+The Lean theorem \src{proof/Archive.lean}{\texttt{Archive.stateCount}}
+proves the bound summed over a list of states with individual keys
+and lists. Its inputs are distinct words, a witness of compatibility
+per word and the indicated length and width bounds.
+\src{proof/README.md}{The proof map} separates this count from the
+probabilistic application.

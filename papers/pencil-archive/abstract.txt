@@ -1,0 +1,12 @@
+Title: The price of retaining a relation witness
+Author: Anonymous
+Category: math.PR
+Keywords: synthetic relation collection, incidence matrices, streaming, evidence, storage
+
+We price the peak storage of a collector, recorder, archive and verifier
+for one prescribed incidence difference. We compare lossless replay,
+position and block witnesses, and exact membership. Fixed cuts and a
+common continuation give lower bounds for adaptive sampling. A record
+of first hits in aligned epochs attains the block bounds on reachable
+histories while preserving the single-target work and length guarantees.
+A standalone recorder for arbitrary tapes can require more capacity.

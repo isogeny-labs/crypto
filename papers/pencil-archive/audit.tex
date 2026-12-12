@@ -1,0 +1,45 @@
+\page{16}
+\head{16. What the saving buys}
+Take one installation with two usable products $a,b$ and a
+filler $f$ that gives a repeated root. Consider the following
+records. For the table use the first hit, block width two
+and zero-based indices.
+
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Tape} & \textbf{Positions $(a,b)$} & \textbf{Blocks} & \textbf{Present}\\
+\hline
+$a\,b\,f\,f$ & $(0,1)$ & $(0,0)$ & $a,b$\\
+$a\,b\,a\,f$ & $(0,1)$ & $(0,0)$ & $a,b$\\
+$b\,a\,f\,f$ & $(1,0)$ & $(0,0)$ & $a,b$\\
+$f\,f\,a\,b$ & $(2,3)$ & $(1,1)$ & $a,b$
+\end{tabular}
+\end{center}
+
+Even exact positions chosen this way lose multiplicities.
+Keeping a block may lose the order inside it. Presence loses
+even the occupied block. In the last three contracts the
+independent verifier checks the claims against a trusted
+recording of what occurred. It cannot reconstruct the independent
+raw audit from those answers. In particular a fabricated recorder
+entry is outside the trust assumptions.
+
+\head{One target, same collector}
+The underlying sampling schedule, local search and output rule
+below are shared by all comparisons. The additional guard in
+§13 costs only residual risk and can be run for all controls.
+No stored evidence or preprocessing is carried across targets.
+The space comparison concerns the record of a single paid run.
+The sampler receives no query service. Letting the checker
+choose a path after seeing the archive would change the problem.
+
+\head{Dependencies and limits}
+The following sections reproduce and adapt the geometric and
+scheduling proofs of
+\href{https://github.com/isogeny-labs/crypto/pull/7998}{the working-space paper}
+for a fixed startup and direct product flags. They explain
+why the audit costs fit while preserving its term bounds.
+The archive estimates use no mixing hypothesis on selected
+prefixes and no additional trials. They give orders in a
+synthetic incidence model. They establish neither a measured
+speedup nor any advantage over generic algorithms.
