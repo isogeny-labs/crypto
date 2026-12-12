@@ -1,0 +1,10 @@
+p=5 parity=01 total=17 H_sum=30 pairs=161 collisions=74 retained=45 forced=16
+p=5 parity=11 total=27 H_sum=74 pairs=320 collisions=29 retained=101 forced=27
+p=7 parity=01 total=27 H_sum=58 pairs=113 collisions=1 retained=85 forced=27
+p=7 parity=11 total=38 H_sum=183 pairs=880 collisions=57 retained=220 forced=37
+p=11 parity=01 total=177 H_sum=829 pairs=3546 collisions=99 retained=1005 forced=176
+p=11 parity=11 total=183 H_sum=1955 pairs=18173 collisions=119 retained=2138 forced=183
+p=13 parity=01 total=220 H_sum=1392 pairs=7311 collisions=24 retained=1612 forced=220
+p=13 parity=11 total=201 H_sum=3071 pairs=36705 collisions=124 retained=3272 forced=201
+p=17 parity=01 total=516 H_sum=4904 pairs=37386 collisions=124 retained=5420 forced=516
+p=17 parity=11 total=528 H_sum=11052 pairs=176484 collisions=399 retained=11505 forced=521
