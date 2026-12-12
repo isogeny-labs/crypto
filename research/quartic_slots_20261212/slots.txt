@@ -1,0 +1,2 @@
+k=3 paths=13 products=13 denominator=56160 conditional cap=20 divisors=40 diagonal numerator=249996852 first=6578414595516 ceil-root=77239408963 bad excess=900288
+k=4 paths=19 products=8 denominator=39424320 conditional cap=29 divisors=56 diagonal numerator=272965669547022 first=238013005988510914366 ceil-root=383700678800914957 bad excess=1208275470

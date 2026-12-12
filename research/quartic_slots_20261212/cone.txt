@@ -1,0 +1,1 @@
+mass=11 weighted diagonal=314028 weighted off=1560 weighted off gcd=144 shared=20 coprime=100
