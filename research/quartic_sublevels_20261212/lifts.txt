@@ -1,0 +1,2 @@
+1470 lift pairs, 1470 noncommuting, 1470 reversed and 980 dropped isotropy failures
+8400 equal Gram polynomials and sharp shear endpoint checks

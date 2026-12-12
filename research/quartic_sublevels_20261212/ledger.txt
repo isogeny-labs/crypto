@@ -1,0 +1,5 @@
+rank margins in ppm [500000, 611050, 1075543, 472140, 126140, 125819]
+list 1/100 at Q(107747821, 125000000), smallest tested off-range margin 42 ppm
+list 1/22 at Q(107747821, 125000000), smallest tested off-range margin 42 ppm
+list 1/100 at Q(861982569, 1000000000), smallest tested off-range margin 42 ppm
+list 1/22 at Q(861982569, 1000000000), smallest tested off-range margin 42 ppm
