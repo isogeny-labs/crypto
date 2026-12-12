@@ -1,0 +1,57 @@
+\page{08}
+\head{8. From retry probability to the complete bill}
+Measure each word access, comparison, branch, address calculation
+and field or word operation at unit cost. A word holds a label,
+address or counter for the realized trace. The source prices include
+the independent uniform elements and immutable receipts. Charge
+also the working storage and all internal operations below.
+Let $N'$ denote draws in one group.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lll}
+\hline
+Stage & Charged operations & Work per group\\ \hline
+Setup & root lookup, arrays, flags, heads & $O(p)$\\
+Policy & rational thresholds, counters, lists & $O(1+N')$\\
+Processing & input, roots, rejection, movement & $O(1+N')$\\
+Search & breadth first traversal, parents & $O(2212p)$\\
+Output & indices, reconstruction, checks & $O(p)$\\ \hline
+\end{tabular}
+\end{center}
+Tabulate one root per square. Check ranges, reject zero and nonsquare
+discriminants $b^2-4u$, recover $(b\pm\sqrt{b^2-4u})/2$,
+order and check sum and product. Use one record per block and
+constant, with original index, signs and both arcs on a first valid
+hit. Charge duplicates as draws. Compute and mark the required
+products and maintain a missing count on first hits. Thresholds
+are integer ceiling divisions by fixed denominators. No optimization
+table or free lookahead is used.
+
+Each search scans at most three matchings. Follow parents from
+$t$ and independently reread every indicated receipt. Verify
+provenance, roots, orientation and the signed sum in every coordinate.
+The path has at most $p-1$ edges. Peak space including immutable
+receipts is $O(p+I+N)$ words. No work is shared across targets.
+
+\head{Retry arithmetic}
+By §§4 and 7 expected draws per group are at most $6.521p$
+eventually. The internal bill has expectation at most $Cp$ for
+some absolute implementation constant $C$, even including the
+expensive last check. Independent groups give a geometric multiplier
+for expected work: each group's cost is independent of reaching
+that group. Thus
+\[
+ \limsup A_p\le
+ \frac{3\lambda+6.521}{1-0.000000231}
+ <3\lambda+6.53+0.0000007\lambda .
+\]
+For bounded $g$ add $C/[(1-0.000000231)\liminf g]$ to the first
+bound. The separation persists if this term is below the displayed
+margin against §3. No numerical bounded-$g$ threshold is claimed.
+
+On $[50000,1000000]$, concavity gives
+$B(\lambda)\ge6.54+10^{-6}\lambda$ by checking the endpoints.
+For example $\log(199000)>12.18$ and $\log(3980000)>14.08$,
+using $e<2.719$ and $e^u\le(1-u/2)^{-2}$ for $0\le u<1$.
+The ratio in §1 follows by division, including the common $3\lambda$.

@@ -1,0 +1,50 @@
+\page{09}
+\head{9. A sharper precommitted price in the iterated limit}
+Let $L=\log\lambda$ now grow \emph{after} the field limit.
+For either the lower or upper field limit of $F_p$ we obtain
+\[
+ 3\lambda+\tfrac12\log(4\lambda)+\tfrac12+o(1).
+\]
+For the lower bound use (1). A near minimizer of the scalar
+expression has value $O(L)$ by testing $x=\tfrac12\log(4\lambda)$.
+Thus $e^{-2x}=O(L/\lambda)$ and the subtracted
+$\lambda e^{-4x}$ is $o(1)$. Minimize $x+2\lambda e^{-2x}$.
+
+\head{Four scheduled blocks per group}
+Use lengths $m,m,4L,4L$ in units of $p$, where
+$m=\tfrac14\log(4\lambda)$. Test for success at $\epsilon p$
+draws of the third block for any fixed $\epsilon>0$, again at
+its end and finally with the fourth block. In the last test it
+suffices to use just blocks one, two and four. On failure repeat
+independent groups. All lengths can be rounded upward in draws.
+
+At the end of the third block, a short circuit with no third
+edge is a square polygon as in §6, now without any required walk.
+The unique length-four square at each endpoint costs at most
+$e^{-4m}$. It means the pair consisting of that endpoint and its
+third partner has no incident old edge. Longer squares cost
+$O(e^{-6m})$ by summing $O(\ell^2 4^\ell)$ shapes. Circuits
+with a third edge cost $O(e^{-4L})$ by reserving that step and
+summing the other steps with weight $e^{-m}$. Section 5's
+exceptional and long terms vanish in the field limit.
+Consequently the fourth purchase is needed with probability
+at most $2e^{-4m}+O(e^{-6m})$ in that limit.
+
+For both final tests to fail, apart from these longer or
+third-edge terms, an isolated pair must occur for each of the
+third and fourth sums. Their union contains at least three labels
+except with probability $O(1/p)$. Conditional on these labels the
+first two sums avoid all internal sums and fixed points except
+with probability $O(1/p)$. At least three distinct coupons per
+old block must then be missing. Union over four choices of endpoints.
+This bounds the group failure by $O(e^{-6m})=o(1/\lambda)$ in the
+field limit. It uses no independence of the two tests.
+
+\head{Why an early check matters}
+At third length $\epsilon$, put $v=e^{-\epsilon}$. Weight each
+step in the other two directions by $u=e^{-m}$. A nonreversing
+walk with $j$ such steps has at most $j+1$ straight third-direction
+runs. Counting all lengths and orientations, including empty runs,
+gives total weight at most $(4u)^j(1+2v/(1-v))^{j+1}$ per start.
+A short circuit has $j\ge1$. The remaining details follow on the
+next page.
