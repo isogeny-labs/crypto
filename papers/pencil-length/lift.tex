@@ -1,8 +1,8 @@
 \page{08}
 \head{8. From three matchings to closed circuits}
 For independent sums $a,b,c$ put $\phi(i,j)=i(b-a)+j(c-a)$.
-At cell $z=(i,j)$ put a black vertex at $iu+jv$ for
-$u=(3/2,-\sqrt3/2)$ and $v=(3/2,\sqrt3/2)$, and a white vertex
+At cell $z=(i,j)$ put a black vertex at $iu_1+ju_2$ for
+$u_1=(3/2,-\sqrt3/2)$ and $u_2=(3/2,\sqrt3/2)$, and a white vertex
 a unit to its right. From black join whites in cells
 $z,z-e_1,z-e_2$. Give black label $\phi(z)$ and white label
 $a-\phi(z)$. The three edge sums are $a,b,c$ respectively.
@@ -46,7 +46,7 @@ $\ell<R$ bounds an injective planar disk. A dual step changes cell
 coordinates by at most one, so the lift closes and the disk fits
 in a box of width $4R$ without identifications. It must enclose
 one of the two vertices if crossed oddly. There are at most
-$C\ell^2 6^\ell$ such short circuits by counting start faces
+$O(\ell^2 6^\ell)$ such short circuits by counting start faces
 within distance $O(\ell)$, and at most $p6^\ell$ circuits of
 any length. This uses the contour idea of
 \href{https://www.ihes.fr/~duminil/publi/2017percolation.pdf}{Duminil-Copin, §1, (1.1)}.

@@ -2,8 +2,8 @@
 \head{18. Precision and complete bill}
 Count unit operations on words holding addresses, counters or
 $O(\log p)$ bits. Include integer and field arithmetic, comparisons,
-branching, loads, stores and movement. Compare $h$ with integer
-multiples of $g$ exactly as in the threshold study. Find
+branching, loads, stores and movement. Allow exact comparisons of $h$ with integer
+multiples of $g$ as in the original price model. Find
 $U=\lfloor h/g\rfloor$ by doubling and binary search in $O(\log p)$
 comparisons. Take $J$ to be the bit length of $\lfloor U/p\rfloor$.
 
@@ -43,8 +43,8 @@ $O(K^2)$ and each second test costs $O(K)$ by rescanning the
 chosen walks. Keep only lengths and side choices. At most
 $O(L)$ batch tests occur in either later stream.
 
-Include $O(p)$ per connectivity test, the label search,
-setup, output, movement and independent check. On every path
+Include $O(p)$ per connectivity test, $O(p)$ for the label search
+and $O(p+N)$ for setup, output, movement and independent check. On every path
 local work is $O(pL)=o(gp\delta)$, within the other half of
 the slack in §1. This adds $o(gp)$ in mean. Sections 3 and 16
 give
