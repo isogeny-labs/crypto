@@ -1,0 +1,53 @@
+\newpage
+\tagline{04}
+\head{4. The two cancellations a unit argument misses}
+The leading constant cannot vanish at $X$ for a mixed first row.
+At $Y$ or $Z$ a vanishing first constant forces a nonzero second
+constant by the tests and invertibility. The first generator now has
+a linear leader in the local chart. Every multiple of this leader by
+a local monomial of degree at most $k$ is occupied by a first pivot.
+Any earlier second pivot lies outside these keys.
+
+\textbf{Cancellation at $Y$.} Through degree $k+1$ the two forms depend
+only on $z=Z/Y$ and equal $F_5,G_5$ from Section 3. Indeed all other
+terms start at degree at least $d-5>k+1$. Now $F_5=zJ$ with $J(0)\ne0$
+by $(0,1)$ and $\deg J=4$ by $(0,5)$. Each selected multiplier
+contains $z$. Thus through degree $k+1$ all entries are divisible by
+$z$ throughout reduction. All these keys have first pivots, and the
+total subtracted multiplier through degree $k$ is
+\[
+ (U^jV^\ell/z)\,G_5/J\pmod{(U,V)^{k+1}} .
+\]
+This follows by dividing the truncated equation by $z$, then using
+the unit $J$. As $G_5,J$ are coprime the same recurrence argument
+provides at least $d/80$ hits per selected row.
+
+\textbf{Cancellation at $Z$.} The linear part of $f$ is
+$\alpha U+\beta V$ with both coefficients nonzero. The $X/Z$
+coefficient is $a$, and the $Y/Z$ coefficient is nonzero by independence
+of the constant and linear columns. In the starting layer $j+\ell$
+the second row consists solely of $g(0)U^jV^\ell$. Each of the first
+$j$ steps cancels one $U$ against a first pivot, replacing it by
+$-(\beta/\alpha)V$. Higher layers cannot intervene. A second pivot
+in this layer can occur only at the pure $V$ key.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[sea!7,rounded corners] (-.5,-.78) rectangle (13.4,.83);
+\foreach \x/\m in {1/{U^3 V^\ell},4.6/{U^2 V^{\ell+1}},8.2/{U V^{\ell+2}},11.8/{V^{\ell+3}}}{
+\node at (\x,.32) {$\m$};}
+\foreach \x in {1,4.6,8.2}{
+\draw[sea,thick,->] (\x+.95,.32)--(\x+2.45,.32);}
+\node[sea] at (4.6,-.38){three forced first hits};
+\node[rust] at (11.3,-.38){outside first block};
+\end{tikzpicture}
+\end{center}
+
+Each selected row therefore costs at least $d/80$ even counting
+only one field operation per hit. Together with Section 2 this gives
+the stated uniform lower bound. The argument applies to parameter
+choices depending on the frame since the tests were simultaneous.
+
+\textbf{Counterexample to a shortcut.} Choose $(a,b)=(D(0,1),-C(0,1))$
+and $(c,e)=(1,0)$. Both first entries are nonzero by our tests. At
+$Z$ the quotient by the first generator has no power series expansion
+at the origin. The forced visits above still occur.

@@ -1,0 +1,22 @@
+'Orbit.isolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orbit.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orbit.noGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+toolchain pin: leanprover/lean4:v4.34.1
+ok    Orbit.commute  [propext, Classical.choice, Quot.sound]
+ok    Orbit.commuteMany  [propext, Classical.choice, Quot.sound]
+ok    Orbit.isolate  [propext, Classical.choice, Quot.sound]
+ok    Orbit.iterate.eq_1  []
+ok    Orbit.iterate.eq_2  []
+ok    Orbit.iterate.eq_def  []
+ok    Orbit.noGap  [propext, Classical.choice, Quot.sound]
+ok    Orbit.preserve  [propext, Classical.choice, Quot.sound]
+ok    Orbit.propagate  [propext, Classical.choice, Quot.sound]
+ok    Orbit.remove.eq_1  []
+ok    Orbit.shorten  [propext, Classical.choice, Quot.sound]
+audited 11 theorems in [Orbit]; 0 failing, 0 trusted (native_decide)
+PASS
+leanchecker --fresh -v Orbit
+replaying Orbit with --fresh
+Replay completed
+exit status 0
+4ae7f1a41accc78b50cf80b5efab4e9604c02936b34ae8b48a7d94c70c56acf9  Orbit.lean

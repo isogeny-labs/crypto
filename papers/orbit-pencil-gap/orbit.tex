@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}COMPUTATIONAL ALGEBRA\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/8b157aeee66e123c4f093d2ac7050c6eac55ead3/research/pencil_orbit_20261211/#1}{#2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{When changing coordinates cannot remove a generator penalty}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries When changing coordinates cannot remove\\[2pt] a generator penalty\par}
+\textit{Anonymous\hfill December 2026}
+
+A cheap matrix computation in one frame gives an upper bound.
+Can a better frame eliminate the extra work caused by mixing the
+generators? For a bounded-support family of plane pencils the answer
+is no. We give an orbit-wide lower bound for the fixed elimination
+kernel. The distinction matters when pricing a matrix stage in an
+index-calculus study. It does not determine the cost of obtaining
+independent relations or solving a single target.
+
+\head{1. Simultaneous theorem}
+Let $d\ge160$, $n=d-1$, $N=3n^2$, $E=2N(N-1)+26$ and let
+$p>2E$ be prime. Put
+\[
+ A=X^d+XZ^n+C(Y,Z),\qquad B=X^nY+D(Y,Z).
+\]
+Choose the coefficients of each binary tail independently uniformly
+over $\mathbf F_p$ for powers $0,\ldots,5,d-5,\ldots,d$ of $Y$,
+setting the others to zero. Except for at most $E/p$ of these choices
+the tests below certify a transverse, projectively rigid geometric
+base and exactly $N$ singular members, each integral with one node.
+
+For every certified pair and every invertible $M$ with first row
+$(a,b)$, let $K(S)$ be the field work on $M(A\circ S,B\circ S)^{\mathrm T}$
+of the \src{QUESTION.md}{frozen kernel} through degree $2d-2$.
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{lcc}
+\hline
+First direction & Lower bound for every $S$ & Achievable with setup\\ \hline
+$ab\ne0$ & $d^4/256\,000$ & $5000d^4$\\
+$ab=0$ & $d^3/2$ & $4096d^3$\\ \hline
+\end{tabular}
+\end{center}
+Here $S$ ranges over \emph{all} invertible ambient maps. The lower
+bounds even allow maps over the algebraic closure with free discovery.
+Over the input field the matching orders are achieved deterministically
+from the arrays alone. Changing the ordered generators is a separate
+operation that gives cubic cost for every mixture.
+
+Sections 2--6 prove the new bounds. Appendix A2--A17 adapts the
+\href{https://github.com/isogeny-labs/crypto/pull/7861}{earlier pencil study},
+including its proofs of the geometric promises, charged recovery, upper
+bounds and random-input estimates. Its section numbers are retained.
+No new samples or independent measurements are used.
+
+\input{support}
+\input{flags}
+\input{cancellations}
+\input{consequence}
+\input{geometry}
+\input{discriminant}
+\input{axes}
+\input{kernel}
+\input{mixture}
+\input{density}
+\input{ledger}
+\end{document}
