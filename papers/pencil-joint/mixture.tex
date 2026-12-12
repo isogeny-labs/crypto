@@ -1,0 +1,44 @@
+\page{20}
+\head{20. Random peaks and the cost of mixing}
+Write $b_*$ for the peak parameter to distinguish it from the
+second sum $b$. For a cap $M\le p/b_*$ use
+$R=\lfloor\kappa b_*\rfloor$ in §19. This gives a lower
+bound with exponent $-D+\kappa b_*-1$.
+
+Even if only $\E M\le p/b_*$ is required, choose
+\[
+ R=\left\lfloor\frac{\kappa p}{M+p/b_*}\right\rfloor .
+\]
+This is bounded by the fixed $\lceil\kappa b_*\rceil$ and
+$RM\le\kappa p$ pointwise. Convexity gives
+\[
+ \E R\ge\frac{\kappa p}{\E M+p/b_*}-1
+ \ge \kappa b_*/2-1 .
+\]
+Thus the claimed lower bound holds for the mean peak constraint
+with $c_2=\kappa/2$. Replacing $p/b_*$ in the denominator by
+any smaller fixed positive fraction of it improves the coefficient
+towards $\kappa$, at the cost of a later onset.
+The proof does not identify an optimal coefficient.
+
+\head{Two invalid substitutions}
+A sampler may flip a coin to choose between two startup lengths.
+The mixture can meet an average space constraint with one branch
+exceeding its average. A pathwise bound cannot simply be imposed
+at that average. Even Markov on the peak followed by conditioning
+on a small peak could bias the remaining coupon law. Sections
+18--19 provide the joint estimate before this selection.
+
+Likewise $R$ is a proof variable. Delaying the actual switch by
+$Rp$ draws chosen using future data would violate prefix access.
+The construction uses only fixed design parameters and the
+observed inputs.
+
+\head{Consequence for uniform constants}
+Suppose $\E M\le C_Mp/(1+D)$ and
+$\E S\le C_S\mathcal H e^{-D}$ for all sufficiently large fixed
+$D$ with the same constants. Take $b_*=\alpha D$ for fixed
+$\alpha>0$ smaller than both $c_0$ and $1/C_M$. The lower
+bound forces $C_S\ge c_1 e^{c_2\alpha D}$ for arbitrarily
+large $D$, a contradiction. This separates the two optima
+even in expectation.

@@ -1,0 +1,43 @@
+\page{32}
+\head{32. Access in constant word work}
+Keep one base offset per group, including starts, age and payload
+layout. A product gives its group by division by $n_0$, hence
+its piece and bit by shifts and masks. A flagged piece has
+payload offset equal to the number of earlier flags set times
+$w_i$, relative to the group base. The total directory space
+for group metadata is $O(d\log p)=o(p/d)$ bits.
+
+\head{Static counts of earlier flags}
+For a flag vector of length $l$, set $b=\lfloor(\log_2 p)/4\rfloor$.
+Store a count from the beginning every $b^2$ positions, and a
+count from the enclosing boundary every $b$ positions.
+Use one word per count, even for the shorter ones. Space is
+$O(l+\log p)$ bits, since $b$ is of order $\log p$.
+For the last partial block, mask the unused bits and consult
+one common table of counts for all $b$-bit strings. Build by
+removing the last bit and adding its value, in $O(2^b)$ steps
+and $O(2^b\log p)=o(p/d)$ bits. Never charge a word per flag.
+
+These operations give access in constant work even when a piece
+spans multiple words. Each individual field or flag read uses a
+constant number of words. Packed arrays have no alignment padding
+per piece. During a rebuild count missing slots and flags first,
+then allocate only the allowed size. Stream through the old
+representation again to copy the new payload. Compute the
+rational thresholds by successive integer powers. Their bit
+lengths are $O(\log p+d)$.
+
+\head{All dictionaries}
+The sum of flag lengths is $O(p/d)$ by §31. At most two copies
+of a color are needed during a rebuild. Use a fixed number of
+arenas with counted lengths, reclaim them on completion and
+clear discarded data. Rebuilding in each epoch needs $O(p)$
+word operations including movement. Even over all colors this
+is $O(dp)=O(pL)$ work.
+
+To test the edge at $v$ for sum $b'$, compute $w=b'-v$ and
+reject a loop. Test the constant $vw$ or the corresponding
+protected endpoint flag. Distinct roots are certified by the
+sum and product identities. Thus even if a stored constant has
+no pair of distinct roots it creates no arc. No square root
+table is needed.

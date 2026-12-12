@@ -1,0 +1,39 @@
+\page{19}
+\head{19. Integrating keeps the full price of work}
+Put $Z_S=\E S/\mathcal H$, assuming it is finite. Equation (6)
+and Markov imply
+\[
+ \Pp(X-R\le F+u)\le\rho_p+Z_S e^u/c,\qquad |u|\le v_*.
+\]
+Take $x_0=F+D+J_0-\E R$ with $J_0$ a positive constant.
+Eventually $x_0$ lies in this window since $K_0,D,J_0$ are
+fixed. Integrating up to $x_0$ and using $v_*\rho_p=o(1)$ gives
+\[
+ \E(x_0+R-X)_+
+ \le \E(B-X)_++o(1)+Z_S e^{D+J_0-\E R}/c .
+\]
+Indeed the part below the window is at most
+$\E(F-v_*+K_0-X)_+$. From $B$ to $F-v_*+K_0$ integrate
+§8's bound $O((1+D)e^{-2(F-x)})$, costing $o(1)$.
+The part below $B$ is precisely $\E(B-X)_+$.
+
+\head{Charge both streams on the same histories}
+Write $P'=\E[(X-x_0-R)_++(Y-B)_+]$.
+Since $H-x_0-K_0\ge9A$ eventually, (3) gives
+$M_B\le C_1+P'/9$ with $C_1$ independent of $D,K_0,J_0$.
+Expand the actual sum $\E(X+Y)$ around the random first center
+$x_0+R$ and second center $B$. Combining (1) with the mean cap gives
+\[
+ F+B+D\ge x_0+\E R+B+\tfrac89 P'-C_1-o(1)
+    -Z_S e^{D+J_0-\E R}/c .
+\]
+Here $\E(x_0+R)=F+D+J_0$ regardless of correlation.
+Taking $J_0=C_1+2$ gives, eventually,
+\[
+ \boxed{\E S\ge c e^{-J_0}\mathcal H\exp(-D+\E R).}
+\]
+The same inequality holds for any deterministic upper bound
+on $S$. Its prefactor is independent of the cut limit.
+This does not license sending $K_0$ to infinity with $p$.
+All probability errors vanish for each fixed limit, and their
+rates need not be uniform in that limit.

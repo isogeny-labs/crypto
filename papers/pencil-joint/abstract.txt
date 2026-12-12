@@ -1,0 +1,14 @@
+Title: The cost of saving memory twice
+Author: Anonymous
+Category: math.PR
+Keywords: relation collection, finite fields, sequential sampling, space bounds
+
+A sampler must certify one prescribed incidence difference using rows
+from successively installed random matchings. It commits the rows
+before a paid terminal check. We study the peak memory and the state
+passed across the first switch under simultaneous failure, deadline
+and mean work constraints. In a fixed-parameter regime, limiting peak
+space to p/b bits increases the logarithm of the optimal switch cost
+above its standalone scale by order b up to additive constants. The
+converse allows a mean peak constraint. The construction bounds both
+quantities on every history.

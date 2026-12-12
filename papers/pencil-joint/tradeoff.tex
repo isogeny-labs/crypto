@@ -1,0 +1,44 @@
+\page{36}
+\head{36. Combine the two prices}
+By §§30--35 take an absolute $C_5\ge1$ so the entire sampler
+fits in $C_5 p/d$ bits for each fixed $d,a_0$ eventually,
+including all metadata, temporary storage and abort paths.
+The staggered activation is deterministic. No distribution
+over policies is needed for the upper bound.
+
+Choose
+\[
+ d=\lceil 2 C_5 b_*\rceil,\qquad
+ a_0=\lfloor D-D_0-3d\rfloor,\qquad c_0=1/(12 C_5).
+\]
+For $1\le b_*\le c_0 D$ and sufficiently large $D$, these are
+legal since $3d\le D/2+3$. They are design integers fixed
+before any purchases. For every sufficiently large $p$,
+\[
+ M\le p/b_*,\qquad
+ S\le C_4\,\mathcal H\exp(-D+D_0+4+6C_5 b_*).
+\]
+This charges both the mean consumed by startup and the loss
+of evidence early in the first stream. The charge of $d$ in
+the first length means the full retained suffix already has
+at least $p(f+a_0)$ draws. Counting another loss of $d$
+when packing would count the same delay twice.
+
+The path cap follows from §30. Sum the abort charges in §§31,
+33 and 35 with §28. Their total is $o(\eta\delta/L)$, absorbed
+since $2e^{-\tau}=\eta(1-\delta/J+o(\delta/J))$ with
+$J=\Theta(L)$. Aborting early still pays for all work performed.
+By §22 the unconditional mean meets the stated allowance.
+
+\head{What is sharp}
+Taking logarithms of the optimum divided by $\mathcal H e^{-D}$
+gives a quantity between $c_2 b_*+O(1)$ and $6C_5 b_*+O(1)$.
+Thus the logarithm of the penalty grows linearly in $b_*$
+up to constant factors and additive offsets. The theorem does
+not give a multiplicative approximation to the optimum uniform
+in $b_*$, an optimal exponent coefficient, or the largest
+feasible ratio $b_*/D$.
+
+The conclusion concerns one synthetic relation certificate with
+the stated evidence interface. No empirical comparison or
+complexity advantage over generic algorithms follows.

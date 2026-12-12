@@ -1,0 +1,44 @@
+\page{15}
+\head{15. Surviving rows have many marks}
+For fixed $Z\in\mathcal Z$ and $v\ne s$ outside $J_*\cup K(Z)$
+use the lists in §13. A list of size $l$ meets $Q$ with probability
+at least $1-e^{-lm_0/P}\ge lm_0/p$ eventually, since
+$l\le r$, $\gamma=o(1)$ and $P\le p/2$. Hit indicators have
+nonpositive pairwise covariance. Conditional on avoiding one
+list, sampling from the reduced population decreases the chance
+of avoiding a disjoint list. Complementing both indicators leaves
+their covariance unchanged.
+
+The total list hits have mean at least $r\gamma/32$ and variance
+at most the mean. Let $d_0=\lfloor r\gamma/128\rfloor$ and
+$z_v$ count marked slopes $\lambda_i$ outside $Z$, using all
+marks. This dominates the list hits. Chebyshev bounds
+$\Pp(z_v<2d_0)$ by $O(1/(r\gamma))$.
+
+\begin{center}
+\begin{tikzpicture}[scale=.8]
+\draw[->] (0,0)--(6,0) node[right] {$z_v$};
+\draw[->] (0,0)--(0,2.45) node[above] {weight};
+\draw[sea,very thick] (0,1.8)--(2,1.8)--(4,0)--(5.6,0);
+\draw[dashed] (2,1.8)--(2,0);
+\node[left] at (0,1.8) {1};
+\node[below] at (2,0) {$d_0$};
+\node[below] at (4,0) {$2d_0$};
+\node[align=left,anchor=west] at (6.9,1.3)
+ {One extra mark changes\\a weight by at most $1/d_0$.};
+\end{tikzpicture}
+\end{center}
+
+\head{Simultaneous control}
+Count each such row with weight $\min(1,(2-z_v/d_0)_+)$.
+The expected sum is $O(p/(r\gamma))$. A swap changes at most
+$4r$ marks, affecting $r$ rows each by at most $1/d_0$.
+By §14 the chance the total exceeds $p r^{-1/10}$ is at most
+\[
+ \exp\{-\Omega(p^2r^{-1/5}d_0^2/(m_0r^4))\}
+ =\exp\{-\Omega(m_0r^{-1/5})\}.
+\]
+This beats the log net size $O(pr^{-8/5}\log^2 r)$ of §12
+in the exponent. With probability $1-o(1)$ every template
+has at most $p r^{-1/10}$ remaining rows with $z_v<d_0$.
+No independence across rows is needed.

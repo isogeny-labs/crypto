@@ -1,0 +1,10 @@
+PASS                      7 thm   0 trusted  research/pencil_joint_20261212/proof/Pruning.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Pruning.injective_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pruning.split' depends on axioms: [propext, Quot.sound]
+'Pruning.exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pruning.erase' depends on axioms: [propext, Quot.sound]
+'Pruning.survivors' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Pruning with --fresh
+leanchecker --fresh -v Pruning exited 0
+0740c007255f6b55390a1748f75103e17270dfdede81e680c1614658311d59fb  Pruning.lean

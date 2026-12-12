@@ -1,0 +1,41 @@
+\page{14}
+\head{14. A test on the fresh suffix}
+Condition only on $a$, private tape and a positive early
+transcript with $|D_*|<p/10^7$. We have not conditioned on a
+switch. The population of nonloop first edges outside $D_*$
+has size $P\ge .49p$ eventually. Fix $|u|\le(\log A)/10$.
+Test $\lfloor p(F+u)\rfloor$ suffix draws, extending even
+past a switch. Put
+\[
+ m_0=\lfloor p\mu e^{-u}/8\rfloor,\qquad
+ \gamma=m_0 r/p,\qquad A^{-3/5}\ll\gamma\ll A^{-2/5}.
+\]
+The expected number of missing population edges is
+$(1+o(1))P\mu e^{-u}$ and the variance is at most the mean
+by §3. Select $m_0$ of the missing edges uniformly, or if
+insufficient use a fresh uniform subset of the population.
+This fallback costs $O(1/m_0)$ in probability. Exchangeability
+makes the sample $Q$ uniform in the population before any
+state or time selection. On $X\le k+F+u$ at a considered switch
+without fallback, $Q$ is missing on the actual suffix.
+
+\head{Concentration for one swap}
+For a statistic changing by at most $b'$ on one replacement,
+either one-sided tail at distance $z$ is at most
+$\exp(-z^2/(2m_0 b'^2))$. Reveal the sample in random order.
+Completions for any two possible next reveals are paired by
+a transposition. Conditional expectation increments thus lie
+in $[-b',b']$ and are centered. Convexity bounds the conditional
+exponential moment at $t$ by $\cosh(tb')\le e^{t^2 b'^2/2}$.
+Iterate and take $t=z/(m_0 b'^2)$ for either sign.
+
+\head{Large templates cannot avoid the sample}
+Mark $\lambda$ if some $s-j\lambda$ belongs to an edge of $Q$.
+An undamaged slope is marked with probability at least
+$1-e^{-m_0 r/(4P)}\ge\gamma/4$ eventually.
+For $|Z|\ge p/10000$ at least half its slopes are undamaged
+by §13. The mark count in $Z$ changes by at most $4r$ per
+swap. Thus at least $p\gamma/160000$ marks occur except with
+probability $\exp(-\Omega(m_0))$. This holds simultaneously
+for every such $Z\in\mathcal Z$ with probability $1-o(1)$
+by §12, since $m_0=p r^{-1+o(1)}$.

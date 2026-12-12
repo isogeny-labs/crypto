@@ -1,0 +1,45 @@
+\page{11}
+\head{11. What the suffix still needs to establish}
+Fix $k\ge1$. Use §9's transcript through the first $kp$ draws.
+Also allow $k=0$ with no observations and $D_*=\varnothing$.
+Consider a switch after at least $kp$ first draws with
+$|D_*|<p/10^7$. The enhanced record gives the decoder that
+transcript, all private coins, first sum $a$, the switch state
+and first length $pX$. The space charged at the switch is
+still just $S$. The extra information will be fixed before
+counting messages on the suffix.
+
+Given the early transcript and coins, continuation to the
+switch, its state and its time depend only on fresh inputs.
+Thus conditioning further on the enhanced record leaves the
+hidden prefix independent of the intervening suffix. Later
+inputs after the switch are fresh as well.
+
+Put $\epsilon=q^{-1/4}$. Grant every edge in $D_*$.
+Outside it call an edge available if its posterior probability
+of presence in the first-stream \emph{suffix} at the switch
+is at least $1-\epsilon$. The expected count of absent such
+available edges is at most $p\epsilon$. A claim outside both
+sets has conditional risk at least $100^{-k}\epsilon$ of
+being absent altogether, by the independence just proved.
+On distinct sums select the first such claim given record
+and future. Its submission has probability at most
+$100^k\eta/\epsilon$, without any independence among guesses.
+
+\head{Double gaps}
+Let $H_0$ comprise both labels except $s$ of first edges outside
+both sets. Put $n_\lambda=\#\{1\le i\le r:s+i\lambda\in H_0\}$
+and $\mathcal B=\{\lambda\ne0:n_\lambda n_{-\lambda}>0\}$.
+Off the considered switches take both sets of labels and slopes
+empty. For $b-a\in\mathcal B$ on a valid interval of §7,
+even the complete second matching leaves $s$ trapped in $U$
+using only observed first edges from the two granted sets.
+Apply §5 to this subgraph. Charge risky claims and repeated sums
+by replacing $\eta$ in (2) by $\eta+100^k\eta/\epsilon+O(1/p)$,
+still negligible after multiplication by $\sqrt q$.
+The extended tapes still clear the necessary translates. Since
+$b$ is fresh, §§3 and 8 give
+\[
+ \E|\mathcal B|/p\le\Pp(X>H)+\Pp(Y>H)+\text{negligible error}
+ =O((1+D)/A).\tag{5}
+\]

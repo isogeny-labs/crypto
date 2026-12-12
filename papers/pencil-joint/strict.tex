@@ -1,0 +1,46 @@
+\page{21}
+\head{21. The standalone controls}
+The switch lower bound of order $\mathcal H e^{-D}$ follows
+from §19 at $R=0$ without any peak constraint.
+Here are two other useful comparisons.
+
+\head{Peak alone}
+Fix $k\ge1$. On short initial cuts, remove the $D_*$ edges
+of §10 from both length-$r$ lists of §7. Each index sees
+at most $2|D_*|$ deleted labels over all $b$. Thus all but at
+most $8|D_*|$ possible sums retain at least $r/2$ edges per
+side, apart from §7's algebraic exceptions. Test the fresh
+suffix at $x=F-k/2$, eventually in $[B,F]$. Conditional on
+that transcript, the identical second moment and overlap proof
+in §7, with lists of length at least $r/2$, gives at least
+$c p e^k/A$ sums with opposite gaps except with negligible
+probability, for some absolute $c>0$.
+
+For $X\le F+k/2$ the actual suffix is no longer. Use §5
+with edges from $D_*$ that actually appeared and all suffix
+edges. A claim needing an ungranted early hit has conditional
+risk at least $100^{-k}$ given transcript and all later draws.
+As in §11 the trap charge remains negligible. Hence
+\[
+ \Pp(M\le\kappa p/k)\le\Pp(X>F+k/2)+
+ O(Ae^{-k}\Pp(Y>H))+o(1)=O((1+D)/k)+o(1).
+\]
+Take $k$ a sufficiently large fixed multiple of $1+D$ for
+$\E M=\Omega(p/(1+D))$.
+
+\head{Explicit positions}
+At $k=0$ instead define availability by one position having
+posterior correctness at least $1-\epsilon$ for the edge.
+A claim of an unavailable edge risks error at least $\epsilon$.
+Hence §§11--16 still apply. With $u=v_*$, §8 ensures
+$X\le F+u$ with high probability. Sections 13 and 16 give
+$|H_0|\le p r^{-1/25}+8p/10000$ there outside vanishing
+exceptions. Predict one qualifying position per available edge.
+Positions are distinct. Expected errors are at most $p\epsilon$,
+so at least $p/3$ predictions are correct with high probability.
+For any one list the unconditional probability is at most
+$2^p p^{-\lfloor p/3\rfloor}$. Union over $O(1+pq)$ times
+and at most $2^{1+p\log_2 p/4}$ strings, fixing coins and $a$.
+This forces $\Omega(p\log p)$ bits even at the switch.
+Direct position arrays match the order with the policy below
+without the peak cap, charging linear table and checking work.
