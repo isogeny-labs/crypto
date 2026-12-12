@@ -637,7 +637,7 @@
     },
     {
       "path": "src/bin/curve_transfer_sweep.rs",
-      "sha256": "be70509da2d2f2f737a6cb3a056cabd6c8eb60c3880c88d05cb7405ae76edb71",
+      "sha256": "ed646cb264f291654190c8c379fcd23fcfe5b7f735318e67a42005b737f03557",
       "role": "parameter sweeper and runtime-constructor cross-check",
       "freshness": {
         "status": "supported",
@@ -925,7 +925,7 @@
     },
     {
       "path": ".github/workflows/curve-covers.yml",
-      "sha256": "a406cdc2577f8e62f020d16be3804386b75fe9638a4e3acbc91e6270b498c8b1",
+      "sha256": "f7fdf793e533401788e9e699de4e19eb1513f589a7e32611d87bca1d8f2feec7",
       "role": "exact implementation-version dependency: .github/workflows/curve-covers.yml",
       "freshness": {
         "status": "supported",
