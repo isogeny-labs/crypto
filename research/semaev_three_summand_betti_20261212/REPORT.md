@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. Doubled orders two through ten are settled universally. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. Doubled orders two through eleven are settled universally. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -287,6 +287,22 @@ The checker evaluates each normalized recurrence matrix as a polynomial pair in 
 
 For orders seven, eight and ten, \(T^2/D=1\) excludes a fixed vector in the actual determinant-one transport. For order nine the identity gives physical trace two or minus two. After translating by 2-torsion, take \(R=[5]\alpha\) in the order-nine Tate family. The trace is constant on this integral parameter line with two and three inverted, by the same sign argument as for order six. Exact specialization over F11 gives minus two in every checked residue. This excludes fixed vectors. The residue-zero formula, duality, and the half-period symmetry for even orders cover the omitted residues. [Polynomial trace certificates](order_trace.py) · [Trace-sign specialization](transport.py).
 
+### Doubled order eleven
+
+In the Tate family for \(\alpha\), the equality \(x([5]\alpha)=x([6]\alpha)\) gives, with \(v=b/c\) and \(t=c/(v-1)\),
+\[
+v^2-(t^3-3t^2+4t)v+t=0.
+\]
+This time the parameter curve has genus one. A calculation at the formal limit \(B=O\) avoids forming the full rational matrix product in the abscissa variable. Use the local parameter \(z=-2x(B)/Y(B)\), write \(x(B)=H(z)/z^2\) and \(Y(B)=-2H(z)/z^3\), and obtain \(H(0)=1\) and
+\[
+H^2=H^3+\tfrac14 b_2z^2H^2+\tfrac12 b_4z^4H+\tfrac14 b_6z^6.
+\]
+The coefficient of the newest unknown in this equation is a unit, so the expansion uses only powers of two as integer denominators. Doubling and translating by the points \([i]\alpha\) then gives the series for \(x(B-i\alpha)\) and \(x([2]B-[2i]\alpha)\), again using the group formulas in the completed-square coordinates.
+
+For each of the five residues, write the scalar recurrence step with its numerator and denominator and divide out the smaller of their two powers of \(z\). The order of the determinant of the product is the sum of the absolute valuations of the \(q_j(B-i\alpha)\). It is eight for residues one through four and four for residue five. This follows directly from the simple zeros and poles of \(F_C/F_\alpha\) at the nonzero torsion points and the behavior at \(O\) when \(C=O\). The relevant abscissa expansions at nonzero torsion points have nonzero linear coefficients since the order is odd. Therefore those valuations are uniform for all admissible parameters in characteristic greater than three. Only the first five coefficients of the normalized product are needed in the first four cases, and the first three in the last case. The polynomial-series certificate verifies that the trace order is half the determinant order and that the squared leading trace coefficient equals the leading determinant coefficient in all five cases.
+
+These equalities can be reduced integrally modulo the monic parameter equation. In the geometric formulas the inverses used before taking leading coefficients are units on every admissible family, or nonzero leading coefficients of the differences just described. Therefore the equalities of leading coefficients specialize to every such target. The ratio \(T^2/D\) tends to one, excluding a fixed vector in the determinant-one transport. The residue-zero formula and duality finish the doubled-order-eleven case. [Formal trace certificate](order_eleven.py).
+
 ## Complete examples over F7, F11 and F13
 
 The selected order-six targets are \((2,1)\) on \(y^2=x^3+3x+1\) over \(\mathbb F_7\), \((1,4)\) on \(y^2=x^3+4\) over \(\mathbb F_{11}\), and \((6,4)\) on \(y^2=x^3+x+2\) over \(\mathbb F_{13}\). The quoted order is that of the doubled target. For each, the transport checker specializes in a quartic extension at regular conductor cycles. It gives fixed dimension one at a specialization for residue \(1\), and identity transport at 23 distinct pencil fibers for each of \(0\) and \(2\). The half-period result gives the corresponding generic ranks in residues \(3,4,5\).
@@ -315,6 +331,7 @@ A second sweep checks the square maps at base degrees five and eight on all admi
     python3 endpoint.py
     python3 order_five.py
     python3 order_trace.py
+    python3 order_eleven.py
     python3 order_six.py
     python3 order_six_initial.py
     python3 sweep.py | /tmp/semaev-betti --square-sweep > /tmp/semaev-square.csv
