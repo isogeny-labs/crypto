@@ -1,0 +1,39 @@
+\page{13}
+\head{13. Peel away the crowded slopes}
+Use the simultaneous events in §§11--12. Consider a switch with
+$X\le F+u$, enough missing edges and $|\mathcal B|\le p A^{-9/10}$.
+Assume at most $p/r^3$ available edges were absent at the switch.
+By §9 and Markov the last assumption fails with probability
+at most $r^3\epsilon=o(1)$.
+
+Let $\mathcal B'$ add to $\mathcal B$ the slopes marked by any
+available edge in $Q$. There are at most $2r$ slopes per such
+edge, hence $|\mathcal B'|\le p A^{-9/10}+2p/r^2$.
+Any marked slope with $n_\lambda>0$ belongs to $\mathcal B'$,
+since an unavailable opposite edge puts $s-j\lambda$ in $H_0$.
+The template $Z$ chosen in §10 has all its marks in
+$\mathcal B'\cup E$. Therefore
+\[
+ |Z|<p A^{-1/10}.
+\]
+Otherwise §11 forces at least $p\gamma A^{-1/10}/6$ marks there,
+more than the two sets allow.
+
+\head{Bound the set named by the message}
+Put $V=H_0\setminus K(Z)$. Give each $v\in V$ a hit in every
+marked column $\lambda\notin Z$ of the form $(v-s)/i$.
+All nonempty columns lie in $\mathcal B'$, each holds at most
+$r$ hits, and outside $E$ at most $k=\lceil2r\theta\rceil$
+by §10. Count by rows and columns, including the poor rows
+of §12. The Lean theorem \texttt{Coverage.residual} gives
+\[
+ |V|d_0\le p r^{-1/10}d_0+|\mathcal B'|k+|E|r .\tag{6}
+\]
+Consequently $|V|\le p r^{-1/25}$ eventually. Indeed
+$d_0\asymp r\gamma$, $\theta=r^{-1/20}$ and any fixed power
+of $A$ is $r^{o(1)}$.
+
+Crucially $V$ is determined by the record alone. The mark and
+poor-row tests, the exceptional leakage and even the unseen
+extension of the first tape were used only to bound its size.
+We transmit none of them in the counting argument.

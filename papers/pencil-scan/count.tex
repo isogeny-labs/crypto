@@ -1,0 +1,48 @@
+\page{14}
+\head{14. One record must cover many missing edges}
+For every $Z\in\mathcal Z$ of size below $p A^{-1/10}$,
+at most $8p A^{-1/10}$ edges have a label in $K(Z)$.
+The expected number of such edges in $Q$ for fixed $Z$ is
+$o(m_0)$. A swap changes the count by at most one.
+By §11 the probability of more than $m_0/4$ is
+$\exp(-\Omega(m_0))$. A union over §10 gives the same conclusion
+simultaneously with probability $1-o(1)$.
+
+At most $p/r^3=o(m_0)$ edges in $Q$ are available under §13's
+assumptions. Thus at least $m_0/2$ of the sampled edges have
+a label in $V$, allowing for the one excluded label $s$.
+This is a candidate list of size at most $p r^{-1/25}$,
+determined without using the sample.
+
+\begin{center}
+\begin{tikzpicture}[scale=.84]
+\draw[ink] (0,0) rectangle (10,1.1);
+\fill[sea!22] (0,0) rectangle (5.6,1.1);
+\draw[sea,thick] (0,0) rectangle (5.6,1.1);
+\draw[ink] (8,0)--(8,1.1);
+\node at (2.8,.55) {candidate list};
+\node at (6.8,.55) {core};
+\node at (9,.55) {leaks};
+\node[below] at (2.8,0) {at least half};
+\node[below] at (6.8,0) {at most $1/4$};
+\node[below] at (9,0) {$o(1)$};
+\end{tikzpicture}
+
+\small Charge sampled edges to leaks first, then the core.
+\end{center}
+
+\head{Count before conditioning}
+Fix the first sum and all private coins. For any fixed list
+of this size the unconditional probability of at least half
+the sample in it is at most
+\[
+ 2^{m_0}(3r^{-1/25})^{m_0/2}
+\]
+by specifying slots in a uniform sample without replacement.
+By §3 there are $O(1+pq)$ possible first lengths. Fewer than
+$2^{b+1}$ binary strings have length at most
+$b=\lfloor m_0\log_2 r/100\rfloor$, even with free boundaries.
+Multiplying the display by these factors gives $o(1)$.
+Ignore records with overlarge lists. We have counted all short
+records on the good events without conditioning on any of them.
+The estimate is uniform in the fixed coins and sum.

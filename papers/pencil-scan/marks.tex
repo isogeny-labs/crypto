@@ -1,0 +1,43 @@
+\page{12}
+\head{12. Rows with few marked slopes}
+Fix a template $Z\in\mathcal Z$. Put $v\ne s$ in the core
+$K(Z)$ when at least $r/8$ of its slopes $\lambda_i=(v-s)/i$,
+$1\le i\le r$, lie in $Z$. Each slope occurs for $r$ labels,
+so $|K(Z)|\le8|Z|$.
+
+For each label outside the core test only slopes outside $Z$.
+The opposite labels are $s-(j/i)(v-s)$ for $1\le j\le r$.
+At least $r^2/4$ pairs before restricting $i$ are coprime,
+since $\sum_{k\ge2}k^{-2}\le1/4+\int_2^\infty t^{-2}dt=3/4$.
+Losing at most $r^2/8$ pairs and keeping coprime ones gives
+distinct opposite labels by $r^2<p$. Drop the possible loop
+and deduplicate unordered edges. This leaves at least $r^2/20$
+different edges eventually, in disjoint lists of size at most
+$r$ indexed by the remaining $i$.
+
+A list of length $l$ meets $Q$ with probability at least
+$1-e^{-lm_0/P}\ge lm_0/p$ eventually. The hit indicators have
+nonpositive pairwise covariance. Indeed conditional on avoiding
+one list, sampling from the smaller population only decreases
+the chance of avoiding the other. Covariance is unchanged on
+complementing both indicators. Their sum has mean at least
+$r\gamma/20$ and variance at most its mean. Thus for
+$d_0=\lfloor r\gamma/40\rfloor$ the chance of fewer than $d_0$
+marked slopes outside $Z$ is $O(1/(r\gamma))$.
+
+\head{Simultaneous control of deficient rows}
+Use all marks. For each such label outside the core with $z$
+marked slopes outside $Z$, count weight
+$\min(1,(2-z/d_0)_+)$ instead of a hard cutoff.
+This still covers every poor row with $z<d_0$.
+The same variance argument at $2d_0$ bounds the expected total
+by $O(p/(r\gamma))$. A swap changes at most $4r$ marks,
+each affecting $r$ rows by at most $1/d_0$. By §11 the chance
+that the weight exceeds $p r^{-1/10}$ is at most
+\[
+ \exp\{-\Omega(p^2 r^{-1/5}d_0^2/(m_0 r^4))\}
+ =\exp\{-\Omega(m_0 r^{-1/5})\}.
+\]
+Thus with probability $1-o(1)$ there are at most $p r^{-1/10}$
+poor rows simultaneously for every template by §10. A hard cutoff
+would lose the factor $d_0^2$ needed in this union bound.

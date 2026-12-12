@@ -1,0 +1,44 @@
+\page{25}
+\head{25. Pack the missing edges at the switch}
+Optionally add a fixed nonnegative integer $a_0$ to $f$ in §17.
+For each such choice $pf<n/4$ eventually. The risk estimates use
+only the lower bound on $f$ and the two timeouts. The mean proof
+adds at most $a_0$ to its upper bound. Hence one constant $D_0$
+works for allowances $D_0+a_0$, for all sufficiently large $p$
+depending on $a_0$.
+
+Use the bitmap while collecting first receipts. Stop with explicit
+failure before buying the second sum if at the switch more than
+$M_0$ slots are missing. Take an integer
+$M_0=(2+o(1))p\mu e^{-a_0}$, computed by rounding up twice
+$p e^{-a_0}\sqrt A/L$ using §23 precision. A fixed exponential
+can use the reciprocal of the first $P$ Taylor terms for
+$e^{a_0}$, with $P$ the precision of §23, and square root uses
+bisection. Relative error tends to zero, sufficient here.
+
+Every switch has at least $pf$ first draws even on a timeout.
+At that fixed prefix the missing count has mean at most
+$p\mu e^{-a_0}/2$ and variance at most its mean. It only decreases
+afterwards. Thus overflow costs $O(e^{a_0}/(p\mu))=o(\eta\delta/L)$,
+absorbed by the slack of §21. It shortens the path and all
+processing costs are still charged. This argument needs no
+conditional law at a switch.
+
+\head{Two packed streams}
+Enumerate missing slot numbers in increasing order, using
+$\ell=\lfloor\log_2(p/M_0)\rfloor$ low bits apiece.
+Write successive differences of the high parts, starting at zero,
+in unary with one delimiter each. This is the
+\href{https://arxiv.org/abs/1206.4300}{Elias representation
+described by Vigna, §4}. The high gaps telescope to at most
+$p/2^\ell\le 2M_0$. Thus including the count, flags and thresholds,
+even an empty list fits in
+\[
+ M_0(\ell+3)+O(\log p)=O(e^{-a_0}p\mu\log(1/\mu))
+\]
+bits for each fixed $a_0$. Compute $\ell$ by shifts. Scanning,
+packing and clearing before the switch and decoding and rebuilding
+afterwards take $O(p)$ word operations. Even writing the bits
+one by one fits. Keep only these packed streams and metadata at
+the switch, use §24's final scan, and charge the same peak and
+trace bounds. This completes the construction.

@@ -1,0 +1,42 @@
+\page{11}
+\head{11. A uniform test independent of the code design}
+Fix the first sum $a$. There are $P=(p-1)/2$ nonloop edges.
+Choose a deterministic cutoff $u$ with $|u|\le(\log A)/10$ and use a
+fixed prefix of length $\lfloor p(F+u)\rfloor$ including unused
+draws when necessary. Put
+\[
+ m_0=\lfloor p\mu e^{-u}/8\rfloor,\qquad
+ \gamma=m_0 r/p,\qquad A^{-3/5}\ll\gamma\ll A^{-2/5}.
+\]
+The expected number missing is $(1+o(1))P\mu e^{-u}$.
+By §3 its variance is at most its mean, so with probability
+$1-o(1)$ at least $m_0$ are missing. Select a uniform subset $Q$
+of $m_0$ missing edges using independent auxiliary randomness.
+If insufficient, take a fresh uniform subset of all edges.
+By exchangeability $Q$ is exactly uniform among all subsets
+of that size, for each fixed private tape and $a$. This is a
+proof device only. On $X\le F+u$ at a switch, apart from the
+insufficient case, every member was absent at the actual stop.
+
+\head{Concentration for one swap}
+A statistic changing by at most $b$ on replacing one element
+has either one-sided tail at distance $z$ bounded by
+$\exp(-z^2/(2m_0 b^2))$. Reveal a random ordering one at a time
+and take successive conditional expectations. Two possible
+reveals have completions paired by transposing those items,
+hence each centered increment lies in $[-b,b]$. By convexity
+its conditional exponential moment at $t$ is at most
+$\cosh(tb)\le e^{t^2 b^2/2}$. Iterate and take $t=z/(m_0b^2)$,
+also applying this to the negative statistic.
+
+\head{How many slopes meet the sample?}
+Say $\lambda$ is marked if some $s-j\lambda$, $1\le j\le r$,
+belongs to an edge of $Q$. These labels specify at least
+$(r-1)/2$ different nonloop edges. Thus the mark probability
+is at least $1-\exp(-m_0(r-1)/(2P))\ge\gamma/3$ eventually.
+One swap affects at most $4r$ marks. For every fixed set
+$Z$ of size at least $p A^{-1/10}$ the expected mark count
+in it is at least $p\gamma A^{-1/10}/3$. Except with probability
+$\exp(-\Omega(m_0 A^{-1/5}))$ at least half that bound holds.
+This holds simultaneously for all such sets in $\mathcal Z$
+with probability $1-o(1)$ by §10, since $m_0=p r^{-1+o(1)}$.

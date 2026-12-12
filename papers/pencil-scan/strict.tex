@@ -1,0 +1,42 @@
+\page{16}
+\head{16. Control with mandatory receipt positions}
+In the strict rule of §2 call a first edge available only if
+some position holds its coupon with posterior probability
+at least $1-\epsilon$. An unavailable first edge in the submission
+requires an unreliable position claim. Select the first such
+claim given the record and future. Its conditional risk exceeds
+$\epsilon$, just as in §9. Thus (5) holds for this new $H_0$.
+The posterior absence bound also holds since presence is
+implied by a correct position. Sections 10--13 apply unchanged.
+
+Take $u=(\log A)/10$. With probability tending to one
+$|H_0|\le8p A^{-1/10}+p r^{-1/25}=o(p)$.
+For each available edge predict its least qualifying position.
+The predictions are for distinct positions since
+$1-\epsilon>1/2$. Their expected number of errors is at most
+$p\epsilon$, counting zero off the switch. By Markov, for
+any fixed $0<\xi<1/4$ at least $m'=\lfloor(1/2-\xi)p\rfloor$
+predictions are correct with high probability.
+
+Fix coins and first sum. On an unconditional uniform tape, any
+specified $m'$ entries in one prediction list are correct
+with probability $p^{-m'}$. For messages of length at most
+$b'=\lfloor(1/2-2\xi)p\log_2 p\rfloor$, the probability of
+a list with so many correct entries is at most
+\[
+ O(1+pq)2^{b'+1+p/2}p^{-m'}=o(1)
+\]
+after union over times, strings and subsets of predictions.
+As $\xi$ is arbitrary, the lower limit of $S/(p\log_2 p)$
+in probability and of its expectation is at least $1/2$.
+The implementation in §24 matches this on every path.
+
+\head{Why the two converses differ}
+Two distinct receipts in opposite orders have the same bitmap
+and require different indices. A paid scan resolves this ambiguity.
+The strict position count cannot be used for that rule.
+Conversely, blindly declaring all edges present makes the state
+tiny, but a selected claim of an absent edge invalidates the
+entire certificate, including cancelling terms.
+No step in the membership converse requires a random query
+from an external party.

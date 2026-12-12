@@ -1,0 +1,41 @@
+\page{15}
+\head{15. The price of terminal membership}
+Write $v_*=(\log A)/10$ and $R_S=\E S/(p\mu\log_2 r)$.
+For every deterministic $|u|\le v_*$, §§9--14 give
+\[
+ \Pp\{X\le F+u,\ S<c e^{-u}p\mu\log_2 r\}
+ \le \rho_p=O((1+D)A^{-1/10})
+\]
+with, for instance, $c=1/2000$. Indeed excessive double gaps
+cost this much by (5). Early exits, the $r^3\epsilon$ leakage
+error and the $O(1/m_0)$ insufficient-sample probability are
+smaller, as are the exponentially small bounds after each union.
+The bounds are uniform, without requiring simultaneous success
+for a continuum of cutoff times. Taking $u=v_*$ and using
+$\Pp(X>F+u)\le P_F/u$ proves the high-probability bound in §1.
+For any fixed tail tolerance $\zeta>0$, one may instead
+take a sufficiently large constant $u=O((1+D)/\zeta)$.
+
+\head{Integrate to preserve the coefficient of the allowance}
+Take $x_0=F+D+J_0$ for a positive constant $J_0$.
+By Markov, $\Pp(X\le F+u)\le \rho_p+R_S e^u/c$ in that window.
+Integrate up to $x_0$, eventually inside the window.
+From $B$ to $F-v_*$ use §8's tail
+$O((1+D)e^{-2(F-x)})$, whose integral there tends to zero.
+Since $v_*\rho_p=o(1)$,
+\[
+ \E (x_0-X)_+\le\E (B-X)_++o(1)+ R_S e^{D+J_0}/c .
+\]
+Write $P_{x_0}=\E[(X-x_0)_++(Y-B)_+]$.
+Equation (3) still gives $M_B\le C_1+P_{x_0}/9$ with $C_1$
+independent of $D,J_0$ since $H-x_0\ge9A$ eventually.
+Expand $\E[X+Y]$ around $x_0,B$, use (1) and the mean cap to get
+\[
+ F+B+D\ge x_0+B+\tfrac89 P_{x_0}-C_1-o(1)-R_S e^{D+J_0}/c .
+\]
+Choosing $J_0=C_1+2$ gives $R_S\ge c e^{-J_0}e^{-D}$
+eventually, also bounding any worst-case cap from below.
+
+Since $\log r\sim A\sim\log(1/\mu)$, §25 matches this dependence
+by taking $a_0=\lfloor D-D_0\rfloor$ for any fixed $D\ge D_0$.
+The least feasible allowance and leading constants remain open.
