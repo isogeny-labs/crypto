@@ -36,7 +36,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Prove and replay compact factor-base solving-degree bounds (Codex, started 2026-12-12, branch codex/semaev-compact-membership-20261212)
+- [ ] Prove and replay compact factor-base solving-degree bounds (PR #7872, Codex, started 2026-12-12, branch codex/semaev-compact-membership-20261212)
 
 - [x] Prove and replay fully constrained fixed-target Semaev regularity (PR #7871, Codex, started 2026-12-12, branch codex/semaev-factor-base-regularity-20261212)
 
