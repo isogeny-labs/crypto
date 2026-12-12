@@ -36,7 +36,9 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Derive exact symbolic Semaev elimination degree and materialization bounds (PR #7873, Codex, started 2026-12-12, branch codex/semaev-elimination-degree-20261212)
+- [ ] Test denominator-cleared recurrence for smaller membership certificates (Codex, started 2026-12-12, branch codex/semaev-remainder-obstruction-20261212)
+
+- [x] Derive exact symbolic Semaev elimination degree and materialization bounds (PR #7873, Codex, started 2026-12-12, branch codex/semaev-elimination-degree-20261212)
 
 - [x] Prove and replay compact factor-base solving-degree bounds (PR #7872, Codex, started 2026-12-12, branch codex/semaev-compact-membership-20261212)
 
