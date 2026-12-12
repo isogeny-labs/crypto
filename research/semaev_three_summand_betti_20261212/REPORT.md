@@ -1,6 +1,6 @@
 # Minimal graded generators of three-summand Semaev certificates
 
-**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. Doubled orders two through eleven and order thirteen are settled universally. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
+**Standing** The two transition classes have complete Betti formulas. The slope-one class has a finite exact recovery rule at every target and closed formulas on order-six and order-twelve fixtures. The transport trace is universal at doubled orders two through twenty. This settles the full Betti table through order twenty apart from the remaining splitting data at orders twelve and eighteen. An all-target arithmetic classification of the defects remains open. [pcc:unverified]
 
 Let \(S=k[u,v,w]\) be the homogeneous section ring with \(k=\mathbb F_p\), \(p>3\), and let \(M\) be the full-chart certificate module of base degree \(b\ge3\) at a finite target \(R\notin E[2]\) on a nonsingular curve. Write \(r=b-2\), \(N=\operatorname{ord}([2]R)\), and \(H(e)=\dim M_e\). Use \(s(e)=3(e+2)/2-2(r+1)\) from the Hilbert function proof. [Hilbert function](https://github.com/isogeny-labs/crypto/pull/7893).
 
@@ -210,6 +210,34 @@ Here one may use the product \(\theta(w)=(1-w)\prod_{k\ge1}(1-q^kw)(1-q^k/w)\) a
 To evaluate the normalized recurrence itself at the cusp, choose \(B\) of valuation strictly between zero and one fourth. All abscissae in the \(B\) and \([2]B\) orbits tend to zero in Tate coordinates, while the unit torsion abscissae have nonzero finite limits whenever the points are not \(O\). Hence every \(q_i\) tends to one. The scalar product differs from that of residue zero by the norm of \(r_j\), so it tends to \((-1)^N\). The residue-zero constant matrix has primitive cubic eigenvalues, giving the asserted sixth-root trace.
 
 In particular, when \(6\nmid N\) and the characteristic is zero or prime to \(6N\), each residue has generic rank zero on the order-\(N\) parameter curve. The cusp trace differs from two, so the rational trace function is not identically two on that integral curve. Consequently only finitely many geometric parameters at that level can have a defect. This does not exclude exceptional parameters or control the other Tate cusps.
+
+### An exact all-cusp certificate at a fixed level
+
+The branch theorem makes the trace a rational function of the target parameter alone. It is regular on the open modular curve: at every smooth geometric parameter one may evaluate it on the open set of regular conductor points and compute the trace using evaluation maps of line bundles. Translation of all summands by a 2-torsion point leaves the difference coordinate unchanged and conjugates transport, so this function descends to the curve with level point \(\alpha\). In characteristic zero, it remains to check the cusps of the proper integral modular curve \(X_1(N)\).
+
+Every cusp can be tested with the Tate parameter \(q=t^{3N}\) and level point represented by \(a=\zeta_N^k t^{3m}\) with \(0\le m,k<N\) and \(\gcd(m,k,N)=1\). The cusp representatives need not be distinct. Cyclotomic conjugacy permits retaining just \(k=0\) and the proper positive divisors of \(N\). Choose \(B\) represented by \(t\). At vertex \(i\) its representative is \(w_i=t/a^i\), and the doubled representative is \(w_i^2\). Compute the recurrence weights from the exact Tate abscissa series
+\[
+x(w)=\sum_{\ell\in\mathbb Z}\frac{q^\ell w}{(1-q^\ell w)^2}-2\sum_{\ell\ge1}\frac{\ell q^\ell}{1-q^\ell}.
+\]
+The common second sum drops from all differences. In the first sum use \(z/(1-z)^2=\sum_{k\ge1}kz^k\) on positive-valuation arguments and invert negative-valuation arguments first. At a unit argument the \(\ell=0\) contribution is the exact constant \(w/(1-w)^2\). None of the unit torsion terms used here has \(w=1\), since the origin case in \(F_C\) is handled separately.
+
+For a Tate representative of exponent \(e\) with \(0<e<3N\), the leading abscissa exponent is \(\min(e,3N-e)\) after removal of the common constant, unless the two terms at equal distance cancel. For \(w_i,w_i^2\), the distance is nonzero modulo three and hence not tied with the distances of either torsion abscissa. The only possible equal-distance cancellation in a torsion abscissa is at distance \(3N/2\), where the other argument has strictly smaller distance. Thus each needed difference has leading exponent the smaller of its two distances. This determines the numerator and denominator orders of every \(q_i\) algebraically.
+
+Clear the smaller of those two orders in each matrix. If the resulting product has determinant order \(d\), only terms through order \(\lfloor d/2\rfloor\) in its trace can affect whether its squared trace divided by determinant has a pole. The checker computes those coefficients over \(\mathbb Q(\zeta_N)\), including the unit terms in the Tate expansion. Its cusp certificates verify order \(d/2\) and the leading squared-trace ratio. Since the physical determinant is one, this proves regularity of the physical trace at every cusp of each checked level. The trace then has the single value determined at the unit cusp, namely \(\zeta_6^N+\zeta_6^{-N}\). In particular for checked levels with \(6\nmid N\), there are no defects at any target in characteristic zero.
+
+The characteristic-zero conclusion specializes to every admissible target in characteristic greater than three. For level prime to the characteristic, use a smooth lift and the finite étale torsion subgroup for the level point and its half. If the level is divisible by the characteristic, the existence of the required geometric torsion point implies ordinarity. The canonical Serre--Tate lift over Witt vectors has split connected and étale parts of its ordinary \(p\)-divisible group, and lifts the étale primary point along with the prime-to-characteristic part. At a regular conductor point of the special fiber all transport evaluations lift as units, so their traces specialize. This applies to the trace value and hence the no-fixed-vector conclusion whenever \(6\nmid N\). [Exact Tate cusp verifier](tate_trace.py).
+
+The certificate was checked at every level from two through twenty. Residues with \(C=\pm\alpha\) have the constant recurrence \(q_i=1\), and the duality \(j\leftrightarrow N-1-j\) covers residues outside the tested half. The table gives the number of cusp and residue pairs checked after these reductions.
+
+| Doubled order | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Checks | 0 | 5 | 0 | 18 | 15 | 39 | 40 | 84 | 81 | 105 |
+
+| Doubled order | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Checks | 160 | 150 | 195 | 315 | 288 | 264 | 441 | 333 | 576 |
+
+To replay with SymPy and Python-FLINT installed, run `python3 tate_trace.py` from this directory. At a multiple of six, trace two guarantees a fixed vector in each generic conductor fiber. Identity versus nontrivial unipotent transport and the residue-bundle splitting require additional data.
 
 ### Doubled order five
 
