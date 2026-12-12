@@ -174,13 +174,20 @@ def estimate_bivariate_replay(matrix):
     level_grid = grid_size(b_order+120, 180, 2*b_order+240)
     nodal_grid = grid_size(b_order+240, 480, 2*b_order+480)
     full_grid = grid_size(b_order+360, 660, 2*b_order+720)
+    # Remove the proved parameter power, discriminant power, and level factors.
+    proved_parameter, proved_discriminant = 1448, 13
+    proved_b = proved_parameter+2*proved_discriminant+120
+    proved_d = 4*proved_discriminant+180
+    proved_grid = grid_size(proved_b, proved_d, 2*proved_b)
     assert len(primes) == 101 and (short_grid, level_grid, nodal_grid, full_grid) == (
         521853, 350373, 207693, 93813)
+    assert proved_grid == 495809
     print(f"After removing 2^{content[0]} * 3^{content[1]}, the coefficient bound needs {len(primes)} primes.")
     print(f"After certifying b^{b_order}, each prime needs {d_degree+1} valuations and {short_grid} evaluations.")
     print(f"Removing the four proved level factors leaves {level_grid} evaluations per prime.")
     print(f"Also certifying the discriminant power would leave {nodal_grid} evaluations per prime.")
     print(f"Removing both the level factors and the discriminant power leaves {full_grid} evaluations per prime.")
+    print(f"Removing the proved boundary and level factors leaves {proved_grid} evaluations per prime.")
 
 
 def local_determinant_valuation(matrix, prime, b_value, d_value):
