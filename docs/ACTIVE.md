@@ -36,7 +36,9 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Determine the exact critical three-summand Semaev kernel dimension (PR #7891, Codex, started 2026-12-12, branch codex/semaev-critical-kernel-dimension-20261212)
+- [ ] Determine the complete three-summand certificate Hilbert function (Codex, started 2026-12-12, branch codex/semaev-three-summand-hilbert-20261212)
+
+- [x] Determine the exact critical three-summand Semaev kernel dimension (PR #7891, Codex, started 2026-12-12, branch codex/semaev-critical-kernel-dimension-20261212)
 
 - [x] Classify the exact three-summand Semaev certificate threshold (PR #7890, Codex, started 2026-12-12, branch codex/semaev-three-summand-threshold-20261212)
 
