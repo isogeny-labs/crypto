@@ -1,0 +1,17 @@
+q=2 inert=1 repeated=2 split=1 false_split=2
+q=3 inert=3 repeated=3 split=3 false_split=3
+q=5 inert=10 repeated=5 split=10 false_split=5
+q=7 inert=21 repeated=7 split=21 false_split=7
+q=11 inert=55 repeated=11 split=55 false_split=11
+p=5 t=9 fields=4 pairs=3304 nonprimitive=3086 zero_rhs=12 endpoint_checks=16308
+p=7 t=11 fields=4 pairs=5512 nonprimitive=5022 zero_rhs=12 endpoint_checks=26164
+p=11 t=13 fields=7 pairs=8546 nonprimitive=7892 zero_rhs=12 endpoint_checks=51636
+p=13 t=15 fields=5 pairs=10982 nonprimitive=10270 zero_rhs=12 endpoint_checks=67252
+p=17 t=17 fields=8 pairs=12544 nonprimitive=12100 zero_rhs=12 endpoint_checks=100156
+p=19 t=17 fields=7 pairs=19478 nonprimitive=18030 zero_rhs=12 endpoint_checks=121052
+p=23 t=19 fields=10 pairs=20288 nonprimitive=18460 zero_rhs=12 endpoint_checks=157548
+p=29 t=21 fields=10 pairs=27392 nonprimitive=26258 zero_rhs=12 endpoint_checks=226460
+p=31 t=23 fields=10 pairs=44994 nonprimitive=41610 zero_rhs=12 endpoint_checks=249508
+p=37 t=25 fields=10 pairs=46060 nonprimitive=43190 zero_rhs=12 endpoint_checks=324412
+p=41 t=25 fields=12 pairs=48518 nonprimitive=46932 zero_rhs=12 endpoint_checks=379148
+p=43 t=27 fields=12 pairs=51106 nonprimitive=47708 zero_rhs=12 endpoint_checks=407956
