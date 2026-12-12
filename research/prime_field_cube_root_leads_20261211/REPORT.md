@@ -232,7 +232,7 @@ The general chain was also run at `m = 2,3,4,5,6` on all five curve fixtures, tw
 **50/50 exact count equality with the DP**. Zero-count targets are retained (several `m = 4` and
 `m = 6` targets have no generic decomposition on these tiny boxes), so the panel is not a
 positive-only selection. The per-cell quadratic-solve, group-add, and DP-transition counters are in
-`raw-result.json` under `general_panel`; they are the baseline that any Lead-D compression must beat.
+`raw-result.json` under `general_panel`; they are the baseline that any Lead-D compression must reduce.
 
 ### 3.6 Review corrections and counter limits
 
