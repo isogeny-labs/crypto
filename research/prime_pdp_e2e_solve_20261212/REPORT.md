@@ -27,8 +27,8 @@ Phases, all charged:
    the same subgroup and the same targets, charged per attempt.
 
 Falsification target (declared before running): success requires every
-held-out scalar recovered and verified, system consistency, and a complete
-cost ledger; a ledger without verified recovery is a diagnostic.
+held-out scalar recovered and checked, system consistency, and a complete
+cost ledger; a ledger without a checked recovery is a diagnostic.
 
 ## Measurements (toy tier, group-addition units, `[pcc:unverified]`)
 
