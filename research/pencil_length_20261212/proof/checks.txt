@@ -1,0 +1,9 @@
+PASS                      6 thm   0 trusted  research/pencil_length_20261212/proof/Layers.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Layers.firstLive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Layers.cover' depends on axioms: [propext, Quot.sound]
+'Layers.ports' depends on axioms: [propext, Quot.sound]
+'Layers.detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Layers with --fresh
+leanchecker --fresh -v Layers exited 0
+92b580d09a70e6e33a10c64e7ec8618f2c45dcc64b1518028c81777084b008e0  Layers.lean
