@@ -1,0 +1,53 @@
+\page{03}
+\head{3. Finite decision problem}
+For input alone, use states $(\pi,b)$, a partition of the $p$ labels
+and the active coefficient, with a separate empty-coefficient start.
+Declare a state finished by the component test of §2. A draw merges
+the parts meeting its edge, leaving the state unchanged on failure
+or redundancy. Write $P_b$ for this transition. It assigns $1/p$ to
+each matching edge's merger and the remaining probability to no
+change. Installation replaces $b$ by a uniform value, operator $J$.
+
+For a finite remaining input budget $w$ the optimal success probability
+$S_w$ equals one in finished states. Otherwise take the maximum of
+zero and the following available terms:
+\[
+  P_b S_{w-g},\qquad J S_{w-h}.
+\]
+Require sufficient funds and an active pencil to draw. At most
+$\lfloor w/\min(g,h)\rfloor$ steps occur, so induction proves
+optimality, including against randomized history-dependent strategies.
+For a fixed schedule keep the prescribed action index instead of
+maximizing. This also evaluates any finite candidate schedule exactly.
+
+For expected input price the corresponding recursion is
+\[
+ U=\min(g+P_b U,\ h+JU)
+\]
+off finished states, with zero on them and only installation at the
+start. Iterate from zero using this rule. Values increase and are
+bounded by any proper finite-cost strategy, for example independent
+fresh draws until the direct edge, or until all edges for full rank.
+The limit satisfies the recursion by finiteness. A minimizing stationary
+choice has expected accumulated cost through any horizon bounded by
+the limit, by telescoping with nonnegative continuation value.
+Positive step prices imply almost sure termination and the limit is
+optimal. The state space is finite even though this proof uses an
+unbounded horizon.
+
+\head{What these equations do not buy}
+These recursions are input lower bounds. Computing a partition table
+could be prohibitively expensive. No upper bound in this paper
+consults one. The elementary schedules use counters, arrays and
+graph searches with their costs included. For example the expensive
+adaptive policy recognizes completion of a matching from its observed
+distinct edges. It never inspects the next coefficient to decide
+whether to purchase it.
+
+Even at a common partition the installed pencil can matter. At the
+singleton partition a direct draw has chance $1/p$ to resolve the
+target if $b=s+t$ and zero otherwise. More generally, the partition
+rather than its rank determines which matching edges are useful.
+The partition state is sufficient for future acquisition, while a
+real implementation must also retain enough provenance to return
+a certificate.

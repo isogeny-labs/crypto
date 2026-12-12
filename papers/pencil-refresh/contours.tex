@@ -1,0 +1,50 @@
+\page{07}
+\head{7. Counting closed contours with duplicate witnesses}
+Sample $m$ receipts per pencil. A specified set of $\ell$ distinct
+lifted edges is closed with probability at most
+$\exp(-m\ell/(2p))$ conditional on the good coefficients.
+Indeed a stay cannot be closed. Otherwise at least $\ell/2$ distinct
+coupons must be absent, and avoiding $j$ given coupons in one
+block has probability $(1-j/p)^m$. Multiply over the three blocks.
+This bound requires no independent bond assumption.
+
+If two black vertices are disconnected, color the reachable cluster
+of the first vertex. Edges across its boundary are closed, and on
+each hexagon the color changes an even number of times. Crossing
+these edges in the dual gives an even graph, decomposable into
+edge-disjoint simple circuits by following unused edges and splitting
+at repeated vertices. Any primal path from the first vertex to
+the second crosses an odd number of boundary edges, so at least
+one circuit has odd crossing parity with it. A circuit of length
+$\ell<R$ lifts to a closed planar polygon by the period bound.
+Its bounded disk projects injectively, since the polygon and its
+interior lie in a box of diameter at most $4R$ in cell coordinates.
+Odd parity therefore puts one of the two vertices inside that disk.
+These statements also apply when the cluster contains a noncontractible
+cycle, since the argument uses parity of its boundary.
+
+There are at most $p6^\ell$ candidate circuits of length $\ell$,
+and at most $C\ell^2 6^\ell$ short ones surrounding a specified
+vertex by counting start faces within distance $O(\ell)$.
+With $z=6e^{-m/(2p)}<1$ the prescribed target failure is at most
+\[
+ O(R^2/p)+2C\sum_{\ell\ge3}\ell^2 z^\ell+p z^R/(1-z).
+\]
+Use the black copies of $s,t$. For any fixed confidence, sufficiently
+large constant $m/p$ suffices. If $m/p\to\infty$ the failure tends
+to zero. This adapts the planar contour argument in
+\href{https://www.ihes.fr/~duminil/publi/2017percolation.pdf}{Duminil-Copin, §1, (1.1)}
+to the dependent finite graph.
+
+\head{Full rank with three blocks}
+Take $m=\lceil(1+\epsilon)D/3\rceil$. All lengths at least six cost
+at most $p z^6/(1-z)=o(1)$. For lengths three to five only $O(1)$
+circuits can contain both copies of a coupon. Fix a circuit shape
+and a pair of edges of the same sum. As its start face translates
+by a cell with field coordinate $x$, the two black labels become
+$x+\alpha,x+\beta$ for fixed offsets. Coincidence of coupons
+requires $2x+\alpha+\beta$ equal to the sum, giving at most one
+translation. Exceptional circuits cost $O(e^{-m/(2p)})$ in total.
+All others cost $O(p e^{-3m/p})=o(1)$. Thus all black vertices
+connect with probability tending to one. The same estimates hold
+for $\epsilon=1/\sqrt{\log p}$ by direct substitution.
