@@ -140,6 +140,9 @@ def verify_level_factors():
         line_product *= specialization
     assert line_product.gcd(line_product.derivative()).degree() == 0
     assert line_product.gcd(b*(16*b-27)).degree() == 0
+    at_boundary = [int(level(0, 3)) % prime for level in levels]
+    assert all(at_boundary[:-1]) and at_boundary[-1] == 0
+    assert levels[-1].derivative(0)(0, 3) % prime != 0
     print("Verified the four primitive level factors and their squarefree line specialization.", flush=True)
     return levels
 
@@ -334,6 +337,11 @@ def verify_local_controls(matrix):
     valuation, _ = local_determinant_valuation(shifted, prime, 0, d_value)
     assert valuation == 848 and extracted+valuation == 1577
     print(f"Verified valuation {extracted+valuation} at b=0, d={d_value} modulo {prime}.", flush=True)
+    boundary_prime = 65537
+    for parameter, expected in ((1, 1577), (3, 1578)):
+        order, _ = local_determinant_valuation(shifted, boundary_prime, 0, parameter)
+        assert extracted+order == expected
+        print(f"Verified valuation {expected} at b=0, d={parameter} modulo {boundary_prime}.", flush=True)
     for b_value in nodal_roots:
         valuation, nullities = local_determinant_valuation(matrix, prime, b_value, d_value)
         assert DISCRIMINANT_FACTOR(b_value, d_value) % prime == 0
