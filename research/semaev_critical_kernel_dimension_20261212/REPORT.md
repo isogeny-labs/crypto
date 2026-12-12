@@ -1,6 +1,6 @@
 # Exact critical kernel dimensions for three-summand Semaev certificates
 
-**Standing** Written proof. Exact replay and independent review pending. [pcc:unverified]
+**Standing** Written proof and exact producer replay. Independent review and Lean formalization remain pending. [pcc:unverified]
 
 Let \(E/\mathbb F_p\) be nonsingular in short Weierstrass form, with \(p>3\), and let \(R\) be finite and not 2-torsion. In the critical congruence class \(b=3n+1\), with \(n\ge1\), set \(e=4n-2\). Let \(G(e)\) denote the degree-\(e\) homogeneous coefficient-linear row bundle on the full target-conditioned section space. Then
 \[
@@ -39,6 +39,20 @@ For such \(P\), select \(W\) with \(2W=P\) on the cover. Then \(\tilde\sigma(W)=
 ## 3. Constructing the descended space
 
 An invariant section of \(\bar L\) vanishes at each negative fixed point. Twisting down by the sum of those points reverses their fiber signs and preserves the space of invariant sections. The resulting all-positive line descends along the double quotient \(\bar E\to \bar E/\{\pm1\}\simeq\mathbb P^1\); locally at a fixed point an invariant generator exists by averaging because \(p\ne2\). Its degree is \((d'-w)/2=\lfloor n/N\rfloor\). This constructs the row space: pull such a section back, include the prescribed zero if there is a negative point, pull back through the translation quotient, and use the inverse of conductor restriction on the normalized sections. The identification also gives certification by the exact homogeneous coefficient kernel and its dimension. In particular the proof uses no averages over the cyclic translation group.
+
+## Exact replay and basis certificate
+
+The dependency-free Rust checker builds the full homogeneous kernel of multiplication by the centered cubic norm. The curve law independently computes the target order and the order of its double. It checks 21 synthetic cases, including a characteristic-five case with translation order five. At \(n=4\), the observed dimensions for orders 2, 4, and 8 are 3, 2, and 1 respectively. Cases without the exceptional torsion condition give zero. The checker reconstructs a basis from the exact pivots and verifies every output vector by multiplying its polynomial coefficients against the norm shifts. [pcc:unverified] [Fixtures](fixtures.csv) · [Ranks](replay.csv).
+
+The exported basis uses \(E:y^2=x^3+1\) over \(\mathbb F_{11}\), \(R=(5,4)\), \(n=2\). Each line gives a row number, base coefficient slot, exponents of \((A_2,A_1,B)\), and coefficient, with abscissa centered at \(x(R)\). Every unlisted coefficient is zero. The two supplied rows span the full critical space in this example. [pcc:unverified] [Basis certificate](basis.csv).
+
+    rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes -D warnings replay.rs -o /tmp/semaev-critical
+    /tmp/semaev-critical > /tmp/semaev-critical.csv
+    /tmp/semaev-critical --basis > /tmp/semaev-critical-basis.csv
+    diff -u replay.csv /tmp/semaev-critical.csv
+    diff -u basis.csv /tmp/semaev-critical-basis.csv
+
+![Exact dimensions for translation orders two and four. The displayed points are recorded finite cases.](regularity.svg)
 
 ## Scope and prior art
 
