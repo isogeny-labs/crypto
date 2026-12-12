@@ -12,7 +12,7 @@ fn opposite(j: i32) -> i32 {
         -j
     }
 }
-fn pool(lat: &Lattice, id: usize) -> Vec<Letter> {
+pub(super) fn pool(lat: &Lattice, id: usize) -> Vec<Letter> {
     let mut a = alphabet(lat, id);
     assert!(a.iter().all(|x| x.id.abs() < FIRST));
     let seen = a.iter().map(|x| x.v).collect::<HashSet<_>>();
