@@ -4,7 +4,7 @@ Use the two finite F11 genus four kernels M and the geometrically
 extendible pairings C on L × (M/L) of #7980 at
 2a1f7efd2dab32c77b8008a46d616000e3e97510. Classify the symmetric lifts
 under automorphisms of M inducing the identity on L and on M/L.
-Prove a complete invariant and compute orbit and stabilizer sizes.
+Derive a complete invariant and compute orbit and stabilizer sizes.
 
 For each degree 1, 2, 4 and 8 defining both L and C, compute the
 permutation of geometric classes induced by Frobenius, including
