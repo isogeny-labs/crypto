@@ -197,6 +197,47 @@ fn seed(i: usize) -> State {
     assert!(a.windows(2).all(|w| w[0] < w[1]));
     a
 }
+// A separate endpoint scan for the pairs reaching the last filter.
+// This uses neither mask groups nor the stored two-class lists.
+fn audit(s: &Supports, cache: &HashMap<Profile, u32>, survivors: &[Pair], labels: &[u64]) {
+    let mut tag = vec![0u64; ROWS];
+    for (p, &id) in cache {
+        for (k, &i) in p.rows.iter().enumerate() {
+            tag[i] = 1 << k;
+        }
+        let all = (1u64 << p.rows.len()) - 1;
+        let mut out = 0u64;
+        for (bit, &[x, y]) in survivors.iter().enumerate() {
+            if p.removed == x || p.removed == y {
+                continue;
+            }
+            let mut joint = 0;
+            let mut own = [0u64; 2];
+            for (a, &new) in [x, y].iter().enumerate() {
+                for &(i, other) in &s.incident[new as usize] {
+                    if tag[i] == 0 {
+                        continue;
+                    }
+                    if other == new || p.partners.binary_search(&other).is_ok() {
+                        own[a] |= tag[i];
+                    }
+                    if new == x && other == y {
+                        joint |= tag[i];
+                    }
+                }
+            }
+            if own[0] != all && own[1] != all && own[0] | own[1] | joint == all {
+                out |= 1 << bit;
+            }
+        }
+        assert_eq!(out, labels[id as usize]);
+        for &i in &p.rows {
+            tag[i] = 0;
+        }
+    }
+    println!("AUDIT endpoint_tests={}", cache.len() * survivors.len());
+}
+
 fn main() {
     let s = Supports::read();
     let mut workspace = Workspace::new();
@@ -344,7 +385,8 @@ fn main() {
                 .fold(0u64, |v, t| v | index.get(t).copied().unwrap_or(0))
         })
         .collect::<Vec<_>>();
-    let mut counts = vec![[0usize; 4]; survivors.len()];
+    audit(&s, &cache, &survivors, &labels);
+    let mut counts = vec![[0usize; 3]; survivors.len()];
     let mut highest = 0;
     let mut hits = 0u64;
     for ids in &configs {
