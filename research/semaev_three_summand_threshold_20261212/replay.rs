@@ -1,0 +1,221 @@
+//! Exact full-chart homogeneous kernels for the three-summand threshold.
+
+fn pow(mut x: i64, mut n: i64, p: i64) -> i64 {
+    let mut y = 1;
+    while n > 0 {
+        if n % 2 == 1 {
+            y = y * x % p;
+        }
+        x = x * x % p;
+        n /= 2;
+    }
+    y
+}
+
+struct Rank {
+    pivots: Vec<Option<Vec<i64>>>,
+    count: usize,
+    p: i64,
+}
+
+impl Rank {
+    fn new(width: usize, p: i64) -> Self {
+        Self {
+            pivots: vec![None; width],
+            count: 0,
+            p,
+        }
+    }
+
+    fn add(&mut self, mut row: Vec<i64>) {
+        for col in 0..row.len() {
+            let factor = row[col];
+            if factor == 0 {
+                continue;
+            }
+            if let Some(pivot) = &self.pivots[col] {
+                let p = self.p;
+                for (x, &y) in row[col..].iter_mut().zip(pivot) {
+                    let residue = (*x - factor * y) % p;
+                    *x = if residue < 0 { residue + p } else { residue };
+                }
+            } else {
+                let inv = pow(factor, self.p - 2, self.p);
+                for x in &mut row[col..] {
+                    *x = *x * inv % self.p;
+                }
+                self.pivots[col] = Some(row.split_off(col));
+                self.count += 1;
+                break;
+            }
+        }
+    }
+}
+
+fn monomials(n: usize, d: usize) -> Vec<u64> {
+    assert!(n <= 10 && d < 64);
+    fn visit(n: usize, d: usize, j: usize, value: u64, out: &mut Vec<u64>) {
+        if j == n - 1 {
+            out.push(value | ((d as u64) << (6 * j)));
+            return;
+        }
+        for e in 0..=d {
+            visit(n, d - e, j + 1, value | ((e as u64) << (6 * j)), out);
+        }
+    }
+    let mut out = Vec::new();
+    visit(n, d, 0, 0, &mut out);
+    out
+}
+
+fn kernel_dimension(q: &[Vec<(u64, i64)>], b: usize, e: usize, p: i64) -> usize {
+    let m = q.len() - 1;
+    let terms = monomials(m, e);
+    let products = monomials(m, e + 2);
+    let width = (b + 1) * terms.len();
+    let mut rank = Rank::new(width, p);
+    for slot in 0..=b - m {
+        for &monomial in &products {
+            let mut row = vec![0; width];
+            for (j, form) in q.iter().enumerate() {
+                for (i, term) in terms.iter().enumerate() {
+                    for &(a, c) in form {
+                        if a + term == monomial {
+                            row[(slot + j) * terms.len() + i] = c;
+                        }
+                    }
+                }
+            }
+            rank.add(row);
+            if rank.count == width {
+                return 0;
+            }
+        }
+    }
+    width - rank.count
+}
+
+type Point = Option<(i64, i64)>;
+
+fn add(left: Point, right: Point, a: i64, p: i64) -> Point {
+    let (Some((x, y)), Some((u, v))) = (left, right) else {
+        return left.or(right);
+    };
+    if x == u && (y + v) % p == 0 {
+        return None;
+    }
+    let (num, den) = if x == u {
+        (3 * x * x + a, 2 * y)
+    } else {
+        (v - y, u - x)
+    };
+    let slope = num.rem_euclid(p) * pow(den.rem_euclid(p), p - 2, p) % p;
+    let out_x = (slope * slope - x - u).rem_euclid(p);
+    Some((out_x, (slope * (x - out_x) - y).rem_euclid(p)))
+}
+
+fn order(point: Point, a: i64, p: i64) -> usize {
+    let mut sum = None;
+    for n in 1..=(2 * p + 2) as usize {
+        sum = add(sum, point, a, p);
+        if sum.is_none() {
+            return n;
+        }
+    }
+    panic!("point exceeded finite curve order bound");
+}
+
+fn multiply(a: &[i64], b: &[i64], p: i64) -> Vec<i64> {
+    let mut out = vec![0; a.len() + b.len() - 1];
+    for (i, &x) in a.iter().enumerate() {
+        for (j, &y) in b.iter().enumerate() {
+            out[i + j] = (out[i + j] + x * y) % p;
+        }
+    }
+    out
+}
+
+fn norm_quadrics(t: i64, s: i64, a: i64, p: i64) -> Vec<Vec<(u64, i64)>> {
+    // Work with Z=X-t and h=A2*Z^2+A1*Z+B*(y+s).
+    let u = 1_u64;
+    let v = 1_u64 << 6;
+    let w = 1_u64 << 12;
+    let c = 3 * t * t + a;
+    let raw = vec![
+        vec![(v + w, 2 * s), (w + w, -c)],
+        vec![(v + v, 1), (u + w, 2 * s), (w + w, -3 * t)],
+        vec![(u + v, 2), (w + w, -1)],
+        vec![(u + u, 1)],
+    ];
+    let q: Vec<Vec<_>> = raw
+        .into_iter()
+        .map(|row| {
+            row.into_iter()
+                .map(|(e, c)| (e, c.rem_euclid(p)))
+                .filter(|(_, c)| *c != 0)
+                .collect()
+        })
+        .collect();
+    // Independently check the polynomial chart against norm-and-divide.
+    for sample in 1..=p.min(11) {
+        let vars = [sample % p, (sample + 1) % p, (sample + 2) % p];
+        let aa = multiply(
+            &[s * vars[2] % p, vars[1], vars[0]],
+            &[s * vars[2] % p, vars[1], vars[0]],
+            p,
+        );
+        let ff = [s * s % p, c % p, 3 * t % p, 1, 0];
+        for i in 0..=3 {
+            let expected = (aa[i + 1] - ff[i + 1] * vars[2] * vars[2]).rem_euclid(p);
+            let actual = q[i]
+                .iter()
+                .map(|&(e, c)| {
+                    vars.iter().enumerate().fold(c, |r, (j, &x)| {
+                        r * pow(x, ((e >> (6 * j)) & 63) as i64, p) % p
+                    })
+                })
+                .sum::<i64>()
+                % p;
+            assert_eq!(actual, expected);
+        }
+    }
+    q
+}
+
+fn main() {
+    println!("p,a,curve_b,target_x,target_y,order,base_degree,r_mod_3,torsion_case,first_degree,previous_dim,first_dim");
+    for line in include_str!("fixtures.csv").lines().skip(1) {
+        let values: Vec<_> = line.split(',').map(|v| v.parse::<i64>().unwrap()).collect();
+        let [p, a, curve_b, x, y, b]: [i64; 6] = values.try_into().unwrap();
+        assert!(p > 3 && (2..).take_while(|d| d * d <= p).all(|d| p % d != 0));
+        assert!((4 * a * a * a + 27 * curve_b * curve_b).rem_euclid(p) != 0);
+        assert_eq!((y * y - x * x * x - a * x - curve_b).rem_euclid(p), 0);
+        assert_ne!(y, 0);
+        let n_order = order(Some((x, y)), a, p);
+        let b = b as usize;
+        let r = b - 2;
+        let (expected, case) = match r % 3 {
+            0 => (4 * (r / 3), "residue0"),
+            1 => (4 * (r / 3) + 1, "residue1"),
+            _ => {
+                let n = (r + 1) / 3;
+                if (2 * n) % n_order == 0 {
+                    (4 * n - 2, "killed_by_2n")
+                } else if (4 * n) % n_order == 0 {
+                    (4 * n - 2, "nonzero_2_torsion")
+                } else {
+                    (4 * n - 1, "nonexceptional")
+                }
+            }
+        };
+        let q = norm_quadrics(x, y, a, p);
+        let prev = kernel_dimension(&q, b, expected - 1, p);
+        let first = kernel_dimension(&q, b, expected, p);
+        assert_eq!(prev, 0, "{p},{a},{curve_b},{x},{y},{b}");
+        assert_ne!(first, 0, "{p},{a},{curve_b},{x},{y},{b}");
+        println!(
+            "{p},{a},{curve_b},{x},{y},{n_order},{b},{},{case},{expected},{prev},{first}",
+            r % 3
+        );
+    }
+}

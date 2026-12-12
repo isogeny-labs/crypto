@@ -1,6 +1,6 @@
 # Exact three-summand Semaev certificate degree
 
-**Standing** Written proof. Exact replay and independent review pending. [pcc:unverified]
+**Standing** Written proof and exact producer replay. Independent review and Lean formalization remain pending. [pcc:unverified]
 
 Let \(E/\mathbb F_p\) be nonsingular in short Weierstrass form, with \(p>3\), and let \(R\) be a finite target outside \(E[2]\). For a symbolic base degree \(b\ge3\), put \(r=b-2\). On the complete affine monic section chart, write \(e_{\min}\) for the first degree of a nonzero polynomial row, linear in base coefficients, that vanishes on all multiples of the three-summand norm. Its exact value is
 \[
@@ -54,6 +54,18 @@ On \(I\), let \(\Delta\) be the section \(P\mapsto(P,P+(-P)+R)\). The divisors \
 This equals the conductor divisor class computed from finite duality in [PR #7888](https://github.com/isogeny-labs/crypto/pull/7888) at \(m=3\). The distinct points \(P\) and \(-P\) map to the same norm point along the generic point of \(\Delta\), so the conductor includes \(\Delta\). The difference is effective and linearly trivial on the projective integral normalization, and hence is zero. Downstairs the conductor quotient injects into \(\nu_*\mathcal O_\Delta\), so the conductor image is reduced. It is the copy of \(\mathbb P^1\) given by the same line graph.
 
 The conductor square identifies descent with invariance of a section restricted to \(\Delta\) under \(P\mapsto -P\). More explicitly, the restriction \(S_I|_\Delta=x^*\mathcal O(n)\), with its pullback linearization from downstairs. The obstruction lands in the anti-invariant space \(H^0(\mathbb P^1,\mathcal O(n-2))\), of dimension \(n-1\); this follows from \(x_*\mathcal O_E=\mathcal O\oplus\mathcal O(-2)\) with the two involution eigenspaces. In the exceptional cases the normalized section dimension is at least \(n\), so the obstruction cannot be injective, and at least one section descends. This proves the torsion criterion without assuming independence of the individual gluing conditions. In the nonexceptional case even the normalized space has no sections, and the previous upper bound gives the next degree \(4n-1\).
+
+## Exact replay
+
+The dependency-free Rust checker computes the order of each target by the elliptic group law and independently computes the full homogeneous coefficient kernels at the predicted threshold and the degree immediately before it. It constructs the norm in the shifted abscissa \(Z=X-x(R)\) and checks its coefficient formulas by direct norm and division arithmetic. Inputs are synthetic curves, targets and base degrees. A factor base or a signed-subset table is unnecessary for this universal row-space computation. [pcc:unverified]
+
+Across 22 cases the prior degree always has zero kernel and the predicted first degree has nonzero kernel. The panel covers all congruence classes, both exceptional torsion types, and \(n=5\) in characteristic five. Distinct critical kernel dimensions can occur within the same exceptional type, as at \(b=10\) over \(\mathbb F_{17}\). [pcc:unverified] [Fixtures](fixtures.csv) · [Exact kernels](replay.csv).
+
+    rustc --edition 2021 -C opt-level=3 -C overflow-checks=yes -D warnings replay.rs -o /tmp/semaev-three
+    /tmp/semaev-three > /tmp/semaev-three.csv
+    diff -u replay.csv /tmp/semaev-three.csv
+
+![Exact replay in the critical congruence class. Coincident markers represent different exceptional target types with the same first degree.](regularity.svg)
 
 ## Scope and prior art
 
