@@ -17,7 +17,7 @@
     {
       "charts": [
         {
-          "caption": "329 archived revisions; recorded historical profiler scope, worker coverage incomplete.\nGaps mark changed outputs or measurement conditions. Sources: plot-data.json.",
+          "caption": "330 archived revisions; recorded historical profiler scope, worker coverage incomplete.\nGaps mark changed outputs or measurement conditions. Sources: plot-data.json.",
           "id": "boolean-matrix-instructions",
           "series": [
             {
@@ -14599,6 +14599,43 @@
                   "value_label": "661,920,913",
                   "wall_samples": 5,
                   "x": 328
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "df9f0d41311e5d9f0869e977ca84a0a29e87ba431206040afd5431de4211e013",
+                  "date": "2026-12-13",
+                  "fingerprint": "1fc2c0870c59158b",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "AMD EPYC 7763 64-Core Processor",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "adx",
+                      "vpclmulqdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16367500 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-13\ne8049577",
+                  "raw_value": 661920913,
+                  "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+                  "source": "20261213T081501Z-e8049577d01e.json",
+                  "source_sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+                  "value": 661920913,
+                  "value_label": "661,920,913",
+                  "wall_samples": 5,
+                  "x": 329
                 }
               ]
             },
@@ -29181,6 +29218,43 @@
                   "value_label": "705,987,784",
                   "wall_samples": 5,
                   "x": 328
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "df9f0d41311e5d9f0869e977ca84a0a29e87ba431206040afd5431de4211e013",
+                  "date": "2026-12-13",
+                  "fingerprint": "73eb345bb2349f1c",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "AMD EPYC 7763 64-Core Processor",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "adx",
+                      "vpclmulqdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16367500 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-13\ne8049577",
+                  "raw_value": 705987784,
+                  "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+                  "source": "20261213T081501Z-e8049577d01e.json",
+                  "source_sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+                  "value": 705987784,
+                  "value_label": "705,987,784",
+                  "wall_samples": 5,
+                  "x": 329
                 }
               ]
             }
@@ -29189,7 +29263,7 @@
           "unit": "Recorded Ir (instructions)"
         },
         {
-          "caption": "329 archived revisions; recorded medians, no stored spread or isolated timing eligibility.\nCI runtime diagnostics; sample counts and condition changes retained in plot-data.json.",
+          "caption": "330 archived revisions; recorded medians, no stored spread or isolated timing eligibility.\nCI runtime diagnostics; sample counts and condition changes retained in plot-data.json.",
           "id": "boolean-matrix-runtime",
           "series": [
             {
@@ -43771,6 +43845,43 @@
                   "value_label": "61.714",
                   "wall_samples": 5,
                   "x": 328
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "df9f0d41311e5d9f0869e977ca84a0a29e87ba431206040afd5431de4211e013",
+                  "date": "2026-12-13",
+                  "fingerprint": "1fc2c0870c59158b",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "AMD EPYC 7763 64-Core Processor",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "adx",
+                      "vpclmulqdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16367500 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-13\ne8049577",
+                  "raw_value": 83458918,
+                  "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+                  "source": "20261213T081501Z-e8049577d01e.json",
+                  "source_sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+                  "value": 83.458918,
+                  "value_label": "83.459",
+                  "wall_samples": 5,
+                  "x": 329
                 }
               ]
             },
@@ -58353,6 +58464,43 @@
                   "value_label": "70.682",
                   "wall_samples": 5,
                   "x": 328
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "df9f0d41311e5d9f0869e977ca84a0a29e87ba431206040afd5431de4211e013",
+                  "date": "2026-12-13",
+                  "fingerprint": "73eb345bb2349f1c",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "AMD EPYC 7763 64-Core Processor",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "adx",
+                      "vpclmulqdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16367500 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-13\ne8049577",
+                  "raw_value": 93354033,
+                  "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+                  "source": "20261213T081501Z-e8049577d01e.json",
+                  "source_sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+                  "value": 93.354033,
+                  "value_label": "93.354",
+                  "wall_samples": 5,
+                  "x": 329
                 }
               ]
             }
@@ -58375,7 +58523,7 @@
     {
       "charts": [
         {
-          "caption": "329 archived revisions; recorded historical profiler scope, worker coverage incomplete.\nGaps mark changed outputs or measurement conditions. Sources: plot-data.json.",
+          "caption": "330 archived revisions; recorded historical profiler scope, worker coverage incomplete.\nGaps mark changed outputs or measurement conditions. Sources: plot-data.json.",
           "id": "boolean-solver-instructions",
           "series": [
             {
@@ -72957,6 +73105,43 @@
                   "value_label": "1,546,041,380",
                   "wall_samples": 5,
                   "x": 328
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "df9f0d41311e5d9f0869e977ca84a0a29e87ba431206040afd5431de4211e013",
+                  "date": "2026-12-13",
+                  "fingerprint": "817ce5a59d3cdfc1",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "AMD EPYC 7763 64-Core Processor",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "adx",
+                      "vpclmulqdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16367500 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-13\ne8049577",
+                  "raw_value": 1546041380,
+                  "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+                  "source": "20261213T081501Z-e8049577d01e.json",
+                  "source_sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+                  "value": 1546041380,
+                  "value_label": "1,546,041,380",
+                  "wall_samples": 5,
+                  "x": 329
                 }
               ]
             },
@@ -87539,6 +87724,43 @@
                   "value_label": "1,566,677,722",
                   "wall_samples": 5,
                   "x": 328
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "df9f0d41311e5d9f0869e977ca84a0a29e87ba431206040afd5431de4211e013",
+                  "date": "2026-12-13",
+                  "fingerprint": "dfb6c8d72b84cbee",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "AMD EPYC 7763 64-Core Processor",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "adx",
+                      "vpclmulqdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16367500 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-13\ne8049577",
+                  "raw_value": 1566677722,
+                  "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+                  "source": "20261213T081501Z-e8049577d01e.json",
+                  "source_sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+                  "value": 1566677722,
+                  "value_label": "1,566,677,722",
+                  "wall_samples": 5,
+                  "x": 329
                 }
               ]
             }
@@ -87547,7 +87769,7 @@
           "unit": "Recorded Ir (instructions)"
         },
         {
-          "caption": "329 archived revisions; recorded medians, no stored spread or isolated timing eligibility.\nCI runtime diagnostics; sample counts and condition changes retained in plot-data.json.",
+          "caption": "330 archived revisions; recorded medians, no stored spread or isolated timing eligibility.\nCI runtime diagnostics; sample counts and condition changes retained in plot-data.json.",
           "id": "boolean-solver-runtime",
           "series": [
             {
@@ -102129,6 +102351,43 @@
                   "value_label": "122.308",
                   "wall_samples": 5,
                   "x": 328
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "df9f0d41311e5d9f0869e977ca84a0a29e87ba431206040afd5431de4211e013",
+                  "date": "2026-12-13",
+                  "fingerprint": "817ce5a59d3cdfc1",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "AMD EPYC 7763 64-Core Processor",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "adx",
+                      "vpclmulqdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16367500 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-13\ne8049577",
+                  "raw_value": 150513895,
+                  "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+                  "source": "20261213T081501Z-e8049577d01e.json",
+                  "source_sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+                  "value": 150.513895,
+                  "value_label": "150.514",
+                  "wall_samples": 5,
+                  "x": 329
                 }
               ]
             },
@@ -116711,6 +116970,43 @@
                   "value_label": "119.651",
                   "wall_samples": 5,
                   "x": 328
+                },
+                {
+                  "break_before": true,
+                  "break_reasons": [
+                    "host, compiler, harness or profiler changed"
+                  ],
+                  "conditions_sha256": "df9f0d41311e5d9f0869e977ca84a0a29e87ba431206040afd5431de4211e013",
+                  "date": "2026-12-13",
+                  "fingerprint": "dfb6c8d72b84cbee",
+                  "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+                  "host": {
+                    "arch": "x86_64",
+                    "cpu": "AMD EPYC 7763 64-Core Processor",
+                    "cpu_flags": [
+                      "pclmulqdq",
+                      "popcnt",
+                      "avx",
+                      "bmi1",
+                      "avx2",
+                      "bmi2",
+                      "adx",
+                      "vpclmulqdq"
+                    ],
+                    "logical_cores": 4,
+                    "memory": "16367500 kB",
+                    "os": "Linux 7.0.0-1020-azure",
+                    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+                  },
+                  "label": "2026-12-13\ne8049577",
+                  "raw_value": 152077772,
+                  "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+                  "source": "20261213T081501Z-e8049577d01e.json",
+                  "source_sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+                  "value": 152.077772,
+                  "value_label": "152.078",
+                  "wall_samples": 5,
+                  "x": 329
                 }
               ]
             }
@@ -128778,10 +129074,38 @@
       "sha256": "9f8a206290b7def0b5e77c33985e71b1f90e2ff23dd75ffa994408c3d8e67d37",
       "valgrind": "valgrind-3.22.0",
       "wall_samples": 5
+    },
+    {
+      "committed_at": "2026-12-13T00:15:01-08:00",
+      "file": "20261213T081501Z-e8049577d01e.json",
+      "harness_sha256": "fb9b073d61590a51228b40d020c6528fcd642aad40acea2c09866971c5cfe0ec",
+      "host": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "cpu_flags": [
+          "pclmulqdq",
+          "popcnt",
+          "avx",
+          "bmi1",
+          "avx2",
+          "bmi2",
+          "adx",
+          "vpclmulqdq"
+        ],
+        "logical_cores": 4,
+        "memory": "16367500 kB",
+        "os": "Linux 7.0.0-1020-azure",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+      },
+      "recorded_at": "2026-12-13T08:50:45+00:00",
+      "revision": "e8049577d01e88873a29771e5f974efe65ff3cb6",
+      "sha256": "3fe8d1a5a993020307384fe794a2f160088b704f0729dbe60f4ef7829002cbad",
+      "valgrind": "valgrind-3.22.0",
+      "wall_samples": 5
     }
   ],
   "producer": "tools/groebner-history (native Rust, read-only evidence preparation)",
   "runtime_conversion": "Recorded wall_ns / 1,000,000 = milliseconds; no runtime ratio or confidence interval computed.",
   "schema": "groebner.plot-data/v1",
-  "snapshot_count": 329
+  "snapshot_count": 330
 }
