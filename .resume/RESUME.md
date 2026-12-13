@@ -93,46 +93,54 @@ pushed) are the durable record.
 
 ## Next steps
 
-1. Debug test build of the identity tests is running under a 6G cgroup cap
-   (/tmp/opencode/guarded_test2.sh -> /tmp/opencode/cargo_test.log; the first
-   attempt was stopped by an over-conservative MemAvailable guard at 18:54 —
-   with the cgroup cap the build cannot push anon+Shmem past ~87 GB of 91.4).
-   When it finishes: the two `disk_backed` identity tests run; if the echelon
-   test fails on FILE_SEEN (fixture nq == 0), enlarge the fixture's t.
-2. OOM projection: cell anon peak (~40 GB at the step-25/26 echelon) +
-   tenants (~36 GB) + Shmem 33.5 GB exceeded 91.4 GB with swap full — but at
-   19:10Z both tenants exited (msolve after 4d19h, VLLM), avail jumped to
-   37-40 GB, and the cell now fits its own peak (40 + 33.5 = 73.5 GB). The
-   cell is allowed to run to completion; the restart plan stays as the
-   fallback if a tenant returns: /tmp/opencode/restart_n21_de.sh (guarded
-   release build -> stop the old cell -> relaunch with `--disk-echelon
-   target/pkm_diskb`, NEW evidence files reuse_t32de.jsonl /
-   rows_t32de.jsonl).
-3. Collect the N=21 T=32 cell if it survives: rows.jsonl lands at completion
-   (watcher /tmp/opencode/watch_n21.sh exits on rows.jsonl or process death).
-4. Patch the solving degree into note 18.6 and the PR #7809 body.
-5. Launch the m=4 N=20 cell: --max-t-m4 5, --disk-b + --disk-echelon, high
+1. Full lib suite capped rerun (/tmp/opencode/full_test2.log,
+   --test-threads=8): 6078+ passed, no failures at 01:30Z; collect the final
+   result as the pre-push verification of the echelon change (the touched
+   modules already passed 72/72 separately).
+2. The restarted N=21 cell (pid 112783, --disk-echelon): steps 1-26 redo
+   (~9 h at T=32 under the current contention), then 27-33. Collect D from
+   rows_t32de.jsonl at completion (watcher /tmp/opencode/watch_n21de.sh ->
+   watch_de.log exits on rows_t32de.jsonl or process death).
+3. Patch the solving degree into note 18.6 and the PR #7809 body; commit
+   the final evidence (the dead run's record stays: reuse.jsonl 26 dumps,
+   watch.log; the restart writes reuse_t32de.jsonl / rows_t32de.jsonl).
+4. Launch the m=4 N=20 cell: --max-t-m4 5, --disk-b + --disk-echelon, high
    T; the echelon disk-backing is its enabler. Decide T from the N=21
    measured nq/B'/I/O profile.
+5. GAG lane (graph algorithms for prime-field IC): the planner
+   reconstruction design + KB source set is committed at
+   research/gag_planner_reconstruction_20261212/PLAN.md (the vault-KEY-free
+   path of the frozen protocol PR #7822). Implementation can start now;
+   measurement waits for a compute window (no overlap with PKM cells or
+   heavy compiles). If the owner supplies the vault KEY, the sibling study's
+   planner replaces the reconstruction.
 
 ## Runs in flight
 
-- m=3 N=21 T=32 cell (pid 2839407, launched 2026-12-12T11:35:55Z, budget
-  604800 s): step 25 in progress at 18:42Z (steps 1-24 dumped). Command:
-  `./target/release/examples/pkm_tower_pilot --p 3221225473 --engine tower
-  --kinds kummer --m 3 --controls tower --t-min 7 --max-t-m3 7 --planted 0
-  --random 1 --budget 604800 --disk-b target/pkm_diskb --per-task 32
-  --reuse-out research/pkm_m3_n21_20261211/reuse.jsonl
-  --out research/pkm_m3_n21_20261211/rows.jsonl`. Outputs: rows.jsonl
-  (lands at completion), reuse.jsonl (24 dumps so far), watch.log.
-- Guarded cargo check of the echelon change (background, self-kills if
-  avail < 6 GB): /tmp/opencode/cargo_check.log.
-- Shared-host rules: tenants cycle (msolve 21-27 GB from
-  /home/adamburan/work/crypto wt-split-dreg, VLLM 30.5 GB); postgres is
-  resident; /tmp tmpfs holds other sessions' lane artifacts — not touched.
-  At most ONE thrashing-size cell at a time; keep concurrent runs' B'
-  working sets inside the page cache; no heavy compiles next to a cell
-  unless guarded by the avail monitor (the 01:10:39Z OOM was cell + rustc).
+- N=21 m=3 cell WITH disk-backed echelon (pid 112783, launched 2026-12-13T01:30Z,
+  budget 604800 s): restart of the dead run (pid 2839407, died mid-step-27
+  01:14-01:16Z under the machine's memory collapse, avail 20->2 GB at load
+  264; no D). Same frozen parameters plus `--disk-echelon target/pkm_diskb`,
+  NEW evidence files: research/pkm_m3_n21_20261211/{reuse_t32de.jsonl,
+  rows_t32de.jsonl, run_t32de.log}. The dead run's record: reuse.jsonl
+  (26 dumps, steps 1-26) and watch.log. Watcher: /tmp/opencode/watch_n21de.sh
+  -> watch_de.log. Command:
+  `setsid nohup ./target/release/examples/pkm_tower_pilot --p 3221225473
+  --engine tower --kinds kummer --m 3 --controls tower --t-min 7 --max-t-m3 7
+  --planted 0 --random 1 --budget 604800 --disk-b target/pkm_diskb
+  --disk-echelon target/pkm_diskb --per-task 32 --reuse-out .../reuse_t32de.jsonl
+  --out .../rows_t32de.jsonl > .../run_t32de.log 2>&1 &`
+  (standalone setsid nohup — chained launches race the job cleanup).
+- Full lib suite capped rerun (/tmp/opencode/full_test2.log, --test-threads=8):
+  6078+ passed, no failures, still running at 01:30Z.
+- The release pilot binary (target/release/examples/pkm_tower_pilot, built
+  2026-12-12T21:00Z) has --disk-echelon; wiring verified end-to-end (dir
+  created, files unlinked, rc=0).
+- Shared-host rules: tenants cycle heavily (g3p2round2 16 cores 1d21h+, msolve,
+  VLLM, audits, GPU walks; load reached 264); postgres resident; /tmp tmpfs
+  holds other sessions' lane artifacts — not touched. The disk-backed echelon
+  keeps the cell's anon at ~10-15 GB, robust to this churn; still no heavy
+  compiles next to a cell unless guarded (the 01:10:39Z and 01:14Z deaths).
 
 ## Stop and success conditions
 
