@@ -1,0 +1,4 @@
+outlier 1048681 20261207 interval_L64 2 -3.28
+torus rows 152 sd>0 101 mean_z 0.0720792 max_abs_z 2.63 outliers 0
+interval rows 201 sd>0 134 mean_z 0.148806 max_abs_z 3.28 outliers 1
+nodal 68 errors 0

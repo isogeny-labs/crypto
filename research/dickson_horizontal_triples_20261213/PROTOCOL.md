@@ -1,0 +1,8 @@
+# Dickson traces on the family y² = x³ − 3x + b
+
+Working directory /workspace/dickson. Local study, 2026-12-13 UTC. No external jobs or credentials. Only finite, public mathematical fixtures. No key or discrete logarithm inputs.
+
+1. Recount the archived SUMMARY.md using its rounded values, retaining failures. The two sources are the GitHub main snapshots of isogeny-labs/crypto under research/pplus1_smoothness_fp_ic_20261206/ (NOTE.md and records/SUMMARY.md). Source checksums accompany the output. No rerun of the archived generator is implied.
+2. Registered before executing the new panel. Exhaust primes 5 through 257. For each d dividing p+1, take all distinct trace fibres of d-th powering on the norm-one group. Include branch values, both parities, d=1,3 and the full group. Predict the sizes and the histogram of multiplicities after x³−3x from cyclic indices alone. Verify with Fp² arithmetic and independent base-field Dickson recurrence. Check all ordered radix factorizations with factors at least two, including the length-one presentation, on all field elements. The empty presentation represents d=1.
+3. Check the predicted first two moments of the number of affine points with those x coordinates over all b and after deleting b=±2, by counting actual y roots. No prime-order condition in this panel. Save one row per fibre. Fail on any disagreement. Repeat and compare byte for byte. Retain per-prime summaries and record any revisions before drawing conclusions.
+4. If repeated cubic values occur, test whether the effect survives restriction to ordinary prime-order examples, and compare aggregate sum coverage using sign-matched controls. Otherwise investigate the absence of collisions. Register this follow-up separately before execution.
