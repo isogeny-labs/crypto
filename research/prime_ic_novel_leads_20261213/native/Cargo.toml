@@ -1,0 +1,11 @@
+[package]
+name = "prime-ic-novel-leads"
+version = "0.1.0"
+edition = "2021"
+description = "Native Rust study of three novel prime-field ECDLP index-calculus leads (T-13997)"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
