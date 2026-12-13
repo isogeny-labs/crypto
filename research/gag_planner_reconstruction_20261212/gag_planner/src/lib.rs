@@ -412,4 +412,58 @@ mod tests {
         // The synthetic system's first polynomial is x (coefficient 1).
         assert!(src.contains("x,z,m\n97\nx,"));
     }
+
+    /// The merged split-graph fixtures, regenerated per
+    /// ../../prime_split_graph_triangular_20261210/RUN-RECEIPT.md (the raw
+    /// tree is regenerated, never committed). Set GAG_FIXTURE_DIR to the
+    /// panel directory to run this; otherwise it skips.
+    #[test]
+    fn the_real_fixtures_parse_plan_and_export() {
+        let dir = match std::env::var("GAG_FIXTURE_DIR") {
+            Ok(d) => d,
+            Err(_) => {
+                eprintln!("GAG_FIXTURE_DIR not set; skipping the fixture test");
+                return;
+            }
+        };
+        let mut parsed = 0usize;
+        let mut planned = 0usize;
+        let mut exported = 0usize;
+        for entry in std::fs::read_dir(&dir).expect("fixture dir readable") {
+            let path = entry.expect("dir entry").path();
+            if !path.is_dir() {
+                continue;
+            }
+            let sys_path = path.join("systems.json");
+            if !sys_path.exists() {
+                continue;
+            }
+            let text = std::fs::read_to_string(&sys_path).expect("systems.json readable");
+            let bundle: SystemBundle = serde_json::from_str(&text)
+                .unwrap_or_else(|e| panic!("{}: systems.json does not parse: {e}", path.display()));
+            parsed += bundle.systems.len();
+            for system in &bundle.systems {
+                // The monolithic and chain arms plan on every real system;
+                // the tree arm refuses until its increment.
+                let m = plan(system, Topology::Monolithic);
+                let c = plan(system, Topology::Chain);
+                assert!(m.elimination_order.is_empty());
+                assert_eq!(c.elimination_order.len(), system.variables.len());
+                planned += 1;
+                // The digest is deterministic on the real system.
+                let d0 = planner_input_digest(system);
+                assert_eq!(d0, planner_input_digest(system));
+                // The msolve export has the repo layout: names, prime, polys.
+                let src = msolve_source(system);
+                let mut lines = src.lines();
+                assert_eq!(lines.next().unwrap().split(',').count(), system.variables.len());
+                assert_eq!(lines.next().unwrap(), system.p.to_string());
+                exported += 1;
+            }
+        }
+        assert!(parsed > 0, "no systems.json parsed under {dir}");
+        assert_eq!(parsed, planned);
+        assert_eq!(parsed, exported);
+        eprintln!("fixture test: {parsed} systems parsed, planned and exported");
+    }
 }
