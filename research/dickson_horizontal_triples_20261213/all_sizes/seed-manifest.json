@@ -1,0 +1,14 @@
+{
+  "schema": "isogeny-labs/experiment-seeds/v1",
+  "study_id": "DICKSON-ALL-SIZES-20261213",
+  "version": 1,
+  "randomized": false,
+  "master_seed": null,
+  "seed_panel": [],
+  "replicate_ids": [0],
+  "prng": null,
+  "streams": [],
+  "instances": ["t1", "t2", "t3", "t4"],
+  "order": "Ascending t, then formula, direct, reverse. All arms use identical signed labels. Reverse changes traversal only.",
+  "reason": "Exhaustive integer enumeration. No sampled inputs, permutations, solver randomness, resampling, seed initialization or worker streams. No new seed assigned to old evidence."
+}
