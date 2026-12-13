@@ -1016,7 +1016,7 @@
     },
     {
       "path": "src/cryptanalysis/mod.rs",
-      "sha256": "afb6f973b5eb3e4a79764c9c1d2fb52cc71dd77cf09d5c53923d24ead01eb6bf",
+      "sha256": "bcb8262aab19e9a9a2c593dce2e58c9d2eb11078ed0dfcb742039869b34ffc39",
       "role": "exact implementation-version dependency: src/cryptanalysis/mod.rs",
       "freshness": {
         "status": "supported",
