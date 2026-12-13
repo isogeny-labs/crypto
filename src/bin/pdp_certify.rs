@@ -10,7 +10,7 @@
 use std::env;
 use std::fs;
 
-use crypto::cryptanalysis::pdp_cnf::{census, encode_cell, Cell, Curve, Mul, Reduce};
+use crypto_lib::cryptanalysis::pdp_cnf::{census, encode_cell, Cell, Curve, Mul, Reduce};
 
 fn parse_mul(s: &str) -> Mul {
     match s {

@@ -1,0 +1,18 @@
+{"schema":"pdp.certificate/v1",
+ "fixture":{"p":4093,"a":3493,"b":1541},"B":55,"mul":"cs","reduce":"foldc",
+ "note":"the census boundary of this fixture: 2 of 4123 affine points are non-decomposable at B=55 and 0 at B=60, so these two cells are every non-vacuous UNSAT cell at the boundary",
+ "clauses":74610,"vars":22074,"cap_s":900,
+ "solver":{"name":"cadical","version":"3.0.1",
+   "sha256":"b887b6cdaa52d4fbf250b351c568e17b44a5f905b836a7c798a732e9eeb23865"},
+ "checker":{"name":"drat-trim",
+   "sha256":"90d1ed9ff0a00bf85dece478e1f704b84a2de61f1f5758c52fc61e818ad23cf4"},
+ "emitter_sha256":"07c3928fca5ae3b9ed963bf7af1465dd9252f8402ad8a84dd687fdbc9d5de823",
+ "cells":[
+  {"target":[2775,1337],"census":"UNSAT","solver_verdict":"UNSATISFIABLE","solver_rc":20,
+   "solver_wall_s":43,"drat_bytes":169328555,"checker_verdict":"s VERIFIED","checker_wall_s":37,
+   "core_lemmas":"339659 of 1007185","resolution_steps":35093010,"rat_lemmas_in_core":0},
+  {"target":[2775,2756],"census":"UNSAT","solver_verdict":"UNSATISFIABLE","solver_rc":20,
+   "solver_wall_s":34,"drat_bytes":140818315,"checker_verdict":"s VERIFIED","checker_wall_s":26,
+   "core_lemmas":"298678 of 849591","resolution_steps":26575767,"rat_lemmas_in_core":0}
+ ],
+ "chain_total_wall_s":140}
