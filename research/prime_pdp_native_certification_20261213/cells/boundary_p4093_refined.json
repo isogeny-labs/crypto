@@ -1,0 +1,23 @@
+{"schema":"pdp.census-boundary/v1",
+ "note":"step-1 resweep after independent validation found the step-5 grid had skipped the true boundary (ERRATA.md, E2)",
+ "fixture":{"p":4093,"a":3493,"b":1541},"affine_points":4123,
+ "command":"pdp-native-cert boundary 4093 3493 1541 50 62 1",
+ "rows":[
+  {"B":50,"fb":54,"census_sums":4111,"non_decomposable":12,"first_nd":[708,185]},
+  {"B":51,"fb":54,"census_sums":4111,"non_decomposable":12,"first_nd":[708,185]},
+  {"B":52,"fb":54,"census_sums":4111,"non_decomposable":12,"first_nd":[708,185]},
+  {"B":53,"fb":56,"census_sums":4121,"non_decomposable":2,"first_nd":[2775,1337]},
+  {"B":54,"fb":58,"census_sums":4121,"non_decomposable":2,"first_nd":[2775,1337]},
+  {"B":55,"fb":60,"census_sums":4121,"non_decomposable":2,"first_nd":[2775,1337]},
+  {"B":56,"fb":62,"census_sums":4121,"non_decomposable":2,"first_nd":[2775,1337]},
+  {"B":57,"fb":62,"census_sums":4121,"non_decomposable":2,"first_nd":[2775,1337]},
+  {"B":58,"fb":64,"census_sums":4123,"non_decomposable":0,"first_nd":null},
+  {"B":59,"fb":64,"census_sums":4123,"non_decomposable":0,"first_nd":null},
+  {"B":60,"fb":66,"census_sums":4123,"non_decomposable":0,"first_nd":null},
+  {"B":61,"fb":68,"census_sums":4123,"non_decomposable":0,"first_nd":null},
+  {"B":62,"fb":68,"census_sums":4123,"non_decomposable":0,"first_nd":null}
+ ],
+ "boundary_B":57,
+ "boundary_targets":[[2775,1337],[2775,2756]],
+ "vacuous_from_B":58,
+ "supersedes":"the boundary_B value of cells/boundary_p4093.json, which read 55 off a step-5 grid"}

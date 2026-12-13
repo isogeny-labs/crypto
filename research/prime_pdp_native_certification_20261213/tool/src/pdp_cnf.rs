@@ -703,7 +703,15 @@ fn add_affine(
     fd.assert_in_range(f, &l);
     let dx = fd.sub(f, x2, x1);
     let dy = fd.sub(f, y2, y1);
-    // the chain is only used where dx != 0, which the x ordering guarantees
+    // KNOWN LIMITATION, found by independent validation after the freeze and not fixed here.
+    // This asserts dx != 0, which the strict x-ordering guarantees for the first chain step
+    // (P0 + P1). It does NOT hold for the second step, which adds P2 to -Q: there dx is
+    // x(P2) - x(Q), so a target whose x is itself below the factor-base bound can be refuted
+    // even when a decomposition exists. The encoding is therefore over-constrained in that
+    // corner, and a verdict of UNSAT is only sound for a target with x(Q) >= B, or more
+    // precisely one whose x differs from every factor-base x. On the p = 4093 fixture this
+    // set is empty for every B in 1..=70, so no cell recorded by this study is affected; at
+    // p = 61 with B = 12 the targets (11, 1) and (11, 60) are wrongly refuted. See ERRATA.md.
     let nz = f.nonzero(&dx);
     f.add(vec![nz]);
     let ldx = fd.mul(f, &l, &dx);
