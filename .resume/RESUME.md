@@ -117,7 +117,7 @@ pushed) are the durable record.
 
 ## Runs in flight
 
-- N=21 m=3 cell WITH disk-backed echelon (pid 112783, launched 2026-12-13T01:30Z,
+- N=21 m=3 cell WITH disk-backed echelon (pid 112783, launched 2026-12-13T01:18:12Z,
   budget 604800 s): restart of the dead run (pid 2839407, died mid-step-27
   01:14-01:16Z under the machine's memory collapse, avail 20->2 GB at load
   264; no D). Same frozen parameters plus `--disk-echelon target/pkm_diskb`,
