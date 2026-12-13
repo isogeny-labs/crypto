@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="560" viewBox="0 0 1180 560" font-family="Helvetica,Arial,sans-serif">
+  <rect width="1180" height="560" fill="#fbfaf7"/>
+  <text x="590" y="34" text-anchor="middle" font-size="19" font-weight="bold" fill="#1a1a1a">
+    u64-packed witnesses: bit-identical to dense, and the 2^32 BSGS cross-check
+  </text>
+  <text x="590" y="56" text-anchor="middle" font-size="12" fill="#555">
+    T-693 · follow-up of #8100 (sparse echelon + wall diagnosis) · group-addition units · [pcc:unverified]
+  </text>
+
+  <rect x="30" y="85" width="540" height="220" rx="10" fill="#eafaf1" stroke="#1e8449" stroke-width="1.5"/>
+  <text x="300" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#196f3d">PACKED == DENSE AT 2^36 (BIT-IDENTICAL)</text>
+  <text x="46" y="133" font-size="11.5" fill="#333">each witness -&gt; u64 (16-bit box-point indices, m &lt;= 4,</text>
+  <text x="46" y="150" font-size="11.5" fill="#333">cols &lt;= 65536); the split table stores one u64 per state</text>
+  <text x="46" y="167" font-size="11.5" fill="#333">instead of a heap Vec&lt;Pt&gt; -- no per-state heap allocation</text>
+  <text x="46" y="190" font-size="11.5" fill="#333" font-family="monospace">rank 2080/2080   fill-in 525   descent 50/50   rho 50/50</text>
+  <text x="46" y="210" font-size="11.5" fill="#333" font-family="monospace">construction 8644480  collection 293480723</text>
+  <text x="46" y="227" font-size="11.5" fill="#333" font-family="monospace">descent 1598147   rho 23705625  -- all bit-identical</text>
+  <text x="46" y="250" font-size="11.5" fill="#333">a pure representation change, not a semantics change;</text>
+  <text x="46" y="267" font-size="11.5" fill="#333">24/24 tests pass</text>
+
+  <rect x="610" y="85" width="540" height="220" rx="10" fill="#eaf2fb" stroke="#2471a3" stroke-width="1.5"/>
+  <text x="880" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a5276">BSGS vs EXACT ENUMERATION AT 2^32</text>
+  <text x="626" y="133" font-size="11.5" fill="#333" font-family="monospace">exact enumeration  10431s  -&gt;  n=4294921369</text>
+  <text x="626" y="153" font-size="11.5" fill="#333" font-family="monospace">BSGS                  0.12s  -&gt;  n=4294921369  (same)</text>
+  <text x="626" y="176" font-size="11.5" fill="#333">two independent methods, same prime order:</text>
+  <text x="626" y="193" font-size="11.5" fill="#333">~87,000x faster order finding at this scale</text>
+  <text x="626" y="216" font-size="11.5" fill="#333">enumeration rung 2^32: rank 1074/1074 full,</text>
+  <text x="626" y="233" font-size="11.5" fill="#333">descent 50/50, rho 50/50, e2e/rho 3.04</text>
+  <text x="626" y="256" font-size="11.5" fill="#333">confirms the T-676 BSGS unlock at a third scale</text>
+
+  <rect x="180" y="340" width="820" height="120" rx="10" fill="#fef9e7" stroke="#b7950b" stroke-width="1.5"/>
+  <text x="590" y="364" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d6608">DECISION + NEXT</text>
+  <text x="196" y="388" font-size="11.5" fill="#333">construction peak is still dense by design (pack_table runs after build_dp_levels), so the</text>
+  <text x="196" y="405" font-size="11.5" fill="#333">construction wall is unchanged; the win is collection-phase query speed + steady-state size</text>
+  <text x="196" y="425" font-size="11.5" fill="#333">next unlock: dense-free construction -- emit packed states directly from the DP levels so</text>
+  <text x="196" y="442" font-size="11.5" fill="#333">heap Vec&lt;Pt&gt; witnesses are never materialized; class: engineering [pcc:unverified]</text>
+
+  <text x="590" y="510" text-anchor="middle" font-size="11" fill="#555">
+    Evidence: native/runs/raw-result.json (2^36 packed) · REPORT.md · 24/24 tests · 2^44 run pending
+  </text>
+</svg>
