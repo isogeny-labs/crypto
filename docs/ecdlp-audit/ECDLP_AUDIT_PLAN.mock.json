@@ -1,7 +1,7 @@
 {
   "schema_version": "ecdlp-audit-plan/v1",
   "record_state": "mock_non_authoritative",
-  "plan_uid": "urn:ecdlp-audit-plan:1:sha256:53d8972a9c0f6781229add0aff5386ecce53b12592dff21cb0479fc98b1aea6b",
+  "plan_uid": "urn:ecdlp-audit-plan:1:sha256:4289378ee954f7e79e008ec601b6d2255724f6d0fa6d121c763d08d85819a2da",
   "title": "Comprehensive elliptic-curve private-key recovery audit",
   "as_of": "2026-12-11",
   "authoritative": false,
@@ -432,7 +432,7 @@
           "kind": "implementation",
           "description": "Current-PR integrated frontier provider for the four existing legacy sweep families. It binds one exact registry target and a selected length-framed replay-source manifest, classifies invalid, unsupported, bounded-miss and implementation outcomes separately, uses full map UIDs, rejects duplicate candidate IDs within a provider result, and replays imported/resumed attempt prefixes before accepting them. Provider v1 treats one typed ordinal as one whole legacy request batch, not an atomic family parameter, and retains candidate IDs rather than embedding full candidate certificates. Its source manifest is selected custody, not a proved complete transitive executable closure. Atomic expansion, authenticated full certificates, operational receipts, independent replay, and mirror parity remain open.",
           "path": "src/bin/curve_transfer_sweep/frontier_provider.rs",
-          "artifact_sha256": "e68b61c80bc76922278dcb0422b9ae58c9b07c73df68207db592f74a84283001",
+          "artifact_sha256": "169b6ada0c98ee7ca3c472e57c91317a64d1fcdd4607c88df042edbe2b0c3541",
           "status": "partial",
           "acceptance_gate_ids": [
             "WS2-G6"
@@ -454,7 +454,7 @@
           "kind": "implementation",
           "description": "Current-PR standalone curve-transfer-sweep command integration for typed compose, plan, run, frontier, merge and verification alongside the retained legacy experiment. It publishes honest batch-granularity capabilities, uses a distinct command-error schema and I/O exit semantics, performs cheap structural rejection before provider replay, and emits deterministic attempt logs and artifacts. The run command preflights direct and canonical-path collisions among its attempt log, shard output, plan, registry, and optional resume input, but collision-safe failure emission, same-inode hard-link detection, and output/input protection for the other commands remain open; callers must use distinct artifact paths. Hosted package execution and publication, run-receipt emission, authenticated live composition adapters, complete transitive source custody, mirror parity, independent review, and every solver or advantage claim remain open.",
           "path": "src/bin/curve_transfer_sweep.rs",
-          "artifact_sha256": "be70509da2d2f2f737a6cb3a056cabd6c8eb60c3880c88d05cb7405ae76edb71",
+          "artifact_sha256": "9a56df95a07f98119b2ba5df1b78d92873c01fd7d0660ee21877298e24dd3b69",
           "status": "partial",
           "acceptance_gate_ids": [
             "WS2-G5",
