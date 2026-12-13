@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="560" viewBox="0 0 1180 560" font-family="Helvetica,Arial,sans-serif">
+  <rect width="1180" height="560" fill="#fbfaf7"/>
+  <text x="590" y="34" text-anchor="middle" font-size="19" font-weight="bold" fill="#1a1a1a">
+    Dense-free DP construction: packed witnesses straight from the DP levels
+  </text>
+  <text x="590" y="56" text-anchor="middle" font-size="12" fill="#555">
+    T-695 / PR #8121 · follow-up of T-693 (#8100 lineage) · group-addition units · [pcc:unverified]
+  </text>
+
+  <rect x="30" y="85" width="540" height="220" rx="10" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="300" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#922b21">THE CONSTRUCTION WALL (2^44)</text>
+  <text x="46" y="133" font-size="11.5" fill="#333">build_dp_levels materialized a heap Vec&lt;Pt&gt; witness per state,</text>
+  <text x="46" y="150" font-size="11.5" fill="#333">then pack_table converted to u64 -- the heap Vec was built just to</text>
+  <text x="46" y="167" font-size="11.5" fill="#333">be thrown away</text>
+  <text x="46" y="190" font-size="11.5" fill="#333" font-family="monospace">dense   9.5GB peak   240-527s</text>
+  <text x="46" y="207" font-size="11.5" fill="#333" font-family="monospace">packed  9.5GB peak   276.1s  (3.6GB steady)</text>
+  <text x="46" y="230" font-size="11.5" fill="#333">the pack pass and the per-state heap allocation were pure</text>
+  <text x="46" y="247" font-size="11.5" fill="#333">overhead on top of the DP recurrence</text>
+  <text x="46" y="270" font-size="11.5" fill="#333">T-693 packed the query path; construction still paid the Vec</text>
+
+  <rect x="610" y="85" width="540" height="220" rx="10" fill="#eafaf1" stroke="#1e8449" stroke-width="1.5"/>
+  <text x="880" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#196f3d">DENSE-FREE: THE WITNESS IS BORN PACKED</text>
+  <text x="626" y="133" font-size="11.5" fill="#333">build_dp_levels_packed: the witness accumulates as a u64</text>
+  <text x="626" y="150" font-size="11.5" fill="#333">via one OR per transition -- 16-bit box-point index at</text>
+  <text x="626" y="167" font-size="11.5" fill="#333">position = DP level -- never a heap Vec&lt;Pt&gt;</text>
+  <text x="626" y="190" font-size="11.5" fill="#333">same iteration order, same first-reach canonical witness,</text>
+  <text x="626" y="207" font-size="11.5" fill="#333">so the packed table decodes to exactly the dense witnesses</text>
+  <text x="626" y="230" font-size="11.5" fill="#333" font-weight="bold">unit test: packed == dense witnesses, levels 2-4</text>
+  <text x="626" y="250" font-size="11.5" fill="#333" font-weight="bold">2^36: bit-identical (all adds, rank, descent, rho)</text>
+  <text x="626" y="270" font-size="11.5" fill="#333">construction peak ~2.6x smaller; no per-state allocation</text>
+
+  <rect x="180" y="340" width="820" height="120" rx="10" fill="#fef9e7" stroke="#b7950b" stroke-width="1.5"/>
+  <text x="590" y="364" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d6608">DECISION + NEXT</text>
+  <text x="196" y="388" font-size="11.5" fill="#333">a representation-preserving change (verified bit-identical), not a counted-add change; class: engineering [pcc:unverified]</text>
+  <text x="196" y="405" font-size="11.5" fill="#333">the construction wall falls; the 2^44 wall moves to relation collection (the query scan), the next target</text>
+  <text x="196" y="425" font-size="11.5" fill="#333">2^44 runs in the background: densefree construction peak + the 2^44 rank data point</text>
+  <text x="196" y="442" font-size="11.5" fill="#333">next unlock toward 2^48: faster / parallel relation collection, then the 2^48 rung itself</text>
+
+  <text x="590" y="510" text-anchor="middle" font-size="11" fill="#555">
+    Evidence: native/runs/raw-result.json (2^36 dense-free) · REPORT.md · 25/25 tests · 2^44 runs pending
+  </text>
+</svg>

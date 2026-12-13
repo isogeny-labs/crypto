@@ -1641,9 +1641,48 @@ fn build_dp_levels(all: &[Pt], curve: &Curve, levels: usize) -> (BTreeMap<Pt, Ve
     (states, stats)
 }
 
+/// Dense-free DP construction: same recurrence as `build_dp_levels`, but the
+/// witness accumulates as a packed u64 (16-bit box-point indices) -- one OR
+/// per transition, never a heap Vec<Pt>. Same iteration order and same
+/// first-reach canonical witness selection, so the packed table decodes to
+/// exactly the dense witnesses. Cuts the construction peak: no per-state
+/// heap allocation, and the value is 8 bytes instead of a Vec.
+fn build_dp_levels_packed(
+    all: &[Pt],
+    curve: &Curve,
+    levels: usize,
+    all_idx: &[u64],
+) -> (BTreeMap<Pt, u64>, Stats) {
+    let mut stats = Stats::default();
+    let mut states: BTreeMap<Pt, u64> = BTreeMap::new();
+    for (j, &p) in all.iter().enumerate() {
+        states.entry(p).or_insert(all_idx[j]);
+    }
+    for level in 1..levels {
+        let shift = 16 * level;
+        let mut next: BTreeMap<Pt, u64> = BTreeMap::new();
+        for (&s, &wit) in &states {
+            for (j, &p) in all.iter().enumerate() {
+                stats.dp_transitions += 1;
+                if s.x == p.x {
+                    continue;
+                }
+                stats.group_adds += 1;
+                if let Some(t) = curve.add(Some(s), Some(p)) {
+                    let w = wit | (all_idx[j] << shift);
+                    next.entry(t).or_insert(w);
+                }
+            }
+        }
+        states = next;
+    }
+    (states, stats)
+}
+
 /// Split-state construction: two half-depth DP tables over the same box,
-/// with witnesses packed into u64 (16-bit box-point indices). Returns both
-/// tables and the combined construction statistics.
+/// with witnesses packed into u64 (16-bit box-point indices). The DP levels
+/// emit packed witnesses directly (dense-free); no heap Vec<Pt> is ever
+/// materialized. Returns both tables and the combined construction stats.
 pub fn build_split_table(engine: &Engine, m: usize) -> SplitTable {
     assert!(m >= 2 && m <= 4, "packed witness supports m <= 4");
     let k = m / 2;
@@ -1651,16 +1690,15 @@ pub fn build_split_table(engine: &Engine, m: usize) -> SplitTable {
         .flat_map(|x| engine.by_x[x as usize].clone())
         .collect();
     assert!(all.len() <= 65536, "packed witness supports cols <= 65536");
-    let (left_dense, mut stats) = build_dp_levels(&all, &engine.curve, k);
-    let (right_dense, rst) = build_dp_levels(&all, &engine.curve, m - k);
-    stats.add(&rst);
     let idx_of: HashMap<Pt, u64> = all
         .iter()
         .enumerate()
         .map(|(i, &p)| (p, i as u64))
         .collect();
-    let left = pack_table(left_dense, &idx_of);
-    let right = pack_table(right_dense, &idx_of);
+    let all_idx: Vec<u64> = all.iter().map(|p| idx_of[p]).collect();
+    let (left, mut stats) = build_dp_levels_packed(&all, &engine.curve, k, &all_idx);
+    let (right, rst) = build_dp_levels_packed(&all, &engine.curve, m - k, &all_idx);
+    stats.add(&rst);
     SplitTable {
         curve: engine.curve,
         box_points: all,
@@ -1672,20 +1710,6 @@ pub fn build_split_table(engine: &Engine, m: usize) -> SplitTable {
 }
 
 /// Pack each witness's box-point indices into a u64 (16 bits per index).
-fn pack_table(dense: BTreeMap<Pt, Vec<Pt>>, idx_of: &HashMap<Pt, u64>) -> BTreeMap<Pt, u64> {
-    dense
-        .into_iter()
-        .map(|(s, w)| {
-            let mut u = 0u64;
-            for (j, p) in w.iter().enumerate() {
-                let idx = idx_of.get(p).copied().expect("witness point not in box");
-                u |= idx << (16 * j);
-            }
-            (s, u)
-        })
-        .collect()
-}
-
 /// Unpack `count` 16-bit indices from a packed witness into box points.
 fn unpack_witness(packed: u64, count: usize, box_points: &[Pt]) -> Vec<Pt> {
     (0..count)
@@ -2040,6 +2064,38 @@ mod split_tests {
             }
         }
         assert!(found > 0, "fixture must produce decompositions");
+    }
+
+    /// The dense-free packed DP construction decodes to exactly the dense
+    /// witnesses: same states, same first-reach canonical witness per state,
+    /// at every level count the split table uses.
+    #[test]
+    fn packed_dp_levels_decode_to_dense_witnesses() {
+        let c = Curve::new(1019, 5, 11);
+        let e = Engine::with_b(c, 20);
+        let all: Vec<Pt> = (0..e.b).flat_map(|x| e.by_x[x as usize].clone()).collect();
+        let idx_of: HashMap<Pt, u64> = all
+            .iter()
+            .enumerate()
+            .map(|(i, &p)| (p, i as u64))
+            .collect();
+        let all_idx: Vec<u64> = all.iter().map(|p| idx_of[p]).collect();
+        for levels in 2..=4 {
+            let (dense, _) = build_dp_levels(&all, &c, levels);
+            let (packed, _) = build_dp_levels_packed(&all, &c, levels, &all_idx);
+            assert_eq!(
+                dense.len(),
+                packed.len(),
+                "level {levels}: state count differs"
+            );
+            for (s, dw) in &dense {
+                let pw = packed.get(s).expect("state missing from packed table");
+                let decoded: Vec<Pt> = (0..levels)
+                    .map(|j| all[((pw >> (16 * j)) & 0xFFFF) as usize])
+                    .collect();
+                assert_eq!(&decoded, dw, "level {levels}: witness mismatch at {s:?}");
+            }
+        }
     }
 
     /// On a fixture with b^2 < |G|, the split halves hold fewer states than

@@ -13,11 +13,10 @@ fn next_prime(start: u64) -> u64 {
 }
 
 fn main() {
-    let t0 = std::time::Instant::now();
     let mut report = String::new();
     let mut hard_ok = true;
 
-    // ---- phase 1: prime-order curve at 2^32 (exact order counting) --------
+    // ---- phase 1: prime-order curve at P_EXP (BSGS order finding) ---------
     let t0 = std::time::Instant::now();
     let p_exp: u32 = std::env::var("P_EXP")
         .ok()
