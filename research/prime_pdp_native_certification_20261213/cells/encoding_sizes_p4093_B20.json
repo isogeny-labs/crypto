@@ -1,0 +1,7 @@
+{"schema":"pdp.encoding-size/v1","fixture":{"p":4093,"a":3493,"b":1541},"B":20,"target":[2415,3424],
+ "rows":[
+  {"mul":"sb","reduce":"div","vars":31434,"clauses":103860,"ratio_to_sb_div":1.0},
+  {"mul":"cs","reduce":"div","vars":26946,"clauses":88614,"ratio_to_sb_div":0.8532},
+  {"mul":"sb","reduce":"foldc","vars":20562,"clauses":68976,"ratio_to_sb_div":0.6641},
+  {"mul":"cs","reduce":"foldc","vars":16074,"clauses":53730,"ratio_to_sb_div":0.5173}
+ ]}

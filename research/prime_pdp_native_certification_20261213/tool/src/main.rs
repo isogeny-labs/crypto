@@ -124,6 +124,81 @@ fn main() {
                 fmt(&uns)
             );
         }
+        "witness" => {
+            // read a solver model and re-check the three points with exact arithmetic
+            let varsf = &a[2];
+            let modelf = &a[3];
+            let v: String = fs::read_to_string(varsf).expect("vars");
+            let m: String = fs::read_to_string(modelf).expect("model");
+            let num = |k: &str, after: usize| -> u64 {
+                let i = v.find(k).expect("key") + after;
+                let t: String = v[i..].chars().take_while(|c| c.is_ascii_digit()).collect();
+                t.parse().expect("num")
+            };
+            let p = num("\"p\":", 4);
+            let bound = num("\"B\":", 4);
+            let tgt: Vec<u64> = v[v.find("\"target\":[").expect("t") + 10..]
+                .split(']')
+                .next()
+                .expect("tt")
+                .split(',')
+                .map(|x| x.trim().parse().expect("tnum"))
+                .collect();
+            // the model: every "v " line's literals
+            let mut truth: std::collections::HashMap<i64, bool> = std::collections::HashMap::new();
+            for line in m.lines() {
+                if let Some(rest) = line.strip_prefix("v ") {
+                    for tok in rest.split_whitespace() {
+                        let l: i64 = tok.parse().unwrap_or(0);
+                        if l != 0 {
+                            truth.insert(l.abs(), l > 0);
+                        }
+                    }
+                }
+            }
+            let words = |key: &str| -> Vec<Vec<i64>> {
+                let start = v.find(key).expect("key") + key.len();
+                let seg = &v[start..];
+                let end = seg.find("]]").expect("end");
+                seg[..end]
+                    .split("],[")
+                    .map(|g| {
+                        g.trim_matches(|c| c == '[' || c == ']')
+                            .split(',')
+                            .map(|x| x.trim().parse::<i64>().expect("lit"))
+                            .collect()
+                    })
+                    .collect()
+            };
+            let xs = words("\"x\":[[");
+            let ys = words("\"y\":[[");
+            let read = |w: &Vec<i64>| -> u64 {
+                let mut acc = 0u64;
+                for (i, l) in w.iter().enumerate() {
+                    let b = *truth.get(&l.abs()).unwrap_or(&false);
+                    let b = if *l > 0 { b } else { !b };
+                    if b {
+                        acc |= 1 << i;
+                    }
+                }
+                acc
+            };
+            let curve = Curve { p, a: 3493 % p, b: 1541 % p };
+            let pts: Vec<(u64, u64)> =
+                (0..3).map(|i| (read(&xs[i]), read(&ys[i]))).collect();
+            let fb = curve.factor_base(bound);
+            let on_curve = pts.iter().all(|&q| curve.on_curve(q.0, q.1));
+            let in_fb = pts.iter().all(|q| fb.contains(q));
+            let ordered = pts[0].0 < pts[1].0 && pts[1].0 < pts[2].0;
+            let mut sum = curve.add_points(Some(pts[0]), Some(pts[1]));
+            sum = curve.add_points(sum, Some(pts[2]));
+            let hits = sum == Some((tgt[0], tgt[1]));
+            println!(
+                "{{\"points\":[[{},{}],[{},{}],[{},{}]],\"on_curve\":{on_curve},\"in_factor_base\":{in_fb},\"strictly_ordered\":{ordered},\"sums_to_target\":{hits},\"sum\":{}}}",
+                pts[0].0, pts[0].1, pts[1].0, pts[1].1, pts[2].0, pts[2].1,
+                match sum { Some(q) => format!("[{},{}]", q.0, q.1), None => "null".into() }
+            );
+        }
         "fieldcheck" => {
             // exhaustive circuit value gate: every (a, b) in F_p for one op
             let p = a[2].parse::<u64>().expect("p");
@@ -172,6 +247,15 @@ fn main() {
             let cell = Cell { curve, bound, target: (qx, qy), mul, reduce: red };
             let e = encode_cell(&cell);
             fs::write(out, e.cnf.to_dimacs()).expect("write cnf");
+            let fmt_w = |w: &Vec<i32>| {
+                w.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(",")
+            };
+            let vars = format!(
+                "{{\"p\":{p},\"B\":{bound},\"target\":[{qx},{qy}],\"x\":[[{}],[{}],[{}]],\"y\":[[{}],[{}],[{}]]}}",
+                fmt_w(&e.summand_x[0]), fmt_w(&e.summand_x[1]), fmt_w(&e.summand_x[2]),
+                fmt_w(&e.summand_y[0]), fmt_w(&e.summand_y[1]), fmt_w(&e.summand_y[2])
+            );
+            fs::write(format!("{out}.vars.json"), vars).expect("write vars");
             println!(
                 "{{\"p\":{p},\"B\":{bound},\"target\":[{qx},{qy}],\"mul\":\"{}\",\"reduce\":\"{}\",\"vars\":{},\"clauses\":{},\"fb\":{},\"out\":\"{out}\"}}",
                 a[8], a[9], e.nvars, e.nclauses, e.fb.len()

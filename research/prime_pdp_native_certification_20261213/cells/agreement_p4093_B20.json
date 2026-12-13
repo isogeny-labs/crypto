@@ -1,0 +1,21 @@
+{"schema":"pdp.census-agreement/v1",
+ "fixture":{"p":4093,"a":3493,"b":1541},"B":20,"mul":"cs","reduce":"foldc","cap_s":900,
+ "binary_sha256":"07c3928fca5ae3b9ed963bf7af1465dd9252f8402ad8a84dd687fdbc9d5de823",
+ "solver":"cadical 3.0.1 b887b6cdaa52d4fbf250b351c568e17b44a5f905b836a7c798a732e9eeb23865",
+ "cells":[
+  {"target":[2,1758],"census":"SAT","solver":"SATISFIABLE","agree":true},
+  {"target":[2,2335],"census":"SAT","solver":"SATISFIABLE","agree":true},
+  {"target":[4,1603],"census":"SAT","solver":"SATISFIABLE","agree":true},
+  {"target":[4,2490],"census":"SAT","solver":"SATISFIABLE","agree":true},
+  {"target":[9,763],"census":"SAT","solver":"SATISFIABLE","agree":true},
+  {"target":[9,3330],"census":"SAT","solver":"SATISFIABLE","agree":true},
+  {"target":[5,1985],"census":"UNSAT","solver":"UNSATISFIABLE","agree":true},
+  {"target":[5,2108],"census":"UNSAT","solver":"UNSATISFIABLE","agree":true},
+  {"target":[6,1512],"census":"UNSAT","solver":"UNSATISFIABLE","agree":true},
+  {"target":[6,2581],"census":"UNSAT","solver":"UNSATISFIABLE","agree":true},
+  {"target":[11,1084],"census":"UNSAT","solver":"UNSATISFIABLE","agree":true},
+  {"target":[11,3009],"census":"UNSAT","solver":"UNSATISFIABLE","agree":true}
+ ],
+ "agreement":"12 of 12",
+ "witness_recheck":{"target":[2,1758],"points":[[4,1603],[9,3330],[19,2148]],
+   "on_curve":true,"in_factor_base":true,"strictly_ordered":true,"sums_to_target":true}}
