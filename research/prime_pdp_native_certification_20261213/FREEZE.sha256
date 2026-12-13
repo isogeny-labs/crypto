@@ -1,4 +1,4 @@
 a5346248d1edf6de98ee0bd0b2260d49bacd8a65d1972e3e366d10ec11f38e52  PROTOCOL.md
 1e4a0da48108522b62d04b645956383823a1e4aafe8fd8017f88411a3fb6a666  NOTES_SETUP.md
-c5b86579147a4e3d0e805081e2fec52e71824e4abeeeffab3940c9213b892517  tool/src/main.rs
-7467e0f5ddbf7b6fe65cbc3a2d3ef041558d7bc692e941d50c36eac54fa31bcf  ../../src/cryptanalysis/pdp_cnf.rs
+f3f92f750042b3ccc68e87881318f5cd495507d005a8f77e42c425ee933d8693  tool/src/main.rs
+7467e0f5ddbf7b6fe65cbc3a2d3ef041558d7bc692e941d50c36eac54fa31bcf  tool/src/pdp_cnf.rs

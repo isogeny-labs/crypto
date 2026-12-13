@@ -1,8 +1,7 @@
 //! Study runner for the native prime-field PDP certification study.
-//! The encoder is the repository module, included by path so that this binary
-//! and `crypto::cryptanalysis::pdp_cnf` are the same source.
+//! The encoder lives beside this runner, in `pdp_cnf.rs`, so the study is
+//! self-contained and needs nothing from the repository's main crate.
 
-#[path = "../../../../src/cryptanalysis/pdp_cnf.rs"]
 mod pdp_cnf;
 
 use pdp_cnf::{census, encode_cell, eval_field_op, Cell, Curve, GateOutcome, Mul, Reduce};

@@ -28,8 +28,8 @@ the write-up as such.
 |---|---|
 | `PROTOCOL.md` | `a5346248d1edf6de98ee0bd0b2260d49bacd8a65d1972e3e366d10ec11f38e52` |
 | `NOTES_SETUP.md` | `1e4a0da48108522b62d04b645956383823a1e4aafe8fd8017f88411a3fb6a666` |
-| `tool/src/main.rs` | `c5b86579147a4e3d0e805081e2fec52e71824e4abeeeffab3940c9213b892517` |
-| `src/cryptanalysis/pdp_cnf.rs` | `7467e0f5ddbf7b6fe65cbc3a2d3ef041558d7bc692e941d50c36eac54fa31bcf` |
+| `tool/src/main.rs` | `c5b86579147a4e3d0e805081e2fec52e71824e4abeeeffab3940c9213b892517` at the freeze; see the note below |
+| `tool/src/pdp_cnf.rs` | `7467e0f5ddbf7b6fe65cbc3a2d3ef041558d7bc692e941d50c36eac54fa31bcf` |
 
 ## Binaries
 
@@ -41,3 +41,28 @@ the write-up as such.
 
 The solver and checker binaries live in this container's scratch space, not in the repository, so
 they are pinned by hash and by the provenance above rather than committed.
+
+## Post-freeze correction: where the encoder lives
+
+The encoder was first placed in the repository library as `src/cryptanalysis/pdp_cnf.rs`, with a
+binary entry in `Cargo.toml`, and the study's tool crate included it by path. That broke the
+`certificates` check: `scripts/verify_binary_transfer_source.mjs` pins a reviewed closure of source
+paths for the binary and odd transfer corpora, and that closure contains `Cargo.toml`, `Cargo.lock`,
+`src/lib.rs` and `src/cryptanalysis/mod.rs`. Adding a binary entry and registering a module changed
+two of those files, so the checked-in producer digests no longer matched the worktree.
+
+The encoder was therefore moved into the study's own crate as `tool/src/pdp_cnf.rs`, the library's
+module registry and `Cargo.toml` were restored byte-for-byte to `origin/main`, and the repository
+binary was removed. The alternative, regenerating those producer digests, was rejected: they pin
+another lane's provenance and are not this study's to rewrite.
+
+**The encoder's bytes did not change in the move.** Its sha256 is
+`7467e0f5ddbf7b6fe65cbc3a2d3ef041558d7bc692e941d50c36eac54fa31bcf` before and after, only its path
+differs, and `tool/src/main.rs` changed only in its module declaration and header comment. Re-emitting
+the two certified cells with the rebuilt binary gives byte-identical CNFs, sha256
+`740372a6ead1dcdd5d4b8bba4549739f601a0ec50052d5e129a315c137341656` for p = 4093 B = 20 and
+`b39511abae2b6a23c774cc256aac30f22132652d3735b37219f4797f23063c5d` for the B = 55 boundary cell, so
+every certificate recorded under `cells/` still binds to the CNF the solver and checker saw. The
+rebuilt binary hashes `4d82f3eafde20e601d3bcf485a924f19f1bde8aa8f0cc7e38e1cea35cc03e19e` against the
+`07c3928fca5ae3b9ed963bf7af1465dd9252f8402ad8a84dd687fdbc9d5de823` in the cell records, because the
+crate layout changed around identical source; the CNF identity above is what carries the binding.

@@ -114,6 +114,17 @@ Instrument valid, since P1 and P2 held. Under the frozen verdict rule the answer
 - The two boundary cells are the only non-vacuous cells at B = 55. Certifying every non-decomposable
   target at smaller widths, 3,273 of them at B = 20, was not attempted and is a named gap.
 
+## Where the code lives, and why
+
+The encoder sits in the study's own crate, `tool/src/pdp_cnf.rs`, not in the repository library. It
+was first placed in the library, which broke the `certificates` check: the reviewed source closure
+that pins the binary and odd transfer corpora's producer digests contains `Cargo.toml`,
+`Cargo.lock`, `src/lib.rs` and `src/cryptanalysis/mod.rs`, so registering a module and adding a
+binary entry invalidated digests belonging to another lane. Regenerating those digests was rejected
+as not this study's to rewrite. `FREEZE.md` records the move, and the encoder's bytes and the
+emitted CNFs are identical across it. Promoting the encoder into the library is left as an explicit
+follow-up for whoever also refreshes those producer digests.
+
 ## Reproduction
 
 ```
