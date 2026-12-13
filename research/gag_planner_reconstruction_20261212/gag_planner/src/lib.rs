@@ -210,6 +210,73 @@ pub fn plan(system: &System, topology: Topology) -> Presentation {
     }
 }
 
+/// Render one term in the shared msolve/Singular/Magma syntax of
+/// `examples/gb_cas_export.rs`: the coefficient is written unless it is 1
+/// and the term is not constant; factors are `name^exponent` joined by `*`,
+/// the exponent omitted when 1. Coefficients are written as they come --
+/// the fixtures carry them reduced mod p, and msolve reduces anyway.
+fn term_to_string(coefficient: u64, exponents: &[u32], variables: &[String]) -> String {
+    let mut out = String::new();
+    let mut first = true;
+    if coefficient != 1 || exponents.iter().all(|&k| k == 0) {
+        out.push_str(&coefficient.to_string());
+        first = false;
+    }
+    for (i, &k) in exponents.iter().enumerate() {
+        if k == 0 {
+            continue;
+        }
+        if !first {
+            out.push('*');
+        }
+        first = false;
+        out.push_str(variables.get(i).map(String::as_str).unwrap_or("x?"));
+        if k > 1 {
+            out.push_str(&format!("^{k}"));
+        }
+    }
+    out
+}
+
+/// Render one polynomial: its non-zero terms joined by `+`, or `0` when
+/// every coefficient is zero (the repo's shared-syntax convention).
+fn poly_to_string(poly: &[Term], variables: &[String]) -> String {
+    let mut s = String::new();
+    let mut any = false;
+    for t in poly {
+        if t.coefficient == 0 {
+            continue;
+        }
+        if any {
+            s.push('+');
+        }
+        s.push_str(&term_to_string(t.coefficient, &t.exponents, variables));
+        any = true;
+    }
+    if !any {
+        s.push('0');
+    }
+    s
+}
+
+/// The msolve input source of a system in the monolithic (incumbent) form:
+/// the variable names on the first line, the prime on the second, the
+/// polynomials comma-separated after. The chain and tree exporters arrive
+/// with the resultant-contraction increment (../PLAN.md); this is the arm
+/// the semantic bridge needs first -- the presented system must be solvable
+/// by the same external solver as the incumbent.
+pub fn msolve_source(system: &System) -> String {
+    let mut s = format!("{}\n{}\n", system.variables.join(","), system.p);
+    let polys: Vec<String> = system
+        .polynomials
+        .iter()
+        .map(|p| poly_to_string(p, &system.variables))
+        .collect();
+    s.push_str(&polys.join(",\n"));
+    s.push('\n');
+    s
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -303,5 +370,46 @@ mod tests {
         let b: SystemBundle = serde_json::from_str(json).unwrap();
         assert_eq!(b.schema, "split-graph/v1");
         assert!(b.systems.is_empty());
+    }
+
+    #[test]
+    fn the_term_syntax_matches_the_repo_shared_syntax() {
+        let vars = vec!["x".to_string(), "z".to_string()];
+        // Coefficient 1 with a non-constant term: no coefficient written.
+        assert_eq!(term_to_string(1, &[1, 0], &vars), "x");
+        // Constant term: the coefficient is always written.
+        assert_eq!(term_to_string(1, &[0, 0], &vars), "1");
+        assert_eq!(term_to_string(0, &[0, 0], &vars), "0");
+        // Exponent omitted when 1, written when > 1; factors joined by *.
+        assert_eq!(term_to_string(5, &[0, 2], &vars), "5*z^2");
+        assert_eq!(term_to_string(3, &[1, 1], &vars), "3*x*z");
+    }
+
+    #[test]
+    fn the_poly_renderer_skips_zero_terms_and_renames_none() {
+        let vars = vec!["x".to_string(), "z".to_string()];
+        let poly = vec![
+            Term { exponents: vec![1, 0], coefficient: 0 },
+            Term { exponents: vec![0, 1], coefficient: 7 },
+            Term { exponents: vec![1, 1], coefficient: 2 },
+        ];
+        assert_eq!(poly_to_string(&poly, &vars), "7*z+2*x*z");
+        let zero = vec![Term { exponents: vec![0, 0], coefficient: 0 }];
+        assert_eq!(poly_to_string(&zero, &vars), "0");
+    }
+
+    #[test]
+    fn the_msolve_source_has_the_repo_layout() {
+        let s = synthetic();
+        let src = msolve_source(&s);
+        let mut lines = src.lines();
+        assert_eq!(lines.next().unwrap(), "x,z,m");
+        assert_eq!(lines.next().unwrap(), "97");
+        // The polynomial lines are comma-separated after the header.
+        let rest: Vec<&str> = lines.collect();
+        assert!(!rest.is_empty());
+        assert!(rest.join("\n").ends_with('\n') || src.ends_with('\n'));
+        // The synthetic system's first polynomial is x (coefficient 1).
+        assert!(src.contains("x,z,m\n97\nx,"));
     }
 }
