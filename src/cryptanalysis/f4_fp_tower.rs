@@ -3807,14 +3807,14 @@ impl EchelonStore {
         }
     }
     /// Row `l`, as the reduce pass reads it.
-    fn row(&self, l: usize) -> &[u32] {
+    pub(crate) fn row(&self, l: usize) -> &[u32] {
         match self {
             EchelonStore::Ram(v) => &v[l],
             EchelonStore::Disk(d) => d.region.as_u32(d.offs[l] as usize, d.lens[l] as usize),
         }
     }
     /// Store the new pivot with lead `l` (its `nq - l` entries).
-    fn set_lead(&mut self, l: usize, vals: &[u32]) {
+    pub(crate) fn set_lead(&mut self, l: usize, vals: &[u32]) {
         match self {
             EchelonStore::Ram(v) => v[l] = vals.to_vec(),
             EchelonStore::Disk(d) => {
@@ -3827,7 +3827,7 @@ impl EchelonStore {
     /// Take the pivot with lead `l` out, as the step's consumer does once
     /// elimination ends; the row reads as empty afterwards, as `mem::take`
     /// left it resident.
-    fn take_lead(&mut self, l: usize) -> Vec<u32> {
+    pub(crate) fn take_lead(&mut self, l: usize) -> Vec<u32> {
         match self {
             EchelonStore::Ram(v) => std::mem::take(&mut v[l]),
             EchelonStore::Disk(d) => {
@@ -5830,7 +5830,15 @@ mod tests {
                 let (full, a) = run(false);
                 let (cut, b) = run(true);
                 assert_eq!(full.leads, cut.leads, "p = {p}, trial {trial}");
-                assert_eq!(full.rows, cut.rows, "p = {p}, trial {trial}");
+                // The echelon rows agree on every lead (rows exist only for
+                // leads; the stores are resident in this test).
+                for &l in &full.leads {
+                    assert_eq!(
+                        full.rows.row(l as usize),
+                        cut.rows.row(l as usize),
+                        "p = {p}, trial {trial}"
+                    );
+                }
                 assert_eq!(full.q_col, cut.q_col);
                 assert_eq!(
                     a.full_rank_after, b.full_rank_after,
