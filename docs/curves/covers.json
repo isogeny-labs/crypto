@@ -9425,6 +9425,45 @@
         "construction": "prime_quadratic_pullback_v1",
         "degree": 2,
         "f": [
+          "0x3",
+          "0x0",
+          "0x2",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "22a1cf24bed2b8e40fbe0b36c08b2a27f2fd073155b0de62a15ac3aef2a2a5a5",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp5-t0-22a1cf24",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
           "0x13",
           "0x0",
           "0x1",
@@ -9455,6 +9494,45 @@
       "model_sha256": "210d0c12cffaa73082130737ba428ff62710b87e156ad26f963af9532055ca95",
       "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
       "slug": "icv1-fp5-tm5-210d0c12",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x3",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "38b3dae60470dfd4d782076d08bf406bd1fcc924fda93b1e3a53bd67108bf398",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp5-tm9-38b3dae6",
       "status": "verified_over_declared_field",
       "subfield_descent": "not_applicable_no_proper_subfield",
       "subgroup_transfer": "not_tested"
@@ -12560,6 +12638,45 @@
           "scalar_mul_order": "[order]G == infinity verified on the target curve"
         }
       }
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x5",
+          "0x0",
+          "0x2",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "93f7290268d6346eb9de9397a17ece55c340e2c9f39e9b18162a0809d7d3c1f1",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp10-t19-93f72902",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
     },
     {
       "certificate": {
@@ -18156,6 +18273,45 @@
       "model_sha256": "0e549274f593c882d99a6d9fae335c59b3fc14dcfa340c0c51726949937e4b69",
       "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
       "slug": "icv1-fp13-t133-0e549274",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x5",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "0ee3a157c8590700431fd9c40ae76baf48ee80f8099649a739f048d9529dd276",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp13-t139-0ee3a157",
       "status": "verified_over_declared_field",
       "subfield_descent": "not_applicable_no_proper_subfield",
       "subgroup_transfer": "not_tested"
@@ -26068,6 +26224,88 @@
         "construction": "prime_quadratic_pullback_v1",
         "degree": 2,
         "f": [
+          "0x302e",
+          "0x0",
+          "0xa15d",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "fe825f6305bed3b9d34c06af8dc980b7fd56140114be251c5ebe80fa1f480d2c",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp16-tm234-fe825f63",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "tested_injective_odd_order",
+      "subgroup_transfer_evidence": {
+        "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+        "declared_subgroup": {
+          "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+          "generator": [
+            "0xcd5c",
+            "0x2577"
+          ],
+          "order": "8209",
+          "order_parity": "odd"
+        },
+        "family": "prime_quadratic_pullback_v1",
+        "field_admission": "strict",
+        "field_prime_evidence": {
+          "configured_bases": [
+            2,
+            325,
+            9375,
+            28178,
+            450775,
+            9780504,
+            1795265022
+          ],
+          "exclusive_upper_bound_decimal": "18446744073709551616",
+          "method": "deterministic_u64",
+          "status": "proved_u64",
+          "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+          "value_decimal": "65437"
+        },
+        "field_prime_premise": null,
+        "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+        "subgroup_transfer_status": {
+          "degree_inverse_mod_order": "4105",
+          "kind": "injective_if_exact_subgroup_order",
+          "order": "8209"
+        },
+        "witnesses": {
+          "pull_push_identity": true,
+          "pullback_nontrivial": true,
+          "push_pull_identity": true,
+          "scalar_mul_order": "[order]G == infinity verified on the target curve"
+        }
+      }
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
           "0x4c",
           "0x0",
           "0xffec",
@@ -26781,6 +27019,127 @@
       "model_sha256": "f7ba78cdc555f25269943159ade2bdfaf59cea7a4e08ef63e574a6ab1144d80b",
       "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
       "slug": "icv1-fp17-t433-f7ba78cd",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x28",
+          "0x0",
+          "0x1fffc",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "2ee3cb0a4c41062e55d96cdb662919bf0aebdb6719167c2c291a6649387f641f",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp17-t55-2ee3cb0a",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "tested_injective_odd_order",
+      "subgroup_transfer_evidence": {
+        "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+        "declared_subgroup": {
+          "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+          "generator": [
+            "0x1b062",
+            "0x35b8"
+          ],
+          "order": "3541",
+          "order_parity": "odd"
+        },
+        "family": "prime_quadratic_pullback_v1",
+        "field_admission": "strict",
+        "field_prime_evidence": {
+          "configured_bases": [
+            2,
+            325,
+            9375,
+            28178,
+            450775,
+            9780504,
+            1795265022
+          ],
+          "exclusive_upper_bound_decimal": "18446744073709551616",
+          "method": "deterministic_u64",
+          "status": "proved_u64",
+          "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+          "value_decimal": "131071"
+        },
+        "field_prime_premise": null,
+        "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+        "subgroup_transfer_status": {
+          "degree_inverse_mod_order": "1771",
+          "kind": "injective_if_exact_subgroup_order",
+          "order": "3541"
+        },
+        "witnesses": {
+          "pull_push_identity": true,
+          "pullback_nontrivial": true,
+          "push_pull_identity": true,
+          "scalar_mul_order": "[order]G == infinity verified on the target curve"
+        }
+      }
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x19",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "a3f1e2c88137217e5b4d1cf3d7ce2ed1da5ce28ad0a2f350ec6177e6c7cdee7e",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp17-tm29-a3f1e2c8",
       "status": "verified_over_declared_field",
       "subfield_descent": "not_applicable_no_proper_subfield",
       "subgroup_transfer": "not_tested"
@@ -27629,6 +27988,45 @@
         "construction": "prime_quadratic_pullback_v1",
         "degree": 2,
         "f": [
+          "0x22d3a",
+          "0x0",
+          "0x22f60",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "58b5d56aef378911eb6c8b50f63671c8a99d7656d85d0795ca8e77d9e36d71e4",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp18-tm695-58b5d56a",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
           "0x30892",
           "0x0",
           "0x127a3",
@@ -27865,6 +28263,127 @@
           "scalar_mul_order": "[order]G == infinity verified on the target curve"
         }
       }
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x8880",
+          "0x0",
+          "0x3f805",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "4d6146db7cd9043b01c09caf2d577d843d7fb8ed5f6dc4a2f0ed2d5160206d0d",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp18-tm962-4d6146db",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "tested_injective_odd_order",
+      "subgroup_transfer_evidence": {
+        "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+        "declared_subgroup": {
+          "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+          "generator": [
+            "0x19ac0",
+            "0x3758e"
+          ],
+          "order": "32887",
+          "order_parity": "odd"
+        },
+        "family": "prime_quadratic_pullback_v1",
+        "field_admission": "strict",
+        "field_prime_evidence": {
+          "configured_bases": [
+            2,
+            325,
+            9375,
+            28178,
+            450775,
+            9780504,
+            1795265022
+          ],
+          "exclusive_upper_bound_decimal": "18446744073709551616",
+          "method": "deterministic_u64",
+          "status": "proved_u64",
+          "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+          "value_decimal": "262133"
+        },
+        "field_prime_premise": null,
+        "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+        "subgroup_transfer_status": {
+          "degree_inverse_mod_order": "16444",
+          "kind": "injective_if_exact_subgroup_order",
+          "order": "32887"
+        },
+        "witnesses": {
+          "pull_push_identity": true,
+          "pullback_nontrivial": true,
+          "push_pull_identity": true,
+          "scalar_mul_order": "[order]G == infinity verified on the target curve"
+        }
+      }
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x8936",
+          "0x0",
+          "0x3f80a",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "887a2d24985e4051340a8d321932091ef9e1a260fe92600131e8de4fbfe4047c",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp18-tm962-887a2d24",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
     },
     {
       "certificate": {
@@ -28705,6 +29224,45 @@
       "model_sha256": "365a7ecd87729c645fef6c1073b163bc23de018b6c4b87d503ea27a6755e35ff",
       "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
       "slug": "icv1-fp19-t421-365a7ecd",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x9",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "c6571a59f73d3bf5240900a7593a077621bc3620bac02dc7451f8df21761ce53",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp19-tm81-c6571a59",
       "status": "verified_over_declared_field",
       "subfield_descent": "not_applicable_no_proper_subfield",
       "subgroup_transfer": "not_tested"
@@ -33420,6 +33978,88 @@
         "construction": "prime_quadratic_pullback_v1",
         "degree": 2,
         "f": [
+          "0x7f3b5",
+          "0x0",
+          "0xf8cf",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "6cb783d430cefd6b7cfaef8b4cf00b25398d50ab3b7ae349ea16902d376288d8",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp20-tm1050-6cb783d4",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "tested_injective_odd_order",
+      "subgroup_transfer_evidence": {
+        "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+        "declared_subgroup": {
+          "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+          "generator": [
+            "0xbdac8",
+            "0x44367"
+          ],
+          "order": "131203",
+          "order_parity": "odd"
+        },
+        "family": "prime_quadratic_pullback_v1",
+        "field_admission": "strict",
+        "field_prime_evidence": {
+          "configured_bases": [
+            2,
+            325,
+            9375,
+            28178,
+            450775,
+            9780504,
+            1795265022
+          ],
+          "exclusive_upper_bound_decimal": "18446744073709551616",
+          "method": "deterministic_u64",
+          "status": "proved_u64",
+          "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+          "value_decimal": "1048573"
+        },
+        "field_prime_premise": null,
+        "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+        "subgroup_transfer_status": {
+          "degree_inverse_mod_order": "65602",
+          "kind": "injective_if_exact_subgroup_order",
+          "order": "131203"
+        },
+        "witnesses": {
+          "pull_push_identity": true,
+          "pullback_nontrivial": true,
+          "push_pull_identity": true,
+          "scalar_mul_order": "[order]G == infinity verified on the target curve"
+        }
+      }
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
           "0x5ccef",
           "0x0",
           "0x93a64",
@@ -35804,6 +36444,45 @@
       "model_sha256": "967cbbde25e8dd6fad77ffc2f80a80d175de14d69ee7a9f5486ec932ecbd622a",
       "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
       "slug": "icv1-fp22-tm1504-967cbbde",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "not_tested"
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
+          "0x9c64a",
+          "0x0",
+          "0x1eeaaf",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "c4d7de6cf7b16e848fc821fc2aacc578cd63777bd2d9d989da4461c552b036fb",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp22-tm1595-c4d7de6c",
       "status": "verified_over_declared_field",
       "subfield_descent": "not_applicable_no_proper_subfield",
       "subgroup_transfer": "not_tested"
@@ -1124620,6 +1125299,88 @@
         "construction": "prime_quadratic_pullback_v1",
         "degree": 2,
         "f": [
+          "0x8f5f86e3",
+          "0x0",
+          "0x5ce5ed1e",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "genus": 2,
+        "h": [],
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "dlp_advantage": null,
+      "exists": true,
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "field_relation": "same_field",
+      "map_direction": "H -> E",
+      "minimal_degree": null,
+      "minimal_genus": null,
+      "model_sha256": "5fc177dbb01c321d783dd86cd034686d3b6d588a39ec65d43fe22403fa60a740",
+      "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+      "slug": "icv1-fp32-tm97885-5fc177db",
+      "status": "verified_over_declared_field",
+      "subfield_descent": "not_applicable_no_proper_subfield",
+      "subgroup_transfer": "tested_injective_odd_order",
+      "subgroup_transfer_evidence": {
+        "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+        "declared_subgroup": {
+          "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+          "generator": [
+            "0x7",
+            "0x10dc6132"
+          ],
+          "order": "4128558139",
+          "order_parity": "odd"
+        },
+        "family": "prime_quadratic_pullback_v1",
+        "field_admission": "strict",
+        "field_prime_evidence": {
+          "configured_bases": [
+            2,
+            325,
+            9375,
+            28178,
+            450775,
+            9780504,
+            1795265022
+          ],
+          "exclusive_upper_bound_decimal": "18446744073709551616",
+          "method": "deterministic_u64",
+          "status": "proved_u64",
+          "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+          "value_decimal": "4128460253"
+        },
+        "field_prime_premise": null,
+        "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+        "subgroup_transfer_status": {
+          "degree_inverse_mod_order": "2064279070",
+          "kind": "injective_if_exact_subgroup_order",
+          "order": "4128558139"
+        },
+        "witnesses": {
+          "pull_push_identity": true,
+          "pullback_nontrivial": true,
+          "push_pull_identity": true,
+          "scalar_mul_order": "[order]G == infinity verified on the target curve"
+        }
+      }
+    },
+    {
+      "certificate": {
+        "construction": "prime_quadratic_pullback_v1",
+        "degree": 2,
+        "f": [
           "0xe34d1881",
           "0x0",
           "0xec886a3d",
@@ -1285377,50 +1286138,7 @@
       "slug": "icv1-fp56-tm132906245-e876a6ea",
       "status": "verified_over_declared_field",
       "subfield_descent": "not_applicable_no_proper_subfield",
-      "subgroup_transfer": "tested_injective_odd_order",
-      "subgroup_transfer_evidence": {
-        "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
-        "declared_subgroup": {
-          "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
-          "generator": [
-            "0x3",
-            "0x1daf3b905eafec"
-          ],
-          "order": "71776123489156357",
-          "order_parity": "odd"
-        },
-        "family": "prime_quadratic_pullback_v1",
-        "field_admission": "strict",
-        "field_prime_evidence": {
-          "configured_bases": [
-            2,
-            325,
-            9375,
-            28178,
-            450775,
-            9780504,
-            1795265022
-          ],
-          "exclusive_upper_bound_decimal": "18446744073709551616",
-          "method": "deterministic_u64",
-          "status": "proved_u64",
-          "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
-          "value_decimal": "71776123356250111"
-        },
-        "field_prime_premise": null,
-        "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
-        "subgroup_transfer_status": {
-          "degree_inverse_mod_order": "35888061744578179",
-          "kind": "injective_if_exact_subgroup_order",
-          "order": "71776123489156357"
-        },
-        "witnesses": {
-          "pull_push_identity": true,
-          "pullback_nontrivial": true,
-          "push_pull_identity": true,
-          "scalar_mul_order": "[order]G == infinity verified on the target curve"
-        }
-      }
+      "subgroup_transfer": "not_tested"
     },
     {
       "certificate": {
@@ -1374802,12 +1375520,12 @@
   ],
   "generated_by": "cargo run --bin curve_cover_check --",
   "proof": "docs/curves/COVERS.md",
-  "registry_sha256": "4d05f2a381fac7f4e9a79ab2f42257410af0e4c62414498c973f9a381ab5c2f9",
+  "registry_sha256": "ecd8dc6d4820cdcfc4ea2e4b0e9f4ec22e979b45e76cef9b78f71d04562d2ce7",
   "schema_version": "curve-covers/v1",
   "scope": "same-field existence for the supplied elliptic model; executable subgroup-transfer injectivity testing for the prime-field quadratic-pullback family with a declared generator (strict or probable-field admission, recorded in subgroup_transfer_evidence); the subfield-descent axis is settled as not_applicable for prime fields (GF(p) has no proper subfield); no optimality or DLP-cost claim",
   "summary": {
     "invalid_input": 0,
     "unsupported": 0,
-    "verified": 33945
+    "verified": 33959
   }
 }

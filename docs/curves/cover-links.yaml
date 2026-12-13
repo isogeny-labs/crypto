@@ -137008,6 +137008,29 @@
         "schema_version": "hyperelliptic-model/v1"
       }
     },
+    "urn:hc-model:1:sha256:2bf1625b635e635a4de95aa0ecec80f4a986e32c016765f5e2f64c520ed7556f": {
+      "cover_id": "HC1G2h2bf1625b635e",
+      "cover_uid": "urn:hc-model:1:sha256:2bf1625b635e635a4de95aa0ecec80f4a986e32c016765f5e2f64c520ed7556f",
+      "record": {
+        "f": [
+          "0x302e",
+          "0x0",
+          "0xa15d",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-65437",
+          "p": "65437"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
     "urn:hc-model:1:sha256:2bf263fa6c61cf198fb1636ccac7088bcd84b1e2b7e821bb28ac1ca6e63705cb": {
       "cover_id": "HC1G2h2bf263fa6c61",
       "cover_uid": "urn:hc-model:1:sha256:2bf263fa6c61cf198fb1636ccac7088bcd84b1e2b7e821bb28ac1ca6e63705cb",
@@ -199158,6 +199181,29 @@
         "schema_version": "hyperelliptic-model/v1"
       }
     },
+    "urn:hc-model:1:sha256:40596a8d51aeab25f736d3bb91252927ddfc8db9dabdafd9b0ae6c2a10ef0eee": {
+      "cover_id": "HC1G2h40596a8d51ae",
+      "cover_uid": "urn:hc-model:1:sha256:40596a8d51aeab25f736d3bb91252927ddfc8db9dabdafd9b0ae6c2a10ef0eee",
+      "record": {
+        "f": [
+          "0x8880",
+          "0x0",
+          "0x3f805",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-262133",
+          "p": "262133"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
     "urn:hc-model:1:sha256:405a47c596f6aea269eab5730dfb6385ca75fcc4510d191f1204e4c1715eeb94": {
       "cover_id": "HC1G2h405a47c596f6",
       "cover_uid": "urn:hc-model:1:sha256:405a47c596f6aea269eab5730dfb6385ca75fcc4510d191f1204e4c1715eeb94",
@@ -233521,6 +233567,29 @@
         "schema_version": "hyperelliptic-model/v1"
       }
     },
+    "urn:hc-model:1:sha256:4bdc699dfb8c7c7f1fedc95cd2ccd8f4032771a57c2b6474b62105b5859b76e5": {
+      "cover_id": "HC1G2h4bdc699dfb8c",
+      "cover_uid": "urn:hc-model:1:sha256:4bdc699dfb8c7c7f1fedc95cd2ccd8f4032771a57c2b6474b62105b5859b76e5",
+      "record": {
+        "f": [
+          "0x9c64a",
+          "0x0",
+          "0x1eeaaf",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-2973031",
+          "p": "2973031"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
     "urn:hc-model:1:sha256:4bdf5800cad2100b06e06767d5d04268aac93f496c8c4f24a3740970da4b9e36": {
       "cover_id": "HC1G2h4bdf5800cad2",
       "cover_uid": "urn:hc-model:1:sha256:4bdf5800cad2100b06e06767d5d04268aac93f496c8c4f24a3740970da4b9e36",
@@ -236724,6 +236793,29 @@
         "field": {
           "label": "fp-42310123",
           "p": "42310123"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
+    "urn:hc-model:1:sha256:4cd2918deb16f5d8d0c823c1f0a132cdf50374c08db37dba3b5b927f58243944": {
+      "cover_id": "HC1G2h4cd2918deb16",
+      "cover_uid": "urn:hc-model:1:sha256:4cd2918deb16f5d8d0c823c1f0a132cdf50374c08db37dba3b5b927f58243944",
+      "record": {
+        "f": [
+          "0x5",
+          "0x0",
+          "0x2",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-769",
+          "p": "769"
         },
         "form": "v^2+h(u)*v=f(u)",
         "genus": 2,
@@ -269106,6 +269198,29 @@
         "field": {
           "label": "fp-14831569",
           "p": "14831569"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
+    "urn:hc-model:1:sha256:577a32c3bb7b58b5b5add1ee5dcfb3f23563a88b728146739069ea1f1fc35426": {
+      "cover_id": "HC1G2h577a32c3bb7b",
+      "cover_uid": "urn:hc-model:1:sha256:577a32c3bb7b58b5b5add1ee5dcfb3f23563a88b728146739069ea1f1fc35426",
+      "record": {
+        "f": [
+          "0x7f3b5",
+          "0x0",
+          "0xf8cf",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-1048573",
+          "p": "1048573"
         },
         "form": "v^2+h(u)*v=f(u)",
         "genus": 2,
@@ -323415,6 +323530,29 @@
         "schema_version": "hyperelliptic-model/v1"
       }
     },
+    "urn:hc-model:1:sha256:68b448564429cce01932a3c50b84c00f943b96c0c006038d36afb6cc308a1dbc": {
+      "cover_id": "HC1G2h68b448564429",
+      "cover_uid": "urn:hc-model:1:sha256:68b448564429cce01932a3c50b84c00f943b96c0c006038d36afb6cc308a1dbc",
+      "record": {
+        "f": [
+          "0x8936",
+          "0x0",
+          "0x3f80a",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-262133",
+          "p": "262133"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
     "urn:hc-model:1:sha256:68b6f0b9b76337b376d5fc103b2a38d0cc0dee5258e26d8d44e6d334815e87a9": {
       "cover_id": "HC1G2h68b6f0b9b763",
       "cover_uid": "urn:hc-model:1:sha256:68b6f0b9b76337b376d5fc103b2a38d0cc0dee5258e26d8d44e6d334815e87a9",
@@ -349563,6 +349701,29 @@
         "schema_version": "hyperelliptic-model/v1"
       }
     },
+    "urn:hc-model:1:sha256:70ccf574f5d1d82b6c51ddec5c45e2f66c91886d8fcd7f3df0ba13e8521a3322": {
+      "cover_id": "HC1G2h70ccf574f5d1",
+      "cover_uid": "urn:hc-model:1:sha256:70ccf574f5d1d82b6c51ddec5c45e2f66c91886d8fcd7f3df0ba13e8521a3322",
+      "record": {
+        "f": [
+          "0x9",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-524287",
+          "p": "524287"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
     "urn:hc-model:1:sha256:70ce52ae91c64fe32e83850d7e631e5c55c93130615a4d4994ac0e97c4acb62c": {
       "cover_id": "HC1G2h70ce52ae91c6",
       "cover_uid": "urn:hc-model:1:sha256:70ce52ae91c64fe32e83850d7e631e5c55c93130615a4d4994ac0e97c4acb62c",
@@ -362956,6 +363117,29 @@
         "field": {
           "label": "fp-9616627",
           "p": "9616627"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
+    "urn:hc-model:1:sha256:752bf2619cb505e9921da93ee6d2bd6118b5a7a2e55125c7637fa98501c54942": {
+      "cover_id": "HC1G2h752bf2619cb5",
+      "cover_uid": "urn:hc-model:1:sha256:752bf2619cb505e9921da93ee6d2bd6118b5a7a2e55125c7637fa98501c54942",
+      "record": {
+        "f": [
+          "0x5",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-8191",
+          "p": "8191"
         },
         "form": "v^2+h(u)*v=f(u)",
         "genus": 2,
@@ -394903,6 +395087,29 @@
         "field": {
           "label": "fp-38002051",
           "p": "38002051"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
+    "urn:hc-model:1:sha256:7f4bd2ee3b81d87b6afbbe0b16aa5823d2689141e1dde38e4c64ae30d3c1c0d9": {
+      "cover_id": "HC1G2h7f4bd2ee3b81",
+      "cover_uid": "urn:hc-model:1:sha256:7f4bd2ee3b81d87b6afbbe0b16aa5823d2689141e1dde38e4c64ae30d3c1c0d9",
+      "record": {
+        "f": [
+          "0x22d3a",
+          "0x0",
+          "0x22f60",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-249427",
+          "p": "249427"
         },
         "form": "v^2+h(u)*v=f(u)",
         "genus": 2,
@@ -440900,6 +441107,29 @@
         "schema_version": "hyperelliptic-model/v1"
       }
     },
+    "urn:hc-model:1:sha256:8d943d3b57f72e90e322d9286c63173c0d6cb4bc40e1738e49efe19393c99ce5": {
+      "cover_id": "HC1G2h8d943d3b57f7",
+      "cover_uid": "urn:hc-model:1:sha256:8d943d3b57f72e90e322d9286c63173c0d6cb4bc40e1738e49efe19393c99ce5",
+      "record": {
+        "f": [
+          "0x28",
+          "0x0",
+          "0x1fffc",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-131071",
+          "p": "131071"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
     "urn:hc-model:1:sha256:8d9810de4af21e0a476e964f56bc0cfc96f033899608d44a2317423f97820ee1": {
       "cover_id": "HC1G2h8d9810de4af2",
       "cover_uid": "urn:hc-model:1:sha256:8d9810de4af21e0a476e964f56bc0cfc96f033899608d44a2317423f97820ee1",
@@ -449030,6 +449260,29 @@
         "field": {
           "label": "fp-43047617",
           "p": "43047617"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
+    "urn:hc-model:1:sha256:90421a6a31022a9fa31fcbf50776fe455a95be437cbe3f46cadd456723158ab8": {
+      "cover_id": "HC1G2h90421a6a3102",
+      "cover_uid": "urn:hc-model:1:sha256:90421a6a31022a9fa31fcbf50776fe455a95be437cbe3f46cadd456723158ab8",
+      "record": {
+        "f": [
+          "0x8f5f86e3",
+          "0x0",
+          "0x5ce5ed1e",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-4128460253",
+          "p": "4128460253"
         },
         "form": "v^2+h(u)*v=f(u)",
         "genus": 2,
@@ -484875,6 +485128,29 @@
         "field": {
           "label": "fp-14137777",
           "p": "14137777"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
+    "urn:hc-model:1:sha256:9b9887809f8270604439209f8d08bd5633648e6948650935ac563327f4fb25db": {
+      "cover_id": "HC1G2h9b9887809f82",
+      "cover_uid": "urn:hc-model:1:sha256:9b9887809f8270604439209f8d08bd5633648e6948650935ac563327f4fb25db",
+      "record": {
+        "f": [
+          "0x3",
+          "0x0",
+          "0x2",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-31",
+          "p": "31"
         },
         "form": "v^2+h(u)*v=f(u)",
         "genus": 2,
@@ -597913,6 +598189,29 @@
         "schema_version": "hyperelliptic-model/v1"
       }
     },
+    "urn:hc-model:1:sha256:c018865ed207d18c0361ea6d52cf82c87f73f2f4bc24c4c7da9b9cf90667d854": {
+      "cover_id": "HC1G2hc018865ed207",
+      "cover_uid": "urn:hc-model:1:sha256:c018865ed207d18c0361ea6d52cf82c87f73f2f4bc24c4c7da9b9cf90667d854",
+      "record": {
+        "f": [
+          "0x3",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-31",
+          "p": "31"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
     "urn:hc-model:1:sha256:c0192f84bf917adc1366b3e510912ddd901f12aca1d3d40da297c39fe68b31aa": {
       "cover_id": "HC1G2hc0192f84bf91",
       "cover_uid": "urn:hc-model:1:sha256:c0192f84bf917adc1366b3e510912ddd901f12aca1d3d40da297c39fe68b31aa",
@@ -679964,6 +680263,29 @@
         "field": {
           "label": "fp-9429193",
           "p": "9429193"
+        },
+        "form": "v^2+h(u)*v=f(u)",
+        "genus": 2,
+        "h": [],
+        "schema_version": "hyperelliptic-model/v1"
+      }
+    },
+    "urn:hc-model:1:sha256:daf62a0e216a381dd5e33ef97b6324c694fd7786187b7da4f9b1aa76af42a766": {
+      "cover_id": "HC1G2hdaf62a0e216a",
+      "cover_uid": "urn:hc-model:1:sha256:daf62a0e216a381dd5e33ef97b6324c694fd7786187b7da4f9b1aa76af42a766",
+      "record": {
+        "f": [
+          "0x19",
+          "0x0",
+          "0x1",
+          "0x0",
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "field": {
+          "label": "fp-131071",
+          "p": "131071"
         },
         "form": "v^2+h(u)*v=f(u)",
         "genus": 2,
@@ -804844,6 +805166,25 @@
     {
       "cover_links": [
         {
+          "cover_uid": "urn:hc-model:1:sha256:9b9887809f8270604439209f8d08bd5633648e6948650935ac563327f4fb25db",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:5711ae22526e54ceb94ea9cf34cce00c0a3f67715c7d7e401546a2a0c491ca9a"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-31:0:32:2:unk:unk:r:22a1cf24bed2",
+        "slug": "icv1-fp5-t0-22a1cf24"
+      },
+      "model_json": "{\"a\":\"2\",\"b\":\"3\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
+      "model_sha256": "22a1cf24bed2b8e40fbe0b36c08b2a27f2fd073155b0de62a15ac3aef2a2a5a5",
+      "representations": [],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
           "cover_uid": "urn:hc-model:1:sha256:974e43750a1c47dcf2d698a0585e6f297f61f54d85f86cd256c144965954afb3",
           "direction": "H -> E",
           "map_uid": "urn:curve-cover-map:1:sha256:353be502f659691c32059a3ff696629a70aae488c0f88d748e906faffa28c73c"
@@ -804855,6 +805196,25 @@
       },
       "model_json": "{\"a\":\"1\",\"b\":\"19\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
       "model_sha256": "210d0c12cffaa73082130737ba428ff62710b87e156ad26f963af9532055ca95",
+      "representations": [],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:c018865ed207d18c0361ea6d52cf82c87f73f2f4bc24c4c7da9b9cf90667d854",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:6ec528d7d677b0f111c046d590dbb61e978f124061cff4151a84a176e11f4a6e"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-31:-9:41:1:unk:unk:r:38b3dae60470",
+        "slug": "icv1-fp5-tm9-38b3dae6"
+      },
+      "model_json": "{\"a\":\"1\",\"b\":\"3\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
+      "model_sha256": "38b3dae60470dfd4d782076d08bf406bd1fcc924fda93b1e3a53bd67108bf398",
       "representations": [],
       "standard_names": [],
       "standards_provenance": null,
@@ -806533,6 +806893,25 @@
           }
         }
       ],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:4cd2918deb16f5d8d0c823c1f0a132cdf50374c08db37dba3b5b927f58243944",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:c0758a41c206408186583e12c722c30b034c03e691df761d559e221e2828d08c"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-769:19:751:150:unk:unk:r:93f7290268d6",
+        "slug": "icv1-fp10-t19-93f72902"
+      },
+      "model_json": "{\"a\":\"2\",\"b\":\"5\",\"field\":\"fp-769\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"769\",\"v\":\"1\"}",
+      "model_sha256": "93f7290268d6346eb9de9397a17ece55c340e2c9f39e9b18162a0809d7d3c1f1",
+      "representations": [],
       "standard_names": [],
       "standards_provenance": null,
       "status": "verified_over_declared_field"
@@ -809567,6 +809946,25 @@
       },
       "model_json": "{\"a\":\"5238\",\"b\":\"6295\",\"field\":\"fp-8191\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"8191\",\"v\":\"1\"}",
       "model_sha256": "0e549274f593c882d99a6d9fae335c59b3fc14dcfa340c0c51726949937e4b69",
+      "representations": [],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:752bf2619cb505e9921da93ee6d2bd6118b5a7a2e55125c7637fa98501c54942",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:4f5672fc5d6126f982f70cfe31f634d6f413fd01438ef694ababc4f79714a868"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-8191:139:8053:7405:unk:unk:r:0ee3a157c859",
+        "slug": "icv1-fp13-t139-0ee3a157"
+      },
+      "model_json": "{\"a\":\"1\",\"b\":\"5\",\"field\":\"fp-8191\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"8191\",\"v\":\"1\"}",
+      "model_sha256": "0ee3a157c8590700431fd9c40ae76baf48ee80f8099649a739f048d9529dd276",
       "representations": [],
       "standard_names": [],
       "standards_provenance": null,
@@ -813664,6 +814062,57 @@
     {
       "cover_links": [
         {
+          "cover_uid": "urn:hc-model:1:sha256:2bf1625b635e635a4de95aa0ecec80f4a986e32c016765f5e2f64c520ed7556f",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:2edf87d89813dc6d67105820bda96a1c6022aa99b18b804793a6571cf48f7e3e"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-65437:-234:65672:26117:unk:unk:r:fe825f6305be",
+        "slug": "icv1-fp16-tm234-fe825f63"
+      },
+      "model_json": "{\"a\":\"41309\",\"b\":\"12334\",\"field\":\"fp-65437\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"65437\",\"v\":\"1\"}",
+      "model_sha256": "fe825f6305bed3b9d34c06af8dc980b7fd56140114be251c5ebe80fa1f480d2c",
+      "representations": [
+        {
+          "curve": {
+            "coefficients": [
+              0,
+              0,
+              0,
+              41309,
+              12334
+            ],
+            "cofactor": 8,
+            "generator": [
+              "0xcd5c",
+              "0x2577"
+            ],
+            "model": "short Weierstrass",
+            "subgroup_order": "8209",
+            "target_group": "prime-order subgroup"
+          },
+          "curve_uid": "urn:ec-record:1:sha256:037d94199995afa1c10321ac6067a3eeb4a892503cdeb7331d6b2a6444b39073",
+          "ec1": "EC1P16Cfph037d94199995",
+          "field": {
+            "characteristic": 65437,
+            "degree": 1,
+            "element_encoding": "hex integer modulo the characteristic",
+            "representation": "prime"
+          },
+          "subgroup_transport": {
+            "evidence_ref": null,
+            "status": "not_tested"
+          }
+        }
+      ],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
           "cover_uid": "urn:hc-model:1:sha256:7870b795d88c30015d5f5dbc8e16a70a42374c4adfe31e93d9f71622a2735dff",
           "direction": "H -> E",
           "map_uid": "urn:curve-cover-map:1:sha256:6f3e41943f3c07779645db6f843f3517c34fed7e8481da3636484b48a08a334b"
@@ -814063,6 +814512,76 @@
       },
       "model_json": "{\"a\":\"131068\",\"b\":\"38\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
       "model_sha256": "f7ba78cdc555f25269943159ade2bdfaf59cea7a4e08ef63e574a6ab1144d80b",
+      "representations": [],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:8d943d3b57f72e90e322d9286c63173c0d6cb4bc40e1738e49efe19393c99ce5",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:46832d4a9aebe2fc9b5c8938ded6481fe748433ff43c90a60ee493945f0c351d"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-131071:55:131017:44343:unk:unk:r:2ee3cb0a4c41",
+        "slug": "icv1-fp17-t55-2ee3cb0a"
+      },
+      "model_json": "{\"a\":\"131068\",\"b\":\"40\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
+      "model_sha256": "2ee3cb0a4c41062e55d96cdb662919bf0aebdb6719167c2c291a6649387f641f",
+      "representations": [
+        {
+          "curve": {
+            "coefficients": [
+              0,
+              0,
+              0,
+              131068,
+              40
+            ],
+            "cofactor": 37,
+            "generator": [
+              "0x1b062",
+              "0x35b8"
+            ],
+            "model": "short Weierstrass",
+            "subgroup_order": "3541",
+            "target_group": "prime-order subgroup"
+          },
+          "curve_uid": "urn:ec-record:1:sha256:f2d342896922d760c2ec0b55980ac2b2b6f5e195d0164ca9b0c09e71c29e993e",
+          "ec1": "EC1P17Cfphf2d342896922",
+          "field": {
+            "characteristic": 131071,
+            "degree": 1,
+            "element_encoding": "hex integer modulo the characteristic",
+            "representation": "prime"
+          },
+          "subgroup_transport": {
+            "evidence_ref": null,
+            "status": "not_tested"
+          }
+        }
+      ],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:daf62a0e216a381dd5e33ef97b6324c694fd7786187b7da4f9b1aa76af42a766",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:bfde93b856e7b340e51b703ef60683ea585220b59605c4116a71711f96657350"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-131071:-29:131101:117187:unk:unk:r:a3f1e2c88137",
+        "slug": "icv1-fp17-tm29-a3f1e2c8"
+      },
+      "model_json": "{\"a\":\"1\",\"b\":\"25\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
+      "model_sha256": "a3f1e2c88137217e5b4d1cf3d7ce2ed1da5ce28ad0a2f350ec6177e6c7cdee7e",
       "representations": [],
       "standard_names": [],
       "standards_provenance": null,
@@ -814535,6 +815054,25 @@
     {
       "cover_links": [
         {
+          "cover_uid": "urn:hc-model:1:sha256:7f4bd2ee3b81d87b6afbbe0b16aa5823d2689141e1dde38e4c64ae30d3c1c0d9",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:947fd1310bc8e9910c4f687e606c4002eb918d92bd48cad64e2432cbe38f59b4"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-249427:-695:250123:224738:unk:unk:r:58b5d56aef37",
+        "slug": "icv1-fp18-tm695-58b5d56a"
+      },
+      "model_json": "{\"a\":\"143200\",\"b\":\"142650\",\"field\":\"fp-249427\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"249427\",\"v\":\"1\"}",
+      "model_sha256": "58b5d56aef378911eb6c8b50f63671c8a99d7656d85d0795ca8e77d9e36d71e4",
+      "representations": [],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
           "cover_uid": "urn:hc-model:1:sha256:852cda8fd0e858ac8f4fe4fb7f0f1b4d6ee9a4df2cdac285c4b40ae573f5dae4",
           "direction": "H -> E",
           "map_uid": "urn:curve-cover-map:1:sha256:978052a7b57e1e0e5948fa47eea904153ed624359d1d649f0245590e477ca9a5"
@@ -814668,6 +815206,76 @@
           }
         }
       ],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:40596a8d51aeab25f736d3bb91252927ddfc8db9dabdafd9b0ae6c2a10ef0eee",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:38290840d82fd8bbbf522f7a77e6d7a4ec3ba883a22f939a8cd061616a3a8511"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-262133:-962:263096:261226:unk:unk:r:4d6146db7cd9",
+        "slug": "icv1-fp18-tm962-4d6146db"
+      },
+      "model_json": "{\"a\":\"260101\",\"b\":\"34944\",\"field\":\"fp-262133\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"262133\",\"v\":\"1\"}",
+      "model_sha256": "4d6146db7cd9043b01c09caf2d577d843d7fb8ed5f6dc4a2f0ed2d5160206d0d",
+      "representations": [
+        {
+          "curve": {
+            "coefficients": [
+              0,
+              0,
+              0,
+              260101,
+              34944
+            ],
+            "cofactor": 8,
+            "generator": [
+              "0x19ac0",
+              "0x3758e"
+            ],
+            "model": "short Weierstrass",
+            "subgroup_order": "32887",
+            "target_group": "prime-order subgroup"
+          },
+          "curve_uid": "urn:ec-record:1:sha256:4c9c339ec034618e8c5b1cc40b26539dac83db7ef20cdce33dcb7fa2ad2fd74e",
+          "ec1": "EC1P18Cfph4c9c339ec034",
+          "field": {
+            "characteristic": 262133,
+            "degree": 1,
+            "element_encoding": "hex integer modulo the characteristic",
+            "representation": "prime"
+          },
+          "subgroup_transport": {
+            "evidence_ref": null,
+            "status": "not_tested"
+          }
+        }
+      ],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:68b448564429cce01932a3c50b84c00f943b96c0c006038d36afb6cc308a1dbc",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:744a72d656cf028edcc00cbd61cb35f5302127c1773dff50dc6f7b3463aa54e2"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-262133:-962:263096:161282:unk:unk:r:887a2d24985e",
+        "slug": "icv1-fp18-tm962-887a2d24"
+      },
+      "model_json": "{\"a\":\"260106\",\"b\":\"35126\",\"field\":\"fp-262133\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"262133\",\"v\":\"1\"}",
+      "model_sha256": "887a2d24985e4051340a8d321932091ef9e1a260fe92600131e8de4fbfe4047c",
+      "representations": [],
       "standard_names": [],
       "standards_provenance": null,
       "status": "verified_over_declared_field"
@@ -815144,6 +815752,25 @@
       },
       "model_json": "{\"a\":\"524284\",\"b\":\"8\",\"field\":\"fp-524287\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"524287\",\"v\":\"1\"}",
       "model_sha256": "365a7ecd87729c645fef6c1073b163bc23de018b6c4b87d503ea27a6755e35ff",
+      "representations": [],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:70ccf574f5d1d82b6c51ddec5c45e2f66c91886d8fcd7f3df0ba13e8521a3322",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:c9756a4a580a207277d1c270e21292bb30a5da4de385c6f54fe14d0154d02bb5"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-524287:-81:524369:161764:unk:unk:r:c6571a59f73d",
+        "slug": "icv1-fp19-tm81-c6571a59"
+      },
+      "model_json": "{\"a\":\"1\",\"b\":\"9\",\"field\":\"fp-524287\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"524287\",\"v\":\"1\"}",
+      "model_sha256": "c6571a59f73d3bf5240900a7593a077621bc3620bac02dc7451f8df21761ce53",
       "representations": [],
       "standard_names": [],
       "standards_provenance": null,
@@ -817732,6 +818359,57 @@
     {
       "cover_links": [
         {
+          "cover_uid": "urn:hc-model:1:sha256:577a32c3bb7b58b5b5add1ee5dcfb3f23563a88b728146739069ea1f1fc35426",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:145269a8c92ebcf75490a2a72d5025002ad9504b71ffa4a6d6319c3dca7c985c"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-1048573:-1050:1049624:498925:unk:unk:r:6cb783d430ce",
+        "slug": "icv1-fp20-tm1050-6cb783d4"
+      },
+      "model_json": "{\"a\":\"63695\",\"b\":\"521141\",\"field\":\"fp-1048573\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"1048573\",\"v\":\"1\"}",
+      "model_sha256": "6cb783d430cefd6b7cfaef8b4cf00b25398d50ab3b7ae349ea16902d376288d8",
+      "representations": [
+        {
+          "curve": {
+            "coefficients": [
+              0,
+              0,
+              0,
+              63695,
+              521141
+            ],
+            "cofactor": 8,
+            "generator": [
+              "0xbdac8",
+              "0x44367"
+            ],
+            "model": "short Weierstrass",
+            "subgroup_order": "131203",
+            "target_group": "prime-order subgroup"
+          },
+          "curve_uid": "urn:ec-record:1:sha256:d742f95d9583e22650f8cc4025ef1b5901a5b569a5ddc1af65ef98484d1a6070",
+          "ec1": "EC1P20Cfphd742f95d9583",
+          "field": {
+            "characteristic": 1048573,
+            "degree": 1,
+            "element_encoding": "hex integer modulo the characteristic",
+            "representation": "prime"
+          },
+          "subgroup_transport": {
+            "evidence_ref": null,
+            "status": "not_tested"
+          }
+        }
+      ],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
           "cover_uid": "urn:hc-model:1:sha256:266d76cee0546f199aa3f9dada963e49abc625505160a80ada8ebf21613da83f",
           "direction": "H -> E",
           "map_uid": "urn:curve-cover-map:1:sha256:d01b3648db628a22deee838f7d5cb0254ffc72e70e19180f28af024e44d75bc4"
@@ -819144,6 +819822,25 @@
       },
       "model_json": "{\"a\":\"670721\",\"b\":\"621666\",\"field\":\"fp-2933143\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"2933143\",\"v\":\"1\"}",
       "model_sha256": "967cbbde25e8dd6fad77ffc2f80a80d175de14d69ee7a9f5486ec932ecbd622a",
+      "representations": [],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
+          "cover_uid": "urn:hc-model:1:sha256:4bdc699dfb8c7c7f1fedc95cd2ccd8f4032771a57c2b6474b62105b5859b76e5",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:8722308f55d5d4f480fac85a00479c3599476f0bb6e68bc0a8b1d1d87ab7af94"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-2973031:-1595:2974627:1590466:unk:unk:r:c4d7de6cf7b1",
+        "slug": "icv1-fp22-tm1595-c4d7de6c"
+      },
+      "model_json": "{\"a\":\"2026159\",\"b\":\"640586\",\"field\":\"fp-2973031\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"2973031\",\"v\":\"1\"}",
+      "model_sha256": "c4d7de6cf7b16e848fc821fc2aacc578cd63777bd2d9d989da4461c552b036fb",
       "representations": [],
       "standard_names": [],
       "standards_provenance": null,
@@ -1353166,6 +1353863,57 @@
     {
       "cover_links": [
         {
+          "cover_uid": "urn:hc-model:1:sha256:90421a6a31022a9fa31fcbf50776fe455a95be437cbe3f46cadd456723158ab8",
+          "direction": "H -> E",
+          "map_uid": "urn:curve-cover-map:1:sha256:b99995d8341c781ae72da659cd751e25fc05d31a1cbb9feae58989470cccda44"
+        }
+      ],
+      "icv1_identity": {
+        "full": "ICV1:fp-4128460253:-97885:4128558139:3949621593:unk:unk:r:5fc177dbb01c",
+        "slug": "icv1-fp32-tm97885-5fc177db"
+      },
+      "model_json": "{\"a\":\"1558572318\",\"b\":\"2405402339\",\"field\":\"fp-4128460253\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"4128460253\",\"v\":\"1\"}",
+      "model_sha256": "5fc177dbb01c321d783dd86cd034686d3b6d588a39ec65d43fe22403fa60a740",
+      "representations": [
+        {
+          "curve": {
+            "coefficients": [
+              0,
+              0,
+              0,
+              1558572318,
+              2405402339
+            ],
+            "cofactor": 1,
+            "generator": [
+              "0x7",
+              "0x10dc6132"
+            ],
+            "model": "short Weierstrass",
+            "subgroup_order": "4128558139",
+            "target_group": "prime-order subgroup"
+          },
+          "curve_uid": "urn:ec-record:1:sha256:3d603d4bd69c06328dd36be0c2312646402c5c7ffa431359357896c15f49ce25",
+          "ec1": "EC1P32Cfph3d603d4bd69c",
+          "field": {
+            "characteristic": 4128460253,
+            "degree": 1,
+            "element_encoding": "hex integer modulo the characteristic",
+            "representation": "prime"
+          },
+          "subgroup_transport": {
+            "evidence_ref": null,
+            "status": "not_tested"
+          }
+        }
+      ],
+      "standard_names": [],
+      "standards_provenance": null,
+      "status": "verified_over_declared_field"
+    },
+    {
+      "cover_links": [
+        {
           "cover_uid": "urn:hc-model:1:sha256:77e2b0a90a124e2b77fe2300bfe987c9b37c692b567b2d9b2b979fce3e68d880",
           "direction": "H -> E",
           "map_uid": "urn:curve-cover-map:1:sha256:fb39c8f7936fd65bb1690c612700cff8034257b35a13877474ba3e1901c52c2a"
@@ -1435590,39 +1436338,7 @@
       },
       "model_json": "{\"a\":\"71776123356250108\",\"b\":\"11246936090499842\",\"field\":\"fp-71776123356250111\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"71776123356250111\",\"v\":\"1\"}",
       "model_sha256": "e876a6ea11f2a373e78da2ae2abe47e3ec269ea132cdfe05d6b9ccf7a151e2e0",
-      "representations": [
-        {
-          "curve": {
-            "coefficients": [
-              0,
-              0,
-              0,
-              71776123356250108,
-              11246936090499842
-            ],
-            "cofactor": 1,
-            "generator": [
-              "0x3",
-              "0x1daf3b905eafec"
-            ],
-            "model": "short Weierstrass",
-            "subgroup_order": "71776123489156357",
-            "target_group": "prime-order subgroup"
-          },
-          "curve_uid": "urn:ec-record:1:sha256:89d1f28a8527f4709853f99bf350944571bc333dfb4a726fc254f9034079b5d9",
-          "ec1": "EC1P56Cfph89d1f28a8527",
-          "field": {
-            "characteristic": 71776123356250111,
-            "degree": 1,
-            "element_encoding": "hex integer modulo the characteristic",
-            "representation": "prime"
-          },
-          "subgroup_transport": {
-            "evidence_ref": null,
-            "status": "not_tested"
-          }
-        }
-      ],
+      "representations": [],
       "standard_names": [],
       "standards_provenance": null,
       "status": "verified_over_declared_field"
@@ -1556407,6 +1557123,32 @@
       },
       "verification_status": "verified_over_declared_field"
     },
+    "urn:curve-cover-map:1:sha256:145269a8c92ebcf75490a2a72d5025002ad9504b71ffa4a6d6319c3dca7c985c": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h145269a8c92e",
+      "map_uid": "urn:curve-cover-map:1:sha256:145269a8c92ebcf75490a2a72d5025002ad9504b71ffa4a6d6319c3dca7c985c",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:577a32c3bb7b58b5b5add1ee5dcfb3f23563a88b728146739069ea1f1fc35426",
+        "target_model_json": "{\"a\":\"63695\",\"b\":\"521141\",\"field\":\"fp-1048573\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"1048573\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "6cb783d430cefd6b7cfaef8b4cf00b25398d50ab3b7ae349ea16902d376288d8",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
     "urn:curve-cover-map:1:sha256:145359e026d73be90a99eeaf8fa40990b65d68cdd06426736f2e5d8d3b46a1eb": {
       "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
       "map_id": "CV1D2h145359e026d7",
@@ -1643671,6 +1644413,32 @@
       },
       "verification_status": "verified_over_declared_field"
     },
+    "urn:curve-cover-map:1:sha256:2edf87d89813dc6d67105820bda96a1c6022aa99b18b804793a6571cf48f7e3e": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h2edf87d89813",
+      "map_uid": "urn:curve-cover-map:1:sha256:2edf87d89813dc6d67105820bda96a1c6022aa99b18b804793a6571cf48f7e3e",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:2bf1625b635e635a4de95aa0ecec80f4a986e32c016765f5e2f64c520ed7556f",
+        "target_model_json": "{\"a\":\"41309\",\"b\":\"12334\",\"field\":\"fp-65437\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"65437\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "fe825f6305bed3b9d34c06af8dc980b7fd56140114be251c5ebe80fa1f480d2c",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
     "urn:curve-cover-map:1:sha256:2edfb254101e2fc93679c8abcdb65391884b352242db8044015c06f40f250884": {
       "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
       "map_id": "CV1D2h2edfb254101e",
@@ -1676523,6 +1677291,32 @@
         "target_model_json": "{\"a\":\"27899349\",\"b\":\"7227677\",\"field\":\"fp-42310123\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"42310123\",\"v\":\"1\"}",
         "target_model_map": null,
         "target_model_sha256": "9a78a6b57333c8367f4d0789ba208aaf65112dcc94798073843431f956fcb5ca",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
+    "urn:curve-cover-map:1:sha256:38290840d82fd8bbbf522f7a77e6d7a4ec3ba883a22f939a8cd061616a3a8511": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h38290840d82f",
+      "map_uid": "urn:curve-cover-map:1:sha256:38290840d82fd8bbbf522f7a77e6d7a4ec3ba883a22f939a8cd061616a3a8511",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:40596a8d51aeab25f736d3bb91252927ddfc8db9dabdafd9b0ae6c2a10ef0eee",
+        "target_model_json": "{\"a\":\"260101\",\"b\":\"34944\",\"field\":\"fp-262133\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"262133\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "4d6146db7cd9043b01c09caf2d577d843d7fb8ed5f6dc4a2f0ed2d5160206d0d",
         "x": [
           "0x0",
           "0x0",
@@ -1726409,6 +1727203,32 @@
       },
       "verification_status": "verified_over_declared_field"
     },
+    "urn:curve-cover-map:1:sha256:46832d4a9aebe2fc9b5c8938ded6481fe748433ff43c90a60ee493945f0c351d": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h46832d4a9aeb",
+      "map_uid": "urn:curve-cover-map:1:sha256:46832d4a9aebe2fc9b5c8938ded6481fe748433ff43c90a60ee493945f0c351d",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:8d943d3b57f72e90e322d9286c63173c0d6cb4bc40e1738e49efe19393c99ce5",
+        "target_model_json": "{\"a\":\"131068\",\"b\":\"40\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "2ee3cb0a4c41062e55d96cdb662919bf0aebdb6719167c2c291a6649387f641f",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
     "urn:curve-cover-map:1:sha256:4684d2276f4bde9c66405c3757c5ee6749e56513f03f377c6812a94de8fc8953": {
       "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
       "map_id": "CV1D2h4684d2276f4b",
@@ -1755799,6 +1756619,32 @@
       },
       "verification_status": "verified_over_declared_field"
     },
+    "urn:curve-cover-map:1:sha256:4f5672fc5d6126f982f70cfe31f634d6f413fd01438ef694ababc4f79714a868": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h4f5672fc5d61",
+      "map_uid": "urn:curve-cover-map:1:sha256:4f5672fc5d6126f982f70cfe31f634d6f413fd01438ef694ababc4f79714a868",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:752bf2619cb505e9921da93ee6d2bd6118b5a7a2e55125c7637fa98501c54942",
+        "target_model_json": "{\"a\":\"1\",\"b\":\"5\",\"field\":\"fp-8191\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"8191\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "0ee3a157c8590700431fd9c40ae76baf48ee80f8099649a739f048d9529dd276",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
     "urn:curve-cover-map:1:sha256:4f5e9dd207ba50441c66dbeabac25e029128c665868644ca44b9ce94af0d4217": {
       "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
       "map_id": "CV1D2h4f5e9dd207ba",
@@ -1782453,6 +1783299,32 @@
         "target_model_json": "{\"a\":\"21657809\",\"b\":\"20543433\",\"field\":\"fp-38002051\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"38002051\",\"v\":\"1\"}",
         "target_model_map": null,
         "target_model_sha256": "0e2d66296d0dc762ec84033d93eba10d5a28438d007374b87720aeb4a7ce93ce",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
+    "urn:curve-cover-map:1:sha256:5711ae22526e54ceb94ea9cf34cce00c0a3f67715c7d7e401546a2a0c491ca9a": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h5711ae22526e",
+      "map_uid": "urn:curve-cover-map:1:sha256:5711ae22526e54ceb94ea9cf34cce00c0a3f67715c7d7e401546a2a0c491ca9a",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:9b9887809f8270604439209f8d08bd5633648e6948650935ac563327f4fb25db",
+        "target_model_json": "{\"a\":\"2\",\"b\":\"3\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "22a1cf24bed2b8e40fbe0b36c08b2a27f2fd073155b0de62a15ac3aef2a2a5a5",
         "x": [
           "0x0",
           "0x0",
@@ -1864657,6 +1865529,32 @@
       },
       "verification_status": "verified_over_declared_field"
     },
+    "urn:curve-cover-map:1:sha256:6ec528d7d677b0f111c046d590dbb61e978f124061cff4151a84a176e11f4a6e": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h6ec528d7d677",
+      "map_uid": "urn:curve-cover-map:1:sha256:6ec528d7d677b0f111c046d590dbb61e978f124061cff4151a84a176e11f4a6e",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:c018865ed207d18c0361ea6d52cf82c87f73f2f4bc24c4c7da9b9cf90667d854",
+        "target_model_json": "{\"a\":\"1\",\"b\":\"3\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "38b3dae60470dfd4d782076d08bf406bd1fcc924fda93b1e3a53bd67108bf398",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
     "urn:curve-cover-map:1:sha256:6ec6012dd01ac093f8df786f900465c7c9536c6c5b841e4b1f10b490698b23d0": {
       "field_check": "20_fixed_base_probable_prime_screen of p, whose primality remains an input assumption; irreducibility of the modulus over GF(p) proved by Rabin",
       "map_id": "CV1D2h6ec6012dd01a",
@@ -1882783,6 +1883681,32 @@
         "target_model_json": "{\"a\":\"6717154\",\"b\":\"2683767\",\"field\":\"fp-10730249\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"10730249\",\"v\":\"1\"}",
         "target_model_map": null,
         "target_model_sha256": "09a4e5f47fe1fb50c53082b6a161aa0eb24782f7ad1292edc418876b3e8593c3",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
+    "urn:curve-cover-map:1:sha256:744a72d656cf028edcc00cbd61cb35f5302127c1773dff50dc6f7b3463aa54e2": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h744a72d656cf",
+      "map_uid": "urn:curve-cover-map:1:sha256:744a72d656cf028edcc00cbd61cb35f5302127c1773dff50dc6f7b3463aa54e2",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:68b448564429cce01932a3c50b84c00f943b96c0c006038d36afb6cc308a1dbc",
+        "target_model_json": "{\"a\":\"260106\",\"b\":\"35126\",\"field\":\"fp-262133\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"262133\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "887a2d24985e4051340a8d321932091ef9e1a260fe92600131e8de4fbfe4047c",
         "x": [
           "0x0",
           "0x0",
@@ -1949203,6 +1950127,32 @@
       },
       "verification_status": "verified_over_declared_field"
     },
+    "urn:curve-cover-map:1:sha256:8722308f55d5d4f480fac85a00479c3599476f0bb6e68bc0a8b1d1d87ab7af94": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h8722308f55d5",
+      "map_uid": "urn:curve-cover-map:1:sha256:8722308f55d5d4f480fac85a00479c3599476f0bb6e68bc0a8b1d1d87ab7af94",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:4bdc699dfb8c7c7f1fedc95cd2ccd8f4032771a57c2b6474b62105b5859b76e5",
+        "target_model_json": "{\"a\":\"2026159\",\"b\":\"640586\",\"field\":\"fp-2973031\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"2973031\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "c4d7de6cf7b16e848fc821fc2aacc578cd63777bd2d9d989da4461c552b036fb",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
     "urn:curve-cover-map:1:sha256:87239628c4fd07fb78bd2191928dea4109fd360b403a45cc000d5f995f6555e6": {
       "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
       "map_id": "CV1D2h87239628c4fd",
@@ -1995169,6 +1996119,32 @@
         "target_model_json": "{\"a\":\"2165362\",\"b\":\"4987764\",\"field\":\"fp-9616627\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"9616627\",\"v\":\"1\"}",
         "target_model_map": null,
         "target_model_sha256": "96deffb9076927ba2a4fbeddf15971a7eb25d2af7c317852e9168343b9900801",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
+    "urn:curve-cover-map:1:sha256:947fd1310bc8e9910c4f687e606c4002eb918d92bd48cad64e2432cbe38f59b4": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2h947fd1310bc8",
+      "map_uid": "urn:curve-cover-map:1:sha256:947fd1310bc8e9910c4f687e606c4002eb918d92bd48cad64e2432cbe38f59b4",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:7f4bd2ee3b81d87b6afbbe0b16aa5823d2689141e1dde38e4c64ae30d3c1c0d9",
+        "target_model_json": "{\"a\":\"143200\",\"b\":\"142650\",\"field\":\"fp-249427\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"249427\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "58b5d56aef378911eb6c8b50f63671c8a99d7656d85d0795ca8e77d9e36d71e4",
         "x": [
           "0x0",
           "0x0",
@@ -2125235,6 +2126211,32 @@
       },
       "verification_status": "verified_over_declared_field"
     },
+    "urn:curve-cover-map:1:sha256:b99995d8341c781ae72da659cd751e25fc05d31a1cbb9feae58989470cccda44": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2hb99995d8341c",
+      "map_uid": "urn:curve-cover-map:1:sha256:b99995d8341c781ae72da659cd751e25fc05d31a1cbb9feae58989470cccda44",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:90421a6a31022a9fa31fcbf50776fe455a95be437cbe3f46cadd456723158ab8",
+        "target_model_json": "{\"a\":\"1558572318\",\"b\":\"2405402339\",\"field\":\"fp-4128460253\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"4128460253\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "5fc177dbb01c321d783dd86cd034686d3b6d588a39ec65d43fe22403fa60a740",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
     "urn:curve-cover-map:1:sha256:b99c24c7c0b0971b2c3f987f230dd16252c392c0bf434db42dbaeb81a01c4bc5": {
       "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
       "map_id": "CV1D2hb99c24c7c0b0",
@@ -2147291,6 +2148293,32 @@
       },
       "verification_status": "verified_over_declared_field"
     },
+    "urn:curve-cover-map:1:sha256:bfde93b856e7b340e51b703ef60683ea585220b59605c4116a71711f96657350": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2hbfde93b856e7",
+      "map_uid": "urn:curve-cover-map:1:sha256:bfde93b856e7b340e51b703ef60683ea585220b59605c4116a71711f96657350",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:daf62a0e216a381dd5e33ef97b6324c694fd7786187b7da4f9b1aa76af42a766",
+        "target_model_json": "{\"a\":\"1\",\"b\":\"25\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "a3f1e2c88137217e5b4d1cf3d7ce2ed1da5ce28ad0a2f350ec6177e6c7cdee7e",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
     "urn:curve-cover-map:1:sha256:bfe1504dfe96db559e111da3514ceb8546114f825025e5881124034e6e18587e": {
       "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
       "map_id": "CV1D2hbfe1504dfe96",
@@ -2149489,6 +2150517,32 @@
         "target_model_json": "{\"a\":\"4282074593059122\",\"b\":\"3907096933721822\",\"field\":\"fp-4561544860849099\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"4561544860849099\",\"v\":\"1\"}",
         "target_model_map": null,
         "target_model_sha256": "66c3a23103892efb24ad783b1056143850fdc6ffd512c9f9f69c31e40c4ee403",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
+    "urn:curve-cover-map:1:sha256:c0758a41c206408186583e12c722c30b034c03e691df761d559e221e2828d08c": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2hc0758a41c206",
+      "map_uid": "urn:curve-cover-map:1:sha256:c0758a41c206408186583e12c722c30b034c03e691df761d559e221e2828d08c",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:4cd2918deb16f5d8d0c823c1f0a132cdf50374c08db37dba3b5b927f58243944",
+        "target_model_json": "{\"a\":\"2\",\"b\":\"5\",\"field\":\"fp-769\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"769\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "93f7290268d6346eb9de9397a17ece55c340e2c9f39e9b18162a0809d7d3c1f1",
         "x": [
           "0x0",
           "0x0",
@@ -2180309,6 +2181363,32 @@
         "target_model_json": "{\"a\":\"8388235\",\"b\":\"3763596\",\"field\":\"fp-14831569\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"14831569\",\"v\":\"1\"}",
         "target_model_map": null,
         "target_model_sha256": "f73e4860f99e513982dc9b655272ee4a76eda7df42dbafc627c954a55646f43e",
+        "x": [
+          "0x0",
+          "0x0",
+          "0x1"
+        ],
+        "y_0": [],
+        "y_v": [
+          "0x1"
+        ]
+      },
+      "verification_status": "verified_over_declared_field"
+    },
+    "urn:curve-cover-map:1:sha256:c9756a4a580a207277d1c270e21292bb30a5da4de385c6f54fe14d0154d02bb5": {
+      "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+      "map_id": "CV1D2hc9756a4a580a",
+      "map_uid": "urn:curve-cover-map:1:sha256:c9756a4a580a207277d1c270e21292bb30a5da4de385c6f54fe14d0154d02bb5",
+      "proof_refs": [
+        "docs/curves/COVERS.md"
+      ],
+      "record": {
+        "degree": 2,
+        "schema_version": "curve-cover-map/v1",
+        "source_cover_uid": "urn:hc-model:1:sha256:70ccf574f5d1d82b6c51ddec5c45e2f66c91886d8fcd7f3df0ba13e8521a3322",
+        "target_model_json": "{\"a\":\"1\",\"b\":\"9\",\"field\":\"fp-524287\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"524287\",\"v\":\"1\"}",
+        "target_model_map": null,
+        "target_model_sha256": "c6571a59f73d3bf5240900a7593a077621bc3620bac02dc7451f8df21761ce53",
         "x": [
           "0x0",
           "0x0",
@@ -2369912,6 +2370992,6 @@
       "verification_status": "verified_over_declared_field"
     }
   },
-  "registry_sha256": "4d05f2a381fac7f4e9a79ab2f42257410af0e4c62414498c973f9a381ab5c2f9",
+  "registry_sha256": "ecd8dc6d4820cdcfc4ea2e4b0e9f4ec22e979b45e76cef9b78f71d04562d2ce7",
   "schema_version": "curve-cover-graph/v1"
 }

@@ -1,0 +1,20 @@
+{
+ "schema": "curve-records/v1",
+ "what_this_is": "Recovered model for the 32-bit prime-field benchmark named in research/ic_batch8_fast_20261206/README.md. The prime and order come from research/prime_field_ic_lab_20261205/receipts/20261202/iso32-t12.json and the ICV1 trace. Replaying find_prime_order_curve(32, 0x1CB00BDA7A) with rand 0.8.8 identifies candidate 31: its coefficients reproduce the recorded ICV1 digest. The point (7, 282878258) was selected independently, lies on the curve and satisfies [4128558139]P = O. Both the field prime and group order pass deterministic 32-bit Miller-Rabin; the prime-order point and Hasse bound certify the full group order. This point is a registry representation, not a claim about the benchmark's runtime generator.",
+ "curves": [
+  {
+   "slug": "icv1-fp32-tm97885-5fc177db",
+   "p": "4128460253",
+   "a": "1558572318",
+   "b": "2405402339",
+   "order": "4128558139",
+   "form": "y^2=x^3+ax+b",
+   "subgroup_order": "4128558139",
+   "cofactor": 1,
+   "generator": [7, 282878258],
+   "icv1": "ICV1:fp-4128460253:-97885:4128558139:3949621593:unk:unk:r:5fc177dbb01c",
+   "found_in": "research/prime_field_ic_lab_20261205/receipts/20261202/iso32-t12.json",
+   "recovered_by": "replayed seeded candidate stream, matched the recorded ICV1 digest, and certified the prime group order with a point and Hasse bound"
+  }
+ ]
+}

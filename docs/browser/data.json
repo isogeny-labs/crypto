@@ -3,9 +3,9 @@
  "generated_by": "scripts/build_lab_browser.py",
  "what_this_is": "A searchable index of the curves, methods, factor bases, candidate identities, tournament rounds and ecbench sessions this repository names, joined on the identities it already computes (ICV1 slugs, EC1 aliases, ECM1 method ids, FB1 factor-base ids, IC1 candidate ids). Every figure is quoted from a committed file named in `sources` or in the row; nothing is computed here beyond means over a session's own verified runs.",
  "counts": {
-  "curves": 33945,
-  "cover_assessed": 33944,
-  "cover_unassessed": 1,
+  "curves": 33959,
+  "cover_assessed": 33959,
+  "cover_unassessed": 0,
   "methods": 27,
   "factor_bases": 12,
   "candidates": 139,
@@ -15,11 +15,11 @@
   "store_objects": 39
  },
  "sources": {
-  "docs/curves/registry.json": "4d05f2a381fac7f4e9a79ab2f42257410af0e4c62414498c973f9a381ab5c2f9",
-  "docs/curves/covers.json": "642a78681769283673762eb6460855c0c65d25edbd54775669a6aa7f1441e19e",
-  "docs/curves/cover-links.yaml": "dd75c0377a06a7b4244bd9f472bd7472b4dc1c8cd5e361bd8eaaf7d1c1939949",
+  "docs/curves/registry.json": "ecd8dc6d4820cdcfc4ea2e4b0e9f4ec22e979b45e76cef9b78f71d04562d2ce7",
+  "docs/curves/covers.json": "ae573cb7dc2151faefebbf73c012ad9ed20a6341344809a6426ab52f2a8ad24b",
+  "docs/curves/cover-links.yaml": "e9082e799c53b259fc6e84e3ca368e7cdc8d2b74c17eb8a564dd62af129e1d98",
   "docs/curves/standards/coverage.json": "5f80f6e153c8933aa1039446b995d9731131e348601f808272f0ce419f489d68",
-  "docs/ic/leaderboard.json": "81142a5ca1de608f574fdf18e7a8dcaa9229b46a636ea6154a7bb4fb58ee5083",
+  "docs/ic/leaderboard.json": "47eb0c7afee94c4735fc2788653f046239902eaf9adb1403698f7b1070213b8f",
   "store/index.json": "fb4685dc460e4e342726e61a8e524a8f58435b031c312ed15c2fbc860ffcec58",
   "store/config.json": "5038b35b298c7c3b88647719229586d3a3d4fb00c1d20bf09d0f95de272cc1c1",
   "research/ecbench_factor_bases_20261013/sessions/koblitz17-algebraic/records.jsonl": "2f281cbc3983f6c2f60e6055ef57a09e062240a53fed7ec9b72c8964a30ab3cf",
@@ -27351,6 +27351,95 @@
    "store_objects": []
   },
   {
+   "slug": "icv1-fp5-t0-22a1cf24",
+   "icv1": "ICV1:fp-31:0:32:2:unk:unk:r:22a1cf24bed2",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "31",
+    "bits": 5,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "2",
+   "b": "3",
+   "construction": null,
+   "trace": "0",
+   "order": "32",
+   "order_bits": 5.0,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "2",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"2\",\"b\":\"3\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x3",
+      "0x0",
+      "0x2",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "22a1cf24bed2b8e40fbe0b36c08b2a27f2fd073155b0de62a15ac3aef2a2a5a5",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp5-t0-22a1cf24",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:9b9887809f8270604439209f8d08bd5633648e6948650935ac563327f4fb25db",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:5711ae22526e54ceb94ea9cf34cce00c0a3f67715c7d7e401546a2a0c491ca9a",
+     "cover_id": "HC1G2h9b9887809f82",
+     "map_id": "CV1D2h5711ae22526e"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
    "slug": "icv1-fp5-tm5-210d0c12",
    "icv1": "ICV1:fp-31:-5:37:20:unk:unk:r:210d0c12cffa",
    "family": "prime",
@@ -27434,6 +27523,98 @@
      "map_uid": "urn:curve-cover-map:1:sha256:353be502f659691c32059a3ff696629a70aae488c0f88d748e906faffa28c73c",
      "cover_id": "HC1G2h974e43750a1c",
      "map_id": "CV1D2h353be502f659"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp5-tm9-38b3dae6",
+   "icv1": "ICV1:fp-31:-9:41:1:unk:unk:r:38b3dae60470",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "31",
+    "bits": 5,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "1",
+   "b": "3",
+   "construction": null,
+   "trace": "-9",
+   "order": "41",
+   "order_bits": 5.281,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "1",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"1\",\"b\":\"3\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x3",
+      "0x0",
+      "0x1",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "38b3dae60470dfd4d782076d08bf406bd1fcc924fda93b1e3a53bd67108bf398",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp5-tm9-38b3dae6",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:c018865ed207d18c0361ea6d52cf82c87f73f2f4bc24c4c7da9b9cf90667d854",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:6ec528d7d677b0f111c046d590dbb61e978f124061cff4151a84a176e11f4a6e",
+     "cover_id": "HC1G2hc018865ed207",
+     "map_id": "CV1D2h6ec528d7d677"
     }
    ],
    "standards_provenance": [],
@@ -30428,7 +30609,11 @@
    "retired_names": [],
    "sources": [
     "research/h113_binary_trinary_winding_20261117/CURVES.json",
-    "research/h114_multiradix_carry_cohomology_20261117/CURVES.json"
+    "research/h114_multiradix_carry_cohomology_20261117/CURVES.json",
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -30792,6 +30977,7 @@
    "ec1_unresolved": null,
    "retired_names": [],
    "sources": [
+    "research/ecdlp_admissible_control_20261203/evidence/coverage-preflight.json",
     "research/isogeny_torsion_fibers_20261012/paired_round/curves.json"
    ],
    "on_leaderboard": false,
@@ -31713,11 +31899,12 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
-    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "results/carrysave_validate.json",
-    "results/xonly_hash.json",
-    "results/xonly_smalld.json"
+    "research/cf_lin_20261204/cf_lin_rows.json",
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
+    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -33892,6 +34079,100 @@
      "map_uid": "urn:curve-cover-map:1:sha256:67fabfe3283ea592af1df66793ff8f0632a901e93f6d951b0302146a5b344f0d",
      "cover_id": "HC1G2h619970b892e4",
      "map_id": "CV1D2h67fabfe3283e"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp10-t19-93f72902",
+   "icv1": "ICV1:fp-769:19:751:150:unk:unk:r:93f7290268d6",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "769",
+    "bits": 10,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "2",
+   "b": "5",
+   "construction": null,
+   "trace": "19",
+   "order": "751",
+   "order_bits": 9.467,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "150",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"2\",\"b\":\"5\",\"field\":\"fp-769\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"769\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-l0-v2/plan.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-l0-v2/spec.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-l0/plan.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-l0/spec.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-replicate-l0/plan.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-replicate-l0/spec.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x5",
+      "0x0",
+      "0x2",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "93f7290268d6346eb9de9397a17ece55c340e2c9f39e9b18162a0809d7d3c1f1",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp10-t19-93f72902",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:4cd2918deb16f5d8d0c823c1f0a132cdf50374c08db37dba3b5b927f58243944",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:c0758a41c206408186583e12c722c30b034c03e691df761d559e221e2828d08c",
+     "cover_id": "HC1G2h4cd2918deb16",
+     "map_id": "CV1D2hc0758a41c206"
     }
    ],
    "standards_provenance": [],
@@ -36104,7 +36385,8 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
-    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json"
+    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
+    "research/thue_gadget_20261204/skel_rows.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -38697,12 +38979,12 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
-    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "results/carrysave_rel.json",
-    "results/karatsuba_12_16.json",
-    "results/karatsuba_base.json",
-    "results/karatsuba_nopad.json"
+    "research/cf_lin_20261204/cf_lin_rows.json",
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
+    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -38794,8 +39076,9 @@
     "research/generator_effect_ic_20261019/e3/sessions/e3-ctl/plan.json",
     "research/generator_effect_ic_20261019/e3/sessions/e3-ctl/spec.json",
     "research/generator_effect_ic_20261019/e3/specs/e3-ctl.json",
-    "research/retained_chain_ic_20261109/pipeline-m3.json",
-    "research/retained_chain_ic_20261109/pipeline-m4.json"
+    "research/pdp_split_fp_dreg_20261209/sessions/m3-l0/plan.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m3-l0/spec.json",
+    "research/pdp_split_fp_dreg_20261209/specs/m3-full-chain-projective.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -45803,6 +46086,98 @@
    "store_objects": []
   },
   {
+   "slug": "icv1-fp13-t139-0ee3a157",
+   "icv1": "ICV1:fp-8191:139:8053:7405:unk:unk:r:0ee3a157c859",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "8191",
+    "bits": 13,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "1",
+   "b": "5",
+   "construction": null,
+   "trace": "139",
+   "order": "8053",
+   "order_bits": 12.966,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "7405",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"1\",\"b\":\"5\",\"field\":\"fp-8191\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"8191\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x5",
+      "0x0",
+      "0x1",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "0ee3a157c8590700431fd9c40ae76baf48ee80f8099649a739f048d9529dd276",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp13-t139-0ee3a157",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:752bf2619cb505e9921da93ee6d2bd6118b5a7a2e55125c7637fa98501c54942",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:4f5672fc5d6126f982f70cfe31f634d6f413fd01438ef694ababc4f79714a868",
+     "cover_id": "HC1G2h752bf2619cb5",
+     "map_id": "CV1D2h4f5672fc5d61"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
    "slug": "icv1-fp13-t139-aab5bf64",
    "icv1": "ICV1:fp-8191:139:8053:5383:unk:unk:r:aab5bf6413e6",
    "family": "prime",
@@ -48575,7 +48950,8 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
-    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json"
+    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
+    "research/thue_gadget_20261204/skel_rows.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -59548,12 +59924,12 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "results/carrysave_rel.json",
-    "results/karatsuba_12_16.json",
-    "results/karatsuba_base.json",
-    "results/karatsuba_split.json"
+    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -63519,6 +63895,8 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k16.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k16.json",
     "research/curve25519_ic_baseline_20261102/analysis/family.json"
    ],
    "on_leaderboard": false,
@@ -63572,6 +63950,146 @@
      "map_uid": "urn:curve-cover-map:1:sha256:17b08b6abe92990692348986ae2db15ee68ae1382301c0efdc6ffc5c0aa73292",
      "cover_id": "HC1G2h3850784aeb99",
      "map_id": "CV1D2h17b08b6abe92"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp16-tm234-fe825f63",
+   "icv1": "ICV1:fp-65437:-234:65672:26117:unk:unk:r:fe825f6305be",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "65437",
+    "bits": 16,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "41309",
+   "b": "12334",
+   "construction": null,
+   "trace": "-234",
+   "order": "65672",
+   "order_bits": 16.002,
+   "r": "8209",
+   "r_bits": 13.002,
+   "cofactor": 8,
+   "generator": [
+    "0xcd5c",
+    "0x2577"
+   ],
+   "target_group": "prime-order subgroup",
+   "j": "26117",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"41309\",\"b\":\"12334\",\"field\":\"fp-65437\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"65437\",\"v\":\"1\"}",
+   "ec1": [
+    "EC1P16Cfph037d94199995"
+   ],
+   "curve_uid": [
+    "urn:ec-record:1:sha256:037d94199995afa1c10321ac6067a3eeb4a892503cdeb7331d6b2a6444b39073"
+   ],
+   "ec1_unresolved": null,
+   "retired_names": [],
+   "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k16.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k16.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x302e",
+      "0x0",
+      "0xa15d",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "fe825f6305bed3b9d34c06af8dc980b7fd56140114be251c5ebe80fa1f480d2c",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp16-tm234-fe825f63",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "tested_injective_odd_order",
+    "subgroup_transfer_evidence": {
+     "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+     "declared_subgroup": {
+      "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+      "generator": [
+       "0xcd5c",
+       "0x2577"
+      ],
+      "order": "8209",
+      "order_parity": "odd"
+     },
+     "family": "prime_quadratic_pullback_v1",
+     "field_admission": "strict",
+     "field_prime_evidence": {
+      "configured_bases": [
+       2,
+       325,
+       9375,
+       28178,
+       450775,
+       9780504,
+       1795265022
+      ],
+      "exclusive_upper_bound_decimal": "18446744073709551616",
+      "method": "deterministic_u64",
+      "status": "proved_u64",
+      "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+      "value_decimal": "65437"
+     },
+     "field_prime_premise": null,
+     "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+     "subgroup_transfer_status": {
+      "degree_inverse_mod_order": "4105",
+      "kind": "injective_if_exact_subgroup_order",
+      "order": "8209"
+     },
+     "witnesses": {
+      "pull_push_identity": true,
+      "pullback_nontrivial": true,
+      "push_pull_identity": true,
+      "scalar_mul_order": "[order]G == infinity verified on the target curve"
+     }
+    }
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:2bf1625b635e635a4de95aa0ecec80f4a986e32c016765f5e2f64c520ed7556f",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:2edf87d89813dc6d67105820bda96a1c6022aa99b18b804793a6571cf48f7e3e",
+     "cover_id": "HC1G2h2bf1625b635e",
+     "map_id": "CV1D2h2edf87d89813"
     }
    ],
    "standards_provenance": [],
@@ -65020,6 +65538,242 @@
    "store_objects": []
   },
   {
+   "slug": "icv1-fp17-t55-2ee3cb0a",
+   "icv1": "ICV1:fp-131071:55:131017:44343:unk:unk:r:2ee3cb0a4c41",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "131071",
+    "bits": 17,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "131068",
+   "b": "40",
+   "construction": null,
+   "trace": "55",
+   "order": "131017",
+   "order_bits": 16.999,
+   "r": "3541",
+   "r_bits": 11.729,
+   "cofactor": 37,
+   "generator": [
+    "0x1b062",
+    "0x35b8"
+   ],
+   "target_group": "prime-order subgroup",
+   "j": "44343",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"131068\",\"b\":\"40\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
+   "ec1": [
+    "EC1P17Cfphf2d342896922"
+   ],
+   "curve_uid": [
+    "urn:ec-record:1:sha256:f2d342896922d760c2ec0b55980ac2b2b6f5e195d0164ca9b0c09e71c29e993e"
+   ],
+   "ec1_unresolved": null,
+   "retired_names": [],
+   "sources": [
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-00.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-01.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-02.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-03.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-04.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-05.relation.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x28",
+      "0x0",
+      "0x1fffc",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "2ee3cb0a4c41062e55d96cdb662919bf0aebdb6719167c2c291a6649387f641f",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp17-t55-2ee3cb0a",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "tested_injective_odd_order",
+    "subgroup_transfer_evidence": {
+     "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+     "declared_subgroup": {
+      "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+      "generator": [
+       "0x1b062",
+       "0x35b8"
+      ],
+      "order": "3541",
+      "order_parity": "odd"
+     },
+     "family": "prime_quadratic_pullback_v1",
+     "field_admission": "strict",
+     "field_prime_evidence": {
+      "configured_bases": [
+       2,
+       325,
+       9375,
+       28178,
+       450775,
+       9780504,
+       1795265022
+      ],
+      "exclusive_upper_bound_decimal": "18446744073709551616",
+      "method": "deterministic_u64",
+      "status": "proved_u64",
+      "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+      "value_decimal": "131071"
+     },
+     "field_prime_premise": null,
+     "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+     "subgroup_transfer_status": {
+      "degree_inverse_mod_order": "1771",
+      "kind": "injective_if_exact_subgroup_order",
+      "order": "3541"
+     },
+     "witnesses": {
+      "pull_push_identity": true,
+      "pullback_nontrivial": true,
+      "push_pull_identity": true,
+      "scalar_mul_order": "[order]G == infinity verified on the target curve"
+     }
+    }
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:8d943d3b57f72e90e322d9286c63173c0d6cb4bc40e1738e49efe19393c99ce5",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:46832d4a9aebe2fc9b5c8938ded6481fe748433ff43c90a60ee493945f0c351d",
+     "cover_id": "HC1G2h8d943d3b57f7",
+     "map_id": "CV1D2h46832d4a9aeb"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp17-tm29-a3f1e2c8",
+   "icv1": "ICV1:fp-131071:-29:131101:117187:unk:unk:r:a3f1e2c88137",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "131071",
+    "bits": 17,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "1",
+   "b": "25",
+   "construction": null,
+   "trace": "-29",
+   "order": "131101",
+   "order_bits": 17.0,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "117187",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"1\",\"b\":\"25\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x19",
+      "0x0",
+      "0x1",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "a3f1e2c88137217e5b4d1cf3d7ce2ed1da5ce28ad0a2f350ec6177e6c7cdee7e",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp17-tm29-a3f1e2c8",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:daf62a0e216a381dd5e33ef97b6324c694fd7786187b7da4f9b1aa76af42a766",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:bfde93b856e7b340e51b703ef60683ea585220b59605c4116a71711f96657350",
+     "cover_id": "HC1G2hdaf62a0e216a",
+     "map_id": "CV1D2hbfde93b856e7"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
    "slug": "icv1-fp18-t297-5b303d70",
    "icv1": "ICV1:fp-131203:297:130907:60508:unk:unk:r:5b303d70262d",
    "family": "prime",
@@ -66243,7 +66997,9 @@
    "retired_names": [],
    "sources": [
     "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p18_s144.json",
-    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p18_s72.json"
+    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p18_s72.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p18_s144.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p18_s72.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -66719,6 +67475,95 @@
      "map_uid": "urn:curve-cover-map:1:sha256:c3fb6b64935cde9cf17667587710dca193748ee51eb1b43e5ddf5f6b7d0b2626",
      "cover_id": "HC1G2hfa41db0ac431",
      "map_id": "CV1D2hc3fb6b64935c"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp18-tm695-58b5d56a",
+   "icv1": "ICV1:fp-249427:-695:250123:224738:unk:unk:r:58b5d56aef37",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "249427",
+    "bits": 18,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "143200",
+   "b": "142650",
+   "construction": null,
+   "trace": "-695",
+   "order": "250123",
+   "order_bits": 17.908,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "224738",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"143200\",\"b\":\"142650\",\"field\":\"fp-249427\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"249427\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/thue_gadget_20261204/skel_rows.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x22d3a",
+      "0x0",
+      "0x22f60",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "58b5d56aef378911eb6c8b50f63671c8a99d7656d85d0795ca8e77d9e36d71e4",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp18-tm695-58b5d56a",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:7f4bd2ee3b81d87b6afbbe0b16aa5823d2689141e1dde38e4c64ae30d3c1c0d9",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:947fd1310bc8e9910c4f687e606c4002eb918d92bd48cad64e2432cbe38f59b4",
+     "cover_id": "HC1G2h7f4bd2ee3b81",
+     "map_id": "CV1D2h947fd1310bc8"
     }
    ],
    "standards_provenance": [],
@@ -67210,6 +68055,236 @@
      "map_uid": "urn:curve-cover-map:1:sha256:376f82575faf442607f8273ef7c26b94a16c431f9ad1d6a9875a229ee74b9fef",
      "cover_id": "HC1G2hb51e7f7bf436",
      "map_id": "CV1D2h376f82575faf"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp18-tm962-4d6146db",
+   "icv1": "ICV1:fp-262133:-962:263096:261226:unk:unk:r:4d6146db7cd9",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "262133",
+    "bits": 18,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "260101",
+   "b": "34944",
+   "construction": null,
+   "trace": "-962",
+   "order": "263096",
+   "order_bits": 18.004,
+   "r": "32887",
+   "r_bits": 15.004,
+   "cofactor": 8,
+   "generator": [
+    "0x19ac0",
+    "0x3758e"
+   ],
+   "target_group": "prime-order subgroup",
+   "j": "261226",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"260101\",\"b\":\"34944\",\"field\":\"fp-262133\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"262133\",\"v\":\"1\"}",
+   "ec1": [
+    "EC1P18Cfph4c9c339ec034"
+   ],
+   "curve_uid": [
+    "urn:ec-record:1:sha256:4c9c339ec034618e8c5b1cc40b26539dac83db7ef20cdce33dcb7fa2ad2fd74e"
+   ],
+   "ec1_unresolved": null,
+   "retired_names": [],
+   "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k18.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k18.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x8880",
+      "0x0",
+      "0x3f805",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "4d6146db7cd9043b01c09caf2d577d843d7fb8ed5f6dc4a2f0ed2d5160206d0d",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp18-tm962-4d6146db",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "tested_injective_odd_order",
+    "subgroup_transfer_evidence": {
+     "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+     "declared_subgroup": {
+      "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+      "generator": [
+       "0x19ac0",
+       "0x3758e"
+      ],
+      "order": "32887",
+      "order_parity": "odd"
+     },
+     "family": "prime_quadratic_pullback_v1",
+     "field_admission": "strict",
+     "field_prime_evidence": {
+      "configured_bases": [
+       2,
+       325,
+       9375,
+       28178,
+       450775,
+       9780504,
+       1795265022
+      ],
+      "exclusive_upper_bound_decimal": "18446744073709551616",
+      "method": "deterministic_u64",
+      "status": "proved_u64",
+      "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+      "value_decimal": "262133"
+     },
+     "field_prime_premise": null,
+     "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+     "subgroup_transfer_status": {
+      "degree_inverse_mod_order": "16444",
+      "kind": "injective_if_exact_subgroup_order",
+      "order": "32887"
+     },
+     "witnesses": {
+      "pull_push_identity": true,
+      "pullback_nontrivial": true,
+      "push_pull_identity": true,
+      "scalar_mul_order": "[order]G == infinity verified on the target curve"
+     }
+    }
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:40596a8d51aeab25f736d3bb91252927ddfc8db9dabdafd9b0ae6c2a10ef0eee",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:38290840d82fd8bbbf522f7a77e6d7a4ec3ba883a22f939a8cd061616a3a8511",
+     "cover_id": "HC1G2h40596a8d51ae",
+     "map_id": "CV1D2h38290840d82f"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp18-tm962-887a2d24",
+   "icv1": "ICV1:fp-262133:-962:263096:161282:unk:unk:r:887a2d24985e",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "262133",
+    "bits": 18,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "260106",
+   "b": "35126",
+   "construction": null,
+   "trace": "-962",
+   "order": "263096",
+   "order_bits": 18.004,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "161282",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"260106\",\"b\":\"35126\",\"field\":\"fp-262133\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"262133\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k18.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k18.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x8936",
+      "0x0",
+      "0x3f80a",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "887a2d24985e4051340a8d321932091ef9e1a260fe92600131e8de4fbfe4047c",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp18-tm962-887a2d24",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:68b448564429cce01932a3c50b84c00f943b96c0c006038d36afb6cc308a1dbc",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:744a72d656cf028edcc00cbd61cb35f5302127c1773dff50dc6f7b3463aa54e2",
+     "cover_id": "HC1G2h68b448564429",
+     "map_id": "CV1D2h744a72d656cf"
     }
    ],
    "standards_provenance": [],
@@ -68738,7 +69813,9 @@
    "retired_names": [],
    "sources": [
     "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p19_s144.json",
-    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p19_s72.json"
+    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p19_s72.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p19_s144.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p19_s72.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -68885,6 +69962,98 @@
      "map_uid": "urn:curve-cover-map:1:sha256:acb620a3395818f57488625c94303a8041015a9625803c38dfe4b65cc4ea7293",
      "cover_id": "HC1G2h561e8ddc55ef",
      "map_id": "CV1D2hacb620a33958"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp19-tm81-c6571a59",
+   "icv1": "ICV1:fp-524287:-81:524369:161764:unk:unk:r:c6571a59f73d",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "524287",
+    "bits": 19,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "1",
+   "b": "9",
+   "construction": null,
+   "trace": "-81",
+   "order": "524369",
+   "order_bits": 19.0,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "161764",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"1\",\"b\":\"9\",\"field\":\"fp-524287\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"524287\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x9",
+      "0x0",
+      "0x1",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "c6571a59f73d3bf5240900a7593a077621bc3620bac02dc7451f8df21761ce53",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp19-tm81-c6571a59",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:70ccf574f5d1d82b6c51ddec5c45e2f66c91886d8fcd7f3df0ba13e8521a3322",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:c9756a4a580a207277d1c270e21292bb30a5da4de385c6f54fe14d0154d02bb5",
+     "cover_id": "HC1G2h70ccf574f5d1",
+     "map_id": "CV1D2hc9756a4a580a"
     }
    ],
    "standards_provenance": [],
@@ -75209,7 +76378,9 @@
    "retired_names": [],
    "sources": [
     "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p20_s144.json",
-    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p20_s72.json"
+    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p20_s72.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p20_s144.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p20_s72.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -75298,11 +76469,12 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/B1-schoolbook-20-28.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "research/semaev_tensor_treewidth_20261111/rows/E-eager-20-24.json",
-    "results/karatsuba_nopad.json",
-    "results/xonly20.json"
+    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -78619,6 +79791,146 @@
    "store_objects": []
   },
   {
+   "slug": "icv1-fp20-tm1050-6cb783d4",
+   "icv1": "ICV1:fp-1048573:-1050:1049624:498925:unk:unk:r:6cb783d430ce",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "1048573",
+    "bits": 20,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "63695",
+   "b": "521141",
+   "construction": null,
+   "trace": "-1050",
+   "order": "1049624",
+   "order_bits": 20.001,
+   "r": "131203",
+   "r_bits": 17.001,
+   "cofactor": 8,
+   "generator": [
+    "0xbdac8",
+    "0x44367"
+   ],
+   "target_group": "prime-order subgroup",
+   "j": "498925",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"63695\",\"b\":\"521141\",\"field\":\"fp-1048573\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"1048573\",\"v\":\"1\"}",
+   "ec1": [
+    "EC1P20Cfphd742f95d9583"
+   ],
+   "curve_uid": [
+    "urn:ec-record:1:sha256:d742f95d9583e22650f8cc4025ef1b5901a5b569a5ddc1af65ef98484d1a6070"
+   ],
+   "ec1_unresolved": null,
+   "retired_names": [],
+   "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k20.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k20.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x7f3b5",
+      "0x0",
+      "0xf8cf",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "6cb783d430cefd6b7cfaef8b4cf00b25398d50ab3b7ae349ea16902d376288d8",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp20-tm1050-6cb783d4",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "tested_injective_odd_order",
+    "subgroup_transfer_evidence": {
+     "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+     "declared_subgroup": {
+      "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+      "generator": [
+       "0xbdac8",
+       "0x44367"
+      ],
+      "order": "131203",
+      "order_parity": "odd"
+     },
+     "family": "prime_quadratic_pullback_v1",
+     "field_admission": "strict",
+     "field_prime_evidence": {
+      "configured_bases": [
+       2,
+       325,
+       9375,
+       28178,
+       450775,
+       9780504,
+       1795265022
+      ],
+      "exclusive_upper_bound_decimal": "18446744073709551616",
+      "method": "deterministic_u64",
+      "status": "proved_u64",
+      "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+      "value_decimal": "1048573"
+     },
+     "field_prime_premise": null,
+     "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+     "subgroup_transfer_status": {
+      "degree_inverse_mod_order": "65602",
+      "kind": "injective_if_exact_subgroup_order",
+      "order": "131203"
+     },
+     "witnesses": {
+      "pull_push_identity": true,
+      "pullback_nontrivial": true,
+      "push_pull_identity": true,
+      "scalar_mul_order": "[order]G == infinity verified on the target curve"
+     }
+    }
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:577a32c3bb7b58b5b5add1ee5dcfb3f23563a88b728146739069ea1f1fc35426",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:145269a8c92ebcf75490a2a72d5025002ad9504b71ffa4a6d6319c3dca7c985c",
+     "cover_id": "HC1G2h577a32c3bb7b",
+     "map_id": "CV1D2h145269a8c92e"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
    "slug": "icv1-fp20-tm995-d6804e64",
    "icv1": "ICV1:fp-1048573:-995:1049569:638114:unk:unk:r:d6804e643f78",
    "family": "prime",
@@ -78739,7 +80051,9 @@
    "retired_names": [],
    "sources": [
     "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_6r_p20_s144.json",
-    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_6r_p20_s72.json"
+    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_6r_p20_s72.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_6r_p20_s144.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_6r_p20_s72.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -83108,6 +84422,95 @@
      "map_uid": "urn:curve-cover-map:1:sha256:0077176fee1d3c04e5681dcb31a5f70dc3c1ff26b4224f445bf4072f2a41f043",
      "cover_id": "HC1G2h10f70ce8d28b",
      "map_id": "CV1D2h0077176fee1d"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
+   "slug": "icv1-fp22-tm1595-c4d7de6c",
+   "icv1": "ICV1:fp-2973031:-1595:2974627:1590466:unk:unk:r:c4d7de6cf7b1",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "2973031",
+    "bits": 22,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "2026159",
+   "b": "640586",
+   "construction": null,
+   "trace": "-1595",
+   "order": "2974627",
+   "order_bits": 21.418,
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
+   "j": "1590466",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"2026159\",\"b\":\"640586\",\"field\":\"fp-2973031\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"2973031\",\"v\":\"1\"}",
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
+   "retired_names": [],
+   "sources": [
+    "research/thue_gadget_20261204/skel_rows.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x9c64a",
+      "0x0",
+      "0x1eeaaf",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "c4d7de6cf7b16e848fc821fc2aacc578cd63777bd2d9d989da4461c552b036fb",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp22-tm1595-c4d7de6c",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:4bdc699dfb8c7c7f1fedc95cd2ccd8f4032771a57c2b6474b62105b5859b76e5",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:8722308f55d5d4f480fac85a00479c3599476f0bb6e68bc0a8b1d1d87ab7af94",
+     "cover_id": "HC1G2h4bdc699dfb8c",
+     "map_id": "CV1D2h8722308f55d5"
     }
    ],
    "standards_provenance": [],
@@ -977553,10 +978956,12 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/B1-schoolbook-20-28.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "research/semaev_tensor_treewidth_20261111/rows/E-eager-20-24.json",
-    "results/xonly24.json"
+    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
@@ -2099892,6 +2101297,7 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/B1-schoolbook-20-28.json",
     "research/semaev_tensor_treewidth_20261111/rows/C2-fourier-28-36.json"
    ],
@@ -2625394,6 +2626800,145 @@
    "store_objects": []
   },
   {
+   "slug": "icv1-fp32-tm97885-5fc177db",
+   "icv1": "ICV1:fp-4128460253:-97885:4128558139:3949621593:unk:unk:r:5fc177dbb01c",
+   "family": "prime",
+   "standard_names": [],
+   "field": {
+    "characteristic": "p",
+    "p": "4128460253",
+    "bits": 32,
+    "degree": 1,
+    "modulus": null
+   },
+   "a": "1558572318",
+   "b": "2405402339",
+   "construction": null,
+   "trace": "-97885",
+   "order": "4128558139",
+   "order_bits": 31.923,
+   "r": "4128558139",
+   "r_bits": 31.923,
+   "cofactor": 1,
+   "generator": [
+    "0x7",
+    "0x10dc6132"
+   ],
+   "target_group": "prime-order subgroup",
+   "j": "3949621593",
+   "endomorphism_discriminant": null,
+   "model_json": "{\"a\":\"1558572318\",\"b\":\"2405402339\",\"field\":\"fp-4128460253\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"4128460253\",\"v\":\"1\"}",
+   "ec1": [
+    "EC1P32Cfph3d603d4bd69c"
+   ],
+   "curve_uid": [
+    "urn:ec-record:1:sha256:3d603d4bd69c06328dd36be0c2312646402c5c7ffa431359357896c15f49ce25"
+   ],
+   "ec1_unresolved": null,
+   "retired_names": [],
+   "sources": [
+    "docs/curves/sources/recovered-slugs-20261212.json"
+   ],
+   "on_leaderboard": false,
+   "leaderboard": [],
+   "ecbench": [],
+   "factor_bases": [],
+   "tournament_cells": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x8f5f86e3",
+      "0x0",
+      "0x5ce5ed1e",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "5fc177dbb01c321d783dd86cd034686d3b6d588a39ec65d43fe22403fa60a740",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp32-tm97885-5fc177db",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "tested_injective_odd_order",
+    "subgroup_transfer_evidence": {
+     "conclusion": "pi^* is injective on the declared odd-order subgroup: ord(pi^*(G)) = ord(G); a discrete log d mod ord(G) in E(F_p) is preserved by the pullback map",
+     "declared_subgroup": {
+      "exactness": "external premise: the declared (generator, order) pair is exact (registry/EC1 input)",
+      "generator": [
+       "0x7",
+       "0x10dc6132"
+      ],
+      "order": "4128558139",
+      "order_parity": "odd"
+     },
+     "family": "prime_quadratic_pullback_v1",
+     "field_admission": "strict",
+     "field_prime_evidence": {
+      "configured_bases": [
+       2,
+       325,
+       9375,
+       28178,
+       450775,
+       9780504,
+       1795265022
+      ],
+      "exclusive_upper_bound_decimal": "18446744073709551616",
+      "method": "deterministic_u64",
+      "status": "proved_u64",
+      "theorem_reference": "deterministic-Miller-Rabin-complete-u64-seven-witness-set",
+      "value_decimal": "4128460253"
+     },
+     "field_prime_premise": null,
+     "open_part": "solving the transported DLP in Jac(C)(F_p) remains the open cost question; this record certifies only the transfer map",
+     "subgroup_transfer_status": {
+      "degree_inverse_mod_order": "2064279070",
+      "kind": "injective_if_exact_subgroup_order",
+      "order": "4128558139"
+     },
+     "witnesses": {
+      "pull_push_identity": true,
+      "pullback_nontrivial": true,
+      "push_pull_identity": true,
+      "scalar_mul_order": "[order]G == infinity verified on the target curve"
+     }
+    }
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:90421a6a31022a9fa31fcbf50776fe455a95be437cbe3f46cadd456723158ab8",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:b99995d8341c781ae72da659cd751e25fc05d31a1cbb9feae58989470cccda44",
+     "cover_id": "HC1G2h90421a6a3102",
+     "map_id": "CV1D2hb99995d8341c"
+    }
+   ],
+   "standards_provenance": [],
+   "store_objects": []
+  },
+  {
    "slug": "icv1-fp32-t9261-25219a93",
    "icv1": "ICV1:fp-4158314731:9261:4158305471:2816484832:unk:unk:r:25219a932737",
    "family": "prime",
@@ -2625745,6 +2627290,7 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [],
    "sources": [
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/B2-schoolbook-32-36.json"
    ],
    "on_leaderboard": false,
@@ -2987549,38 +2989095,76 @@
    "trace": "-132906245",
    "order": "71776123489156357",
    "order_bits": 55.992,
-   "r": "71776123489156357",
-   "r_bits": 55.992,
-   "cofactor": 1,
-   "generator": [
-    "0x3",
-    "0x1daf3b905eafec"
-   ],
-   "target_group": "prime-order subgroup",
+   "r": null,
+   "r_bits": null,
+   "cofactor": null,
+   "generator": null,
+   "target_group": null,
    "j": "51515385884595611",
    "endomorphism_discriminant": null,
    "model_json": "{\"a\":\"71776123356250108\",\"b\":\"11246936090499842\",\"field\":\"fp-71776123356250111\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"71776123356250111\",\"v\":\"1\"}",
-   "ec1": [
-    "EC1P56Cfph89d1f28a8527"
-   ],
-   "curve_uid": [
-    "urn:ec-record:1:sha256:89d1f28a8527f4709853f99bf350944571bc333dfb4a726fc254f9034079b5d9"
-   ],
-   "ec1_unresolved": null,
+   "ec1": [],
+   "curve_uid": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator",
    "retired_names": [
     "s56"
    ],
    "sources": [
-    "docs/curves/s56/ecbench-curve.json",
-    "docs/curves/sources/s56-native.json"
+    "docs/curves/s56/ecbench-curve.json"
    ],
    "on_leaderboard": false,
    "leaderboard": [],
    "ecbench": [],
    "factor_bases": [],
    "tournament_cells": [],
-   "hyperelliptic_cover": null,
-   "cover_links": [],
+   "hyperelliptic_cover": {
+    "certificate": {
+     "construction": "prime_quadratic_pullback_v1",
+     "degree": 2,
+     "f": [
+      "0x27f5075e7c5b02",
+      "0x0",
+      "0xff00010000fffc",
+      "0x0",
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "genus": 2,
+     "h": [],
+     "x": [
+      "0x0",
+      "0x0",
+      "0x1"
+     ],
+     "y_0": [],
+     "y_v": [
+      "0x1"
+     ]
+    },
+    "dlp_advantage": null,
+    "exists": true,
+    "field_check": "20_fixed_base_probable_prime_screen; primality remains an input assumption",
+    "field_relation": "same_field",
+    "map_direction": "H -> E",
+    "minimal_degree": null,
+    "minimal_genus": null,
+    "model_sha256": "e876a6ea11f2a373e78da2ae2abe47e3ec269ea132cdfe05d6b9ccf7a151e2e0",
+    "reason": "polynomial substitution and genus/degree conditions checked; smooth projective models understood",
+    "slug": "icv1-fp56-tm132906245-e876a6ea",
+    "status": "verified_over_declared_field",
+    "subfield_descent": "not_applicable_no_proper_subfield",
+    "subgroup_transfer": "not_tested"
+   },
+   "cover_links": [
+    {
+     "cover_uid": "urn:hc-model:1:sha256:7315453596bc1401a5ce105be228a1c854ca309f4a4e0a318d20bfc62278fb59",
+     "direction": "H -> E",
+     "map_uid": "urn:curve-cover-map:1:sha256:fc4e261d023d5b10eb78a381da1f7a3649887c44525f66eb21e9c24edcbade06",
+     "cover_id": "HC1G2h7315453596bc",
+     "map_id": "CV1D2hfc4e261d023d"
+    }
+   ],
    "standards_provenance": [],
    "store_objects": []
   },

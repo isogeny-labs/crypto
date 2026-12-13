@@ -12322,6 +12322,28 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
   },
   {
+   "slug": "icv1-fp5-t0-22a1cf24",
+   "icv1": "ICV1:fp-31:0:32:2:unk:unk:r:22a1cf24bed2",
+   "family": "prime",
+   "params": {
+    "p": "31",
+    "a": "2",
+    "b": "3"
+   },
+   "model_json": "{\"a\":\"2\",\"b\":\"3\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
+   "trace": 0,
+   "order": "32",
+   "j": "2",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
    "slug": "icv1-fp5-tm5-210d0c12",
    "icv1": "ICV1:fp-31:-5:37:20:unk:unk:r:210d0c12cffa",
    "family": "prime",
@@ -12339,6 +12361,31 @@
    "standard_names": [],
    "sources": [
     "research/h115_frobenius_kummer_resolvent_20261117/CURVES.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
+   "slug": "icv1-fp5-tm9-38b3dae6",
+   "icv1": "ICV1:fp-31:-9:41:1:unk:unk:r:38b3dae60470",
+   "family": "prime",
+   "params": {
+    "p": "31",
+    "a": "1",
+    "b": "3"
+   },
+   "model_json": "{\"a\":\"1\",\"b\":\"3\",\"field\":\"fp-31\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"31\",\"v\":\"1\"}",
+   "trace": -9,
+   "order": "41",
+   "j": "1",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -13217,7 +13264,11 @@
    "standard_names": [],
    "sources": [
     "research/h113_binary_trinary_winding_20261117/CURVES.json",
-    "research/h114_multiradix_carry_cohomology_20261117/CURVES.json"
+    "research/h114_multiradix_carry_cohomology_20261117/CURVES.json",
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -13306,6 +13357,7 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
+    "research/ecdlp_admissible_control_20261203/evidence/coverage-preflight.json",
     "research/isogeny_torsion_fibers_20261012/paired_round/curves.json"
    ],
    "representations": [
@@ -13337,6 +13389,7 @@
       "target_group": "prime-order subgroup"
      },
      "sources": [
+      "research/ecdlp_admissible_control_20261203/evidence/coverage-preflight.json",
       "research/isogeny_torsion_fibers_20261012/paired_round/curves.json"
      ]
     }
@@ -13622,11 +13675,12 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
-    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "results/carrysave_validate.json",
-    "results/xonly_hash.json",
-    "results/xonly_smalld.json"
+    "research/cf_lin_20261204/cf_lin_rows.json",
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
+    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -14301,6 +14355,33 @@
    ]
   },
   {
+   "slug": "icv1-fp10-t19-93f72902",
+   "icv1": "ICV1:fp-769:19:751:150:unk:unk:r:93f7290268d6",
+   "family": "prime",
+   "params": {
+    "p": "769",
+    "a": "2",
+    "b": "5"
+   },
+   "model_json": "{\"a\":\"2\",\"b\":\"5\",\"field\":\"fp-769\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"769\",\"v\":\"1\"}",
+   "trace": 19,
+   "order": "751",
+   "j": "150",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-l0-v2/plan.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-l0-v2/spec.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-l0/plan.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-l0/spec.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-replicate-l0/plan.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m4-affine-balanced-replicate-l0/spec.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
    "slug": "icv1-fp10-tm39-4eb83a1e",
    "icv1": "ICV1:fp-769:-39:809:347:unk:unk:r:4eb83a1e1829",
    "family": "prime",
@@ -14933,7 +15014,8 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
-    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json"
+    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
+    "research/thue_gadget_20261204/skel_rows.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -15772,12 +15854,12 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
-    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "results/carrysave_rel.json",
-    "results/karatsuba_12_16.json",
-    "results/karatsuba_base.json",
-    "results/karatsuba_nopad.json"
+    "research/cf_lin_20261204/cf_lin_rows.json",
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
+    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -15802,8 +15884,9 @@
     "research/generator_effect_ic_20261019/e3/sessions/e3-ctl/plan.json",
     "research/generator_effect_ic_20261019/e3/sessions/e3-ctl/spec.json",
     "research/generator_effect_ic_20261019/e3/specs/e3-ctl.json",
-    "research/retained_chain_ic_20261109/pipeline-m3.json",
-    "research/retained_chain_ic_20261109/pipeline-m4.json"
+    "research/pdp_split_fp_dreg_20261209/sessions/m3-l0/plan.json",
+    "research/pdp_split_fp_dreg_20261209/sessions/m3-l0/spec.json",
+    "research/pdp_split_fp_dreg_20261209/specs/m3-full-chain-projective.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -17984,6 +18067,31 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
   },
   {
+   "slug": "icv1-fp13-t139-0ee3a157",
+   "icv1": "ICV1:fp-8191:139:8053:7405:unk:unk:r:0ee3a157c859",
+   "family": "prime",
+   "params": {
+    "p": "8191",
+    "a": "1",
+    "b": "5"
+   },
+   "model_json": "{\"a\":\"1\",\"b\":\"5\",\"field\":\"fp-8191\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"8191\",\"v\":\"1\"}",
+   "trace": 139,
+   "order": "8053",
+   "j": "7405",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
    "slug": "icv1-fp13-t139-aab5bf64",
    "icv1": "ICV1:fp-8191:139:8053:5383:unk:unk:r:aab5bf6413e6",
    "family": "prime",
@@ -18732,7 +18840,8 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
-    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json"
+    "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
+    "research/thue_gadget_20261204/skel_rows.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -21951,12 +22060,12 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/A-schoolbook-8-16.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "results/carrysave_rel.json",
-    "results/karatsuba_12_16.json",
-    "results/karatsuba_base.json",
-    "results/karatsuba_split.json"
+    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -23101,10 +23210,67 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k16.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k16.json",
     "research/curve25519_ic_baseline_20261102/analysis/family.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
+   "slug": "icv1-fp16-tm234-fe825f63",
+   "icv1": "ICV1:fp-65437:-234:65672:26117:unk:unk:r:fe825f6305be",
+   "family": "prime",
+   "params": {
+    "p": "65437",
+    "a": "41309",
+    "b": "12334"
+   },
+   "model_json": "{\"a\":\"41309\",\"b\":\"12334\",\"field\":\"fp-65437\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"65437\",\"v\":\"1\"}",
+   "trace": -234,
+   "order": "65672",
+   "j": "26117",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k16.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k16.json"
+   ],
+   "representations": [
+    {
+     "ec1": "EC1P16Cfph037d94199995",
+     "curve_uid": "urn:ec-record:1:sha256:037d94199995afa1c10321ac6067a3eeb4a892503cdeb7331d6b2a6444b39073",
+     "field_sha256": "ff7f5c178492a35df375356618f8c94d2117497175d97fa75232b92550c2e4cc",
+     "field": {
+      "characteristic": 65437,
+      "degree": 1,
+      "representation": "prime",
+      "element_encoding": "hex integer modulo the characteristic"
+     },
+     "curve": {
+      "model": "short Weierstrass",
+      "coefficients": [
+       0,
+       0,
+       0,
+       41309,
+       12334
+      ],
+      "subgroup_order": "8209",
+      "cofactor": 8,
+      "generator": [
+       "0xcd5c",
+       "0x2577"
+      ],
+      "target_group": "prime-order subgroup"
+     },
+     "sources": [
+      "research/curve25519_eprime_engine_20261205/cells/twoisog_k16.json",
+      "research/curve25519_eprime_engine_20261205/smoke/twoisog_k16.json"
+     ]
+    }
+   ]
   },
   {
    "slug": "icv1-fp16-t73-6dc97f36",
@@ -23590,6 +23756,89 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
   },
   {
+   "slug": "icv1-fp17-t55-2ee3cb0a",
+   "icv1": "ICV1:fp-131071:55:131017:44343:unk:unk:r:2ee3cb0a4c41",
+   "family": "prime",
+   "params": {
+    "p": "131071",
+    "a": "131068",
+    "b": "40"
+   },
+   "model_json": "{\"a\":\"131068\",\"b\":\"40\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
+   "trace": 55,
+   "order": "131017",
+   "j": "44343",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-00.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-01.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-02.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-03.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-04.relation.json",
+    "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/case-05.relation.json"
+   ],
+   "representations": [
+    {
+     "ec1": "EC1P17Cfphf2d342896922",
+     "curve_uid": "urn:ec-record:1:sha256:f2d342896922d760c2ec0b55980ac2b2b6f5e195d0164ca9b0c09e71c29e993e",
+     "field_sha256": "d2e2fea77a31c5ce759453effca7a17c9275beec5174abd26f559b7bbabb41a9",
+     "field": {
+      "characteristic": 131071,
+      "degree": 1,
+      "representation": "prime",
+      "element_encoding": "hex integer modulo the characteristic"
+     },
+     "curve": {
+      "model": "short Weierstrass",
+      "coefficients": [
+       0,
+       0,
+       0,
+       131068,
+       40
+      ],
+      "subgroup_order": "3541",
+      "cofactor": 37,
+      "generator": [
+       "0x1b062",
+       "0x35b8"
+      ],
+      "target_group": "prime-order subgroup"
+     },
+     "sources": [
+      "research/m61_m3_projected_allsat_20261208/evidence/b8_20261208T0523Z/fixtures/fixture-manifest.json"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "icv1-fp17-tm29-a3f1e2c8",
+   "icv1": "ICV1:fp-131071:-29:131101:117187:unk:unk:r:a3f1e2c88137",
+   "family": "prime",
+   "params": {
+    "p": "131071",
+    "a": "1",
+    "b": "25"
+   },
+   "model_json": "{\"a\":\"1\",\"b\":\"25\",\"field\":\"fp-131071\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"131071\",\"v\":\"1\"}",
+   "trace": -29,
+   "order": "131101",
+   "j": "117187",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
    "slug": "icv1-fp18-t297-5b303d70",
    "icv1": "ICV1:fp-131203:297:130907:60508:unk:unk:r:5b303d70262d",
    "family": "prime",
@@ -23990,7 +24239,9 @@
    "standard_names": [],
    "sources": [
     "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p18_s144.json",
-    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p18_s72.json"
+    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p18_s72.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p18_s144.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p18_s72.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -24128,6 +24379,28 @@
     "research/fiber_ic_scaling_20261011/sessions/scaling_h4/plan.json",
     "research/fiber_ic_scaling_20261011/sessions/scaling_h4/spec.json",
     "research/fiber_ic_scaling_20261011/specs/scaling_h4.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
+   "slug": "icv1-fp18-tm695-58b5d56a",
+   "icv1": "ICV1:fp-249427:-695:250123:224738:unk:unk:r:58b5d56aef37",
+   "family": "prime",
+   "params": {
+    "p": "249427",
+    "a": "143200",
+    "b": "142650"
+   },
+   "model_json": "{\"a\":\"143200\",\"b\":\"142650\",\"field\":\"fp-249427\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"249427\",\"v\":\"1\"}",
+   "trace": -695,
+   "order": "250123",
+   "j": "224738",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/thue_gadget_20261204/skel_rows.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -24305,6 +24578,84 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "icv1-fp18-tm962-4d6146db",
+   "icv1": "ICV1:fp-262133:-962:263096:261226:unk:unk:r:4d6146db7cd9",
+   "family": "prime",
+   "params": {
+    "p": "262133",
+    "a": "260101",
+    "b": "34944"
+   },
+   "model_json": "{\"a\":\"260101\",\"b\":\"34944\",\"field\":\"fp-262133\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"262133\",\"v\":\"1\"}",
+   "trace": -962,
+   "order": "263096",
+   "j": "261226",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k18.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k18.json"
+   ],
+   "representations": [
+    {
+     "ec1": "EC1P18Cfph4c9c339ec034",
+     "curve_uid": "urn:ec-record:1:sha256:4c9c339ec034618e8c5b1cc40b26539dac83db7ef20cdce33dcb7fa2ad2fd74e",
+     "field_sha256": "6ff4048c29e3d5c0a837e020d9a21bddcf5cfdda8895f28f97d0bbd7219c9289",
+     "field": {
+      "characteristic": 262133,
+      "degree": 1,
+      "representation": "prime",
+      "element_encoding": "hex integer modulo the characteristic"
+     },
+     "curve": {
+      "model": "short Weierstrass",
+      "coefficients": [
+       0,
+       0,
+       0,
+       260101,
+       34944
+      ],
+      "subgroup_order": "32887",
+      "cofactor": 8,
+      "generator": [
+       "0x19ac0",
+       "0x3758e"
+      ],
+      "target_group": "prime-order subgroup"
+     },
+     "sources": [
+      "research/curve25519_eprime_engine_20261205/cells/twoisog_k18.json",
+      "research/curve25519_eprime_engine_20261205/smoke/twoisog_k18.json"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "icv1-fp18-tm962-887a2d24",
+   "icv1": "ICV1:fp-262133:-962:263096:161282:unk:unk:r:887a2d24985e",
+   "family": "prime",
+   "params": {
+    "p": "262133",
+    "a": "260106",
+    "b": "35126"
+   },
+   "model_json": "{\"a\":\"260106\",\"b\":\"35126\",\"field\":\"fp-262133\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"262133\",\"v\":\"1\"}",
+   "trace": -962,
+   "order": "263096",
+   "j": "161282",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k18.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k18.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
   },
   {
    "slug": "icv1-fp18-t163-11feb894",
@@ -24834,7 +25185,9 @@
    "standard_names": [],
    "sources": [
     "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p19_s144.json",
-    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p19_s72.json"
+    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p19_s72.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p19_s144.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p19_s72.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -24862,6 +25215,31 @@
     "research/bitop_ladder_20261019/sessions/train-P19/spec.json",
     "research/bitop_ladder_20261019/specs/holdout-P19.json",
     "research/bitop_ladder_20261019/specs/train-P19.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
+   "slug": "icv1-fp19-tm81-c6571a59",
+   "icv1": "ICV1:fp-524287:-81:524369:161764:unk:unk:r:c6571a59f73d",
+   "family": "prime",
+   "params": {
+    "p": "524287",
+    "a": "1",
+    "b": "9"
+   },
+   "model_json": "{\"a\":\"1\",\"b\":\"9\",\"field\":\"fp-524287\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"524287\",\"v\":\"1\"}",
+   "trace": -81,
+   "order": "524369",
+   "j": "161764",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/prime31_rcb_selector_sat_20261208/control-curve-amendment.json",
+    "research/prime31_rcb_selector_sat_20261208/native/artifacts/dry-run-native-20261209.json",
+    "research/prime31_rcb_selector_sat_20261208/protocol.json",
+    "research/prime31_rcb_selector_sat_20261208/structural-fixture-amendment.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -26880,7 +27258,9 @@
    "standard_names": [],
    "sources": [
     "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p20_s144.json",
-    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p20_s72.json"
+    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_j0_p20_s72.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p20_s144.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_j0_p20_s72.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -26902,11 +27282,12 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/B1-schoolbook-20-28.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "research/semaev_tensor_treewidth_20261111/rows/E-eager-20-24.json",
-    "results/karatsuba_nopad.json",
-    "results/xonly20.json"
+    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -27902,6 +28283,61 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
   },
   {
+   "slug": "icv1-fp20-tm1050-6cb783d4",
+   "icv1": "ICV1:fp-1048573:-1050:1049624:498925:unk:unk:r:6cb783d430ce",
+   "family": "prime",
+   "params": {
+    "p": "1048573",
+    "a": "63695",
+    "b": "521141"
+   },
+   "model_json": "{\"a\":\"63695\",\"b\":\"521141\",\"field\":\"fp-1048573\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"1048573\",\"v\":\"1\"}",
+   "trace": -1050,
+   "order": "1049624",
+   "j": "498925",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/curve25519_eprime_engine_20261205/cells/twoisog_k20.json",
+    "research/curve25519_eprime_engine_20261205/smoke/twoisog_k20.json"
+   ],
+   "representations": [
+    {
+     "ec1": "EC1P20Cfphd742f95d9583",
+     "curve_uid": "urn:ec-record:1:sha256:d742f95d9583e22650f8cc4025ef1b5901a5b569a5ddc1af65ef98484d1a6070",
+     "field_sha256": "e4312d52b4ce420b52e6825cccc31baf240c5ae38c54950291a29d34b7d4c0f9",
+     "field": {
+      "characteristic": 1048573,
+      "degree": 1,
+      "representation": "prime",
+      "element_encoding": "hex integer modulo the characteristic"
+     },
+     "curve": {
+      "model": "short Weierstrass",
+      "coefficients": [
+       0,
+       0,
+       0,
+       63695,
+       521141
+      ],
+      "subgroup_order": "131203",
+      "cofactor": 8,
+      "generator": [
+       "0xbdac8",
+       "0x44367"
+      ],
+      "target_group": "prime-order subgroup"
+     },
+     "sources": [
+      "research/curve25519_eprime_engine_20261205/cells/twoisog_k20.json",
+      "research/curve25519_eprime_engine_20261205/smoke/twoisog_k20.json"
+     ]
+    }
+   ]
+  },
+  {
    "slug": "icv1-fp20-tm995-d6804e64",
    "icv1": "ICV1:fp-1048573:-995:1049569:638114:unk:unk:r:d6804e643f78",
    "family": "prime",
@@ -27941,7 +28377,9 @@
    "standard_names": [],
    "sources": [
     "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_6r_p20_s144.json",
-    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_6r_p20_s72.json"
+    "research/isogeny_fibers_20261010/round6/r6_8_transport_oracle/census_6r_p20_s72.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_6r_p20_s144.json",
+    "research/transport_oracle_reprice_20261202/raw/reprice_6r_p20_s72.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -29545,6 +29983,28 @@
     "research/fiber_ic_scaling_20261011/sessions/scaling_h72_small_b/spec.json",
     "research/fiber_ic_scaling_20261011/specs/scaling_h72.json",
     "research/fiber_ic_scaling_20261011/specs/scaling_h72_small_b.json"
+   ],
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
+  },
+  {
+   "slug": "icv1-fp22-tm1595-c4d7de6c",
+   "icv1": "ICV1:fp-2973031:-1595:2974627:1590466:unk:unk:r:c4d7de6cf7b1",
+   "family": "prime",
+   "params": {
+    "p": "2973031",
+    "a": "2026159",
+    "b": "640586"
+   },
+   "model_json": "{\"a\":\"2026159\",\"b\":\"640586\",\"field\":\"fp-2973031\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"2973031\",\"v\":\"1\"}",
+   "trace": -1595,
+   "order": "2974627",
+   "j": "1590466",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "research/thue_gadget_20261204/skel_rows.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -275909,10 +276369,12 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
+    "research/gate_floors_20261204/cm_rand_schoolbook.json",
+    "research/gate_floors_20261204/cm_rows.json",
+    "research/montecarlo_crt_20261204/modq_rows.json",
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/B1-schoolbook-20-28.json",
-    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json",
-    "research/semaev_tensor_treewidth_20261111/rows/E-eager-20-24.json",
-    "results/xonly24.json"
+    "research/semaev_tensor_treewidth_20261111/rows/C-fourier-8-24.json"
    ],
    "representations": [],
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
@@ -574464,6 +574926,7 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/B1-schoolbook-20-28.json",
     "research/semaev_tensor_treewidth_20261111/rows/C2-fourier-28-36.json"
    ],
@@ -677146,7 +677609,8 @@
       "target_group": "prime-order subgroup"
      },
      "sources": [
-      "docs/curves/sources/fp-p31-subexp-20261121.json"
+      "docs/curves/sources/fp-p31-subexp-20261121.json",
+      "research/rootfind_50x_20261204/seed-manifest.json"
      ]
     }
    ]
@@ -719069,6 +719533,59 @@
    "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
   },
   {
+   "slug": "icv1-fp32-tm97885-5fc177db",
+   "icv1": "ICV1:fp-4128460253:-97885:4128558139:3949621593:unk:unk:r:5fc177dbb01c",
+   "family": "prime",
+   "params": {
+    "p": "4128460253",
+    "a": "1558572318",
+    "b": "2405402339"
+   },
+   "model_json": "{\"a\":\"1558572318\",\"b\":\"2405402339\",\"field\":\"fp-4128460253\",\"form\":\"y^2=x^3+a*x+b\",\"p\":\"4128460253\",\"v\":\"1\"}",
+   "trace": -97885,
+   "order": "4128558139",
+   "j": "3949621593",
+   "end": "unk",
+   "aliases": [],
+   "standard_names": [],
+   "sources": [
+    "docs/curves/sources/recovered-slugs-20261212.json"
+   ],
+   "representations": [
+    {
+     "ec1": "EC1P32Cfph3d603d4bd69c",
+     "curve_uid": "urn:ec-record:1:sha256:3d603d4bd69c06328dd36be0c2312646402c5c7ffa431359357896c15f49ce25",
+     "field_sha256": "b737521db078a94a4b5ab869adebb3e3424a1b69d606d4ba445ddc39d760b99f",
+     "field": {
+      "characteristic": 4128460253,
+      "degree": 1,
+      "representation": "prime",
+      "element_encoding": "hex integer modulo the characteristic"
+     },
+     "curve": {
+      "model": "short Weierstrass",
+      "coefficients": [
+       0,
+       0,
+       0,
+       1558572318,
+       2405402339
+      ],
+      "subgroup_order": "4128558139",
+      "cofactor": 1,
+      "generator": [
+       "0x7",
+       "0x10dc6132"
+      ],
+      "target_group": "prime-order subgroup"
+     },
+     "sources": [
+      "docs/curves/sources/recovered-slugs-20261212.json"
+     ]
+    }
+   ]
+  },
+  {
    "slug": "icv1-fp32-t9261-25219a93",
    "icv1": "ICV1:fp-4158314731:9261:4158305471:2816484832:unk:unk:r:25219a932737",
    "family": "prime",
@@ -719186,6 +719703,7 @@
    "aliases": [],
    "standard_names": [],
    "sources": [
+    "research/neq_model_split_20261204/neq_rows.json",
     "research/semaev_tensor_treewidth_20261111/rows/B2-schoolbook-32-36.json"
    ],
    "representations": [],
@@ -825561,42 +826079,10 @@
    ],
    "standard_names": [],
    "sources": [
-    "docs/curves/s56/ecbench-curve.json",
-    "docs/curves/sources/s56-native.json"
+    "docs/curves/s56/ecbench-curve.json"
    ],
-   "representations": [
-    {
-     "ec1": "EC1P56Cfph89d1f28a8527",
-     "curve_uid": "urn:ec-record:1:sha256:89d1f28a8527f4709853f99bf350944571bc333dfb4a726fc254f9034079b5d9",
-     "field_sha256": "91f38b81c8368219ea78ff2c225a6684cd03439b273614054fa294cce4e04288",
-     "field": {
-      "characteristic": 71776123356250111,
-      "degree": 1,
-      "representation": "prime",
-      "element_encoding": "hex integer modulo the characteristic"
-     },
-     "curve": {
-      "model": "short Weierstrass",
-      "coefficients": [
-       0,
-       0,
-       0,
-       71776123356250108,
-       11246936090499842
-      ],
-      "subgroup_order": "71776123489156357",
-      "cofactor": 1,
-      "generator": [
-       "0x3",
-       "0x1daf3b905eafec"
-      ],
-      "target_group": "prime-order subgroup"
-     },
-     "sources": [
-      "docs/curves/sources/s56-native.json"
-     ]
-    }
-   ]
+   "representations": [],
+   "ec1_unresolved": "no tracked record carries this model's subgroup and generator"
   },
   {
    "slug": "icv1-fp56-tm252854635-0150ced1",
