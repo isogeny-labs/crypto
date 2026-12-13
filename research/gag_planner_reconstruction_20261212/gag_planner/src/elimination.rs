@@ -279,6 +279,25 @@ fn mod_inv(a: u64, p: u64) -> Option<u64> {
     Some(result)
 }
 
+/// All F_p solutions of a two-variable polynomial system, by brute force
+/// over the field. Feasible at the fixture field sizes (p^2 <= 16129
+/// points); it finds EVERY F_p point, which the msolve parametrization's
+/// separable-system quirk (empty output on two independent quadratics in
+/// 0.9.4) does not always hand over. The enumeration is the independent
+/// completeness check of the bridge at these sizes.
+pub fn enumerate_f_p_points(polys: &[Poly2], p: u64) -> Vec<[u64; 2]> {
+    let mut out = Vec::new();
+    for x in 0..p {
+        for z in 0..p {
+            let pt = [x, z];
+            if polys.iter().all(|poly| poly_eval(poly, &pt, p) == 0) {
+                out.push(pt);
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
