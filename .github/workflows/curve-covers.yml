@@ -281,6 +281,18 @@ jobs:
           cargo test --release --test prime_montgomery_composed_transfer -- --test-threads=1
           cargo test --release --test prime_edwards_transfer_adapter -- --test-threads=1
           cargo test --release --test binary_cover_transfer_oracle -- --nocapture --test-threads=1
+          # The frozen corpus embeds the producer's test-source bytes as well
+          # as the scientific code. Rebuild the verifier with those exact
+          # source bytes, then restore this branch's live catalog tests.
+          producer_commit="$(jq -r .producer.git_commit docs/curves/odd-subgroup-transfer-certificates.json)"
+          odd_source=src/bin/odd_transfer_catalog.rs
+          current_odd_source="$RUNNER_TEMP/odd_transfer_catalog.current.rs"
+          cp -- "$odd_source" "$current_odd_source"
+          restore_odd_source() { cp -- "$current_odd_source" "$odd_source"; }
+          trap restore_odd_source EXIT
+          git show "$producer_commit:$odd_source" > "$odd_source"
+          jq -r '.producer.source_files[] | "\(.sha256)  \(.path)"' \
+            docs/curves/odd-subgroup-transfer-certificates.json | sha256sum --check --status
           set +e
           cargo run --release --bin odd-transfer-catalog -- verify \
             --input docs/curves/odd-subgroup-transfer-certificates.json \
@@ -291,6 +303,9 @@ jobs:
             --output "$RUNNER_TEMP/odd-subgroup-transfer-replay.json"
           odd_verify_code=$?
           set -e
+          restore_odd_source
+          trap - EXIT
+          git diff --exit-code -- "$odd_source"
           test "$odd_verify_code" -eq 1
           jq -e --arg sha "$odd_corpus_sha256" --argjson bytes "$odd_corpus_bytes" '
             .status == "verified_named_subgroup_incomplete" and
