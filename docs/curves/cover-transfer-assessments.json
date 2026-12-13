@@ -940,7 +940,7 @@
     },
     {
       "path": ".github/workflows/release.yml",
-      "sha256": "2939cccefa5b753fc077af8de7b8db598413f050ac94b739a173e70b6cd82089",
+      "sha256": "7c38b484320e9aeba13e06188ea630739cff039300adc35a956d5e9ed84b09be",
       "role": "exact implementation-version dependency: .github/workflows/release.yml",
       "freshness": {
         "status": "supported",

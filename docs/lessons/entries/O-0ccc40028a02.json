@@ -1,0 +1,15 @@
+{
+  "applied": [],
+  "created": "2026-12-13T08:23:52Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/7820",
+    "merge:e8049577d01e88873a29771e5f974efe65ff3cb6",
+    "docs/session-logs/2026-12-13.md#2026-12-13T08:18:04Z"
+  ],
+  "kind": "outcome",
+  "note": "PR #7820 merged the atomic provider, schemas, fixtures and required-gate evidence. The installed-package Release replay did not dispatch because its combined run scalar was 27,169 characters, above GitHub’s 21,000-character parser limit; focused split PR #8066 remains open. No solver, universal-coverage, nonexistence, subgroup-preservation or advantage claim is implied.",
+  "result": "partial",
+  "schema": "crypto.lesson/v1",
+  "scope": "curve-transfer-sweep",
+  "task": "atomic-transfer-provider-v2-20261211"
+}

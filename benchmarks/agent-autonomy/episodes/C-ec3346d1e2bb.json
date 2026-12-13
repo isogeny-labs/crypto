@@ -1,0 +1,11 @@
+{
+  "check": "excluded",
+  "created": "2026-12-13T08:23:46.587565Z",
+  "episode": "E-5112cadc6752",
+  "evidence": [
+    "original #7820 session intervention timestamps and message hashes unavailable"
+  ],
+  "kind": "check",
+  "schema": "crypto.autonomy/v1",
+  "value": true
+}

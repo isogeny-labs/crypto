@@ -1,0 +1,48 @@
+{
+  "ci_green_at_merge": true,
+  "created": "2026-12-13T08:23:42.159755Z",
+  "ended": "2026-12-13T08:15:01Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/7820",
+    "merge:e8049577d01e88873a29771e5f974efe65ff3cb6",
+    "head:ddaed8320d5914d83e412528a5c1c13266dc1689",
+    "https://github.com/isogeny-labs/crypto/actions/runs/49085293998"
+  ],
+  "incidents": [
+    {
+      "kind": "promisor-network-fetch",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "cargo-disk-exhaustion",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "cloud-transport-restart",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "shared-journal-merge-conflict",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "shared-journal-merge-conflict",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "shared-journal-merge-conflict",
+      "recovery": "SELF"
+    }
+  ],
+  "kind": "episode",
+  "merged": true,
+  "pr": 7820,
+  "result": "partial",
+  "schema": "crypto.autonomy/v1",
+  "session": "codex/atomic-transfer-provider-v2-20261211",
+  "started": "2026-12-11T10:02:51Z",
+  "task": "Add atomic transfer-search provider v2 so each declared family coefficient is a canonical resumable parameter with exact per-attempt accounting and bounded-miss honesty",
+  "task_class": "research",
+  "tokens": null,
+  "usd": null
+}
