@@ -1,0 +1,307 @@
+{
+  "schema": "experiment.protocol/v1",
+  "protocol_id": "DICKSON-COVERAGE-REPLAY-20261213",
+  "version": 1,
+  "created": "2026-12-13",
+  "repository": "crypto",
+  "study_dir": "research/dickson_horizontal_triples_20261213/historical",
+  "question": "What percentages were printed for each arm of the existing byte-for-byte clean replay at degrees 12 and 24? Retrospective transcription only.",
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Retain the published rounded means for this fixed replay, without a statistical test or a new prediction.",
+      "class": "exact_computation",
+      "decided_by": [
+        "transcription"
+      ]
+    }
+  ],
+  "arms": [
+    {
+      "id": "aligned",
+      "role": "candidate",
+      "description": "Unmodified Dickson fibre",
+      "instrument": {
+        "repo": "crypto",
+        "commit": null,
+        "build": [
+          [
+            "c++",
+            "-std=c++17",
+            "-O3",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "coverage.cpp",
+            "-o",
+            "coverage"
+          ]
+        ],
+        "binary_sha256": null,
+        "threads": 1
+      }
+    },
+    {
+      "id": "pairs",
+      "role": "baseline",
+      "description": "Random signed pairs matched by cardinality",
+      "instrument": {
+        "repo": "crypto",
+        "commit": null,
+        "build": [
+          [
+            "c++",
+            "-std=c++17",
+            "-O3",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "coverage.cpp",
+            "-o",
+            "coverage"
+          ]
+        ],
+        "binary_sha256": null,
+        "threads": 1
+      }
+    },
+    {
+      "id": "triples",
+      "role": "reference",
+      "description": "Random complete horizontal triples matched by cardinality",
+      "instrument": {
+        "repo": "crypto",
+        "commit": null,
+        "build": [
+          [
+            "c++",
+            "-std=c++17",
+            "-O3",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "coverage.cpp",
+            "-o",
+            "coverage"
+          ]
+        ],
+        "binary_sha256": null,
+        "threads": 1
+      }
+    }
+  ],
+  "controls": {
+    "aa": {
+      "present": false,
+      "comparison": null,
+      "not_applicable_reason": "The existing clean replay checked the first seed byte for byte. No independent A/A arm appears in the printed means."
+    },
+    "positive": {
+      "present": false,
+      "arm": null,
+      "expected_detection": null,
+      "not_applicable_reason": "Transcription of all relevant rows. The preexisting checks are in coverage.cpp. No new detector is evaluated."
+    },
+    "negative": {
+      "present": false,
+      "arm": null,
+      "null_population": null,
+      "not_applicable_reason": "Recorded controls are comparison columns. No new null samples or inference."
+    }
+  },
+  "variable_ledger": {
+    "independent": [
+      {
+        "name": "population",
+        "levels": [
+          "aligned",
+          "pairs",
+          "triples"
+        ]
+      }
+    ],
+    "factors": [
+      {
+        "name": "input",
+        "treatment": "fixed",
+        "how": "Same curve, degree, fibre, subset size and observed cardinality within each draw."
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "descriptive",
+        "arms": [
+          "aligned",
+          "pairs",
+          "triples"
+        ],
+        "design": "confounded",
+        "differs_in": [
+          "population"
+        ],
+        "reason": "Descriptive table only. Within-field observations overlap and both comparison draws share the original sequential PRNG."
+      },
+      {
+        "id": "transcription",
+        "arms": [
+          "aligned",
+          "pairs",
+          "triples"
+        ],
+        "design": "absolute",
+        "differs_in": [],
+        "threshold": "Zero disagreement with every printed mean and count in the fixed two-table slice."
+      }
+    ],
+    "crosses_map": false
+  },
+  "randomization": {
+    "arm_order": "fixed",
+    "arm_order_reason": "No time measurements. Fixed input and output order.",
+    "seed_derivation": {
+      "method": "harness_drawn",
+      "note": "Original coverage.cpp uses sequential SplitMix64 state 20261213 then a separate invocation at 20261214. The seed labels the whole replay, shared across cells. Aligned computation consumes no draws."
+    },
+    "instance_sampling": {
+      "rule": "All six published degree 12 or 24 by size 2 through 4 all-case summary strata, including empty and saturated cases.",
+      "independent_of_arm": true
+    },
+    "blinding": {
+      "analysis_labels_masked": false,
+      "how": "Literal integer and table equality checks. Labels are public."
+    }
+  },
+  "sample_size": {
+    "instances": 6,
+    "replicates": 2,
+    "warmups": 0,
+    "power": {
+      "method": "exact",
+      "alpha": 0.05,
+      "tests_in_family": 1,
+      "correction": "none",
+      "passes": true,
+      "note": "No inferential test. Exhaustive coverage of the specified rows. Alpha is unused."
+    },
+    "preflight_runtime": {
+      "fixed_seconds": null,
+      "per_sample_seconds": null,
+      "threads": 1,
+      "estimated_total_seconds": 5,
+      "measured_on": null
+    }
+  },
+  "metrics": {
+    "primary": [
+      {
+        "id": "coverage",
+        "name": "Printed coverage",
+        "unit": "percent",
+        "kind": "exact",
+        "definition": "Arithmetic mean of percentages of nonidentity elements reached, rounded as printed. Exact transcription only, no claim of exact population mean.",
+        "source": "summary.awk all rows",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      }
+    ],
+    "secondary": [
+      {
+        "id": "cases",
+        "name": "Curve and fibre combinations",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of combinations in the published stratum.",
+        "source": "summary.awk cells",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      }
+    ]
+  },
+  "measurement": {
+    "isolation_required": "none",
+    "warmups": 0,
+    "order": "sequential",
+    "clock": "none",
+    "record": [
+      "source commit",
+      "fixture",
+      "replicate",
+      "arm",
+      "raw input hash",
+      "counts",
+      "status"
+    ],
+    "timed_primary_justification": null
+  },
+  "execution": {
+    "backend": "local",
+    "timeout_seconds": 60,
+    "checkpoint": {
+      "policy": "none",
+      "interval_seconds": null,
+      "grace_seconds": null,
+      "restore_validation": "none",
+      "after_restore": {
+        "wall_time": "invalid",
+        "counted_units": "valid"
+      }
+    },
+    "retries": {
+      "infrastructure_only": true,
+      "max_attempts": 1
+    },
+    "placement": {
+      "cpus": 1,
+      "memory_mb": null
+    }
+  },
+  "stopping_rules": [
+    {
+      "rule": "Use the full panel including empty and saturated cells and one additional seed as specified in FOLLOWUP.md before collection. For the archive conversion require all 36 degree 12 and 24 entries. This registration applies to the validation only.",
+      "kind": "fixed_n",
+      "preregistered": true
+    }
+  ],
+  "decision_rule": {
+    "text": "Transcribe all rounded values. Any mismatch invalidates the export.",
+    "comparison_ids": [
+      "transcription"
+    ],
+    "statistic": "Row equality",
+    "interval": "No sampling interval for equality.",
+    "multiple_comparison_correction": "none",
+    "effect_size_measure": "Number of mismatches",
+    "verdict_vocabulary": [
+      "transcribed",
+      "invalid"
+    ]
+  },
+  "analysis_plan": {
+    "script": {
+      "path": "../summary.awk",
+      "sha256": "8851a25b0c06371a8c4f6b73421e3320b7f66ebf2c25372cf56c37f58f5d4b4f"
+    },
+    "blinded": false,
+    "frozen_before_data": true
+  },
+  "inadmissible": [
+    "No inference about ECDLP cost, independent certification or generalized performance.",
+    "Reject partial panels, altered inputs and omitted failures."
+  ],
+  "amendments": [],
+  "freeze": {
+    "status": "draft",
+    "protocol_sha256": null,
+    "commit": null,
+    "frozen_at": null,
+    "filed_before_affected_data": false
+  },
+  "extensions": {
+    "retrospective": true,
+    "scope": "Printed output of the clean replay only. summary.awk was hash-pinned before that replay. The original results were already known. This canonical record was filed afterwards. No retrospective preregistration.",
+    "seed_policy_gap": "Historical serial PRNG. No retrospective conversion to independent streams.",
+    "runtime_note": "60 seconds applies only to converting the two existing summaries and validating the record. Original run had no wall-time limit. This schema is not the original execution plan.",
+    "summary_tree": "e7717a05c28fef3d1c03f14451e23b218dec28cd",
+    "transcription_only": true
+  }
+}

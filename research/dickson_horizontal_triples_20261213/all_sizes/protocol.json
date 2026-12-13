@@ -1,0 +1,540 @@
+{
+  "schema": "experiment.protocol/v1",
+  "protocol_id": "DICKSON-ALL-SIZES-20261213",
+  "version": 1,
+  "created": "2026-12-13",
+  "repository": "crypto",
+  "study_dir": "research/dickson_horizontal_triples_20261213/all_sizes",
+  "question": "Does the class-count formula equal exhaustive signed horizontal support at every size for one through four blocks?",
+  "claims": [
+    {
+      "id": "C1",
+      "text": "The integer counts must agree in each finite cell including both endpoints.",
+      "class": "exact_computation",
+      "decided_by": [
+        "equality"
+      ]
+    }
+  ],
+  "arms": [
+    {
+      "id": "formula",
+      "role": "candidate",
+      "description": "Count via allowed size intervals",
+      "instrument": {
+        "repo": "crypto",
+        "commit": "796181d8594c8c7a53f0d6f4e1f904079a5edd56",
+        "build": [
+          [
+            "c++",
+            "-std=c++17",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "support.cpp",
+            "-o",
+            "support"
+          ]
+        ],
+        "binary_sha256": null,
+        "threads": 1
+      }
+    },
+    {
+      "id": "direct",
+      "role": "reference",
+      "description": "Enumerate literal subsets",
+      "instrument": {
+        "repo": "crypto",
+        "commit": "796181d8594c8c7a53f0d6f4e1f904079a5edd56",
+        "build": [
+          [
+            "c++",
+            "-std=c++17",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "support.cpp",
+            "-o",
+            "support"
+          ]
+        ],
+        "binary_sha256": null,
+        "threads": 1
+      }
+    },
+    {
+      "id": "reverse",
+      "role": "control_aa",
+      "description": "Enumerate the same subsets in reverse label order",
+      "instrument": {
+        "repo": "crypto",
+        "commit": "796181d8594c8c7a53f0d6f4e1f904079a5edd56",
+        "build": [
+          [
+            "c++",
+            "-std=c++17",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "support.cpp",
+            "-o",
+            "support"
+          ]
+        ],
+        "binary_sha256": null,
+        "threads": 1
+      }
+    }
+  ],
+  "controls": {
+    "aa": {
+      "present": true,
+      "comparison": "repeat",
+      "not_applicable_reason": null
+    },
+    "positive": {
+      "present": false,
+      "arm": null,
+      "expected_detection": null,
+      "not_applicable_reason": "The known 12 outputs at t=1 and m=3 are an embedded positive check in every arm."
+    },
+    "negative": {
+      "present": false,
+      "arm": null,
+      "null_population": null,
+      "not_applicable_reason": "The empty subset and complete subset give only the origin. Exact endpoint zeros are required within every arm."
+    }
+  },
+  "variable_ledger": {
+    "independent": [
+      {
+        "name": "method",
+        "levels": [
+          "formula",
+          "direct",
+          "reverse"
+        ]
+      }
+    ],
+    "factors": [
+      {
+        "name": "input",
+        "treatment": "fixed",
+        "how": "Identical 6t labels per arm."
+      }
+    ],
+    "comparisons": [
+      {
+        "id": "equality",
+        "arms": [
+          "formula",
+          "direct"
+        ],
+        "design": "one_factor",
+        "differs_in": [
+          "method"
+        ]
+      },
+      {
+        "id": "repeat",
+        "arms": [
+          "direct",
+          "reverse"
+        ],
+        "design": "aa",
+        "differs_in": []
+      }
+    ],
+    "crosses_map": false
+  },
+  "randomization": {
+    "arm_order": "fixed",
+    "arm_order_reason": "No time measurements. Fixed input and output order.",
+    "seed_derivation": {
+      "method": "harness_drawn",
+      "note": "Exhaustive deterministic enumeration. No PRNG and no seed consumed. See seed-manifest.json."
+    },
+    "instance_sampling": {
+      "rule": "All block counts t1 through t4, with every m from zero through 6t.",
+      "independent_of_arm": true
+    },
+    "blinding": {
+      "analysis_labels_masked": false,
+      "how": "Literal integer and table equality checks. Labels are public."
+    }
+  },
+  "sample_size": {
+    "instances": 4,
+    "replicates": 1,
+    "warmups": 0,
+    "power": {
+      "method": "exact",
+      "alpha": 0.05,
+      "tests_in_family": 1,
+      "correction": "none",
+      "passes": true,
+      "note": "No inferential test. Exhaustive coverage of the specified rows. Alpha is unused."
+    },
+    "preflight_runtime": {
+      "fixed_seconds": null,
+      "per_sample_seconds": null,
+      "threads": 1,
+      "estimated_total_seconds": 120,
+      "measured_on": null
+    }
+  },
+  "metrics": {
+    "primary": [
+      {
+        "id": "total",
+        "name": "Sum of support counts",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Sum of H_m over 0 through 6t, recomputed from the output vector.",
+        "source": "support.cpp total",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      }
+    ],
+    "secondary": [
+      {
+        "id": "h0",
+        "name": "Nonzero support at m=0",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 0 when defined (m <= 6t).",
+        "source": "support.cpp h0",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h1",
+        "name": "Nonzero support at m=1",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 1 when defined (m <= 6t).",
+        "source": "support.cpp h1",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h2",
+        "name": "Nonzero support at m=2",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 2 when defined (m <= 6t).",
+        "source": "support.cpp h2",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h3",
+        "name": "Nonzero support at m=3",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 3 when defined (m <= 6t).",
+        "source": "support.cpp h3",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h4",
+        "name": "Nonzero support at m=4",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 4 when defined (m <= 6t).",
+        "source": "support.cpp h4",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h5",
+        "name": "Nonzero support at m=5",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 5 when defined (m <= 6t).",
+        "source": "support.cpp h5",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h6",
+        "name": "Nonzero support at m=6",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 6 when defined (m <= 6t).",
+        "source": "support.cpp h6",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h7",
+        "name": "Nonzero support at m=7",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 7 when defined (m <= 6t).",
+        "source": "support.cpp h7",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h8",
+        "name": "Nonzero support at m=8",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 8 when defined (m <= 6t).",
+        "source": "support.cpp h8",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h9",
+        "name": "Nonzero support at m=9",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 9 when defined (m <= 6t).",
+        "source": "support.cpp h9",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h10",
+        "name": "Nonzero support at m=10",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 10 when defined (m <= 6t).",
+        "source": "support.cpp h10",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h11",
+        "name": "Nonzero support at m=11",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 11 when defined (m <= 6t).",
+        "source": "support.cpp h11",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h12",
+        "name": "Nonzero support at m=12",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 12 when defined (m <= 6t).",
+        "source": "support.cpp h12",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h13",
+        "name": "Nonzero support at m=13",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 13 when defined (m <= 6t).",
+        "source": "support.cpp h13",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h14",
+        "name": "Nonzero support at m=14",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 14 when defined (m <= 6t).",
+        "source": "support.cpp h14",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h15",
+        "name": "Nonzero support at m=15",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 15 when defined (m <= 6t).",
+        "source": "support.cpp h15",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h16",
+        "name": "Nonzero support at m=16",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 16 when defined (m <= 6t).",
+        "source": "support.cpp h16",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h17",
+        "name": "Nonzero support at m=17",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 17 when defined (m <= 6t).",
+        "source": "support.cpp h17",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h18",
+        "name": "Nonzero support at m=18",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 18 when defined (m <= 6t).",
+        "source": "support.cpp h18",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h19",
+        "name": "Nonzero support at m=19",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 19 when defined (m <= 6t).",
+        "source": "support.cpp h19",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h20",
+        "name": "Nonzero support at m=20",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 20 when defined (m <= 6t).",
+        "source": "support.cpp h20",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h21",
+        "name": "Nonzero support at m=21",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 21 when defined (m <= 6t).",
+        "source": "support.cpp h21",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h22",
+        "name": "Nonzero support at m=22",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 22 when defined (m <= 6t).",
+        "source": "support.cpp h22",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h23",
+        "name": "Nonzero support at m=23",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 23 when defined (m <= 6t).",
+        "source": "support.cpp h23",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      },
+      {
+        "id": "h24",
+        "name": "Nonzero support at m=24",
+        "unit": "count",
+        "kind": "counted",
+        "definition": "Number of distinct nonzero vectors at size 24 when defined (m <= 6t).",
+        "source": "support.cpp h24",
+        "aggregation": "per_row",
+        "uncertainty": "none_exact"
+      }
+    ]
+  },
+  "measurement": {
+    "isolation_required": "none",
+    "warmups": 0,
+    "order": "sequential",
+    "clock": "none",
+    "record": [
+      "source commit",
+      "fixture",
+      "replicate",
+      "arm",
+      "raw input hash",
+      "counts",
+      "status"
+    ],
+    "timed_primary_justification": null
+  },
+  "execution": {
+    "backend": "local",
+    "timeout_seconds": 180,
+    "checkpoint": {
+      "policy": "none",
+      "interval_seconds": null,
+      "grace_seconds": null,
+      "restore_validation": "none",
+      "after_restore": {
+        "wall_time": "invalid",
+        "counted_units": "valid"
+      }
+    },
+    "retries": {
+      "infrastructure_only": true,
+      "max_attempts": 1
+    },
+    "placement": {
+      "cpus": 1,
+      "memory_mb": 512
+    }
+  },
+  "stopping_rules": [
+    {
+      "rule": "All twelve rows required. Retain any incomplete or discrepant run.",
+      "kind": "fixed_n",
+      "preregistered": true
+    }
+  ],
+  "decision_rule": {
+    "text": "Require identical vectors including controls. No interpolation or averaging.",
+    "comparison_ids": [
+      "equality"
+    ],
+    "statistic": "Row equality",
+    "interval": "No sampling interval for equality.",
+    "multiple_comparison_correction": "none",
+    "effect_size_measure": "Number of mismatches",
+    "verdict_vocabulary": [
+      "agree",
+      "invalid"
+    ]
+  },
+  "analysis_plan": {
+    "script": {
+      "path": "analyze.awk",
+      "sha256": "f25af798f3ff8f4b4a21a50e74f2701db61ffadb25a5c0604a5c400f3f56b7a5"
+    },
+    "blinded": false,
+    "frozen_before_data": true
+  },
+  "inadmissible": [
+    "No inference about ECDLP cost, independent certification or generalized performance.",
+    "Reject partial panels, altered inputs and omitted failures."
+  ],
+  "amendments": [],
+  "freeze": {
+    "status": "draft",
+    "protocol_sha256": null,
+    "commit": null,
+    "frozen_at": null,
+    "filed_before_affected_data": false
+  },
+  "extensions": {
+    "seed_manifest_sha256": "9d0e10985b949e630db5508085e4dd454fc763370fc409678c52749df4f546fc",
+    "source_sha256": "951994ab606046c157c4f2c31f8a0751f5cc8dbe150446189eddaf8fb306e2e7",
+    "planning_note": "Budget estimate only. At most 2*sum(64^t,t=1..4) direct subset visits. No execution before a successful repository checkpoint."
+  }
+}
