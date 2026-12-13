@@ -1177,12 +1177,18 @@ impl OrdinaryBinaryCover {
                 actual: support.m,
             });
         }
+        for coefficient in &support.coeffs {
+            check_width("effective support coefficient", coefficient, self.m)?;
+        }
         if source_v.m != self.m {
             return Err(CoverTransferError::FieldWidthMismatch {
                 object: "effective source v",
                 expected: self.m,
                 actual: source_v.m,
             });
+        }
+        for coefficient in &source_v.coeffs {
+            check_width("effective source v coefficient", coefficient, self.m)?;
         }
         let degree = support
             .degree()
@@ -2281,6 +2287,44 @@ mod tests {
             assert_eq!(certificate.components[0].degree, degree);
             assert!(c.target_is_on_curve(&certificate.component_image_sum));
         }
+    }
+
+    #[test]
+    fn effective_support_rejects_mixed_width_support_coefficient() {
+        let c = cover(0, 1);
+        let m = c.field_degree();
+        let other_m = m + 1;
+        let malformed_support = F2mPoly {
+            m,
+            coeffs: vec![F2mElement::one(other_m), F2mElement::one(m)],
+        };
+        assert_eq!(
+            c.effective_support_pushforward_certificate(&malformed_support, &F2mPoly::zero(m)),
+            Err(CoverTransferError::FieldWidthMismatch {
+                object: "effective support coefficient",
+                expected: m,
+                actual: other_m,
+            })
+        );
+    }
+
+    #[test]
+    fn effective_support_rejects_mixed_width_source_v_coefficient() {
+        let c = cover(0, 1);
+        let m = c.field_degree();
+        let other_m = m + 1;
+        let malformed_source_v = F2mPoly {
+            m,
+            coeffs: vec![F2mElement::one(other_m), F2mElement::one(m)],
+        };
+        assert_eq!(
+            c.effective_support_pushforward_certificate(&F2mPoly::x(m), &malformed_source_v),
+            Err(CoverTransferError::FieldWidthMismatch {
+                object: "effective source v coefficient",
+                expected: m,
+                actual: other_m,
+            })
+        );
     }
 
     #[test]
