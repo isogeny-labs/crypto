@@ -33,6 +33,12 @@ non-vacuous UNSAT cell of this fixture now has an externally checked proof.**
 Both boundary proofs carry the checker's `s VERIFIED` line, with no resolution-asymmetric lemmas in
 either core [pcc:unverified].
 
+![the boundary, the levers and the chain](pdp_native_cert.svg)
+
+Left: the exact census, with the boundary at B = 55 and vacuity from B = 60. Middle: the clause count
+under the four encodings, against the bound P3 demanded. Right: solve and proof-check time per
+certified cell, against the lane's record for the same B = 20 cell, on a log scale.
+
 ## The census boundary at p = 4093, measured here for the first time
 
 The lane measured this boundary at p = 1021 and found it at B = 40, and recorded the intermediate

@@ -1,0 +1,15 @@
+{
+  "action": "evaluate every primitive on every input pair of a small field by unit propagation alone, and require no wrong value, no conflict and nothing unsettled, before any cell is run",
+  "created": "2026-12-13T23:10:28Z",
+  "evidence": [
+    "research/prime_pdp_native_certification_20261213/README.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "validator"
+  ],
+  "trigger": "gating a hand-written CNF or circuit encoder before trusting any solver verdict from it",
+  "why": "this gate found two real bugs in the Item C encoder (swapped range clauses in the conditional subtraction; an over-wide fold output) that a census-agreement check at toy scale alone would have been slower to localise"
+}
