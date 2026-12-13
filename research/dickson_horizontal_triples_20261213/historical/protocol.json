@@ -290,10 +290,10 @@
   ],
   "amendments": [],
   "freeze": {
-    "status": "draft",
-    "protocol_sha256": null,
-    "commit": null,
-    "frozen_at": null,
+    "status": "frozen",
+    "protocol_sha256": "f5bbbc1eb391cb79def80979a67a57201c295c2783de230cff242436a6a275b9",
+    "commit": "854be97b8dca9156f3a8fa6304babca5a40f7de6",
+    "frozen_at": "2026-12-13T22:32:50Z",
     "filed_before_affected_data": false
   },
   "extensions": {

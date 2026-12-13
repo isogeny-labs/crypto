@@ -526,11 +526,11 @@
   ],
   "amendments": [],
   "freeze": {
-    "status": "draft",
-    "protocol_sha256": null,
-    "commit": null,
-    "frozen_at": null,
-    "filed_before_affected_data": false
+    "status": "frozen",
+    "protocol_sha256": "c0a7cd43fde33b4651ebd7349805c12c51041666c8c0c130966cc89baa3e9eff",
+    "commit": "854be97b8dca9156f3a8fa6304babca5a40f7de6",
+    "frozen_at": "2026-12-13T22:32:50Z",
+    "filed_before_affected_data": true
   },
   "extensions": {
     "seed_manifest_sha256": "9d0e10985b949e630db5508085e4dd454fc763370fc409678c52749df4f546fc",
