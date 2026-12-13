@@ -30,14 +30,33 @@ first-reach canonical witness) at levels 2, 3, 4. 25/25 tests pass.
 
 ## 2^44 construction wall (the measurement this task is about)
 
-| build | peak memory | construction time |
-|---|---|---|
-| dense (T-680 phase timing) | 9.5GB | 240-527s (load-noisy) |
-| packed (T-693) | 9.5GB build / 3.6GB steady | 276.1s |
-| dense-free (this study) | (pending) | (pending) |
+| build | construction peak | steady | construction wall |
+|---|---|---|---|
+| dense echelon (T-680) | 9.5GB | 9.5GB | 240-527s (load-noisy) |
+| packed (T-693) | ~8.7-9.5GB (dense intermediate + pack) | 3.6GB | 276.1s |
+| dense-free (this study) | **~2.7GB** (no dense intermediate) | ~2.7GB | 878.1s (contended) |
 
-(Pending: 2^44 runs in the background; construction peak and time for the
-dense-free build, plus the 2^44 rank data point.)
+**The clean claim is the construction peak**: dense-free ~2.7GB vs packed
+~8.7-9.5GB vs dense 9.5GB -- a ~3.3-3.5x reduction. The dense-free build
+emits packed states directly, so there is no dense `Vec<Pt>` intermediate
+to hold; peak ~= steady.
+
+**The construction wall time is load-confounded, not a clean A/B**: the
+dense-free build (878.1s) ran alongside packed-44's collection on a shared
+machine at load ~30, while packed's build (276.1s) ran under lighter load.
+Both builds are dominated by the same ~138M BTreeMap insertions; the
+wall-time gap is memory-bandwidth/contention, not the algorithm. Do not
+read a wall-time gain (or loss) from these numbers; a controlled
+A/B needs both builds run alone at matched load.
+
+Why the peak matters for scaling: at 2^48 (cols ~2x), construction scales
+as cols^2, so packed's peak would be ~38GB (tight against the 44G cgroup
+cap on a shared box) while dense-free would be ~11GB (comfortable). The
+dense-free construction is what makes 2^48 feasible in the resource
+envelope.
+
+(Pending: the 2^44 rank / descent / rho data point, once collection
+finishes.)
 
 ## Decision
 
