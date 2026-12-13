@@ -93,54 +93,44 @@ pushed) are the durable record.
 
 ## Next steps
 
-1. Full lib suite capped rerun (/tmp/opencode/full_test2.log,
-   --test-threads=8): 6078+ passed, no failures at 01:30Z; collect the final
-   result as the pre-push verification of the echelon change (the touched
-   modules already passed 72/72 separately).
-2. The restarted N=21 cell (pid 112783, --disk-echelon): steps 1-26 redo
-   (~9 h at T=32 under the current contention), then 27-33. Collect D from
-   rows_t32de.jsonl at completion (watcher /tmp/opencode/watch_n21de.sh ->
-   watch_de.log exits on rows_t32de.jsonl or process death).
+1. The relaunched N=21 cell (pid 11166, --disk-echelon, via exp compute): steps
+   1-33 from scratch; at the pre-restart pace D lands in rows_t32de_r2.jsonl.
+   Watcher /tmp/opencode/watch_n21de_r2.sh -> watch_de_r2.log; the cell's
+   background job notifies on completion/death.
+2. The full lib suite was adjudicated (2026-12-13): the 58 failures are
+   environmental (sparse checkout missing research/ runtime data; ecbench
+   band/bounds load research/ic_planner_validation_20261020/...) or
+   pre-existing on main (curve_traits: traits.json records a stale
+   curves.yaml digest -- report to the curve-catalog lane, not fixed here).
+   The echelon change is verified: touched modules 72/72 + both disk_backed
+   identity tests. No further suite action needed for this change.
 3. Patch the solving degree into note 18.6 and the PR #7809 body; commit
-   the final evidence (the dead run's record stays: reuse.jsonl 26 dumps,
-   watch.log; the restart writes reuse_t32de.jsonl / rows_t32de.jsonl).
-4. Launch the m=4 N=20 cell: --max-t-m4 5, --disk-b + --disk-echelon, high
-   T; the echelon disk-backing is its enabler. Decide T from the N=21
-   measured nq/B'/I/O profile.
-5. GAG lane (graph algorithms for prime-field IC): the planner
-   reconstruction design + KB source set is committed at
-   research/gag_planner_reconstruction_20261212/PLAN.md (the vault-KEY-free
-   path of the frozen protocol PR #7822). Implementation can start now;
-   measurement waits for a compute window (no overlap with PKM cells or
-   heavy compiles). If the owner supplies the vault KEY, the sibling study's
-   planner replaces the reconstruction.
+   the final evidence (the dead runs' records stay committed: reuse.jsonl
+   26 dumps, reuse_t32de.jsonl 23 dumps).
+4. Launch the m=4 N=20 cell: --max-t-m4 5, --disk-b + --disk-echelon, via
+   exp compute; decide T from the N=21 measured nq/B'/I/O profile.
+5. GAG lane: the planner skeleton + msolve exporter + wire elimination +
+   bridge (complete + identity on all 2796 control-secant fixtures) are
+   committed (research/gag_planner_reconstruction_20261212/, 14/14 tests).
+   The measurement harness (msolve solve + parse + timing + topology) and
+   the tree arm wait for a compute window; if the owner supplies the vault
+   KEY, the sibling study's planner replaces the reconstruction.
 
 ## Runs in flight
 
-- N=21 m=3 cell WITH disk-backed echelon (pid 112783, launched 2026-12-13T01:18:12Z,
-  budget 604800 s): restart of the dead run (pid 2839407, died mid-step-27
-  01:14-01:16Z under the machine's memory collapse, avail 20->2 GB at load
-  264; no D). Same frozen parameters plus `--disk-echelon target/pkm_diskb`,
-  NEW evidence files: research/pkm_m3_n21_20261211/{reuse_t32de.jsonl,
-  rows_t32de.jsonl, run_t32de.log}. The dead run's record: reuse.jsonl
-  (26 dumps, steps 1-26) and watch.log. Watcher: /tmp/opencode/watch_n21de.sh
-  -> watch_de.log. Command:
-  `setsid nohup ./target/release/examples/pkm_tower_pilot --p 3221225473
-  --engine tower --kinds kummer --m 3 --controls tower --t-min 7 --max-t-m3 7
-  --planted 0 --random 1 --budget 604800 --disk-b target/pkm_diskb
-  --disk-echelon target/pkm_diskb --per-task 32 --reuse-out .../reuse_t32de.jsonl
-  --out .../rows_t32de.jsonl > .../run_t32de.log 2>&1 &`
-  (standalone setsid nohup — chained launches race the job cleanup).
-- Full lib suite capped rerun (/tmp/opencode/full_test2.log, --test-threads=8):
-  6078+ passed, no failures, still running at 01:30Z.
-- The release pilot binary (target/release/examples/pkm_tower_pilot, built
-  2026-12-12T21:00Z) has --disk-echelon; wiring verified end-to-end (dir
-  created, files unlinked, rc=0).
-- Shared-host rules: tenants cycle heavily (g3p2round2 16 cores 1d21h+, msolve,
-  VLLM, audits, GPU walks; load reached 264); postgres resident; /tmp tmpfs
-  holds other sessions' lane artifacts — not touched. The disk-backed echelon
-  keeps the cell's anon at ~10-15 GB, robust to this churn; still no heavy
-  compiles next to a cell unless guarded (the 01:10:39Z and 01:14Z deaths).
+- N=21 m=3 cell WITH disk-backed echelon, RELAUNCH r2 (pid 11166, launched 2026-12-13T05:45Z
+  via `exp compute --name pkm-n21-de-r2`, budget 604800 s): the second dead run (pid 112783,
+  launched 01:18:12Z) was killed by the server restart at step 24 (dumps=23, no D; its record
+  is committed: reuse_t32de.jsonl + watch_de.log). Same frozen parameters plus
+  `--disk-echelon target/pkm_diskb`, NEW files: research/pkm_m3_n21_20261211/
+  {reuse_t32de_r2.jsonl, rows_t32de_r2.jsonl, run_t32de_r2.log}. Watcher:
+  /tmp/opencode/watch_n21de_r2.sh -> watch_de_r2.log; the cell's background job notifies on
+  completion/death. The machine is idle post-restart (load 1.6, avail 47 GB) but VLLM is back
+  at 35.7 GB -- the disk-backed echelon stays required (resident would exceed 91.4 GB).
+  The `exp` wrapper works again after the restart (cgroup blocker resolved).
+- Shared-host rules: VLLM 35.7 GB; other tenants cycle; postgres resident; /tmp tmpfs holds
+  other sessions' lane artifacts — not touched. Long runs go through `exp` (build 20G /
+  compute 44G caps, CPUs 4-31/36-63); no heavy compiles next to a cell unless capped.
 
 ## Stop and success conditions
 
