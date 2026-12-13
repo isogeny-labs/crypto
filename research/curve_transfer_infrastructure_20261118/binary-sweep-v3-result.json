@@ -56,7 +56,7 @@
         "evidence_kind": "same_implementation_runtime_replay",
         "package_version": "0.1.0",
         "source_manifest": {
-          "aggregate_sha256": "1ad6a21ad651e2e17e1d24dd14488c99695fefd9bceb2159aaceb5c063104475",
+          "aggregate_sha256": "a3d3ceca52e4762fda373194ed06672c9c453b34ab1df2a0fd806d06a982b0e1",
           "attestation_boundary": "source custody only; compiler, linker, executable bytes, and execution environment are not attested",
           "entries": [
             {
@@ -90,9 +90,9 @@
               "sha256": "df22dffdfa102d10ca5c20b6ef7e6b5cce0a25ae50d4f7333d3d32b8e7645038"
             },
             {
-              "bytes": 122351,
+              "bytes": 123900,
               "path": "src/binary_ecc/cover_transfer.rs",
-              "sha256": "2e33419979251c1365dd264ca823e2c24ddeeb2045f56e15809a0542c0cd9595"
+              "sha256": "d78371bb15ae3bec6c88180847f3b80eed3b0a312ca410a5e4bab3947584a676"
             },
             {
               "bytes": 68428,
@@ -145,9 +145,9 @@
               "sha256": "15f64955e3edb69ebacdaecfeb77cbedeb0015e3cc3f498f8641110337a444a7"
             },
             {
-              "bytes": 20507,
+              "bytes": 20549,
               "path": "src/cryptanalysis/mod.rs",
-              "sha256": "bcb8262aab19e9a9a2c593dce2e58c9d2eb11078ed0dfcb742039869b34ffc39"
+              "sha256": "0cf9e1f503a03e9249e3a8d720dafda35b765e828633a0f27749ffd8241c9e4b"
             },
             {
               "bytes": 14106,
