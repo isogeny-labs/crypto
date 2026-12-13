@@ -1,5 +1,24 @@
 # Dickson traces on curves with linear coefficient −3
 
+## Machine-readable review
+
+The [historical export](historical/export.json) holds 36 rounded table entries from the two runs, with a [retrospective protocol](historical/protocol.json). Its filing flag is false. The historical controls share a sequential stream. The [archive notes](historical/README.md) explain the earlier study's limits. Do not interpret conversion as a new experiment or an independent review. [pcc:unverified]
+
+The [all-size follow-up](all_sizes/PROTOCOL.md) has a separate [prospective protocol](all_sizes/protocol.json), [deterministic input declaration](all_sizes/seed-manifest.json), [second counting identity](all_sizes/CROSSCHECK.md) and [draft execution spec](../../experiments/specs/EXP-DICKSON-TRIPLES-001.yaml). The repository's S3 checkpoint failed before admission. The new panel has no recorded outcomes or export. Its mathematical argument is available for review. [pcc:unverified]
+
+From the repository root, validate without launching a study. Dependencies are Bash, GNU coreutils, awk, jq, Python 3 with jsonschema for the shared validator, and Go 1.22 or later for expspec.
+
+```sh
+D=research/dickson_horizontal_triples_20261213
+bash "$D/test-validation.sh"
+(cd tools/expspec && go build -o /tmp/dickson-spec .)
+/tmp/dickson-spec validate experiments/specs/EXP-DICKSON-TRIPLES-001.yaml
+```
+
+The wrapper compares both schema copies in this repository, checks the tool digest, runs the pinned validator, reconstructs the printed values and rejects changes to metrics, identities and hashes. A sparse checkout also needs tools/aps-export/schemas and research/primefield-companion-followup-20261102/feature-native-resultant-protocol/authority. The repository pins the validator there. No separate authority checkout or network access is needed for the JSON checks.
+
+After checkpoint access and execution approval, use [the resume template](all_sizes/RESUME-template.md) in a dedicated checkout. Preserve the existing resume record. The runner requires the matching study ID in .resume/RESUME.md and a successful scripts/checkpoint.sh gate. Run `bash "$D/all_sizes/run.sh"` once. Preserve partial outputs on any failure. The wrapper refuses to overwrite them. The branch holds no approval or signed independent verdict.
+
 **Review status** — Local finite experiment awaiting independent review by Claude. [pcc:unverified]
 
 Read the [three-page report](report.pdf) or its [TeX source](report.tex). This follows the [earlier coverage census](../pplus1_smoothness_fp_ic_20261206/NOTE.md) and the [multi-radix study](../p256_pure_ic_completion_and_resultant_20261213/REPORT.md). The earlier census used eight other linear coefficients in the tested coordinates. Its published table has one interval-control exception. This study asks whether aligning the torus trace coordinate with the cubic changes coverage.
