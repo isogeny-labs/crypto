@@ -544,4 +544,91 @@ mod tests {
             "elimination fixture test: {secant_systems} systems ({multiwire} with multiple wires), {roots} roots represented by the union of wire branches"
         );
     }
+
+    /// The bridge's completeness and identity directions: enumerate every
+    /// F_p solution of each wire's presented system (brute force over the
+    /// field -- feasible at the fixture sizes and independent of the msolve
+    /// parametrization), lift each through the wire, and compare the union
+    /// of lifted triples with the fixture's expected_roots as sets. Reports
+    /// the presented solutions no wire can lift (the A = 0 exceptional set
+    /// of denominator clearing).
+    #[test]
+    fn the_bridge_is_complete_and_identity_on_the_fixtures() {
+        use crate::elimination::{
+            eliminate_with_wire, enumerate_f_p_points, find_linear_wires, poly_eval,
+        };
+        let dir = match std::env::var("GAG_FIXTURE_DIR") {
+            Ok(d) => d,
+            Err(_) => {
+                eprintln!("GAG_FIXTURE_DIR not set; skipping the bridge fixture test");
+                return;
+            }
+        };
+        let mut systems = 0usize;
+        let mut unlifted = 0usize;
+        let mut mismatched = 0usize;
+        for entry in std::fs::read_dir(&dir).expect("fixture dir readable") {
+            let path = entry.expect("dir entry").path();
+            if !path.is_dir() {
+                continue;
+            }
+            let sys_path = path.join("systems.json");
+            if !sys_path.exists() {
+                continue;
+            }
+            let text = std::fs::read_to_string(&sys_path).expect("systems.json readable");
+            let bundle: SystemBundle = serde_json::from_str(&text)
+                .unwrap_or_else(|e| panic!("{}: systems.json does not parse: {e}", path.display()));
+            for system in &bundle.systems {
+                if system.arm != "control-secant" || system.expected_roots.is_empty() {
+                    continue;
+                }
+                systems += 1;
+                let wire = system.variables.iter().position(|v| v == "m").unwrap();
+                let wires = find_linear_wires(system, wire);
+                // The union of lifted triples over every wire branch.
+                let mut lifted: std::collections::BTreeSet<[u64; 3]> = std::collections::BTreeSet::new();
+                for lw in &wires {
+                    let pres = eliminate_with_wire(system, lw);
+                    for pt in enumerate_f_p_points(&pres.polynomials, system.p) {
+                        let Some(m) = pres.lift(&pt, system.p) else {
+                            unlifted += 1; // A = 0 here; another wire may cover it
+                            continue;
+                        };
+                        let triple = [pt[0], pt[1], m];
+                        assert!(
+                            pres.verify_original(system, &triple),
+                            "{}: a lifted triple violated the original system",
+                            system.id
+                        );
+                        lifted.insert(triple);
+                    }
+                }
+                // Completeness: every lifted triple is an expected root...
+                let expected: std::collections::BTreeSet<[u64; 3]> = system
+                    .expected_roots
+                    .iter()
+                    .map(|r| [r[0], r[1], r[2]])
+                    .collect();
+                for t in &lifted {
+                    assert!(expected.contains(t), "{}: lifted triple {:?} is not an expected root", system.id, t);
+                }
+                // ...and identity: the union equals the expected set.
+                if lifted != expected {
+                    mismatched += 1;
+                    eprintln!(
+                        "{}: bridge mismatch -- lifted {} triples, expected {}",
+                        system.id,
+                        lifted.len(),
+                        expected.len()
+                    );
+                }
+            }
+        }
+        assert!(systems > 0, "no control-secant systems under {dir}");
+        assert_eq!(mismatched, 0, "{mismatched} systems with a bridge mismatch");
+        eprintln!(
+            "bridge fixture test: {systems} systems, union == expected_roots everywhere, {unlifted} presented solutions on an exceptional set"
+        );
+    }
 }
