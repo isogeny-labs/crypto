@@ -28,6 +28,8 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+pub mod elimination;
+
 /// One sparse polynomial term: `coefficient * prod(variable_i^exponents[i])`.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct Term {
@@ -96,8 +98,8 @@ pub enum Topology {
 }
 
 /// A chosen presentation: the topology plus the elimination order it
-/// implies. For `Monolithic` the order is empty (the system is solved as
-/// given). For `Chain` it is a permutation of the variable indices: the
+/// implies. For `Monolithic` the order is empty (the system goes to
+/// the solver as given). For `Chain` it is a permutation of the variable indices: the
 /// order in which the internal wires are eliminated, one at a time, by
 /// resultants. `Tree` will carry a decomposition instead (later increment).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -175,8 +177,8 @@ pub fn planner_input_digest(system: &System) -> String {
 
 /// Plan a presentation of `system` under `topology`.
 ///
-/// - `Monolithic`: the empty elimination order — the system is solved as
-///   given (the incumbent arm).
+/// - `Monolithic`: the empty elimination order — the system goes to
+///   the solver as given (the incumbent arm).
 /// - `Chain`: the chained elimination order — the variable indices in the
 ///   order the internal wires are eliminated, one at a time. The order is
 ///   the fixture's own variable order (the S_m recursion shape eliminates
@@ -465,5 +467,81 @@ mod tests {
         assert_eq!(parsed, planned);
         assert_eq!(parsed, exported);
         eprintln!("fixture test: {parsed} systems parsed, planned and exported");
+    }
+
+    /// The chain elimination represents every control-secant expected root:
+    /// the roots of a secant system can straddle the exceptional sets of
+    /// different linear wires, so a root is representable when SOME linear
+    /// wire's presentation covers it (the lift recovers the expected wire
+    /// value, the full triple satisfies every polynomial of the original
+    /// system, and the
+    /// presented polynomials vanish). Gated on GAG_FIXTURE_DIR like the
+    /// parse test above.
+    #[test]
+    fn the_chain_elimination_represents_the_fixture_roots() {
+        use crate::elimination::{eliminate_with_wire, find_linear_wires, poly_eval};
+        let dir = match std::env::var("GAG_FIXTURE_DIR") {
+            Ok(d) => d,
+            Err(_) => {
+                eprintln!("GAG_FIXTURE_DIR not set; skipping the elimination fixture test");
+                return;
+            }
+        };
+        let mut secant_systems = 0usize;
+        let mut roots = 0usize;
+        let mut multiwire = 0usize;
+        for entry in std::fs::read_dir(&dir).expect("fixture dir readable") {
+            let path = entry.expect("dir entry").path();
+            if !path.is_dir() {
+                continue;
+            }
+            let sys_path = path.join("systems.json");
+            if !sys_path.exists() {
+                continue;
+            }
+            let text = std::fs::read_to_string(&sys_path).expect("systems.json readable");
+            let bundle: SystemBundle = serde_json::from_str(&text)
+                .unwrap_or_else(|e| panic!("{}: systems.json does not parse: {e}", path.display()));
+            for system in &bundle.systems {
+                if system.arm != "control-secant" || system.expected_roots.is_empty() {
+                    continue;
+                }
+                secant_systems += 1;
+                let wire = system
+                    .variables
+                    .iter()
+                    .position(|v| v == "m")
+                    .unwrap_or_else(|| panic!("{}: no wire variable m", system.id));
+                let wires = find_linear_wires(system, wire);
+                assert!(!wires.is_empty(), "{}: no linear wire to eliminate", system.id);
+                if wires.len() > 1 {
+                    multiwire += 1;
+                }
+                let presentations: Vec<_> = wires.iter().map(|lw| eliminate_with_wire(system, lw)).collect();
+                for root in &system.expected_roots {
+                    roots += 1;
+                    assert_eq!(root.len(), system.variables.len(), "root shape");
+                    let xz = [root[0], root[1]];
+                    // The union of wire branches: some wire covers the root.
+                    let covered = presentations.iter().any(|pres| {
+                        let Some(m) = pres.lift(&xz, system.p) else {
+                            return false; // this root is on this wire's exceptional set
+                        };
+                        m == root[2]
+                            && pres.verify_original(system, root)
+                            && pres.polynomials.iter().all(|poly| poly_eval(poly, &xz, system.p) == 0)
+                    });
+                    assert!(
+                        covered,
+                        "{}: root {:?} is not representable by any linear wire",
+                        system.id, root
+                    );
+                }
+            }
+        }
+        assert!(secant_systems > 0, "no control-secant systems under {dir}");
+        eprintln!(
+            "elimination fixture test: {secant_systems} systems ({multiwire} with multiple wires), {roots} roots represented by the union of wire branches"
+        );
     }
 }
