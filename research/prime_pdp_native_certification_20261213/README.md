@@ -1,4 +1,4 @@
-# Native prime-field PDP certification: the wall moves, and the whole p = 4093 question is certified
+# Native prime-field PDP certification: this chain certifies the p = 4093 fixture at its census boundary
 
 **Class.** A certification result on the prime-field point decomposition problem (PDP), measured
 with a chain that runs inside this repository. No operation count moves, no leaderboard row changes
@@ -17,21 +17,26 @@ certified at B = 20 only, taking about 63 minutes and a 1.25 GB proof at a 10800
 
 ## Answer
 
-**The wall was an artefact of the encoder, not of the problem. On the fixture this repository pins,
-a native encoder certifies the p = 4093 cell the lane certified in about 10 seconds instead of about
-63 minutes, and certifies the fixture's census boundary at B = 55, nearly three times the width the
-lane reached at this prime. With the boundary certified and coverage complete at B = 60, every
-non-vacuous UNSAT cell of this fixture now has an externally checked proof.**
+**A native encoder built in this repository certifies the p = 4093 cell the lane certified in about
+10 seconds against its recorded 63 minutes, and certifies both cells at the fixture's census
+boundary, B = 57, nearly three times the width reached at this prime before. Those two cells are
+every non-vacuous UNSAT cell at the boundary; non-decomposable targets at smaller widths, 3,273 of
+them at B = 20, were not attempted. Why the earlier chain was slow is not isolated here: the
+encoder, the solver version and the formulation all differ, so this compares chains, not solvers
+[pcc:unverified].**
 
 | cell | clauses | solve | proof | check | chain |
 |---|--:|--:|--:|--:|--:|
 | p = 4093, B = 20, the lane's certified cell | 53,730 | 5.4 s | 25 MB | 4.5 s | about 10 s |
 | the same cell, the lane's own record | 145,908 | 3,195 s | 1.25 GB | 579 s | about 63 min |
-| p = 4093, B = 55, boundary cell (2775, 1337) | 74,610 | 43 s | 169 MB | 37 s | 80 s |
-| p = 4093, B = 55, boundary cell (2775, 2756) | 74,610 | 34 s | 141 MB | 26 s | 60 s |
+| p = 4093, B = 57, boundary cell (2775, 1337) | 75,654 | 36 s | 144 MB | 29 s | 65 s |
+| p = 4093, B = 57, boundary cell (2775, 2756) | 75,654 | 40 s | 159 MB | 31 s | 71 s |
+| p = 4093, B = 55, the same targets one grid step below | 74,610 | 43 s / 34 s | 169 / 141 MB | 37 s / 26 s | 80 s / 60 s |
 
-Both boundary proofs carry the checker's `s VERIFIED` line, with no resolution-asymmetric lemmas in
-either core [pcc:unverified].
+Every proof above carries the checker's `s VERIFIED` line [pcc:unverified]. The independent
+validation reproduced the B = 20 and B = 55 proofs byte-for-byte and reached B = 57 on its own;
+its standing is `pass_with_errata` ([validator-report.md](validator-report.md),
+[ERRATA.md](ERRATA.md)).
 
 ![the boundary, the levers and the chain](pdp_native_cert.svg)
 
@@ -57,11 +62,16 @@ census over the fixture gives the whole curve:
 | 40 | 38 | 19 | 3,452 | 671 |
 | 45 | 46 | 23 | 4,007 | 116 |
 | 50 | 54 | 27 | 4,111 | 12 |
-| **55** | **60** | **30** | **4,121** | **2** |
+| 55 | 60 | 30 | 4,121 | 2 |
+| **57** | **62** | **31** | **4,121** | **2** |
+| 58 | 64 | 32 | 4,123 | 0 |
 | 60 | 66 | 33 | 4,123 | 0 |
 
-The count is monotone in B and reaches zero at B = 60, so **B = 55 is this fixture's boundary**: the
-largest width at which the UNSAT question is not vacuous. Its two cells are the two targets above.
+The count is monotone in B and reaches zero at B = 58, so **B = 57 is this fixture's boundary**: the
+largest width at which the UNSAT question is not vacuous [pcc:unverified]. Its two cells are the two
+targets above. The first sweep used a step of 5 and so read the boundary off as B = 55; independent
+validation caught that, and the step-1 resweep in `cells/boundary_p4093_refined.json` gives the row
+for every width from 50 to 62 (ERRATA.md, E2).
 
 ## Why the numbers differ so much, and what was checked before believing them
 
@@ -72,13 +82,18 @@ soundness checks came first and are the reason to trust the rest [pcc:unverified
    input pairs at p = 61, by unit propagation alone, for both multipliers and both reducers: twelve
    cells, no wrong value, no conflict, nothing unsettled.
 2. **Agreement with an exhaustive census.** At p = 4093, B = 20 the solver's verdict matches the
-   exact 3-sum census on all 12 sampled targets, 6 decomposable and 6 not. An encoder that was
-   over-constrained would refute the decomposable ones; one that was under-constrained would satisfy
-   the non-decomposable ones. Neither happens. At p = 61, B = 12 the agreement is 6 of 6.
+   exact 3-sum census on all 12 sampled targets, 6 decomposable and 6 not, and independent
+   validation extended this to 65 cells at two widths with no disagreement [pcc:unverified]. At
+   p = 61, B = 12 the agreement is 6 of 6. **But the encoder is not sound in general**: its addition
+   chain asserts that the two summands' x differ, which the strict ordering guarantees only for the
+   first step, so a target whose own x coincides with a factor-base x can be wrongly refuted. That
+   set is empty on this fixture for every B from 1 to 70, so no cell here is affected, and the
+   failure is exhibited at p = 61 instead (ERRATA.md, E3).
 3. **Witnesses re-checked outside the solver.** A model's three points are read back from the
    literal map and re-checked with exact arithmetic: on the curve, in the factor base, strictly
    increasing in x, and summing to the target. Example at target (2, 1758): the points (4, 1603),
-   (9, 3330), (19, 2148).
+   (9, 3330), (19, 2148). The recorded run checked one witness; independent validation re-checked
+   36 of 36 with its own group law [pcc:unverified].
 4. **Proofs checked by a program independent of the solver.** `drat-trim`, compiled from upstream
    source, with the pinned hashes in `FREEZE.md`.
 
@@ -97,13 +112,13 @@ chains, not between solvers. What the study does establish is that the cell is n
   the fold 68,976, carry-save with the fold 53,730. But the last is 0.517 of the first, not the
   0.35 the protocol demanded. A failed prediction stays failed; the lever direction is confirmed and
   its magnitude is weaker here than in the lane's emitter, which reports 0.225.
-- **P4 (a census boundary exists below B = 60), held.** Monotone, positive at B = 20, zero at B = 60,
-  boundary at B = 55.
+- **P4 (a census boundary exists below B = 60), held.** Monotone, positive at B = 20, zero at B = 58,
+  boundary at B = 57 [pcc:unverified].
 - **P5 (the published wall reproduces here), FAILED.** The B = 20 cell was predicted not to decide
-  within 900 s and to decide within 10800 s. It decided in 5.4 s. This is the study's central
-  negative result about the previous record rather than about the problem.
-- **P6 (a cell above the wall certifies), held.** Both boundary cells at B = 55 decided and checked
-  well inside the 900 s cap [pcc:unverified].
+  within 900 s and to decide within 10800 s. It decided in 5.4 s. This is a failure of my own
+  expectation about the cell's hardness, not a finding about the earlier record [pcc:unverified].
+- **P6 (a cell above the wall certifies), held.** Both cells at the boundary, B = 57, decided and
+  checked well inside the 900 s cap, and both at B = 55 as well [pcc:unverified].
 
 Instrument valid, since P1 and P2 held. Under the frozen verdict rule the answer to Item C is
 **certification extends above the published wall at this prime**, with P3 and P5 recorded as failures.
@@ -117,8 +132,10 @@ Instrument valid, since P1 and P2 held. Under the frozen verdict rule the answer
   version and the host would need the lane's emitter, which is not in this repository.
 - No charged-cost ordering changes. Enumeration still decides these cells in microseconds; the
   solver's value here is a checkable proof, not speed.
-- The two boundary cells are the only non-vacuous cells at B = 55. Certifying every non-decomposable
+- The two boundary cells are the only non-vacuous cells at B = 57. Certifying every non-decomposable
   target at smaller widths, 3,273 of them at B = 20, was not attempted and is a named gap.
+- The encoder must not be used to refute a target whose x coincides with a factor-base x until the
+  second chain step is split to handle that case (ERRATA.md, E3).
 
 ## Where the code lives, and why
 

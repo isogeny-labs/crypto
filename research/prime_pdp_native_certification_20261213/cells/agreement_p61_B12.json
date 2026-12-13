@@ -1,0 +1,117 @@
+{
+ "schema": "pdp.census-agreement/v1",
+ "fixture": {
+  "p": 61,
+  "a": 1,
+  "b": 1
+ },
+ "B": 12,
+ "mul": "cs",
+ "reduce": "foldc",
+ "note": "the p=61 half of P1, recorded after independent validation found it had no artefact (ERRATA.md E5)",
+ "cells": [
+  {
+   "target": [
+    0,
+    1
+   ],
+   "census": "SAT",
+   "solver": "SATISFIABLE",
+   "agree": true
+  },
+  {
+   "target": [
+    0,
+    60
+   ],
+   "census": "SAT",
+   "solver": "SATISFIABLE",
+   "agree": true
+  },
+  {
+   "target": [
+    1,
+    8
+   ],
+   "census": "SAT",
+   "solver": "SATISFIABLE",
+   "agree": true
+  },
+  {
+   "target": [
+    1,
+    53
+   ],
+   "census": "SAT",
+   "solver": "SATISFIABLE",
+   "agree": true
+  },
+  {
+   "target": [
+    11,
+    1
+   ],
+   "census": "SAT",
+   "solver": "UNSATISFIABLE",
+   "agree": false
+  },
+  {
+   "target": [
+    11,
+    60
+   ],
+   "census": "SAT",
+   "solver": "UNSATISFIABLE",
+   "agree": false
+  },
+  {
+   "target": [
+    5,
+    3
+   ],
+   "census": "UNSAT",
+   "solver": "UNSATISFIABLE",
+   "agree": true
+  },
+  {
+   "target": [
+    5,
+    58
+   ],
+   "census": "UNSAT",
+   "solver": "UNSATISFIABLE",
+   "agree": true
+  },
+  {
+   "target": [
+    7,
+    30
+   ],
+   "census": "UNSAT",
+   "solver": "UNSATISFIABLE",
+   "agree": true
+  },
+  {
+   "target": [
+    7,
+    31
+   ],
+   "census": "UNSAT",
+   "solver": "UNSATISFIABLE",
+   "agree": true
+  }
+ ],
+ "agreement": "8 of 10",
+ "disagreements": [
+  [
+   11,
+   1
+  ],
+  [
+   11,
+   60
+  ]
+ ],
+ "disagreement_cause": "both disagreeing targets have x = 11 < B = 12, so their x coincides with a factor-base x; the second chain step asserts x(P2) != x(Q) and therefore refutes them although the census finds a decomposition. This is ERRATA.md E3, reproduced here with the study's own binary; the affected set is empty on the p = 4093 fixture for every B in 1..70, so no certified cell is touched",
+ "agreement_outside_the_affected_set": "8 of 8"
+}

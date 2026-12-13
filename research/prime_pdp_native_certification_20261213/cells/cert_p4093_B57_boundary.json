@@ -1,0 +1,18 @@
+{"schema":"pdp.certificate/v1",
+ "note":"the true census boundary of this fixture after the step-1 resweep (ERRATA.md E2): 2 of 4123 affine points are non-decomposable at B=57 and 0 at B=58, so these two cells are every non-vacuous UNSAT cell at the boundary",
+ "fixture":{"p":4093,"a":3493,"b":1541},"B":57,"mul":"cs","reduce":"foldc",
+ "clauses":75654,"factor_base":62,"cap_s":900,
+ "solver":{"name":"cadical","version":"3.0.1","sha256":"b887b6cdaa52d4fbf250b351c568e17b44a5f905b836a7c798a732e9eeb23865"},
+ "checker":{"name":"drat-trim","sha256":"90d1ed9ff0a00bf85dece478e1f704b84a2de61f1f5758c52fc61e818ad23cf4"},
+ "emitter_source_sha256":"087e3b698ef117ab6ee726cfe84dcbc053bc0ad15a0b7da6f9a11c904564c41f",
+ "cells":[
+  {"target":[2775,1337],"census":"UNSAT","solver_verdict":"UNSATISFIABLE","solver_rc":20,
+   "solver_wall_s":36,"drat_bytes":143736734,"checker_verdict":"s VERIFIED","checker_wall_s":29,
+   "cnf_sha256":"63c8b6199e84a7c4aa39ac17c74416b8637c7e2d48778f5d6b0eb1a93c18c055",
+   "drat_sha256":"69bbd99b2df13e35e52dc6437364e5a68cea6e8a85b80f69e2fd684df512b2aa"},
+  {"target":[2775,2756],"census":"UNSAT","solver_verdict":"UNSATISFIABLE","solver_rc":20,
+   "solver_wall_s":40,"drat_bytes":158925172,"checker_verdict":"s VERIFIED","checker_wall_s":31,
+   "cnf_sha256":"7d9912c81d63056e8788910ae4a60beffad09cb198301f1e54f4e1e9ae960c06",
+   "drat_sha256":"fec6815a919e68def271fb7c37ddac5b6225005e1fb96539d505fb96077cb787"}
+ ],
+ "chain_total_wall_s":136}

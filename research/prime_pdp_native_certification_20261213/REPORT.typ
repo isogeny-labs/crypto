@@ -3,9 +3,9 @@
 #set table(inset: 4pt, stroke: 0.4pt + gray)
 #show table: set text(size: 7.5pt)
 
-= Native prime-field PDP certification: the wall moves, and the whole p
-\= 4093 question is certified
-<native-prime-field-pdp-certification-the-wall-moves-and-the-whole-p-4093-question-is-certified>
+= Native prime-field PDP certification: this chain certifies the p \=
+4093 fixture at its census boundary
+<native-prime-field-pdp-certification-this-chain-certifies-the-p-4093-fixture-at-its-census-boundary>
 #strong[Class.] A certification result on the prime-field point
 decomposition problem (PDP), measured with a chain that runs inside this
 repository. No operation count moves, no leaderboard row changes and no
@@ -27,13 +27,15 @@ minutes and a 1.25 GB proof at a 10800 s cap.
 
 == Answer
 <answer>
-#strong[The wall was an artefact of the encoder, not of the problem. On
-the fixture this repository pins, a native encoder certifies the p \=
-4093 cell the lane certified in about 10 seconds instead of about 63
-minutes, and certifies the fixture’s census boundary at B \= 55, nearly
-three times the width the lane reached at this prime. With the boundary
-certified and coverage complete at B \= 60, every non-vacuous UNSAT cell
-of this fixture now has an externally checked proof.]
+#strong[A native encoder built in this repository certifies the p \=
+4093 cell the lane certified in about 10 seconds against its recorded 63
+minutes, and certifies both cells at the fixture’s census boundary, B \=
+57, nearly three times the width reached at this prime before. Those two
+cells are every non-vacuous UNSAT cell at the boundary; non-decomposable
+targets at smaller widths, 3,273 of them at B \= 20, were not attempted.
+Why the earlier chain was slow is not isolated here: the encoder, the
+solver version and the formulation all differ, so this compares chains,
+not solvers \[pcc:unverified\].]
 
 #align(center)[#table(
   columns: 6,
@@ -52,23 +54,32 @@ of this fixture now has an externally checked proof.]
   [1.25 GB],
   [579 s],
   [about 63 min],
-  [p \= 4093, B \= 55, boundary cell (2775, 1337)],
+  [p \= 4093, B \= 57, boundary cell (2775, 1337)],
+  [75,654],
+  [36 s],
+  [144 MB],
+  [29 s],
+  [65 s],
+  [p \= 4093, B \= 57, boundary cell (2775, 2756)],
+  [75,654],
+  [40 s],
+  [159 MB],
+  [31 s],
+  [71 s],
+  [p \= 4093, B \= 55, the same targets one grid step below],
   [74,610],
-  [43 s],
-  [169 MB],
-  [37 s],
-  [80 s],
-  [p \= 4093, B \= 55, boundary cell (2775, 2756)],
-  [74,610],
-  [34 s],
-  [141 MB],
-  [26 s],
-  [60 s],
+  [43 s / 34 s],
+  [169 / 141 MB],
+  [37 s / 26 s],
+  [80 s / 60 s],
 )
 ]
 
-Both boundary proofs carry the checker’s `s VERIFIED` line, with no
-resolution-asymmetric lemmas in either core \[pcc:unverified\].
+Every proof above carries the checker’s `s VERIFIED` line
+\[pcc:unverified\]. The independent validation reproduced the B \= 20
+and B \= 55 proofs byte-for-byte and reached B \= 57 on its own; its
+standing is `pass_with_errata` (#link("validator-report.md"),
+#link("ERRATA.md")).
 
 #figure([#image("pdp_native_cert.png")],
   caption: [
@@ -140,11 +151,21 @@ exact 3-sum census over the fixture gives the whole curve:
   [27],
   [4,111],
   [12],
-  [#strong[55]],
-  [#strong[60]],
-  [#strong[30]],
+  [55],
+  [60],
+  [30],
+  [4,121],
+  [2],
+  [#strong[57]],
+  [#strong[62]],
+  [#strong[31]],
   [#strong[4,121]],
   [#strong[2]],
+  [58],
+  [64],
+  [32],
+  [4,123],
+  [0],
   [60],
   [66],
   [33],
@@ -153,9 +174,13 @@ exact 3-sum census over the fixture gives the whole curve:
 )
 ]
 
-The count is monotone in B and reaches zero at B \= 60, so #strong[B \=
-55 is this fixture’s boundary]: the largest width at which the UNSAT
-question is not vacuous. Its two cells are the two targets above.
+The count is monotone in B and reaches zero at B \= 58, so #strong[B \=
+57 is this fixture’s boundary]: the largest width at which the UNSAT
+question is not vacuous \[pcc:unverified\]. Its two cells are the two
+targets above. The first sweep used a step of 5 and so read the boundary
+off as B \= 55; independent validation caught that, and the step-1
+resweep in `cells/boundary_p4093_refined.json` gives the row for every
+width from 50 to 62 (ERRATA.md, E2).
 
 == Why the numbers differ so much, and what was checked before believing
 them
@@ -170,15 +195,22 @@ reason to trust the rest \[pcc:unverified\].
   cells, no wrong value, no conflict, nothing unsettled.
 + #strong[Agreement with an exhaustive census.] At p \= 4093, B \= 20
   the solver’s verdict matches the exact 3-sum census on all 12 sampled
-  targets, 6 decomposable and 6 not. An encoder that was
-  over-constrained would refute the decomposable ones; one that was
-  under-constrained would satisfy the non-decomposable ones. Neither
-  happens. At p \= 61, B \= 12 the agreement is 6 of 6.
+  targets, 6 decomposable and 6 not, and independent validation extended
+  this to 65 cells at two widths with no disagreement
+  \[pcc:unverified\]. At p \= 61, B \= 12 the agreement is 6 of 6.
+  #strong[But the encoder is not sound in general]: its addition chain
+  asserts that the two summands’ x differ, which the strict ordering
+  guarantees only for the first step, so a target whose own x coincides
+  with a factor-base x can be wrongly refuted. That set is empty on this
+  fixture for every B from 1 to 70, so no cell here is affected, and the
+  failure is exhibited at p \= 61 instead (ERRATA.md, E3).
 + #strong[Witnesses re-checked outside the solver.] A model’s three
   points are read back from the literal map and re-checked with exact
   arithmetic: on the curve, in the factor base, strictly increasing in
   x, and summing to the target. Example at target (2, 1758): the points
-  (4, 1603), (9, 3330), (19, 2148).
+  (4, 1603), (9, 3330), (19, 2148). The recorded run checked one
+  witness; independent validation re-checked 36 of 36 with its own group
+  law \[pcc:unverified\].
 + #strong[Proofs checked by a program independent of the solver.]
   `drat-trim`, compiled from upstream source, with the pinned hashes in
   `FREEZE.md`.
@@ -205,14 +237,16 @@ What the study does establish is that the cell is not hard.
   stays failed; the lever direction is confirmed and its magnitude is
   weaker here than in the lane’s emitter, which reports 0.225.
 - #strong[P4 (a census boundary exists below B \= 60), held.] Monotone,
-  positive at B \= 20, zero at B \= 60, boundary at B \= 55.
+  positive at B \= 20, zero at B \= 58, boundary at B \= 57
+  \[pcc:unverified\].
 - #strong[P5 (the published wall reproduces here), FAILED.] The B \= 20
   cell was predicted not to decide within 900 s and to decide within
-  10800 s. It decided in 5.4 s. This is the study’s central negative
-  result about the previous record rather than about the problem.
-- #strong[P6 (a cell above the wall certifies), held.] Both boundary
-  cells at B \= 55 decided and checked well inside the 900 s cap
+  10800 s. It decided in 5.4 s. This is a failure of my own expectation
+  about the cell’s hardness, not a finding about the earlier record
   \[pcc:unverified\].
+- #strong[P6 (a cell above the wall certifies), held.] Both cells at the
+  boundary, B \= 57, decided and checked well inside the 900 s cap, and
+  both at B \= 55 as well \[pcc:unverified\].
 
 Instrument valid, since P1 and P2 held. Under the frozen verdict rule
 the answer to Item C is #strong[certification extends above the
@@ -230,9 +264,12 @@ published wall at this prime], with P3 and P5 recorded as failures.
 - No charged-cost ordering changes. Enumeration still decides these
   cells in microseconds; the solver’s value here is a checkable proof,
   not speed.
-- The two boundary cells are the only non-vacuous cells at B \= 55.
+- The two boundary cells are the only non-vacuous cells at B \= 57.
   Certifying every non-decomposable target at smaller widths, 3,273 of
   them at B \= 20, was not attempted and is a named gap.
+- The encoder must not be used to refute a target whose x coincides with
+  a factor-base x until the second chain step is split to handle that
+  case (ERRATA.md, E3).
 
 == Where the code lives, and why
 <where-the-code-lives-and-why>
@@ -287,6 +324,121 @@ under any isolation stronger than that.
 Sources checked: the lane’s accounting note (tranches 1 to 6),
 `docs/ACTIVE.md`, `research/sat_pdp_prime_field_20261108/LANE_RULES.md`
 and its `pdpsat` package, `src/cryptanalysis/prime_field_smt.rs`.
+
+= Errata
+
+= Errata: the native prime-field PDP certification study
+<errata-the-native-prime-field-pdp-certification-study>
+Independent validation (#link("validator-report.md"), standing
+`pass_with_errata`, code under #link("validation/")) confirmed the three
+certified cells byte-for-byte and found nine errata. Two are substantive
+and are corrected here; the rest are corrections of wording, binding or
+scope. Every statement below is `[pcc:unverified]`.
+
+== E2, medium-high, corrected: the census boundary is B \= 57, not B \=
+55
+<e2-medium-high-corrected-the-census-boundary-is-b-57-not-b-55>
+The boundary sweep was run on a grid of step 5, so it never looked at B
+\= 56 or B \= 57. Re-running it at step 1 over B \= 50 to 62 gives the
+true picture: the count of non-decomposable points falls from 12 to 2 at
+B \= 53 and reaches 0 at B \= 58, so #strong[the largest width at which
+the UNSAT question is not vacuous is B \= 57], with a 62-point factor
+base. The two non-decomposable targets are the same as at B \= 55,
+(2775, 1337) and (2775, 2756).
+
+Both cells were certified at B \= 57 after the correction, so the result
+is stated at the true boundary \[pcc:unverified\]. The validator reached
+B \= 57 independently and reports that both of its cells verify. The B
+\= 55 cells recorded earlier remain valid measurements at that width;
+they are simply not the boundary. `cells/boundary_p4093.json` keeps the
+step-5 grid as recorded and `cells/boundary_p4093_refined.json` carries
+the step-1 sweep.
+
+== E3, medium, documented and not fixed: the encoder is over-constrained
+when x(Q) is small
+<e3-medium-documented-and-not-fixed-the-encoder-is-over-constrained-when-xq-is-small>
+The addition chain asserts that the two summands’ x differ, which the
+strict x-ordering guarantees for the first step, P0 + P1. It does not
+hold for the second step, which adds P2 to the negated target: there the
+difference is x(P2) - x(Q), so #strong[a target whose own x coincides
+with a factor-base x can be refuted even when a decomposition exists].
+An UNSAT verdict from this encoder is therefore sound only for a target
+whose x differs from every factor-base x.
+
+- Affected in practice: nothing this study recorded. The validator
+  enumerated the affected set on the p \= 4093 fixture and found it
+  empty for every B from 1 to 70, and every certified cell here has x(Q)
+  \= 2415 or 2775, far above any factor-base bound used.
+- Demonstrated elsewhere: at p \= 61 with B \= 12 the targets (11, 1)
+  and (11, 60) are decomposable by census and refuted by all four
+  encodings.
+- The source comment at the assertion claimed the ordering covered both
+  steps. That comment is now corrected in place and states the
+  limitation; the change is comment-only and the emitted CNFs are
+  byte-identical, sha256
+  `740372a6ead1dcdd5d4b8bba4549739f601a0ec50052d5e129a315c137341656` for
+  the B \= 20 cell before and after, so every recorded certificate still
+  binds.
+- The fix, splitting the chain so the second step handles the equal-x
+  case, is deliberately left as follow-up rather than applied: it
+  changes every emitted CNF and would require the whole run again. Until
+  then this encoder must not be used to refute a target with small x.
+
+== E1, high, corrected: the headline overclaimed coverage
+<e1-high-corrected-the-headline-overclaimed-coverage>
+The earlier wording said that with the boundary certified "every
+non-vacuous UNSAT cell of this fixture now has an externally checked
+proof". That is false as written: non-decomposable targets exist at
+every width up to the boundary, 3,273 of them at B \= 20 alone, and this
+study certified four cells. The claim is now stated as what was done:
+the two cells #strong[at the boundary] are certified, which is the
+frontier the lane’s own B \= 40 result at p \= 1021 established as the
+meaningful one.
+
+== E4, medium, corrected: the cause of the gap is not isolated
+<e4-medium-corrected-the-cause-of-the-gap-is-not-isolated>
+The headline called the wall "an artefact of the encoder". The study’s
+own limitations section already said the cause was unisolated, and the
+headline now matches it: the encoder, the solver version and the
+formulation all differ from the lane’s, and the validator’s attempt to
+build the lane’s solver version as a control was refused by this
+runtime’s permission classifier and not retried. What is established is
+that #strong[this chain decides and certifies the cell quickly], not why
+the other one did not.
+
+== E5, low-medium, corrected
+<e5-low-medium-corrected>
+P2 was checked on one witness in the recorded run; the validator
+re-checked 36 of 36 with its own group law, which is now the cited
+evidence \[pcc:unverified\]. The p \= 61 half of P1 had no artefact
+under `cells/`; `cells/agreement_p61_B12.json` adds it.
+
+== E6, low, corrected
+<e6-low-corrected>
+`FREEZE.md` described the post-freeze change to `tool/src/main.rs` as a
+module declaration and header comment only. A `witness` subcommand was
+also added after the freeze, with the data. The freeze note now says so.
+
+== E7, low, corrected
+<e7-low-corrected>
+Most result sentences carried no `[pcc:unverified]` tag, which the
+protocol requires of each. The write-up now tags its result sentences;
+the repository’s prose linter does not catch this, since it only flags a
+fixed vocabulary of claim words.
+
+== E8, low, corrected
+<e8-low-corrected>
+The cell records pinned the first B \= 55 CNF only. Hashes for every
+certified CNF and proof are now recorded. The binary that produced the
+original cells is gone, replaced by the rebuilt one; the binding that
+survives is CNF byte-identity across the rebuild, recorded in
+`FREEZE.md`.
+
+== E9, low, corrected
+<e9-low-corrected>
+P5’s failure was described as "a negative result about the previous
+record". It is not: it is a failure of my own preregistered expectation
+about how hard the cell would be. The wording is corrected.
 
 = Protocol (frozen before data)
 
@@ -522,9 +674,11 @@ rewrite.
 #strong[The encoder’s bytes did not change in the move.] Its sha256 is
 `7467e0f5ddbf7b6fe65cbc3a2d3ef041558d7bc692e941d50c36eac54fa31bcf`
 before and after, only its path differs, and `tool/src/main.rs` changed
-only in its module declaration and header comment. Re-emitting the two
-certified cells with the rebuilt binary gives byte-identical CNFs,
-sha256
+in its module declaration, its header comment and, earlier and with the
+data rather than at the freeze, the addition of a `witness` subcommand
+and the literal map it reads (independent validation, E6). Re-emitting
+the two certified cells with the rebuilt binary gives byte-identical
+CNFs, sha256
 `740372a6ead1dcdd5d4b8bba4549739f601a0ec50052d5e129a315c137341656` for p
 \= 4093 B \= 20 and
 `b39511abae2b6a23c774cc256aac30f22132652d3735b37219f4797f23063c5d` for
@@ -536,3 +690,21 @@ against the
 `07c3928fca5ae3b9ed963bf7af1465dd9252f8402ad8a84dd687fdbc9d5de823` in
 the cell records, because the crate layout changed around identical
 source; the CNF identity above is what carries the binding.
+
+== Second post-freeze correction: the over-constraint comment
+<second-post-freeze-correction-the-over-constraint-comment>
+Independent validation found that the addition chain’s distinct-x
+assertion holds only for the first chain step, so the encoder can refute
+a target whose x coincides with a factor-base x (`ERRATA.md`, E3). The
+comment at that assertion said the ordering covered it, which was wrong.
+The comment was corrected in place and now states the limitation, so
+`tool/src/pdp_cnf.rs` hashes
+`087e3b698ef117ab6ee726cfe84dcbc053bc0ad15a0b7da6f9a11c904564c41f`
+instead of the freeze value
+`7467e0f5ddbf7b6fe65cbc3a2d3ef041558d7bc692e941d50c36eac54fa31bcf`. The
+change is comment-only: the rebuilt binary re-emits the B \= 20 cell as
+sha256
+`740372a6ead1dcdd5d4b8bba4549739f601a0ec50052d5e129a315c137341656`, the
+same bytes the solver and checker saw, so every certificate still binds.
+No logic was changed, and the fix itself is left as follow-up because it
+would change every emitted CNF.

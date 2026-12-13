@@ -8,7 +8,7 @@
  "B": 55,
  "mul": "cs",
  "reduce": "foldc",
- "note": "the census boundary of this fixture: 2 of 4123 affine points are non-decomposable at B=55 and 0 at B=60, so these two cells are every non-vacuous UNSAT cell at the boundary",
+ "note": "a width below the true census boundary (ERRATA.md E2: the boundary is B=57): 2 of 4123 affine points are non-decomposable at B=55 and 0 at B=60, so these two cells are every non-vacuous UNSAT cell at the boundary",
  "clauses": 74610,
  "vars": 22074,
  "cap_s": 900,
@@ -38,7 +38,8 @@
    "core_lemmas": "339659 of 1007185",
    "resolution_steps": 35093010,
    "rat_lemmas_in_core": 0,
-   "cnf_sha256": "b39511abae2b6a23c774cc256aac30f22132652d3735b37219f4797f23063c5d"
+   "cnf_sha256": "b39511abae2b6a23c774cc256aac30f22132652d3735b37219f4797f23063c5d",
+   "drat_sha256": "af3fe60e01c8b501013e34399fbb03f0f4e1acd7d1f79d0f79fc9c767e48041d"
   },
   {
    "target": [
@@ -54,7 +55,9 @@
    "checker_wall_s": 26,
    "core_lemmas": "298678 of 849591",
    "resolution_steps": 26575767,
-   "rat_lemmas_in_core": 0
+   "rat_lemmas_in_core": 0,
+   "cnf_sha256": "3841a7e6d1f2263e15b5bd1e8cb56f521e96c677b68f447c2ba96bec4f947fc5",
+   "drat_sha256": "645d1c5b5b843367b09c0cd61af5860afe9e52466d3ea0d6b544ba266c9ca6bc"
   }
  ],
  "chain_total_wall_s": 140,
