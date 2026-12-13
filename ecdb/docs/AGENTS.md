@@ -48,6 +48,14 @@ It holds:
   graphs over every F_p with p < 2^10, and the ℓ-neighbours of the crypto
   and pairing curves. Walk them with `ecdb_curve_detail part=graph` or
   `GET /v1/curves/{ref}/graph?ell=&depth=`.
+- Curve25519's quotient isogenies `E -> E/<T2>` (degree 2) and
+  `E -> E/<T4>` (degree 4), computed and certified by
+  `src/bin/curve25519_quotients.rs` (`ecdb import walks` runs the
+  `cofactor_quotients` importer after the walk import; dataset
+  `ecdb.cofactor-quotients/v1` under
+  `research/curve25519_quotients_20261212/`). The Montgomery-sourced
+  Curve25519 curve carries both rows (ell = 2, kernel structures {2}
+  and {4}); the ell = 2 walk routes file records the SW-model edges.
 - the rational ℓ-isogenies for ℓ = 7, 11, 13 of every curve over F_p, p < 2^10,
   computed by ecdb (`ecdb import ell-isogenies`) and cross-checked against
   Φ_ℓ. A curve's ℓ-neighbourhood is complete exactly when it has a

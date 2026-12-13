@@ -1,0 +1,386 @@
+# Isogeny walk from Curve25519 written by `isogeny_walk` (src/bin/isogeny_walk.rs).
+# Format: docs/curves/ic/curves.yaml and its schema.  `field` and `curve` are
+# exactly the EC1 preimage, so curve_uid is recomputable from this file.
+# Models: icwalk-canon/v1: the registered model when the curve is the walk's root; else an a=-3 model with the least b when one exists over F_p; else y^2=x^3+3j(1728-j)c^2*x+2j(1728-j)^2c^3 with c the least of {1, least non-residue} that gives an F_p-isomorphic model
+# Generators: icwalk-gen/v1: [cofactor]P for the point P with the least x >= 0 whose y is nonzero (the smaller y as an integer) and whose multiple is not the identity
+# ICV1 slugs of walked curves are computed, not registered (AGENTS.md §11:
+# register a slug before citing it in prose).
+schema_version: 1
+identity_rule: sha256_sorted_key_compact_utf8_json_of_field_and_curve
+curves:
+  icv1-fp255-tm221938542218978828286815502327069187962-36f15f4b:
+    label: "Curve25519 (walk root)"
+    curve_tag: curve25519
+    curve_ref: icwalk/curve25519/n000000
+    curve_id: EC1P255Ccurve25519h30d75e769798
+    curve_uid: "urn:ec-record:1:sha256:30d75e76979897a288bb80a6c4869d7c25e60c6abc27f4cc93f01f33d92c445a"
+    position_alias: EC1P255Ccurve25519h30d75e769798
+    icv1_identity:
+      slug: icv1-fp255-tm221938542218978828286815502327069187962-36f15f4b
+      full: "ICV1:fp-57896044618658097711785492504343953926634992332820282019728792003956564819949:-221938542218978828286815502327069187962:57896044618658097711785492504343953926856930875039260848015607506283634007912:39240375672115510010799456308813573486606784421612167109713554819120306934551:unk:unk:r:36f15f4bd526"
+      status: registered_representation
+    icv1_registration: "registered in docs/curves/registry.json"
+    trait_status:
+      ordinary:
+        value: true
+        status: derived_from_model
+      j_invariant:
+        value: 39240375672115510010799456308813573486606784421612167109713554819120306934551
+        status: derived_from_model
+      endomorphism_discriminant:
+        value: null
+        status: unknown
+      volcano_component:
+        value: null
+        status: unknown
+      volcano_total_depth:
+        value: null
+        status: unmeasured
+      group_order:
+        value: 57896044618658097711785492504343953926856930875039260848015607506283634007912
+        status: unproved_in_this_registry
+      trace:
+        value: -221938542218978828286815502327069187962
+        status: derived_from_model
+      non_singular:
+        value: true
+        status: proved
+      generator_valid:
+        value: true
+        status: proved
+      a_minus_3_model:
+        value: false
+        status: derived_from_model
+      qr_prefix_64:
+        value: 28
+        status: derived_from_model
+      coefficient_bits:
+        value:
+          a: 254
+          b: 251
+        status: derived_from_model
+    factor_base_refs: []
+    factor_base_link_status: not_reconciled
+    field:
+      characteristic: 57896044618658097711785492504343953926634992332820282019728792003956564819949
+      degree: 1
+      representation: prime
+      element_encoding: "hex integer modulo the characteristic"
+    curve:
+      model: "short Weierstrass"
+      coefficients:
+        - 0
+        - 0
+        - 0
+        - 19298681539552699237261830834781317975544997444273427339909597334573241639236
+        - 55751746669818908907645289078257140818241103727901012315294400837956729358436
+      subgroup_order: "7237005577332262213973186563042994240857116359379907606001950938285454250989"
+      cofactor: 8
+      generator:
+        - "0x2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad245a"
+        - "0x5f51e65e475f794b1fe122d388b72eb36dc2b28192839e4dd6163a5d81312c14"
+      target_group: "prime-order subgroup"
+    equation: y^2=x^3+19298681539552699237261830834781317975544997444273427339909597334573241639236*x+55751746669818908907645289078257140818241103727901012315294400837956729358436
+    a: 19298681539552699237261830834781317975544997444273427339909597334573241639236
+    b: 55751746669818908907645289078257140818241103727901012315294400837956729358436
+    endomorphism:
+      endomorphism_order_conductor: null
+      frobenius_order_conductor: null
+      frobenius_discriminant: -182327461952346943041501861960574501101830607238491160231834140453704173566352
+      volcano_levels: null
+      status: partial
+    isogeny_routes:
+      incoming:
+        - IW1E2x1h58e845aa07c0
+      outgoing:
+        - IW1E2x1hf191964a088d
+    root_route: null
+    walk:
+      node: 0
+      depth: 0
+      expanded: true
+      rational_neighbours_by_ell:
+        '2': 1
+    evidence_ref: isogeny_routes.json
+  icv1-fp255-tm221938542218978828286815502327069187962-f5bd2cbb:
+    label: "Curve25519-isogenous curve, walk node 1"
+    curve_tag: fp
+    curve_ref: icwalk/curve25519/n000001
+    curve_id: EC1P255Cfph73b6c1c1415e
+    curve_uid: "urn:ec-record:1:sha256:73b6c1c1415e5534c6936287c46b62affbadd21d51f6aec315214ae300868acd"
+    position_alias: EC1P255Cfph73b6c1c1415e
+    icv1_identity:
+      slug: icv1-fp255-tm221938542218978828286815502327069187962-f5bd2cbb
+      full: "ICV1:fp-57896044618658097711785492504343953926634992332820282019728792003956564819949:-221938542218978828286815502327069187962:57896044618658097711785492504343953926856930875039260848015607506283634007912:43568718494741276676866088815864995635559167777804559368335083089150099697741:unk:unk:r:f5bd2cbbb0b6"
+      status: unresolved
+    icv1_registration: "computed by curve_id::prime; not registered"
+    trait_status:
+      ordinary:
+        value: true
+        status: derived_from_model
+      j_invariant:
+        value: 43568718494741276676866088815864995635559167777804559368335083089150099697741
+        status: derived_from_model
+      endomorphism_discriminant:
+        value: null
+        status: unknown
+      volcano_component:
+        value: null
+        status: unknown
+      volcano_total_depth:
+        value: null
+        status: unmeasured
+      group_order:
+        value: 57896044618658097711785492504343953926856930875039260848015607506283634007912
+        status: unproved_in_this_registry
+      trace:
+        value: -221938542218978828286815502327069187962
+        status: derived_from_model
+      non_singular:
+        value: true
+        status: proved
+      generator_valid:
+        value: true
+        status: proved
+      a_minus_3_model:
+        value: false
+        status: derived_from_model
+      qr_prefix_64:
+        value: 35
+        status: derived_from_model
+      coefficient_bits:
+        value:
+          a: 254
+          b: 254
+        status: derived_from_model
+    factor_base_refs: []
+    factor_base_link_status: not_reconciled
+    field:
+      characteristic: 57896044618658097711785492504343953926634992332820282019728792003956564819949
+      degree: 1
+      representation: prime
+      element_encoding: "hex integer modulo the characteristic"
+    curve:
+      model: "short Weierstrass"
+      coefficients:
+        - 0
+        - 0
+        - 0
+        - 14924999619475957440037341195841001953732080562924896893347007762018380557448
+        - 29054576019307446763841444097330582711748908109029214359837597773166979378867
+      subgroup_order: "7237005577332262213973186563042994240857116359379907606001950938285454250989"
+      cofactor: 8
+      generator:
+        - "0x6117aa2bbc27d0b5d6990b38c9fbf62a8de725f3af17200239c4d144aeeff9e0"
+        - "0x50a0309dca351a495e3b6b5a7785eab98ed725bce84d4e79f75207d5f2ceed7"
+      target_group: "prime-order subgroup"
+    equation: y^2=x^3+14924999619475957440037341195841001953732080562924896893347007762018380557448*x+29054576019307446763841444097330582711748908109029214359837597773166979378867
+    a: 14924999619475957440037341195841001953732080562924896893347007762018380557448
+    b: 29054576019307446763841444097330582711748908109029214359837597773166979378867
+    endomorphism:
+      endomorphism_order_conductor: null
+      frobenius_order_conductor: null
+      frobenius_discriminant: -182327461952346943041501861960574501101830607238491160231834140453704173566352
+      volcano_levels: null
+      status: partial
+    isogeny_routes:
+      incoming:
+        - IW1E2x1hf191964a088d
+      outgoing:
+        - IW1E2x1h58e845aa07c0
+        - IW1E2x1ha1d8b3249096
+        - IW1E2x1h2920700c3a55
+    root_route: IW1E2x1hf191964a088d
+    walk:
+      node: 1
+      depth: 1
+      expanded: true
+      rational_neighbours_by_ell:
+        '2': 3
+    evidence_ref: isogeny_routes.json
+  icv1-fp255-tm221938542218978828286815502327069187962-c0195fb3:
+    label: "Curve25519-isogenous curve, walk node 2"
+    curve_tag: fp
+    curve_ref: icwalk/curve25519/n000002
+    curve_id: EC1P255Cfph75e42cae8a2b
+    curve_uid: "urn:ec-record:1:sha256:75e42cae8a2beebe2d6f0bdb5324cd0a9e11e881dff9767c4baf6f6d780d6f2a"
+    position_alias: EC1P255Cfph75e42cae8a2b
+    icv1_identity:
+      slug: icv1-fp255-tm221938542218978828286815502327069187962-c0195fb3
+      full: "ICV1:fp-57896044618658097711785492504343953926634992332820282019728792003956564819949:-221938542218978828286815502327069187962:57896044618658097711785492504343953926856930875039260848015607506283634007912:18734953496051071385294018418999294216227180062912144985581487815619741358693:unk:unk:r:c0195fb32d46"
+      status: unresolved
+    icv1_registration: "computed by curve_id::prime; not registered"
+    trait_status:
+      ordinary:
+        value: true
+        status: derived_from_model
+      j_invariant:
+        value: 18734953496051071385294018418999294216227180062912144985581487815619741358693
+        status: derived_from_model
+      endomorphism_discriminant:
+        value: null
+        status: unknown
+      volcano_component:
+        value: null
+        status: unknown
+      volcano_total_depth:
+        value: null
+        status: unmeasured
+      group_order:
+        value: 57896044618658097711785492504343953926856930875039260848015607506283634007912
+        status: unproved_in_this_registry
+      trace:
+        value: -221938542218978828286815502327069187962
+        status: derived_from_model
+      non_singular:
+        value: true
+        status: proved
+      generator_valid:
+        value: true
+        status: proved
+      a_minus_3_model:
+        value: false
+        status: derived_from_model
+      qr_prefix_64:
+        value: 30
+        status: derived_from_model
+      coefficient_bits:
+        value:
+          a: 252
+          b: 254
+        status: derived_from_model
+    factor_base_refs: []
+    factor_base_link_status: not_reconciled
+    field:
+      characteristic: 57896044618658097711785492504343953926634992332820282019728792003956564819949
+      degree: 1
+      representation: prime
+      element_encoding: "hex integer modulo the characteristic"
+    curve:
+      model: "short Weierstrass"
+      coefficients:
+        - 0
+        - 0
+        - 0
+        - 6297874849699941966701604205278202843299310898542172220194518128192032297579
+        - 14908765946238744248108262483826234760144443295713525284738746555624555242730
+      subgroup_order: "7237005577332262213973186563042994240857116359379907606001950938285454250989"
+      cofactor: 8
+      generator:
+        - "0x216d641b2b7f4b6592c0c192d90a283a986b80a61f71a81ac937f754e4a0dabf"
+        - "0x2c982307a6924b44a0acde821104ef1636a1a65ca3b084fda1035249c3cf6af2"
+      target_group: "prime-order subgroup"
+    equation: y^2=x^3+6297874849699941966701604205278202843299310898542172220194518128192032297579*x+14908765946238744248108262483826234760144443295713525284738746555624555242730
+    a: 6297874849699941966701604205278202843299310898542172220194518128192032297579
+    b: 14908765946238744248108262483826234760144443295713525284738746555624555242730
+    endomorphism:
+      endomorphism_order_conductor: null
+      frobenius_order_conductor: null
+      frobenius_discriminant: -182327461952346943041501861960574501101830607238491160231834140453704173566352
+      volcano_levels: null
+      status: partial
+    isogeny_routes:
+      incoming:
+        - IW1E2x1ha1d8b3249096
+      outgoing: []
+    root_route: IW1E2x2h08280318b573
+    walk:
+      node: 2
+      depth: 2
+      expanded: false
+      rational_neighbours_by_ell:
+        '2': 0
+    evidence_ref: isogeny_routes.json
+  icv1-fp255-tm221938542218978828286815502327069187962-312b00e0:
+    label: "Curve25519-isogenous curve, walk node 3"
+    curve_tag: fp
+    curve_ref: icwalk/curve25519/n000003
+    curve_id: EC1P255Cfph03617232e72f
+    curve_uid: "urn:ec-record:1:sha256:03617232e72fc76aef1154535a2a1659743c8fc63949900b86d98287c8b14546"
+    position_alias: EC1P255Cfph03617232e72f
+    icv1_identity:
+      slug: icv1-fp255-tm221938542218978828286815502327069187962-312b00e0
+      full: "ICV1:fp-57896044618658097711785492504343953926634992332820282019728792003956564819949:-221938542218978828286815502327069187962:57896044618658097711785492504343953926856930875039260848015607506283634007912:49448804496334377399414066571719315954670311870371249815798391467038171309892:unk:unk:r:312b00e01391"
+      status: unresolved
+    icv1_registration: "computed by curve_id::prime; not registered"
+    trait_status:
+      ordinary:
+        value: true
+        status: derived_from_model
+      j_invariant:
+        value: 49448804496334377399414066571719315954670311870371249815798391467038171309892
+        status: derived_from_model
+      endomorphism_discriminant:
+        value: null
+        status: unknown
+      volcano_component:
+        value: null
+        status: unknown
+      volcano_total_depth:
+        value: null
+        status: unmeasured
+      group_order:
+        value: 57896044618658097711785492504343953926856930875039260848015607506283634007912
+        status: unproved_in_this_registry
+      trace:
+        value: -221938542218978828286815502327069187962
+        status: derived_from_model
+      non_singular:
+        value: true
+        status: proved
+      generator_valid:
+        value: true
+        status: proved
+      a_minus_3_model:
+        value: false
+        status: derived_from_model
+      qr_prefix_64:
+        value: 25
+        status: derived_from_model
+      coefficient_bits:
+        value:
+          a: 254
+          b: 250
+        status: derived_from_model
+    factor_base_refs: []
+    factor_base_link_status: not_reconciled
+    field:
+      characteristic: 57896044618658097711785492504343953926634992332820282019728792003956564819949
+      degree: 1
+      representation: prime
+      element_encoding: "hex integer modulo the characteristic"
+    curve:
+      model: "short Weierstrass"
+      coefficients:
+        - 0
+        - 0
+        - 0
+        - 33174287481362027302908939437913874535163594290123402622039989996618841340776
+        - 56422200630792926799166382743845796854769022892063978963052546326441418963250
+      subgroup_order: "7237005577332262213973186563042994240857116359379907606001950938285454250989"
+      cofactor: 8
+      generator:
+        - "0x376a1171775f918d2e631ced4eb3ecd24b7daf4e82468e0ce797099143dd5729"
+        - "0x349d8056e525a9fa86a677d2de3fbcbfa01e2c97dc98382b361f7ada9ef29ae4"
+      target_group: "prime-order subgroup"
+    equation: y^2=x^3+33174287481362027302908939437913874535163594290123402622039989996618841340776*x+56422200630792926799166382743845796854769022892063978963052546326441418963250
+    a: 33174287481362027302908939437913874535163594290123402622039989996618841340776
+    b: 56422200630792926799166382743845796854769022892063978963052546326441418963250
+    endomorphism:
+      endomorphism_order_conductor: null
+      frobenius_order_conductor: null
+      frobenius_discriminant: -182327461952346943041501861960574501101830607238491160231834140453704173566352
+      volcano_levels: null
+      status: partial
+    isogeny_routes:
+      incoming:
+        - IW1E2x1h2920700c3a55
+      outgoing: []
+    root_route: IW1E2x2h5612e62aace6
+    walk:
+      node: 3
+      depth: 2
+      expanded: false
+      rational_neighbours_by_ell:
+        '2': 0
+    evidence_ref: isogeny_routes.json

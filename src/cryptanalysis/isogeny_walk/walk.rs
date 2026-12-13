@@ -77,6 +77,38 @@ impl StartCurve {
     pub fn p224() -> Self {
         Self::from_params(&CurveParams::p224(), true)
     }
+
+    /// Curve25519 (W-25519 short Weierstrass twin), `p = 2^255 - 19`,
+    /// cofactor 8.  The generator is the registry representation's
+    /// (Montgomery `u = 9` shifted by `A/3`, the `0x5f51...` root).
+    pub fn curve25519() -> Self {
+        let dec = |s: &str| s.parse::<BigUint>().expect("decimal constant");
+        Self::from_params(
+            &CurveParams {
+                name: "Curve25519",
+                p: dec(
+                    "57896044618658097711785492504343953926634992332820282019728792003956564819949",
+                ),
+                a: dec(
+                    "19298681539552699237261830834781317975544997444273427339909597334573241639236",
+                ),
+                b: dec(
+                    "55751746669818908907645289078257140818241103727901012315294400837956729358436",
+                ),
+                gx: dec(
+                    "19298681539552699237261830834781317975544997444273427339909597334652188435546",
+                ),
+                gy: dec(
+                    "43114425171068552920764898935933967039370386198203806730763910166200978582548",
+                ),
+                n: dec(
+                    "7237005577332262213973186563042994240857116359379907606001950938285454250989",
+                ),
+                h: 8,
+            },
+            true,
+        )
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -410,28 +442,59 @@ pub struct Walk {
 
 type Expansion = Vec<(u64, usize, Vec<(Fe, Result<Isogeny, EdgeError>)>)>;
 
-fn expand(f: &Field, phis: &[ModPoly], m: &Model, seed: u64) -> Expansion {
+fn expand(f: &Field, phis: &[ModPoly], primes: &[u64], m: &Model, seed: u64) -> Expansion {
     let j = m.j(f).expect("nonsingular");
-    phis.iter()
+    let mut out: Expansion = phis
+        .iter()
         .map(|phi| {
             let roots = poly::roots(f, &phi.at_x(f, &j), seed ^ phi.ell);
             let n = roots.len();
-            let out = roots
+            let found = roots
                 .into_iter()
                 .map(|j2| (j2, kernel::elkies_isogeny(f, m, phi, &j2)))
                 .collect();
-            (phi.ell, n, out)
+            (phi.ell, n, found)
         })
-        .collect()
+        .collect();
+    if primes.contains(&2) {
+        // Rational 2-isogenies: the F_p roots of x^3 + a x + b are the
+        // 2-torsion x-coordinates; each monic linear kernel is certified
+        // by kernel::verify_kernel at ell = 2 (no modular polynomial).
+        let cubic = poly::trim(f, vec![m.b, m.a, f.zero(), f.one()]);
+        let roots = poly::roots(f, &cubic, seed ^ 2);
+        let n = roots.len();
+        let found = roots
+            .into_iter()
+            .map(|x| {
+                let kern = vec![f.neg(&x), f.one()];
+                match kernel::verify_kernel(f, m, 2, &kern) {
+                    Ok(codomain) => {
+                        let j2 = codomain.j(f).expect("nonsingular codomain");
+                        (
+                            j2,
+                            Ok(kernel::Isogeny {
+                                ell: 2,
+                                kernel: kern,
+                                codomain,
+                            }),
+                        )
+                    }
+                    Err(e) => (x, Err(e)),
+                }
+            })
+            .collect();
+        out.push((2, n, found));
+    }
+    out
 }
 
 impl Walk {
     pub fn new(start: StartCurve, config: WalkConfig) -> Result<Self, String> {
         let field = Field::new(&start.p).ok_or("p is not an odd prime below 2^256")?;
         for &l in &config.primes {
-            if l < 3 || l % 2 == 0 || !is_probable_prime(&BigUint::from(l)) {
+            if !(l == 2 || (l >= 3 && l % 2 == 1 && is_probable_prime(&BigUint::from(l)))) {
                 return Err(format!(
-                    "ℓ = {l}: the walk takes odd primes (ℓ = 2 needs rational 2-torsion; see the class record)"
+                    "ℓ = {l}: the walk takes odd primes and ℓ = 2 (rational 2-torsion roots)"
                 ));
             }
         }
@@ -450,8 +513,8 @@ impl Walk {
         let class = ClassInfo::compute(&start, &config.primes);
         let mut stats = Stats::default();
         let mut phis = Vec::new();
-        let built: Vec<Result<(ModPoly, u128), String>> = config
-            .primes
+        let phi_primes: Vec<u64> = config.primes.iter().copied().filter(|&l| l != 2).collect();
+        let built: Vec<Result<(ModPoly, u128), String>> = phi_primes
             .par_iter()
             .map(|&l| {
                 let t = Instant::now();
@@ -526,10 +589,11 @@ impl Walk {
             );
             let models: Vec<Model> = self.nodes[next..end].iter().map(|n| n.model).collect();
             let phis = &self.phis;
+            let walk_primes = &self.config.primes;
             let seed = self.config.seed;
             let results: Vec<Expansion> = models
                 .par_iter()
-                .map(|m| expand(f, phis, m, seed))
+                .map(|m| expand(f, phis, walk_primes, m, seed))
                 .collect();
             for (offset, exp) in results.into_iter().enumerate() {
                 let src = next + offset;

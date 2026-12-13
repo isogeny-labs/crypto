@@ -283,7 +283,7 @@ enum Cmd {
 
 #[derive(Args)]
 struct CurveArgs {
-    /// p256, p224, p192, or custom (with --p --a --b --order --gx --gy).
+    /// p256, p224, p192, curve25519, or custom (with --p --a --b --order --gx --gy).
     #[arg(long, default_value = "p256")]
     curve: String,
     #[arg(long)]
@@ -333,6 +333,7 @@ impl CurveArgs {
             "p256" | "P-256" => Ok(StartCurve::p256()),
             "p192" | "P-192" => Ok(StartCurve::p192()),
             "p224" | "P-224" => Ok(StartCurve::p224()),
+            "curve25519" | "Curve25519" | "w25519" | "W-25519" => Ok(StartCurve::curve25519()),
             "custom" => {
                 let name: &'static str = Box::leak(self.name.clone().into_boxed_str());
                 let params = CurveParams {
@@ -348,7 +349,7 @@ impl CurveArgs {
                 Ok(StartCurve::from_params(&params, false))
             }
             other => Err(format!(
-                "unknown curve {other}; use p256, p224, p192 or custom"
+                "unknown curve {other}; use p256, p224, p192, curve25519 or custom"
             )),
         }
     }

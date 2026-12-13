@@ -296,6 +296,44 @@ fn a_short_p224_walk_reverifies_from_its_records() {
 }
 
 #[test]
+fn curve25519_ell2_walk_reverifies_from_its_records() {
+    // The ell = 2 branch: rational 2-torsion roots certified by
+    // verify_kernel, no modular polynomial.  Curve25519 has one rational
+    // 2-isogeny (floor of the depth-1 2-volcano); the crater curve it
+    // reaches has three.  Depth 2 stops before expanding the crater
+    // neighbours: 4 curves, 4 edges.
+    let config = WalkConfig {
+        primes: vec![2],
+        max_curves: 16,
+        max_depth: 2,
+        audit_points: 1,
+        ..WalkConfig::default()
+    };
+    let mut w = Walk::new(StartCurve::curve25519(), config).unwrap();
+    w.run();
+    assert!(w.failures.is_empty(), "{:?}", w.failures);
+    assert_eq!(w.nodes.len(), 4);
+    assert_eq!(w.edges.len(), 4);
+    assert!(w.edges.iter().all(|e| e.ell == 2));
+    assert!(w
+        .nodes
+        .iter()
+        .all(|n| n.audit == Some(OrderAudit::Consistent)));
+    assert_eq!(w.nodes[0].roots, vec![(2, 1)]);
+    let ids: Vec<_> = (0..w.nodes.len()).map(|i| w.node_ids(i)).collect();
+    assert!(ids[0].slug.ends_with("36f15f4b"), "{}", ids[0].slug);
+    let routes = RouteIndex::build(&w, &ids);
+    let json = w.routes_json(&ids, &routes).json();
+    let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let (nodes, edges) = walk::verify_routes(&parsed, &w.start, 1).unwrap();
+    assert_eq!((nodes, edges), (w.nodes.len(), w.edges.len()));
+    // A tampered kernel fails the replay.
+    let mut tampered = parsed.clone();
+    tampered["edges"][0]["kernel_polynomial"][0] = serde_json::Value::String("1".into());
+    assert!(walk::verify_routes(&tampered, &w.start, 1).is_err());
+}
+
+#[test]
 fn walk_checkpoint_resumes_completed_expansion_batches() {
     let config = WalkConfig {
         primes: vec![3, 5],

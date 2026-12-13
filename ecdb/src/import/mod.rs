@@ -12,6 +12,7 @@ use tokio_postgres::Client;
 pub mod certs;
 pub mod ciani;
 pub mod class_group;
+pub mod cofactor_quotients;
 pub mod cover_lpoly;
 pub mod cover_prym;
 pub mod covers;
@@ -254,6 +255,9 @@ pub async fn run(ctx: &Ctx<'_>, what: Selection, walk_files: Option<Vec<String>>
     }
     if all || what == Selection::Walks {
         reports.extend(walks::import(ctx, &walks).await?);
+        // After walks: the Montgomery-sourced Curve25519 deg2/deg4 rows join
+        // the canonical target curves the walk import just inserted.
+        reports.push(cofactor_quotients::import(ctx).await?);
     }
     if all || what == Selection::Traits {
         reports.push(traits::import(ctx).await?);
