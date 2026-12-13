@@ -297,12 +297,13 @@ impl Field {
         let lo_v: Vec<Lit> = v[..self.w].to_vec();
         let lo_d: Vec<Lit> = diff[..self.w].to_vec();
         let out = f.mux(ge, &lo_d, &lo_v);
-        // the high bits of the selected value must vanish
-        for &b in &v[self.w..] {
+        // The selected value is the one whose high bits vanish: when v >= p the
+        // difference is the field element, and when v < p it is v itself.
+        for &b in &diff[self.w..] {
             f.add(vec![-ge, -b]);
         }
         for i in self.w..n {
-            f.add(vec![ge, -diff[i]]);
+            f.add(vec![ge, -v[i]]);
         }
         out
     }
@@ -393,7 +394,12 @@ impl Field {
         let v2 = self.add_truncating(f, &v_loz, &chi2, width2);
         // v2 < 2^w + c^2 <= 2p - 1, so at most two conditional subtractions settle it
         let once = self.conditional_subtract_wide(f, &v2);
-        self.conditional_subtract_wide(f, &once)
+        let twice = self.conditional_subtract_wide(f, &once);
+        // the result is a field element, so everything above bit w - 1 must vanish
+        for &b in &twice[w..] {
+            f.add(vec![-b]);
+        }
+        twice[..w].to_vec()
     }
 
     /// Multiply a word by a small constant by shift-and-add, truncated to `width`.
@@ -928,5 +934,96 @@ mod tests {
             }
             assert!(eval(&f, &assign), "gate clauses unsatisfied under simulation");
         }
+    }
+}
+
+impl Cnf {
+    /// Unit propagation to fixpoint. When every input of a Tseitin circuit is a
+    /// constant, propagation alone settles every gate, so this evaluates the circuit
+    /// without a solver. Returns `None` on conflict.
+    pub fn propagate(&self) -> Option<Vec<Option<bool>>> {
+        let mut val: Vec<Option<bool>> = vec![None; self.nvars as usize + 1];
+        let lit_val = |val: &Vec<Option<bool>>, l: Lit| -> Option<bool> {
+            val[l.unsigned_abs() as usize].map(|v| if l > 0 { v } else { !v })
+        };
+        let mut changed = true;
+        while changed {
+            changed = false;
+            for c in &self.clauses {
+                let mut unassigned: Option<Lit> = None;
+                let mut count = 0;
+                let mut satisfied = false;
+                for &l in c {
+                    match lit_val(&val, l) {
+                        Some(true) => {
+                            satisfied = true;
+                            break;
+                        }
+                        Some(false) => {}
+                        None => {
+                            count += 1;
+                            unassigned = Some(l);
+                        }
+                    }
+                }
+                if satisfied {
+                    continue;
+                }
+                if count == 0 {
+                    return None;
+                }
+                if count == 1 {
+                    let l = unassigned.expect("unit literal");
+                    val[l.unsigned_abs() as usize] = Some(l > 0);
+                    changed = true;
+                }
+            }
+        }
+        Some(val)
+    }
+
+    /// Read a word out of a propagated assignment, if every bit is fixed.
+    pub fn read_word(&self, val: &[Option<bool>], word: &[Lit]) -> Option<u64> {
+        let mut v = 0u64;
+        for (i, &l) in word.iter().enumerate() {
+            let b = val[l.unsigned_abs() as usize]?;
+            let b = if l > 0 { b } else { !b };
+            if b {
+                v |= 1 << i;
+            }
+        }
+        Some(v)
+    }
+}
+
+/// Outcome of a single field-operation gate.
+#[derive(Debug, PartialEq, Eq)]
+pub enum GateOutcome {
+    /// The circuit settled and produced this value.
+    Value(u64),
+    /// Propagation hit a conflict: the circuit is unsatisfiable on these inputs.
+    Conflict,
+    /// Propagation settled without fixing every output bit.
+    Unsettled,
+}
+
+/// Evaluate one field operation on constant inputs, by propagation alone.
+pub fn eval_field_op(p: u64, mul: Mul, reduce: Reduce, op: &str, a: u64, b: u64) -> GateOutcome {
+    let fd = Field::new(p, mul, reduce);
+    let mut f = Cnf::new();
+    let aw = f.const_word(a, fd.w);
+    let bw = f.const_word(b, fd.w);
+    let out = match op {
+        "mul" => fd.mul(&mut f, &aw, &bw),
+        "add" => fd.add(&mut f, &aw, &bw),
+        "sub" => fd.sub(&mut f, &aw, &bw),
+        other => panic!("unknown op {other}"),
+    };
+    match f.propagate() {
+        None => GateOutcome::Conflict,
+        Some(val) => match f.read_word(&val, &out) {
+            Some(v) => GateOutcome::Value(v),
+            None => GateOutcome::Unsettled,
+        },
     }
 }
