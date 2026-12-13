@@ -278,6 +278,7 @@ fn main() {
 
     // ---- validation: the determinant path must reproduce the dense tensor ----
     let mut rng = SplitMix64(stream_seed("target"));
+    let mut validated: Vec<(u64, u64, u64)> = Vec::new();
     for m in [3usize, 4] {
         let mut z = rng.below(p);
         while f.pow(
