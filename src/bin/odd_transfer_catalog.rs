@@ -4168,6 +4168,9 @@ mod tests {
 
     #[test]
     fn live_catalog_partition_and_membership_are_exact() {
+        // The current cover graph adds 15 direct prime maps and five supported
+        // named bindings to the frozen corpus. Keep this live check current;
+        // the historical corpus and its receipts remain byte-for-byte pinned.
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let registry = fs::read(root.join("docs/curves/registry.json")).unwrap();
         let graph = fs::read(root.join("docs/curves/cover-links.yaml")).unwrap();
@@ -4183,19 +4186,19 @@ mod tests {
         assert_eq!(
             corpus["summary"],
             json!({
-                "odd_maps": 33_766,
-                "direct_prime_maps": 32_312,
+                "odd_maps": 33_781,
+                "direct_prime_maps": 32_327,
                 "normalized_prime_maps": 30,
                 "odd_extension_maps": 1_424,
                 "quadratic_extension_maps": 73,
                 "unsupported_higher_extension_maps": 1_351,
-                "maps_with_named_subgroups": 1_119,
-                "maps_without_named_subgroups": 32_647,
-                "named_subgroup_records": 1_125,
-                "supported_named_subgroup_records": 849,
+                "maps_with_named_subgroups": 1_124,
+                "maps_without_named_subgroups": 32_657,
+                "named_subgroup_records": 1_130,
+                "supported_named_subgroup_records": 854,
                 "supported_quadratic_extension_named_subgroup_records": 11,
                 "supported_ramified_repeated_support_records": 158,
-                "supported_ordinary_fiber_records": 691,
+                "supported_ordinary_fiber_records": 696,
                 "unsupported_without_primality_certificate": 259,
                 "unsupported_nonprime_named_subgroup_order": 0,
                 "unsupported_kernel_intersection": 0,
@@ -4210,19 +4213,19 @@ mod tests {
         );
         assert_eq!(
             corpus["membership"]["odd_maps_sha256"],
-            "4ed4ea578fca4d16ee533215eb38fe8710656ea0ff3735b21df35cebc70d3c2d"
+            "1f8845c6a3b4080f988237a7afef213262ca89cc160babfaad608a7eb3405ce7"
         );
         assert_eq!(
             corpus["membership"]["all_bindings_sha256"],
-            "b38a28b435f40b784d8702748d363a674edce6e05917a749f62c866a8a4be90e"
+            "74af9b4ee421f008ebfabb0fe8faab5290705e3663db38ee339fc1eb16585ea4"
         );
         assert_eq!(
             corpus["membership"]["supported_bindings_sha256"],
-            "361ded60afb5472169af6a5aac808a3d26cbb9785f58ad32fc7bc40198d89f44"
+            "836e7cfc2bcc4a17ce70ba37eadd0a607a0e4188bbe443467609fbe24d1c367f"
         );
         assert_eq!(
             corpus["membership"]["supported_direct_bindings_sha256"],
-            "361ded60afb5472169af6a5aac808a3d26cbb9785f58ad32fc7bc40198d89f44"
+            "836e7cfc2bcc4a17ce70ba37eadd0a607a0e4188bbe443467609fbe24d1c367f"
         );
         assert_eq!(
             corpus["membership"]["supported_direct_bindings_sha256"],
@@ -4230,7 +4233,7 @@ mod tests {
         );
         assert_eq!(
             corpus["membership"]["supported_prime_field_bindings_sha256"],
-            "1a7d144a2a6919223c699c34ca12648b7b6901799d250810abf213ee373dfbec"
+            "54974c395e382381cd4b538f50050abd740027125ebb7f7d2128d791e65db571"
         );
         assert_ne!(
             corpus["membership"]["supported_prime_field_bindings_sha256"],

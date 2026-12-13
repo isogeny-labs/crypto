@@ -20,6 +20,24 @@ mod typed_closure_cli;
 #[allow(dead_code)]
 mod typed_frontier_cli;
 
+#[cfg(test)]
+fn historical_fixture_registry() -> Vec<u8> {
+    use sha2::{Digest, Sha256};
+
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+        "research/curve_transfer_infrastructure_20261118/registry-20261212/registry-d8a449.json.gz",
+    );
+    let mut registry = Vec::new();
+    flate2::read::GzDecoder::new(fs::File::open(path).expect("historical fixture registry"))
+        .read_to_end(&mut registry)
+        .expect("decompress historical fixture registry");
+    assert_eq!(
+        hex::encode(Sha256::digest(&registry)),
+        "d8a449f88032529bf852b24920ed105398f8eb274c1aca0b0436a45fed89abe9"
+    );
+    registry
+}
+
 use clap::{Parser, Subcommand};
 use crypto_lib::binary_ecc::{
     BinaryPoint, ClosedPointPushforwardCertificate, CoverTransferError, F2mElement, F2mPoly,
@@ -4797,24 +4815,41 @@ fn main() {
 mod tests {
     use super::*;
 
-    fn maybe_refresh_v3_fixture(
-        result_path: &Path,
-        verification_path: &Path,
-        result: &Value,
+    fn assert_frozen_v3_fixture_scientific_replay(
+        actual: Value,
+        saved: Value,
+        saved_verification: Value,
         registry: &[u8],
     ) {
-        if std::env::var_os("CURVE_TRANSFER_REFRESH_V3_FIXTURES").is_none() {
-            return;
+        // A current executable attests its own source, so its source manifest
+        // cannot be byte-identical to an older executable's frozen manifest.
+        // Keep both manifests in the results, but compare the remaining data.
+        let current_verification = verify(actual.clone(), registry).expect("verify current replay");
+        assert_eq!(current_verification["status"], "verified");
+        let compact_saved = serde_json::to_vec(&saved).expect("encode frozen result");
+        assert_eq!(
+            saved_verification,
+            json!({
+                "schema_version": VERIFY_SCHEMA,
+                "status": "verified",
+                "result_sha256": checker::digest(&compact_saved),
+                "result_sha256_preimage": "compact sorted-key UTF-8 JSON of the complete result value; no trailing newline",
+                "candidate_count": saved["summary"]["verified_candidates"],
+                "claim_boundary": saved["claim_boundary"],
+            })
+        );
+
+        let mut projected_actual = actual;
+        let mut projected_saved = saved;
+        for result in [&mut projected_actual, &mut projected_saved] {
+            for candidate in result["candidates"].as_array_mut().expect("candidate list") {
+                let implementation = candidate["implementation"]
+                    .as_object_mut()
+                    .expect("implementation record");
+                assert!(implementation.remove("source_manifest").is_some());
+            }
         }
-        let verification = verify(result.clone(), registry).expect("verify refreshed fixture");
-        let result_bytes =
-            serde_json::to_string_pretty(result).expect("encode refreshed result") + "\n";
-        let verification_bytes = serde_json::to_string_pretty(&verification)
-            .expect("encode refreshed verification")
-            + "\n";
-        fs::write(result_path, result_bytes).expect("write refreshed result fixture");
-        fs::write(verification_path, verification_bytes)
-            .expect("write refreshed verification fixture");
+        assert_eq!(projected_actual, projected_saved);
     }
 
     #[test]
@@ -6204,18 +6239,12 @@ mod tests {
     }
 
     #[test]
-    fn committed_binary_v3_fixture_replays_complete_result_and_verification() {
+    fn committed_binary_v3_fixture_replays_scientific_result_and_frozen_receipt() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let fixture_root = root.join("research/curve_transfer_infrastructure_20261118");
         let request = fs::read(fixture_root.join("binary-sweep-v3-request.json")).unwrap();
-        let registry = fs::read(root.join("docs/curves/registry.json")).unwrap();
+        let registry = historical_fixture_registry();
         let actual = sweep_request_bytes(&request, &registry).unwrap();
-        maybe_refresh_v3_fixture(
-            &fixture_root.join("binary-sweep-v3-result.json"),
-            &fixture_root.join("binary-sweep-v3-verification.json"),
-            &actual,
-            &registry,
-        );
         let saved: Value = serde_json::from_slice(
             &fs::read(fixture_root.join("binary-sweep-v3-result.json")).unwrap(),
         )
@@ -6225,23 +6254,16 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(actual, saved);
-        assert_eq!(verify(saved, &registry).unwrap(), expected_verification);
+        assert_frozen_v3_fixture_scientific_replay(actual, saved, expected_verification, &registry);
     }
 
     #[test]
-    fn committed_direct_prime_v3_fixture_replays_complete_result_and_verification() {
+    fn committed_direct_prime_v3_fixture_replays_scientific_result_and_frozen_receipt() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let fixture_root = root.join("research/curve_transfer_infrastructure_20261118");
         let request = fs::read(fixture_root.join("direct-prime-sweep-v3-request.json")).unwrap();
-        let registry = fs::read(root.join("docs/curves/registry.json")).unwrap();
+        let registry = historical_fixture_registry();
         let actual = sweep_request_bytes(&request, &registry).unwrap();
-        maybe_refresh_v3_fixture(
-            &fixture_root.join("direct-prime-sweep-v3-result.json"),
-            &fixture_root.join("direct-prime-sweep-v3-verification.json"),
-            &actual,
-            &registry,
-        );
         let saved: Value = serde_json::from_slice(
             &fs::read(fixture_root.join("direct-prime-sweep-v3-result.json")).unwrap(),
         )
@@ -6251,8 +6273,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(actual, saved);
-        assert_eq!(verify(saved, &registry).unwrap(), expected_verification);
+        assert_frozen_v3_fixture_scientific_replay(actual, saved, expected_verification, &registry);
     }
 
     #[test]

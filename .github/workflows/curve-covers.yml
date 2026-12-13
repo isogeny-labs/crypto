@@ -180,10 +180,41 @@ jobs:
           cargo test --example cover_catalog_transition_audit
           cargo run --example cover_catalog_transition_audit -- "$RUNNER_TEMP/catalog-transition.json"
           cmp "$RUNNER_TEMP/catalog-transition.json" research/cover_transfer_assessment_20261013/catalog-transition-20261020-v2.json
+      - name: Materialize pinned transfer fixture inputs
+        run: |
+          fixture_dir=research/curve_transfer_infrastructure_20261118/registry-20261212
+          gzip -cd "$fixture_dir/registry-d8a449.json.gz" > "$RUNNER_TEMP/transfer-fixture-registry.json"
+          gzip -cd "$fixture_dir/cover-links-dd75c0.yaml.gz" > "$RUNNER_TEMP/transfer-fixture-cover-links.yaml"
+          test "$(sha256sum "$RUNNER_TEMP/transfer-fixture-registry.json" | cut -d ' ' -f 1)" = d8a449f88032529bf852b24920ed105398f8eb274c1aca0b0436a45fed89abe9
+          test "$(sha256sum "$RUNNER_TEMP/transfer-fixture-cover-links.yaml" | cut -d ' ' -f 1)" = dd75c0377a06a7b4244bd9f472bd7472b4dc1c8cd5e361bd8eaaf7d1c1939949
+      - name: Replay pinned sweep requests on dispatch
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p "$RUNNER_TEMP/transfer-fixture-replay"
+          for fixture in binary-sweep-v3 direct-prime-sweep-v3; do
+            cargo run --bin curve-transfer-sweep -- sweep \
+              --request "research/curve_transfer_infrastructure_20261118/${fixture}-request.json" \
+              --registry "$RUNNER_TEMP/transfer-fixture-registry.json" \
+              --output "$RUNNER_TEMP/transfer-fixture-replay/${fixture}-result.json"
+            cargo run --bin curve-transfer-sweep -- verify \
+              --input "$RUNNER_TEMP/transfer-fixture-replay/${fixture}-result.json" \
+              --registry "$RUNNER_TEMP/transfer-fixture-registry.json" \
+              --output "$RUNNER_TEMP/transfer-fixture-replay/${fixture}-verification.json"
+          done
+      - name: Upload pinned sweep replay on dispatch
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: transfer-fixture-replay-${{ github.sha }}
+          path: ${{ runner.temp }}/transfer-fixture-replay/
+          if-no-files-found: error
+          retention-days: 7
       - name: Cover, Jacobian, transfer, and CLI controls
         run: |
           binary_producer_commit="$(jq -r .producer.git_commit docs/curves/binary-subgroup-transfer-certificates.json)"
           git fetch --no-tags --filter=blob:none --recurse-submodules=no origin "$binary_producer_commit"
+          odd_producer_commit="$(jq -r .producer.git_commit docs/curves/odd-subgroup-transfer-certificates.json)"
+          git fetch --no-tags --filter=blob:none --recurse-submodules=no origin "$odd_producer_commit"
           node scripts/test_verify_binary_transfer_source.mjs
           cargo test --lib hyperelliptic
           cargo test --lib binary_ecc::cover_transfer::tests
@@ -195,8 +226,8 @@ jobs:
           cargo test --test prime_edwards_transfer_adapter
           cargo run --bin hyperelliptic-cover -- transfer-catalog-verify \
             --input docs/curves/binary-subgroup-transfer-certificates.json \
-            --registry docs/curves/registry.json \
-            --cover-graph docs/curves/cover-links.yaml \
+            --registry "$RUNNER_TEMP/transfer-fixture-registry.json" \
+            --cover-graph "$RUNNER_TEMP/transfer-fixture-cover-links.yaml" \
             --traits docs/curves/traits.json \
             --expected-sha256 0aaea4299d875443611c0542603563e71f4b640c568585d11cea6020d1aa2d59 \
             --expected-bytes 501724 \
@@ -218,15 +249,16 @@ jobs:
           for fixture in binary-sweep-v3 direct-prime-sweep-v3; do
             cargo run --bin curve-transfer-sweep -- sweep \
               --request "research/curve_transfer_infrastructure_20261118/${fixture}-request.json" \
-              --registry docs/curves/registry.json \
+              --registry "$RUNNER_TEMP/transfer-fixture-registry.json" \
               --output "$RUNNER_TEMP/${fixture}-result.json"
             cargo run --bin curve-transfer-sweep -- verify \
               --input "$RUNNER_TEMP/${fixture}-result.json" \
-              --registry docs/curves/registry.json \
+              --registry "$RUNNER_TEMP/transfer-fixture-registry.json" \
               --output "$RUNNER_TEMP/${fixture}-verification.json"
-            cmp "$RUNNER_TEMP/${fixture}-result.json" \
-              "research/curve_transfer_infrastructure_20261118/${fixture}-result.json"
-            cmp "$RUNNER_TEMP/${fixture}-verification.json" \
+            python3 scripts/verify_frozen_transfer_sweep.py \
+              "$RUNNER_TEMP/${fixture}-result.json" \
+              "$RUNNER_TEMP/${fixture}-verification.json" \
+              "research/curve_transfer_infrastructure_20261118/${fixture}-result.json" \
               "research/curve_transfer_infrastructure_20261118/${fixture}-verification.json"
           done
       - name: Optimized independent oracles and odd-transfer catalog controls
@@ -249,16 +281,38 @@ jobs:
           cargo test --release --test prime_montgomery_composed_transfer -- --test-threads=1
           cargo test --release --test prime_edwards_transfer_adapter -- --test-threads=1
           cargo test --release --test binary_cover_transfer_oracle -- --nocapture --test-threads=1
+          # The frozen corpus embeds the producer's source bytes. Restore both
+          # files that have changed since production for this replay window,
+          # then restore the branch's live sources before leaving the step.
+          producer_commit="$(jq -r .producer.git_commit docs/curves/odd-subgroup-transfer-certificates.json)"
+          odd_source=src/bin/odd_transfer_catalog.rs
+          mod_source=src/cryptanalysis/mod.rs
+          current_odd_source="$RUNNER_TEMP/odd_transfer_catalog.current.rs"
+          current_mod_source="$RUNNER_TEMP/cryptanalysis_mod.current.rs"
+          cp -- "$odd_source" "$current_odd_source"
+          cp -- "$mod_source" "$current_mod_source"
+          restore_producer_sources() {
+            cp -- "$current_odd_source" "$odd_source"
+            cp -- "$current_mod_source" "$mod_source"
+          }
+          trap restore_producer_sources EXIT
+          git show "$producer_commit:$odd_source" > "$odd_source"
+          git show "$producer_commit:$mod_source" > "$mod_source"
+          jq -r '.producer.source_files[] | "\(.sha256)  \(.path)"' \
+            docs/curves/odd-subgroup-transfer-certificates.json | sha256sum --check --status
           set +e
           cargo run --release --bin odd-transfer-catalog -- verify \
             --input docs/curves/odd-subgroup-transfer-certificates.json \
-            --registry docs/curves/registry.json \
-            --cover-graph docs/curves/cover-links.yaml \
+            --registry "$RUNNER_TEMP/transfer-fixture-registry.json" \
+            --cover-graph "$RUNNER_TEMP/transfer-fixture-cover-links.yaml" \
             --expected-sha256 "$odd_corpus_sha256" \
             --expected-bytes "$odd_corpus_bytes" \
             --output "$RUNNER_TEMP/odd-subgroup-transfer-replay.json"
           odd_verify_code=$?
           set -e
+          restore_producer_sources
+          trap - EXIT
+          git diff --exit-code -- "$odd_source" "$mod_source"
           test "$odd_verify_code" -eq 1
           jq -e --arg sha "$odd_corpus_sha256" --argjson bytes "$odd_corpus_bytes" '
             .status == "verified_named_subgroup_incomplete" and
@@ -497,6 +551,17 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACTS_AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ vars.ARTIFACTS_AWS_REGION || 'us-west-2' }}
         run: python3 tools/artifacts/artifacts.py pull research/cover_transfer_assessment_20261013
+      - name: Regenerate cover-transfer assessment on dispatch
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/build_cover_transfer_assessments.mjs --write
+      - name: Upload regenerated cover-transfer assessment
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cover-transfer-assessment-${{ github.sha }}
+          path: docs/curves/cover-transfer-assessments.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Check deterministic catalog-wide assessment generation
         run: node scripts/build_cover_transfer_assessments.mjs --check
       - name: Reject incomplete and incorrect catalog memberships

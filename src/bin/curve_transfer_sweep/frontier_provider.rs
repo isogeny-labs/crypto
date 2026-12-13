@@ -637,12 +637,38 @@ mod tests {
     use crypto_lib::cryptanalysis::transfer_frontier::{
         EnumerationState, ScientificState, SearchFrontier, SweepResult,
     };
-    use std::{fs, path::Path, path::PathBuf};
+    use std::{fs, path::PathBuf};
 
-    fn write_fixture<T: Serialize>(path: &Path, value: &T) {
-        let encoded =
-            super::super::typed_frontier_cli::encode_pretty(value).expect("encode fixture");
-        fs::write(path, encoded).expect("write fixture");
+    fn assert_scientific_fixture_match<T: Serialize, U: Serialize>(actual: &T, saved: &U) {
+        fn without_source_bound_ids(value: &mut Value) {
+            match value {
+                Value::Object(fields) => {
+                    for key in [
+                        "semantic_source_sha256",
+                        "provider_source",
+                        "plan_uid",
+                        "attempt_uid",
+                        "result_uid",
+                    ] {
+                        fields.remove(key);
+                    }
+                    for child in fields.values_mut() {
+                        without_source_bound_ids(child);
+                    }
+                }
+                Value::Array(items) => {
+                    for child in items {
+                        without_source_bound_ids(child);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut actual = serde_json::to_value(actual).expect("encode current fixture value");
+        let mut saved = serde_json::to_value(saved).expect("encode frozen fixture value");
+        without_source_bound_ids(&mut actual);
+        without_source_bound_ids(&mut saved);
+        assert_eq!(actual, saved);
     }
 
     fn registry() -> Vec<u8> {
@@ -1041,10 +1067,10 @@ mod tests {
     }
 
     #[test]
-    fn committed_live_registry_frontier_fixtures_replay() {
+    fn committed_historical_frontier_fixtures_validate_and_scientific_replay() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         let fixture_root = root.join("research/curve_transfer_infrastructure_20261118");
-        let registry = fs::read(root.join("docs/curves/registry.json")).expect("registry");
+        let registry = super::super::historical_fixture_registry();
         let mut first_parameter: Value = serde_json::from_slice(
             &fs::read(fixture_root.join("binary-sweep-v3-request.json")).expect("binary request"),
         )
@@ -1081,13 +1107,6 @@ mod tests {
         let complete_frontier =
             SearchFrontier::from_shards(&plan, &[shard_zero.clone(), shard_one.clone()])
                 .expect("complete frontier");
-        let attempts_zero =
-            super::super::typed_frontier_cli::encode_attempts_jsonl(&shard_zero.attempts, &plan)
-                .expect("attempt log zero");
-        let attempts_one =
-            super::super::typed_frontier_cli::encode_attempts_jsonl(&shard_one.attempts, &plan)
-                .expect("attempt log one");
-
         let request_path = fixture_root.join("search-plan-request.json");
         let plan_path = fixture_root.join("search-plan.json");
         let shard_zero_path = fixture_root.join("search-shard-0-of-2.json");
@@ -1098,19 +1117,6 @@ mod tests {
         let merged_path = fixture_root.join("search-merged-result.json");
         let partial_path = fixture_root.join("search-partial-frontier.json");
         let complete_path = fixture_root.join("search-complete-frontier.json");
-        if std::env::var_os("CURVE_TRANSFER_REFRESH_TYPED_FIXTURES").is_some() {
-            write_fixture(&request_path, &request);
-            write_fixture(&plan_path, &plan);
-            write_fixture(&shard_zero_path, &shard_zero);
-            write_fixture(&shard_one_path, &shard_one);
-            fs::write(&attempts_zero_path, &attempts_zero).expect("write attempts zero");
-            fs::write(&attempts_one_path, &attempts_one).expect("write attempts one");
-            write_fixture(&monolithic_path, &monolithic_result);
-            write_fixture(&merged_path, &merged_result);
-            write_fixture(&partial_path, &partial_frontier);
-            write_fixture(&complete_path, &complete_frontier);
-        }
-
         let saved_request: SearchRequest =
             serde_json::from_slice(&fs::read(&request_path).expect("read request"))
                 .expect("decode request");
@@ -1119,69 +1125,57 @@ mod tests {
             &fs::read(&plan_path).expect("read plan"),
         )
         .expect("decode plan");
-        assert_eq!(saved_plan, plan);
+        assert_scientific_fixture_match(&plan, &saved_plan);
         let saved_zero = super::super::typed_frontier_cli::decode_shard(
             &fs::read(&shard_zero_path).expect("read shard zero"),
-            &plan,
+            &saved_plan,
         )
         .expect("decode shard zero");
         let saved_one = super::super::typed_frontier_cli::decode_shard(
             &fs::read(&shard_one_path).expect("read shard one"),
-            &plan,
+            &saved_plan,
         )
         .expect("decode shard one");
-        assert_eq!(saved_zero, shard_zero);
-        assert_eq!(saved_one, shard_one);
-        assert_eq!(
-            super::super::typed_frontier_cli::decode_attempts_jsonl(
-                &fs::read(&attempts_zero_path).expect("read attempts zero"),
-                &plan,
-            )
-            .expect("decode attempts zero"),
-            shard_zero.attempts
-        );
-        assert_eq!(
-            super::super::typed_frontier_cli::decode_attempts_jsonl(
-                &fs::read(&attempts_one_path).expect("read attempts one"),
-                &plan,
-            )
-            .expect("decode attempts one"),
-            shard_one.attempts
-        );
-        assert_eq!(
-            super::super::typed_frontier_cli::verify_frontier(
-                &fs::read(&partial_path).expect("read partial frontier"),
-                &plan,
-                std::slice::from_ref(&shard_zero),
-            )
-            .expect("verify partial frontier"),
-            partial_frontier
-        );
-        assert_eq!(
-            super::super::typed_frontier_cli::verify_frontier(
-                &fs::read(&complete_path).expect("read complete frontier"),
-                &plan,
-                &[shard_zero.clone(), shard_one.clone()],
-            )
-            .expect("verify complete frontier"),
-            complete_frontier
-        );
-        assert_eq!(
-            super::super::typed_frontier_cli::decode_result(
-                &fs::read(&monolithic_path).expect("read monolithic result"),
-                &plan,
-            )
-            .expect("decode monolithic result"),
-            monolithic_result
-        );
-        assert_eq!(
-            super::super::typed_frontier_cli::verify_result(
-                &fs::read(&merged_path).expect("read merged result"),
-                &plan,
-                &[shard_zero, shard_one],
-            )
-            .expect("verify merged result"),
-            merged_result
-        );
+        assert_scientific_fixture_match(&shard_zero, &saved_zero);
+        assert_scientific_fixture_match(&shard_one, &saved_one);
+        let saved_attempts_zero = super::super::typed_frontier_cli::decode_attempts_jsonl(
+            &fs::read(&attempts_zero_path).expect("read attempts zero"),
+            &saved_plan,
+        )
+        .expect("decode attempts zero");
+        let saved_attempts_one = super::super::typed_frontier_cli::decode_attempts_jsonl(
+            &fs::read(&attempts_one_path).expect("read attempts one"),
+            &saved_plan,
+        )
+        .expect("decode attempts one");
+        assert_scientific_fixture_match(&shard_zero.attempts, &saved_attempts_zero);
+        assert_scientific_fixture_match(&shard_one.attempts, &saved_attempts_one);
+        let saved_partial = super::super::typed_frontier_cli::verify_frontier(
+            &fs::read(&partial_path).expect("read partial frontier"),
+            &saved_plan,
+            std::slice::from_ref(&saved_zero),
+        )
+        .expect("verify partial frontier");
+        let saved_complete = super::super::typed_frontier_cli::verify_frontier(
+            &fs::read(&complete_path).expect("read complete frontier"),
+            &saved_plan,
+            &[saved_zero.clone(), saved_one.clone()],
+        )
+        .expect("verify complete frontier");
+        assert_scientific_fixture_match(&partial_frontier, &saved_partial);
+        assert_scientific_fixture_match(&complete_frontier, &saved_complete);
+        let saved_monolithic = super::super::typed_frontier_cli::decode_result(
+            &fs::read(&monolithic_path).expect("read monolithic result"),
+            &saved_plan,
+        )
+        .expect("decode monolithic result");
+        let saved_merged = super::super::typed_frontier_cli::verify_result(
+            &fs::read(&merged_path).expect("read merged result"),
+            &saved_plan,
+            &[saved_zero, saved_one],
+        )
+        .expect("verify merged result");
+        assert_scientific_fixture_match(&monolithic_result, &saved_monolithic);
+        assert_scientific_fixture_match(&merged_result, &saved_merged);
     }
 }
