@@ -29,6 +29,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub mod elimination;
+pub mod search;
 
 /// One sparse polynomial term: `coefficient * prod(variable_i^exponents[i])`.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -111,6 +112,13 @@ pub struct Presentation {
     /// order implies (chain: one wire kept per step until the last; the
     /// bookkeeping the matrix-cell ratio is measured against).
     pub presented_variables: usize,
+    /// Which candidate wire branch the presentation spends (index into
+    /// `search::candidates` order); `None` for `Monolithic` (no
+    /// elimination) and for the merge-tree presentation (every branch).
+    pub wire_branch: Option<usize>,
+    /// Presentation-search node count (branches evaluated); the protocol
+    /// charges this to the arm.
+    pub search_nodes: usize,
 }
 
 /// The no-secrets planner-input digest: SHA-256 over the canonical public
@@ -184,7 +192,17 @@ pub fn planner_input_digest(system: &System) -> String {
 ///   the fixture's own variable order (the S_m recursion shape eliminates
 ///   the wires in the order the secant presentation introduces them); a
 ///   search-based order is the later increment.
-/// - `Tree`: not yet implemented (the tree-decomposition increment).
+/// - `Tree`: the merge-tree presentation. Structural fact (2026-12-14,
+///   this increment): the fixture population is S_3-shaped — every secant
+///   system has variables exactly `(x, z, m)` — so the order space is a
+///   singleton and the tree presentation is the union of the candidate
+///   wire branches (the atlas lead's "merge trees rewire"; the bridge's
+///   union-of-branches identity is exactly this presentation's solution
+///   set, verified on the full fixture population). The order distinction
+///   the tree arm exists for bites at S_4+ shapes (two internal wires),
+///   outside the frozen fixture; recorded here, not pretended. The
+///   single-branch presentations the planner searches live in
+///   [`crate::search`].
 pub fn plan(system: &System, topology: Topology) -> Presentation {
     let n = system.variables.len();
     match topology {
@@ -192,6 +210,8 @@ pub fn plan(system: &System, topology: Topology) -> Presentation {
             topology,
             elimination_order: Vec::new(),
             presented_variables: n,
+            wire_branch: None,
+            search_nodes: 0,
         },
         Topology::Chain => {
             // The chained order eliminates wires one at a time; the first
@@ -202,12 +222,22 @@ pub fn plan(system: &System, topology: Topology) -> Presentation {
                 topology,
                 elimination_order: order,
                 presented_variables: if n > 0 { 1 } else { 0 },
+                wire_branch: None,
+                search_nodes: 0,
             }
         }
         Topology::Tree => {
-            // The tree-decomposition increment will fill this in; until
-            // then the tree arm refuses rather than pretending.
-            unimplemented!("the tree decomposition is the later increment (../PLAN.md)")
+            // The degenerate merge-tree presentation at the fixture shape:
+            // no elimination order to choose (one wire), every candidate
+            // branch kept (the union the bridge proved identity on). The
+            // per-branch search lives in crate::search.
+            Presentation {
+                topology,
+                elimination_order: Vec::new(),
+                presented_variables: n.saturating_sub(1),
+                wire_branch: None,
+                search_nodes: 0,
+            }
         }
     }
 }
@@ -360,10 +390,20 @@ mod tests {
     }
 
     #[test]
-    fn the_tree_arm_refuses_until_the_decomposition_increment() {
+    fn the_tree_arm_is_the_degenerate_merge_tree_at_fixture_shape() {
         let s = synthetic();
-        let r = std::panic::catch_unwind(|| plan(&s, Topology::Tree));
-        assert!(r.is_err(), "the tree arm must refuse, not pretend");
+        let t = plan(&s, Topology::Tree);
+        // One internal wire variable (x, z, m): the order space is a
+        // singleton, so the merge tree keeps every branch and presents the
+        // two remaining variables. No branch is "spent" (all of them are).
+        assert!(t.elimination_order.is_empty());
+        assert_eq!(t.presented_variables, s.variables.len() - 1);
+        assert_eq!(t.wire_branch, None);
+        assert_eq!(t.search_nodes, 0);
+        // The single-branch presentations the planner searches are the
+        // chain arm's branch choice (crate::search), not the tree.
+        let c = plan(&s, Topology::Chain);
+        assert_eq!(c.wire_branch, None);
     }
 
     #[test]
@@ -554,9 +594,7 @@ mod tests {
     /// of denominator clearing).
     #[test]
     fn the_bridge_is_complete_and_identity_on_the_fixtures() {
-        use crate::elimination::{
-            eliminate_with_wire, enumerate_f_p_points, find_linear_wires, poly_eval,
-        };
+        use crate::elimination::{eliminate_with_wire, enumerate_f_p_points, find_linear_wires};
         let dir = match std::env::var("GAG_FIXTURE_DIR") {
             Ok(d) => d,
             Err(_) => {
@@ -629,6 +667,97 @@ mod tests {
         assert_eq!(mismatched, 0, "{mismatched} systems with a bridge mismatch");
         eprintln!(
             "bridge fixture test: {systems} systems, union == expected_roots everywhere, {unlifted} presented solutions on an exceptional set"
+        );
+    }
+
+    /// The SELECTED presentation's bridge (arm 2, per the frozen protocol):
+    /// the planner's minimum-cell branch, chosen from public structural
+    /// data only, is constructed and then checked — soundness on every
+    /// lifted triple (zero violations), and how often the single selected
+    /// branch alone covers every expected root (identity without the
+    /// merge-tree fallback). `expected_roots` is read here, after
+    /// construction, exactly as the protocol allows. Gated on
+    /// GAG_FIXTURE_DIR.
+    #[test]
+    fn the_selected_branch_is_sound_on_the_fixtures() {
+        use crate::elimination::{eliminate_with_wire, enumerate_f_p_points, find_linear_wires, poly_eval};
+        use crate::search::{candidates, select_min_cells};
+        let dir = match std::env::var("GAG_FIXTURE_DIR") {
+            Ok(d) => d,
+            Err(_) => {
+                eprintln!("GAG_FIXTURE_DIR not set; skipping the selected-branch fixture test");
+                return;
+            }
+        };
+        let mut systems = 0usize;
+        let mut selected_covers = 0usize;
+        let mut needs_tree = 0usize;
+        let mut total_cells_selected = 0u64;
+        let mut total_cells_all = 0u64;
+        for entry in std::fs::read_dir(&dir).expect("fixture dir readable") {
+            let path = entry.expect("dir entry").path();
+            if !path.is_dir() {
+                continue;
+            }
+            let sys_path = path.join("systems.json");
+            if !sys_path.exists() {
+                continue;
+            }
+            let text = std::fs::read_to_string(&sys_path).expect("systems.json readable");
+            let bundle: SystemBundle = serde_json::from_str(&text)
+                .unwrap_or_else(|e| panic!("{}: systems.json does not parse: {e}", path.display()));
+            for system in &bundle.systems {
+                if system.arm != "control-secant" || system.expected_roots.is_empty() {
+                    continue;
+                }
+                let Some(sel) = select_min_cells(system) else {
+                    panic!("{}: the planner found no candidate branch", system.id);
+                };
+                assert_eq!(sel.nodes, candidates(system).len(), "node count");
+                let wire = system.variables.iter().position(|v| v == "m").unwrap();
+                let wires = find_linear_wires(system, wire);
+                let lw = wires[sel.branch].clone();
+                let pres = eliminate_with_wire(system, &lw);
+                total_cells_selected += sel.cells;
+                total_cells_all += wires
+                    .iter()
+                    .map(|w| crate::search::presented_cells(system, w))
+                    .sum::<u64>();
+                // Soundness: every F_p solution of the selected branch's
+                // presented system lifts to an expected root.
+                let expected: std::collections::BTreeSet<[u64; 3]> = system
+                    .expected_roots
+                    .iter()
+                    .map(|r| [r[0], r[1], r[2]])
+                    .collect();
+                let mut covered = std::collections::BTreeSet::new();
+                for pt in enumerate_f_p_points(&pres.polynomials, system.p) {
+                    let Some(m) = pres.lift(&pt, system.p) else {
+                        continue; // A = 0 exceptional set of this branch
+                    };
+                    let triple = [pt[0], pt[1], m];
+                    assert!(
+                        pres.verify_original(system, &triple)
+                            && expected.contains(&triple)
+                            && pres.polynomials.iter().all(|poly| poly_eval(poly, &pt, system.p) == 0),
+                        "{}: the selected branch lifted a non-root {:?}",
+                        system.id, triple
+                    );
+                    covered.insert(triple);
+                }
+                // Identity without fallback: the selected branch alone
+                // reproduces the expected root set.
+                if covered == expected {
+                    selected_covers += 1;
+                } else {
+                    needs_tree += 1;
+                }
+                systems += 1;
+            }
+        }
+        assert!(systems > 0, "no control-secant systems under {dir}");
+        eprintln!(
+            "selected-branch fixture test: {systems} systems — selected branch alone covers every root on {selected_covers}, merge-tree fallback on {needs_tree}; selected cells {total_cells_selected} vs all-branch cells {total_cells_all}"
         );
     }
 }

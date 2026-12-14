@@ -4,6 +4,19 @@ The merged split-graph fixtures (`systems.json`, nine files, 14,040 systems)
 are regenerated, never committed (the study's policy). This receipt records
 the regeneration on this host and its verification. `[pcc:unverified]`
 
+> **Second regeneration — 2026-12-14 (GAG run lane, PR #8156).** The /tmp
+> panel from the 2026-12-13 regeneration had been evicted (ephemeral); the
+> same commands were re-run through the machine's `exp` wrapper (build via
+> `exp build`, ladder run via `exp compute`, 180 s / 2 GiB caps), the
+> wrapper having been repaired since (the 2026-12-13 "Structure needs
+> cleaning" cgroup blocker cleared after the host restart). Result:
+> `{"accepted_cells":9,"requested_cells":9}` rc=0, ladder seed 315 (spec.json
+> pinned), and **all nine systems.json hashes match RUN-RECEIPT.md exactly
+> again** (spot-checked: F83/d3 `b3906b65…`, F101/d3 `d1f7b7fa…`, F127/d3
+> `377bacd4…`, F127/d5 `fbd03caf…`; full list re-verified by sha256sum).
+> The fixture-gated planner tests ran against this regenerated panel on
+> 2026-12-14 — see the session log of that date. `[pcc:unverified]`
+
 ## Commands
 
 With the ladder source materialized

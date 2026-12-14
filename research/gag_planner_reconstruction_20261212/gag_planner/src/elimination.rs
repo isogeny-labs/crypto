@@ -96,6 +96,7 @@ pub fn poly_eval(f: &Poly2, point: &[u64], p: u64) -> u64 {
 }
 
 /// A linear polynomial in the wire: A(x,z)*m + B(x,z).
+#[derive(Clone)]
 pub struct LinearWire {
     /// The wire's variable index in the system.
     pub wire: usize,
@@ -247,7 +248,7 @@ impl Presentation3 {
                 // Rebuild the linear polynomial's value at (x, z, m).
                 let a = poly_eval(&self.a, &xz, p);
                 let b = poly_eval(&self.b, &xz, p);
-                (a * (xzm[self.wire] % p) + b) % p == 0
+                (a * (xzm[self.wire] % p) + b).is_multiple_of(p)
             } else {
                 // The presented polynomial is the original with the wire
                 // substituted and denominators cleared by A^(d_i); on the
@@ -262,7 +263,7 @@ impl Presentation3 {
 
 /// Modular inverse by Fermat (p is prime in every fixture).
 fn mod_inv(a: u64, p: u64) -> Option<u64> {
-    if a % p == 0 {
+    if a.is_multiple_of(p) {
         return None;
     }
     // a^(p-2) mod p.
