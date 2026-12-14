@@ -10,3 +10,9 @@ c 106838 of 276078 lemmas in core using 6396454 resolution steps
 B=40 fixed-target solve=17s s UNSATISFIABLE
 c 40020 of 63126 clauses in core                            
 c 163381 of 479861 lemmas in core using 12307746 resolution steps
+B=50 fixed-target solve=34s s UNSATISFIABLE
+c 45382 of 71478 clauses in core                            
+c 286766 of 844597 lemmas in core using 27406316 resolution steps
+B=57 fixed-target solve=39s s UNSATISFIABLE
+c 46224 of 75654 clauses in core                            
+c 268551 of 864507 lemmas in core using 27735554 resolution steps

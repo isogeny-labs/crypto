@@ -159,5 +159,6 @@
    "summand2": 0.324
   }
  },
- "reading": "P5a holds on its literal band, with a median core overlap of 0.935, but the control shows the six formulas are already 0.998 identical because they differ only in the target constants. Relative to that baseline the cores are slightly LESS shared than the formulas, so each target's refutation genuinely differs, by about 6 percent of its core. What is actionable is the absolute figure: each core is half to two thirds of its formula and 93 percent of it is common, so most of the derivation is target-independent and an incremental solver could keep it."
+ "reading": "P5a holds on its literal band, with a median core overlap of 0.935, but the control shows the six formulas are already 0.998 identical because they differ only in the target constants. Relative to that baseline the cores are slightly LESS shared than the formulas, so each target's refutation genuinely differs, by about 6 percent of its core. What is actionable is the absolute figure: each core is half to two thirds of its formula and 93 percent of it is common, so most of the derivation is target-independent and an incremental solver could keep it.",
+ "scope": "descriptive only, as the second-reader review asks: an overlap of original-clause sets neither certifies cross-target proof reuse nor rules out amortisation when overlap is low. Target-dependent constants and literal namespaces would need explicit semantic alignment, and any reuse claim would need its own checked proof."
 }

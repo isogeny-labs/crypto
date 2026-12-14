@@ -254,7 +254,41 @@
   "note": "this is post hoc: the protocol predicted a power law with an exponent band and this model was written after the panels landed. It has no free parameter and holds within 10 percent over a 16-fold range of p. The fitted exponent of 0.36 is what a cube-root law with a logarithmic correction looks like over this range, which is why the two-point fourth-root reading was wrong.",
   "extrapolation": {
    "65521": 163
-  }
+  },
+  "status": "finite-range only, as the review asks: the cube-root form agrees with the counting bound's exponent, but three primes over a 16-fold range cannot establish an asymptotic law"
  },
- "reading": "The fourth-root reading came from two single curves and does not survive a panel. The boundary is substantially curve-dependent, with a half-range of 20 to 27 percent of the median at every prime, so a boundary quoted for one curve says little about the prime. The coverage model that does fit is a cube root with a log factor, which is what coupon-collector coverage of the group by 3-sums predicts."
+ "reading": "The fourth-root reading came from two single curves and does not survive a panel. The boundary is substantially curve-dependent, with a half-range of 20 to 27 percent of the median at every prime, so a boundary quoted for one curve says little about the prime. The coverage model that does fit is a cube root with a log factor, which is what coupon-collector coverage of the group by 3-sums predicts.",
+ "counting_bound": {
+  "source": "second-reader protocol review on the pull request, 2026-12-13, independently recomputed here",
+  "statement": "at most two affine points lie over each abscissa, and the census uses three strictly increasing abscissae below B, so at most 8*C(B,3) distinct targets can ever be covered. Full coverage therefore requires 8*C(B,3) >= #E(F_p) - 1, which by Hasse makes the first full-coverage width Omega(p^(1/3)).",
+  "consequence": "a fourth-root asymptotic is impossible for this exact predicate, independently of any measurement. The two-point reading was not merely unsupported, it was ruled out.",
+  "check_on_this_wave": {
+   "1021": {
+    "affine_points": 1041,
+    "necessary_B_from_counting_bound": 11,
+    "measured_median": 33.0,
+    "slack": 3.0
+   },
+   "4093": {
+    "affine_points": 4099,
+    "necessary_B_from_counting_bound": 16,
+    "measured_median": 59.0,
+    "slack": 3.688
+   },
+   "16381": {
+    "affine_points": 16499,
+    "necessary_B_from_counting_bound": 25,
+    "measured_median": 89.5,
+    "slack": 3.58
+   }
+  },
+  "check_on_the_repository_M31_curve": {
+   "r": 2147487637,
+   "B_1173_max_covered": 2146452368,
+   "B_1174_max_covered": 2151951392,
+   "B_216_max_covered": 13250880,
+   "B_216_percent_of_targets": 0.617,
+   "note": "reproduced exactly as the review states; full coverage needs B >= 1174 there"
+  }
+ }
 }

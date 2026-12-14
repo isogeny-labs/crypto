@@ -1117,5 +1117,6 @@
     "60": 6
    }
   }
- ]
+ ],
+ "applicability_note": "a rational cyclic 2-isogeny in odd characteristic needs a rational non-identity 2-torsion point, so a curve of odd prime order has none and this arm is simply not applicable there. Seven of the eight panel curves were applicable, so P6a was evaluable; with fewer than six applicable it would have to be reported as not evaluable rather than failed. No substitute curve was used for an inapplicable one."
 }

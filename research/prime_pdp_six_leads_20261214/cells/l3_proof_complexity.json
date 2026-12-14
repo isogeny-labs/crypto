@@ -5,105 +5,120 @@
   "a": 3493,
   "b": 1541
  },
- "mul": "cs",
- "reduce": "foldc",
- "cap_s": 900,
- "rows": [
-  {
-   "B": 10,
-   "target": [
-    2,
-    1758
-   ],
-   "verdict": "UNSATISFIABLE",
-   "solve_s": 0,
-   "clauses": 48510,
-   "core_clauses": 24853,
-   "core_lemmas": 18707,
-   "total_lemmas": 45027,
-   "resolution_steps": 447417,
-   "core_lemmas_over_clauses": 0.3856
-  },
-  {
-   "B": 20,
-   "target": [
-    5,
-    1985
-   ],
-   "verdict": "UNSATISFIABLE",
-   "solve_s": 1,
-   "clauses": 53730,
-   "core_clauses": 26879,
-   "core_lemmas": 37133,
-   "total_lemmas": 82735,
-   "resolution_steps": 1283247,
-   "core_lemmas_over_clauses": 0.6911
-  },
-  {
-   "B": 30,
-   "target": [
-    5,
-    1985
-   ],
-   "verdict": "UNSATISFIABLE",
-   "solve_s": 3,
-   "clauses": 58950,
-   "core_clauses": 36301,
-   "core_lemmas": 67701,
-   "total_lemmas": 145335,
-   "resolution_steps": 5048609,
-   "core_lemmas_over_clauses": 1.1484
-  },
-  {
-   "B": 40,
-   "target": [
-    24,
-    1911
-   ],
-   "verdict": "UNSATISFIABLE",
-   "solve_s": 13,
-   "clauses": 63126,
-   "core_clauses": 38644,
-   "core_lemmas": 154232,
-   "total_lemmas": 418850,
-   "resolution_steps": 12350331,
-   "core_lemmas_over_clauses": 2.4432
-  },
-  {
-   "B": 50,
-   "target": [
-    708,
-    185
-   ],
-   "verdict": "UNSATISFIABLE",
-   "solve_s": 53,
-   "clauses": 71478,
-   "core_clauses": 44942,
-   "core_lemmas": 353822,
-   "total_lemmas": 1108269,
-   "resolution_steps": 33114950,
-   "core_lemmas_over_clauses": 4.9501
-  },
-  {
-   "B": 57,
-   "target": [
-    2775,
-    1337
-   ],
-   "verdict": "UNSATISFIABLE",
-   "solve_s": 38,
-   "clauses": 75654,
-   "core_clauses": 46224,
-   "core_lemmas": 268551,
-   "total_lemmas": 864507,
-   "resolution_steps": 27735554,
-   "core_lemmas_over_clauses": 3.5497
+ "controlled_ladder": {
+  "target": [
+   2775,
+   1337
+  ],
+  "note": "the first ladder took the first non-decomposable target at each width, so the target changed along it and width was confounded with target. This ladder fixes one target that is non-decomposable at every width.",
+  "rows": [
+   {
+    "B": 10,
+    "solve_s": 1,
+    "verdict": "UNSATISFIABLE",
+    "clauses": 48510,
+    "core_clauses": 23047,
+    "core_lemmas": 42307,
+    "resolution_steps": 1131051,
+    "core_lemmas_over_clauses": 0.8721
+   },
+   {
+    "B": 20,
+    "solve_s": 4,
+    "verdict": "UNSATISFIABLE",
+    "clauses": 53730,
+    "core_clauses": 31616,
+    "core_lemmas": 80464,
+    "resolution_steps": 3966091,
+    "core_lemmas_over_clauses": 1.4976
+   },
+   {
+    "B": 30,
+    "solve_s": 9,
+    "verdict": "UNSATISFIABLE",
+    "clauses": 58950,
+    "core_clauses": 34803,
+    "core_lemmas": 106838,
+    "resolution_steps": 6396454,
+    "core_lemmas_over_clauses": 1.8123
+   },
+   {
+    "B": 40,
+    "solve_s": 17,
+    "verdict": "UNSATISFIABLE",
+    "clauses": 63126,
+    "core_clauses": 40020,
+    "core_lemmas": 163381,
+    "resolution_steps": 12307746,
+    "core_lemmas_over_clauses": 2.5882
+   },
+   {
+    "B": 50,
+    "solve_s": 34,
+    "verdict": "UNSATISFIABLE",
+    "clauses": 71478,
+    "core_clauses": 45382,
+    "core_lemmas": 286766,
+    "resolution_steps": 27406316,
+    "core_lemmas_over_clauses": 4.0119
+   },
+   {
+    "B": 57,
+    "solve_s": 39,
+    "verdict": "UNSATISFIABLE",
+    "clauses": 75654,
+    "core_clauses": 46224,
+    "core_lemmas": 268551,
+    "resolution_steps": 27735554,
+    "core_lemmas_over_clauses": 3.5497
+   }
+  ],
+  "P3a_core_lemmas_monotone": "FAILED",
+  "resolution_steps_monotone": true,
+  "P3c_ratio_within_one_order": {
+   "result": "held",
+   "spread": 4.6
   }
- ],
- "P3a_core_lemmas_monotone_in_width": "FAILED",
- "P3c_proof_to_formula_within_one_order": {
-  "result": "FAILED",
-  "spread": 12.837
  },
- "P3b_prime_exponent": "pending"
+ "prime_direction": {
+  "width": 20,
+  "rows": [
+   {
+    "p": 1021,
+    "target": [
+     0,
+     1
+    ],
+    "solve_s": 2,
+    "core_lemmas": 49823,
+    "resolution_steps": 2297373,
+    "clauses": 43878
+   },
+   {
+    "p": 4093,
+    "target": [
+     5,
+     1985
+    ],
+    "solve_s": 1,
+    "core_lemmas": 37133,
+    "resolution_steps": 1283247,
+    "clauses": 53730,
+    "note": "from the first ladder, same width"
+   },
+   {
+    "p": 16381,
+    "target": [
+     0,
+     1
+    ],
+    "solve_s": 3,
+    "core_lemmas": 55338,
+    "resolution_steps": 3407348,
+    "clauses": 61782
+   }
+  ],
+  "fitted_exponent_resolution_vs_p": 0.1419,
+  "P3b_exponent_in_0.5_4.0": "FAILED"
+ }
 }
