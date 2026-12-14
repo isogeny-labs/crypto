@@ -140,28 +140,35 @@ fn main() {
     // O: (8,2) admits no planted eight-point witness, and its published row is
     // the UNSAT arm. At t >= 3 the coset holds >= 8 abscissae and a genuine
     // planted witness exists, which is where the spine is validated.
-    let g = (2..p)
-        .find(|&cand| {
-            kummer_coset(p, t, cand)
-                .iter()
-                .filter(|&&x| !curve.lifts(x).is_empty())
-                .count()
-                >= 4
+    let spine = topo == PkmTopology::BalS4x2_4Plus4RootSlope;
+    // For the planted arm, search for a coset shift that actually admits a
+    // tuple; a shift merely having enough lifts is not enough.
+    let (g, planted) = (2..p)
+        .find_map(|cand| {
+            let vs = kummer_coset(p, t, cand);
+            if vs.iter().filter(|&&x| !curve.lifts(x).is_empty()).count() < 4 {
+                return None;
+            }
+            let tup = if spine {
+                plant_spine_tuple(&curve, &vs, m)
+            } else {
+                None
+            };
+            if unsat || tup.is_some() {
+                Some((cand, tup))
+            } else {
+                None
+            }
         })
         .expect("a Kummer coset with at least four curve lifts");
     let v_set = kummer_coset(p, t, g);
 
-    // the spine planting checks are specific to the (3+1)+(3+1) shape
-    let planted = if topo == PkmTopology::BalS4x2_4Plus4RootSlope {
-        plant_spine_tuple(&curve, &v_set, m)
-    } else {
-        None
-    };
     if !unsat {
         assert!(
             planted.is_some(),
-            "no plantable spine tuple at (m={m}, t={t}); at t = 2 this is forced \
-             (eight distinct +-lifts of four abscissae always sum to O), so use --unsat"
+            "no plantable spine tuple at (m={m}, t={t}). At t = 2 this is forced: the \
+             coset holds only 2^t = 4 abscissae, so eight distinct +-lifts pair as P \
+             and -P and always sum to O. Use --unsat there."
         );
     }
 
