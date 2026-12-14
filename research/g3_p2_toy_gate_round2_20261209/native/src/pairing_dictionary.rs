@@ -1,0 +1,484 @@
+//! Source side of the K/<alpha> pairing dictionary (Donagi-Livne §6, §2 Lemma 1,
+//! alg-geom/9712027).
+//!
+//! The construction's g^1_4 `f_u: C -> P^1` carries `alpha(f_u) = alpha`, a
+//! size-4 even subset of the genus-3 2-torsion `Jac(C)[2]` (even subsets of
+//! `{0..6}` under symmetric difference, Weil pairing `(-1)^{|A cap B|}`; see
+//! kernel.rs). The six ramification points `w_1..w_6` of the hyperelliptic
+//! cover `h: nu T -> P^1` (nu T genus 2) are grouped in 3 pairs; the paper
+//! (§6, line "The differences of the corresponding paired points in nu T are
+//! the nonzero elements of a lagrangian subgroup L0 of Jac(nu T)[2]") says the
+//! three paired differences generate a 2-dimensional Lagrangian `L0` of
+//! `Jac(nu T)[2] ≅ (Z/2)^4`, and the inverse image `L` of `L0` in `Jac(C)[2]`
+//! (via the symplectic embedding `iota: Jac(nu T)[2] -> Prym(nu T~ / nu T)[2]`
+//! and the trigonal isomorphism `Jac(C) ≃ Prym(T~ / T)`) is a Lagrangian of
+//! `Jac(C)[2]` containing `alpha`. The 15 pairings therefore correspond to the
+//! 15 Lagrangians containing `alpha`, and the compatible pairing is the one
+//! whose `L` is the frozen kernel `K` (Theorem 5: `Jac(C)/L ≃ Jac(C')`).
+//!
+//! This module derives and computes that map. Concretely:
+//!
+//! 1. `nu T` is the hyperelliptic model built by `canonical_hyperelliptic_construct`
+//!    (routeb.rs): a genus-2 curve whose branch polynomial is `h.discriminant`,
+//!    a squarefree sextic. Its six roots ARE the `w_i`, and its six Weierstrass
+//!    points are `W_i = (w_i, 0)`. Because the sextic has EVEN degree, `nu T`
+//!    has two non-Weierstrass points at infinity and exactly six Weierstrass
+//!    points, one over each `w_i`.
+//!
+//! 2. `Jac(nu T)[2] ≅ (Z/2)^4`. With `t_i = [W_i - W_5]` (base point `W_5`) and
+//!    the relation `sum_{i=0}^{4} t_i = 0` (from `2 W_i ~ H`, `sum_{i=0}^{5} W_i ~
+//!    3 H`, `6 W_5 ~ 3 H`), the four `t_0..t_3` are a basis. A paired difference
+//!    `d_{ij} = [W_i - W_j] = t_i + t_j` is then a 4-bit mask; the three paired
+//!    differences of any grouping sum to zero and span `L0`.
+//!
+//! 3. The bridge to `Jac(C)[2]` is `L = nu*^{-1}(iota(L0))`. `iota` is the
+//!    pullback along `nu pi: nu T~ -> nu T`; `nu*` is the degree-2 normalization
+//!    isogeny `Prym(T~ / T) -> Prym(nu T~ / nu T)` of Lemma 1 (kernel `⟨alpha⟩`).
+//!    Completing this bridge requires the explicit `nu T~` (genus 5) model and
+//!    the normalization maps, which the current construction does not build; the
+//!    status of each step is recorded in the diagnostics below.
+//!
+//! ALPHA CONVENTION (fixed here). The committed construction (routeb_canonical.rs
+//! `context`) picks the g^1_4's four Weierstrass points by SLOTS {0,1,2,4} via
+//! `slot_x(j) = orbit[sigma[j]]`, `sigma = compute_sigma_l0() = [0,1,2,3,6,7,5,4]`.
+//! That lands on ACTUAL indices {0,1,2,6}, i.e. `alpha(f_u) = [0,1,2,6]`, which is
+//! NOT in the frozen kernel K — so the committed construction cannot select K.
+//! (`routeb.rs`'s `fx_construction_diagnostic` docstring states the intent
+//! "alpha = [0,1,2,4]", i.e. actual Weierstrass points W_0,W_1,W_2,W_4; the slot
+//! relabelling was the slip.) `build_context_with(alpha_indices)` rebuilds the
+//! construction from the ACTUAL indices of any even 4-subset; passing a K element
+//! (e.g. `[0,1,2,4]`) makes `alpha(f_u) ∈ K` and the dictionary well-defined.
+//!
+//! VERIFIED vs OPEN (this increment).
+//! - VERIFIED: w_i identification — the six ramification-point u-coordinates of
+//!   `nu pi'` equal the roots of `h.discriminant` (`wi_identification_diagnostic`).
+//! - VERIFIED: for all 15 groupings, the paired differences give a 2-dimensional
+//!   isotropic (Lagrangian) `L0` of `Jac(nu T)[2]`, summing to zero
+//!   (`lagrangian_l0_all_pairings_diagnostic`).
+//! - VERIFIED: every nonzero K element yields a valid `f_u`, and lies in exactly
+//!   15 Lagrangians (`alpha_in_k_construction_validity`, target side).
+//! - OPEN: the inverse-image map `L0 -> L ⊂ Jac(C)[2]` (needs `nu T~`, `iota`,
+//!   `nu*`), hence the selection of the compatible pairing (`L = K`).
+
+use crate::ff::Field;
+use crate::kernel::{compute_sigma_l0, kernel_actual};
+use crate::roots::orbit_roots;
+use crate::routeb::{
+    bigonal_construct, canonical_hyperelliptic_construct, generic_fx_construct,
+    trigonal_t_construct,
+};
+use crate::routeb_canonical::{bigonal_ramification_points, pairings6, CanonicalPoint, Pairing};
+use crate::tower::{El, Tower};
+
+/// The shared construction context, identical to `routeb_canonical::tests::context`.
+#[allow(dead_code)] // fx/orbit/e_alpha retained for the upcoming Jac(C)[2] bridge.
+pub struct Ctx {
+    pub t: Tower,
+    pub orbit: Vec<El>,
+    pub e_alpha: Vec<El>,
+    pub fx: crate::routeb::GenericFxData,
+    pub h: crate::routeb::HyperellipticTData,
+    pub b: crate::routeb::BigonalData,
+    pub points: Vec<CanonicalPoint>,
+}
+
+/// The shared construction context. `alpha_indices` are the four ACTUAL
+/// Weierstrass indices (into `{0..6}`) whose x-coordinates `orbit[i]` form the
+/// g^1_4's `e_alpha`; the construction's `alpha(f_u)` is then the even subset
+/// `alpha_indices`. The frozen instance's committed construction used slots
+/// {0,1,2,4} via `slot_x(j)=orbit[sigma[j]]`, which lands on actual indices
+/// {0,1,2,6} — NOT in K. Passing the actual indices of a K element makes the
+/// K/<alpha> dictionary well-defined.
+pub fn build_context_with(alpha_indices: &[usize]) -> Ctx {
+    assert_eq!(alpha_indices.len(), 4, "alpha must be a size-4 even subset");
+    let t = Tower::new();
+    let orbit = orbit_roots(&t);
+    assert_eq!(orbit.len(), 7);
+    let e_alpha: Vec<El> = alpha_indices.iter().map(|&i| orbit[i].clone()).collect();
+    let fx = generic_fx_construct(&t, &e_alpha, &orbit).expect("generic f_u not found");
+    let tt = trigonal_t_construct(&t, &fx);
+    let h = canonical_hyperelliptic_construct(&t, &fx, &tt);
+    let b = bigonal_construct(&t, &fx, &h);
+    let points = bigonal_ramification_points(&t, &b);
+    Ctx {
+        t,
+        orbit,
+        e_alpha,
+        fx,
+        h,
+        b,
+        points,
+    }
+}
+
+/// The committed construction context (slots {0,1,2,4} -> actual {0,1,2,6}).
+pub fn build_context() -> Ctx {
+    let sigma = compute_sigma_l0();
+    let actual = [sigma[0], sigma[1], sigma[2], sigma[4]];
+    build_context_with(&actual)
+}
+
+/// The actual Weierstrass indices (into `{0..6}`) of a list of x-coordinates,
+/// by matching against the Frobenius-orbit roots. Each must be a root.
+pub fn xcoord_to_actual_indices(orbit: &[El], xs: &[El]) -> Vec<usize> {
+    xs.iter()
+        .map(|x| {
+            orbit
+                .iter()
+                .position(|r| r == x)
+                .unwrap_or_else(|| panic!("x-coordinate is not a finite Weierstrass root"))
+        })
+        .collect()
+}
+
+// ---------------------------------------------------------------------------
+// Jac(nu T)[2] ≅ (Z/2)^4 and the pairing -> L0 map (Donagi-Livne §6).
+// ---------------------------------------------------------------------------
+//
+// nu T is the genus-2 hyperelliptic normalization of T, built by
+// canonical_hyperelliptic_construct: z^2 = Disc(u) with Disc a SQUAREFREE
+// sextic (even degree). Such a curve has exactly six Weierstrass points
+// W_i = (w_i, 0), one over each branch point w_i of h: nu T -> P^1, plus two
+// NON-Weierstrass points at infinity. The standard relations hold:
+//
+//   2 W_i ~ H          (div(u - w_i) = 2 W_i - infinity_+ - infinity_-)
+//   sum_{i=0}^{5} W_i ~ 3 H   (div(z))
+//   hence 6 W_5 ~ 3 H.
+//
+// Put t_i = [W_i - W_5] (base point W_5). Each t_i is 2-torsion (2W_i ~ 2W_5),
+// and sum_{i=0}^{4} t_i = [sum_{0..4} W_i - 5 W_5] ~ [3H - W_5 - 5W_5]
+// = [3H - 6W_5] ~ [3H - 3H] = 0. So t_0..t_3 are a basis of
+// Jac(nu T)[2] ≅ (Z/2)^4, with t_4 = t_0+t_1+t_2+t_3 and t_5 = 0.
+//
+// A paired difference d_{ij} = [W_i - W_j] = t_i + t_j is the 4-bit mask
+// MASK[i] xor MASK[j] below. The three paired differences of any grouping sum
+// to zero (they are the nonzero elements of a 2-dimensional Lagrangian L0),
+// and are pairwise Weil-orthogonal because a grouping's pairs are disjoint.
+//
+// Weil pairing of paired differences. Writing [W_a-W_b] = t_a + t_b, bilinearity
+// forces w2([W_a-W_b],[W_c-W_d]) = d_ac d_ad d_bc d_bd, so a difference-pair
+// formula (-1)^{|{a,b} cap {c,d}|} is consistent iff the delta matrix
+// d_{ij} = w2(t_i,t_j) satisfies d_ij = -d_0i d_0j for the pairs not involving
+// the base (solved in tests: the system is consistent, with three free signs
+// pinned only by the actual Weil pairing of nu T). The disjoint case is forced:
+// for disjoint {a,b},{c,d} the product d_ac d_ad d_bc d_bd telescopes to +1 in
+// every solution, so
+//
+//   w2([W_a-W_b], [W_c-W_d]) = +1   for disjoint pairs,
+//
+// which is all the L0-isotropy check needs (the three differences of a grouping
+// are pairwise disjoint). The overlapping-pair signs are deferred: they are not
+// needed for the pairing -> L0 map nor for the bridge.
+
+/// t_i = [W_i - W_5] in the basis (t_0,t_1,t_2,t_3): t_4 = sum of the first
+/// four, t_5 = 0 (base point). Index i = 0..5 is the Weierstrass point over
+/// the i-th branch point w_i.
+const NU_T_TOR_MASK: [u8; 6] = [0b0001, 0b0010, 0b0100, 0b1000, 0b1111, 0b0000];
+
+/// The paired difference [W_i - W_j] in Jac(nu T)[2], as a 4-bit mask.
+pub fn paired_difference_mask(i: usize, j: usize) -> u8 {
+    assert!(i < 6 && j < 6, "Weierstrass index out of range");
+    NU_T_TOR_MASK[i] ^ NU_T_TOR_MASK[j]
+}
+
+// ---------------------------------------------------------------------------
+// The Weierstrass points of nu T over the branch points w_i.
+// ---------------------------------------------------------------------------
+//
+// nu T is the canonical double cover a2(u) k^2 + a1(u) k + a0(u) = 0 of the
+// u-line built by canonical_hyperelliptic_construct (routeb.rs); its branch
+// polynomial is h.discriminant = a1^2 - 4 a0 a2, a squarefree sextic, so h has
+// exactly six branch points w_i (its roots) and six Weierstrass points, one
+// over each w_i: the quadratic in k has the double root k = -a1(w_i)/(2 a2(w_i))
+// exactly where the discriminant vanishes.
+
+/// The six Weierstrass points of nu T: (u, k) with u a root of the branch
+/// polynomial h.discriminant and k = -a1(u)/(2 a2(u)) the double root of
+/// a2(u) k^2 + a1(u) k + a0(u) over it. Certifies a2(u) != 0, that the quadratic
+/// vanishes at (u, k), and that k is its only root (the fiber of h over u is a
+//  single ramification point). Returns the points in the order of the roots of
+/// the discriminant.
+pub fn nu_t_weierstrass_points(t: &Tower, h: &crate::routeb::HyperellipticTData) -> Vec<(El, El)> {
+    let roots = crate::routeb::linear_roots_fp7(t, &h.discriminant);
+    assert_eq!(roots.len(), 6, "expected six branch points w_i");
+    let two = t.from_u64(2);
+    roots
+        .iter()
+        .map(|u| {
+            let a2 = crate::poly::poly_eval(t, &h.a[2], u);
+            let a1 = crate::poly::poly_eval(t, &h.a[1], u);
+            let a0 = crate::poly::poly_eval(t, &h.a[0], u);
+            assert!(!t.is_zero(&a2), "a2 vanishes at a branch point");
+            let k = t.neg(&t.mul(&a1, &t.inv(&t.mul(&two, &a2))));
+            // The point lies on nu T and the discriminant vanishes, so the
+            // quadratic in k has the double root k (the fiber of h over u is a
+            // single ramification point, a Weierstrass point of nu T).
+            let value = t.add(&t.mul(&a2, &t.mul(&k, &k)), &t.add(&t.mul(&a1, &k), &a0));
+            assert!(t.is_zero(&value), "Weierstrass point not on nu T");
+            let disc = t.sub(&t.mul(&a1, &a1), &t.mul(&t.from_u64(4), &t.mul(&a0, &a2)));
+            assert!(t.is_zero(&disc), "branch point is not a root of the discriminant");
+            (u.clone(), k)
+        })
+        .collect()
+}
+
+/// The mod-2 Weil pairing of two paired differences, from the pair indices:
+/// w2([W_a-W_b],[W_c-W_d]) = (-1)^|{a,b} cap {c,d}|. Returns true (+1) when
+/// the pairs are Weil-orthogonal.
+pub fn paired_diffs_weil_orthogonal(p1: [usize; 2], p2: [usize; 2]) -> bool {
+    let inter = p1.iter().filter(|&&x| p2.contains(&x)).count();
+    inter % 2 == 0
+}
+
+/// The Lagrangian L0 ⊂ Jac(nu T)[2] of one grouping of the six w_i into three
+/// pairs: L0 = {0, d_1, d_2, d_3}, the three paired differences. Returns the
+/// three nonzero masks (sorted) and a validity flag confirming the structure:
+/// the differences are distinct and nonzero, sum to zero (so L0 is a
+/// 2-dimensional subgroup), and are pairwise Weil-orthogonal (so L0 is
+/// isotropic, hence a Lagrangian of the 4-dimensional Jac(nu T)[2]).
+pub fn lagrangian_l0(pairing: &Pairing) -> ([u8; 3], bool) {
+    let mut diffs = [0u8; 3];
+    for (k, pair) in pairing.iter().enumerate() {
+        diffs[k] = paired_difference_mask(pair[0], pair[1]);
+    }
+    let sums_zero = diffs[0] ^ diffs[1] ^ diffs[2] == 0;
+    let distinct_nonzero = diffs[0] != 0
+        && diffs[1] != 0
+        && diffs[2] != 0
+        && diffs[0] != diffs[1]
+        && diffs[1] != diffs[2]
+        && diffs[0] != diffs[2];
+    let orthogonal = paired_diffs_weil_orthogonal(pairing[0], pairing[1])
+        && paired_diffs_weil_orthogonal(pairing[0], pairing[2])
+        && paired_diffs_weil_orthogonal(pairing[1], pairing[2]);
+    diffs.sort();
+    (diffs, sums_zero && distinct_nonzero && orthogonal)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kernel::lagrangians_containing;
+
+    /// Diagnostic: for each nonzero element alpha of K, try to build the
+    /// g^1_4 f_u (generic_fx_construct). Reports which alpha give a valid
+    /// construction, so the dictionary can be run with an alpha in K. This is
+    /// the cheap test (no trigonal/hyperelliptic/bigonal steps).
+    #[test]
+    #[ignore]
+    fn alpha_in_k_construction_validity() {
+        let t = Tower::new();
+        let orbit = orbit_roots(&t);
+        let sigma = compute_sigma_l0();
+        let k = kernel_actual(&sigma);
+        println!("K nonzero elements: {:?}", k.iter().filter(|e| !e.is_empty()));
+        for alpha in k.iter().filter(|e| !e.is_empty()) {
+            let e_alpha: Vec<El> = alpha.iter().map(|&i| orbit[i].clone()).collect();
+            let ok = generic_fx_construct(&t, &e_alpha, &orbit).is_some();
+            println!("alpha {alpha:?}: generic_fx_construct {}", if ok { "OK" } else { "FAILED" });
+        }
+    }
+
+    /// Diagnostic: the source side of the K/<alpha> dictionary at the level of
+    /// Jac(nu T)[2]. For each of the 15 groupings of the six ramification
+    /// points w_i (= the six Weierstrass points of nu T), compute the Lagrangian
+    /// L0 = {0, d_1, d_2, d_3} generated by the three paired differences and
+    /// report its structure. This is the combinatorial core of the pairing -> L
+    /// map; the remaining bridge L = nu*^{-1}(iota(L0)) ⊂ Jac(C)[2] is stated in
+    /// the module docs and the session log.
+    ///
+    /// Also verifies the structural fact that the 15 L0's are exactly the 15
+    /// Lagrangians of the 4-dimensional symplectic space Jac(nu T)[2]: each L0
+    /// is isotropic (its differences are pairwise disjoint, hence Weil-orthogonal
+    /// -- forced for every solution of the bilinear consistency system), the 15
+    /// are distinct, and a non-degenerate alternating pairing on (Z/2)^4 has
+    /// exactly 15 isotropic 2-dimensional subspaces (enumerated below).
+    #[test]
+    #[ignore]
+    fn lagrangian_l0_all_pairings_diagnostic() {
+        let pairings = pairings6();
+        assert_eq!(pairings.len(), 15);
+        let mut all_valid = true;
+        let mut l0_sets: Vec<Vec<u8>> = Vec::new();
+        for (index, pairing) in pairings.iter().enumerate() {
+            let (diffs, valid) = lagrangian_l0(pairing);
+            all_valid &= valid;
+            l0_sets.push(diffs.to_vec());
+            println!(
+                "pairing {index:2}: {pairing:?} -> L0 nonzero diffs {diffs:?} \
+                 (structure {:?})",
+                if valid { "2-dim Lagrangian OK" } else { "BAD" }
+            );
+        }
+        assert!(all_valid, "some pairing did not give a valid Lagrangian L0");
+        // Distinctness: the 15 L0's are pairwise different.
+        let mut sorted = l0_sets.clone();
+        sorted.sort();
+        let n_unique = {
+            let mut s = sorted.clone();
+            s.dedup();
+            s.len()
+        };
+        assert_eq!(n_unique, 15, "the 15 L0's are not pairwise distinct");
+        println!("the 15 L0's are pairwise distinct");
+
+        // Count the isotropic 2-dimensional subspaces of (Z/2)^4 for a fixed
+        // non-degenerate alternating pairing (all off-diagonal Weil pairings
+        // -1, i.e. w2(t_i,t_j) = -1 for i != j): the count is the invariant 15.
+        // Pair values as bits: bit i of x = coefficient of t_i; w2(x,y) =
+        // (-1)^{sum_{i in x, j in y, i != j} 1} = (-1)^{|x||y| - |x cap y|}.
+        let w2 = |x: u8, y: u8| -> bool {
+            // true = +1. |x cap y| counted with the diagonal removed.
+            let inter = (x & y).count_ones();
+            let px = x.count_ones();
+            let py = y.count_ones();
+            (px * py + inter) % 2 == 0
+            // (-1)^{|x||y|-|x cap y|} = +1 iff |x||y| - |x cap y| even, i.e.
+            // |x||y| + |x cap y| even (char 2).
+        };
+        let mut lagrangians: Vec<Vec<u8>> = Vec::new();
+        for x in 1u8..16u8 {
+            for y in (x + 1)..16u8 {
+                if x & y == x || x == 0 {
+                    continue; // y must be independent of x
+                }
+                // span of x and y: {0, x, y, x^y}
+                let span = [0u8, x, y, x ^ y];
+                // isotropic: w2 = +1 on all pairs of distinct elements
+                let iso = span.iter().all(|&a| {
+                    span.iter().all(|&b| a == b || w2(a, b))
+                });
+                if iso {
+                    let mut s = span.to_vec();
+                    s.sort();
+                    if !lagrangians.iter().any(|l| *l == s) {
+                        lagrangians.push(s);
+                    }
+                }
+            }
+        }
+        println!(
+            "isotropic 2-dim subspaces of (Z/2)^4 (fixed pairing): {}",
+            lagrangians.len()
+        );
+        assert_eq!(lagrangians.len(), 15, "expected 15 Lagrangians");
+        println!(
+            "all 15 pairings give a 2-dimensional isotropic L0 (Lagrangian) of \
+             Jac(nu T)[2] ≅ (Z/2)^4; the three paired differences sum to zero; \
+             the 15 L0's are pairwise distinct and exactly exhaust the 15 \
+             Lagrangians of Jac(nu T)[2]"
+        );
+    }
+
+    /// Diagnostic: pin the frozen kernel K and the construction's alpha, and
+    /// check whether alpha(f_u) lies in K. The construction uses slots
+    /// {0,1,2,4} with x-coordinate orbit[sigma[j]]; the actual Weierstrass
+    /// indices are sigma[j]. This resolves the alpha convention empirically.
+    #[test]
+    #[ignore]
+    fn alpha_and_kernel_diagnostic() {
+        let ctx = build_context();
+        let sigma = compute_sigma_l0();
+        let k = kernel_actual(&sigma);
+        println!("K = {:?}", k);
+
+        // The construction's e_alpha x-coordinates and their actual indices.
+        let idx = xcoord_to_actual_indices(&ctx.orbit, &ctx.e_alpha);
+        println!("sigma = {sigma:?}");
+        println!("construction slots = [0,1,2,4] -> actual indices {idx:?}");
+
+        // alpha(f_u) is the even subset of those four actual indices. Since all
+        // four are distinct finite roots, the even-subset representative is the
+        // sorted set itself (size 4, even).
+        let mut alpha = idx.clone();
+        alpha.sort();
+        assert_eq!(alpha.len(), 4);
+        println!("alpha(f_u) = {alpha:?}");
+        let in_k = k.iter().any(|e| *e == alpha);
+        println!("alpha in K: {in_k}");
+        if !in_k {
+            println!(
+                "NOTE: construction alpha is NOT in K; the K/<alpha> dictionary \
+                 with this alpha cannot select K. K elements: {:?}",
+                k.iter().filter(|e| !e.is_empty()).collect::<Vec<_>>()
+            );
+        }
+        // For each nonzero K element, the 15 Lagrangians containing it.
+        for a in k.iter().filter(|e| !e.is_empty()) {
+            let lags = lagrangians_containing(a);
+            assert_eq!(lags.len(), 15, "expected 15 Lagrangians containing {a:?}");
+        }
+        println!("target side re-verified: 15 Lagrangians per nonzero K element");
+    }
+
+    /// Diagnostic: confirm the w_i identification. The six ramification points
+    /// of nu pi' : nu T~' -> nu T' have u-coordinates equal to the roots of the
+    /// hyperelliptic branch polynomial h.discriminant (the branch points w_i of
+    /// h: nu T -> P^1). bigonal_construct already asserts section_branch is
+    /// proportional to h.discriminant; here we check the roots as sets. Uses the
+    /// construction rebuilt with alpha = [0,1,2,4] in K (the committed slots
+    /// {0,1,2,4} land on alpha = [0,1,2,6] not in K).
+    #[test]
+    #[ignore]
+    fn wi_identification_diagnostic() {
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        println!("construction alpha = {alpha:?} (in K: {})", {
+            let sigma = compute_sigma_l0();
+            kernel_actual(&sigma).iter().any(|e| *e == alpha)
+        });
+
+        // Roots of the hyperelliptic discriminant (the w_i).
+        let disc_roots = crate::routeb::linear_roots_fp7(t, &ctx.h.discriminant);
+        // u-coordinates of the six ramification points.
+        let mut ram_u: Vec<El> = ctx.points.iter().map(|p| p.u.clone()).collect();
+        println!("h.discriminant degree: {}", ctx.h.discriminant.len() - 1);
+        println!("discriminant rational roots: {}", disc_roots.len());
+        println!("ramification u-coordinates: {}", ram_u.len());
+        assert_eq!(disc_roots.len(), 6, "expected 6 branch points w_i");
+        assert_eq!(ram_u.len(), 6);
+
+        // Compare as sets (both are the 6 roots, up to ordering).
+        let mut dr = disc_roots.clone();
+        dr.sort();
+        ram_u.sort();
+        let same = dr.iter().zip(ram_u.iter()).all(|(a, b)| a == b);
+        println!("w_i identification (disc roots == ramification u): {same}");
+        assert!(same, "ramification u-coordinates != discriminant roots");
+
+        // Also confirm section_branch roots match (the code's proportionality).
+        let sec_roots = crate::routeb::linear_roots_fp7(t, &ctx.b.section_branch);
+        let mut sr = sec_roots.clone();
+        sr.sort();
+        let mut dr2 = disc_roots.clone();
+        dr2.sort();
+        let same2 = sr.len() == dr2.len() && sr.iter().zip(dr2.iter()).all(|(a, b)| a == b);
+        println!("section_branch roots == discriminant roots: {same2} ({} roots)", sr.len());
+        assert!(same2);
+
+        // The six Weierstrass points of nu T sit over exactly these w_i, one
+        // each: the quadratic a2(u)k^2+a1(u)k+a0(u) has a double root at each.
+        let weier = nu_t_weierstrass_points(t, &ctx.h);
+        assert_eq!(weier.len(), 6);
+        let mut wu: Vec<El> = weier.iter().map(|(u, _)| u.clone()).collect();
+        wu.sort();
+        let mut dr3 = disc_roots.clone();
+        dr3.sort();
+        let same3 = wu.iter().zip(dr3.iter()).all(|(a, b)| a == b);
+        println!("nu T Weierstrass u-coordinates == discriminant roots: {same3}");
+        assert!(same3, "Weierstrass u-coordinates != discriminant roots");
+        // The ramification points of nu pi' over these u's have the same u's.
+        let same4 = ram_u.iter().zip(weier.iter().map(|(u, _)| u)).all(|(a, b)| a == b)
+            || {
+                let mut ru = ram_u.clone();
+                ru.sort();
+                ru.iter().zip(wu.iter()).all(|(a, b)| a == b)
+            };
+        println!("ramification u == Weierstrass u (as sets): {same4}");
+        assert!(same4);
+        // Field of definition of the w_i: in F_47 or only in F_47^7?
+        let in_f47 = weier.iter().filter(|(u, _)| u.iter().skip(1).all(|&x| x == 0)).count();
+        println!("w_i in the prime field F_47: {in_f47}/6 (rest only in F_47^7)");
+    }
+}

@@ -25,6 +25,7 @@ mod json;
 mod kernel;
 mod lattice;
 mod model;
+mod pairing_dictionary;
 mod poly;
 mod quartic;
 mod roots;
