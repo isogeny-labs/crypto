@@ -1013,6 +1013,35 @@ pub fn trigonal_affine_count_f47(t: &Tower, m: &TrigonalModel) -> u64 {
     total
 }
 
+/// Subfield-membership profile of one pairing's cleared C' equation: how many
+/// of its coefficients lie in the prime field F_47 and in the septic-root
+/// subfield F_47^7, plus the highest nonzero tower index. An element z of the
+/// F_47^28 tower is in F_47^7 exactly when z^(p^7) = z (the fixed field of
+/// Frobenius^7, since 7 | 28), and in F_47 when all non-constant tower
+/// coordinates vanish. This locates the field of definition of C' for each
+/// pairing: a pairing whose C' is already F_47-rational can be counted against
+/// the frozen #X(F_47^k) directly, while one confined to F_47^7 \ F_47 needs
+/// the Hilbert-90 descent (or an explicit isomorphism) before counting.
+pub fn trigonal_subfield_profile(t: &Tower, m: &TrigonalModel) -> (usize, usize, usize) {
+    let in_f47 = |e: &El| e.iter().skip(1).all(|&x| x == 0);
+    let p7 = crate::tower::P.pow(7);
+    let mut f47 = 0usize;
+    let mut f47_7 = 0usize;
+    let mut total = 0usize;
+    for coefficient in &m.equation {
+        for c in coefficient {
+            total += 1;
+            if in_f47(c) {
+                f47 += 1;
+            }
+            if t.pow(c, p7) == *c {
+                f47_7 += 1;
+            }
+        }
+    }
+    (f47, f47_7, total)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1240,6 +1269,28 @@ mod tests {
             println!(
                 "pairing {pairing_index}: nonzero leading-coefficient base points {nonzero_lead}/47; \
                  affine F_47 count = {count} (frozen #X(F_47) = 41)"
+            );
+        }
+    }
+
+    /// Subfield-membership profile of the cleared C' equation for every one of
+    /// the 15 pairings. Decides whether a pairing's C' is already F_47-rational
+    /// (countable against the frozen #X(F_47^k) directly) or confined to
+    /// F_47^7 \ F_47 (needing the Hilbert-90 descent / explicit isomorphism
+    /// before #C'(F_47^k) can be compared). Selection signal for the compatible
+    /// pairing under Donagi-Livne Theorem 5.
+    #[test]
+    #[ignore]
+    fn trigonal_subfield_profile_diagnostic() {
+        let (t, b, points) = context();
+        for (index, pairing) in pairings6().into_iter().enumerate() {
+            let model = canonical_construct(&t, &b, &points, pairing);
+            let ruling = &rulings_construct(&t, &model, &points)[0];
+            let trigonal = trigonal_construct(&t, &b, &model, ruling);
+            let (f47, f47_7, total) = trigonal_subfield_profile(&t, &trigonal);
+            println!(
+                "pairing {index}: {pairing:?}, C' equation coefficients in F_47 {f47}/{total}, \
+                 in F_47^7 {f47_7}/{total}"
             );
         }
     }
