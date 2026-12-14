@@ -1,0 +1,35 @@
+{
+  "study": "tensor_jet_catalecticant_smoothness_20261212",
+  "standing": "measured-unverified",
+  "pcc_marker": "[pcc:unverified]",
+  "formal_verification": {
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "theorems_compiled": 26,
+    "sorry_count": 0,
+    "native_decide_count": 0,
+    "custom_axiom_count": 0,
+    "z3_unsat_count": 26,
+    "pari_gp_zero_residual_count": 26
+  },
+  "single_thread_12_to_36b": [
+    {"bits": 12, "p": 2579, "r": 2521, "j": 1533, "b_plus_l": 7, "probe8_ops": 40149, "pillar5_ops": 19720, "atjcs_ops": 8044, "atjcs_wall_ms": 0.149},
+    {"bits": 16, "p": 40973, "r": 41227, "j": 31396, "b_plus_l": 45, "probe8_ops": 161021, "pillar5_ops": 105985, "atjcs_ops": 26680, "atjcs_wall_ms": 0.229},
+    {"bits": 20, "p": 655373, "r": 655517, "j": 195671, "b_plus_l": 166, "probe8_ops": 1251106, "pillar5_ops": 567783, "atjcs_ops": 219483, "atjcs_wall_ms": 0.774},
+    {"bits": 24, "p": 10485767, "r": 10481771, "j": 1797558, "b_plus_l": 691, "probe8_ops": 11494623, "pillar5_ops": 5513780, "atjcs_ops": 744375, "atjcs_wall_ms": 2.919},
+    {"bits": 28, "p": 167772193, "r": 167772491, "j": 47934902, "b_plus_l": 2761, "probe8_ops": 99141768, "pillar5_ops": 45763736, "atjcs_ops": 9669753, "atjcs_wall_ms": 17.337},
+    {"bits": 32, "p": 2684354591, "r": 2684358949, "j": 1731466813, "b_plus_l": 11075, "probe8_ops": 943693581, "pillar5_ops": 353232055, "atjcs_ops": 186929620, "atjcs_wall_ms": 298.185},
+    {"bits": 36, "p": 34359738421, "r": 34359487991, "j": 8966605532, "b_plus_l": 45019, "pillar5_ops": 2610100534, "atjcs_ops": 662480675, "atjcs_wall_ms": 1035.12}
+  ],
+  "multithread_14c_32_to_52b": [
+    {"bits": 32, "p": 2147483659, "r": 2147490413, "j": 1535091189, "b_plus_l": 10909, "base_ops": 217132086, "atjcs_ops": 62405116, "base_s": 0.0875, "atjcs_s": 0.0226, "mops_s": 2756.8},
+    {"bits": 36, "p": 34359738421, "r": 34359487991, "j": 8966605532, "b_plus_l": 43345, "base_ops": 2010949429, "atjcs_ops": 543104687, "base_s": 0.7973, "atjcs_s": 0.1256, "mops_s": 4323.8},
+    {"bits": 40, "p": 549755813911, "r": 549756436847, "j": 549755813695, "b_plus_l": 172252, "base_ops": 20202779399, "atjcs_ops": 8233117771, "base_s": 9.4298, "atjcs_s": 1.8479, "mops_s": 4455.3},
+    {"bits": 42, "p": 2199023255579, "r": 2199022562771, "j": 1096107567017, "b_plus_l": 345554, "base_ops": 49581793984, "atjcs_ops": 12432444723, "base_s": 22.3353, "atjcs_s": 2.6803, "mops_s": 4638.4},
+    {"bits": 44, "p": 8796093022237, "r": 8796096574033, "j": 5414528656693, "b_plus_l": 690448, "base_ops": 83303953764, "atjcs_ops": 46674505618, "base_s": 20.1307, "atjcs_s": 9.905, "mops_s": 4712.2},
+    {"bits": 46, "p": 35184372088891, "r": 35184378822199, "j": 19017524092441, "b_plus_l": 1379228, "base_ops": 324705899634, "atjcs_ops": 58481909288, "base_s": 76.8842, "atjcs_s": 13.2589, "mops_s": 4410.8},
+    {"bits": 48, "p": 140737488355369, "r": 140737502297011, "j": 134780929624153, "b_plus_l": 2760243, "atjcs_ops": 125578419680, "atjcs_s": 24.5152, "mops_s": 5122.5, "d_rec": 86980559911319, "z0_rec": 133800935460051},
+    {"bits": 50, "p": 562949953421503, "r": 562949932762303, "j": 152332722176089, "b_plus_l": 5515343, "atjcs_ops": 943333840928, "atjcs_s": 195.397, "mops_s": 4827.8, "d_rec": 347922192411571, "z0_rec": 444018555059734},
+    {"bits": 52, "p": 2251799813685269, "r": 2251799806317533, "j": 271101206070211, "b_plus_l": 11032653, "atjcs_ops": 1132531844447, "atjcs_s": 210.309, "mops_s": 5385.1, "d_rec": 1391688816164665, "z0_rec": 1009101229971204}
+  ],
+  "ols_fp_op_exponent_32_to_52b": 0.71278
+}

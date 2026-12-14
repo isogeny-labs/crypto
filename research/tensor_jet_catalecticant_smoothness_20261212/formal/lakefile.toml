@@ -1,0 +1,6 @@
+name = "tensor_jet_smoothness"
+version = "0.1.0"
+defaultTargets = ["TensorJetSmoothness"]
+
+[[lean_lib]]
+name = "TensorJetSmoothness"

@@ -1,0 +1,5 @@
+import TensorJetSmoothness.CatalecticantTensor
+import TensorJetSmoothness.StepanovHasseJets
+import TensorJetSmoothness.VojtaAdelicAndSidon
+import TensorJetSmoothness.BipartiteContractionAndGauge
+import TensorJetSmoothness.Stage2QuadrillionFrontier
