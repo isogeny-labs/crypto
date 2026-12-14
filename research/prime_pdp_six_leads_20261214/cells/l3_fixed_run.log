@@ -2,3 +2,8 @@ B=10 fixed-target solve=1s s UNSATISFIABLE
 c 23047 of 48510 clauses in core                            
 c 42307 of 89341 lemmas in core using 1131051 resolution steps
 B=20 fixed-target solve=4s s UNSATISFIABLE
+c 31616 of 53730 clauses in core                            
+c 80464 of 163105 lemmas in core using 3966091 resolution steps
+B=30 fixed-target solve=9s s UNSATISFIABLE
+c 34803 of 58950 clauses in core                            
+c 106838 of 276078 lemmas in core using 6396454 resolution steps
