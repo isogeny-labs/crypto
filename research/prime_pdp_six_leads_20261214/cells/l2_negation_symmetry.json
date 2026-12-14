@@ -1,0 +1,496 @@
+{
+ "schema": "pdp.negation-symmetry/v1",
+ "fixture_rows": [
+  {
+   "B": 1,
+   "non_decomposable": 4123,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 2,
+   "non_decomposable": 4123,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 3,
+   "non_decomposable": 4123,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 4,
+   "non_decomposable": 4123,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 5,
+   "non_decomposable": 4123,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 6,
+   "non_decomposable": 4115,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 7,
+   "non_decomposable": 4091,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 8,
+   "non_decomposable": 4091,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 9,
+   "non_decomposable": 4091,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 10,
+   "non_decomposable": 4043,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 11,
+   "non_decomposable": 4043,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 12,
+   "non_decomposable": 3963,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 13,
+   "non_decomposable": 3963,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 14,
+   "non_decomposable": 3843,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 15,
+   "non_decomposable": 3843,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 16,
+   "non_decomposable": 3681,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 17,
+   "non_decomposable": 3681,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 18,
+   "non_decomposable": 3681,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 19,
+   "non_decomposable": 3465,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 20,
+   "non_decomposable": 3273,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 21,
+   "non_decomposable": 3273,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 22,
+   "non_decomposable": 3273,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 3,
+   "parity_even": true
+  },
+  {
+   "B": 23,
+   "non_decomposable": 3030,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 2,
+   "parity_even": true
+  },
+  {
+   "B": 24,
+   "non_decomposable": 3030,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 2,
+   "parity_even": true
+  },
+  {
+   "B": 25,
+   "non_decomposable": 2695,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 26,
+   "non_decomposable": 2695,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 27,
+   "non_decomposable": 2345,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 28,
+   "non_decomposable": 2345,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 29,
+   "non_decomposable": 1987,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 30,
+   "non_decomposable": 1657,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 31,
+   "non_decomposable": 1657,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 32,
+   "non_decomposable": 1369,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 33,
+   "non_decomposable": 1369,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 34,
+   "non_decomposable": 1369,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 35,
+   "non_decomposable": 1369,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 36,
+   "non_decomposable": 1369,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 37,
+   "non_decomposable": 1077,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 38,
+   "non_decomposable": 811,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 39,
+   "non_decomposable": 671,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 40,
+   "non_decomposable": 671,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 41,
+   "non_decomposable": 671,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 1,
+   "parity_even": true
+  },
+  {
+   "B": 42,
+   "non_decomposable": 452,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 43,
+   "non_decomposable": 304,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 44,
+   "non_decomposable": 192,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 45,
+   "non_decomposable": 116,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 46,
+   "non_decomposable": 116,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 47,
+   "non_decomposable": 58,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 48,
+   "non_decomposable": 38,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 49,
+   "non_decomposable": 24,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 50,
+   "non_decomposable": 12,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 51,
+   "non_decomposable": 12,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 52,
+   "non_decomposable": 12,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 53,
+   "non_decomposable": 2,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 54,
+   "non_decomposable": 2,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 55,
+   "non_decomposable": 2,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 56,
+   "non_decomposable": 2,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 57,
+   "non_decomposable": 2,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 58,
+   "non_decomposable": 0,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 59,
+   "non_decomposable": 0,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  },
+  {
+   "B": 60,
+   "non_decomposable": 0,
+   "negation_closure_violations": 0,
+   "census_closure_violations": 0,
+   "self_negative_non_decomposable": 0,
+   "parity_even": true
+  }
+ ],
+ "panel_curves": 8,
+ "panel_rows": 480,
+ "negation_closure_violations": 0,
+ "census_closure_violations": 0,
+ "odd_parity_rows": [],
+ "P2a_fixture_zero_violations": "held",
+ "P2b_parity_even": "held",
+ "P2c_all_panel_curves": "held",
+ "claim": "non-decomposability is invariant under negating the target, because the factor base is closed under negation and negation fixes the abscissa, so it preserves the strict ordering",
+ "consequence": "certifying one target of each negation pair suffices, halving the certification work at any width",
+ "correction_recorded_before_data": "this is a symmetry between cells, not inside one: the target enters the formula as a constant, so it cannot be added to a single cell as a symmetry-breaking predicate"
+}

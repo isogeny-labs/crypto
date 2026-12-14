@@ -1,0 +1,4 @@
+p=1021 B=20 target=0 1 solve=2s s UNSATISFIABLE
+c 26224 of 43878 clauses in core                            
+c 49823 of 105749 lemmas in core using 2297373 resolution steps
+p=16381 B=20 target=0 1 solve=3s s UNSATISFIABLE

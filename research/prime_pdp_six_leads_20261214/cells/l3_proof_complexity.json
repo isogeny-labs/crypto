@@ -1,0 +1,109 @@
+{
+ "schema": "pdp.proof-complexity/v1",
+ "fixture": {
+  "p": 4093,
+  "a": 3493,
+  "b": 1541
+ },
+ "mul": "cs",
+ "reduce": "foldc",
+ "cap_s": 900,
+ "rows": [
+  {
+   "B": 10,
+   "target": [
+    2,
+    1758
+   ],
+   "verdict": "UNSATISFIABLE",
+   "solve_s": 0,
+   "clauses": 48510,
+   "core_clauses": 24853,
+   "core_lemmas": 18707,
+   "total_lemmas": 45027,
+   "resolution_steps": 447417,
+   "core_lemmas_over_clauses": 0.3856
+  },
+  {
+   "B": 20,
+   "target": [
+    5,
+    1985
+   ],
+   "verdict": "UNSATISFIABLE",
+   "solve_s": 1,
+   "clauses": 53730,
+   "core_clauses": 26879,
+   "core_lemmas": 37133,
+   "total_lemmas": 82735,
+   "resolution_steps": 1283247,
+   "core_lemmas_over_clauses": 0.6911
+  },
+  {
+   "B": 30,
+   "target": [
+    5,
+    1985
+   ],
+   "verdict": "UNSATISFIABLE",
+   "solve_s": 3,
+   "clauses": 58950,
+   "core_clauses": 36301,
+   "core_lemmas": 67701,
+   "total_lemmas": 145335,
+   "resolution_steps": 5048609,
+   "core_lemmas_over_clauses": 1.1484
+  },
+  {
+   "B": 40,
+   "target": [
+    24,
+    1911
+   ],
+   "verdict": "UNSATISFIABLE",
+   "solve_s": 13,
+   "clauses": 63126,
+   "core_clauses": 38644,
+   "core_lemmas": 154232,
+   "total_lemmas": 418850,
+   "resolution_steps": 12350331,
+   "core_lemmas_over_clauses": 2.4432
+  },
+  {
+   "B": 50,
+   "target": [
+    708,
+    185
+   ],
+   "verdict": "UNSATISFIABLE",
+   "solve_s": 53,
+   "clauses": 71478,
+   "core_clauses": 44942,
+   "core_lemmas": 353822,
+   "total_lemmas": 1108269,
+   "resolution_steps": 33114950,
+   "core_lemmas_over_clauses": 4.9501
+  },
+  {
+   "B": 57,
+   "target": [
+    2775,
+    1337
+   ],
+   "verdict": "UNSATISFIABLE",
+   "solve_s": 38,
+   "clauses": 75654,
+   "core_clauses": 46224,
+   "core_lemmas": 268551,
+   "total_lemmas": 864507,
+   "resolution_steps": 27735554,
+   "core_lemmas_over_clauses": 3.5497
+  }
+ ],
+ "P3a_core_lemmas_monotone_in_width": "FAILED",
+ "P3c_proof_to_formula_within_one_order": {
+  "result": "FAILED",
+  "spread": 12.837
+ },
+ "P3b_prime_exponent": "pending"
+}

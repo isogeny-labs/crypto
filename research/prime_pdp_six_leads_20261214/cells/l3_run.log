@@ -18,3 +18,7 @@ B=50 target=708 185 solve=53s s UNSATISFIABLE
 c 44942 of 71478 clauses in core                            
 c 353822 of 1108269 lemmas in core using 33114950 resolution steps
 c 0 RAT lemmas in core; 111476 redundant literals in core lemmas
+B=57 target=2775 1337 solve=38s s UNSATISFIABLE
+c 46224 of 75654 clauses in core                            
+c 268551 of 864507 lemmas in core using 27735554 resolution steps
+c 0 RAT lemmas in core; 93027 redundant literals in core lemmas

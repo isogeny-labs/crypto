@@ -1,0 +1,163 @@
+{
+ "schema": "pdp.core-reuse/v1",
+ "fixture": {
+  "p": 4093,
+  "a": 3493,
+  "b": 1541
+ },
+ "B": 20,
+ "core_sizes": {
+  "11_1084": 33430,
+  "11_3009": 30605,
+  "5_1985": 26879,
+  "5_2108": 32038,
+  "6_1512": 32424,
+  "6_2581": 34121
+ },
+ "pairwise_overlap": {
+  "11_1084 vs 11_3009": 0.9334,
+  "11_1084 vs 5_1985": 0.9437,
+  "11_1084 vs 5_2108": 0.9187,
+  "11_1084 vs 6_1512": 0.9307,
+  "11_1084 vs 6_2581": 0.9347,
+  "11_3009 vs 5_1985": 0.8965,
+  "11_3009 vs 5_2108": 0.8824,
+  "11_3009 vs 6_1512": 0.9249,
+  "11_3009 vs 6_2581": 0.9356,
+  "5_1985 vs 5_2108": 0.9468,
+  "5_1985 vs 6_1512": 0.9469,
+  "5_1985 vs 6_2581": 0.9552,
+  "5_2108 vs 6_1512": 0.9091,
+  "5_2108 vs 6_2581": 0.9403,
+  "6_1512 vs 6_2581": 0.946
+ },
+ "median_overlap": 0.9347,
+ "P5a_median_overlap_above_0.5": "held",
+ "control_full_formula_overlap": {
+  "median": 0.9979,
+  "note": "added post hoc: the six formulas differ only in the target constants, so a high core overlap could be an artefact of the formulas already being nearly identical. This is the control the protocol did not specify."
+ },
+ "core_overlap_relative_to_formula_overlap": 0.9367,
+ "core_fraction_of_formula": {
+  "5_1985": 0.5004,
+  "5_2108": 0.5964,
+  "6_1512": 0.6036,
+  "6_2581": 0.6352,
+  "11_1084": 0.6223,
+  "11_3009": 0.5697
+ },
+ "P5b_whole_membership_block_in_core": {
+  "result": "FAILED",
+  "method": "proxy: the protocol's 'membership block' is not a syntactic marker in the emitted DIMACS, so this counts the clauses mentioning each summand's x or y word variables and asks what fraction appear in the core",
+  "per_cell": {
+   "5_1985": {
+    "summand0": {
+     "clauses_touching_the_word": 2496,
+     "of_those_in_core": 542,
+     "fraction": 0.2171
+    },
+    "summand1": {
+     "clauses_touching_the_word": 2424,
+     "of_those_in_core": 635,
+     "fraction": 0.262
+    },
+    "summand2": {
+     "clauses_touching_the_word": 2352,
+     "of_those_in_core": 724,
+     "fraction": 0.3078
+    }
+   },
+   "5_2108": {
+    "summand0": {
+     "clauses_touching_the_word": 2496,
+     "of_those_in_core": 701,
+     "fraction": 0.2808
+    },
+    "summand1": {
+     "clauses_touching_the_word": 2424,
+     "of_those_in_core": 740,
+     "fraction": 0.3053
+    },
+    "summand2": {
+     "clauses_touching_the_word": 2352,
+     "of_those_in_core": 784,
+     "fraction": 0.3333
+    }
+   },
+   "6_1512": {
+    "summand0": {
+     "clauses_touching_the_word": 2496,
+     "of_those_in_core": 661,
+     "fraction": 0.2648
+    },
+    "summand1": {
+     "clauses_touching_the_word": 2424,
+     "of_those_in_core": 677,
+     "fraction": 0.2793
+    },
+    "summand2": {
+     "clauses_touching_the_word": 2352,
+     "of_those_in_core": 725,
+     "fraction": 0.3082
+    }
+   },
+   "6_2581": {
+    "summand0": {
+     "clauses_touching_the_word": 2496,
+     "of_those_in_core": 689,
+     "fraction": 0.276
+    },
+    "summand1": {
+     "clauses_touching_the_word": 2424,
+     "of_those_in_core": 811,
+     "fraction": 0.3346
+    },
+    "summand2": {
+     "clauses_touching_the_word": 2352,
+     "of_those_in_core": 762,
+     "fraction": 0.324
+    }
+   },
+   "11_1084": {
+    "summand0": {
+     "clauses_touching_the_word": 2496,
+     "of_those_in_core": 735,
+     "fraction": 0.2945
+    },
+    "summand1": {
+     "clauses_touching_the_word": 2424,
+     "of_those_in_core": 822,
+     "fraction": 0.3391
+    },
+    "summand2": {
+     "clauses_touching_the_word": 2352,
+     "of_those_in_core": 785,
+     "fraction": 0.3338
+    }
+   },
+   "11_3009": {
+    "summand0": {
+     "clauses_touching_the_word": 2496,
+     "of_those_in_core": 578,
+     "fraction": 0.2316
+    },
+    "summand1": {
+     "clauses_touching_the_word": 2424,
+     "of_those_in_core": 766,
+     "fraction": 0.316
+    },
+    "summand2": {
+     "clauses_touching_the_word": 2352,
+     "of_those_in_core": 736,
+     "fraction": 0.3129
+    }
+   }
+  },
+  "medians": {
+   "summand0": 0.276,
+   "summand1": 0.316,
+   "summand2": 0.324
+  }
+ },
+ "reading": "P5a holds on its literal band, with a median core overlap of 0.935, but the control shows the six formulas are already 0.998 identical because they differ only in the target constants. Relative to that baseline the cores are slightly LESS shared than the formulas, so each target's refutation genuinely differs, by about 6 percent of its core. What is actionable is the absolute figure: each core is half to two thirds of its formula and 93 percent of it is common, so most of the derivation is target-independent and an incremental solver could keep it."
+}
