@@ -130,46 +130,60 @@ fn main() {
     let curve = RootSlopeCurve::new(p, p - 3, 5);
     assert!(curve.disc_ok(), "singular curve");
 
-    // a coset shift whose Kummer coset lifts to curve points
-    let (g, pts, r_pt) = (2..p)
-        .find_map(|cand| {
-            let v_set = kummer_coset(p, t, cand);
-            let lifted = v_set
+    // At t = 2 the Kummer coset holds 2^t = 4 abscissae, so eight *distinct*
+    // +-lifts must pair as P and -P across all four and therefore always sum to
+    // O: (8,2) admits no planted eight-point witness, and its published row is
+    // the UNSAT arm. At t >= 3 the coset holds >= 8 abscissae and a genuine
+    // planted witness exists, which is where the spine is validated.
+    let g = (2..p)
+        .find(|&cand| {
+            kummer_coset(p, t, cand)
                 .iter()
                 .filter(|&&x| !curve.lifts(x).is_empty())
-                .count();
-            if lifted < 4 {
-                return None;
-            }
-            plant_spine_tuple(&curve, &v_set, m).map(|(pts, r)| (cand, pts, r))
+                .count()
+                >= 4
         })
-        .expect("a Kummer coset carrying a plantable spine tuple");
+        .expect("a Kummer coset with at least four curve lifts");
     let v_set = kummer_coset(p, t, g);
-    let CurvePt::Affine(xr, yr) = r_pt else {
-        unreachable!()
-    };
 
-    let built = build_pkm_r2_system(topo, m, t, &curve, g, xr, yr);
-    let (pvec, _) = compute_planted_witness_vectors(topo, &curve, t, g, &pts, r_pt, None)
-        .expect("planted witness vectors");
-    let witness_ok = built
-        .polys
-        .iter()
-        .all(|f| built.ring.eval(f, &pvec) == 0);
-    assert!(
-        witness_ok,
-        "the (3+1)+(3+1) spine does not vanish on its own planted witness"
-    );
+    let planted = plant_spine_tuple(&curve, &v_set, m);
+    if !unsat {
+        assert!(
+            planted.is_some(),
+            "no plantable spine tuple at (m={m}, t={t}); at t = 2 this is forced \
+             (eight distinct +-lifts of four abscissae always sum to O), so use --unsat"
+        );
+    }
 
-    // For the UNSAT arm, retarget to a point with no planted decomposition.
+    // Witness check, wherever a planted tuple exists: every spine equation must
+    // vanish on a genuine curve witness before any degree is believed.
+    let witness: Option<bool> = planted.as_ref().map(|(pts, r_pt)| {
+        let CurvePt::Affine(xr, yr) = *r_pt else {
+            unreachable!()
+        };
+        let built = build_pkm_r2_system(topo, m, t, &curve, g, xr, yr);
+        let (pvec, _) = compute_planted_witness_vectors(topo, &curve, t, g, pts, *r_pt, None)
+            .expect("planted witness vectors");
+        built.polys.iter().all(|f| built.ring.eval(f, &pvec) == 0)
+    });
+    if let Some(ok) = witness {
+        assert!(
+            ok,
+            "the (3+1)+(3+1) spine does not vanish on its own planted witness"
+        );
+    }
+
     let (sys, arm) = if unsat {
+        // a target off the coset, with no planted decomposition
         let (x2, y2) = (0..p)
             .find_map(|x| {
+                if v_set.contains(&x) {
+                    return None;
+                }
                 curve
                     .lifts(x)
                     .into_iter()
                     .find(|&q| matches!(q, CurvePt::Affine(_, yy) if yy != 0))
-                    .filter(|&q| !v_set.contains(&x) && q != r_pt)
                     .map(|q| match q {
                         CurvePt::Affine(a, b) => (a, b),
                         CurvePt::Infinity => unreachable!(),
@@ -178,7 +192,12 @@ fn main() {
             .expect("an off-coset target");
         (build_pkm_r2_system(topo, m, t, &curve, g, x2, y2), "unsat")
     } else {
-        (built, "planted")
+        let (pts, r_pt) = planted.as_ref().expect("planted");
+        let CurvePt::Affine(xr, yr) = *r_pt else {
+            unreachable!()
+        };
+        let _ = pts;
+        (build_pkm_r2_system(topo, m, t, &curve, g, xr, yr), "planted")
     };
 
     let opts = TowerF4Options {
@@ -202,7 +221,7 @@ fn main() {
         t,
         p,
         arm,
-        witness_ok,
+        match witness { Some(true) => "true", Some(false) => "false", None => "null" },
         sys.ring.n_free,
         sys.polys.len(),
         rep.solving_degree_max,
