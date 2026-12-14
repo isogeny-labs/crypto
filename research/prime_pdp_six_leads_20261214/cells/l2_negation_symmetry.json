@@ -492,5 +492,6 @@
  "P2c_all_panel_curves": "held",
  "claim": "non-decomposability is invariant under negating the target, because the factor base is closed under negation and negation fixes the abscissa, so it preserves the strict ordering",
  "consequence": "certifying one target of each negation pair suffices, halving the certification work at any width",
- "correction_recorded_before_data": "this is a symmetry between cells, not inside one: the target enters the formula as a constant, so it cannot be added to a single cell as a symmetry-breaking predicate"
+ "correction_recorded_before_data": "this is a symmetry between cells, not inside one: the target enters the formula as a constant, so it cannot be added to a single cell as a symmetry-breaking predicate",
+ "panel_rows_file": "cells/symmetry_p4093_panel.json"
 }
