@@ -1,0 +1,15 @@
+[package]
+name = "pdp-six-leads"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The study's own tool crate, in the lane convention used by
+# research/sat_ladder_scaling_20261110/tool and others: it includes the
+# repository module by path so the encoder under test is the same source the
+# library ships, while building in seconds instead of linking the whole crate.
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
