@@ -351,10 +351,14 @@ impl Field for SmallExt {
         }
     }
     fn from_u64(&self, n: u64) -> Self::El {
-        El3([n % match self {
-            SmallExt::K1(f) => f.p(),
-            _ => self.ext().base().p(),
-        }, 0, 0])
+        El3([
+            n % match self {
+                SmallExt::K1(f) => f.p(),
+                _ => self.ext().base().p(),
+            },
+            0,
+            0,
+        ])
     }
     fn add(&self, a: &Self::El, b: &Self::El) -> Self::El {
         match self {
@@ -511,11 +515,7 @@ mod tests {
         // the modulus is z^3 - (m0 + m1 z + m2 z^2)? No: modulus is stored
         // little-endian as z^3 + m2 z^2 + m1 z + m0 (monic), so z^3 =
         // -(m0 + m1 z + m2 z^2).
-        let neg_m = El3([
-            pf.neg(&m[0]),
-            pf.neg(&m[1]),
-            pf.neg(&m[2]),
-        ]);
+        let neg_m = El3([pf.neg(&m[0]), pf.neg(&m[1]), pf.neg(&m[2])]);
         assert_eq!(z3, neg_m, "z^3 = {z3:?}, expected {neg_m:?}");
         let _ = z2;
     }
@@ -563,9 +563,13 @@ mod tests {
             let f = PrimeField::new(p);
             let mut x = 0x12345678u64;
             for i in 0..4096u64 {
-                x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                x = x
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
                 let a = (x >> 33) % p;
-                x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                x = x
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
                 let b = (x >> 33) % p;
                 assert_eq!(f.add(&a, &b), (a + b) % p, "add p={p} i={i}");
                 assert_eq!(f.sub(&a, &b), (p + a - b) % p, "sub p={p} i={i}");

@@ -44,7 +44,9 @@ pub const J_ORDER: i64 = 90523;
 pub type IMat = Vec<Vec<i64>>;
 
 fn identity(n: usize) -> IMat {
-    (0..n).map(|i| (0..n).map(|j| if i == j { 1 } else { 0 }).collect()).collect()
+    (0..n)
+        .map(|i| (0..n).map(|j| if i == j { 1 } else { 0 }).collect())
+        .collect()
 }
 
 fn gcd(a: i64, b: i64) -> i64 {
@@ -118,7 +120,9 @@ pub fn snf_left(a: &[Vec<i64>]) -> (IMat, IMat, IMat) {
                     }
                 }
             }
-            let Some((bi, bj, _)) = best else { break 'restart };
+            let Some((bi, bj, _)) = best else {
+                break 'restart;
+            };
             if bi != k {
                 swap_rows(&mut d, &mut u, bi, k);
             }
@@ -288,7 +292,12 @@ pub fn build_gens(f: &[u64]) -> IMat {
 }
 
 /// Enumerate the 40 affine rational points in deterministic order.
-fn enum_points(f: &[u64]) -> (Vec<(u64, u64)>, std::collections::HashMap<(u64, u64), usize>) {
+fn enum_points(
+    f: &[u64],
+) -> (
+    Vec<(u64, u64)>,
+    std::collections::HashMap<(u64, u64), usize>,
+) {
     let pf = PrimeField::new(47);
     let fpoly: Vec<u64> = f.iter().map(|&c| pf.from_u64(c)).collect();
     let mut points: Vec<(u64, u64)> = Vec::new();
@@ -320,7 +329,12 @@ fn enum_points(f: &[u64]) -> (Vec<(u64, u64)>, std::collections::HashMap<(u64, u
 }
 
 /// Matching + split-A generator columns.
-fn build_gens_into(f: &[u64], n: usize, idx: &std::collections::HashMap<(u64, u64), usize>, gens: &mut Vec<Vec<i64>>) {
+fn build_gens_into(
+    f: &[u64],
+    n: usize,
+    idx: &std::collections::HashMap<(u64, u64), usize>,
+    gens: &mut Vec<Vec<i64>>,
+) {
     let pf = PrimeField::new(47);
     let fpoly: Vec<u64> = f.iter().map(|&c| pf.from_u64(c)).collect();
     // points/idx provided by the caller
@@ -446,7 +460,14 @@ pub fn build(f: &[u64]) -> JModel {
     );
     let index = (qorder / J_ORDER as i128) as i64;
 
-    JModel { points, idx, gens, u_mat: u, diag, index }
+    JModel {
+        points,
+        idx,
+        gens,
+        u_mat: u,
+        diag,
+        index,
+    }
 }
 
 /// Formal derivative over F_p (p = 47 > 7, no characteristic issues).
@@ -576,7 +597,11 @@ mod tests {
         // exactly index * #J(F_47) with a small index (checked in build).
         let order = m.quotient_order();
         assert_eq!(order, (m.index as i128) * J_ORDER as i128);
-        assert!(m.index > 0 && m.index <= 10_000, "index {} out of range", m.index);
+        assert!(
+            m.index > 0 && m.index <= 10_000,
+            "index {} out of range",
+            m.index
+        );
     }
 
     /// First basis class that is nonzero in J(F_47) (a generator D_1).
@@ -614,7 +639,10 @@ mod tests {
         for k in 1..100i64 {
             let kd = m.scalar(&d1, k);
             assert!(!m.is_zero(&kd), "[{k}]D_1 = 0 in J");
-            assert!(m.is_zero(&m.scalar(&kd, J_ORDER)), "[{k}]D_1 has order J_ORDER");
+            assert!(
+                m.is_zero(&m.scalar(&kd, J_ORDER)),
+                "[{k}]D_1 has order J_ORDER"
+            );
             // J-congruence: [k]D_1 = [k + J_ORDER]D_1; [k] != [k+1].
             assert!(m.eq(&kd, &m.scalar(&d1, k + J_ORDER)));
             assert!(!m.eq(&kd, &m.scalar(&d1, k + 1)), "order is not J_ORDER");

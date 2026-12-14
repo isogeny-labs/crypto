@@ -298,7 +298,11 @@ mod tests {
         for kv in 0..8usize {
             let ts0: Vec<El> = (0..8)
                 .map(|c| {
-                    let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                    let e = if c == 7 {
+                        zp[kv].clone()
+                    } else {
+                        zp[k[c]].clone()
+                    };
                     t.mul(&m0[c], &e)
                 })
                 .collect();
@@ -308,8 +312,15 @@ mod tests {
                 let sh = [shift & 1, (shift >> 1) & 1, (shift >> 2) & 1];
                 let m = level2_nulls(t, tables, &es, sh);
                 let m2inv: Vec<El> = m.iter().map(|v| t.inv(&t.mul(v, v))).collect();
-                let q: Vec<El> = tt.iter().zip(m2inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
-                let v: Vec<El> = hadamard(t, &q).iter().map(|x| t.mul(x, &eight_inv)).collect();
+                let q: Vec<El> = tt
+                    .iter()
+                    .zip(m2inv.iter())
+                    .map(|(a, b)| t.mul(a, b))
+                    .collect();
+                let v: Vec<El> = hadamard(t, &q)
+                    .iter()
+                    .map(|x| t.mul(x, &eight_inv))
+                    .collect();
                 if v.iter().any(|x| t.is_zero(x)) {
                     continue;
                 }
@@ -360,7 +371,11 @@ mod tests {
         let kv = 0usize;
         let ts0: Vec<El> = (0..8)
             .map(|c| {
-                let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                let e = if c == 7 {
+                    zp[kv].clone()
+                } else {
+                    zp[k[c]].clone()
+                };
                 t.mul(&m[c], &e)
             })
             .collect();
@@ -380,14 +395,26 @@ mod tests {
         let mut hzs: Vec<Vec<El>> = Vec::with_capacity(65536);
         for ys in 0..256u32 {
             let y: Vec<El> = (0..8)
-                .map(|c| if ys >> c & 1 == 1 { t.neg(&yroots[c]) } else { yroots[c].clone() })
+                .map(|c| {
+                    if ys >> c & 1 == 1 {
+                        t.neg(&yroots[c])
+                    } else {
+                        yroots[c].clone()
+                    }
+                })
                 .collect();
             let hy = hadamard(t, &y);
             let z2: Vec<El> = hy.iter().map(|v| t.mul(v, &eight_inv)).collect();
             let zroots: Vec<El> = z2.iter().map(|v| t.sqrt(v).expect("z sqrt")).collect();
             for zs in 0..256u32 {
                 let z: Vec<El> = (0..8)
-                    .map(|c| if zs >> c & 1 == 1 { t.neg(&zroots[c]) } else { zroots[c].clone() })
+                    .map(|c| {
+                        if zs >> c & 1 == 1 {
+                            t.neg(&zroots[c])
+                        } else {
+                            zroots[c].clone()
+                        }
+                    })
                     .collect();
                 hzs.push(hadamard(t, &z));
             }
@@ -396,14 +423,23 @@ mod tests {
         let mut passes: Vec<(u32, usize)> = Vec::new();
         for sigma in 0..256u32 {
             let ts0s: Vec<El> = (0..8)
-                .map(|c| if sigma >> c & 1 == 1 { t.neg(&ts0[c]) } else { ts0[c].clone() })
+                .map(|c| {
+                    if sigma >> c & 1 == 1 {
+                        t.neg(&ts0[c])
+                    } else {
+                        ts0[c].clone()
+                    }
+                })
                 .collect();
             let d1 = hadamard(t, &ts0s);
             if d1.iter().any(|v| t.is_zero(v)) {
                 continue;
             }
             let d1_sq = sq_all(t, &d1);
-            let u8: Vec<El> = hadamard(t, &d1_sq).iter().map(|v| t.mul(v, &eight_inv)).collect();
+            let u8: Vec<El> = hadamard(t, &d1_sq)
+                .iter()
+                .map(|v| t.mul(v, &eight_inv))
+                .collect();
             let invden: Vec<El> = (0..8).map(|c| t.inv(&t.mul(&u8[c], &d1_sq[c]))).collect();
             for (zi, hz) in hzs.iter().enumerate() {
                 // U* = D1 * Hz*; eps = H(U*^2) * invden in {+-1}^8.
@@ -461,7 +497,11 @@ mod tests {
         for kv in 0..8usize {
             let ts0: Vec<El> = (0..8)
                 .map(|c| {
-                    let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                    let e = if c == 7 {
+                        zp[kv].clone()
+                    } else {
+                        zp[k[c]].clone()
+                    };
                     t.mul(&m[c], &e)
                 })
                 .collect();
@@ -471,27 +511,53 @@ mod tests {
             }
             let d2 = sq_all(t, &d);
             // null_A from the relation (k_van-specific).
-            let u8: Vec<El> = hadamard(t, &d2).iter().map(|v| t.mul(v, &eight_inv)).collect();
+            let u8: Vec<El> = hadamard(t, &d2)
+                .iter()
+                .map(|v| t.mul(v, &eight_inv))
+                .collect();
             let null_a: Vec<El> = u8.iter().map(|v| t.sqrt(v).expect("sqrt")).collect();
             // the target vector: theta_S0 * H(theta_S0^2) * theta_S0.
             let ts0_sq = sq_all(t, &ts0);
             let hts0_sq = hadamard(t, &ts0_sq);
-            let target: Vec<El> = (0..8).map(|c| t.mul(&t.mul(&ts0[c], &hts0_sq[c]), &ts0[c])).collect();
+            let target: Vec<El> = (0..8)
+                .map(|c| t.mul(&t.mul(&ts0[c], &hts0_sq[c]), &ts0[c]))
+                .collect();
             let d_inv: Vec<El> = d.iter().map(|v| t.inv(v)).collect();
             for eps in 0..256u32 {
                 let w: Vec<El> = (0..8)
-                    .map(|c| if eps >> c & 1 == 1 { t.neg(&null_a[c]) } else { null_a[c].clone() })
+                    .map(|c| {
+                        if eps >> c & 1 == 1 {
+                            t.neg(&null_a[c])
+                        } else {
+                            null_a[c].clone()
+                        }
+                    })
                     .collect();
                 // R = w * D^2 * null_A ; U2 = H(R)/8 ; U = +-sqrt(U2).
-                let r: Vec<El> = (0..8).map(|c| t.mul(&t.mul(&w[c], &d2[c]), &null_a[c])).collect();
-                let u2: Vec<El> = hadamard(t, &r).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                let r: Vec<El> = (0..8)
+                    .map(|c| t.mul(&t.mul(&w[c], &d2[c]), &null_a[c]))
+                    .collect();
+                let u2: Vec<El> = hadamard(t, &r)
+                    .iter()
+                    .map(|v| t.mul(v, &eight_inv))
+                    .collect();
                 let u_roots: Vec<El> = u2.iter().map(|v| t.sqrt(v).expect("sqrt")).collect();
                 for usigns in 0..256u32 {
                     let u: Vec<El> = (0..8)
-                        .map(|c| if usigns >> c & 1 == 1 { t.neg(&u_roots[c]) } else { u_roots[c].clone() })
+                        .map(|c| {
+                            if usigns >> c & 1 == 1 {
+                                t.neg(&u_roots[c])
+                            } else {
+                                u_roots[c].clone()
+                            }
+                        })
                         .collect();
                     // z_B = H(U * D^{-1}) / 8
-                    let ud: Vec<El> = u.iter().zip(d_inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
+                    let ud: Vec<El> = u
+                        .iter()
+                        .zip(d_inv.iter())
+                        .map(|(a, b)| t.mul(a, b))
+                        .collect();
                     let zb = {
                         let h = hadamard(t, &ud);
                         h.iter().map(|v| t.mul(v, &eight_inv)).collect::<Vec<_>>()
@@ -507,7 +573,11 @@ mod tests {
         }
         println!("kernel-sign validation passes: {}", passes.len());
         for (kv, p) in passes.iter().take(12) {
-            println!("  k_van={kv} eps={:08b} usigns={:08b}", p & 0xFF, (p >> 8) & 0xFF);
+            println!(
+                "  k_van={kv} eps={:08b} usigns={:08b}",
+                p & 0xFF,
+                (p >> 8) & 0xFF
+            );
         }
         // Rejected hypothesis (session log 2026-12-10): 0/65536 passes over
         // 8 k_van x 256 eps x 256 U-signs on the frozen instance - the
@@ -557,18 +627,32 @@ mod tests {
                         };
                         match chars.iter().position(|x| *x == ch) {
                             Some(idx) => tb0[c] = cand.vals[idx].clone(),
-                            None => { ok = false; break; }
+                            None => {
+                                ok = false;
+                                break;
+                            }
                         }
                     }
-                    if !ok { continue; }
+                    if !ok {
+                        continue;
+                    }
                     let hb = hadamard(t, &tb0);
                     let tt: Vec<El> = hb.iter().map(|v| t.mul(v, v)).collect();
                     // v = H(T / M^2) / 8
                     let v: Vec<El> = {
-                        let q: Vec<El> = tt.iter().zip(m2inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
-                        hadamard(t, &q).iter().map(|x| t.mul(x, &eight_inv)).collect()
+                        let q: Vec<El> = tt
+                            .iter()
+                            .zip(m2inv.iter())
+                            .map(|(a, b)| t.mul(a, b))
+                            .collect();
+                        hadamard(t, &q)
+                            .iter()
+                            .map(|x| t.mul(x, &eight_inv))
+                            .collect()
                     };
-                    if v.iter().any(|x| t.is_zero(x)) { continue; }
+                    if v.iter().any(|x| t.is_zero(x)) {
+                        continue;
+                    }
                     let v0 = &v[0];
                     if (1..8).all(|c| is_mu4(&t.mul(&v[c], &t.inv(v0)))) {
                         passes.push((shift, ci, tag));
@@ -615,7 +699,11 @@ mod tests {
         for kv in 0..8usize {
             let ts0: Vec<El> = (0..8)
                 .map(|c| {
-                    let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                    let e = if c == 7 {
+                        zp[kv].clone()
+                    } else {
+                        zp[k[c]].clone()
+                    };
                     t.mul(&m[c], &e)
                 })
                 .collect();
@@ -636,8 +724,15 @@ mod tests {
                     let hw = hadamard(t, &sq_all(t, &w));
                     // theta^B(Psi(s)) = H(L / D) / 8  (the relation gives
                     // H(theta^B(Psi s)) = L/D; apply H^{-1} = H/8).
-                    let ld: Vec<El> = hw.iter().zip(d_inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
-                    let v: Vec<El> = hadamard(t, &ld).iter().map(|x| t.mul(x, &eight_inv)).collect();
+                    let ld: Vec<El> = hw
+                        .iter()
+                        .zip(d_inv.iter())
+                        .map(|(a, b)| t.mul(a, b))
+                        .collect();
+                    let v: Vec<El> = hadamard(t, &ld)
+                        .iter()
+                        .map(|x| t.mul(x, &eight_inv))
+                        .collect();
                     // signed-permutation check: v_c^2 must hit theta_S0^2 with
                     // a system of distinct representatives, then signs +-1.
                     let ts0_sq: Vec<El> = ts0.iter().map(|x| t.mul(x, x)).collect();
@@ -662,10 +757,17 @@ mod tests {
                     }
                     // backtracking for a system of distinct representatives +
                     // sign check v_c == +- theta_S0_{pi(c)}.
-                    fn extend(t: &Tower, v: &[El], ts0: &[El], pi: &mut Vec<usize>,
-                              used: &mut [bool; 8], cands: &[Vec<usize>],
-                              out: &mut Vec<(usize, Vec<usize>, Vec<usize>)>,
-                              delta: usize, kv: usize) {
+                    fn extend(
+                        t: &Tower,
+                        v: &[El],
+                        ts0: &[El],
+                        pi: &mut Vec<usize>,
+                        used: &mut [bool; 8],
+                        cands: &[Vec<usize>],
+                        out: &mut Vec<(usize, Vec<usize>, Vec<usize>)>,
+                        delta: usize,
+                        kv: usize,
+                    ) {
                         let c = pi.len();
                         if c == 8 {
                             // sign check
@@ -768,7 +870,11 @@ mod tests {
         for kv in 0..8usize {
             let ts0: Vec<El> = (0..8)
                 .map(|c| {
-                    let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                    let e = if c == 7 {
+                        zp[kv].clone()
+                    } else {
+                        zp[k[c]].clone()
+                    };
                     t.mul(&m[c], &e)
                 })
                 .collect();
@@ -776,10 +882,17 @@ mod tests {
             let d2 = sq_all(t, &d);
             let u = hadamard(t, &d2);
             let u8: Vec<El> = u.iter().map(|v| t.mul(v, &eight_inv)).collect();
-            let roots: Vec<El> = u8.iter().map(|v| t.sqrt(v).expect("square root exists")).collect();
+            let roots: Vec<El> = u8
+                .iter()
+                .map(|v| t.sqrt(v).expect("square root exists"))
+                .collect();
             // (i) roots^2 == theta_S0^2 ?
             let ts0_sq: Vec<El> = ts0.iter().map(|v| t.mul(v, v)).collect();
-            if roots.iter().zip(ts0_sq.iter()).all(|(r, s)| t.mul(r, r) == *s) {
+            if roots
+                .iter()
+                .zip(ts0_sq.iter())
+                .all(|(r, s)| t.mul(r, r) == *s)
+            {
                 hits_i.push(kv);
             }
             // (ii) monomial structure of n4 = roots^4 (sign-independent).
@@ -811,23 +924,32 @@ mod tests {
             }
         }
         println!("(i) roots^2 == theta_S0^2 for k_van: {:?}", hits_i);
-        println!("(ii) monomial structure found for k_van: {:?}", hits_ii.iter().map(|(kv, _)| kv).collect::<Vec<_>>());
+        println!(
+            "(ii) monomial structure found for k_van: {:?}",
+            hits_ii.iter().map(|(kv, _)| kv).collect::<Vec<_>>()
+        );
         for (kv, assign) in hits_ii.iter().take(4) {
-            let sets: Vec<Vec<usize>> = assign.iter().map(|&a| {
-                // the assignment index -> 4-subset (roots.rs enumeration)
-                let mut i = a;
-                for b in 1..8 {
-                    for c in (b + 1)..8 {
-                        if i == 0 {
-                            return vec![0usize, b, c];
+            let sets: Vec<Vec<usize>> = assign
+                .iter()
+                .map(|&a| {
+                    // the assignment index -> 4-subset (roots.rs enumeration)
+                    let mut i = a;
+                    for b in 1..8 {
+                        for c in (b + 1)..8 {
+                            if i == 0 {
+                                return vec![0usize, b, c];
+                            }
+                            i -= 1;
                         }
-                        i -= 1;
                     }
-                }
-                unreachable!()
-            }).collect();
+                    unreachable!()
+                })
+                .collect();
             println!("  k_van={kv}: A_c = {:?}", sets);
-            println!("  (theta_S corr: {:?})", corr.iter().map(|s| s.to_vec()).collect::<Vec<_>>());
+            println!(
+                "  (theta_S corr: {:?})",
+                corr.iter().map(|s| s.to_vec()).collect::<Vec<_>>()
+            );
         }
     }
 
@@ -866,7 +988,11 @@ mod tests {
         let kv = 0usize;
         let ts0: Vec<El> = (0..8)
             .map(|c| {
-                let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                let e = if c == 7 {
+                    zp[kv].clone()
+                } else {
+                    zp[k[c]].clone()
+                };
                 t.mul(&m[c], &e)
             })
             .collect();
@@ -892,14 +1018,26 @@ mod tests {
                 let mut hzs: Vec<Vec<El>> = Vec::with_capacity(65536);
                 for ys in 0..256u32 {
                     let y: Vec<El> = (0..8)
-                        .map(|c| if ys >> c & 1 == 1 { t.neg(&yroots[c]) } else { yroots[c].clone() })
+                        .map(|c| {
+                            if ys >> c & 1 == 1 {
+                                t.neg(&yroots[c])
+                            } else {
+                                yroots[c].clone()
+                            }
+                        })
                         .collect();
                     let hy = hadamard(t, &y);
                     let z2: Vec<El> = hy.iter().map(|v| t.mul(v, &eight_inv)).collect();
                     let zroots: Vec<El> = z2.iter().map(|v| t.sqrt(v).expect("z sqrt")).collect();
                     for zs in 0..256u32 {
                         let z: Vec<El> = (0..8)
-                            .map(|c| if zs >> c & 1 == 1 { t.neg(&zroots[c]) } else { zroots[c].clone() })
+                            .map(|c| {
+                                if zs >> c & 1 == 1 {
+                                    t.neg(&zroots[c])
+                                } else {
+                                    zroots[c].clone()
+                                }
+                            })
                             .collect();
                         hzs.push(hadamard(t, &z));
                     }
@@ -912,7 +1050,10 @@ mod tests {
                     continue;
                 }
                 let dd2 = sq_all(t, &dd);
-                let u8: Vec<El> = hadamard(t, &dd2).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                let u8: Vec<El> = hadamard(t, &dd2)
+                    .iter()
+                    .map(|v| t.mul(v, &eight_inv))
+                    .collect();
                 let invden: Vec<El> = (0..8).map(|c| t.inv(&t.mul(&u8[c], &dd2[c]))).collect();
                 for hz in &hzs {
                     let u2: Vec<El> = (0..8)
@@ -960,7 +1101,9 @@ mod tests {
         }
         let sqrt_ms = s.elapsed().as_secs_f64() * 1e3 / n2 as f64;
         // hadamard (8-component)
-        let u: Vec<El> = (0..8).map(|c| t.mul(&x, &t.from_u64(c as u64 + 1))).collect();
+        let u: Vec<El> = (0..8)
+            .map(|c| t.mul(&x, &t.from_u64(c as u64 + 1)))
+            .collect();
         let n3 = 10_000u32;
         let s = Instant::now();
         let mut hh = u.clone();
@@ -969,7 +1112,9 @@ mod tests {
         }
         let had_us = s.elapsed().as_secs_f64() * 1e6 / n3 as f64;
         // one check pair: hz^2 (8 sq) + 8 muls + hadamard
-        let hz: Vec<El> = (0..8).map(|c| t.mul(&z8, &t.from_u64(c as u64 + 2))).collect();
+        let hz: Vec<El> = (0..8)
+            .map(|c| t.mul(&z8, &t.from_u64(c as u64 + 2)))
+            .collect();
         let dd2 = sq_all(t, &hz);
         let n4 = 10_000u32;
         let s = Instant::now();
@@ -997,9 +1142,12 @@ mod tests {
     fn hadamard_convolution_identities() {
         let (t, _tables, _es) = ctx();
         let z8 = t.z8().clone();
-        let a: Vec<El> = (0..8).map(|c| t.mul(&z8, &t.from_u64(c as u64 + 1))).collect();
-        let b: Vec<El> =
-            (0..8).map(|c| t.mul(&t.z8(), &t.from_u64(c as u64 + 7))).collect();
+        let a: Vec<El> = (0..8)
+            .map(|c| t.mul(&z8, &t.from_u64(c as u64 + 1)))
+            .collect();
+        let b: Vec<El> = (0..8)
+            .map(|c| t.mul(&t.z8(), &t.from_u64(c as u64 + 7)))
+            .collect();
         let ab: Vec<El> = (0..8).map(|c| t.mul(&a[c], &b[c])).collect();
         let lhs = hadamard(t, &ab);
         let ha = hadamard(t, &a);
@@ -1064,8 +1212,10 @@ mod tests {
         // rerunning with these env vars (session log 2026-12-11 ~00:20).
         let shift: [usize; 3] = std::env::var("MU8_SHIFT")
             .map(|s| {
-                let v: Vec<usize> =
-                    s.split(',').map(|x| x.trim().parse().expect("MU8_SHIFT usize")).collect();
+                let v: Vec<usize> = s
+                    .split(',')
+                    .map(|x| x.trim().parse().expect("MU8_SHIFT usize"))
+                    .collect();
                 assert_eq!(v.len(), 3);
                 [v[0], v[1], v[2]]
             })
@@ -1082,7 +1232,11 @@ mod tests {
             .unwrap_or(0);
         let ts0: Vec<El> = (0..8)
             .map(|c| {
-                let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
+                let e = if c == 7 {
+                    zp[kv].clone()
+                } else {
+                    zp[k[c]].clone()
+                };
                 t.mul(&m[c], &e)
             })
             .collect();
@@ -1112,7 +1266,10 @@ mod tests {
             }
         }
         assert_eq!(groups.len(), 256, "expected 256 distinct psi classes");
-        assert!(groups.values().all(|v| v.len() == 16), "expected 16 lifts per class");
+        assert!(
+            groups.values().all(|v| v.len() == 16),
+            "expected 16 lifts per class"
+        );
         // 32 threads: the fused loop has no per-thread table (the materialized
         // variant's 32 x 117 MB tables stalled under host load); host load is
         // ~17 on 64 cores, so 32 threads fit without contention.
@@ -1121,14 +1278,18 @@ mod tests {
         // at N classes, for timing one class end-to-end (session log
         // 2026-12-10 ~21:00: the projected ~45 s/class did not match the
         // observed >14 min zero-completion rate).
-        let max_classes: Option<usize> =
-            std::env::var("MU8_MAX_CLASSES").ok().and_then(|s| s.parse().ok());
+        let max_classes: Option<usize> = std::env::var("MU8_MAX_CLASSES")
+            .ok()
+            .and_then(|s| s.parse().ok());
         let mut keys: Vec<[u8; 4]> = groups.keys().copied().collect();
         keys.sort();
         if let Some(n) = max_classes {
             keys.truncate(n_threads * n);
         }
-        eprintln!("mu8 symmetric search: {} psi classes x 16 lifts", keys.len());
+        eprintln!(
+            "mu8 symmetric search: {} psi classes x 16 lifts",
+            keys.len()
+        );
         let passes: Mutex<Vec<(usize, usize, usize, usize)>> = Mutex::new(Vec::new());
         let done: Mutex<usize> = Mutex::new(0);
         let start = std::time::Instant::now();
@@ -1390,8 +1551,7 @@ mod tests {
     #[ignore]
     fn bridge_candidate_theta_g_check() {
         use crate::correspondence::level2_nulls;
-        let found_raw =
-            std::env::var("MU8_FOUND").expect("MU8_FOUND=alpha,beta,gamma,delta,k_van");
+        let found_raw = std::env::var("MU8_FOUND").expect("MU8_FOUND=alpha,beta,gamma,delta,k_van");
         let f: Vec<usize> = found_raw
             .split(',')
             .map(|s| s.trim().parse().expect("MU8_FOUND usize"))
@@ -1429,12 +1589,15 @@ mod tests {
             let m = level2_nulls(t, tables, &es, shift);
             let ts0: Vec<El> = (0..8)
                 .map(|c| {
-                    let e = if c == 7 { zp[k_van].clone() } else { zp[k[c]].clone() };
+                    let e = if c == 7 {
+                        zp[k_van].clone()
+                    } else {
+                        zp[k[c]].clone()
+                    };
                     t.mul(&m[c], &e)
                 })
                 .collect();
-            let theta_b0: Vec<El> =
-                (0..8).map(|c| t.mul(&phi[c], &ts0[c])).collect();
+            let theta_b0: Vec<El> = (0..8).map(|c| t.mul(&phi[c], &ts0[c])).collect();
             let d = hadamard(t, &theta_b0);
             // theta_g relation at x=0: D^2 ~ H(null_A^2), and theta_g's
             // null_A is derived from theta_S0 by null_A^2 = H^{-1}(H(ts0)^2),
@@ -1507,8 +1670,10 @@ mod tests {
         } else {
             vec![std::env::var("MU8_SHIFT")
                 .map(|s| {
-                    let v: Vec<usize> =
-                        s.split(',').map(|x| x.trim().parse().expect("MU8_SHIFT usize")).collect();
+                    let v: Vec<usize> = s
+                        .split(',')
+                        .map(|x| x.trim().parse().expect("MU8_SHIFT usize"))
+                        .collect();
                     assert_eq!(v.len(), 3);
                     [v[0], v[1], v[2]]
                 })
@@ -1522,95 +1687,108 @@ mod tests {
                 .unwrap_or(0)]
         };
         for &kv in &kvs {
-        for &shift in &shifts {
-        let m = level2_nulls(t, tables, &_es, shift);
-        let ts0: Vec<El> = (0..8)
-            .map(|c| {
-                let e = if c == 7 { zp[kv].clone() } else { zp[k[c]].clone() };
-                t.mul(&m[c], &e)
-            })
-            .collect();
-        // G = H(ts0)^2; const = (H(G)/8)*G; invG.
-        let g = sq_all(t, &hadamard(t, &ts0));
-        let hg = hadamard(t, &g);
-        let const_vec: Vec<El> =
-            (0..8).map(|c| t.mul(&t.mul(&hg[c], &eight_inv), &g[c])).collect();
-        let inv_g: Vec<El> = g.iter().map(|v| t.inv(v)).collect();
-        // 128 eps (mod global sign): eps[0] = +1, eps[1..8] in {+-1}^7.
-        let hts0 = hadamard(t, &ts0);
-        let mut target0s: Vec<Vec<El>> = Vec::with_capacity(128);
-        for mask in 0..128u32 {
-            let w: Vec<El> = (0..8)
-                .map(|c| {
-                    let neg = c > 0 && mask >> (c - 1) & 1 == 1;
-                    if neg { t.neg(&hts0[c]) } else { hts0[c].clone() }
-                })
-                .collect();
-            let u: Vec<El> = {
-                let h = hadamard(t, &w);
-                h.iter().map(|x| t.mul(x, &eight_inv)).collect()
-            };
-            let u2 = sq_all(t, &u);
-            let hu2 = hadamard(t, &u2);
-            let target0: Vec<El> = (0..8).map(|c| t.mul(&u2[c], &hu2[c])).collect();
-            target0s.push(target0);
-        }
-        eprintln!("definitive search: shift={shift:?} kv={kv}, 128 targets precomputed");
-        // P-solve + membership.
-        let mut npass = 0usize;
-        let mut ncand = 0usize;
-        for sign_mask in 0..256u32 {
-            let rhs: Vec<El> = (0..8)
-                .map(|c| {
-                    if sign_mask >> c & 1 == 1 {
-                        t.neg(&const_vec[c])
-                    } else {
-                        const_vec[c].clone()
-                    }
-                })
-                .collect();
-            let hr = hadamard(t, &rhs);
-            let v: Vec<El> =
-                (0..8).map(|c| t.mul(&inv_g[c], &t.mul(&hr[c], &eight_inv))).collect();
-            // all components must be squares (Euler test) for hz0 to exist
-            if !(0..8).all(|c| t.is_square(&v[c])) {
-                continue;
-            }
-            let sqrt_v: Vec<El> = v.iter().map(|x| t.sqrt(x).expect("sqrt of square")).collect();
-            for sgn in 0..256u32 {
-                let hz0: Vec<El> = (0..8)
+            for &shift in &shifts {
+                let m = level2_nulls(t, tables, &_es, shift);
+                let ts0: Vec<El> = (0..8)
                     .map(|c| {
-                        if sgn >> c & 1 == 1 {
-                            t.neg(&sqrt_v[c])
+                        let e = if c == 7 {
+                            zp[kv].clone()
                         } else {
-                            sqrt_v[c].clone()
-                        }
+                            zp[k[c]].clone()
+                        };
+                        t.mul(&m[c], &e)
                     })
                     .collect();
-                ncand += 1;
-                // invert the Zset chain: z0 = H(hz0)/8; Y = H(z0^2);
-                // target0_req = H(Y^2).
-                let z0: Vec<El> = {
-                    let h = hadamard(t, &hz0);
-                    h.iter().map(|x| t.mul(x, &eight_inv)).collect()
-                };
-                let y = hadamard(t, &sq_all(t, &z0));
-                let target0_req = hadamard(t, &sq_all(t, &y));
-                for (ei, target0) in target0s.iter().enumerate() {
-                    if (0..8).all(|c| target0_req[c] == target0[c]) {
-                        npass += 1;
-                        println!(
+                // G = H(ts0)^2; const = (H(G)/8)*G; invG.
+                let g = sq_all(t, &hadamard(t, &ts0));
+                let hg = hadamard(t, &g);
+                let const_vec: Vec<El> = (0..8)
+                    .map(|c| t.mul(&t.mul(&hg[c], &eight_inv), &g[c]))
+                    .collect();
+                let inv_g: Vec<El> = g.iter().map(|v| t.inv(v)).collect();
+                // 128 eps (mod global sign): eps[0] = +1, eps[1..8] in {+-1}^7.
+                let hts0 = hadamard(t, &ts0);
+                let mut target0s: Vec<Vec<El>> = Vec::with_capacity(128);
+                for mask in 0..128u32 {
+                    let w: Vec<El> = (0..8)
+                        .map(|c| {
+                            let neg = c > 0 && mask >> (c - 1) & 1 == 1;
+                            if neg {
+                                t.neg(&hts0[c])
+                            } else {
+                                hts0[c].clone()
+                            }
+                        })
+                        .collect();
+                    let u: Vec<El> = {
+                        let h = hadamard(t, &w);
+                        h.iter().map(|x| t.mul(x, &eight_inv)).collect()
+                    };
+                    let u2 = sq_all(t, &u);
+                    let hu2 = hadamard(t, &u2);
+                    let target0: Vec<El> = (0..8).map(|c| t.mul(&u2[c], &hu2[c])).collect();
+                    target0s.push(target0);
+                }
+                eprintln!("definitive search: shift={shift:?} kv={kv}, 128 targets precomputed");
+                // P-solve + membership.
+                let mut npass = 0usize;
+                let mut ncand = 0usize;
+                for sign_mask in 0..256u32 {
+                    let rhs: Vec<El> = (0..8)
+                        .map(|c| {
+                            if sign_mask >> c & 1 == 1 {
+                                t.neg(&const_vec[c])
+                            } else {
+                                const_vec[c].clone()
+                            }
+                        })
+                        .collect();
+                    let hr = hadamard(t, &rhs);
+                    let v: Vec<El> = (0..8)
+                        .map(|c| t.mul(&inv_g[c], &t.mul(&hr[c], &eight_inv)))
+                        .collect();
+                    // all components must be squares (Euler test) for hz0 to exist
+                    if !(0..8).all(|c| t.is_square(&v[c])) {
+                        continue;
+                    }
+                    let sqrt_v: Vec<El> = v
+                        .iter()
+                        .map(|x| t.sqrt(x).expect("sqrt of square"))
+                        .collect();
+                    for sgn in 0..256u32 {
+                        let hz0: Vec<El> = (0..8)
+                            .map(|c| {
+                                if sgn >> c & 1 == 1 {
+                                    t.neg(&sqrt_v[c])
+                                } else {
+                                    sqrt_v[c].clone()
+                                }
+                            })
+                            .collect();
+                        ncand += 1;
+                        // invert the Zset chain: z0 = H(hz0)/8; Y = H(z0^2);
+                        // target0_req = H(Y^2).
+                        let z0: Vec<El> = {
+                            let h = hadamard(t, &hz0);
+                            h.iter().map(|x| t.mul(x, &eight_inv)).collect()
+                        };
+                        let y = hadamard(t, &sq_all(t, &z0));
+                        let target0_req = hadamard(t, &sq_all(t, &y));
+                        for (ei, target0) in target0s.iter().enumerate() {
+                            if (0..8).all(|c| target0_req[c] == target0[c]) {
+                                npass += 1;
+                                println!(
                             "DEFINITIVE PASS: sign_mask={sign_mask} sgn={sgn} eps_index={ei}"
                         );
+                            }
+                        }
                     }
                 }
-            }
-        }
-        println!(
-            "definitive search: {} candidates, {} passes (shift={shift:?} kv={kv})",
-            ncand, npass
-        );
-        } // shift
+                println!(
+                    "definitive search: {} candidates, {} passes (shift={shift:?} kv={kv})",
+                    ncand, npass
+                );
+            } // shift
         } // kv (convention loop)
     }
 
@@ -1647,37 +1825,67 @@ mod tests {
                     };
                     match even_chars().iter().position(|x| *x == ch) {
                         Some(idx) => tb0.push(cand.vals[idx].clone()),
-                        None => { ok = false; break; }
+                        None => {
+                            ok = false;
+                            break;
+                        }
                     }
                 }
-                if !ok { continue; }
+                if !ok {
+                    continue;
+                }
                 let d = hadamard(t, &tb0);
-                if d.iter().any(|v| t.is_zero(v)) { continue; }
+                if d.iter().any(|v| t.is_zero(v)) {
+                    continue;
+                }
                 let d2 = sq_all(t, &d);
                 let htb0_sq = hadamard(t, &sq_all(t, &tb0));
                 let target: Vec<El> = (0..8)
                     .map(|c| t.mul(&t.mul(&tb0[c], &htb0_sq[c]), &tb0[c]))
                     .collect();
-                let u8: Vec<El> = hadamard(t, &d2).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                let u8: Vec<El> = hadamard(t, &d2)
+                    .iter()
+                    .map(|v| t.mul(v, &eight_inv))
+                    .collect();
                 let d_inv: Vec<El> = d.iter().map(|v| t.inv(v)).collect();
                 for eps in 0..256u32 {
                     let r: Vec<El> = (0..8)
                         .map(|c| {
-                            let s = if eps >> c & 1 == 1 { t.neg(&u8[c]) } else { u8[c].clone() };
+                            let s = if eps >> c & 1 == 1 {
+                                t.neg(&u8[c])
+                            } else {
+                                u8[c].clone()
+                            };
                             t.mul(&s, &d2[c])
                         })
                         .collect();
-                    let u2: Vec<El> = hadamard(t, &r).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                    let u2: Vec<El> = hadamard(t, &r)
+                        .iter()
+                        .map(|v| t.mul(v, &eight_inv))
+                        .collect();
                     let uroots = match u2.iter().map(|v| t.sqrt(v)).collect::<Option<Vec<_>>>() {
                         Some(u) => u,
                         None => continue,
                     };
-                    let w: Vec<El> = uroots.iter().zip(d_inv.iter()).map(|(a, b)| t.mul(a, b)).collect();
+                    let w: Vec<El> = uroots
+                        .iter()
+                        .zip(d_inv.iter())
+                        .map(|(a, b)| t.mul(a, b))
+                        .collect();
                     for us in 0..256u32 {
                         let sw: Vec<El> = (0..8)
-                            .map(|c| if us >> c & 1 == 1 { t.neg(&w[c]) } else { w[c].clone() })
+                            .map(|c| {
+                                if us >> c & 1 == 1 {
+                                    t.neg(&w[c])
+                                } else {
+                                    w[c].clone()
+                                }
+                            })
                             .collect();
-                        let zb: Vec<El> = hadamard(t, &sw).iter().map(|v| t.mul(v, &eight_inv)).collect();
+                        let zb: Vec<El> = hadamard(t, &sw)
+                            .iter()
+                            .map(|v| t.mul(v, &eight_inv))
+                            .collect();
                         let gb = hadamard(t, &sq_all(t, &zb));
                         let lhs = hadamard(t, &sq_all(t, &gb));
                         if proj_eq(t, &lhs, &target) {
@@ -1726,7 +1934,11 @@ mod tests {
         }
         let ts0: Vec<El> = (0..8)
             .map(|c| {
-                let e = if c == 7 { zp[0].clone() } else { zp[k[c]].clone() };
+                let e = if c == 7 {
+                    zp[0].clone()
+                } else {
+                    zp[k[c]].clone()
+                };
                 t.mul(&m[c], &e)
             })
             .collect();
@@ -1846,10 +2058,7 @@ mod tests {
                                 t.mul(&zp[pe], &ts0[c])
                             })
                             .collect();
-                        src_cands.push((
-                            format!("mu8 ({a},{b},{g},{d})*ts0"),
-                            tb,
-                        ));
+                        src_cands.push((format!("mu8 ({a},{b},{g},{d})*ts0"), tb));
                     }
                 }
             }
@@ -1863,7 +2072,10 @@ mod tests {
                     println!("THETA_G PASS [{tname}]: {sname}");
                 }
             }
-            println!("[{tname}]: {np}/{} candidate-source pairs pass", src_cands.len());
+            println!(
+                "[{tname}]: {np}/{} candidate-source pairs pass",
+                src_cands.len()
+            );
         }
     }
 
@@ -1912,7 +2124,11 @@ mod tests {
         let eight_inv = t.inv(&t.from_u64(8));
         let ts0: Vec<El> = (0..8)
             .map(|c| {
-                let e = if c == 7 { zp[0].clone() } else { zp[k[c]].clone() };
+                let e = if c == 7 {
+                    zp[0].clone()
+                } else {
+                    zp[k[c]].clone()
+                };
                 t.mul(&m[c], &e)
             })
             .collect();
@@ -1932,8 +2148,9 @@ mod tests {
             }
         }
         let hg = hadamard(t, &g);
-        let const_vec: Vec<El> =
-            (0..8).map(|c| t.mul(&t.mul(&hg[c], &eight_inv), &g[c])).collect();
+        let const_vec: Vec<El> = (0..8)
+            .map(|c| t.mul(&t.mul(&hg[c], &eight_inv), &g[c]))
+            .collect();
         let inv_g: Vec<El> = g.iter().map(|v| t.inv(v)).collect();
         // 256 target(eps): theta^B(0) = H(eps*sqrtG)/8; target = tb^2 * H(tb^2).
         let mut targets: Vec<Vec<El>> = Vec::with_capacity(256);
@@ -1970,12 +2187,16 @@ mod tests {
                 })
                 .collect();
             let hr = hadamard(t, &rhs);
-            let v: Vec<El> =
-                (0..8).map(|c| t.mul(&inv_g[c], &t.mul(&hr[c], &eight_inv))).collect();
+            let v: Vec<El> = (0..8)
+                .map(|c| t.mul(&inv_g[c], &t.mul(&hr[c], &eight_inv)))
+                .collect();
             if !(0..8).all(|c| t.is_square(&v[c])) {
                 continue;
             }
-            let sqrt_v: Vec<El> = v.iter().map(|x| t.sqrt(x).expect("sqrt of square")).collect();
+            let sqrt_v: Vec<El> = v
+                .iter()
+                .map(|x| t.sqrt(x).expect("sqrt of square"))
+                .collect();
             for sgn in 0..256u32 {
                 let hz0: Vec<El> = (0..8)
                     .map(|c| {
@@ -2003,8 +2224,6 @@ mod tests {
                 }
             }
         }
-        println!(
-            "Remark18 [{tag}]: {ncand} candidates, {npass} passes"
-        );
+        println!("Remark18 [{tag}]: {ncand} candidates, {npass} passes");
     }
 }

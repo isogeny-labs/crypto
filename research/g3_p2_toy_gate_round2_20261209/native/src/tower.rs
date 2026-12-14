@@ -60,7 +60,13 @@ impl Tower {
         };
         base.nonsquare = base.find_nonsquare();
         let (z8, i4) = base.compute_z8();
-        Self { pf: base.pf.clone(), modulus: base.modulus.clone(), z8, i4, nonsquare: base.nonsquare.clone() }
+        Self {
+            pf: base.pf.clone(),
+            modulus: base.modulus.clone(),
+            z8,
+            i4,
+            nonsquare: base.nonsquare.clone(),
+        }
     }
 
     pub fn pf(&self) -> &PrimeField {
@@ -314,10 +320,10 @@ impl Tower {
         let mut c = self.pow_bits(&z, &m);
         let mut t = self.pow_bits(a, &m);
         let mut rp = self.pow_bits(a, &shift_right_1_bits(&self.add_bits(&m, &[1u8]))); // a^{(m+1)/2}
-        // b = 2^{s-1}... standard: b = c^{2^{s-1}}? Let me use the textbook
-        // form: b = t... I'll implement the iterative version:
-        //   while t != 1: find least i, 0 < i < s, with t^{2^i} = 1;
-        //     b = c^{2^{s-i-1}}... (textbook Tonelli-Shanks)
+                                                                                        // b = 2^{s-1}... standard: b = c^{2^{s-1}}? Let me use the textbook
+                                                                                        // form: b = t... I'll implement the iterative version:
+                                                                                        //   while t != 1: find least i, 0 < i < s, with t^{2^i} = 1;
+                                                                                        //     b = c^{2^{s-i-1}}... (textbook Tonelli-Shanks)
         let mut s_cur = s;
         loop {
             if self.eq(&t, &self.one()) {
@@ -486,7 +492,7 @@ fn find_irreducible_deg28(pf: &PrimeField) -> Vec<u64> {
 
 fn irreducible(pf: &PrimeField, f: &[u64]) -> bool {
     let n = f.len() - 1; // 28
-    // x^{p^n} mod f: nested powmods with exponent p.
+                         // x^{p^n} mod f: nested powmods with exponent p.
     let x = vec![0u64, 1];
     let mut xpn = x.clone();
     for _ in 0..n {
@@ -634,7 +640,10 @@ mod tests {
         assert_eq!(t.add(&a, &t.neg(&a)), t.zero());
         // Distributivity spot check.
         let c = t.from_u64(29);
-        assert_eq!(t.mul(&t.add(&a, &b), &c), t.add(&t.mul(&a, &c), &t.mul(&b, &c)));
+        assert_eq!(
+            t.mul(&t.add(&a, &b), &c),
+            t.add(&t.mul(&a, &c), &t.mul(&b, &c))
+        );
     }
 
     #[test]
@@ -707,6 +716,3 @@ mod tests {
         assert!(irreducible(pf, m));
     }
 }
-
-
-

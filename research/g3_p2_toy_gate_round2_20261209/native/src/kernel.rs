@@ -132,7 +132,12 @@ pub fn compute_sigma_l0() -> [usize; 8] {
         .filter(|k| lag_key(&apply_perm(k, &FROB_PERM)) == **k)
         .cloned()
         .collect();
-    assert_eq!(stable.len(), 2, "expected 2 stable keys, got {}", stable.len());
+    assert_eq!(
+        stable.len(),
+        2,
+        "expected 2 stable keys, got {}",
+        stable.len()
+    );
     let mut stable_sorted = stable.clone();
     stable_sorted.sort();
     let l0 = &stable_sorted[0];
@@ -200,7 +205,11 @@ mod tests {
         let base: Vec<Vec<usize>> = L_SUBSETS.iter().map(|s| s.to_vec()).collect();
         let img = apply_perm(&base, &sigma);
         let key = lag_key(&img);
-        assert_eq!(lag_key(&apply_perm(&key, &FROB_PERM)), key, "key not stable");
+        assert_eq!(
+            lag_key(&apply_perm(&key, &FROB_PERM)),
+            key,
+            "key not stable"
+        );
         // Pin the sigma (recomputed 2026-12-09 from L_SUBSETS; deterministic:
         // lexicographically-first sigma mapping the frame to the first stable
         // key in sorted order).
@@ -210,7 +219,12 @@ mod tests {
     #[test]
     fn slot_lagrangian_is_fano_and_isotropic() {
         let v = slot_lagrangian();
-        assert_eq!(v.len(), 8, "Lagrangian must have 8 elements, got {}", v.len());
+        assert_eq!(
+            v.len(),
+            8,
+            "Lagrangian must have 8 elements, got {}",
+            v.len()
+        );
         // Fano closure: symmetric difference of any two nonzero elements is
         // another element (or zero).
         for a in &v {
@@ -248,7 +262,10 @@ mod tests {
         assert_eq!(k.len(), 8, "kernel must have 8 elements, got {}", k.len());
         // Frobenius stability: rho(K) = K, rho = the 7-cycle on {0..6}, 7 fixed.
         let rho = |s: &Vec<usize>| -> Vec<usize> {
-            let mut img: Vec<usize> = s.iter().map(|&i| if i == 7 { 7 } else { (i + 1) % 7 }).collect();
+            let mut img: Vec<usize> = s
+                .iter()
+                .map(|&i| if i == 7 { 7 } else { (i + 1) % 7 })
+                .collect();
             img.sort();
             img
         };
@@ -300,7 +317,11 @@ mod tests {
             a.sort();
             let mut b = comp;
             b.sort();
-            if a <= b { a } else { b }
+            if a <= b {
+                a
+            } else {
+                b
+            }
         };
         let xord = |a: &Vec<usize>, b: &Vec<usize>| a < b;
         let k_canon: Vec<Vec<usize>> = k.iter().map(canon).collect();
@@ -324,7 +345,11 @@ mod tests {
         };
         let same = |a: &Vec<Vec<usize>>, b: &Vec<Vec<usize>>| a == b;
         // enumerate pairings of {0..7}: recursive (pick smallest free, pair it)
-        fn pairings(free: &mut Vec<usize>, acc: &mut Vec<(usize, usize)>, out: &mut Vec<Vec<(usize, usize)>>) {
+        fn pairings(
+            free: &mut Vec<usize>,
+            acc: &mut Vec<(usize, usize)>,
+            out: &mut Vec<Vec<(usize, usize)>>,
+        ) {
             if free.is_empty() {
                 out.push(acc.clone());
                 return;
@@ -359,7 +384,10 @@ mod tests {
             }
         }
         println!("K (canonical even subsets): {:?}", k_canon);
-        println!("pairings of {{0..7}} whose difference kernel == K: {}", hits.len());
+        println!(
+            "pairings of {{0..7}} whose difference kernel == K: {}",
+            hits.len()
+        );
         for h in &hits {
             println!("  pairing {:?}", h);
         }

@@ -162,7 +162,11 @@ pub fn a_axis_subset_set(tables: &ThetaTables) -> Vec<[usize; 4]> {
     }
     assert_eq!(n_id, 8, "expected 8 a=0 diagonal identities");
     let set = set.unwrap();
-    assert_eq!(set.len(), 7, "expected 7 distinct subsets (8 betas - vanishing)");
+    assert_eq!(
+        set.len(),
+        7,
+        "expected 7 distinct subsets (8 betas - vanishing)"
+    );
     set
 }
 
@@ -181,7 +185,11 @@ fn permutations7() -> Vec<[usize; 7]> {
         }
     }
     let mut out = Vec::new();
-    rec(&mut Vec::new(), &mut (0..7).collect::<Vec<usize>>(), &mut out);
+    rec(
+        &mut Vec::new(),
+        &mut (0..7).collect::<Vec<usize>>(),
+        &mut out,
+    );
     out
 }
 
@@ -206,7 +214,11 @@ pub fn solve_correspondence(tables: &ThetaTables) -> Vec<[[usize; 4]; 8]> {
         let mut terms: Vec<Vec<usize>> = p.terms.iter().map(|(_, e)| e.clone()).collect();
         terms.sort();
         if let Some((_, prev)) = stored.iter_mut().find(|(x, _)| *x == ai) {
-            assert_eq!(*prev, terms, "a!=0 diagonal terms depend on b for a={:?}", p.a);
+            assert_eq!(
+                *prev, terms,
+                "a!=0 diagonal terms depend on b for a={:?}",
+                p.a
+            );
         } else {
             stored.push((ai, terms));
         }
@@ -325,7 +337,12 @@ pub fn solve_correspondence(tables: &ThetaTables) -> Vec<[[usize; 4]; 8]> {
 pub fn level2_nulls(t: &Tower, tables: &ThetaTables, es: &[El], shift: [usize; 3]) -> Vec<El> {
     assert_eq!(es.len(), 8);
     let sols = solve_correspondence(tables);
-    assert_eq!(sols.len(), 1, "correspondence not unique: {} solutions", sols.len());
+    assert_eq!(
+        sols.len(),
+        1,
+        "correspondence not unique: {} solutions",
+        sols.len()
+    );
     let corr = &sols[0];
     let s = char_idx(shift);
     let rho: Vec<El> = tables
@@ -406,7 +423,11 @@ mod tests {
                     let got = subset_from_double(pairs, &e).expect("readback");
                     let mut comp: Vec<usize> = (0..8).filter(|i| !aset.contains(i)).collect();
                     comp.sort();
-                    let pick = if aset.as_slice() <= comp.as_slice() { aset } else { [comp[0], comp[1], comp[2], comp[3]] };
+                    let pick = if aset.as_slice() <= comp.as_slice() {
+                        aset
+                    } else {
+                        [comp[0], comp[1], comp[2], comp[3]]
+                    };
                     assert_eq!(got, pick, "roundtrip for {:?}", aset);
                 }
             }
@@ -421,7 +442,12 @@ mod tests {
     fn correspondence_is_unique() {
         let (_t, tables, _es) = ctx();
         let sols = solve_correspondence(tables);
-        assert_eq!(sols.len(), 1, "expected a unique correspondence, got {}", sols.len());
+        assert_eq!(
+            sols.len(),
+            1,
+            "expected a unique correspondence, got {}",
+            sols.len()
+        );
     }
 
     #[test]
@@ -436,10 +462,13 @@ mod tests {
         // es monomials are distinct, roots::thomae_tests); the 8th (derived
         // vanishing char) either collides with one of the 7 (the 36-vs-35
         // collision reading) or with a non-a-axis char - record which.
-        let fourths: Vec<El> = n.iter().map(|v| {
-            let s2 = t.mul(v, v);
-            t.mul(&s2, &s2)
-        }).collect();
+        let fourths: Vec<El> = n
+            .iter()
+            .map(|v| {
+                let s2 = t.mul(v, v);
+                t.mul(&s2, &s2)
+            })
+            .collect();
         let mut distinct: Vec<El> = Vec::new();
         for v in &fourths {
             if !distinct.iter().any(|d| d == v) {

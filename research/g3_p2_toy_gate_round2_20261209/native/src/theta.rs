@@ -22,7 +22,7 @@
 //! table + rho computation is mutually consistent.
 
 use crate::ff::Field;
-use crate::tables::{ThetaTables, formulas_dir, load};
+use crate::tables::{formulas_dir, load, ThetaTables};
 use crate::tower::{El, Tower};
 
 /// Fourth root by double Tonelli-Shanks square root (both exist for
@@ -71,7 +71,12 @@ pub fn theta_squares(t: &Tower, tables: &ThetaTables, es: &[El]) -> Vec<ThetaSqu
             }
             acc = t.add(&acc, &term);
         }
-        out.push(ThetaSquare { a: p.a, b1: p.b1, b2: p.b2, value: acc });
+        out.push(ThetaSquare {
+            a: p.a,
+            b1: p.b1,
+            b2: p.b2,
+            value: acc,
+        });
     }
     out
 }
@@ -129,7 +134,10 @@ mod tests {
                 checked += 1;
             }
         }
-        assert!(checked > 0, "no off-diagonal square checks fired — weak test");
+        assert!(
+            checked > 0,
+            "no off-diagonal square checks fired — weak test"
+        );
         println!("square-identity checks fired: {checked}");
     }
 }
@@ -194,7 +202,10 @@ pub fn load_riemann(rels_json: &crate::json::Json) -> Vec<RiemannRel> {
         }
         let ss = ev[1].nums().expect("signs");
         assert_eq!(ss.len(), 2, "sign arity");
-        out.push(RiemannRel { ks, signs: (ss[0], ss[1]) });
+        out.push(RiemannRel {
+            ks,
+            signs: (ss[0], ss[1]),
+        });
     }
     out
 }
@@ -211,11 +222,7 @@ pub struct ThetaVec {
 /// patterns (first row fixed +1, mirroring `dict(zip(BITS3, (1,) + bits))`)
 /// by the Riemann relations. Returns all passing candidates in the study's
 /// enumeration order (itertools.product((1,-1), repeat=7) lexicographic).
-pub fn individual_thetas(
-    t: &Tower,
-    sq: &[ThetaSquare],
-    rels: &[RiemannRel],
-) -> Vec<ThetaVec> {
+pub fn individual_thetas(t: &Tower, sq: &[ThetaSquare], rels: &[RiemannRel]) -> Vec<ThetaVec> {
     use std::collections::HashMap;
     let chars = even_chars();
     let n = chars.len();
@@ -255,7 +262,11 @@ pub fn individual_thetas(
             if *b == b0 {
                 base[idx] = t0.clone();
             } else {
-                let (lo, hi) = if b0.1 <= b.1 { (b0.1, b.1) } else { (b.1, b0.1) };
+                let (lo, hi) = if b0.1 <= b.1 {
+                    (b0.1, b.1)
+                } else {
+                    (b.1, b0.1)
+                };
                 let p = pmap.get(&(a, lo, hi)).expect("off-diagonal square");
                 base[idx] = t.mul(p, &t.inv(&t0));
             }
@@ -265,7 +276,11 @@ pub fn individual_thetas(
             for b2 in &bs {
                 let i1 = char_index[b1];
                 let i2 = char_index[b2];
-                let (lo, hi) = if b1.1 <= b2.1 { (b1.1, b2.1) } else { (b2.1, b1.1) };
+                let (lo, hi) = if b1.1 <= b2.1 {
+                    (b1.1, b2.1)
+                } else {
+                    (b2.1, b1.1)
+                };
                 let p = &pmap[&(b1.0, lo, hi)];
                 assert_eq!(t.mul(&base[i1], &base[i2]), *p, "same-row product mismatch");
             }
@@ -306,8 +321,16 @@ pub fn individual_thetas(
                 }
                 m[mi] = v;
             }
-            let m1 = if rel.signs.0 == 1 { m[1].clone() } else { t.neg(&m[1]) };
-            let m2 = if rel.signs.1 == 1 { m[2].clone() } else { t.neg(&m[2]) };
+            let m1 = if rel.signs.0 == 1 {
+                m[1].clone()
+            } else {
+                t.neg(&m[1])
+            };
+            let m2 = if rel.signs.1 == 1 {
+                m[2].clone()
+            } else {
+                t.neg(&m[2])
+            };
             let tot = t.add(&m[0], &t.add(&m1, &m2));
             if !t.is_zero(&tot) {
                 ok = false;
@@ -386,8 +409,16 @@ mod individual_tests {
                 }
                 m[mi] = v;
             }
-            let m1 = if rel.signs.0 == 1 { m[1].clone() } else { t.neg(&m[1]) };
-            let m2 = if rel.signs.1 == 1 { m[2].clone() } else { t.neg(&m[2]) };
+            let m1 = if rel.signs.0 == 1 {
+                m[1].clone()
+            } else {
+                t.neg(&m[1])
+            };
+            let m2 = if rel.signs.1 == 1 {
+                m[2].clone()
+            } else {
+                t.neg(&m[2])
+            };
             let tot = t.add(&m[0], &t.add(&m1, &m2));
             assert!(t.is_zero(&tot), "global flip broke a relation");
         }
@@ -423,10 +454,7 @@ impl LabelAction {
                 }
             }
         }
-        (
-            [out[0], out[1], out[2]],
-            [out[3], out[4], out[5]],
-        )
+        ([out[0], out[1], out[2]], [out[3], out[4], out[5]])
     }
 }
 
@@ -477,7 +505,12 @@ pub fn frobenius_label_action(t: &Tower, sq: &[ThetaSquare]) -> Option<LabelActi
         return None;
     }
     let g = found[0].clone();
-    let char_pos: HashMap<Char, usize> = chars.iter().copied().enumerate().map(|(i, c)| (c, i)).collect();
+    let char_pos: HashMap<Char, usize> = chars
+        .iter()
+        .copied()
+        .enumerate()
+        .map(|(i, c)| (c, i))
+        .collect();
     let vec6 = |c: &Char| [c.0[0], c.0[1], c.0[2], c.1[0], c.1[1], c.1[2]];
     let h = vec6(&chars[g[cref]]);
     let mut cols = [[0usize; 6]; 6];
@@ -493,7 +526,11 @@ pub fn frobenius_label_action(t: &Tower, sq: &[ThetaSquare]) -> Option<LabelActi
     let act = LabelAction { g, h, cols };
     // Affinity assert: apply reproduces g on all 36 even characteristics.
     for (i, c) in chars.iter().enumerate() {
-        assert_eq!(act.apply(c), chars[act.g[i]], "label action not affine at {c:?}");
+        assert_eq!(
+            act.apply(c),
+            chars[act.g[i]],
+            "label action not affine at {c:?}"
+        );
     }
     Some(act)
 }
@@ -535,15 +572,31 @@ mod label_tests {
         for c1 in &chars {
             for c2 in &chars {
                 let sum = (
-                    [(c1.0[0] + c2.0[0]) % 2, (c1.0[1] + c2.0[1]) % 2, (c1.0[2] + c2.0[2]) % 2],
-                    [(c1.1[0] + c2.1[0]) % 2, (c1.1[1] + c2.1[1]) % 2, (c1.1[2] + c2.1[2]) % 2],
+                    [
+                        (c1.0[0] + c2.0[0]) % 2,
+                        (c1.0[1] + c2.0[1]) % 2,
+                        (c1.0[2] + c2.0[2]) % 2,
+                    ],
+                    [
+                        (c1.1[0] + c2.1[0]) % 2,
+                        (c1.1[1] + c2.1[1]) % 2,
+                        (c1.1[2] + c2.1[2]) % 2,
+                    ],
                 );
                 let a1 = act.apply(c1);
                 let a2 = act.apply(c2);
                 let lhs = act.apply(&sum);
                 let rhs = (
-                    [(a1.0[0] + a2.0[0] + azc.0[0]) % 2, (a1.0[1] + a2.0[1] + azc.0[1]) % 2, (a1.0[2] + a2.0[2] + azc.0[2]) % 2],
-                    [(a1.1[0] + a2.1[0] + azc.1[0]) % 2, (a1.1[1] + a2.1[1] + azc.1[1]) % 2, (a1.1[2] + a2.1[2] + azc.1[2]) % 2],
+                    [
+                        (a1.0[0] + a2.0[0] + azc.0[0]) % 2,
+                        (a1.0[1] + a2.0[1] + azc.0[1]) % 2,
+                        (a1.0[2] + a2.0[2] + azc.0[2]) % 2,
+                    ],
+                    [
+                        (a1.1[0] + a2.1[0] + azc.1[0]) % 2,
+                        (a1.1[1] + a2.1[1] + azc.1[1]) % 2,
+                        (a1.1[2] + a2.1[2] + azc.1[2]) % 2,
+                    ],
                 );
                 assert_eq!(lhs, rhs, "not F_2-affine");
             }
@@ -650,6 +703,9 @@ mod thomae_probe {
         //    via its own branch data (roots.rs raw_u_values), not to B.
         assert_eq!(zeros, 0, "B unexpectedly has a vanishing even theta");
         assert_eq!(distinct.len(), 36, "B theta^4 values not all distinct");
-        assert!(!matched, "B theta unexpectedly sits on the es Thomae monomials");
+        assert!(
+            !matched,
+            "B theta unexpectedly sits on the es Thomae monomials"
+        );
     }
 }

@@ -169,7 +169,14 @@ impl JXModel {
             // Rank-deficient or wrong: report 0 and let the test fail loudly.
             0
         };
-        JXModel { qd, split_lines, gens, u_mat: u, diag, index }
+        JXModel {
+            qd,
+            split_lines,
+            gens,
+            u_mat: u,
+            diag,
+            index,
+        }
     }
 
     /// Coset membership (i128 accumulation; SNF transform entries grow).
@@ -198,7 +205,12 @@ impl JXModel {
     /// Jac(X)(F_47): the difference is projected to the Div^0 basis (first 40
     /// coordinates; the e_40 component is implicit).
     pub fn eq(&self, a: &[i64], b: &[i64]) -> bool {
-        let d: Vec<i64> = a.iter().zip(b).map(|(x, y)| x - y).take(self.u_mat[0].len()).collect();
+        let d: Vec<i64> = a
+            .iter()
+            .zip(b)
+            .map(|(x, y)| x - y)
+            .take(self.u_mat[0].len())
+            .collect();
         self.contains(&d)
     }
 
@@ -308,7 +320,11 @@ mod tests {
         // Additive: (a-b) + (b-c) = a-c.
         let c = &m.split_lines[2].1;
         let e: Vec<i64> = a.iter().zip(c).map(|(x, y)| x - y).collect();
-        let sum: Vec<i64> = d0.iter().zip(b.iter().zip(c)).map(|(x, (y, z))| x + y - z).collect();
+        let sum: Vec<i64> = d0
+            .iter()
+            .zip(b.iter().zip(c))
+            .map(|(x, (y, z))| x + y - z)
+            .collect();
         assert!(m.eq(&sum, &e));
     }
 }

@@ -256,7 +256,11 @@ mod tests {
         let mut sorted = roots.clone();
         sorted.sort();
         let n_uniq: Vec<&El> = sorted.iter().collect();
-        assert_eq!(n_uniq.windows(2).filter(|w| w[0] != w[1]).count(), 6, "roots not distinct");
+        assert_eq!(
+            n_uniq.windows(2).filter(|w| w[0] != w[1]).count(),
+            6,
+            "roots not distinct"
+        );
     }
 
     #[test]
@@ -280,7 +284,6 @@ mod tests {
         assert_eq!(back, *r0, "Frobenius^7 != identity on the root");
     }
 }
-
 
 /// The 7 roots in Frobenius orbit order: r_0, r_0^p, r_0^{p^2}, ...,
 /// r_0^{p^6} (f irreducible: one orbit). Matches the study's `orbit`
@@ -363,7 +366,12 @@ mod es_tests {
             assert!(t.is_zero(&acc), "es[{i}]: f(x) != 0");
         }
         // The 7 nonzero es values are distinct.
-        let mut nz: Vec<El> = es.iter().enumerate().filter(|(i, _)| *i != 5).map(|(_, e)| e.clone()).collect();
+        let mut nz: Vec<El> = es
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i != 5)
+            .map(|(_, e)| e.clone())
+            .collect();
         nz.sort();
         let uniq = nz.windows(2).filter(|w| w[0] != w[1]).count();
         assert_eq!(uniq, 6, "nonzero es values not distinct");
@@ -509,14 +517,25 @@ mod thomae_tests {
         }
         // Infinity is fixed; the finite values form a single 7-cycle agreeing
         // with the kernel's Weierstrass-index Frobenius.
-        assert_eq!(sigma[7], 7, "Frobenius does not fix the infinity branch value");
+        assert_eq!(
+            sigma[7], 7,
+            "Frobenius does not fix the infinity branch value"
+        );
         let mut orbit = vec![0usize];
         let mut cur = sigma[0];
         while cur != 0 {
             orbit.push(cur);
             cur = sigma[cur];
         }
-        assert_eq!(orbit.len(), 7, "finite branch values are not a single 7-cycle");
-        assert_eq!(sigma, crate::kernel::FROB_PERM, "Frobenius orbit != kernel FROB_PERM");
+        assert_eq!(
+            orbit.len(),
+            7,
+            "finite branch values are not a single 7-cycle"
+        );
+        assert_eq!(
+            sigma,
+            crate::kernel::FROB_PERM,
+            "Frobenius orbit != kernel FROB_PERM"
+        );
     }
 }
