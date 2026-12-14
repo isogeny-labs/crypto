@@ -1,0 +1,37 @@
+group C1 order 1 automorphisms 1 alphabet orbits 1 rows 0 gaps 0
+group C2 order 2 automorphisms 1 alphabet orbits 2 rows 0 gaps 0
+group C3 order 3 automorphisms 2 alphabet orbits 3 rows 36 gaps 0
+group C4 order 4 automorphisms 2 alphabet orbits 5 rows 317 gaps 0
+group C2C2 order 4 automorphisms 6 alphabet orbits 4 rows 295 gaps 0
+group C5 order 5 automorphisms 4 alphabet orbits 5 rows 1946 gaps 0
+group C6 order 6 automorphisms 2 alphabet orbits 12 rows 14936 gaps 0
+  length 3 letters 0 1 2 3 4 sums 6,0 ranks 4,5 orbit 42
+group C7 order 7 automorphisms 6 alphabet orbits 9 rows 79650 gaps 42
+group C8 order 8 automorphisms 4 alphabet orbits 23 rows 619897 gaps 0
+  length 4 letters 1 2 3 4 sums 1,2 ranks 3,4 orbit 64
+group C2C4 order 8 automorphisms 8 alphabet orbits 21 rows 607620 gaps 64
+group C2C2C2 order 8 automorphisms 168 alphabet orbits 9 rows 493194 gaps 0
+group C3C3 order 9 automorphisms 48 alphabet orbits 13 rows 12826 gaps 0
+group C2C6 order 12 automorphisms 12 alphabet orbits 86 rows 5650498 gaps 0
+group C2C2C2C2 order 16 automorphisms 20160 alphabet orbits 31 rows 100247 gaps 0
+triple 7 ranks 4,5 rows 5
+triple 9 ranks 6,5 rows 6
+triple 10 ranks 5,6 rows 6
+triple 11 ranks 6,7 rows 8
+triple 12 ranks 4,5 rows 5
+triple 13 ranks 4,5 rows 5
+triple 14 ranks 5,4 rows 5
+triple 15 ranks 5,4 rows 5
+triple 44 ranks 7,6 rows 7
+triple 224 ranks 6,7 rows 7
+triple 28 ranks 5,6 rows 6
+triple 36 ranks 4,5 rows 5
+triple 55 ranks 5,6 rows 6
+triple 333 ranks 5,4 rows 5
+triple 226 ranks 5,6 rows 6
+triple 22222 ranks 5,6 rows 6
+triple 16 ranks 4,5 rows 5
+order alphabet_lengths expanded word_ties profile_ties
+9 1024 1020 13136 11488
+12 18432 16983 207747 98247
+16 98304 98301 3652830 3650910
