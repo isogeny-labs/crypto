@@ -7,3 +7,6 @@ c 80464 of 163105 lemmas in core using 3966091 resolution steps
 B=30 fixed-target solve=9s s UNSATISFIABLE
 c 34803 of 58950 clauses in core                            
 c 106838 of 276078 lemmas in core using 6396454 resolution steps
+B=40 fixed-target solve=17s s UNSATISFIABLE
+c 40020 of 63126 clauses in core                            
+c 163381 of 479861 lemmas in core using 12307746 resolution steps
