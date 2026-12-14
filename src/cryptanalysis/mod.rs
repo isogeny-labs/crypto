@@ -450,6 +450,7 @@ pub mod semaev_leading_form;
 pub mod semaev_linear;
 pub mod semaev_prime_poly;
 pub mod g33_tranche3_desk;
+pub mod g33_u3_uniformity;
 pub mod semaev_projection;
 pub mod semaev_s3_cost;
 pub mod semaev_sat;
