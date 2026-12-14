@@ -1,0 +1,13 @@
+{
+  "applied": [],
+  "created": "2026-12-14T01:32:46Z",
+  "evidence": [
+    "research/prime_pdp_six_leads_20261214/README.md"
+  ],
+  "kind": "outcome",
+  "note": "8 of 17 preregistered predictions held; three of the four hypotheses that were mine are refuted, one of them a priori by a reviewer's counting bound; L2 (negation invariance) is the surviving positive and is a proof",
+  "result": "partial",
+  "schema": "crypto.lesson/v1",
+  "scope": "research",
+  "task": "six-lead wave on the prime-field PDP census and certification lane, all six pursued in parallel"
+}

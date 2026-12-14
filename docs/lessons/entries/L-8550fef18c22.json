@@ -1,0 +1,15 @@
+{
+  "action": "first derive the counting bound the predicate itself imposes; if the bound's exponent contradicts the fit, the fit is a finite-size artefact and the law is impossible, not merely unsupported",
+  "created": "2026-12-14T01:32:46Z",
+  "evidence": [
+    "research/prime_pdp_six_leads_20261214/README.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "*"
+  ],
+  "trigger": "about to claim an asymptotic law from a power-law fit to measured points",
+  "why": "a two-point fit gave a fourth-root boundary law that matched a design rule; a panel refuted it empirically and a reviewer's counting argument then ruled it out a priori for that predicate, which was the stronger answer"
+}

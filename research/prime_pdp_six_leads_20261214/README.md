@@ -20,6 +20,12 @@ the idea out a priori. The surviving positive is a proof, not a measurement.**
 | L5 core reuse | 1 of 2 | holds as a descriptive figure; its control weakens the reading |
 | L6 the quotient curve | 1 of 2 | the frame lane's isogeny advantage does not carry over |
 
+![the six leads](six_leads.svg)
+
+Left: every panel curve's boundary against the prime, with the panel medians, the counting bound, the
+post hoc coverage model and the refuted fourth-root reading. Middle: the controlled proof-complexity
+ladder. Right: the L4 comparison, measured against the band each prediction demanded.
+
 ## L1: the boundary width is not a fourth-root law, and could not have been
 
 Item C measured the census boundary at 57 for one curve at p = 4093, and the lane's note gives 40 at

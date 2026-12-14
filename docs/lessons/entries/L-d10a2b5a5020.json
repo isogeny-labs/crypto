@@ -1,0 +1,15 @@
+{
+  "action": "fix a single instance that qualifies at every value and scan that; otherwise the parameter is confounded with the instance and apparent non-monotonicity may be the instance changing",
+  "created": "2026-12-14T01:32:46Z",
+  "evidence": [
+    "research/prime_pdp_six_leads_20261214/README.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "*"
+  ],
+  "trigger": "measuring how a quantity scales with one parameter by taking the first qualifying instance at each parameter value",
+  "why": "the L3 proof-complexity ladder took the first non-decomposable target at each width, the target changed along the ladder, and the controlled rerun on one fixed target moved the ratio prediction from failed to held"
+}
