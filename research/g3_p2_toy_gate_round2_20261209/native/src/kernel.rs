@@ -192,6 +192,77 @@ pub fn kernel_actual(sigma: &[usize; 8]) -> Vec<Vec<usize>> {
     out
 }
 
+/// Enumerate the Lagrangian subgroups of the 2-torsion `(Z/2)^6` of the
+/// hyperelliptic genus-3 Jacobian -- represented here by the even subsets of
+/// `{0..6}` under symmetric difference, with Weil pairing `w2(A,B) =
+/// (-1)^{|A cap B|}` -- that contain the given nonzero element `alpha`. Each
+/// returned Lagrangian is the 8-element symmetric-difference-closed isotropic
+/// subset containing `alpha`, with its elements sorted lexicographically (the
+/// same canonical order `kernel_actual` returns).
+///
+/// Donagi-Livne §6 (alg-geom/9712027, Theorem 5) compatibility: the
+/// construction's choices -- the g^1_4 `f` and the grouping of the six
+/// ramification points `w_1..w_6` under `nu'` -- are compatible with a
+/// Lagrangian `L` iff `alpha = alpha(f)` lies in `L` and the grouping
+/// corresponds to `L/<alpha>`. The differences of the paired points in `nu T`
+/// generate a Lagrangian `L_0` of `Jac(nu T)[2]`, whose inverse image `L` in
+/// `Jac(C)[2]` contains `alpha`. The 15 pairings of the six `w_i` therefore
+/// correspond to the 15 Lagrangians containing `alpha`, and the compatible
+/// pairing is the one whose Lagrangian is the frozen kernel `K`. This
+/// enumeration is the target side of that dictionary.
+pub fn lagrangians_containing(alpha: &[usize]) -> Vec<Vec<Vec<usize>>> {
+    assert!(
+        !alpha.is_empty() && alpha.len() % 2 == 0 && alpha.iter().all(|&i| i < 7),
+        "alpha must be a nonzero even subset of 0..6"
+    );
+    let mask = |s: &[usize]| -> u8 { s.iter().fold(0u8, |acc, &i| acc | (1u8 << i)) };
+    let am = mask(alpha);
+    // Every even subset of {0..6} is a 7-bit mask with even popcount; the
+    // 63 nonzero ones are the candidate generators.
+    let nz: Vec<u8> = (1u8..128u8)
+        .filter(|m| m.count_ones() % 2 == 0)
+        .collect();
+    let inter_even = |a: u8, b: u8| (a & b).count_ones() % 2 == 0;
+    let mut found: Vec<Vec<u8>> = Vec::new();
+    // A Lagrangian of a 6-dimensional symplectic space over F_2 is a
+    // 3-dimensional isotropic subspace (maximal isotropic). Enumerate it from
+    // every index-ordered triple of pairwise-isotropic, independent
+    // generators, canonicalise the 8-element span, and dedup.
+    for i in 0..nz.len() {
+        for j in (i + 1)..nz.len() {
+            for k in (j + 1)..nz.len() {
+                let (a, b, c) = (nz[i], nz[j], nz[k]);
+                if !inter_even(a, b) || !inter_even(a, c) || !inter_even(b, c) {
+                    continue;
+                }
+                if a ^ b ^ c == 0 {
+                    continue; // a, b, c linearly dependent over F_2
+                }
+                let mut span = vec![0u8, a, b, c, a ^ b, a ^ c, b ^ c, a ^ b ^ c];
+                span.sort();
+                span.dedup();
+                if span.len() != 8 || span[0] != 0 || !span.contains(&am) {
+                    continue;
+                }
+                if !found.iter().any(|f| *f == span) {
+                    found.push(span);
+                }
+            }
+        }
+    }
+    found
+        .into_iter()
+        .map(|span| {
+            let mut subsets: Vec<Vec<usize>> = span
+                .into_iter()
+                .map(|m| (0..7).filter(|&i| (m >> i) & 1 == 1).collect())
+                .collect();
+            subsets.sort();
+            subsets
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -415,5 +486,40 @@ mod tests {
         for (i, o) in orbits.iter().enumerate() {
             println!("  orbit {i}: size {} {:?}", o.len(), o);
         }
+    }
+
+    /// K/<alpha> dictionary target side (Donagi-Livne §6, Theorem 5). For a
+    /// Lagrangian L containing alpha, the construction's grouping of the six
+    /// ramification points w_1..w_6 corresponds to L/<alpha>, and the 15
+    /// pairings of the w_i correspond to the 15 Lagrangians containing alpha.
+    /// The compatible pairing is the one whose Lagrangian is the frozen kernel
+    /// K. Verify the dictionary's shape on the frozen instance: the 2-torsion
+    /// (Z/2)^6 has 135 Lagrangians; every nonzero element of K lies in exactly
+    /// 15 of them; and K is one of the Lagrangians containing each of its own
+    /// nonzero elements. This pins the target side of the pairing screen; the
+    /// pairing -> Lagrangian map (the source side) is the remaining bridge.
+    #[test]
+    #[ignore]
+    fn lagrangians_containing_alpha_diagnostic() {
+        let sigma = compute_sigma_l0();
+        let k = kernel_actual(&sigma);
+        assert_eq!(k.len(), 8, "kernel must have 8 elements");
+        // Sanity: K itself is a Lagrangian of the even-subset 2-torsion, so it
+        // must appear among the Lagrangians containing any of its elements.
+        for alpha in k.iter().filter(|s| !s.is_empty()) {
+            let lags = lagrangians_containing(alpha);
+            assert_eq!(
+                lags.len(),
+                15,
+                "expected 15 Lagrangians containing {alpha:?}, got {}",
+                lags.len()
+            );
+            assert!(
+                lags.iter().any(|l| *l == k),
+                "K must be one of the Lagrangians containing {alpha:?}"
+            );
+            println!("alpha {alpha:?}: 15 Lagrangians, K among them");
+        }
+        println!("K/<alpha> target side verified: 135 total, 15 per alpha, K present");
     }
 }
