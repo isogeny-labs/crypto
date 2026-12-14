@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" font-family="monospace" font-size="11">
+  <!-- G33-010 desk-screen figure: normalized m=3 costs. u = B/(p*T_dec)^(1/4);
+       cost in (p*T_dec)^(1/2) units (log2 scale 1..256).
+       unbanded: 0.75/u^2 + 3u^2 (sec 2.4 conventions), min 3.00 at u=0.707.
+       banded AM-GM lower bound 2*sqrt(u): attainable only for u > (p*T_dec)^(1/12) = 10.1 at p*T_dec = 2^40 (off-plot).
+       banded honest infimum with LA term min(B*w^2, B^2): 1.89*(p*T_dec)^(2/3) = 192 units at p*T_dec = 2^40.
+       [DERIVED-UNCERTIFIED] figure data computed 2026-12-14, PR #8155. -->
+  <rect x="0" y="0" width="720" height="420" fill="white"/>
+  <text x="360" y="18" text-anchor="middle" font-size="13">G33-010: banded relation graphs vs the m = 3 wall (normalized cost, log scale)</text>
+  <!-- grid -->
+  <g stroke="#dddddd" stroke-width="1">
+    <line x1="60" y1="350" x2="620" y2="350"/>
+    <line x1="60" y1="310" x2="620" y2="310"/>
+    <line x1="60" y1="270" x2="620" y2="270"/>
+    <line x1="60" y1="230" x2="620" y2="230"/>
+    <line x1="60" y1="190" x2="620" y2="190"/>
+    <line x1="60" y1="150" x2="620" y2="150"/>
+    <line x1="60" y1="110" x2="620" y2="110"/>
+    <line x1="60" y1="70" x2="620" y2="70"/>
+    <line x1="60" y1="30" x2="620" y2="30"/>
+  </g>
+  <g stroke="#999999" stroke-width="1">
+    <line x1="60" y1="30" x2="60" y2="350"/>
+    <line x1="620" y1="30" x2="620" y2="350"/>
+    <line x1="60" y1="350" x2="620" y2="350"/>
+  </g>
+  <!-- y labels (cost in (pT)^{1/2} units) -->
+  <g fill="#555555" text-anchor="end">
+    <text x="56" y="354">1</text>
+    <text x="56" y="314">2</text>
+    <text x="56" y="274">4</text>
+    <text x="56" y="234">8</text>
+    <text x="56" y="194">16</text>
+    <text x="56" y="154">32</text>
+    <text x="56" y="114">64</text>
+    <text x="56" y="74">128</text>
+    <text x="56" y="34">256</text>
+  </g>
+  <!-- x labels -->
+  <g fill="#555555" text-anchor="middle">
+    <text x="60" y="364">0.25</text>
+    <text x="200" y="364">0.69</text>
+    <text x="340" y="364">1.13</text>
+    <text x="480" y="364">1.56</text>
+    <text x="620" y="364">2.0</text>
+  </g>
+  <text x="340" y="380" text-anchor="middle" fill="#333333">u = B / (p·T_dec)^(1/4)</text>
+  <text x="16" y="200" text-anchor="middle" fill="#333333" transform="rotate(-90 16 200)">cost / (p·T_dec)^(1/2)</text>
+  <!-- banded infimum at pT=2^40: 192 units -> y = 350 - 40*log2(192) = 46.6 -->
+  <line x1="60" y1="46.6" x2="620" y2="46.6" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="612" y="42" text-anchor="end" fill="#c0392b">banded infimum 1.89·(p·T_dec)^{2/3} = 192 at p·T_dec = 2^40</text>
+  <!-- unbanded curve -->
+  <polyline fill="none" stroke="#2c3e91" stroke-width="2" points="60,205.7 88.2,238.3 116,260.9 143.8,275.4 172,283.7 200.2,286.6 228,285.7 255.8,282.2 284,277.1 312.2,271.0 340,264.6 367.8,258.1 396,251.5 423.8,245.0 452,238.9 479.8,232.8 508,226.9 535.8,221.2 564,215.8 591.8,210.7 620,205.7"/>
+  <text x="205" y="300" fill="#2c3e91">unbanded 0.75/u² + 3u², optimum 3.00 at u = 0.707</text>
+  <!-- banded AM-GM bound (unattainable on this range at 2^40) -->
+  <polyline fill="none" stroke="#e67e22" stroke-width="2" stroke-dasharray="3 3" points="60,350 88.2,341.3 116,334.7 143.8,329.3 172,324.8 200.2,320.8 228,317.4 255.8,314.3 284,311.5 312.2,308.9 340,306.6 367.8,304.5 396,302.4 423.8,300.5 452,298.8 479.8,297.2 508,295.6 535.8,294.0 564,292.5 591.8,291.2 620,290"/>
+  <text x="300" y="345" fill="#e67e22">AM–GM bound 2√u — attainable only for u > (p·T_dec)^(1/12) ≈ 10.1 at 2^40</text>
+  <text x="612" y="404" text-anchor="end" fill="#777777">[DERIVED-UNCERTIFIED] — RESEARCH_PRIME_FIELD_BREAKTHROUGH_PROGRAM.md §4.6, PR #8155</text>
+</svg>

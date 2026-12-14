@@ -336,8 +336,8 @@ impl Base {
                 xs_all.dedup();
                 Base { arm, xs_all, size }
             }
-            _ => {
-                // x-threshold bases: grow the box until the size matches
+            BaseArm::Window => {
+                // x-threshold base: grow the box until the size matches
                 let mut xs_all = Vec::new();
                 let mut size = 0u64;
                 let mut box_v = 0u64;
@@ -349,6 +349,34 @@ impl Base {
                     }
                     box_v += 1;
                 }
+                Base { arm, xs_all, size }
+            }
+            _ => {
+                // pullback bases: {x : g(x) <= box}, g = x² (c = 0) or
+                // x² + c — built by sorting the p values of g and taking the
+                // prefix whose group-element count matches the density.
+                let f = curve.f;
+                let c = match arm {
+                    BaseArm::PullbackSquarePlusC => FROZEN_PULLBACK_C % f.p,
+                    _ => 0,
+                };
+                let mut pairs: Vec<(u64, u64)> = Vec::with_capacity(f.p as usize);
+                for x in 0..f.p {
+                    pairs.push((f.add(f.mul(x, x), c), x));
+                }
+                pairs.sort_unstable();
+                let mut xs_all = Vec::new();
+                let mut size = 0u64;
+                for &(_gx, x) in &pairs {
+                    if size >= target {
+                        break;
+                    }
+                    if legendre(f, curve.rhs(x)) == Some(true) {
+                        xs_all.push(x);
+                        size += 2;
+                    }
+                }
+                xs_all.sort_unstable();
                 Base { arm, xs_all, size }
             }
         }

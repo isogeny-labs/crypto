@@ -435,7 +435,7 @@ run is cited):
   `w ≥ √B` banding buys nothing over Wiedemann and the cost degenerates to
   the §2.4 unbanded one), the banded infimum is `≈ 1.89·(p·T_dec)^{2/3}`
   against the unbanded `≈ 3·(p·T_dec)^{1/2}` — worse by
-  `0.63·(p·T_dec)^{1/6}` for every `p·T_dec > 22` (≈ 74× at
+  `0.63·(p·T_dec)^{1/6}` for every `p·T_dec > 16` (≈ 64× at
   `p·T_dec = 2^40`). No graph-locality escape.
 - **G33-011, multi-curve CRT-Semaev.** A composite modulus `M = ∏_{j≤k} p_j`
   with an unknown factor `p_j ≈ M^{1/k}` carries Coppersmith reach
