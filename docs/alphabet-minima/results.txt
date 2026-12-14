@@ -1,0 +1,73 @@
+k 6 group 3 sets 0 gaps 0
+k 6 group 3 3 sets 20 gaps 0
+k 6 group 3 3 3 sets 253 gaps 0
+k 6 group 3 3 3 3 sets 76 gaps 0
+k 6 group 3 3 3 3 3 sets 1 gaps 0
+k 7 group 3 sets 0 gaps 0
+k 7 group 3 3 sets 15 gaps 0
+k 7 group 3 3 3 sets 1771 gaps 0
+k 7 group 3 3 3 3 sets 2850 gaps 0
+k 7 group 3 3 3 3 3 sets 237 gaps 0
+k 7 group 3 3 3 3 3 3 sets 1 gaps 0
+k 6 group 5 sets 0 gaps 0
+k 6 group 5 5 sets 1540 gaps 0
+k 6 group 5 5 5 sets 7260 gaps 0
+k 6 group 5 5 5 5 sets 620 gaps 0
+k 6 group 5 5 5 5 5 sets 1 gaps 0
+k 6 group 11 sets 126 gaps 0
+k 6 group 11 11 sets 266916 gaps 0
+k 6 group 11 11 11 sets 879801 gaps 0
+k 6 group 11 11 11 11 sets 14636 gaps 0
+k 6 group 11 11 11 11 11 sets 1 gaps 0
+k 6 group 3 2 sets 3 gaps 0
+k 6 group 3 2 2 sets 756 gaps 0
+k 6 group 3 2 2 2 sets 5130 gaps 0
+k 6 group 3 2 2 2 2 sets 3483 gaps 0
+k 6 group 3 2 2 2 2 2 sets 243 gaps 0
+k 6 group 4 sets 0 gaps 0
+k 6 group 4 2 sets 20 gaps 0
+k 6 group 4 4 sets 286 gaps 0
+k 6 group 4 2 2 sets 264 gaps 0
+k 6 group 4 4 2 sets 1512 gaps 0
+k 6 group 4 4 4 sets 1770 gaps 0
+k 6 group 4 2 2 2 sets 216 gaps 0
+k 6 group 4 4 2 2 sets 944 gaps 0
+k 6 group 4 4 4 2 sets 984 gaps 0
+k 6 group 4 4 4 4 sets 251 gaps 0
+k 6 group 4 2 2 2 2 sets 16 gaps 0
+k 6 group 4 4 2 2 2 sets 64 gaps 0
+k 6 group 4 4 4 2 2 sets 64 gaps 0
+k 6 group 4 4 4 4 2 sets 16 gaps 0
+k 6 group 4 4 4 4 4 sets 1 gaps 0
+k 7 group 4 sets 0 gaps 0
+k 7 group 4 2 sets 10 gaps 0
+k 7 group 4 2 2 sets 880 gaps 0
+k 8 group 4 sets 0 gaps 0
+k 8 group 4 2 sets 2 gaps 0
+k 8 group 4 2 2 sets 1980 gaps 0
+3 elementary k 6 spaces 2664 distinct 942 comparisons 5725
+3 elementary k 7 spaces 56632 distinct 24144 comparisons 460915
+5 elementary k 6 spaces 42176 distinct 29444 comparisons 80655
+11 elementary k 6 spaces 3961832 distinct 3694550 comparisons 328425
+binary-times-C3 k 6 spaces 45628 distinct 18814 comparisons 102600
+exponent-dividing-4 k 6 spaces 55989 distinct 34536 comparisons 154305
+C4xC2xC2 k 7 spaces 5005 distinct 5005 comparisons 56329
+C4xC2xC2 k 8 spaces 6435 distinct 6435 comparisons 80996
+7 5 letters 2,2,1 ranks 4,5
+9 6 letters 2,4,0 ranks 6,5
+10 6 letters 2,3,1 ranks 5,6
+11 7 letters 4,3,1 ranks 6,7
+12 6 letters 1,4,0 ranks 4,5
+13 6 letters 2,2,1 ranks 4,5
+14 5 letters 2,2,1 ranks 5,4
+15 6 letters 2,3,0 ranks 5,4
+44 7 letters 2,4,1 ranks 7,6
+224 9 letters 7,0,0 ranks 6,7
+36 6 letters 2,3,0 ranks 4,5
+55 7 letters 4,2,0 ranks 5,6
+333 8 letters 2,3,0 ranks 5,4
+226 7 letters 1,4,1 ranks 5,6
+22222 11 letters 6,0,0 ranks 5,6
+16 6 letters 2,2,1 ranks 4,5
+82 6 letters 1,4,0 ranks 4,5
+4222 7 letters 1,4,1 ranks 5,6
