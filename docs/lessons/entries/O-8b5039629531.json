@@ -1,0 +1,13 @@
+{
+  "applied": [],
+  "created": "2026-12-13T23:46:39Z",
+  "evidence": [
+    "research/prime_pdp_native_certification_20261213/validator-report.md"
+  ],
+  "kind": "outcome",
+  "note": "nine errata: boundary corrected to B=57 and both cells certified there, two overclaims withdrawn, the encoder's general over-constraint documented with its empty affected set on this fixture, hashes and the toy artefact added",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "research",
+  "task": "apply the independent validator's errata to the native PDP certification study"
+}

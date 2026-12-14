@@ -1,0 +1,15 @@
+{
+  "action": "update the freeze record in the same commit with both hash sets and say which arms ran on which code; an undisclosed post-freeze append makes a later reviewer pin the wrong blobs as frozen",
+  "created": "2026-12-14T02:09:10Z",
+  "evidence": [
+    "research/prime_pdp_six_leads_20261214/validator-report.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "*"
+  ],
+  "trigger": "appending a new code path to an instrument after its freeze record is written, even for one arm",
+  "why": "the six-lead wave appended its L4 encoder after the freeze without disclosure, and the repository owner's review then cited the post-freeze blobs as the frozen ones"
+}

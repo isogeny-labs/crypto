@@ -1,0 +1,15 @@
+{
+  "action": "measure the overlap of the inputs themselves as the control and report the ratio; a high overlap of outputs can be entirely inherited from the inputs",
+  "created": "2026-12-14T01:32:46Z",
+  "evidence": [
+    "research/prime_pdp_six_leads_20261214/README.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "validator"
+  ],
+  "trigger": "reporting an overlap or similarity between artefacts derived from near-identical inputs",
+  "why": "proof cores across six targets overlapped 0.935, comfortably past the band, but the formulas were 0.998 identical, so the cores were in fact slightly less shared than their inputs"
+}

@@ -1,0 +1,17 @@
+{
+  "applied": [
+    "L-77b44d3fe205",
+    "L-1e09e78e395f",
+    "L-5b0291c61e8e"
+  ],
+  "created": "2026-12-13T23:10:28Z",
+  "evidence": [
+    "research/prime_pdp_native_certification_20261213/README.md"
+  ],
+  "kind": "outcome",
+  "note": "native in-repo chain certifies the pinned p=4093 fixture to its census boundary B=55; the published B=20 cell decides in 5.4 s against 3195 s; P3 and P5 failed as frozen",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "research",
+  "task": "Item C of the prime-field PDP closure program: push UNSAT certification above the bit-blast wall"
+}

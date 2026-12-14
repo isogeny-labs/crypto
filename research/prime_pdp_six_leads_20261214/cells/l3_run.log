@@ -1,0 +1,24 @@
+B=10 target=2 1758 solve=0s s UNSATISFIABLE
+c 24853 of 48510 clauses in core                            
+c 18707 of 45027 lemmas in core using 447417 resolution steps
+c 0 RAT lemmas in core; 1453 redundant literals in core lemmas
+B=20 target=5 1985 solve=1s s UNSATISFIABLE
+c 26879 of 53730 clauses in core                            
+c 37133 of 82735 lemmas in core using 1283247 resolution steps
+c 0 RAT lemmas in core; 2903 redundant literals in core lemmas
+B=30 target=5 1985 solve=3s s UNSATISFIABLE
+c 36301 of 58950 clauses in core                            
+c 67701 of 145335 lemmas in core using 5048609 resolution steps
+c 0 RAT lemmas in core; 5415 redundant literals in core lemmas
+B=40 target=24 1911 solve=13s s UNSATISFIABLE
+c 38644 of 63126 clauses in core                            
+c 154232 of 418850 lemmas in core using 12350331 resolution steps
+c 0 RAT lemmas in core; 47269 redundant literals in core lemmas
+B=50 target=708 185 solve=53s s UNSATISFIABLE
+c 44942 of 71478 clauses in core                            
+c 353822 of 1108269 lemmas in core using 33114950 resolution steps
+c 0 RAT lemmas in core; 111476 redundant literals in core lemmas
+B=57 target=2775 1337 solve=38s s UNSATISFIABLE
+c 46224 of 75654 clauses in core                            
+c 268551 of 864507 lemmas in core using 27735554 resolution steps
+c 0 RAT lemmas in core; 93027 redundant literals in core lemmas

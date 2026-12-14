@@ -1,0 +1,294 @@
+{
+ "schema": "pdp.boundary-scaling/v1",
+ "question": "does the census boundary width follow a power of the prime, and is it a property of the prime or of the curve?",
+ "design": "8 non-singular curves per prime from the protocol's fixed recurrence, boundary scanned per curve",
+ "primes": {
+  "1021": {
+   "curves": 8,
+   "boundaries": [
+    24,
+    31,
+    31,
+    33,
+    33,
+    36,
+    38,
+    42
+   ],
+   "median": 33.0,
+   "spread_half_range_over_median": 0.2727,
+   "rows": [
+    {
+     "a": 1,
+     "b": 1,
+     "affine_points": 1041,
+     "boundary_B": 31
+    },
+    {
+     "a": 4,
+     "b": 7,
+     "affine_points": 1023,
+     "boundary_B": 24
+    },
+    {
+     "a": 13,
+     "b": 37,
+     "affine_points": 1004,
+     "boundary_B": 33
+    },
+    {
+     "a": 40,
+     "b": 187,
+     "affine_points": 1049,
+     "boundary_B": 31
+    },
+    {
+     "a": 121,
+     "b": 937,
+     "affine_points": 968,
+     "boundary_B": 38
+    },
+    {
+     "a": 364,
+     "b": 603,
+     "affine_points": 1026,
+     "boundary_B": 33
+    },
+    {
+     "a": 72,
+     "b": 975,
+     "affine_points": 1019,
+     "boundary_B": 36
+    },
+    {
+     "a": 217,
+     "b": 793,
+     "affine_points": 998,
+     "boundary_B": 42
+    }
+   ]
+  },
+  "4093": {
+   "curves": 8,
+   "boundaries": [
+    40,
+    49,
+    50,
+    58,
+    60,
+    61,
+    63,
+    72
+   ],
+   "median": 59.0,
+   "spread_half_range_over_median": 0.2712,
+   "rows": [
+    {
+     "a": 1,
+     "b": 1,
+     "affine_points": 4099,
+     "boundary_B": 72
+    },
+    {
+     "a": 4,
+     "b": 7,
+     "affine_points": 4032,
+     "boundary_B": 63
+    },
+    {
+     "a": 13,
+     "b": 37,
+     "affine_points": 4135,
+     "boundary_B": 50
+    },
+    {
+     "a": 40,
+     "b": 187,
+     "affine_points": 4027,
+     "boundary_B": 40
+    },
+    {
+     "a": 121,
+     "b": 937,
+     "affine_points": 4029,
+     "boundary_B": 61
+    },
+    {
+     "a": 364,
+     "b": 594,
+     "affine_points": 4145,
+     "boundary_B": 60
+    },
+    {
+     "a": 1093,
+     "b": 2972,
+     "affine_points": 4017,
+     "boundary_B": 49
+    },
+    {
+     "a": 3280,
+     "b": 2583,
+     "affine_points": 4199,
+     "boundary_B": 58
+    }
+   ]
+  },
+  "16381": {
+   "curves": 8,
+   "boundaries": [
+    80,
+    85,
+    86,
+    86,
+    93,
+    98,
+    108,
+    116
+   ],
+   "median": 89.5,
+   "spread_half_range_over_median": 0.2011,
+   "rows": [
+    {
+     "a": 1,
+     "b": 1,
+     "affine_points": 16499,
+     "boundary_B": 86
+    },
+    {
+     "a": 4,
+     "b": 7,
+     "affine_points": 16460,
+     "boundary_B": 80
+    },
+    {
+     "a": 13,
+     "b": 37,
+     "affine_points": 16263,
+     "boundary_B": 86
+    },
+    {
+     "a": 40,
+     "b": 187,
+     "affine_points": 16389,
+     "boundary_B": 93
+    },
+    {
+     "a": 121,
+     "b": 937,
+     "affine_points": 16514,
+     "boundary_B": 116
+    },
+    {
+     "a": 364,
+     "b": 4687,
+     "affine_points": 16246,
+     "boundary_B": 98
+    },
+    {
+     "a": 1093,
+     "b": 7056,
+     "affine_points": 16271,
+     "boundary_B": 108
+    },
+    {
+     "a": 3280,
+     "b": 2520,
+     "affine_points": 16239,
+     "boundary_B": 85
+    }
+   ]
+  }
+ },
+ "predictions": {
+  "P1a_boundary_finite_7_of_8": {
+   "result": "held",
+   "detail": "8 of 8 at every prime"
+  },
+  "P1b_exponent_in_0.20_0.30": {
+   "result": "FAILED",
+   "fitted_exponent": 0.3595,
+   "pairwise": {
+    "1021->4093": 0.4185,
+    "4093->16381": 0.3005
+   }
+  },
+  "P1c_median_at_16381_in_78_85": {
+   "result": "FAILED",
+   "median": 89.5
+  },
+  "P1d_spread_below_0.15": {
+   "result": "FAILED",
+   "spreads": {
+    "1021": 0.2727,
+    "4093": 0.2712,
+    "16381": 0.2011
+   }
+  }
+ },
+ "post_hoc_model": {
+  "statement": "B* is about (6 p ln p)^(1/3), derived and not fitted",
+  "derivation": [
+   "the factor base at width B holds about B affine points: about half the abscissae below B are on-curve, each contributing two points",
+   "triples with strictly increasing x number about C(B/2,3)*8 = B^3/6",
+   "covering every one of the p points needs about p ln p sums, by the coupon-collector bound",
+   "setting B^3/6 = p ln p gives B* = (6 p ln p)^(1/3)"
+  ],
+  "fit": {
+   "1021": {
+    "median": 33.0,
+    "model": 34.88,
+    "ratio": 0.946
+   },
+   "4093": {
+    "median": 59.0,
+    "model": 58.89,
+    "ratio": 1.0018
+   },
+   "16381": {
+    "median": 89.5,
+    "model": 98.43,
+    "ratio": 0.9092
+   }
+  },
+  "ratio_spread_percent": 9.7,
+  "note": "this is post hoc: the protocol predicted a power law with an exponent band and this model was written after the panels landed. It has no free parameter and holds within 10 percent over a 16-fold range of p. The fitted exponent of 0.36 is what a cube-root law with a logarithmic correction looks like over this range, which is why the two-point fourth-root reading was wrong.",
+  "extrapolation": {
+   "65521": 163
+  },
+  "status": "finite-range only, as the review asks: the cube-root form agrees with the counting bound's exponent, but three primes over a 16-fold range cannot establish an asymptotic law"
+ },
+ "reading": "The fourth-root reading came from two single curves and does not survive a panel. The boundary is substantially curve-dependent, with a half-range of 20 to 27 percent of the median at every prime, so a boundary quoted for one curve says little about the prime. The coverage model that does fit is a cube root with a log factor, which is what coupon-collector coverage of the group by 3-sums predicts.",
+ "counting_bound": {
+  "source": "second-reader protocol review on the pull request, 2026-12-13, independently recomputed here",
+  "statement": "at most two affine points lie over each abscissa, and the census uses three strictly increasing abscissae below B, so at most 8*C(B,3) distinct targets can ever be covered. Full coverage therefore requires 8*C(B,3) >= #E(F_p) - 1, which by Hasse makes the first full-coverage width Omega(p^(1/3)).",
+  "consequence": "a fourth-root asymptotic is impossible for this exact predicate, independently of any measurement. The two-point reading was not merely unsupported, it was ruled out.",
+  "check_on_this_wave": {
+   "1021": {
+    "affine_points": 1041,
+    "necessary_B_from_counting_bound": 11,
+    "measured_median": 33.0,
+    "slack": 3.0
+   },
+   "4093": {
+    "affine_points": 4099,
+    "necessary_B_from_counting_bound": 16,
+    "measured_median": 59.0,
+    "slack": 3.688
+   },
+   "16381": {
+    "affine_points": 16499,
+    "necessary_B_from_counting_bound": 25,
+    "measured_median": 89.5,
+    "slack": 3.58
+   }
+  },
+  "check_on_the_repository_M31_curve": {
+   "r": 2147487637,
+   "B_1173_max_covered": 2146452368,
+   "B_1174_max_covered": 2151951392,
+   "B_216_max_covered": 13250880,
+   "B_216_percent_of_targets": 0.617,
+   "note": "reproduced exactly as the review states; full coverage needs B >= 1174 there"
+  }
+ }
+}

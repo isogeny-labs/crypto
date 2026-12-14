@@ -1,0 +1,13 @@
+{
+  "applied": [],
+  "created": "2026-12-14T02:09:11Z",
+  "evidence": [
+    "research/prime_pdp_six_leads_20261214/validator-report.md"
+  ],
+  "kind": "outcome",
+  "note": "eleven errata; tally corrected 8 to 7 of 17, post-freeze instrument change disclosed with both hash sets, P3a seed fragility and L5 non-diagnostic threshold recorded, L4 narrowed, a false claim about checking the target abscissa withdrawn, review thread corrected",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "research",
+  "task": "apply the independent validator's errata to the six-lead wave"
+}

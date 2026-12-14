@@ -1,0 +1,15 @@
+{
+  "action": "re-run it under at least two further solver or PRNG seeds before calling the anomaly a property of the problem",
+  "created": "2026-12-14T02:09:10Z",
+  "evidence": [
+    "research/prime_pdp_six_leads_20261214/validator-report.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "validator"
+  ],
+  "trigger": "reporting that a measured quantity is non-monotone or has an anomaly at one parameter value",
+  "why": "a dip in proof-core size at the boundary width was reported as a failed prediction; two further seeds gave strictly monotone ladders, so the dip was a single-seed artefact"
+}

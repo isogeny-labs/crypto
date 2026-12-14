@@ -1,0 +1,351 @@
+{
+ "schema": "validator-report/v1",
+ "validated_commit": "35cf0fbfdb545a4237064e5ea7fec3d202dd607b",
+ "validated_from": "git archive of that commit extracted to /tmp/claude-0/s/445972754893/scratchpad/validator_six/src_head/ (the working tree moved during the run: 59d8c8c7fd, later 100b6fd4ab; the later commits add a figure, REPORT.pdf, REPORT.typ and convert two .jsonl dumps to .json, and add 6 README lines; none of that was validated)",
+ "frozen_scope": "research/prime_pdp_six_leads_20261214/",
+ "standing": "pass_with_errata",
+ "standing_reason": "Every number I could recompute in the wave matched the artefacts (24 L1 boundaries and every retained row, 540 L2 rows, every L3/L4/L5 proof statistic and clause count, all L6 rows, all arithmetic of the counting bound). No certificate failed. The errata concern the accounting of the 17 predictions, an undisclosed post-freeze instrument edit, one false blanket precondition, seed fragility, and interpretive sentences; none invalidates a measurement.",
+ "accounting": {
+  "producer_claim": "8 of 17 preregistered predictions held",
+  "my_recomputation_as_measured_by_producer": {
+   "held": [
+    "P1a",
+    "P2a",
+    "P2b",
+    "P2c",
+    "P3c(controlled ladder only)",
+    "P4a",
+    "P5a",
+    "P6b"
+   ],
+   "failed": [
+    "P1b",
+    "P1c",
+    "P1d",
+    "P3a",
+    "P3b",
+    "P4b",
+    "P4c",
+    "P5b",
+    "P6a"
+   ],
+   "count_held": 8
+  },
+  "strict_preregistered_design": {
+   "count_held": 7,
+   "reason": "P3c is defined on the protocol's ladder (first census-non-decomposable target at each width). Its lemma-to-clause ratios span 0.3856 to 4.9501, spread 12.84, above the one order of magnitude the prediction allows, so it failed as preregistered. It is counted held only on a controlled ladder written after that result and absent from PROTOCOL.md.",
+   "evidence": "cells/l3_run.log (first ladder), cells/l3_fixed_run.log (controlled), my arithmetic in report"
+  },
+  "non_robust_outcomes": {
+   "P3a": "failed on the recorded default-seed run only; with CaDiCaL --seed=1 and --seed=2 the full six-width controlled ladder is strictly monotone in core lemmas, so P3a would have held",
+   "P3c": "flips with the post hoc design",
+   "P5a": "threshold 0.5 sits below a random-subset null of 0.62, so the pass is non-diagnostic"
+  },
+  "i_believe_8_of_17": "No, not as stated. The numbers are real; the count is 7 of 17 on the frozen design, and 3 of the 17 outcomes are not robust."
+ },
+ "checks": [
+  {
+   "id": "1a",
+   "req": "FREEZE.sha256 against the working tree",
+   "result": "fail_on_2_of_3",
+   "evidence": "sha256sum -c: PROTOCOL.md OK; tool/src/main.rs FAILED; tool/src/pdp_cnf.rs FAILED. Hashes in FREEZE.sha256 equal the files at freeze commit 8a5d4fc4d1 (main.rs 8d74d80b, pdp_cnf.rs a0c8a924). Both files changed in commit f29f823169, 1m54s later: pdp_cnf.rs +103 lines (encode_cell_projective, add_affine_projective), main.rs +3/-2 (emit gets an optional 'projective' arg). git diff 8a5d4fc4d1 f29f823169 shows the change is append-only; the census, enumeration, panel and slope-encoder code is untouched.",
+   "outcome": "errata E2"
+  },
+  {
+   "id": "1b",
+   "req": "PROTOCOL.md committed before any cells/ data",
+   "result": "pass",
+   "evidence": "git log: 8a5d4fc4d1 (2026-12-14 01:18:04) adds PROTOCOL.md, FREEZE.md, FREEZE.sha256, tool/; the first cells/ files arrive in f29f823169 (01:19:58). PROTOCOL.md sha256 c58818ad... is identical in all 8 commits."
+  },
+  {
+   "id": "1c",
+   "req": "Binary bound to source",
+   "result": "pass",
+   "evidence": "committed tool/target/release/pdp-six-leads at 35cf0fbfdb hashes d5f2990f31be7238d709c0c526fa8dfbd580cfc4d3754141bf76c58216694a83; cargo build --release of the 35cf0fbfdb sources in scratch gives the identical hash. Solver b887b6cd... and checker 90d1ed9f... match the Item C freeze record."
+  },
+  {
+   "id": "2a",
+   "req": "L1 census boundary recomputed with own code",
+   "result": "pass",
+   "evidence": "v_census.py (squares-table points, incremental census, own group law; oracle-tested against a brute-force triple loop on 84 cases with 0 mismatches and against the fixture: 4123 points, 2 ND at B=57, 0 at B=58). All 24 panel curves: boundaries equal the producer's, and every retained row (B, factor-base cardinality, ND count) equals l1_boundary_censoring.json for all widths in the window. Medians 33.0 / 59.0 / 89.5; spreads 0.2727 / 0.2712 / 0.2011. Output: l1_mine.json, l1_all.log. Insensitive to the doubling rule (chord_only gives the same 24 boundaries)."
+  },
+  {
+   "id": "2b",
+   "req": "Panel is the recurrence the protocol specifies",
+   "result": "pass_with_note",
+   "evidence": "PROTOCOL.md names only 'a fixed recurrence from (a,b)=(1,1)'; the multipliers exist only in main.rs curve_panel (a<-3a+1, b<-5b+2 mod p, skip singular), pinned by the freeze hash and unchanged since. My independently written panel() reproduces all 24 (a,b) pairs. The panel is the same integer curves reduced mod each prime."
+  },
+  {
+   "id": "2c",
+   "req": "Counting bound 8*C(B,3), M31 figures",
+   "result": "pass",
+   "evidence": "necessary B = 11, 16, 25 (8C(B,3) >= affine points 1041, 4099, 16499), slack 3.0, 3.688, 3.58. M31: r=2147487637 is within Hasse of p+1 (diff 3989 <= 92681); 8C(216,3)=13,250,880 (0.617 pct), 8C(1173,3)=2,146,452,368, 8C(1174,3)=2,151,951,392; smallest B with 8C(B,3)>=r-1 is 1174; ceil(r^(1/4))=216. All equal cells/l1_boundary_scaling.json. I did not verify that r is the true order of the M31 curve."
+  },
+  {
+   "id": "2d",
+   "req": "Fourth-root asymptotic impossible: sound?",
+   "result": "sound_with_scope",
+   "evidence": "Sound as an asymptotic statement for this predicate: x<B, three strictly increasing abscissae, at most two points per abscissa, monotone coverage, Hasse gives #E-1 >= p-2sqrt(p), hence boundary >= (0.75(p-2sqrt p))^(1/3)-1 = Omega(p^(1/3)). It does not forbid a finite-range local slope near 0.255 (the bound is loose by a factor of 3 to 3.7), and a fourth-root rule belongs to a four-summand predicate. README table wording 'provably impossible' omits the word asymptotic."
+  },
+  {
+   "id": "2e",
+   "req": "Post hoc model ratios and fit",
+   "result": "pass",
+   "evidence": "LS exponent on medians 0.3595 (pairwise 0.4185, 0.3005). Model (6 p ln p)^(1/3): 34.88, 58.89, 98.43; ratios 0.946, 1.0018, 0.9092 (max deviation 9.1 pct; 'ratio_spread_percent 9.7' is (max-min)/mean). Model-implied LS exponent over the range is 0.374. Pure p^(1/3) with a fitted constant gives med/p^(1/3) = 3.277, 3.688, 3.524 (11.8 pct spread), so three primes with a 20 to 27 pct curve spread cannot separate the log factor from a pure cube root. Labelled post hoc and finite-range in README: yes."
+  },
+  {
+   "id": "3a",
+   "req": "L2 negation invariance re-derived",
+   "result": "pass",
+   "evidence": "Proof re-derived: factor base takes both roots per abscissa so is negation-closed; negation fixes x so preserves the strict order; negated triple sums to -Q; doubling and infinity cases are symmetric. Holds for the census and for the encoder predicate (x(Q)!=x(P2) is negation-invariant)."
+  },
+  {
+   "id": "3b",
+   "req": "L2 exhaustive check, >=2 curves, widths 1..60",
+   "result": "pass",
+   "evidence": "v_l2.py: fixture + 8 panel curves at p=4093, widths 1..60: 540 rows, 0 closure violations, 0 census violations, 0 odd-parity rows; per-row ND counts and self-negative counts equal the producer's rows for all 9 curves. Fixture has 3 two-torsion points (x=2022, 2093, 4071); B=10 gives 4043 ND with 3 self-negative, so 4043-3 is even, as README says. Output l2_mine_main.json."
+  },
+  {
+   "id": "3c",
+   "req": "Try to break L2",
+   "result": "pass",
+   "evidence": "Mutation control: a factor base that keeps only the smaller root is caught (2623 closure violations at B<=30, 9 odd rows), so the check has power. Break attempts, all 0 violations: 600 curve-by-rule cases over primes 7..397 (39 primes = 3 mod 4, j=0 and j=1728 curves forced) to width min(p,70) in both degenerate-case rules, 37,504 rows; and every nonsingular curve over every prime <= 47 at every width 1..p: 10,110 curves, 374,466 rows. Logs l2d.log."
+  },
+  {
+   "id": "4a",
+   "req": "L3 controlled ladder figures",
+   "result": "pass",
+   "evidence": "Re-emitted CNFs: clauses 48510, 53730, 58950, 63126, 71478, 75654 equal the log. Re-ran solver and drat-trim -c: core clauses / core lemmas / resolution steps equal cells/l3_fixed_run.log at all six widths (e.g. B=57: 46224, 268551 of 864507, 27735554; B=10: 23047, 42307 of 89341, 1131051). All six UNSAT and s VERIFIED. First ladder (five other cells) also reproduces exactly. Output run_cells.log."
+  },
+  {
+   "id": "4b",
+   "req": "First ladder confounded?",
+   "result": "yes, correct",
+   "evidence": "Targets (2,1758), (5,1985), (5,1985), (24,1911), (708,185), (2775,1337): the target changes at 4 of 5 steps."
+  },
+  {
+   "id": "4c",
+   "req": "Prime arm confounded?",
+   "result": "yes, correct, with a refinement",
+   "evidence": "Prime arm cells use curve (1,1) target (0,1) at p=1021 and 16381 (inferred from b=1 and the clause counts 43878, 61782; the JSON does not record the curve) but the p=4093 point is the fixture curve with target (5,1985). Target (0,1) on curve (1,1) is decomposable at p=4093, so that target cannot be matched there. A matched-rule rerun (first three ND targets with x>=20 on curve (1,1), B=20, one run each): mean resolution steps 3.65M, 7.32M, 7.96M, monotone, LS exponent 0.281 (all nine cells 0.275, extreme pair 0.397). P3b still fails (outside [0.5,4]) but the README's 0.14 and 'not even monotone' are artefacts of the mismatched middle point. matched2.json, matched.log."
+  },
+  {
+   "id": "4d",
+   "req": "P3a monotonicity fragile to seed",
+   "result": "finding",
+   "evidence": "seed_noise.json and seed_ladder.json. B=50 core lemmas: 286766 (default), 290533, 258524, 278945 (seeds 1,2,3). B=57: 268551 (default), 329325, 340722, 300282. In every paired seed B=57 is above B=50; only the default-seed run dips. Full ladders under seed 1 (45287, 76022, 116896, 150785, 290533, 329325) and seed 2 (43351, 72424, 134641, 176881, 258524, 340722) are strictly monotone. README's 'core lemmas dip at the boundary width' is a single-seed artefact."
+  },
+  {
+   "id": "4e",
+   "req": "P3c spread",
+   "result": "pass_arithmetic, fail_accounting",
+   "evidence": "first ladder ratios 0.3856, 0.6911, 1.1484, 2.4432, 4.9501, 3.5497: spread 12.84 (>10, failed as preregistered); controlled ladder 0.8721 ... 4.0119: spread 4.60 (held). Prime-arm ratios 1.1355 and 0.8957 do not change either spread."
+  },
+  {
+   "id": "5a",
+   "req": "L4 both arms re-emitted",
+   "result": "pass",
+   "evidence": "Clauses 53730 / 71626 (ratio 1.3331), variables 16074 / 21450. Slope CNF sha256 740372a6ead1dcdd5d4b8bba4549739f601a0ec50052d5e129a315c137341656 equals the Item C p=4093 B=20 CNF hash."
+  },
+  {
+   "id": "5b",
+   "req": "L4 solver statistics",
+   "result": "pass",
+   "evidence": "slope: conflicts 98172, decisions 179760, propagations 26648047, ppc 271.4, cpu 5.47 s; projective: 74846, 148458, 26437773, ppc 353.2, cpu 5.10 s. Counts equal the producer's exactly (deterministic). Times: mine proj/slope 0.93 against the producer's 1.006 (run-to-run spread about 7 pct; Item C measured 5.41 s on the same CNF). Ratio of ppc 1.301 reproduced. Both DRAT proofs s VERIFIED (core lemmas 101176 and 86122). Across 8 other ND targets at the same cell the median projective/slope time ratio is 0.97 (range 0.69 to 1.83), none near 5."
+  },
+  {
+   "id": "5c",
+   "req": "Both arms agree with the census in both directions",
+   "result": "pass",
+   "evidence": "Exhaustive p=61 curve (1,1) B=12: all 49 affine targets, both arms, 0 disagreements with the encoder-predicate census (plain census differs at exactly (11,1), (11,60), the over-constraint Item C documented, which the projective arm inherits); 43 SAT cells x 2 arms with witnesses decoded from the model and re-verified with my own group law: 0 failures. p=4093 fixture B=20, 17 cells (9 SAT, 8 UNSAT, including 8 with x<B): 0 disagreements, 0 witness failures. l4x_p61.json, l4x_f4093.json."
+  },
+  {
+   "id": "5d",
+   "req": "Is the refutation of the propagation-diameter hypothesis sound?",
+   "result": "sound for the narrow claim, overbroad as worded",
+   "evidence": "Sound: clearing the slope's denominator changes neither time (median ratio 0.97 over 9 cells) nor propagation behaviour much, so slope naming is not the cause of any encoder-to-encoder difference. Not sound as a refutation of the general hypothesis: P4c shows the manipulation moved the claimed mediator (propagations per conflict) by only 1.30x, so the experiment did not test 'propagation distance matters'; it excludes one way of changing it. The 590x comparison is also between different CNF bytes for the p=4093, B=20 cell (lane sha e23f2867..., here 740372a6...), different solver versions (3.0.1 here, 2.1.3 in the lane) and a 1.25 GB lane DRAT proof versus 25 MB here. README does list what remains open, which is the honest part."
+  },
+  {
+   "id": "6a",
+   "req": "L5 core overlaps and control",
+   "result": "pass",
+   "evidence": "Re-emitted six cells, solved, drat-trim -c: core sizes 26879, 32038, 32424, 34121, 33430, 30605 equal the JSON. Median pairwise overlap 0.9347 (15 pairs), formula overlap median 0.9979 (min 0.9972), ratio 0.9367: all equal. v_l5.py, l5_mine.json."
+  },
+  {
+   "id": "6b",
+   "req": "L5 P5a threshold and control meaning",
+   "result": "finding",
+   "evidence": "Cores are 0.50 to 0.64 of the formula and the formulas are 99.8 pct identical, so two random subsets of those sizes overlap at about max(a,b)/N = 0.62 (200 draws: mean 0.6217, range 0.618 to 0.625). The preregistered 0.5 sits below that, so P5a was passable by chance. The formula-overlap control is a ceiling, not a null; against the proper null the observed 0.935 is high, the opposite of README's 'slightly less shared' reading. At lemma level (drat-trim -l, same proofs) the median core-lemma overlap is 0.48 (range 0.35 to 0.62), against 0.64 to 0.81 for the same formula under different seeds, so 'most of the derivation is target-independent' holds for original clauses only."
+  },
+  {
+   "id": "6c",
+   "req": "L5 P5b recomputed with exact blocks",
+   "result": "pass",
+   "evidence": "Membership blocks recovered syntactically (clause index ranges 0..3795, 3796..7590, 7591..11385, each ending in the unit clause on the block's last gate variable). Largest fraction of any block inside any core: 0.483; none whole. Producer's proxy for (5,1985) (2496/542, 2424/635, 2352/724) reproduced exactly. P5b failed under both definitions; README's 'about 30 percent' is the proxy, exact blocks give 0.34 to 0.48."
+  },
+  {
+   "id": "6d",
+   "req": "L5 target sample",
+   "result": "finding",
+   "evidence": "The six targets are three negation pairs (1985+2108, 1512+2581, 1084+3009 all equal 4093) with x=5, 6, 11, all below B=20. Mirror-pair overlaps 0.9468, 0.946, 0.9334 are not higher than the non-mirror median 0.9327. README does not say the sample is three pairs."
+  },
+  {
+   "id": "7a",
+   "req": "L6 script read critically and re-run",
+   "result": "pass",
+   "evidence": "scripts/l6_quotient.py: Velu formulas (t=3x0^2+a, w=x0 t, a'=a-5t, b'=b-7w, phi=(x+t/(x-x0), y(1-t/(x-x0)^2))) are the standard 2-isogeny formulas. Harmless dead statement in velu_check (`... if False else True`, overwritten). first rational root chosen as kernel. Reproduction: v_l6.py reproduces every producer row (a', b', boundaries, all per-width ND counts) for 8 curves + fixture."
+  },
+  {
+   "id": "7b",
+   "req": "Velu verified on >=2 curves with own arithmetic",
+   "result": "pass",
+   "evidence": "v_l6.py checks by property, not by trusting the formula: for each of 12 kernel choices across 8 curves (3 with full 2-torsion), phi maps every affine point onto E' (0 failures), kernel is exactly {T} (affine), homomorphism holds on 30000 random pairs (0 failures) and phi(u+T)=phi(u) for all u (0 failures), #E'=#E, j(E') is a root of the modular polynomial Phi_2(j(E),Y) mod 4093 in every case. E.g. (1,1) with T=(103,0) gives E'=(488,1464); (13,37) with T=(2076,0) gives (2243,2090)."
+  },
+  {
+   "id": "7c",
+   "req": "L6 outcomes",
+   "result": "pass",
+   "evidence": "Applicable 7 of 8, N/A is panel1 (4,7) with no rational 2-torsion, order 4033 = 37*109 (odd composite, not prime). Boundary differences quotient minus base: -5, +23, +49, +12, 0, +7, -9 (four higher, two lower, one equal); within 3 on 1 of 7: P6a failed. ND at base boundary base/quot: 2/0, 2/975, 2/2249, 2/17, 4/2, 2/40, 4/0: quotient lower on 3, not lower on 4: P6b held by a margin of one curve. Quotient boundary by kernel on 3-torsion-full curves: (1,1): 67, 46, 65; (40,187): 89, 81, 62; fixture: 60, 54, 50. No verdict flips under any kernel. Fixture figures (2 ND at 57, 0 at 58) reproduced; the Python census agrees with the Rust census on all 8 base boundaries it scans (7 applicable panel curves and the fixture)."
+  },
+  {
+   "id": "7d",
+   "req": "P6a power",
+   "result": "finding",
+   "evidence": "Among the 28 pairs of distinct panel curves at p=4093, only 6 (21 pct) have base boundaries within 3 of each other, so the preregistered band cannot be met by unrelated curves either; P6a's failure carries little information about the isogeny. The inference rests on the sign counts and P6b."
+  },
+  {
+   "id": "8a",
+   "req": "Sentences overstating evidence",
+   "result": "findings E1 to E10",
+   "evidence": "see errata list"
+  },
+  {
+   "id": "8b",
+   "req": "Every failed prediction reported failed",
+   "result": "pass_with_note",
+   "evidence": "P1b,c,d P3a P3b P4b,c P5b P6a are reported failed. P3c is reported 'held once controlled' next to its failed value 12.8."
+  },
+  {
+   "id": "8c",
+   "req": "Post hoc items labelled",
+   "result": "partial",
+   "evidence": "Labelled: L1 cube-root model ('post hoc', 'finite-range only'); L5 formula control ('added post hoc' in JSON, 'added here' in README); L1 censoring (analysis-side, at the review's request). Not labelled: the L3 controlled ladder (written after the first ladder's results, absent from PROTOCOL.md, introduced as a repair). README omits that the P5b figure is a proxy (the JSON says so)."
+  },
+  {
+   "id": "8d",
+   "req": "Every result sentence carries [pcc:unverified]",
+   "result": "fail",
+   "evidence": "PROTOCOL.md: 'Every result sentence in this study and its write-up carries [pcc:unverified]'. README.md contains the tag 6 times, one of them the blanket sentence in the header; 10 of 14 paragraphs with figures carry none, including every L3, L5 and L6 result paragraph."
+  },
+  {
+   "id": "8e",
+   "req": "Owner's review on PR #8138 represented fairly",
+   "result": "mostly fair, three gaps",
+   "evidence": "Fetched with gh api repos/isogeny-labs/crypto/issues/8138/comments: review id 7684538190 (2026-12-14T01:25:50Z, head f84819c65f) and the reply id 7684612877 (01:30:29Z, after 35cf0fbfdb at 01:30:05Z). Applied: counting bound and M31 arithmetic (matches), finite-range label, censoring classification and retained rows, applicability_note and the not-evaluable rule, L5 scope field, reproducibility disclosures. Gaps: (i) the review audited pdp_cnf.rs blob ae636040c4 and runner blob 05db31d5d6 as 'frozen'; those are the post-freeze blobs, and the reply does not correct that FREEZE.sha256 no longer matches. (ii) The review's L6 point that a result on even-order curves does not transfer to the M31 benchmark is answered in the reply but not stated in the README or the JSON note, which says an odd prime-order curve has no 2-torsion while the one N/A panel curve has composite order 4033. (iii) The review asked that L5 overlap be treated as descriptive; the reply and JSON keep the pre-review 'reading' ('an incremental solver could keep it', 'cores slightly less shared') and the README keeps 'most of the derivation is target-independent', which the review's own caution does not support. The reply is also fair to the reviewer in saying its L3 finding was not reached by the review and that the ratio prediction 'moved from failed to held'."
+  }
+ ],
+ "errata": [
+  {
+   "id": "E1",
+   "severity": "medium",
+   "where": "README.md 'Answer first' table, L3 row; review reply 'Net'",
+   "text": "P3c is counted as held on a controlled ladder that is not in PROTOCOL.md and was added after the preregistered ladder's results. On the preregistered ladder its spread is 12.84 (limit 10), a miss. The headline 8 of 17 is 7 of 17 on the frozen design. The 12.8 is disclosed in the body, but the controlled ladder is not labelled post hoc and the Verdict rule says a band missed is a miss and a failed prediction is not reinterpreted.",
+   "evidence": "cells/l3_run.log vs cells/l3_fixed_run.log; PROTOCOL.md L3 Design and Verdict rule; git f84819c65f message 'a controlled rerun launched'"
+  },
+  {
+   "id": "E2",
+   "severity": "medium",
+   "where": "FREEZE.md / FREEZE.sha256",
+   "text": "The freeze pins main.rs and pdp_cnf.rs, but both were changed in the next commit (f29f823169): encode_cell_projective, add_affine_projective, and an optional 'projective' emit argument, i.e. the whole L4 second encoder was written after the freeze. The change is append-only and does not touch any other lead's code path (diffed; rebuilt binary matches), but FREEZE.md says the instrument is frozen, README does not mention the edit, FREEZE.sha256 fails on 2 of 3 files, and the second reader pinned the post-freeze blobs as the frozen ones.",
+   "evidence": "sha256sum -c FREEZE.sha256; git diff 8a5d4fc4d1 f29f823169 -- tool/src"
+  },
+  {
+   "id": "E3",
+   "severity": "low",
+   "where": "PROTOCOL.md 'Common instrument'; README 'What this wave does not show'",
+   "text": "'Every cell below has x(Q) above the factor-base bound, which this study checks' and 'Every cell here satisfies that' are false: x(Q) is below B for the first-ladder cells at B=10, 20, 30, 40 (x=2, 5, 5, 24), all six L5 targets (x=5, 6, 11 at B=20), the L4 soundness cells (x=2, 4, 5, 6) and the prime-arm cells (x=0). No code checks it (emit asserts only on_curve). Effect: none found. With my encoder-predicate census, no target is wrongly refuted on the fixture for any B in 1..70, nor on the two prime-arm curves at B=20, so every verdict equals the plain census, as Item C's comment says.",
+   "evidence": "v_overcons.py, overcons.json; cells/l5_run.log; cells/l3_run.log; cells/l3_prime_run.log"
+  },
+  {
+   "id": "E4",
+   "severity": "medium",
+   "where": "README L3 paragraph; cells/l3_proof_complexity.json P3a",
+   "text": "'Core lemmas dip at the boundary width ... the core the checker deems necessary does not rise' is a single-seed artefact. With CaDiCaL seeds 1, 2, 3 the B=57 cell has more core lemmas than B=50 in every paired seed, and the full controlled ladder is strictly monotone under seeds 1 and 2. P3a is recorded as failed because the one default-seed run dipped; the interpretation is not supported, and the verdict is not seed-robust. The protocol has no seed manifest.",
+   "evidence": "seed_noise.json, seed_ladder.json"
+  },
+  {
+   "id": "E5",
+   "severity": "low",
+   "where": "README L3 P3b",
+   "text": "The exponent 0.14 and 'not even monotone' come from an arm whose middle point is a different curve and target. On curve (1,1) with matched-rule targets the means are monotone and the exponent is 0.28 (extreme 0.40). P3b still fails, but the quoted figure understates the exponent about two-fold. Prime-arm curve parameters are not recorded in the JSON.",
+   "evidence": "matched2.json"
+  },
+  {
+   "id": "E6",
+   "severity": "low",
+   "where": "README L5; cells/l5_core_reuse.json 'reading'",
+   "text": "The formula-overlap control is a ceiling, not a null. Against a random-subset null (0.62) the observed 0.935 is high, and the preregistered 0.5 was passable by chance. 'slightly less shared than the formulas' and 'its control weakens the reading' are mis-signed. 'Most of the derivation is target-independent' is true only for original clauses; core-lemma overlap is 0.48. The six targets are three negation pairs, all with x<B, which the README does not say. P5b 'about 30 percent' is the proxy figure.",
+   "evidence": "l5_mine.json, l5_lemma_overlap.json"
+  },
+  {
+   "id": "E7",
+   "severity": "low",
+   "where": "README L6; cells/l6_quotient_p4093.json",
+   "text": "P6a's band (within 3) cannot be met even by unrelated curves (6 of 28 panel pairs), so its failure is uninformative; the kernel point is arbitrary on 3 of 7 curves (quotient boundary varies by up to 21 across kernels; no verdict flips) and is not stated; P6b held by one curve; applicability_note says odd prime order has no 2-torsion while the N/A curve has order 4033 = 37*109; the review's non-transfer to M31 is not in the README. The arm is a Python script although CLAUDE.md says Rust first for experiment code (its independence is the stated reason).",
+   "evidence": "l6_mine.json"
+  },
+  {
+   "id": "E8",
+   "severity": "low",
+   "where": "README L4",
+   "text": "'The hypothesis is refuted' is broader than the evidence. The manipulation moved propagations per conflict only 1.30x, so propagation distance in general was not tested; what is refuted is slope naming as the cause. The 590x figure compares different CNF encodings of the same p=4093, B=20 cell, solver versions (3.0.1 vs 2.1.3) and proof sizes (1.25 GB vs 25 MB).",
+   "evidence": "l4_encoding_gap.json, my l4 reruns"
+  },
+  {
+   "id": "E9",
+   "severity": "low",
+   "where": "README.md",
+   "text": "[pcc:unverified] is not on every result sentence as PROTOCOL.md requires: 6 occurrences, one a blanket header; 10 of 14 paragraphs with figures carry none.",
+   "evidence": "grep -c in README.md"
+  },
+  {
+   "id": "E10",
+   "severity": "low",
+   "where": "README 'Answer first'",
+   "text": "'Four of the six leads were my own hypotheses and three of them are now refuted, two by this wave's data and one by a counting argument' cannot be reconstructed: no artifact says which four, and L1 is refuted by both the data and the counting bound.",
+   "evidence": "PROTOCOL.md, README.md"
+  },
+  {
+   "id": "E11",
+   "severity": "info",
+   "where": "whole wave",
+   "text": "No hashes of cell files, CNFs or proofs are recorded and no proof is retained; the committed tool/target/ build products are in Git; HEAD moved twice after dispatch (59d8c8c7fd, 100b6fd4ab); the p=1021 reference and the lane's 3,195 s record were not re-measured; Item C's circuit-level encoder correctness was not re-validated, only the semantic agreement of both arms on 66 cells."
+  }
+ ],
+ "not_checked": [
+  "Circuit-level correctness of the inherited Item C encoder (Item C's own gates and validator report); I tested semantic agreement of both encoders only (49 + 17 cells).",
+  "The p=1021 external reference of 40 and the lane's 3,195 s record (traced to the lane note, not re-measured; the lane's emitter and Z3/cadical 2.1.3 are absent).",
+  "Whether r=2147487637 is the true order of the repository's M31 curve (only the arithmetic from r).",
+  "Anything added after 35cf0fbfdb (REPORT.typ, REPORT.pdf, figure, the .jsonl to .json conversion).",
+  "p=65521 (the extrapolation 163 in l1_boundary_scaling.json); timing isolation; pcc, S3, benchrec, Conductor, VALIDATION.json (unreachable, disclosed by the producer).",
+  "Whether the wall-clock stamps of the eight commits are authentic."
+ ],
+ "environment": {
+  "python": "3.13.18",
+  "rustc": "1.97.0",
+  "cargo": "1.97.0",
+  "cadical": "3.0.1 sha256 b887b6cdaa52d4fbf250b351c568e17b44a5f905b836a7c798a732e9eeb23865",
+  "drat_trim": "sha256 90d1ed9ff0a00bf85dece478e1f704b84a2de61f1f5758c52fc61e818ad23cf4",
+  "pdp_six_leads_binary": "d5f2990f31be7238d709c0c526fa8dfbd580cfc4d3754141bf76c58216694a83 (rebuilt equals committed)",
+  "cores": 4,
+  "note": "timing runs were taken while other validator jobs used up to 3 other cores"
+ },
+ "my_scripts_dir": "/tmp/claude-0/s/445972754893/scratchpad/validator_six/",
+ "lessons_applied": [
+  "L-99ee952350b2 (indexed record keys with [] in my comparison scripts)",
+  "L-f6351b15d194 (read an extracted copy of the frozen commit, not the moving tree)",
+  "L-3f39e1d8b3a9 (hashed the committed binary before rebuilding)",
+  "L-26895912385b (recomputed ratios from unrounded values and reported paired ratios)"
+ ],
+ "lessons_not_recorded": "The dispatch restricted writes to the scratch directory, so I did not run tools/lessons.py outcome or add (they write into docs/lessons/). Candidate lessons for the main session: (1) a freeze check must run sha256sum -c against the validated commit's extract and diff the freeze commit with the validated one for every pinned file: an append-only edit to a pinned file is still an undisclosed instrument change; (2) when a producer reruns a failed prediction under a repaired design, recompute the prediction on the preregistered design and count that, and sweep solver seeds before accepting any 'dip' or monotonicity reading; (3) a 'control' must be a null, not a ceiling: compute a random-subset baseline before accepting an overlap threshold or a control's reading."
+}
