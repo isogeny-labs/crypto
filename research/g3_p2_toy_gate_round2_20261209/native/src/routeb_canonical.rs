@@ -984,6 +984,35 @@ pub fn trigonal_check_split_fibre(t: &Tower, b: &BigonalData, m: &TrigonalModel,
     trigonal_check_fibre_roots(t, b, m, tv, &roots)
 }
 
+/// Affine F_47-point count of C' from the cleared trigonal equation: the
+/// number of pairs (t, z) in F_47 x F_47 at which the quartic equation
+/// vanishes and the z^4 leading coefficient is nonzero (t not a pole of the
+/// rational model). The points over t = infinity and at the poles are not
+/// included; the projective cover of the degree-4 map adds them back, so
+/// this is a lower bound on #C'(F_47), not the full count.
+pub fn trigonal_affine_count_f47(t: &Tower, m: &TrigonalModel) -> u64 {
+    let mut total = 0u64;
+    for n in 0..crate::tower::P {
+        let tv = t.from_u64(n);
+        let coeffs: Vec<El> = m.equation.iter().map(|c| poly_eval(t, c, &tv)).collect();
+        if t.is_zero(&coeffs[4]) {
+            continue;
+        }
+        for z in 0..crate::tower::P {
+            let zv = t.from_u64(z);
+            let mut acc = coeffs[4].clone();
+            acc = t.add(&t.mul(&acc, &zv), &coeffs[3]);
+            acc = t.add(&t.mul(&acc, &zv), &coeffs[2]);
+            acc = t.add(&t.mul(&acc, &zv), &coeffs[1]);
+            acc = t.add(&t.mul(&acc, &zv), &coeffs[0]);
+            if t.is_zero(&acc) {
+                total += 1;
+            }
+        }
+    }
+    total
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1137,6 +1166,80 @@ mod tests {
             println!(
                 "trigonal pairing {index}: {pairing:?}, odd discriminant degree {}, certificate PASS",
                 discriminant.len() - 1
+            );
+        }
+    }
+
+    /// Field-of-definition diagnostic for C': are the cleared equation
+    /// coefficients already in the prime field F_47 (so that #C'(F_47^k) can
+    /// be compared with the frozen #X(F_47^k)), or do they genuinely live in
+    /// the degree-28 tower?
+    #[test]
+    #[ignore]
+    fn trigonal_field_diagnostic() {
+        let (t, b, points) = context();
+        let in_f47 = |e: &El| e.iter().skip(1).all(|&x| x == 0);
+        let pt_f47 = points
+            .iter()
+            .filter(|p| in_f47(&p.u) && in_f47(&p.z))
+            .count();
+        println!(
+            "ramification points with u,z in F_47: {pt_f47}/{}",
+            points.len()
+        );
+        for pairing_index in [0usize, 1] {
+            let model = canonical_construct(&t, &b, &points, pairings6()[pairing_index]);
+            let ruling = &rulings_construct(&t, &model, &points)[0];
+            let trigonal = trigonal_construct(&t, &b, &model, ruling);
+            let total: usize = trigonal.equation.iter().map(|p| p.len()).sum();
+            let f47 = trigonal
+                .equation
+                .iter()
+                .flat_map(|p| p.iter())
+                .filter(|c| in_f47(c))
+                .count();
+            let max_idx = trigonal
+                .equation
+                .iter()
+                .flat_map(|p| p.iter())
+                .flat_map(|c| {
+                    c.iter()
+                        .enumerate()
+                        .filter(|&(_, &x)| x != 0)
+                        .map(|(i, _)| i)
+                })
+                .max();
+            println!(
+                "pairing {pairing_index}: equation coefficients in F_47 {f47}/{total}; \
+                 max nonzero tower index {max_idx:?}; t-degrees {:?}",
+                trigonal.equation.iter().map(|p| p.len() - 1).collect::<Vec<_>>()
+            );
+        }
+    }
+
+    /// Affine F_47-point counts of C' for the first few pairings, against the
+    /// frozen #X(F_47) = 41. A lower bound (points over t = infinity excluded).
+    #[test]
+    #[ignore]
+    fn trigonal_affine_count_diagnostic() {
+        let (t, b, points) = context();
+        for pairing_index in 0..3 {
+            let model = canonical_construct(&t, &b, &points, pairings6()[pairing_index]);
+            let ruling = &rulings_construct(&t, &model, &points)[0];
+            let trigonal = trigonal_construct(&t, &b, &model, ruling);
+            // How many base points have a nonzero z^4 leading coefficient?
+            let nonzero_lead = (0..crate::tower::P)
+                .filter(|&n| {
+                    let tv = t.from_u64(n);
+                    let lead: Vec<El> =
+                        trigonal.equation.iter().map(|c| poly_eval(&t, c, &tv)).collect();
+                    !t.is_zero(&lead[4])
+                })
+                .count();
+            let count = trigonal_affine_count_f47(&t, &trigonal);
+            println!(
+                "pairing {pairing_index}: nonzero leading-coefficient base points {nonzero_lead}/47; \
+                 affine F_47 count = {count} (frozen #X(F_47) = 41)"
             );
         }
     }
