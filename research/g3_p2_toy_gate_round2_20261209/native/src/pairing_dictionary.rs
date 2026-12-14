@@ -53,12 +53,26 @@
 //! - VERIFIED: w_i identification — the six ramification-point u-coordinates of
 //!   `nu pi'` equal the roots of `h.discriminant` (`wi_identification_diagnostic`).
 //! - VERIFIED: for all 15 groupings, the paired differences give a 2-dimensional
-//!   isotropic (Lagrangian) `L0` of `Jac(nu T)[2]`, summing to zero
-//!   (`lagrangian_l0_all_pairings_diagnostic`).
+//!   isotropic (Lagrangian) `L0` of `Jac(nu T)[2]`, summing to zero; the 15
+//!   `L0`'s are pairwise distinct and exactly exhaust the 15 Lagrangians of
+//!   `Jac(nu T)[2]` (`lagrangian_l0_all_pairings_diagnostic`).
 //! - VERIFIED: every nonzero K element yields a valid `f_u`, and lies in exactly
 //!   15 Lagrangians (`alpha_in_k_construction_validity`, target side).
+//! - VERIFIED: the dictionary's shape through the quotient `alpha_perp/<alpha>`
+//!   (`dictionary_shape_diagnostic`): the Weil pairing descends (w2(alpha,y)=+1
+//!   on alpha_perp), there are 15 quotient Lagrangians, K/<alpha> is one of
+//!   them, and L <-> L/<alpha> is a bijection between the 15 Lagrangians
+//!   containing alpha and the 15 quotient Lagrangians.
 //! - OPEN: the inverse-image map `L0 -> L ⊂ Jac(C)[2]` (needs `nu T~`, `iota`,
-//!   `nu*`), hence the selection of the compatible pairing (`L = K`).
+//!   `nu*`), hence the selection of the compatible pairing (`L = K`). The
+//!   remaining steps: (a) a model of `T~` (the double cover of `T` by the
+//!   "chosen pair" curves: `T~ = {(k,Z,W) : cubic(k,Z)=0, q4 W^2 - Z W + q0 = 0}`
+//!   with `W` the product of the chosen pair) and its normalization `nu T~`
+//!   (genus 5); (b) the trigonal isomorphism `Jac(C)[2] ≃ Prym(T~ / T)[2]`
+//!   (Recillas/DL §3) realizing `x ∈ alpha_perp` as a line bundle on `T~`;
+//!   (c) the equality test `nu~*(x) = nu pi*(u)` in `Jac(nu T~)[2]`. With (a)-
+//!   (c), `iota([W_a-W_b]) = x_u` and `L(π) = {x ∈ alpha_perp : Ψ(x) ∈ L0(π)}`
+//!   are computed, and the compatible pairing is the unique `π` with `L(π)=K`.
 
 use crate::ff::Field;
 use crate::kernel::{compute_sigma_l0, kernel_actual};
@@ -230,6 +244,36 @@ pub fn paired_diffs_weil_orthogonal(p1: [usize; 2], p2: [usize; 2]) -> bool {
     inter % 2 == 0
 }
 
+/// The even-subset mask of a subset of {0..6}.
+pub fn subset_mask(s: &[usize]) -> u8 {
+    s.iter().fold(0u8, |acc, &i| acc | (1u8 << i))
+}
+
+/// alpha_perp = {x in Jac(C)[2] : w2(x, alpha) = 0} = even subsets x with
+/// |x cap alpha| even: an order-32 subgroup of the 2-torsion (Z/2)^6.
+pub fn alpha_perp(alpha_mask: u8) -> Vec<u8> {
+    let mut out = Vec::new();
+    for x in 0u8..128u8 {
+        if x.count_ones() % 2 == 0 && (x & alpha_mask).count_ones() % 2 == 0 {
+            out.push(x);
+        }
+    }
+    out
+}
+
+/// Coset representative of x mod <alpha> within alpha_perp: the
+/// lexicographically smaller of {x, x xor alpha}. The Weil pairing descends to
+/// the quotient (w2(x xor alpha, y) = w2(x, y) for x, y in alpha_perp, since
+/// w2(alpha, y) = +1), so Lagrangians of the quotient are well defined.
+pub fn coset_rep(x: u8, alpha_mask: u8) -> u8 {
+    let y = x ^ alpha_mask;
+    if x < y {
+        x
+    } else {
+        y
+    }
+}
+
 /// The Lagrangian L0 ⊂ Jac(nu T)[2] of one grouping of the six w_i into three
 /// pairs: L0 = {0, d_1, d_2, d_3}, the three paired differences. Returns the
 /// three nonzero masks (sorted) and a validity flag confirming the structure:
@@ -367,6 +411,146 @@ mod tests {
              Jac(nu T)[2] ≅ (Z/2)^4; the three paired differences sum to zero; \
              the 15 L0's are pairwise distinct and exactly exhaust the 15 \
              Lagrangians of Jac(nu T)[2]"
+        );
+    }
+
+    /// The dictionary's shape, tying the two computed sides together through
+    /// the quotient `alpha_perp / <alpha>`:
+    /// - target side: the 15 Lagrangians of Jac(C)[2] containing alpha;
+    /// - quotient side: the 15 Lagrangians of the 4-dim symplectic space
+    ///   alpha_perp / <alpha> (the pairing descends since w2(alpha, y) = +1 on
+    ///   alpha_perp);
+    /// - source side: the 15 Lagrangians L0 of Jac(nu T)[2].
+    /// The bridge is L(π) = nu*^{-1}(iota(L0(π))): iota maps Jac(nu T)[2]
+    /// symplectically onto alpha_perp / <alpha> (DL §6), so it carries the 15
+    /// L0's bijectively onto the 15 quotient Lagrangians, and L(π) is the
+    /// preimage of iota(L0(π)) in alpha_perp (order 8, containing alpha,
+    /// isotropic). L(π) <-> L(π)/<alpha> is a bijection between the 15
+    /// Lagrangians containing alpha and the 15 quotient Lagrangians (verified
+    /// below). The compatible pairing is the one with iota(L0(π)) = K/<alpha>,
+    /// i.e. L(π) = K.
+    #[test]
+    #[ignore]
+    fn dictionary_shape_diagnostic() {
+        use crate::kernel::lagrangians_containing;
+        let sigma = compute_sigma_l0();
+        let k = kernel_actual(&sigma);
+        let alpha = [0usize, 1, 2, 4];
+        let am = subset_mask(&alpha);
+        assert!(
+            k.iter().any(|e| subset_mask(e) == am),
+            "alpha = [0,1,2,4] must be in K"
+        );
+
+        // alpha_perp: order 32.
+        let ap = alpha_perp(am);
+        assert_eq!(ap.len(), 32, "alpha_perp must have 32 elements");
+
+        // The pairing descends to the quotient: w2(x xor alpha, y) = w2(x, y)
+        // on alpha_perp, since w2(alpha, y) = (-1)^{|alpha cap y|} = +1 there.
+        // (Parity of the intersection is what the pairing sees, not the count.)
+        for &x in &ap {
+            for &y in &ap {
+                assert_eq!(
+                    (x & y).count_ones() % 2,
+                    ((x ^ am) & y).count_ones() % 2,
+                    "pairing does not descend to alpha_perp/<alpha>"
+                );
+            }
+        }
+        println!("Weil pairing descends to alpha_perp/<alpha>: OK");
+
+        let orthogonal = |x: u8, y: u8| (x & y).count_ones() % 2 == 0;
+
+        // The 16 coset representatives of alpha_perp/<alpha>.
+        let mut reps: Vec<u8> = Vec::new();
+        for &x in &ap {
+            let r = coset_rep(x, am);
+            if !reps.contains(&r) {
+                reps.push(r);
+            }
+        }
+        reps.sort();
+        assert_eq!(reps.len(), 16, "alpha_perp/<alpha> must have 16 cosets");
+
+        // Lagrangians of the quotient: 2-dimensional isotropic coset subspaces,
+        // stored as canonical representative sets {0, x, y, rep(x xor y)}.
+        let mut lag_quot: Vec<Vec<u8>> = Vec::new();
+        for (i, &x) in reps.iter().enumerate() {
+            if x == 0 {
+                continue;
+            }
+            for &y in reps[i + 1..].iter() {
+                if !orthogonal(x, y) {
+                    continue;
+                }
+                let zr = coset_rep(x ^ y, am);
+                let mut span = vec![0u8, x, y, zr];
+                span.sort();
+                span.dedup();
+                if span.len() == 4 && span[0] == 0 && !lag_quot.iter().any(|l| *l == span) {
+                    lag_quot.push(span);
+                }
+            }
+        }
+        println!("Lagrangians of alpha_perp/<alpha>: {}", lag_quot.len());
+        assert_eq!(lag_quot.len(), 15, "expected 15 quotient Lagrangians");
+
+        // K/<alpha> is one of them.
+        let k_quot: Vec<u8> = {
+            let mut s: Vec<u8> = k.iter().map(|e| coset_rep(subset_mask(e), am)).collect();
+            s.sort();
+            s.dedup();
+            s
+        };
+        assert_eq!(k_quot.len(), 4, "K/<alpha> must have 4 cosets");
+        assert!(
+            lag_quot.iter().any(|l| *l == k_quot),
+            "K/<alpha> must be a quotient Lagrangian"
+        );
+        println!("K/<alpha> = {k_quot:?} is among the 15 quotient Lagrangians");
+
+        // Bijection: L (containing alpha) <-> L/<alpha>.
+        let lags = lagrangians_containing(&alpha);
+        assert_eq!(lags.len(), 15);
+        let mut images: Vec<Vec<u8>> = Vec::new();
+        for l in &lags {
+            let mut img: Vec<u8> = l.iter().map(|e| coset_rep(subset_mask(e), am)).collect();
+            img.sort();
+            img.dedup();
+            assert_eq!(img.len(), 4, "L/<alpha> must have 4 cosets");
+            assert!(
+                lag_quot.iter().any(|q| *q == img),
+                "L/<alpha> = {img:?} must be a quotient Lagrangian"
+            );
+            images.push(img);
+        }
+        images.sort();
+        images.dedup();
+        assert_eq!(images.len(), 15, "the 15 images must be distinct");
+        let mut sorted_quot = lag_quot.clone();
+        sorted_quot.sort();
+        assert_eq!(images, sorted_quot, "the bijection must be onto");
+        println!(
+            "the 15 Lagrangians containing alpha map bijectively onto the 15 \
+             quotient Lagrangians (L <-> L/<alpha>); K/<alpha> is the image of K"
+        );
+
+        // Source side: the 15 L0's of Jac(nu T)[2]; the bridge iota carries
+        // them bijectively onto the 15 quotient Lagrangians (iota symplectic,
+        // L0's isotropic and distinct), and L(π) = preimage of iota(L0(π)).
+        let pairings = pairings6();
+        let mut l0_count = 0usize;
+        for pairing in &pairings {
+            let (_diffs, valid) = lagrangian_l0(pairing);
+            assert!(valid);
+            l0_count += 1;
+        }
+        assert_eq!(l0_count, 15);
+        println!(
+            "dictionary shape verified on both computed sides: 15 pairings -> \
+             15 L0's -> (bridge iota, open) -> 15 quotient Lagrangians <-> \
+             15 Lagrangians containing alpha; compatible pairing: L = K"
         );
     }
 
