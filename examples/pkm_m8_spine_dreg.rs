@@ -221,7 +221,10 @@ fn main() {
             unreachable!()
         };
         let _ = pts;
-        (build_pkm_r2_system(topo, m, t, &curve, g, xr, yr), "planted")
+        (
+            build_pkm_r2_system(topo, m, t, &curve, g, xr, yr),
+            "planted",
+        )
     };
 
     let opts = TowerF4Options {
@@ -246,7 +249,11 @@ fn main() {
         t,
         p,
         arm,
-        match witness { Some(true) => "true", Some(false) => "false", None => "null" },
+        match witness {
+            Some(true) => "true",
+            Some(false) => "false",
+            None => "null",
+        },
         sys.ring.n_free,
         sys.polys.len(),
         rep.solving_degree_max,

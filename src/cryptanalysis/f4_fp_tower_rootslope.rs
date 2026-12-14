@@ -2623,9 +2623,8 @@ mod tests {
         assert_eq!(sys_r2.ring.n_free, 5);
         assert_eq!(sys_r2.polys.len(), 6);
 
-        let (pvec_r2, _) =
-            compute_planted_witness_vectors(topo, &curve, 2, g, &pts, r_pt, None)
-                .expect("planted witness vectors for the (3+1)+(3+1) spine");
+        let (pvec_r2, _) = compute_planted_witness_vectors(topo, &curve, 2, g, &pts, r_pt, None)
+            .expect("planted witness vectors for the (3+1)+(3+1) spine");
         assert!(
             sys_r2
                 .polys
