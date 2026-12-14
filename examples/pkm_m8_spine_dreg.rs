@@ -33,6 +33,10 @@ use crypto_lib::cryptanalysis::f4_fp_tower_rootslope::{
     RootSlopeCurve,
 };
 
+// `--topology` lets the runner reproduce the published m = 6 row with the
+// pre-existing BAL_S4_3plus3_RootSlope, as a control on the harness itself that
+// does not depend on the new m = 8 code.
+
 /// Plant `m` sign-bundled points whose abscissae lie in the Kummer coset and
 /// whose spine intermediates are all affine and non-degenerate.
 ///
@@ -124,7 +128,8 @@ fn main() {
     let budget_s: u64 = arg("--budget-s", "900").parse().expect("--budget-s");
     let unsat = flag("--unsat");
 
-    let topo = PkmTopology::BalS4x2_4Plus4RootSlope;
+    let topo_name = arg("--topology", "BAL_S4x2_4plus4_RootSlope");
+    let topo = PkmTopology::parse(&topo_name).expect("unknown --topology");
     assert!(topo.supports_m(m), "topology does not support m = {m}");
 
     let curve = RootSlopeCurve::new(p, p - 3, 5);
@@ -146,7 +151,12 @@ fn main() {
         .expect("a Kummer coset with at least four curve lifts");
     let v_set = kummer_coset(p, t, g);
 
-    let planted = plant_spine_tuple(&curve, &v_set, m);
+    // the spine planting checks are specific to the (3+1)+(3+1) shape
+    let planted = if topo == PkmTopology::BalS4x2_4Plus4RootSlope {
+        plant_spine_tuple(&curve, &v_set, m)
+    } else {
+        None
+    };
     if !unsat {
         assert!(
             planted.is_some(),
