@@ -126,6 +126,13 @@ fn main() {
     let p: u64 = arg("--p", "12289").parse().expect("--p");
     let max_degree: u32 = arg("--max-degree", "16").parse().expect("--max-degree");
     let budget_s: u64 = arg("--budget-s", "900").parse().expect("--budget-s");
+    // The reduced reducer block is held in memory at 4 bytes an entry, so this
+    // caps it rather than letting the OOM killer end the run with no verdict:
+    // the (8,3) smoke run reached 3.76e9 entries (~15 GB) in 60 s and a later
+    // unbounded run was killed silently. 2.0e9 entries is ~8 GB.
+    let max_dense: u64 = arg("--max-dense", "2000000000")
+        .parse()
+        .expect("--max-dense");
     let unsat = flag("--unsat");
 
     let topo_name = arg("--topology", "BAL_S4x2_4plus4_RootSlope");
@@ -220,6 +227,7 @@ fn main() {
     let opts = TowerF4Options {
         max_degree,
         deadline: Some(Instant::now() + Duration::from_secs(budget_s)),
+        max_dense: (max_dense > 0).then_some(max_dense),
         ..TowerF4Options::new(max_degree)
     };
     let t0 = Instant::now();
@@ -232,7 +240,7 @@ fn main() {
 \"solving_degree_max\":{},\"degree_reached\":{},\"last_productive_degree\":{},\
 \"max_rows\":{},\"max_cols\":{},\"max_cols_to_solution\":{},\"max_nnz\":{},\
 \"max_dense_entries\":{},\"muladds\":{},\"inconsistent\":{},\"timed_out\":{},\
-\"oversize\":{},\"f4_ms\":{:.1},\"wall_s\":{:.1}}}",
+\"oversize\":{},\"max_dense_cap\":{},\"f4_ms\":{:.1},\"wall_s\":{:.1}}}",
         topo.name(),
         m,
         t,
@@ -253,6 +261,7 @@ fn main() {
         rep.inconsistent,
         rep.timed_out,
         rep.oversize,
+        max_dense,
         rep.ms,
         wall
     );
