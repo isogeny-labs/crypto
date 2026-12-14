@@ -665,6 +665,16 @@ pub enum PkmTopology {
     /// Two 3-leaf $S_4$ cherries merged by `RootSlopeQuad`
     /// (`BAL_S4_3plus3_RootSlope`, $m = 6$, `3` free vars `<= MAX_XFREE = 4`).
     BalS4_3Plus3RootSlope,
+    /// Symmetric $(3+1)+(3+1)$ leaf-bounded spine at $m = 8$
+    /// (`BAL_S4x2_4plus4_RootSlope`, `5` free vars `== MAX_FREE`, Radix-2 only).
+    ///
+    /// Each side feeds three leaves through an $S_4$ cherry and then pairs that
+    /// cherry's output with a **tower-bounded leaf** through $S_3$, rather than with
+    /// another free variable as [`PkmTopology::BalS4_3Plus3RootSlope`] does at $m = 6$;
+    /// the two side outputs meet at the root through `RootSlopeQuad`. The free vars are
+    /// `[w_L, w_R, u~_L, u~_R, lambda]`, so this fits `MAX_FREE = 5` exactly and exceeds
+    /// `MAX_XFREE = 4`: it is a Radix-2 topology and `supports_radix4` is false for it.
+    BalS4x2_4Plus4RootSlope,
 }
 
 impl PkmTopology {
@@ -675,6 +685,7 @@ impl PkmTopology {
             "BAL_RootSlopeQuad" => Some(Self::BalRootSlopeQuad),
             "BAL_S4_3plus3" => Some(Self::BalS4_3Plus3),
             "BAL_S4_3plus3_RootSlope" => Some(Self::BalS4_3Plus3RootSlope),
+            "BAL_S4x2_4plus4_RootSlope" => Some(Self::BalS4x2_4Plus4RootSlope),
             _ => None,
         }
     }
@@ -686,6 +697,7 @@ impl PkmTopology {
             Self::BalRootSlopeQuad => "BAL_RootSlopeQuad",
             Self::BalS4_3Plus3 => "BAL_S4_3plus3",
             Self::BalS4_3Plus3RootSlope => "BAL_S4_3plus3_RootSlope",
+            Self::BalS4x2_4Plus4RootSlope => "BAL_S4x2_4plus4_RootSlope",
         }
     }
 
@@ -693,6 +705,7 @@ impl PkmTopology {
         match self {
             Self::Ch | Self::Bal | Self::BalRootSlopeQuad => matches!(m, 3..=6),
             Self::BalS4_3Plus3 | Self::BalS4_3Plus3RootSlope => m == 6,
+            Self::BalS4x2_4Plus4RootSlope => m == 8,
         }
     }
 
@@ -707,6 +720,7 @@ impl PkmTopology {
             Self::BalRootSlopeQuad => m - 1,
             Self::BalS4_3Plus3 => 2,
             Self::BalS4_3Plus3RootSlope => 3,
+            Self::BalS4x2_4Plus4RootSlope => 5,
         }
     }
 
@@ -819,6 +833,21 @@ fn build_symbolic_topology_eqs(
             vec![
                 sym_s4(&x(0), &x(1), &x(2), &wl_t.add(&xr_c, p), a, b, p),
                 sym_s4(&x(3), &x(4), &x(5), &wr_t.add(&xr_c, p), a, b, p),
+                q1,
+                q2,
+            ]
+        }
+        PkmTopology::BalS4x2_4Plus4RootSlope => {
+            // (3+1)+(3+1): an S_4 cherry over three leaves per side, its output then
+            // paired with a tower-bounded leaf through S_3, the two side outputs merged
+            // at the root by RootSlopeQuad. Free vars [w_L, w_R, u~_L, u~_R, lambda].
+            let (wl, wr, ul_t, ur_t, lam) = (u(0), u(1), u(2), u(3), u(4));
+            let [q1, q2] = root_slope_quads(&ul_t, &ur_t, &lam, x_r, y_r, a, p);
+            vec![
+                sym_s4(&x(0), &x(1), &x(2), &wl, a, b, p),
+                sym_s4(&x(4), &x(5), &x(6), &wr, a, b, p),
+                sym_s3(&wl, &x(3), &ul_t.add(&xr_c, p), a, b, p),
+                sym_s3(&wr, &x(7), &ur_t.add(&xr_c, p), a, b, p),
                 q1,
                 q2,
             ]
@@ -1042,6 +1071,16 @@ pub fn compute_planted_witness_vectors(
             let wr = pt_x(curve.add(curve.add(pts[3], pts[4]), pts[5]))?;
             let lam = root_slope_lambda_val(wl, wr, x_r, y_r, curve.a, p);
             vec![subm(wl, x_r, p), subm(wr, x_r, p), lam]
+        }
+        PkmTopology::BalS4x2_4Plus4RootSlope => {
+            let sum3l = curve.add(curve.add(pts[0], pts[1]), pts[2]);
+            let sum3r = curve.add(curve.add(pts[4], pts[5]), pts[6]);
+            let wl = pt_x(sum3l)?;
+            let wr = pt_x(sum3r)?;
+            let ul = pt_x(curve.add(sum3l, pts[3]))?;
+            let ur = pt_x(curve.add(sum3r, pts[7]))?;
+            let lam = root_slope_lambda_val(ul, ur, x_r, y_r, curve.a, p);
+            vec![wl, wr, subm(ul, x_r, p), subm(ur, x_r, p), lam]
         }
     };
 
@@ -2550,6 +2589,49 @@ mod tests {
         );
         assert!(ver.planted_witness_recovered);
         assert_eq!(ver.unsound_root_count, 0);
+    }
+
+    #[test]
+    fn bal_s4x2_4plus4_rootslope_m8_t2_witness_recovery() {
+        // The symmetric (3+1)+(3+1) spine at m = 8. At t = 2 the Kummer coset holds
+        // 2^t = 4 abscissae, so the eight leaves are the +-lifts of those four points:
+        // a sign-bundled 8-point decomposition over a 4-element abscissa base.
+        let p = 12289u64;
+        let curve = RootSlopeCurve::new(p, p - 3, 5);
+        let g = (2..4000u64)
+            .find(|&cand| {
+                let vc = kummer_coset(p, 2, cand);
+                vc.iter().filter(|&&x| !curve.lifts(x).is_empty()).count() == 4
+            })
+            .expect("coset with 4 curve lifts for (8,2)");
+        let v_set = kummer_coset(p, 2, g);
+        let (pts, r_pt) = find_planted_kummer_tuple(&curve, &v_set, 8);
+        let CurvePt::Affine(xr, yr) = r_pt else {
+            unreachable!()
+        };
+
+        let topo = PkmTopology::BalS4x2_4Plus4RootSlope;
+        assert!(topo.supports_m(8) && !topo.supports_m(6));
+        assert_eq!(topo.n_free(8), 5);
+        // five free vars sit exactly on MAX_FREE and exceed MAX_XFREE = 4, so the
+        // spine is Radix-2 only -- which is why its published row is r2_dp.
+        assert!(!topo.supports_radix4(8, 2));
+        assert_eq!(PkmTopology::parse("BAL_S4x2_4plus4_RootSlope"), Some(topo));
+        assert_eq!(topo.name(), "BAL_S4x2_4plus4_RootSlope");
+
+        let sys_r2 = build_pkm_r2_system(topo, 8, 2, &curve, g, xr, yr);
+        assert_eq!(sys_r2.ring.n_free, 5);
+        assert_eq!(sys_r2.polys.len(), 6);
+
+        let (pvec_r2, _) = compute_planted_witness_vectors(topo, &curve, 2, g, &pts, r_pt, None)
+            .expect("planted witness vectors for the (3+1)+(3+1) spine");
+        assert!(
+            sys_r2
+                .polys
+                .iter()
+                .all(|f| sys_r2.ring.eval(f, &pvec_r2) == 0),
+            "every spine equation must vanish on a genuine 8-point curve witness"
+        );
     }
 
     #[test]
