@@ -1,0 +1,15 @@
+{
+  "action": "compute the random-subset null for that statistic before freezing the threshold; a threshold below the null cannot discriminate and the prediction holds vacuously",
+  "created": "2026-12-14T02:09:10Z",
+  "evidence": [
+    "research/prime_pdp_six_leads_20261214/validator-report.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "*"
+  ],
+  "trigger": "setting a numeric threshold for an overlap, similarity or agreement prediction",
+  "why": "a core-overlap prediction used a threshold of 0.5 where the random-subset null is 0.62, so holding it carried no information"
+}
