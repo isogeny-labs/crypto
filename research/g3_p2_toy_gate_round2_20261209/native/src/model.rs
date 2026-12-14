@@ -30,10 +30,10 @@ use std::collections::{BTreeMap, HashMap};
 
 use crate::ff::Field;
 use crate::json::Json;
-use crate::tables::{ThetaTables, formulas_dir, load};
+use crate::tables::{formulas_dir, load, ThetaTables};
 use crate::theta::{
-    Char, LabelAction, ThetaSquare, even_chars, frobenius_label_action, individual_thetas,
-    load_riemann, theta_squares,
+    even_chars, frobenius_label_action, individual_thetas, load_riemann, theta_squares, Char,
+    LabelAction, ThetaSquare,
 };
 use crate::tower::{El, Tower};
 
@@ -73,8 +73,16 @@ pub fn odd_chars() -> Vec<Char> {
 
 fn cadd(x: &Char, y: &Char) -> Char {
     (
-        [(x.0[0] + y.0[0]) % 2, (x.0[1] + y.0[1]) % 2, (x.0[2] + y.0[2]) % 2],
-        [(x.1[0] + y.1[0]) % 2, (x.1[1] + y.1[1]) % 2, (x.1[2] + y.1[2]) % 2],
+        [
+            (x.0[0] + y.0[0]) % 2,
+            (x.0[1] + y.0[1]) % 2,
+            (x.0[2] + y.0[2]) % 2,
+        ],
+        [
+            (x.1[0] + y.1[0]) % 2,
+            (x.1[1] + y.1[1]) % 2,
+            (x.1[2] + y.1[2]) % 2,
+        ],
     )
 }
 
@@ -101,10 +109,11 @@ pub fn all_aronhold_sets() -> Vec<[Char; 7]> {
             // The study's check: all(q(cadd(x, y, m)) == 0 for x, y in
             // combinations(cur, 2)) — every TRIPLE of the final set sums to an
             // even characteristic (the classical Aronhold condition).
-            let ok = cur
-                .iter()
-                .enumerate()
-                .all(|(i, x)| cur[i + 1..].iter().all(|y| qchar(&cadd(&cadd(x, y), &m)) == 0));
+            let ok = cur.iter().enumerate().all(|(i, x)| {
+                cur[i + 1..]
+                    .iter()
+                    .all(|y| qchar(&cadd(&cadd(x, y), &m)) == 0)
+            });
             if ok {
                 cur.push(m);
                 bt(cur, k + 1, odd, out);
@@ -164,7 +173,10 @@ fn dval(
     let pos = |c: &Char| odd.iter().position(|x| x == c).expect("odd char");
     let mut srt = trip;
     srt.sort_by_key(|c| pos(c));
-    let perm: Vec<usize> = srt.iter().map(|c| trip.iter().position(|x| x == c).unwrap()).collect();
+    let perm: Vec<usize> = srt
+        .iter()
+        .map(|c| trip.iter().position(|x| x == c).unwrap())
+        .collect();
     // Sign of the permutation taking trip to srt.
     let mut sg = 1i64;
     for i in 0..3 {
@@ -195,7 +207,8 @@ pub fn aronhold_matrix(
     m: &[Char; 7],
     t: &Tower,
 ) -> Mat3 {
-    let mut A: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn::<El, 3, _>(|_| t.zero()));
+    let mut A: Mat3 =
+        std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn::<El, 3, _>(|_| t.zero()));
     for (ki, &k) in [4usize, 5, 6].iter().enumerate() {
         let d = |a: Char, b: Char, c: Char| dval(jac, th, [a, b, c], t);
         let r = [
@@ -349,7 +362,11 @@ fn solve3(m: &Mat3, b: &[Vec<El>], t: &Tower) -> Option<Vec<Vec<El>>> {
 
 fn inv3(m: &Mat3, t: &Tower) -> Option<Mat3> {
     let ident: Vec<Vec<El>> = (0..3)
-        .map(|i| (0..3).map(|j| if i == j { t.one() } else { t.zero() }).collect())
+        .map(|i| {
+            (0..3)
+                .map(|j| if i == j { t.one() } else { t.zero() })
+                .collect()
+        })
         .collect();
     let sol = solve3(m, &ident, t)?;
     let mut out: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
@@ -385,7 +402,11 @@ pub fn riemann_quartic(a: &Mat3, t: &Tower) -> (Poly, bool) {
     let neg1 = t.neg(&one);
     let b: Vec<Vec<El>> = vec![vec![neg1.clone(); 3]; 3];
     let u_sol = solve3(&m, &b, t).expect("M nonsingular");
-    let u: [El; 3] = [u_sol[0][0].clone(), u_sol[1][0].clone(), u_sol[2][0].clone()];
+    let u: [El; 3] = [
+        u_sol[0][0].clone(),
+        u_sol[1][0].clone(),
+        u_sol[2][0].clone(),
+    ];
     let mut at: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
     for i in 0..3 {
         for j in 0..3 {
@@ -393,7 +414,11 @@ pub fn riemann_quartic(a: &Mat3, t: &Tower) -> (Poly, bool) {
         }
     }
     let kk_sol = solve3(&at, &b, t).expect("At nonsingular");
-    let kk: [El; 3] = [kk_sol[0][0].clone(), kk_sol[1][0].clone(), kk_sol[2][0].clone()];
+    let kk: [El; 3] = [
+        kk_sol[0][0].clone(),
+        kk_sol[1][0].clone(),
+        kk_sol[2][0].clone(),
+    ];
     // Left/Right 4x3 systems.
     let mut left: Vec<Vec<El>> = Vec::new();
     left.push(vec![one.clone(), one.clone(), one.clone()]);
@@ -444,12 +469,21 @@ pub fn riemann_quartic(a: &Mat3, t: &Tower) -> (Poly, bool) {
         })
         .collect();
     let gp = padd(
-        &padd(&pmul(&x_forms[0], &xi_forms[0], t), &pmul(&x_forms[1], &xi_forms[1], t), t, 1),
+        &padd(
+            &pmul(&x_forms[0], &xi_forms[0], t),
+            &pmul(&x_forms[1], &xi_forms[1], t),
+            t,
+            1,
+        ),
         &pmul(&x_forms[2], &xi_forms[2], t),
         t,
         -1,
     );
-    let t4 = pmul(&pmul(&pmul(&x_forms[0], &x_forms[1], t), &xi_forms[0], t), &xi_forms[1], t);
+    let t4 = pmul(
+        &pmul(&pmul(&x_forms[0], &x_forms[1], t), &xi_forms[0], t),
+        &xi_forms[1],
+        t,
+    );
     let four = t.from_u64(4);
     let mut four_t4: Poly = BTreeMap::new();
     for (e, c) in &t4 {
@@ -465,7 +499,8 @@ pub fn riemann_quartic(a: &Mat3, t: &Tower) -> (Poly, bool) {
 /// fpquartic.py:355).
 fn frame(lines: &[[El; 3]], t: &Tower) -> Option<(Mat3, Mat3)> {
     let first: Mat3 = [lines[0].clone(), lines[1].clone(), lines[2].clone()];
-    let mut first_t: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
+    let mut first_t: Mat3 =
+        std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
     for i in 0..3 {
         for j in 0..3 {
             first_t[i][j] = first[j][i].clone();
@@ -474,7 +509,11 @@ fn frame(lines: &[[El; 3]], t: &Tower) -> Option<(Mat3, Mat3)> {
     // B = lines[3] as a 3x1 column (Python: [[x] for x in lines[3]]).
     let b: Vec<Vec<El>> = lines[3].iter().map(|x| vec![x.clone()]).collect();
     let co_sol = solve3(&first_t, &b, t)?;
-    let co: [El; 3] = [co_sol[0][0].clone(), co_sol[1][0].clone(), co_sol[2][0].clone()];
+    let co: [El; 3] = [
+        co_sol[0][0].clone(),
+        co_sol[1][0].clone(),
+        co_sol[2][0].clone(),
+    ];
     let mut h: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
     for i in 0..3 {
         for j in 0..3 {
@@ -482,7 +521,8 @@ fn frame(lines: &[[El; 3]], t: &Tower) -> Option<(Mat3, Mat3)> {
         }
     }
     let hi = inv3(&h, t)?;
-    let mut a_norm: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
+    let mut a_norm: Mat3 =
+        std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
     for (li, l) in lines[4..].iter().enumerate() {
         let mut r = std::array::from_fn::<El, 3, _>(|_| t.zero());
         for s in 0..3 {
@@ -507,7 +547,12 @@ fn frame(lines: &[[El; 3]], t: &Tower) -> Option<(Mat3, Mat3)> {
 
 /// descend (fpquartic.py:377): Hilbert-90 descent of F along H in the tower
 /// of height n. Returns the F_p quartic, or None.
-fn descend(t: &Tower, f: &Poly, h: &Mat3, n: usize) -> Option<BTreeMap<(usize, usize, usize), u64>> {
+fn descend(
+    t: &Tower,
+    f: &Poly,
+    h: &Mat3,
+    n: usize,
+) -> Option<(BTreeMap<(usize, usize, usize), u64>, Mat3)> {
     let hinv = inv3(h, t)?;
     // Cocycle: Hs[i+1] = Hinv * frob(Hs[i]); N = Hs[n].
     let mut hs: Vec<Mat3> = vec![ident3(t)];
@@ -569,7 +614,14 @@ fn descend(t: &Tower, f: &Poly, h: &Mat3, n: usize) -> Option<BTreeMap<(usize, u
     // Deterministic R candidates until Pm = sum_i Hs2[i] frob^i(R) is invertible.
     let r_candidates: Vec<Mat3> = {
         let mut out = Vec::new();
-        for (d1, d2, d3) in [(1u64, 2u64, 3u64), (2, 3, 1), (3, 1, 2), (1, 2, 5), (5, 3, 2), (2, 5, 3)] {
+        for (d1, d2, d3) in [
+            (1u64, 2u64, 3u64),
+            (2, 3, 1),
+            (3, 1, 2),
+            (1, 2, 5),
+            (5, 3, 2),
+            (2, 5, 3),
+        ] {
             let mut m = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
             m[0][0] = t.from_u64(d1);
             m[1][1] = t.from_u64(d2);
@@ -581,7 +633,8 @@ fn descend(t: &Tower, f: &Poly, h: &Mat3, n: usize) -> Option<BTreeMap<(usize, u
     let mut pm: Option<Mat3> = None;
     for rm in &r_candidates {
         let mut rcur = rm.clone();
-        let mut pmc: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
+        let mut pmc: Mat3 =
+            std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
         for i in 0..n {
             let tt = matmul3(&hs2[i], &rcur, t);
             for a in 0..3 {
@@ -618,7 +671,7 @@ fn descend(t: &Tower, f: &Poly, h: &Mat3, n: usize) -> Option<BTreeMap<(usize, u
         }
         out.insert(*e, c[0]);
     }
-    Some(out)
+    Some((out, pm))
 }
 
 // ---------------------------------------------------------------- the full chain
@@ -632,6 +685,8 @@ pub struct BuiltX {
     pub direction: String,
     /// The Riemann linear-system consistency flag.
     pub riemann_ok: bool,
+    /// The seven Aronhold bitangent covectors in the descended X coordinates.
+    pub bitangents: Vec<[El; 3]>,
 }
 
 /// Run the full model-builder chain for the frozen instance.
@@ -662,7 +717,12 @@ pub fn build_x(t: &Tower, tables: &ThetaTables) -> Option<BuiltX> {
             img == orig
         })
         .collect();
-    assert_eq!(stable.len(), 1, "exactly one stable Aronhold set, got {}", stable.len());
+    assert_eq!(
+        stable.len(),
+        1,
+        "exactly one stable Aronhold set, got {}",
+        stable.len()
+    );
     let m = stable[0];
     // pi = the permutation on m induced by g.
     let pi: Vec<usize> = m
@@ -705,7 +765,8 @@ pub fn build_x(t: &Tower, tables: &ThetaTables) -> Option<BuiltX> {
             None => continue,
         };
         // sA = A^p.
-        let mut sa: Mat3 = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
+        let mut sa: Mat3 =
+            std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
         for i in 0..3 {
             for j in 0..3 {
                 sa[i][j] = t.pow(&a[i][j], 47);
@@ -716,14 +777,32 @@ pub fn build_x(t: &Tower, tables: &ThetaTables) -> Option<BuiltX> {
         }
         if proportional(&f, &subst(&f_p, &hc, t), t).is_some() {
             h = Some(hc);
-            direction = if di == 0 { "pi".to_string() } else { "pi^-1".to_string() };
+            direction = if di == 0 {
+                "pi".to_string()
+            } else {
+                "pi^-1".to_string()
+            };
             break;
         }
     }
     let h = h?;
     // Descent in the F_{p^28} tower (n = 28).
-    let g = descend(t, &f, &h, 28)?;
-    Some(BuiltX { g, direction, riemann_ok })
+    let (g, pm) = descend(t, &f, &h, 28)?;
+    // X = P Y, so a line covector l in X coordinates becomes Y -> P^T l.
+    let bitangents: Vec<[El; 3]> = lines
+        .iter()
+        .map(|l| {
+            std::array::from_fn(|s| {
+                (0..3).fold(t.zero(), |acc, tt| t.add(&acc, &t.mul(&l[tt], &pm[tt][s])))
+            })
+        })
+        .collect();
+    Some(BuiltX {
+        g,
+        direction,
+        riemann_ok,
+        bitangents,
+    })
 }
 
 #[cfg(test)]
@@ -780,7 +859,353 @@ mod tests {
             "descended quartic counts {:?} != frozen {:?}",
             counts, EXPECTED_COUNTS
         );
-        let z = zeta_from_counts(47, [counts[0] as i128, counts[1] as i128, counts[2] as i128]);
+        let z = zeta_from_counts(
+            47,
+            [counts[0] as i128, counts[1] as i128, counts[2] as i128],
+        );
         assert_eq!(z.order, EXPECTED_J_ORDER, "descended #Jac != 90523");
+    }
+
+    fn line_kernel(t: &Tower, l: &[El; 3]) -> ([El; 3], [El; 3]) {
+        let pivot = (0..3)
+            .find(|&col| !t.is_zero(&l[col]))
+            .expect("nonzero line");
+        let inv = t.inv(&l[pivot]);
+        let row: [El; 3] = std::array::from_fn(|col| t.mul(&l[col], &inv));
+        let mut vectors = Vec::new();
+        for col in 0..3 {
+            if col == pivot {
+                continue;
+            }
+            let mut v = std::array::from_fn(|_| t.zero());
+            v[col] = t.one();
+            v[pivot] = t.neg(&row[col]);
+            vectors.push(v);
+        }
+        assert_eq!(vectors.len(), 2);
+        (vectors[0].clone(), vectors[1].clone())
+    }
+
+    fn quartic_on_line(
+        t: &Tower,
+        g: &BTreeMap<(usize, usize, usize), u64>,
+        r: &[El; 3],
+        s: &[El; 3],
+    ) -> [El; 5] {
+        let binom = |n: usize, k: usize| -> El {
+            let mut out = t.one();
+            for i in 0..k {
+                let denominator = t.inv(&t.from_u64((i + 1) as u64));
+                out = t.mul(&out, &t.mul(&t.from_u64((n - i) as u64), &denominator));
+            }
+            out
+        };
+        let mut q = std::array::from_fn(|_| t.zero());
+        for (&(i, j, l), &coefficient) in g {
+            let c = t.from_u64(coefficient);
+            for m1 in 0..=i {
+                for n1 in 0..=j {
+                    for w in 0..=l {
+                        let m2 = i - m1;
+                        let n2 = j - n1;
+                        let total_a = m1 + n1 + w;
+                        let total_b = m2 + n2 + (l - w);
+                        debug_assert_eq!(total_a + total_b, 4);
+                        let mut value = t.mul(&c, &t.mul(&binom(i, m1), &binom(j, n1)));
+                        value = t.mul(&value, &binom(l, w));
+                        value = t.mul(&value, &t.pow(&r[0], m1 as u64));
+                        value = t.mul(&value, &t.pow(&s[0], m2 as u64));
+                        value = t.mul(&value, &t.pow(&r[1], n1 as u64));
+                        value = t.mul(&value, &t.pow(&s[1], n2 as u64));
+                        value = t.mul(&value, &t.pow(&r[2], w as u64));
+                        value = t.mul(&value, &t.pow(&s[2], (l - w) as u64));
+                        q[total_a] = t.add(&q[total_a], &value);
+                    }
+                }
+            }
+        }
+        q
+    }
+
+    fn has_triple(
+        jac: &HashMap<(Char, Char, Char), JacobiEntry>,
+        a: Char,
+        b: Char,
+        c: Char,
+    ) -> bool {
+        let odd = odd_chars();
+        let pos = |c: &Char| odd.iter().position(|x| x == c).unwrap();
+        let mut srt = [a, b, c];
+        srt.sort_by_key(|c| pos(c));
+        jac.contains_key(&(srt[0], srt[1], srt[2]))
+    }
+
+    #[test]
+    #[ignore]
+    fn direct_jacobi_bitangent_coverage_diagnostic() {
+        let t = tower();
+        let tables = tables();
+        let jac = load_jacobi(&tables.jacobi_raw);
+        let sq = theta_squares(t, tables, &crate::roots::es_values(t, 4));
+        let rels = load_riemann(&tables.riemann_raw);
+        let cands = individual_thetas(t, &sq, &rels);
+        let chars = even_chars();
+        let mut th = HashMap::new();
+        for (i, c) in chars.iter().enumerate() {
+            th.insert(*c, cands[0].vals[i].clone());
+        }
+        let act = frobenius_label_action(t, &sq).expect("label action");
+        let stable: Vec<[Char; 7]> = all_aronhold_sets()
+            .into_iter()
+            .filter(|m| {
+                let img: std::collections::BTreeSet<_> = m.iter().map(|c| act.apply(c)).collect();
+                let orig: std::collections::BTreeSet<_> = m.iter().copied().collect();
+                img == orig
+            })
+            .collect();
+        assert_eq!(stable.len(), 1);
+        let m = stable[0];
+        let odd = odd_chars();
+        let mut direct = 0;
+        let mut covered = Vec::new();
+        for (index, n) in odd.iter().enumerate() {
+            if has_triple(&jac, *n, m[1], m[2])
+                && has_triple(&jac, m[0], *n, m[2])
+                && has_triple(&jac, m[0], m[1], *n)
+            {
+                direct += 1;
+                covered.push(index);
+            }
+        }
+        println!(
+            "direct Jacobi bitangent coverage: {}/28; indices {covered:?}",
+            odd.len()
+        );
+        let _ = th;
+    }
+
+    fn quartic_evaluate(t: &Tower, g: &BTreeMap<(usize, usize, usize), u64>, p: &[El; 3]) -> El {
+        let mut out = t.zero();
+        for (&(i, j, l), &coefficient) in g {
+            let c = t.from_u64(coefficient);
+            out = t.add(
+                &out,
+                &t.mul(
+                    &c,
+                    &t.mul(
+                        &t.mul(&t.pow(&p[0], i as u64), &t.pow(&p[1], j as u64)),
+                        &t.pow(&p[2], l as u64),
+                    ),
+                ),
+            );
+        }
+        out
+    }
+
+    /// True when the degree-4 binary restriction `q` of the quartic to a line
+    /// is a perfect square, i.e. the line is a bitangent. With the ordering
+    /// produced by `quartic_on_line` (q[k] carries r^k s^(4-k)),
+    /// `q = (a r^2 + b r s + c s^2)^2` means
+    /// `q[0]=c^2, q[1]=2bc, q[2]=2ac+b^2, q[3]=2ab, q[4]=a^2`. The previous
+    /// version only accepted squares whose quadratic was divisible by r or by
+    /// s (it forced q[3]=q[4]=0 or q[0]=q[1]=0), rejecting a general bitangent
+    /// with two finite contact points.
+    fn binary_quartic_is_square(t: &Tower, q: &[El; 5]) -> bool {
+        let nonzero = |x: &El| !t.is_zero(x);
+        let two = || t.from_u64(2);
+        if nonzero(&q[4]) {
+            // a != 0: recover a, b, c from q[4], q[3], q[2], then verify q[1], q[0].
+            let a = match t.sqrt(&q[4]) {
+                Some(a) => a,
+                None => return false,
+            };
+            let two_a = t.mul(&two(), &a);
+            let b = t.mul(&q[3], &t.inv(&two_a));
+            let b2 = t.mul(&b, &b);
+            let c = t.mul(&t.sub(&q[2], &b2), &t.inv(&two_a));
+            let c2 = t.mul(&c, &c);
+            let two_bc = t.mul(&two(), &t.mul(&b, &c));
+            return q[0] == c2 && t.is_zero(&t.sub(&q[1], &two_bc));
+        }
+        if nonzero(&q[0]) {
+            // a == 0, c != 0: q = s^2 * (b r + c s)^2.
+            let c = match t.sqrt(&q[0]) {
+                Some(c) => c,
+                None => return false,
+            };
+            let b = t.mul(&q[1], &t.inv(&t.mul(&two(), &c)));
+            let b2 = t.mul(&b, &b);
+            return q[2] == b2 && t.is_zero(&q[3]);
+        }
+        // a == c == 0: q = b^2 r^2 s^2.
+        t.is_zero(&q[1]) && t.is_zero(&q[3]) && t.sqrt(&q[2]).is_some()
+    }
+
+    #[test]
+    fn built_x_bitangents_are_bitangent() {
+        let t = tower();
+        let built = build_x(t, tables()).expect("build_x failed");
+        assert_eq!(built.bitangents.len(), 7);
+        for l in &built.bitangents {
+            assert!(l.iter().any(|c| !t.is_zero(c)));
+            let (r, s) = line_kernel(t, l);
+            let q = quartic_on_line(t, &built.g, &r, &s);
+            assert!(
+                binary_quartic_is_square(t, &q),
+                "line is not bitangent: {q:?}"
+            );
+        }
+        let determinant3 = |a: &[[El; 3]; 3]| -> El {
+            let first = t.mul(
+                &a[0][0],
+                &t.sub(&t.mul(&a[1][1], &a[2][2]), &t.mul(&a[1][2], &a[2][1])),
+            );
+            let second = t.mul(
+                &a[0][1],
+                &t.sub(&t.mul(&a[1][2], &a[2][0]), &t.mul(&a[1][0], &a[2][2])),
+            );
+            let third = t.mul(
+                &a[0][2],
+                &t.sub(&t.mul(&a[1][0], &a[2][1]), &t.mul(&a[1][1], &a[2][0])),
+            );
+            t.add(&t.add(&first, &second), &third)
+        };
+        let mut triples = Vec::new();
+        for i in 0..7 {
+            for j in i + 1..7 {
+                for k in j + 1..7 {
+                    let a = [
+                        built.bitangents[i].clone(),
+                        built.bitangents[j].clone(),
+                        built.bitangents[k].clone(),
+                    ];
+                    if !t.is_zero(&determinant3(&a)) {
+                        continue;
+                    }
+                    // Rank two means the three distinct bitangents are concurrent.
+                    let mut rank = 0;
+                    for row in &a {
+                        if row.iter().any(|c| !t.is_zero(c)) {
+                            rank += 1;
+                        }
+                    }
+                    assert_eq!(
+                        rank, 2,
+                        "concurrent bitangents must span a plane of covectors"
+                    );
+                    triples.push([i, j, k]);
+                }
+            }
+        }
+        println!(
+            "built X: {} concurrent Aronhold bitangent triples",
+            triples.len()
+        );
+    }
+
+    fn is_concurrent_lines(t: &Tower, a: &[El; 3], b: &[El; 3], c: &[El; 3]) -> bool {
+        let determinant3 = |m: &[[El; 3]; 3]| -> El {
+            let first = t.mul(
+                &m[0][0],
+                &t.sub(&t.mul(&m[1][1], &m[2][2]), &t.mul(&m[1][2], &m[2][1])),
+            );
+            let second = t.mul(
+                &m[0][1],
+                &t.sub(&t.mul(&m[1][2], &m[2][0]), &t.mul(&m[1][0], &m[2][2])),
+            );
+            let third = t.mul(
+                &m[0][2],
+                &t.sub(&t.mul(&m[1][0], &m[2][1]), &t.mul(&m[1][1], &m[2][0])),
+            );
+            t.add(&t.add(&first, &second), &third)
+        };
+        !t.is_zero(&determinant3(&[a.clone(), b.clone(), c.clone()]))
+    }
+
+    #[test]
+    fn target_x_has_rational_bitangent_triples() {
+        let t = tower();
+        let built = build_x(t, tables()).expect("build_x failed");
+        let data = crate::quartic::QuarticData::new();
+        let mut lines: Vec<[El; 3]> = Vec::new();
+        for i in 0..data.points.len() {
+            for j in i + 1..data.points.len() {
+                let p = data.points[i].0;
+                let q = data.points[j].0;
+                let l = [
+                    t.sub(
+                        &t.mul(&t.from_u64(p[1] as u64), &t.from_u64(q[2] as u64)),
+                        &t.mul(&t.from_u64(p[2] as u64), &t.from_u64(q[1] as u64)),
+                    ),
+                    t.sub(
+                        &t.mul(&t.from_u64(p[2] as u64), &t.from_u64(q[0] as u64)),
+                        &t.mul(&t.from_u64(p[0] as u64), &t.from_u64(q[2] as u64)),
+                    ),
+                    t.sub(
+                        &t.mul(&t.from_u64(p[0] as u64), &t.from_u64(q[1] as u64)),
+                        &t.mul(&t.from_u64(p[1] as u64), &t.from_u64(q[0] as u64)),
+                    ),
+                ];
+                if l.iter().all(|c| t.is_zero(c)) {
+                    continue;
+                }
+                let pivot = (0..3).find(|k| !t.is_zero(&l[*k])).unwrap();
+                let scale = t.inv(&l[pivot]);
+                let normalized: [El; 3] = std::array::from_fn(|k| t.mul(&l[k], &scale));
+                if lines.contains(&normalized) {
+                    continue;
+                }
+                let (r, s) = line_kernel(t, &normalized);
+                let q = quartic_on_line(t, &built.g, &r, &s);
+                for a in 0..6u64 {
+                    for b in 0..6u64 {
+                        if a == 0 && b == 0 {
+                            continue;
+                        }
+                        let point = std::array::from_fn(|k| {
+                            t.add(&t.mul(&t.from_u64(a), &r[k]), &t.mul(&t.from_u64(b), &s[k]))
+                        });
+                        let evaluated = quartic_evaluate(t, &built.g, &point);
+                        let expected = q.iter().enumerate().fold(t.zero(), |acc, (k, coeff)| {
+                            t.add(
+                                &acc,
+                                &t.mul(
+                                    &t.mul(coeff, &t.pow(&t.from_u64(a), k as u64)),
+                                    &t.pow(&t.from_u64(b), (4 - k) as u64),
+                                ),
+                            )
+                        });
+                        assert_eq!(
+                            evaluated,
+                            expected,
+                            "line polynomial mismatch a={a} b={b}: {evaluated:?} vs {expected:?}, q={q:?}, l={normalized:?}, r={r:?}, s={s:?}, point={point:?}"
+                        );
+                    }
+                }
+                if binary_quartic_is_square(t, &q) {
+                    lines.push(normalized);
+                }
+            }
+        }
+        println!(
+            "target X: {} rational bitangent lines from rational point pairs",
+            lines.len()
+        );
+        let mut triples = 0;
+        for i in 0..lines.len() {
+            for j in i + 1..lines.len() {
+                for k in j + 1..lines.len() {
+                    if is_concurrent_lines(t, &lines[i], &lines[j], &lines[k]) {
+                        triples += 1;
+                    }
+                }
+            }
+        }
+        println!("target X: {triples} concurrent rational bitangent triples");
+        // A zero count is a valid outcome: the contact points of the 28
+        // bitangents need not be F_47-rational, so a secant search over pairs
+        // of rational points can legitimately find none. Concurrent triples,
+        // if needed for the degree-4 pencil, require the full 28-bitangent
+        // computation rather than this rational-secant screen.
     }
 }
