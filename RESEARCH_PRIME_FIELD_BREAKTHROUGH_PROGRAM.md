@@ -422,6 +422,104 @@ baseline it is measured against.
   `p^{4/3}` for `n = 3`. The embedding enlarges the problem faster than the
   structure helps.
 
+Tranche-3 desk-screens (plan
+`Research_Goals_20261122_Prime_Field_Ic_Tranche3.md`, falsifiers run
+2026-12-14, PR #8155; derivations `[DERIVED-UNCERTIFIED]` unless a verified
+run is cited):
+
+- **G33-010, banded / low-treewidth relation graphs.** Under the plan's
+  banded model (supply `B·w²/p` per trial, nested-dissection cost `B·w²`)
+  the m = 3 total is `p·T_dec/w² + B·w²`; AM–GM gives `≥ 2√(p·T_dec·B)`,
+  attained only for `B > (p·T_dec)^{1/3}`, where it is already
+  `≥ 2(p·T_dec)^{2/3}`. With the honest LA term `min(B·w², B²)` (for
+  `w ≥ √B` banding buys nothing over Wiedemann and the cost degenerates to
+  the §2.4 unbanded one), the banded infimum is `≈ 1.89·(p·T_dec)^{2/3}`
+  against the unbanded `≈ 3·(p·T_dec)^{1/2}` — worse by
+  `0.63·(p·T_dec)^{1/6}` for every `p·T_dec > 16` (≈ 64× at
+  `p·T_dec = 2^40`). No graph-locality escape.
+- **G33-011, multi-curve CRT-Semaev.** A composite modulus `M = ∏_{j≤k} p_j`
+  with an unknown factor `p_j ≈ M^{1/k}` carries Coppersmith reach
+  `M^{β²/d}` at `β = 1/k`, i.e. per-curve exponent `δ_1/k`: the single-curve
+  reach `δ_1` (§2.2, itself 3×/6×/13× short of §2.1's requirement at
+  m = 2/3/4) shrinks by exactly `k` in the exponent while amortization is at
+  most linear in `k`; and the shared-box premise fails, since different
+  curves' decomposition roots are unrelated and a common small root would
+  have to satisfy all k lifted systems at once. Dominated by k independent
+  single-curve runs for every k ≥ 2.
+- **G33-007, Farey / rational-reconstruction factor bases.** With
+  `x_i ≡ u_i/v_i`, `|u_i|,|v_i| ≤ H = B^{1/2}` (so `|F| ≈ 6H²/π² ≈ B`), the
+  cleared system lives in `2m` variables each bounded `p^{δ/2}`; the §2.2
+  Jochemsz–May count becomes `δ_F < 2/(m(2m+1)·d)`: **1/10** at m = 2 and
+  **1/42** at m = 3 — under the plan's kill thresholds (1/6, 1/24) and under
+  the plain system's own reach. Even the optimistic pair-structured
+  (anti-diagonal) lattice count reaches at most `≈ 0.8/d` (m = 2) and
+  `16/(35d)` (m = 3) `[DERIVED-UNCERTIFIED]`, still below §2.1's `1/2`–`1/4`
+  requirement; `|F|` and the relation statistics are value-preserving, so
+  projective multi-homogeneity raises nothing. Killed per the plan
+  criterion.
+- **G33-001, AG list decoding on `E(F_p)`.** A decomposition function
+  `f ∈ L(2m·O)` has at most `2m` zeros, but the Guruswami–Sudan/Johnson
+  agreement threshold for the one-point code of length `n = |B|`,
+  dimension `k = 2m`, genus 1, is `√(nk) ≈ √(2m)·p^{1/(2m)}`, which exceeds
+  the `m+1` zeros a decomposition has whenever `n > (m+1)²/k` — i.e. for
+  every `|B| ≈ p^{1/m}` at crypto sizes (forcing `m` zeros sits far below
+  the list-decoding radius and outside unique decoding too; multiplicity
+  weights move constants, not the `√(nk)` scaling). The plan's promotion
+  criterion condition (Johnson radius caps forced-zero agreement below the
+  m-decomposition threshold for all m ≥ 3) is met; certificate status
+  awaits independent review.
+- **G33-004, singular-curve p-adic homotopy (`E_0 → E`).** At `t = 0` the
+  cuspidal start system is degenerate: on `E_0: y² = x³` the smooth locus is
+  additive and the small-`x` sum condition reads `Σ ε_i·x_i^{−1/2} = 0`, an
+  m-dimensional continuum instead of isolated branches, and the discriminant
+  `Δ(t) ∝ t²(4a³t + 27b²)` ramifies at `t = 0` (`t^{1/2}` Puiseux series;
+  monodromy swaps the ±y branches). All `(2^{m−2})^{m+1}` roots at `t = 1`
+  emerge from one mixed continuum: killed by the plan's own criterion
+  (branch mixing destroys the small-`x` restriction before `t = 1`); the
+  numeric `p ~ 1009` probe was not run.
+- **G33-006, leakage-assisted Coppersmith–Semaev.** Leaked high bits of a
+  summand shrink only the residual box: the lattice needs residual
+  `≤ p^{1/6}` at m = 2, so a summand of true size `p^{δ_true}` needs
+  `L ≥ (δ_true − 1/6)·log₂ p ≈ 210` of ~253 bits *per summand* on 256-bit
+  fields — at which point the `2^43` residual brute force beats the lattice.
+  Scalar-side leaks (biased nonces, fixed-weight scalars) do not shrink any
+  x-box at all (`[k_0]G` has uniform summand coordinates), and the target
+  lies in the box with probability `B²/p = p^{−2/3}` regardless. HNP/BKZ
+  dominates at every leakage level: closed per the plan criterion.
+- **G33-008, SoS / Lasserre relaxations.** The modular constraint has no
+  small real formulation: encoding it as
+  `∏_{k=1}^{m+1}(S_{m+1}(x) − k·p) = 0` gives a real hypersurface union of
+  dimension `m−1` inside the box, so the degree-2d Lasserre relaxation stays
+  feasible on a positive-dimensional set at every level — rank-1 extraction
+  cannot isolate the planted point, and the integer points of that
+  hypersurface are exactly the original decomposition problem. Structurally
+  killed at every `δ` (a fortiori above the plan's 0.16), with moment-matrix
+  size above the LLL dimension; the plan's cvxpy/SCS run is moot and was not
+  run (Python is out of scope for this repository).
+- **G33-009, Waring / CP low-rank splitting (measured, 2026-12-14, toy
+  primes).** The exact `(x₁,x₂)|(x₃,…,x_Q)` flattening ranks over `F_p`
+  (p ∈ {10007, 65537}; shapes a = 0 / a = −3 / generic) are **6** for `S₄`
+  and **15** for `S₅` on every shape — exactly the resultant bound
+  `C(2^{n−2}+2, 2)` from the module's own `S₃ × S_{n−1}` Sylvester
+  recursion — and the `a = 0` monomial drop (191 vs 439 for `S₄`, matching
+  G31-004) buys no rank advantage. Neither plan criterion fires: the
+  compression is curve-independent (a constant-factor split-variable
+  evaluation identity, fading toward 2× at higher arity), not an
+  `a = 0` exploit. `src/cryptanalysis/g33_tranche3_desk.rs`;
+  `research/g33_tranche3_desk_20261214/REPORT.md`. `[pcc:unverified]`
+- **G33-003, `U³` uniformity of factor-base indicators (measured,
+  2026-12-14, toy prime-order curves).** Paired cube averages against
+  negation-matched random controls (frozen seeds, `2^18` samples × 64
+  batches per cell, densities {0.10, 0.25, 0.40}): the x-window and
+  pullback (`x²`, `x²+c`) bases match the controls in **all 24 cells**
+  (max |z| = 2.78, under the Holm-adjusted ≈ 3.11) — the plan's barrier
+  condition is met for those bases — while the `{x(kP)}` base is massively
+  structured (z up to +287), the expected progression-image closure that
+  also validates the statistic's power. Direct cube sampling at IC
+  densities (`q ≈ N^{−2/3}`, `q^8` per sample) is statistically
+  inaccessible at toy sizes — recorded as scope, not verdict.
+  `src/cryptanalysis/g33_u3_uniformity.rs`. `[pcc:unverified]`
+
 ## 5. Decision
 
 Pursue (1) only with a concrete new lattice/embedding idea that changes the
