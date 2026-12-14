@@ -496,6 +496,29 @@ run is cited):
   killed at every `δ` (a fortiori above the plan's 0.16), with moment-matrix
   size above the LLL dimension; the plan's cvxpy/SCS run is moot and was not
   run (Python is out of scope for this repository).
+- **G33-009, Waring / CP low-rank splitting (measured, 2026-12-14, toy
+  primes).** The exact `(x₁,x₂)|(x₃,…,x_Q)` flattening ranks over `F_p`
+  (p ∈ {10007, 65537}; shapes a = 0 / a = −3 / generic) are **6** for `S₄`
+  and **15** for `S₅` on every shape — exactly the resultant bound
+  `C(2^{n−2}+2, 2)` from the module's own `S₃ × S_{n−1}` Sylvester
+  recursion — and the `a = 0` monomial drop (191 vs 439 for `S₄`, matching
+  G31-004) buys no rank advantage. Neither plan criterion fires: the
+  compression is curve-independent (a constant-factor split-variable
+  evaluation identity, fading toward 2× at higher arity), not an
+  `a = 0` exploit. `src/cryptanalysis/g33_tranche3_desk.rs`;
+  `research/g33_tranche3_desk_20261214/REPORT.md`. `[pcc:unverified]`
+- **G33-003, `U³` uniformity of factor-base indicators (measured,
+  2026-12-14, toy prime-order curves).** Paired cube averages against
+  negation-matched random controls (frozen seeds, `2^18` samples × 64
+  batches per cell, densities {0.10, 0.25, 0.40}): the x-window and
+  pullback (`x²`, `x²+c`) bases match the controls in **all 24 cells**
+  (max |z| = 2.78, under the Holm-adjusted ≈ 3.11) — the plan's barrier
+  condition is met for those bases — while the `{x(kP)}` base is massively
+  structured (z up to +287), the expected progression-image closure that
+  also validates the statistic's power. Direct cube sampling at IC
+  densities (`q ≈ N^{−2/3}`, `q^8` per sample) is statistically
+  inaccessible at toy sizes — recorded as scope, not verdict.
+  `src/cryptanalysis/g33_u3_uniformity.rs`. `[pcc:unverified]`
 
 ## 5. Decision
 

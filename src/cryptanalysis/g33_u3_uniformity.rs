@@ -77,9 +77,9 @@ impl SplitMix64 {
 fn stream_key(curve_idx: usize, base_idx: usize, density_idx: usize, role: u64) -> SplitMix64 {
     let mut k = FROZEN_MASTER_SEED
         ^ (curve_idx as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
-        ^ (base_idx as u64).wrapping_rotate_left(17)
-        ^ (density_idx as u64).wrapping_rotate_left(34)
-        ^ role.wrapping_rotate_left(51);
+        ^ (base_idx as u64).rotate_left(17)
+        ^ (density_idx as u64).rotate_left(34)
+        ^ role.rotate_left(51);
     k = k.wrapping_mul(0xFF51_AFD7_ED55_8CCD);
     SplitMix64(k)
 }

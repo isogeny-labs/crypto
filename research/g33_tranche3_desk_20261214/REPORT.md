@@ -42,32 +42,97 @@ hand derivations, not verified-tooling outputs, and no PCC ids are minted.
 
 ### G33-009 — flattening ranks of `S₄`/`S₅` (`src/cryptanalysis/g33_tranche3_desk.rs`)
 
-Exact `(x₁,x₂) | (x₃,…)` flattening ranks over `F_p`, deterministic,
-cross-checked against the module's evaluator at off-grid points
-(`dense_matches_evaluator_off_grid`). Table (filled from the run):
+Exact `(x₁,x₂) | (x₃,…,x_Q)` flattening ranks over `F_p` (the groupings of
+the plan's falsifier; for `S₅` the right block is `(x₃,x₄,x_Q)`), run
+2026-12-14 on this session's standalone build of the byte-identical
+construction — `[SCRATCH-UNCERTIFIED]`, self-checked by
+`dense_matches_evaluator_off_grid`; the in-workspace tests on PR #8155 are
+the certification path (the shared build slice was memory-saturated by
+sibling sessions all session).
 
-<!-- G33-009_RESULTS -->
+| p | shape | S₄ rank (full 25) | S₄ monomials | S₅ rank (full 81×729) | S₅ monomials |
+|---|---|---:|---:|---:|---:|
+| 10007 | a=0 (secp256k1 shape) | **6** | 191 | **15** | 18,882 |
+| 10007 | a=−3 | 6 | 439 | 15 | 54,777 |
+| 10007 | generic (a,b) | 6 | 439 | 15 | 54,777 |
+| 65537 | a=0 | 6 | 191 | 15 | 18,882 |
+| 65537 | a=−3 | 6 | 439 | 15 | 54,777 |
+| 65537 | generic | 6 | 439 | 15 | 54,777 |
 
-Desk-side structural note (`[DERIVED-UNCERTIFIED]`): `S₄` is the resultant
-of two quadratics in `X` (`S₃(x₁,x₂,X)` × `S₃(X,x₃,x₄)`), so every term of
-the Sylvester determinant is (two `(x₁,x₂)`-coefficients) × (two
-`(x₃,x₄)`)-coefficients — the flattening rank is bounded by 6 on *every*
-curve shape, and the same argument through the recursion bounds the `S₅`
-`(x₁,x₂)|(x₃,x₄,x_Q)` rank by 6. The measured table checks this and decides
-the plan's kill/promotion criterion.
+- The a=0 monomial counts (191 vs 439; 18,882 vs 54,777) reproduce G31-004's
+  recorded S₄ drop exactly — a cross-validation of the construction.
+- Neither plan criterion fires. No kill: the flattening is far below the
+  degree-box dimension. No promotion: the rank is identical on `a = 0`,
+  `a = −3` and generic — the compression is not an `a = 0` exploit.
+- Structural reading (`[DERIVED-UNCERTIFIED]`, confirmed by the measured
+  values): `S_n` is the repo recursion's resultant
+  `Res_X(S₃(x₁,x₂,X), S_{n−1}(X, x₃, …, x_Q))`; the Sylvester determinant of
+  the quadratic and the degree-`2^{n−2}` factor has `2^{n−2}` f-rows, so
+  every term is a degree-`2^{n−2}` product of the three
+  `S₃(x₁,x₂,·)` coefficients — the flattening rank is at most
+  `C(2^{n−2}+2, 2)` = 6 (`S₄`) and 15 (`S₅`), and both bounds are attained
+  generically. The compression fades toward 2× as `n` grows
+  (`(d+2)/(2(d+1)) → 1/2`), so this is a constant-factor, curve-independent
+  split-variable evaluation identity, not an exponent lever and not
+  `secp256k1`-family-specific.
 
 ### G33-003 — `U³` paired-cube probe (`src/cryptanalysis/g33_u3_uniformity.rs`)
 
-Paired cube averages of `1_B` for window / pullback / first-kP bases against
-negation-matched random controls (Gate B), frozen seed manifest in the module
-(master seed, SplitMix64, domain-separated streams, `2^18` samples × 64
-batches per cell, frozen decision rule |z| < 3). Densities swept at
-{0.10, 0.25, 0.40} because at IC densities (`q ≈ N^{−2/3}`) the 8-fold
+Paired cube averages of `1_B` for the plan's bases against negation-matched
+random controls (Gate B); frozen seed manifest in the module (master seed
+`0x337C3A9E11D4B7F2`, SplitMix64, domain-separated streams, `2^18` samples ×
+64 batches per cell, frozen decision rule |z| < 3 with Holm–Bonferroni over
+cells). Curves found by the deterministic scan: p = 12289 (a=13, b=1,
+N=12487), p = 65537 (a=17, b=1, N=65599) — both prime order. Densities swept
+at {0.10, 0.25, 0.40} because at IC densities (`q ≈ N^{−2/3}`) the 8-fold
 product fires with probability `≈ q^8` — statistically inaccessible to
-direct cube sampling at toy sizes; recorded as a scope statement. Table
-(filled from the run):
+direct cube sampling at toy sizes; recorded as a scope statement, not a
+verdict. Standalone run `[SCRATCH-UNCERTIFIED]` (same note as G33-009);
+24 cells:
 
-<!-- G33-003_RESULTS -->
+| curve | base | density | \|B\| | arm A | ctrl A | z |
+|---|------|--------:|----:|------:|-------:|---:|
+| 12289 | window | 0.10 | 1250 | 0.0 | 0.0 | +0.00 |
+| 12289 | window | 0.25 | 3122 | 1.907e-5 | 1.526e-5 | +0.33 |
+| 12289 | window | 0.40 | 4996 | 7.019e-4 | 5.951e-4 | +1.72 |
+| 12289 | pullback x² | 0.10 | 1250 | 0.0 | 0.0 | +0.00 |
+| 12289 | pullback x² | 0.25 | 3122 | 1.907e-5 | 1.144e-5 | +0.81 |
+| 12289 | pullback x² | 0.40 | 4996 | 6.447e-4 | 6.599e-4 | −0.21 |
+| 12289 | pullback x²+c | 0.10 | 1250 | 0.0 | 0.0 | +0.00 |
+| 12289 | pullback x²+c | 0.25 | 3122 | 0.0 | 2.670e-5 | −2.78 |
+| 12289 | pullback x²+c | 0.40 | 4996 | 6.981e-4 | 6.371e-4 | +0.71 |
+| 12289 | first-kP | 0.10 | 1249 | 5.074e-4 | 0.0 | **+9.18** |
+| 12289 | first-kP | 0.25 | 3122 | 2.042e-2 | 1.526e-5 | **+78.92** |
+| 12289 | first-kP | 0.40 | 4995 | 1.872e-1 | 6.294e-4 | **+230.88** |
+| 65537 | window | 0.10 | 6560 | 0.0 | 0.0 | +0.00 |
+| 65537 | window | 0.25 | 16400 | 1.144e-5 | 1.907e-5 | −0.70 |
+| 65537 | window | 0.40 | 26240 | 5.989e-4 | 5.798e-4 | +0.29 |
+| 65537 | pullback x² | 0.10 | 6560 | 0.0 | 0.0 | +0.00 |
+| 65537 | pullback x² | 0.25 | 16400 | 1.144e-5 | 1.526e-5 | −0.38 |
+| 65537 | pullback x² | 0.40 | 26240 | 5.531e-4 | 6.332e-4 | −1.18 |
+| 65537 | pullback x²+c | 0.10 | 6560 | 0.0 | 0.0 | +0.00 |
+| 65537 | pullback x²+c | 0.25 | 16400 | 1.144e-5 | 1.144e-5 | +0.00 |
+| 65537 | pullback x²+c | 0.40 | 26240 | 6.371e-4 | 7.057e-4 | −1.00 |
+| 65537 | first-kP | 0.10 | 6560 | 5.341e-4 | 0.0 | **+11.59** |
+| 65537 | first-kP | 0.25 | 16400 | 2.104e-2 | 1.907e-5 | **+81.42** |
+| 65537 | first-kP | 0.40 | 26240 | 1.876e-1 | 6.599e-4 | **+287.29** |
+
+Reading:
+- The plan's named bases — x-window and the `x²`, `x²+c` pullbacks — match
+  the negation-matched controls in **every** cell: max |z| = 2.78 (one cell,
+  arm *below* control), under the Holm-adjusted threshold ≈ 3.11 for the
+  most significant of 24 cells. The plan's barrier condition ("`U³(1_B)`
+  matches negation-closed random controls within sampling noise") is met for
+  these bases on both curves at all three densities.
+- The `first-kP` base (`{x(kP) : 1 ≤ k ≤ B}` — the plan title's base, added
+  as an arm) is massively structured: arm A up to 300× control, z up to
+  +287. This is the expected additive-progression closure (`h`'s between two
+  in-base cube vertices are forced into the signed orbit `±aP`), and it
+  doubles as the sensitivity control: the statistic detects structure when
+  it exists, so the null readings above are meaningful. The `x(kP)` base's
+  higher-order non-randomness is consistent with the corpus's recorded
+  coverage collapse for `x(kP)` bases (lever-2 exact-count study, 2026-11-01)
+  and is not a new lever.
 
 ## 4. Not reached this session (unstarted, with reasons)
 

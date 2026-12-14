@@ -43,38 +43,29 @@ fn summation_poly_n(curve: &Curve, n: usize) -> MPoly {
     MPoly::interpolate_grid(curve.f, n, d, grid)
 }
 
-/// Exact rank of a matrix over `F_p` by Gaussian elimination. `rows` is
-/// consumed; returns `(rank, rows, cols)`.
+/// Exact rank of a matrix over `F_p` by Gaussian elimination (row echelon).
+/// `rows` is consumed; returns the rank.
 pub fn rank_mod_p(f: Fp, rows: &mut [Vec<u64>], cols: usize) -> usize {
     let mut rank = 0usize;
-    let mut pivot_col = 0usize;
-    for r in 0..rows.len() {
-        // find a pivot in columns `pivot_col..`
-        let mut pivot = None;
-        for c in pivot_col..cols {
-            if rows[r][c] != 0 {
-                pivot = Some(c);
-                break;
+    for col in 0..cols {
+        // find a pivot for this column among the unprocessed rows
+        let pivot = (rank..rows.len()).find(|&i| rows[i][col] != 0);
+        if let Some(p) = pivot {
+            rows.swap(rank, p);
+            let inv = f.inv(rows[rank][col]);
+            for v in rows[rank].iter_mut() {
+                *v = f.mul(*v, inv);
             }
-        }
-        let Some(pc) = pivot else { continue };
-        let inv = f.inv(rows[r][pc]);
-        for v in rows[r].iter_mut() {
-            *v = f.mul(*v, inv);
-        }
-        for (i, row) in rows.iter_mut().enumerate() {
-            if i != r && row[pc] != 0 {
-                let factor = row[pc];
-                for c in pc..cols {
-                    row[c] = f.sub(row[c], f.mul(factor, rows[r][c]));
+            let pivot_row = rows[rank].clone();
+            for row in rows[rank + 1..].iter_mut() {
+                if row[col] != 0 {
+                    let factor = row[col];
+                    for c in col..cols {
+                        row[c] = f.sub(row[c], f.mul(factor, pivot_row[c]));
+                    }
                 }
             }
-        }
-        rows.swap(r, rank);
-        pivot_col = pc + 1;
-        rank += 1;
-        if pivot_col == cols {
-            break;
+            rank += 1;
         }
     }
     rank
