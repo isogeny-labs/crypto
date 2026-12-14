@@ -1,0 +1,44 @@
+{
+  "experiment-seeds/v1": {
+    "study_id": "prime_gag_split_graph_protocol_20261211",
+    "manifest_version": 1,
+    "frozen_at": "2026-12-14T05:45:00Z",
+    "frozen_before_any_run": true,
+    "frozen_by": "GAG run lane, branch research/gag-presentation-run-20261213 (PR #8156)",
+    "prng": {
+      "name": "splitmix64",
+      "reference": "Steele, Lea & Minshull 2014 (public-domain reference implementation)",
+      "width_bits": 64,
+      "encoding": "u64; state advances by the golden-ratio constant; output is the final xor-shift-multiply mix",
+      "initialization": "the child stream's derived u64 (below) is the initial state; no wall-clock, PID, host or entropy-default input anywhere"
+    },
+    "master_seed_hex": "67A5C1E3B2D4F908",
+    "child_stream_derivation": "SHA-256(\"gag-planner/\" || <stream-name> || \"/\" || master_seed_hex), first 8 bytes little-endian, as the splitmix64 initial state; the control stream's derivation is executable in the crate as gag_planner::search::control_seed (test: the_control_seed_derivation_matches_the_manifest_rule)",
+    "streams": {
+      "control_presentation_draw": {
+        "purpose": "random-presentation control (protocol arm 3, H2): one wire-branch draw per cell over the same candidate set the planner searched, by gag_planner::search::random_branch",
+        "stream_name": "control_presentation_draw",
+        "shared_or_independent": "independent of the planner search (the search is deterministic, below)"
+      },
+      "planner_search": {
+        "purpose": "selected GAG presentation (protocol arm 2): minimum-presented-cells wire-branch search",
+        "randomness": "none - deterministic; ties break to the lowest candidate index; search node count is charged to the arm",
+        "shared_or_independent": "deterministic, no seed consumed"
+      },
+      "growing_size_targets": {
+        "purpose": "per-size target seeds for the >= 4 growing field sizes beyond the fixture (protocol 'Growing sizes')",
+        "frozen_at": "run time, with the same ladder generator, before any growing-size run; derived from this manifest's master seed via the same rule with stream name growing_size_targets",
+        "shared_or_independent": "independent per size, keyed by the size"
+      }
+    },
+    "inherited": {
+      "ladder_seed": 315,
+      "source": "research/prime_split_graph_triangular_20261210/protocol.json (the merged PR #7713 producer protocol; the fixture population is frozen there and is not re-derived here)",
+      "instances": "F83/F101/F127 at graph degrees 3/4/5, nine systems.json, 14,040 systems, regenerated per RUN-RECEIPT.md (9/9 systems.json hashes pinned there and matched in FIXTURES.md)"
+    },
+    "held_out": {
+      "reserved": true,
+      "note": "the growing sizes and any tuned variant run on freshly derived target seeds after the fixture verdict is recorded; the fixture panel itself is never re-used as a holdout"
+    }
+  }
+}
