@@ -48,8 +48,8 @@ bs = [r["B"] for r in rows]
 ax[1].plot(bs, [r["core_lemmas"] for r in rows], "o-", color="#1f77b4", label="core lemmas")
 ax[1].plot(bs, [r["resolution_steps"] for r in rows], "s-", color="#ff7f0e", label="resolution steps")
 ax[1].plot(bs, [r["clauses"] for r in rows], "^--", color="#999", label="clauses in the formula")
-ax[1].annotate("core dips at the boundary\n(P3a failed even controlled)", xy=(57, rows[-1]["core_lemmas"]),
-               xytext=(14, 6.5e5), fontsize=7, arrowprops=dict(arrowstyle="->", lw=0.8))
+ax[1].annotate("core dips at the boundary on this seed only\n(P3a failed; validation found it seed-fragile)", xy=(57, rows[-1]["core_lemmas"]),
+               xytext=(12, 6.5e5), fontsize=6.5, arrowprops=dict(arrowstyle="->", lw=0.8))
 ax[1].set_yscale("log"); ax[1].set_xlabel("factor-base width B")
 ax[1].set_title("L3: controlled ladder, one fixed target", fontsize=10)
 ax[1].legend(fontsize=7); ax[1].grid(alpha=0.3)
@@ -69,10 +69,10 @@ for i, m in enumerate(measured):
 ax[2].axhline(1.0, color="gray", lw=0.8)
 ax[2].set_xticks(list(x)); ax[2].set_xticklabels(labels, fontsize=8)
 ax[2].set_ylabel("projective / slope")
-ax[2].set_title("L4: the propagation hypothesis, refuted", fontsize=10)
+ax[2].set_title("L4: naming the slope does not explain the gap", fontsize=10)
 ax[2].legend(fontsize=7); ax[2].grid(alpha=0.3, axis="y")
 
-fig.suptitle("Six leads on prime-field PDP: 8 of 17 preregistered predictions held [pcc:unverified]", fontsize=9)
+fig.suptitle("Six leads on prime-field PDP: 7 of 17 preregistered predictions held; see ERRATA.md [pcc:unverified]", fontsize=9)
 fig.tight_layout()
 fig.savefig(os.path.join(H, "six_leads.svg"))
 fig.savefig(os.path.join(H, "six_leads.png"), dpi=58)

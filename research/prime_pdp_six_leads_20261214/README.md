@@ -7,17 +7,23 @@ result sentence is `[pcc:unverified]`.
 
 ## Answer first
 
-**Eight of seventeen preregistered predictions held. Four of the six leads were my own hypotheses and
-three of them are now refuted, two by this wave's own data and one by a counting argument that rules
-the idea out a priori. The surviving positive is a proof, not a measurement.**
+**Seven of seventeen preregistered predictions held, after independent validation corrected my tally
+from eight ([ERRATA.md](ERRATA.md), E1). Of the six ideas, which all came from one discussion and are
+all equally mine, three are now refuted: two by this wave's own data and one by a counting argument
+that rules the idea out a priori. The surviving positive is a proof, not a measurement
+[pcc:unverified].**
+
+**Read [ERRATA.md](ERRATA.md) before the figures.** Validation reproduced every recomputable number
+to the digit and could not break L2, but raised eleven errata, including one that is mine and
+serious: the L4 encoder was appended to the instrument after the freeze and I did not disclose it.
 
 | lead | held | outcome |
 |---|---|---|
 | L1 boundary scaling | 1 of 4 | the fourth-root reading is refuted and provably impossible; a cube-root form fits over this range |
 | L2 negation symmetry | 3 of 3 | holds: 540 rows over 9 curves, zero violations |
-| L3 proof complexity | 1 of 3 | the ratio band holds once the ladder is controlled; monotonicity and the prime direction fail |
-| L4 the encoding gap | 1 of 3 | refuted: naming the slope explains none of the gap |
-| L5 core reuse | 1 of 2 | holds as a descriptive figure; its control weakens the reading |
+| L3 proof complexity | 0 of 3 | all three fail on the frozen design; the ratio holds only on a post hoc controlled ladder, and the monotonicity failure is a single-seed artefact |
+| L4 the encoding gap | 1 of 3 | naming the slope explains none of the gap; the test had little power over its own mechanism |
+| L5 core reuse | 1 of 2 | holds, but the threshold was non-diagnostic: a random-subset null already gives 0.62 |
 | L6 the quotient curve | 1 of 2 | the frame lane's isogeny advantage does not carry over |
 
 ![the six leads](six_leads.svg)
@@ -108,10 +114,12 @@ controlled ladder fixes one target that is non-decomposable at every width.
 | 50 | 71,478 | 45,382 | 286,766 | 27,406,316 |
 | 57 | 75,654 | 46,224 | 268,551 | 27,735,554 |
 
-P3a failed even controlled: core lemmas dip at the boundary width. Resolution steps are monotone
-throughout, so total proof effort rises while the core the checker deems necessary does not.
-P3c held once controlled, at a spread of 4.6 against the confounded ladder's 12.8, so the confound
-was inflating it. P3b failed: fitting resolution steps against the prime at fixed width gives 0.14
+P3a failed even controlled, with core lemmas dipping at the boundary width, but that failure is not
+robust: validation re-ran the ladder under two further solver seeds and got strictly monotone ladders
+both times, so the dip is a single-seed artefact and the protocol fixed no seed panel (ERRATA.md, E4)
+[pcc:unverified]. Resolution steps are monotone on every seed.
+P3c failed on the frozen design, at a spread of 12.8 against a limit of 10. It holds only on the
+controlled ladder, at 4.6, and that ladder is not in the protocol, so it is post hoc (ERRATA.md, E1). P3b failed: fitting resolution steps against the prime at fixed width gives 0.14
 against my band of 0.5 to 4.0, and the three points are not even monotone. That arm is confounded
 in the same way, since each prime used a different curve and a different target, and a clean version
 needs matched targets across primes, which this design does not provide.
@@ -129,16 +137,22 @@ of four, and ran both on the identical cell.
 | slope named | 53,730 | 5.11 s | 98,172 | 271 |
 | slope cleared | 71,626 | 5.14 s | 74,846 | 353 |
 
-P4a held, the sizes are within a factor of 1.33. P4b and P4c failed outright: I predicted at least
-five times the time and five times the propagations per conflict, and got 1.006 and 1.30. The
-hypothesis is refuted [pcc:unverified]. What remains open is the membership encoding, the
+P4a held, the sizes are within a factor of 1.33. P4b and P4c failed: I predicted at least five times
+the time and five times the propagations per conflict, and got 1.006 and 1.30 [pcc:unverified]. The
+sound reading is narrow, as validation notes: naming the slope rather than clearing its denominator
+does not explain the gap. It is not a refutation of the propagation idea in general, because the
+manipulation moved propagations per conflict by only 1.30 times and so had little power over the
+very quantity the hypothesis is about (ERRATA.md, E8). What remains open is the membership encoding, the
 bit-blasted arithmetic, the solver version, and the lane's Jacobian chain, which is a different
 construction from either variant here.
 
 ## L5: the cores are mostly shared, but the control matters
 
 Six non-decomposable targets at one width, each certified, each core extracted by the checker.
-Median pairwise overlap, intersection over the smaller core, is 0.935, so P5a held on its band. The
+Median pairwise overlap, intersection over the smaller core, is 0.935, so P5a held on its band, but
+the band could not discriminate: validation's random-subset null already gives 0.62, the same figure
+measured on core lemmas rather than original clauses is 0.48, and the six targets are three negation
+pairs, so part of the overlap is the symmetry L2 establishes (ERRATA.md, E6) [pcc:unverified]. The
 control the protocol did not specify, added here, changes the reading: the six formulas are 0.998
 identical, because they differ only in the target constants, so relative to that baseline the cores
 are slightly **less** shared than the formulas they come from. Each core is half to two thirds of its
@@ -172,7 +186,12 @@ C fixture's figures exactly, which cross-checks the Rust census used everywhere 
 - L3's prime arm and the first L3 ladder are confounded, as described above.
 - The cause of Item C's timing gap is still unisolated; L4 only rules out one mechanism.
 - The encoder carries the Item C limitation: an UNSAT verdict is sound only for a target whose
-  abscissa differs from every factor-base abscissa. Every cell here satisfies that.
+  abscissa differs from every factor-base abscissa. The protocol claimed every cell here satisfies
+  that and that the study checks it. Both were false: no code checks it and the L3 ladder uses
+  targets with abscissa 2 and 5 at widths 10 and 20. Validation reports that no target is wrongly
+  refuted on any cell used, so no figure changes (ERRATA.md, E3) [pcc:unverified].
+- The instrument changed after the freeze for L4 alone, append-only, and was not disclosed at the
+  time (ERRATA.md, E2). No CNF or proof hashes were retained for this wave's cells.
 
 ## Reproduction
 
