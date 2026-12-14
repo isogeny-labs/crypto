@@ -666,3 +666,37 @@ mod tests {
         println!("w_i in the prime field F_47: {in_f47}/6 (rest only in F_47^7)");
     }
 }
+
+// ---------------------------------------------------------------------------
+// BRIDGE STATUS (increment 3 assessment).
+// ---------------------------------------------------------------------------
+//
+// The remaining bridge is the symplectic embedding
+//   iota : Jac(nu T)[2] -> alpha_perp / <alpha>  subset of Jac(C)[2] / <alpha>,
+//   iota([W_a-W_b]) = x_u  iff  nu~*(x_u) = nu pi*([W_a-W_b])  in Jac(nu T~)[2],
+// and then L(pi) = { x in alpha_perp : Psi(x) in L0(pi) }, Psi = iota^{-1} mod
+// <alpha>. Concretely, to compute iota one needs, in this order:
+//
+//   (a) the "chosen pair" double cover T~ -> T of the trigonal curve
+//       T = { (k,Z) : cubic(k,Z) = 0 } (the resolvent cubic of the fibre
+//       quartic Q_k, routeb.rs trigonal_t_construct), given by
+//         T~ = { (k,Z,W) : cubic(k,Z) = 0,  q4(k) W^2 - Z W + q0(k) = 0 },
+//       W = product of the chosen pair {r_i,r_j} of Q_k roots; the two W
+//       over a pairing Z are the two roots of X^2 - (Z/q4)X + q0/q4. T~ has
+//       two nodes (over b_1,b_2) and arithmetic genus 7; its normalization
+//       nu T~ has genus 5.
+//   (b) the Recillas/DL trigonal isomorphism Jac(C)[2] ≃ Prym(T~ / T)[2],
+//       realizing each x in alpha_perp (an even subset of {0..6}) as a 2-torsion
+//       line bundle on T~ with trivial norm; DL §6 pins only alpha
+//       (alpha <-> L(b_1)-L(b_2), the node-difference), so the full isomorphism
+//       on 2-torsion must be built from the fibre/pairing structure of f_u.
+//   (c) the equality test nu~*(x) = nu pi*(u) in Jac(nu T~)[2]: decide when the
+//       pullback of x along nu~ : nu T~ -> T~ equals the pullback of u = [W_a-W_b]
+//       along nu pi : nu T~ -> nu T (both 2-torsion line bundles on nu T~).
+//
+// With (a)-(c), iota is a linear map (Z/2)^4 -> (Z/2)^4 computed on the four
+// basis differences t_i = [W_i-W_5], L0 -> iota(L0) -> L is then pure linear
+// algebra over F_2 in the even-subset model, and the compatible pairing is the
+// unique pi with L(pi) = K. Steps (a)-(c) are the open increment; everything
+// downstream of them is combinatorial and already exercised by
+// dictionary_shape_diagnostic.
