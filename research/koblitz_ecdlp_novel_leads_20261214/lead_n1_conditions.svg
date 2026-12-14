@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <title>Binary Koblitz ECDLP, round 2: what each 2026 algorithm needs from the field</title>
+  <rect width="980" height="470" fill="#ffffff"/>
+  <text x="20" y="28" font-size="17" font-weight="bold">Contraction-based discrete logarithm: does a binary Koblitz curve meet the conditions?</text>
+  <text x="20" y="47" fill="#555">From the three 2026 preprints (read in full) and the laboratory's binary prototype. Derived by reading sources; nothing measured here.</text>
+
+  <text x="20" y="80" font-weight="bold">Step of the prime-field algorithms</text>
+  <text x="470" y="80" font-weight="bold">Needs</text>
+  <text x="790" y="80" font-weight="bold">Holds over GF(2^n)?</text>
+  <line x1="20" y1="88" x2="960" y2="88" stroke="#999"/>
+
+  <text x="20" y="110">Curve model</text>
+  <text x="470" y="110">short Weierstrass form, p &gt; 3</text>
+  <text x="790" y="110" fill="#c0392b" font-weight="bold">no</text>
+  <text x="20" y="134">Small addition gadget</text>
+  <text x="470" y="134">integer multiplication on canonical words</text>
+  <text x="790" y="134" fill="#c0392b" font-weight="bold">not shown</text>
+  <text x="20" y="158">Factor-base definition</text>
+  <text x="470" y="158">integer intervals, parity or sign of y</text>
+  <text x="790" y="158" fill="#c0392b" font-weight="bold">no</text>
+  <text x="20" y="182">Factor-base coverage</text>
+  <text x="470" y="182">"a group of bit strings" in one paper; a Weil bound in two</text>
+  <text x="790" y="182" fill="#2e8b57" font-weight="bold">partly</text>
+  <text x="20" y="206">Contraction engine</text>
+  <text x="470" y="206">field-free counting engine (assumed, unreviewed)</text>
+  <text x="790" y="206" fill="#2e8b57" font-weight="bold">yes</text>
+
+  <rect x="20" y="232" width="940" height="120" rx="6" fill="#fef9e7" stroke="#b7791f"/>
+  <text x="35" y="256" font-weight="bold" fill="#9c6b12">The laboratory's binary prototype on ECC2K-130 (research/btn_ecdl_20261029)</text>
+  <text x="35" y="280">One relation: about 6 field multiplications; each multiplication costs about n^2 constraints (Horner rule).</text>
+  <text x="35" y="302">Recorded at n = 131: 104,801 predicates, which is 6.1 n^2. Elimination width 23 at n = 5 and 34 at n = 7.</text>
+  <text x="35" y="324">With about n^2 edges per relation, the assumed engine gives time about 2^(n^2 / sqrt(log n)), far above rho at 2^(n/2).</text>
+  <text x="35" y="344" fill="#9c6b12" font-weight="bold">As built, the binary version cannot beat rho even if the assumed engine exists.</text>
+
+  <text x="20" y="382" font-weight="bold">What is still open</text>
+  <text x="20" y="404">Whether one addition over GF(2^n) can be encoded with fewer than about n * sqrt(log n) edges.</text>
+  <text x="20" y="426">By the authors' own constants, no version of the method gains anything near 131 or 163 bits.</text>
+  <text x="20" y="454" fill="#555">Source: research/koblitz_ecdlp_novel_leads_20261214/REPORT.md, lead N1. Unverified.</text>
+</svg>
