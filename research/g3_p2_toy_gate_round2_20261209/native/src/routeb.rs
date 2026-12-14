@@ -352,7 +352,7 @@ fn split_linear_roots(t: &Tower, f: &[El]) -> Vec<El> {
 
 /// All F_{47^7}-rational roots of a squarefree polynomial represented in the
 /// degree-28 tower. The coefficients of the Route B residual lie in F_{47^7}.
-fn linear_roots_fp7(t: &Tower, f: &[El]) -> Vec<El> {
+pub(crate) fn linear_roots_fp7(t: &Tower, f: &[El]) -> Vec<El> {
     let xq = poly_powmod_x(t, Q7, f);
     let xq_minus_x = poly_sub_t(t, &xq, &[t.zero(), t.one()]);
     let g = poly_gcd(t, f, &xq_minus_x);
@@ -808,7 +808,7 @@ fn upoly_determinant(t: &Tower, mut a: Vec<Vec<Vec<El>>>) -> Vec<El> {
 }
 
 /// Resultant in k for two polynomials whose coefficients are polynomials in u.
-fn upoly_resultant(t: &Tower, q: &[Vec<El>], r: &[Vec<El>]) -> Vec<El> {
+pub(crate) fn upoly_resultant(t: &Tower, q: &[Vec<El>], r: &[Vec<El>]) -> Vec<El> {
     let m = q.len() - 1;
     let n = r.len() - 1;
     let size = m + n;

@@ -15,24 +15,25 @@
 //! (Route A theta / Route B correspondence), and the fake-resistant gate
 //! T1-T6 per `research/g3_p2_toy_gate_20261206/PROTOCOL.md`.
 
+mod correspondence;
 mod count;
 mod ff;
 mod instance;
-mod model;
-mod json;
-mod tables;
-mod theta;
+mod isogeny;
 mod jacx;
-mod quartic;
-mod tower;
+mod json;
 mod kernel;
 mod lattice;
+mod model;
 mod poly;
+mod quartic;
 mod roots;
-mod zeta;
-mod correspondence;
-mod isogeny;
 mod routeb;
+mod routeb_canonical;
+mod tables;
+mod theta;
+mod tower;
+mod zeta;
 
 use count::{count_hyperelliptic, count_quartic_fibre};
 use ff::{El3, Field, PrimeField, SmallExt};
@@ -56,7 +57,9 @@ fn main() {
 fn verify_p47_run(verbose: bool) -> bool {
     if verbose {
         println!("== g3p2round2 verify-p47 (native recomputation of the P1 chain) ==");
-        println!("instance: research/g3_affine_isogeny_20261123 RESULTS.md, kernel 0, label Jacobian");
+        println!(
+            "instance: research/g3_affine_isogeny_20261123 RESULTS.md, kernel 0, label Jacobian"
+        );
     }
     let pf = PrimeField::new(P);
 
@@ -95,7 +98,10 @@ fn verify_p47_run(verbose: bool) -> bool {
         println!("s = {:?}", z.s);
         println!("e = {:?}", z.e);
         println!("L = {:?}", z.l);
-        println!("#J(F_{P}) = #Jac(X)(F_{P}) = {} (frozen: {})", z.order, EXPECTED_J_ORDER);
+        println!(
+            "#J(F_{P}) = #Jac(X)(F_{P}) = {} (frozen: {})",
+            z.order, EXPECTED_J_ORDER
+        );
     }
     let zeta_ok = z.s == [7, -57, 355] && z.l == EXPECTED_L && z.order == EXPECTED_J_ORDER;
     if verbose {
