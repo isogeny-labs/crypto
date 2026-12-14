@@ -1,0 +1,97 @@
+
+--------------- INPUT DATA ---------------
+#variables                      43
+#equations                      87
+#invalid equations               0
+field characteristic             2
+homogeneous input?               0
+signature-based computation      0
+monomial order                 DRL
+basis hash table resetting     OFF
+linear algebra option            2
+initial hash table size     131072 (2^17)
+max pair selection             ALL
+reduce gb                        1
+#threads                         1
+info level                       2
+generate pbm files               0
+------------------------------------------
+
+Legend for f4 information
+--------------------------------------------------------
+deg       current degree of pairs selected in this round
+sel       number of pairs selected in this round
+pairs     total number of pairs in pair list
+mat       matrix dimensions (# rows x # columns)
+density   density of the matrix
+new data  # new elements for basis in this round
+          # zero reductions during linear algebra
+time(rd)  time of the current f4 round in seconds given
+          for real and cpu time
+--------------------------------------------------------
+
+deg     sel   pairs        mat          density            new data         time(rd) in sec (real|cpu)
+------------------------------------------------------------------------------------------------------
+  2       7     115      11 x 36         53.03%        7 new       0 zero         0.00 | 0.00         
+  2       6     132      23 x 55         11.07%        5 new       1 zero         0.00 | 0.00         
+  3      75     167     342 x 1290        1.55%       65 new      10 zero         0.00 | 0.00         
+  3     181     535     544 x 473         2.59%       67 new     114 zero         0.00 | 0.00         
+  2      75     344     171 x 99          4.35%        0 new      75 zero         0.00 | 0.00         
+  3     129     269     613 x 591         1.10%       11 new     119 zero         0.00 | 0.00         
+  4     192     236    2187 x 7218        0.41%      192 new       0 zero         0.03 | 0.03         
+  2       7    1485      24 x 80          9.58%        4 new       3 zero         0.00 | 0.00         
+  3      91    1616     465 x 1520        1.38%       57 new      34 zero         0.01 | 0.01         
+  3      14    2859     248 x 446         5.57%       14 new       0 zero         0.00 | 0.00         
+  3      28    2976     337 x 505         5.08%       28 new       0 zero         0.01 | 0.01         
+  3      84    2425     404 x 495         5.03%       80 new       4 zero         0.02 | 0.02         
+  2      14    1546      52 x 70         17.42%       12 new       2 zero         0.00 | 0.00         
+  2      26     971     114 x 114         5.98%        8 new      18 zero         0.00 | 0.00         
+  2      12     944      40 x 41          8.84%        4 new       8 zero         0.00 | 0.00         
+  3     296     946    1999 x 1962        0.56%       24 new     272 zero         0.01 | 0.01         
+  3      13    1038      74 x 134         2.91%        1 new      12 zero         0.00 | 0.00         
+  4     856    1041   28088 x 32513       0.08%      502 new     354 zero         0.67 | 0.67         
+  2      16    1731      40 x 115        10.61%        9 new       7 zero         0.01 | 0.01         
+  2      13    1585      37 x 121         9.74%       11 new       2 zero         0.01 | 0.01         
+  2       8    1441      32 x 47         18.62%        6 new       2 zero         0.01 | 0.01         
+  3     728    1480    3486 x 3210        0.69%      261 new     468 zero         0.28 | 0.28         
+  2     107    1372     306 x 215         2.48%        8 new      99 zero         0.01 | 0.01         
+------------------------------------------------------------------------------------------------------
+reduce final basis        1 x 1         100.00%        1 new       0 zero         0.00 | 0.00         
+------------------------------------------------------------------------------------------------------
+
+---------------- TIMINGS ----------------
+overall(elapsed)        1.09 sec
+overall(cpu)            1.09 sec
+select                  0.03 sec   2.4%
+symbolic prep.          0.09 sec   7.9%
+update                  0.72 sec  66.5%
+convert                 0.02 sec   1.4%
+linear algebra          0.23 sec  21.2%
+reduce gb               0.00 sec   0.0%
+-----------------------------------------
+
+---------- COMPUTATIONAL DATA -----------
+size of basis                     1
+#terms in basis                   1
+#pairs reduced                 2978
+#GM criterion               1065501
+#redundant elements            1462
+#rows reduced                  5961
+#zero reductions               1604
+max. matrix data              28088 x 32513 (0.079%)
+max. symbolic hash table size  2^16
+max. basis hash table size     2^20
+-----------------------------------------
+
+Grobner basis has a single element
+No solution
+
+---------------- TIMINGS ----------------
+rational param(elapsed)         1.09 sec
+rational param(cpu)             1.09 sec
+-----------------------------------------
+
+
+------------------------------------------------------------------------------------
+msolve overall time           1.09 sec (elapsed) /  1.09 sec (cpu)
+------------------------------------------------------------------------------------

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="640" viewBox="0 0 980 640" font-family="DejaVu Sans, sans-serif">
+  <title>msolve 0.9.4 on the exported Boolean Koblitz decomposition systems (run-20261214T1128Z)</title>
+  <rect width="980" height="640" fill="#ffffff"/>
+  <text x="30" y="36" font-size="19" font-weight="bold">msolve 0.9.4 on the exported Boolean Koblitz decomposition systems</text>
+  <text x="30" y="58" font-size="12" fill="#444">one thread, -v 2, 30-minute limit; numbers from the author's own run [pcc:unverified]; source directory: research/koblitz_msolve_crosscheck_20261214/</text>
+
+  <!-- column headings -->
+  <g font-size="12" font-weight="bold" fill="#222">
+    <text x="30" y="90">system</text>
+    <text x="330" y="90">msolve outcome</text>
+    <text x="560" y="90">highest degree step</text>
+    <text x="740" y="90">largest matrix (rows x cols)</text>
+  </g>
+  <line x1="30" y1="98" x2="950" y2="98" stroke="#999"/>
+
+  <!-- rows: y = 122 + 40*i; finished = green chip, crashed = red, limit = amber -->
+  <g font-size="13" fill="#111">
+    <text x="30" y="126">root1 (n = 17, 35 vars)</text>
+    <text x="30" y="166">root2</text>
+    <text x="30" y="206">root3</text>
+    <text x="30" y="246">root4</text>
+    <text x="30" y="286">root5</text>
+    <text x="30" y="326">root6</text>
+    <text x="30" y="366">root7</text>
+    <text x="30" y="406">root8</text>
+    <text x="30" y="446">chain m = 4, n = 6, ell = 5 (smallest)</text>
+    <text x="30" y="486">chain m = 4, n = 13, ell = 5 (registered size)</text>
+    <text x="30" y="526">chain m = 5, n = 6, ell = 2 (smallest)</text>
+    <text x="30" y="566">chain m = 5, n = 11, ell = 2 (registered size)</text>
+  </g>
+
+  <!-- status chips -->
+  <g font-size="12" text-anchor="middle">
+    <rect x="330" y="112" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="127" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="152" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="167" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="192" width="236" height="22" rx="4" fill="#fbd5d5" stroke="#c62828"/><text x="448" y="207" fill="#b71c1c">default run crashed; -g 2 run finished</text>
+    <rect x="330" y="232" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="247" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="272" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="287" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="312" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="327" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="352" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="367" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="392" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="407" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="432" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="447" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="472" width="212" height="22" rx="4" fill="#ffecb3" stroke="#ef6c00"/><text x="436" y="487" fill="#e65100">did not finish (30-minute limit)</text>
+    <rect x="330" y="512" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="527" fill="#1b5e20">finished: no solution (basis [1])</text>
+    <rect x="330" y="552" width="212" height="22" rx="4" fill="#d9f2d9" stroke="#2e7d32"/><text x="436" y="567" fill="#1b5e20">finished: no solution (basis [1])</text>
+  </g>
+
+  <!-- degree step reached and largest matrix -->
+  <g font-size="13" fill="#111">
+    <text x="560" y="126">4</text><text x="740" y="126">60156 x 62590</text>
+    <text x="560" y="166">4</text><text x="740" y="166">60207 x 62656</text>
+    <text x="560" y="206">4</text><text x="740" y="206">60135 x 62568</text>
+    <text x="560" y="246">4</text><text x="740" y="246">60100 x 62541</text>
+    <text x="560" y="286">4</text><text x="740" y="286">60073 x 62508</text>
+    <text x="560" y="326">4</text><text x="740" y="326">60106 x 62577</text>
+    <text x="560" y="366">4</text><text x="740" y="366">59805 x 62241</text>
+    <text x="560" y="406">4</text><text x="740" y="406">60202 x 62637</text>
+    <text x="560" y="446">4</text><text x="740" y="446">9455 x 14059</text>
+    <text x="560" y="486">4 (in progress)</text><text x="740" y="486">187388 x 154177</text>
+    <text x="560" y="526">4</text><text x="740" y="526">6158 x 7384</text>
+    <text x="560" y="566">4</text><text x="740" y="566">28088 x 32513</text>
+  </g>
+
+  <text x="30" y="608" font-size="11" fill="#444">"Highest degree step" is the largest degree in the verbose F4 round table of each log; the matrix is the largest round reported there.</text>
+</svg>

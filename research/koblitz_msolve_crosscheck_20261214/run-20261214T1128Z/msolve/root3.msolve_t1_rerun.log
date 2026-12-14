@@ -1,0 +1,165 @@
+
+--------------- INPUT DATA ---------------
+#variables                      35
+#equations                      69
+#invalid equations               0
+field characteristic             2
+homogeneous input?               0
+signature-based computation      0
+monomial order                 DRL
+basis hash table resetting     OFF
+linear algebra option            2
+initial hash table size     131072 (2^17)
+max pair selection             ALL
+reduce gb                        1
+#threads                         1
+info level                       2
+generate pbm files               0
+------------------------------------------
+
+Legend for f4 information
+--------------------------------------------------------
+deg       current degree of pairs selected in this round
+sel       number of pairs selected in this round
+pairs     total number of pairs in pair list
+mat       matrix dimensions (# rows x # columns)
+density   density of the matrix
+new data  # new elements for basis in this round
+          # zero reductions during linear algebra
+time(rd)  time of the current f4 round in seconds given
+          for real and cpu time
+--------------------------------------------------------
+
+deg     sel   pairs        mat          density            new data         time(rd) in sec (real|cpu)
+------------------------------------------------------------------------------------------------------
+  2      12     149      17 x 126        51.82%       12 new       0 zero         0.00 | 0.00         
+  2       2     209      15 x 91         18.53%        1 new       1 zero         0.00 | 0.00         
+  3     179     224     808 x 2201        0.85%      163 new      16 zero         0.02 | 0.02         
+  3     202     879     788 x 1420        3.16%      196 new       6 zero         0.06 | 0.06         
+  4    3512    3946   15098 x 28360       0.39%     1583 new    1929 zero         5.44 | 5.44         
+  4    4724   24695   45517 x 72594       0.25%     1642 new    3082 zero        16.14 | 15.81        
+  3    3603   13231    7915 x 5780        0.89%       17 new    3641 zero         0.17 | 0.16         
+  4    5163    8987   60135 x 62568       0.33%     1544 new    3961 zero        14.17 | 13.47        
+  2      24   12825     158 x 239         9.52%        1 new      23 zero         0.04 | 0.02         
+  3    3284   12462    8623 x 6222        0.98%      373 new    3063 zero         3.48 | 3.09         
+  3    1732    9613    6774 x 5600        0.86%      265 new    1488 zero         3.39 | 1.97         
+  2     505    4293    1079 x 605         2.75%       15 new     490 zero         0.10 | 0.05         
+  2      17    3254      71 x 61          7.20%        1 new      16 zero         0.01 | 0.00         
+  3     826    3241    6390 x 5564        0.41%        0 new     832 zero         0.02 | 0.01         
+  4    2415    2415   49094 x 46685       0.21%        0 new    2415 zero         1.28 | 0.94         
+------------------------------------------------------------------------------------------------------
+reduce final basis       40 x 46          6.36%       40 new       0 zero         0.00 | 0.00         
+------------------------------------------------------------------------------------------------------
+
+---------------- TIMINGS ----------------
+overall(elapsed)       44.32 sec
+overall(cpu)           41.04 sec
+select                  2.02 sec   4.6%
+symbolic prep.          4.03 sec   9.1%
+update                 29.04 sec  65.5%
+convert                 0.20 sec   0.4%
+linear algebra          9.01 sec  20.3%
+reduce gb               0.00 sec   0.0%
+-----------------------------------------
+
+---------- COMPUTATIONAL DATA -----------
+size of basis                    40
+#terms in basis                 118
+#pairs reduced                26200
+#GM criterion              17269821
+#redundant elements            5842
+#rows reduced                 53592
+#zero reductions              20963
+max. matrix data              60135 x 62568 (0.329%)
+max. symbolic hash table size  2^17
+max. basis hash table size     2^23
+-----------------------------------------
+
+
+fglm steps                                               time(rd) in sec (real|cpu)
+------------------------------------------------------------------------------------------------------
+normal forms
+       2 x 2          75.00%        1 new       0 zero         0.00 | 0.00         
+------------------------------------------------------------------------------------------------------
+multiplication matrix                                          0.00 | 0.00         
+scalar sequence                                                0.00 | 0.00         
+elimination polynomial                                         0.00 | 0.00         
+parametrizations                                               0.00
+------------------------------------------------------------------------------------------------------
+
+---------------- TIMINGS ----------------
+overall(elapsed)        0.00 sec
+overall(cpu)            0.00 sec
+-----------------------------------------
+
+---------- COMPUTATIONAL DATA -----------
+degree of ideal                   6
+#dense rows                       4
+#normal forms                     1
+total density                    33.3%
+density of the free part         38.9%
+density of the nonfree part      16.7%
+deg. elim. pol.                   1
+deg. sqfr. elim. pol.             1
+-----------------------------------------
+
+
+---------------- TIMINGS ----------------
+rational param(elapsed)        44.33 sec
+rational param(cpu)            41.05 sec
+-----------------------------------------
+
+Adding a linear form with an extra variable (lowest w.r.t. monomial order)
+[coefficients of linear form are randomly chosen]
+
+--------------- INPUT DATA ---------------
+#variables                      36
+#equations                      70
+#invalid equations               0
+field characteristic             2
+homogeneous input?               0
+signature-based computation      0
+monomial order                 DRL
+basis hash table resetting     OFF
+linear algebra option            2
+initial hash table size     131072 (2^17)
+max pair selection             ALL
+reduce gb                        1
+#threads                         1
+info level                       2
+generate pbm files               0
+------------------------------------------
+
+Legend for f4 information
+--------------------------------------------------------
+deg       current degree of pairs selected in this round
+sel       number of pairs selected in this round
+pairs     total number of pairs in pair list
+mat       matrix dimensions (# rows x # columns)
+density   density of the matrix
+new data  # new elements for basis in this round
+          # zero reductions during linear algebra
+time(rd)  time of the current f4 round in seconds given
+          for real and cpu time
+--------------------------------------------------------
+
+deg     sel   pairs        mat          density            new data         time(rd) in sec (real|cpu)
+------------------------------------------------------------------------------------------------------
+  2      13     142      89 x 703         4.01%       13 new       0 zero         0.00 | 0.00         
+  2       2     209      15 x 91         18.53%        1 new       1 zero         0.00 | 0.00         
+  3     179     224    1398 x 4609        0.37%      163 new      16 zero         0.02 | 0.01         
+  3     202     882     788 x 1420        3.16%      196 new       6 zero         0.05 | 0.04         
+  4    3515    3932   27017 x 49426       0.19%     1586 new    1929 zero         2.52 | 2.39         
+  4    4724   24199   47888 x 75100       0.30%     1642 new    3082 zero        14.69 | 14.65        
+  3    3602   13001    7916 x 6105        0.86%       16 new    3641 zero         0.19 | 0.19         
+  4    5159    8973   70407 x 72978       0.31%     1548 new    3953 zero        22.34 | 20.57        
+  2      24   12054     384 x 635         5.92%        1 new      23 zero         0.02 | 0.02         
+  3    3295   11789    9239 x 6817        1.06%      385 new    3084 zero         4.87 | 3.98         
+  3    1750    8527    7390 x 6193        0.83%      283 new    1511 zero         2.19 | 1.84         
+  2     505    4541    1078 x 604         2.74%       15 new     490 zero         0.08 | 0.08         
+  2      17    3411      71 x 61          6.97%        1 new      16 zero         0.00 | 0.00         
+  3     837    3387    8194 x 7342        0.29%        0 new     858 zero         0.02 | 0.02         
+  4    2550    2550   68805 x 66261       0.13%        0 new    2550 zero         1.86 | 1.54         
+------------------------------------------------------------------------------------------------------
+reduce final basis       53 x 59          7.55%       41 new       0 zeroStaircase is not generic
+and too many normal forms need to be computed

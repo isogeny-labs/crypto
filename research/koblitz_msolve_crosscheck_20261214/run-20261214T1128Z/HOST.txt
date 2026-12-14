@@ -1,0 +1,3 @@
+host: AMD Ryzen Threadripper PRO 9975WX (32 cores, 56 logical), 91 GB RAM, Linux 7.0.0-48-generic, shared and not isolated
+compiler: rustc 1.100.1
+source: branch opencode/koblitz-msolve-crosscheck-20261214, exporters built at commit 545cda11ea3c55450179adb836069e439151a3ec (rustc 1.100.1)

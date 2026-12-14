@@ -1,0 +1,85 @@
+
+--------------- INPUT DATA ---------------
+#variables                      35
+#equations                      69
+#invalid equations               0
+field characteristic             2
+homogeneous input?               0
+signature-based computation      0
+monomial order                 DRL
+basis hash table resetting     OFF
+linear algebra option            2
+initial hash table size     131072 (2^17)
+max pair selection             ALL
+reduce gb                        1
+#threads                         1
+info level                       2
+generate pbm files               0
+------------------------------------------
+
+Legend for f4 information
+--------------------------------------------------------
+deg       current degree of pairs selected in this round
+sel       number of pairs selected in this round
+pairs     total number of pairs in pair list
+mat       matrix dimensions (# rows x # columns)
+density   density of the matrix
+new data  # new elements for basis in this round
+          # zero reductions during linear algebra
+time(rd)  time of the current f4 round in seconds given
+          for real and cpu time
+--------------------------------------------------------
+
+deg     sel   pairs        mat          density            new data         time(rd) in sec (real|cpu)
+------------------------------------------------------------------------------------------------------
+  2      11     156      17 x 126        44.58%       11 new       0 zero         0.00 | 0.00         
+  2       2     209      26 x 133        14.66%        1 new       1 zero         0.00 | 0.00         
+  3     179     224     808 x 2201        0.76%      163 new      16 zero         0.01 | 0.01         
+  3     202     868     783 x 1415        3.05%      196 new       6 zero         0.03 | 0.03         
+  4    3501    3935   15075 x 28348       0.38%     1583 new    1918 zero         3.52 | 3.48         
+  4    4724   24807   45476 x 72553       0.25%     1642 new    3082 zero        11.77 | 10.97        
+  3    3603   13172    7911 x 5784        0.89%       17 new    3641 zero         0.20 | 0.14         
+  4    5147    8932   60106 x 62577       0.33%     1554 new    3924 zero        14.43 | 12.83        
+  2      24   12749     156 x 240         9.66%        1 new      23 zero         0.02 | 0.01         
+  3    3262   12719    8609 x 6271        0.99%      383 new    3004 zero         4.98 | 3.49         
+  3    1789    9797    6821 x 5632        0.93%      345 new    1451 zero         6.75 | 3.32         
+------------------------------------------------------------------------------------------------------
+reduce final basis        1 x 1         100.00%        1 new       0 zero         0.10 | 0.01         
+------------------------------------------------------------------------------------------------------
+
+---------------- TIMINGS ----------------
+overall(elapsed)       41.82 sec
+overall(cpu)           34.30 sec
+select                  1.19 sec   2.8%
+symbolic prep.          2.54 sec   6.1%
+update                 31.78 sec  76.0%
+convert                 0.10 sec   0.2%
+linear algebra          6.09 sec  14.6%
+reduce gb               0.00 sec   0.0%
+-----------------------------------------
+
+---------- COMPUTATIONAL DATA -----------
+size of basis                     1
+#terms in basis                   1
+#pairs reduced                22444
+#GM criterion              17761307
+#redundant elements            5964
+#rows reduced                 45925
+#zero reductions              17066
+max. matrix data              60106 x 62577 (0.329%)
+max. symbolic hash table size  2^17
+max. basis hash table size     2^23
+-----------------------------------------
+
+Grobner basis has a single element
+No solution
+
+---------------- TIMINGS ----------------
+rational param(elapsed)        41.83 sec
+rational param(cpu)            34.31 sec
+-----------------------------------------
+
+
+------------------------------------------------------------------------------------
+msolve overall time          41.83 sec (elapsed) / 34.31 sec (cpu)
+------------------------------------------------------------------------------------
