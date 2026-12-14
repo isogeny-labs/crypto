@@ -187,28 +187,27 @@ impl ToyCurve {
         f.add(f.add(f.mul(f.mul(x, x), x), f.mul(self.a, x)), self.b)
     }
 
-    /// Deterministic scan (a from `a_start` upward, b from 1) for the first
+    /// Deterministic scan (a from `a_start` upward, b = 1) for the first
     /// curve of prime order. No randomness: the curve choice is a frozen
     /// function of p.
     pub fn find_prime_order(p: u64, a_start: u64, max_scan: u64) -> Option<Self> {
         let f = Fp::new(p);
         let mut a = a_start % p;
         for _ in 0..max_scan {
-            for b in 1..p {
-                // count points: 1 (infinity) + Σ_x (1 + [rhs QR]·2 − [rhs=0]·1)
-                let mut n: u64 = 1;
-                for x in 0..p {
-                    let rhs = f.add(f.add(f.mul(f.mul(x, x), x), f.mul(a, x)), b);
-                    match legendre(f, rhs) {
-                        None => n += 1, // rhs = 0: one point (x, 0)
-                        Some(true) => n += 2,
-                        Some(false) => {}
-                    }
+            // one b per a keeps the scan deterministic and short
+            let b = 1u64 % p;
+            // count points: 1 (infinity) + Σ_x (1 + [rhs QR]·2 − [rhs=0]·1)
+            let mut n: u64 = 1;
+            for x in 0..p {
+                let rhs = f.add(f.add(f.mul(f.mul(x, x), x), f.mul(a, x)), b);
+                match legendre(f, rhs) {
+                    None => n += 1, // rhs = 0: one point (x, 0)
+                    Some(true) => n += 2,
+                    Some(false) => {}
                 }
-                if is_prime(n) {
-                    return Some(Self { f, a, b, order: n });
-                }
-                break; // one b per a keeps the scan deterministic and short
+            }
+            if is_prime(n) {
+                return Some(Self { f, a, b, order: n });
             }
             a = f.add(a, 1);
         }
