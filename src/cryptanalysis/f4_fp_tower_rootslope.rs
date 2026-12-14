@@ -2616,7 +2616,7 @@ mod tests {
         // five free vars sit exactly on MAX_FREE and exceed MAX_XFREE = 4, so the
         // spine is Radix-2 only -- which is why its published row is r2_dp.
         assert!(!topo.supports_radix4(8, 2));
-        assert_eq!(PkmTopology::from_name("BAL_S4x2_4plus4_RootSlope"), Some(topo));
+        assert_eq!(PkmTopology::parse("BAL_S4x2_4plus4_RootSlope"), Some(topo));
         assert_eq!(topo.name(), "BAL_S4x2_4plus4_RootSlope");
 
         let sys_r2 = build_pkm_r2_system(topo, 8, 2, &curve, g, xr, yr);
