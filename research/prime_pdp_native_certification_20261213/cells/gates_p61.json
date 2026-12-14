@@ -1,0 +1,18 @@
+{"schema":"pdp.field-gate/v1","p":61,"pairs_per_cell":3721,
+ "note":"exhaustive circuit value gate by unit propagation, every input pair, after the bring-up fixes",
+ "cells":[
+  {"op":"add","mul":"sb","reduce":"div","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"add","mul":"cs","reduce":"div","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"add","mul":"sb","reduce":"foldc","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"add","mul":"cs","reduce":"foldc","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"sub","mul":"sb","reduce":"div","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"sub","mul":"cs","reduce":"div","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"sub","mul":"sb","reduce":"foldc","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"sub","mul":"cs","reduce":"foldc","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"mul","mul":"sb","reduce":"div","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"mul","mul":"cs","reduce":"div","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"mul","mul":"sb","reduce":"foldc","wrong":0,"conflicts":0,"unsettled":0},
+  {"op":"mul","mul":"cs","reduce":"foldc","wrong":0,"conflicts":0,"unsettled":0}
+ ],
+ "pre_fix_observation":{"op":"add","conflicts":3544,"of":3721,"op2":"sub","conflicts2":3721,
+   "note":"recorded as bring-up: the swapped range clauses, found before any cell data"}}

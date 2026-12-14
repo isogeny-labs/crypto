@@ -1,0 +1,144 @@
+{
+ "schema": "pdp.census-boundary/v1",
+ "fixture": {
+  "p": 4093,
+  "a": 3493,
+  "b": 1541,
+  "note": "the repository-pinned p = 4093 PDP fixture"
+ },
+ "affine_points": 4123,
+ "binary_sha256": "07c3928fca5ae3b9ed963bf7af1465dd9252f8402ad8a84dd687fdbc9d5de823",
+ "command": "pdp-native-cert boundary 4093 3493 1541 10 60 5",
+ "rows": [
+  {
+   "B": 10,
+   "fb": 10,
+   "fb_x": 5,
+   "census_sums": 80,
+   "non_decomposable": 4043,
+   "first_nd": [
+    2,
+    1758
+   ]
+  },
+  {
+   "B": 15,
+   "fb": 14,
+   "fb_x": 7,
+   "census_sums": 280,
+   "non_decomposable": 3843,
+   "first_nd": [
+    2,
+    1758
+   ]
+  },
+  {
+   "B": 20,
+   "fb": 20,
+   "fb_x": 10,
+   "census_sums": 850,
+   "non_decomposable": 3273,
+   "first_nd": [
+    5,
+    1985
+   ]
+  },
+  {
+   "B": 25,
+   "fb": 24,
+   "fb_x": 12,
+   "census_sums": 1428,
+   "non_decomposable": 2695,
+   "first_nd": [
+    5,
+    1985
+   ]
+  },
+  {
+   "B": 30,
+   "fb": 30,
+   "fb_x": 15,
+   "census_sums": 2466,
+   "non_decomposable": 1657,
+   "first_nd": [
+    5,
+    1985
+   ]
+  },
+  {
+   "B": 35,
+   "fb": 32,
+   "fb_x": 16,
+   "census_sums": 2754,
+   "non_decomposable": 1369,
+   "first_nd": [
+    15,
+    3
+   ]
+  },
+  {
+   "B": 40,
+   "fb": 38,
+   "fb_x": 19,
+   "census_sums": 3452,
+   "non_decomposable": 671,
+   "first_nd": [
+    24,
+    1911
+   ]
+  },
+  {
+   "B": 45,
+   "fb": 46,
+   "fb_x": 23,
+   "census_sums": 4007,
+   "non_decomposable": 116,
+   "first_nd": [
+    125,
+    1356
+   ]
+  },
+  {
+   "B": 50,
+   "fb": 54,
+   "fb_x": 27,
+   "census_sums": 4111,
+   "non_decomposable": 12,
+   "first_nd": [
+    708,
+    185
+   ]
+  },
+  {
+   "B": 55,
+   "fb": 60,
+   "fb_x": 30,
+   "census_sums": 4121,
+   "non_decomposable": 2,
+   "first_nd": [
+    2775,
+    1337
+   ]
+  },
+  {
+   "B": 60,
+   "fb": 66,
+   "fb_x": 33,
+   "census_sums": 4123,
+   "non_decomposable": 0,
+   "first_nd": null
+  }
+ ],
+ "boundary_B": 55,
+ "boundary_targets": [
+  [
+   2775,
+   1337
+  ],
+  [
+   2775,
+   2756
+  ]
+ ],
+ "superseded_boundary_note": "this grid used step 5 and skipped B=56 and B=57; the true boundary is B=57, see cells/boundary_p4093_refined.json and ERRATA.md E2"
+}

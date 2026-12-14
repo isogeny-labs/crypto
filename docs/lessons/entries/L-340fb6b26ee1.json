@@ -1,0 +1,15 @@
+{
+  "action": "check scripts/verify_binary_transfer_source.mjs SOURCE_PATHS and the corpora's producer.source_paths first: they include Cargo.toml, Cargo.lock, src/lib.rs and src/cryptanalysis/mod.rs, so registering a module breaks another lane's digests; put study code in a research/*/tool crate instead",
+  "created": "2026-12-13T23:10:28Z",
+  "evidence": [
+    "research/prime_pdp_native_certification_20261213/README.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "*"
+  ],
+  "trigger": "adding a module or a [[bin]] entry to a repository whose CI pins a reviewed producer-source closure",
+  "why": "Item C registered a library module and added a binary entry, which failed the certificates check's binary producer digest; moving the encoder into the study crate restored the closure byte-for-byte and the encoder's own bytes and emitted CNFs were unchanged"
+}

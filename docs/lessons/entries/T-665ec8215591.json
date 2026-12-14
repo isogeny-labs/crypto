@@ -1,0 +1,11 @@
+{
+  "context": "the p=61 agreement artefact reproduced the over-constrained targets exactly",
+  "created": "2026-12-13T23:46:39Z",
+  "evidence": [
+    "research/prime_pdp_native_certification_20261213/validator-report.md"
+  ],
+  "kind": "test",
+  "lesson": "L-dcc129cd3860",
+  "outcome": "confirm",
+  "schema": "crypto.lesson/v1"
+}

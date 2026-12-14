@@ -183,3 +183,4 @@ research/prime_pdp_relation_speedup_20261211/native/target/
 # belong in the store or nowhere (artifacts policy); tracked small build
 # metadata (fingerprints, .d, rlib/rmeta) is unaffected. T-551, 2026-12-12.
 research/*/native/target/release/build/*/out/
+research/prime_pdp_native_certification_20261213/tool/target/

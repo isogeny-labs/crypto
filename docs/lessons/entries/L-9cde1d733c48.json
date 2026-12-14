@@ -1,0 +1,15 @@
+{
+  "action": "resweep at step 1 in the last interval before the threshold before reporting its value; a coarse grid reports the boundary at the last grid point that satisfies the condition, not at the true one",
+  "created": "2026-12-13T23:46:39Z",
+  "evidence": [
+    "research/prime_pdp_native_certification_20261213/validator-report.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "research",
+    "*"
+  ],
+  "trigger": "sweeping a parameter to find a boundary or threshold",
+  "why": "Item C swept factor-base width in steps of 5, reported the census boundary as B=55 and certified that cell; independent validation found the true boundary is B=57, which the coarse grid had skipped"
+}
