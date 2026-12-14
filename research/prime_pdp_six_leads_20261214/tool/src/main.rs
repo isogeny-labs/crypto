@@ -3,7 +3,7 @@
 
 mod pdp_cnf;
 
-use pdp_cnf::{boundary_scan, census_fast, encode_cell, Cell, Curve, Mul, Reduce};
+use pdp_cnf::{boundary_scan, census_fast, encode_cell, encode_cell_projective, Cell, Curve, Mul, Reduce};
 use std::collections::BTreeSet;
 use std::env;
 use std::fs;
@@ -158,10 +158,11 @@ fn main() {
                 num(&a, 5, "B"), num(&a, 6, "qx"), num(&a, 7, "qy"),
             );
             let (mul, red, out) = (mul_of(&a[8]), red_of(&a[9]), &a[10]);
+            let projective = a.get(11).map(|s| s == "projective").unwrap_or(false);
             let c = Curve { p, a: ca % p, b: cb % p };
             assert!(c.on_curve(qx, qy), "target is not an affine point");
             let cell = Cell { curve: c, bound, target: (qx, qy), mul, reduce: red };
-            let e = encode_cell(&cell);
+            let e = if projective { encode_cell_projective(&cell) } else { encode_cell(&cell) };
             fs::write(out, e.cnf.to_dimacs()).expect("write cnf");
             let w = |v: &Vec<i32>| v.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(",");
             fs::write(

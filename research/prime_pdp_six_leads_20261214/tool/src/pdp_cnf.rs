@@ -1178,3 +1178,106 @@ pub fn boundary_scan(curve: &Curve, lo: u64, hi: u64) -> (Option<u64>, Vec<(u64,
     }
     (best, rows)
 }
+
+/// Encode a 3-sum PDP cell with the addition chain written projectively, with no
+/// auxiliary slope variable: the slope is never a named field element, and every
+/// equality is asserted cross-multiplied. Lead L4 compares this against
+/// `encode_cell`, which names a slope per addition, on identical cells.
+///
+/// For `P1 + P2 = P3` with distinct abscissae the affine law gives
+/// `x3 = l^2 - x1 - x2` and `y3 = l (x1 - x3) - y1` with `l = (y2 - y1)/(x2 - x1)`.
+/// Clearing the denominator once gives, with `d = x2 - x1` and `n = y2 - y1`,
+///   `(x3 + x1 + x2) d^2 == n^2`      and      `(y3 + y1) d == n (x1 - x3)`,
+/// which is the same relation with no inverse and no new variable for `l`. The
+/// cost is that `d^2` and `n^2` are recomputed wherever the slope would have been
+/// reused, which lengthens the path from the inputs to a contradiction.
+pub fn encode_cell_projective(cell: &Cell) -> Encoded {
+    let fd = Field::new(cell.curve.p, cell.mul, cell.reduce);
+    let mut f = Cnf::new();
+    let w = fd.w;
+    let fb = cell.curve.factor_base(cell.bound);
+
+    let mut summand_x = Vec::new();
+    let mut summand_y = Vec::new();
+    for _ in 0..3 {
+        let x = f.word(w);
+        let y = f.word(w);
+        fd.assert_in_range(&mut f, &x);
+        fd.assert_in_range(&mut f, &y);
+        let mut opts = Vec::new();
+        for &(px, py) in &fb {
+            let cx = f.const_word(px, w);
+            let cy = f.const_word(py, w);
+            let ex = f.eq_words(&x, &cx);
+            let ey = f.eq_words(&y, &cy);
+            let both = f.and2(ex, ey);
+            opts.push(both);
+        }
+        let member = f.or_all(&opts);
+        f.add(vec![member]);
+        summand_x.push(x);
+        summand_y.push(y);
+    }
+    for i in 0..2 {
+        let lt = f.lt_words(&summand_x[i], &summand_x[i + 1]);
+        f.add(vec![lt]);
+    }
+
+    let s = add_affine_projective(
+        &mut f, &fd, &summand_x[0], &summand_y[0], &summand_x[1], &summand_y[1],
+    );
+    let qx = f.const_word(cell.target.0, w);
+    let qy = f.const_word(cell.target.1, w);
+    let zero = f.const_word(0, w);
+    let neg_qy = fd.sub(&mut f, &zero, &qy);
+    let t = add_affine_projective(&mut f, &fd, &qx, &neg_qy, &summand_x[2], &summand_y[2]);
+    let zero2 = f.const_word(0, w);
+    let neg_ty = fd.sub(&mut f, &zero2, &t.1);
+    let ex = f.eq_words(&s.0, &t.0);
+    let ey = f.eq_words(&s.1, &neg_ty);
+    f.add(vec![ex]);
+    f.add(vec![ey]);
+
+    let nvars = f.nvars();
+    let nclauses = f.nclauses();
+    Encoded { cnf: f, nvars, nclauses, summand_x, summand_y, fb }
+}
+
+/// Affine addition with the slope cleared rather than named.
+fn add_affine_projective(
+    f: &mut Cnf,
+    fd: &Field,
+    x1: &[Lit],
+    y1: &[Lit],
+    x2: &[Lit],
+    y2: &[Lit],
+) -> (Vec<Lit>, Vec<Lit>) {
+    let w = fd.w;
+    let d = fd.sub(f, x2, x1);
+    let n = fd.sub(f, y2, y1);
+    let nz = f.nonzero(&d);
+    f.add(vec![nz]);
+    let d2 = fd.mul(f, &d, &d);
+    let n2 = fd.mul(f, &n, &n);
+
+    // x3 is a fresh field element with (x3 + x1 + x2) d^2 == n^2
+    let x3 = f.word(w);
+    fd.assert_in_range(f, &x3);
+    let s1 = fd.add(f, &x3, x1);
+    let s2 = fd.add(f, &s1, x2);
+    let lhs = fd.mul(f, &s2, &d2);
+    let ok1 = f.eq_words(&lhs, &n2);
+    f.add(vec![ok1]);
+
+    // y3 is a fresh field element with (y3 + y1) d == n (x1 - x3)
+    let y3 = f.word(w);
+    fd.assert_in_range(f, &y3);
+    let t1 = fd.add(f, &y3, y1);
+    let l2 = fd.mul(f, &t1, &d);
+    let dx = fd.sub(f, x1, &x3);
+    let r2 = fd.mul(f, &n, &dx);
+    let ok2 = f.eq_words(&l2, &r2);
+    f.add(vec![ok2]);
+
+    (x3, y3)
+}
