@@ -1764,6 +1764,32 @@ fn gamma_two_fixture_detects_dropped_gamma_factors() {
         pullback.pullback.v,
         FpPoly::from_coeffs(vec![n(0), n(0), n(1)], n(5))
     );
+    // This class has nonconstant V=T^2, so its deck transform exercises the
+    // inner gamma^i factor in V(gamma/T), not only the outer gamma^-2.
+    let pullback_deck = cover
+        .deck_transform_certificate(&pullback.pullback)
+        .unwrap();
+    assert_eq!(pullback_deck.deck_transform, pullback.pullback);
+    assert_eq!(
+        pullback_deck.raw_reciprocal_transform.u,
+        FpPoly::from_coeffs(vec![n(2), n(0), n(1)], n(5))
+    );
+    assert_eq!(
+        pullback_deck.raw_reciprocal_transform.v,
+        FpPoly::from_coeffs(vec![n(3)], n(5))
+    );
+    // Keeping gamma^-2 but dropping the inner gamma^2 changes the reduced
+    // ordinate from 3 to 2 on the same reciprocal support.
+    let wrong_inner_gamma_power = MumfordDivisorP::try_from_polynomials(
+        cover.source_curve(),
+        FpPoly::from_coeffs(vec![n(2), n(0), n(1)], n(5)),
+        FpPoly::from_coeffs(vec![n(2)], n(5)),
+    )
+    .unwrap();
+    assert_ne!(
+        wrong_inner_gamma_power,
+        pullback_deck.raw_reciprocal_transform
+    );
     let wrong_pullback_support = FpPoly::from_coeffs(vec![n(0), n(0), n(0), n(1)], n(5));
     assert!(MumfordDivisorP::try_from_polynomials(
         cover.source_curve(),
