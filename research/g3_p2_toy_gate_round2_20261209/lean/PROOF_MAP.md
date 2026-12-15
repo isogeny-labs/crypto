@@ -27,3 +27,27 @@ The full geometric theorem is **not formalized**. Missing definitions are smooth
 - `lake build Bigonal`: PASS; `#print axioms` reports only `propext` and `Quot.sound` [pcc:unverified]. Log: `../evidence/routeb_bigonal_lean.log`.
 - `tools/lean/proof-gate.sh research/g3_p2_toy_gate_round2_20261209/lean`: **PASS, 9 theorems, 0 trusted** [pcc:unverified]. Log: `../evidence/routeb_bigonal_lean_gate.log`.
 - `lean4checker --fresh`: not run because `lean4checker` is not installed in this runtime. This is an unavailable optional check, not a claimed verification.
+
+## Route B bridge / pairing dictionary (`pairing_dictionary.rs`) — formalization status
+
+The 2026-12-14/15 increments — the K/<alpha> pairing→L0 dictionary, the
+Donagi–Livne §6 bridge reduction (`nu~* ∘ pi* ∘ nu_* = nu pi*` base change plus
+`ker(nu~*|Prym(T~/T)[2]) = <alpha>`, whence `L(pi) = pi^* nu_*(L0(pi)) + <alpha>`),
+and the compatible-pairing selection criterion (`L(pi) = K`, then `C' ~ X` by
+Torelli) — are **not formalized**. They are native exact checks in Rust
+(`pairing_dictionary.rs`, exercised by `dictionary_shape_diagnostic`,
+`lagrangian_l0_all_pairings_diagnostic`, and `bridge_data_extraction_diagnostic`):
+[pcc:unverified].
+
+The blocker is missing geometric machinery in the Lean environment, which so far
+holds only the `CommRing` algebra and integer arithmetic of `Bigonal.lean`.
+Concretely missing for a formalization are: smooth projective curves and their
+Jacobians over the finite-field tower; the Prym variety `Prym(T~/T)`; the
+2-torsion `Jac(C)[2] ≅ (Z/2)^6` with its Weil pairing `(-1)^{|A cap B|}` on the
+even-subset model; the pullback/pushforward homomorphisms on divisor classes
+(`nu~*`, `pi*`, `nu_*`, `nu pi*`); the normalization isogeny `nu*` with kernel
+`<L(b_1)-L(b_2)> = <alpha>`; and the symplectic structure on 2-torsion. The one
+feasible piece — the F2 combinatorics of the even-subset 2-torsion model — is
+textbook content, which the anti-gate-inflation rule keeps as a native check
+rather than a standalone Lean file. No `sorry`, custom axiom, `native_decide`,
+or kernel bypass is used; the finite-instance facts remain native exact checks.
