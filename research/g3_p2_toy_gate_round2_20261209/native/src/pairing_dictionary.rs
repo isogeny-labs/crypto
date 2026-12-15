@@ -964,6 +964,88 @@ mod tests {
             );
         }
     }
+
+    /// Canonical-embedding recon: probe the structure at infinity of the cover
+    /// F(t,Z)=0 for one candidate, to pin down the holomorphic differentials
+    /// omega = P(t,Z) dt / F_Z. Prints F_Z's Z-coefficient degrees, the leading
+    /// t-coefficients of the Z^4 term (the fibre at t=infinity), and the number
+    /// of points over t=infinity and over Z=infinity. This tells us the local
+    /// parameters and hence the vanishing conditions P must satisfy.
+    #[test]
+    #[ignore]
+    fn canonical_embedding_infinity_recon() {
+        use crate::poly::trim;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        // Candidate 5 (first of the six).
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+        let eq = &trig.equation;
+        // F_Z = c_1 + 2 c_2 Z + 4 c_4 Z^3 (c_3 == 0). Report each Z-coefficient's
+        // degree in t and its leading coefficient.
+        let fz_coeffs = [
+            eq[1].clone(),
+            {
+                let mut v = eq[2].clone();
+                for c in v.iter_mut() {
+                    *c = t.mul(c, &t.from_u64(2));
+                }
+                v
+            },
+            {
+                let mut v = eq[4].clone();
+                for c in v.iter_mut() {
+                    *c = t.mul(c, &t.from_u64(4));
+                }
+                v
+            },
+        ];
+        println!("candidate 5 pairing {pairing:?}");
+        for (k, fz) in fz_coeffs.iter().enumerate() {
+            let deg = fz.len() - 1;
+            let lead = fz.last().unwrap().clone();
+            // leading coefficient membership
+            let in_f47 = lead.iter().skip(1).all(|&x| x == 0);
+            println!("  F_Z Z^{k}: deg_t = {deg}, leading in F_47: {in_f47}");
+        }
+        // The fibre at t = infinity: G(0,Z) = sum_k lead(c_k) Z^k, where lead(c_k)
+        // is the t^{deg c_k} coefficient of c_k. Count its roots (points over
+        // t=infinity) via the squarefree structure.
+        let leads: Vec<El> = (0..5)
+            .map(|k| {
+                let c = &eq[k];
+                c.last().cloned().unwrap_or_else(|| t.zero())
+            })
+            .collect();
+        // G(0,Z) as a polynomial in Z (coefficients = leads, but only where the
+        // degree matches; c_3 has degree 0 so its "leading" is itself).
+        let mut gz: Vec<El> = vec![t.zero(); 5];
+        for k in 0..5 {
+            gz[k] = leads[k].clone();
+        }
+        trim(t, &mut gz);
+        let gz_deg = gz.len() - 1;
+        // Squarefree factorization to count distinct roots over the tower.
+        let gz_odd = crate::routeb_canonical::odd_squarefree_part(t, &gz);
+        println!(
+            "  fibre at t=inf: G(0,Z) degree {gz_deg} (leading coeffs of c_0..c_4), \
+             odd-part degree {}",
+            gz_odd.len() - 1
+        );
+        // Points over Z = infinity: roots of c_4(t) = 0 (the Z^4 coefficient).
+        let c4_odd = crate::routeb_canonical::odd_squarefree_part(t, &eq[4]);
+        println!(
+            "  c_4(t) degree {}, odd-part degree {} (points over Z=inf)",
+            eq[4].len() - 1,
+            c4_odd.len() - 1
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------
