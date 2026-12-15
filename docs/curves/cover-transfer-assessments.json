@@ -1373,7 +1373,7 @@
     },
     {
       "path": "docs/curves/COVERS.md",
-      "sha256": "2a98333db92a5847e65223a2fbf597753b0ef15779179dbf658c41546af9c569",
+      "sha256": "72df6bbefcb75f982c6125026c1a3c3d55bcd1712de94abe8d765ef9b11f5dd0",
       "role": "catalog geometry contract and proof boundary",
       "freshness": {
         "status": "supported",
@@ -1386,7 +1386,7 @@
     },
     {
       "path": "docs/curves/HYPERELLIPTIC_INFRASTRUCTURE.md",
-      "sha256": "e799543ff45bfde84acea3de7b67f92d1942dcf1b374c246a3914bc8925ae098",
+      "sha256": "d0555ffe81e4955229a57815e2f1dc2301110443b8a87e301854ef91bd26d0a3",
       "role": "standalone CLI and supported-model documentation",
       "freshness": {
         "status": "supported",
