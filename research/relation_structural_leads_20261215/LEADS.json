@@ -1,0 +1,56 @@
+{
+  "schema": "structural-relation-leads/v1",
+  "original15x_achieved": false,
+  "new_execution_authorized_by_dossier": false,
+  "new_comparative_clocks": false,
+  "fixed_fields": [
+    2147483647,
+    9007199254740881
+  ],
+  "fixed_variables": [
+    3,
+    4,
+    6
+  ],
+  "seed": 7,
+  "shape": "LAST-star",
+  "CPU": 0,
+  "numerical_threads": 1,
+  "new_cloud_capacity": 0,
+  "old_controls_gates_and_caps_preserved": true,
+  "leads": [
+    {
+      "id": "symbolic-certification-plan",
+      "priority": 1,
+      "status": "proposed_unexecuted",
+      "domain": "unchanged six-system application workload",
+      "mechanism": "Reuse call-local first-divisor and shifted-support plans while each original reduction keeps coefficient/order/Stats/cap/refusal behavior",
+      "first_discriminator": "Trace genuine native symbolic signatures across every retained obligation; charge plan, misses, hits and memory",
+      "degree_reduction_claim": false,
+      "observed_speedup": null,
+      "kill": "Insufficient reuse, net plan overhead, or any exact behavior/proof divergence"
+    },
+    {
+      "id": "quotient-basis-and-template",
+      "priority": 2,
+      "status": "proposed_unexecuted",
+      "domain": "unchanged six-system constructor inside full boundary",
+      "mechanism": "Deterministic alternative internal quotient basis, incremental dependence factorization and guarded family-level arithmetic plan; canonical export retained",
+      "first_discriminator": "Freeze basis family before data; include original control, all selection, proof and change-back costs; no reference-GB scout",
+      "degree_reduction_claim": false,
+      "observed_speedup": null,
+      "kill": "Selection/export/checking offsets savings, unstable guarded pivots or invalid/nonradical certificate"
+    },
+    {
+      "id": "coprime-quotient-charts",
+      "priority": 3,
+      "status": "proposed_unexecuted",
+      "domain": "nonunit refusal coverage; no fixed-six speed claim unless those cases actually exercise it",
+      "mechanism": "Certify coprime components separately with component-specific propagation and checked CRT reconstruction",
+      "first_discriminator": "Audit actual nonunit refusals and coprimality; retain failures and account every branch/recombination",
+      "degree_reduction_claim": false,
+      "observed_speedup": null,
+      "kill": "No eligible refusals, noncoprime decomposition, excessive branch cost or incomplete scheme-level proof"
+    }
+  ]
+}
