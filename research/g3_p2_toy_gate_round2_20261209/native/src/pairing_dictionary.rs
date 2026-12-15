@@ -636,20 +636,94 @@ mod tests {
             let q4k = crate::poly::poly_eval(t, &q4, k);
             let q0k = crate::poly::poly_eval(t, &q0, k);
             // Quadratic q4k W^2 - z W + q0k = 0.
-            let a = q4k;
+            let a = q4k.clone();
             let b = t.neg(&z);
-            let c = q0k;
+            let c = q0k.clone();
             let disc = t.sub(&t.mul(&b, &b), &t.mul(&t.from_u64(4), &t.mul(&a, &c)));
-            let nroots = if t.is_zero(&disc) {
-                1
-            } else {
-                match t.sqrt(&disc) {
-                    Some(_) => 2,
-                    None => 0,
-                }
+            let Some(sqrt) = t.sqrt(&disc) else {
+                println!("  W_{i}: disc not a square");
+                continue;
             };
-            println!("  W_{i}: q4(k_i)={:?}, disc={:?}, #W-roots={}", &a[..2.min(a.len())], &disc[..2.min(disc.len())], nroots);
+            let inv2a = t.inv(&t.mul(&t.from_u64(2), &a));
+            let w1 = t.mul(&t.add(&t.neg(&b), &sqrt), &inv2a);
+            let w2 = t.mul(&t.sub(&t.neg(&b), &sqrt), &inv2a);
+            let p7 = crate::tower::P.pow(7);
+            let in_f47_7 = |e: &El| t.pow(e, p7) == *e;
+            println!(
+                "  W_{i}: W-roots in F_47^7? ({}, {}), w1={:?}, w2={:?}, product==q0k/q4k: {}",
+                in_f47_7(&w1),
+                in_f47_7(&w2),
+                &w1[..2.min(2)],
+                &w2[..2.min(2)],
+                t.mul(&w1, &w2) == t.mul(&q0k, &t.inv(&q4k))
+            );
         }
+
+        // The nodes of T over b1=0: the fibre of g: T -> P^1 over k=0 is the
+        // cubic in Z at k=0; a node is a double Z-root (the fibre degenerates).
+        let cubic_at_0: Vec<El> = tt
+            .cubic
+            .iter()
+            .map(|c| crate::poly::poly_eval(t, c, &t.zero()))
+            .collect();
+        let roots0 = crate::routeb::linear_roots_fp7(t, &cubic_at_0);
+        println!(
+            "cubic Z-roots at k=0: {} (cubic-at-0 degree {})",
+            roots0.len(),
+            cubic_at_0.len() - 1
+        );
+
+        // f_u evaluated at the eight Weierstrass points of C (x = orbit root or
+        // infinity). For the four slots of alpha the value is B(0)/C(0); for the
+        // others it is B(y_i)/C(y_i) at the two lifts. Look for a relation
+        // between these branch values and the nu T Weierstrass k_i.
+        println!("f_u at the Weierstrass points of C:");
+        let f_poly: Vec<El> = crate::instance::C_F.iter().map(|&c| t.from_u64(c)).collect();
+        let a_eval = |x: &El| crate::poly::poly_eval(t, &fx.a, x);
+        let b_eval = |x: &El| crate::poly::poly_eval(t, &fx.b, x);
+        let c_eval = |x: &El| crate::poly::poly_eval(t, &fx.c, x);
+        for (j, r) in ctx.orbit.iter().enumerate() {
+            let fv = crate::poly::poly_eval(t, &f_poly, r);
+            let in_alpha = ctx.e_alpha.iter().any(|e| e == r);
+            let val = if in_alpha {
+                // Weierstrass point of alpha: y=0, A(r)=0 -> 0/0. Reduced form
+                // f_u = (y+uA)^2/(A C^2); the limit is f'(r)/(A'(r) C(r)^2).
+                let fr = poly_derivative_local(t, &f_poly);
+                let ar = poly_derivative_local(t, &fx.a);
+                let num = crate::poly::poly_eval(t, &fr, r);
+                let den = t.mul(
+                    &crate::poly::poly_eval(t, &ar, r),
+                    &t.mul(&c_eval(r), &c_eval(r)),
+                );
+                t.mul(&num, &t.inv(&den))
+            } else {
+                let Some(y) = t.sqrt(&fv) else {
+                    println!("  slot {j}: f(e) not a square");
+                    continue;
+                };
+                let ua = t.mul(&fx.u, &a_eval(r));
+                let v1 = t.mul(&b_eval(r), &t.add(&y, &ua));
+                let v2 = t.mul(&c_eval(r), &t.sub(&y, &ua));
+                t.mul(&v1, &t.inv(&v2))
+            };
+            let in_f47 = val.iter().skip(1).all(|&x| x == 0);
+            println!("  slot {j}: f_u(W) = {:?} (in F_47: {})", &val[..2.min(2)], in_f47);
+        }
+    }
+
+    /// Local polynomial derivative (little-endian coefficients).
+    fn poly_derivative_local(t: &Tower, a: &[El]) -> Vec<El> {
+        if a.len() <= 1 {
+            return vec![t.zero()];
+        }
+        let mut out: Vec<El> = a
+            .iter()
+            .enumerate()
+            .skip(1)
+            .map(|(i, c)| t.mul(c, &t.from_u64(i as u64)))
+            .collect();
+        crate::poly::trim(t, &mut out);
+        out
     }
 
     /// Diagnostic: pin the frozen kernel K and the construction's alpha, and
