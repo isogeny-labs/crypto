@@ -77,9 +77,11 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   preserving its 323-line executable/assertion inventory, and unblock the
   installed atomic provider-v2 replay without weakening historical verification
   (Codex, started 2026-12-13, branch
-  `codex/odd-custody-refresh-20261213`, draft PR #8071). Current exact odd
+  `codex/odd-custody-refresh-20261213`, draft PR #8071). Historical exact odd
   producer `13a26504db9a45f1e8763ceddbdbd619d70e0d01` has a locally verified
-  33,767-map corpus and 14/14 focused release tests. The hosted certificate job
+  33,767-map corpus and 14/14 focused release tests; current custody successor
+  `4f44c1b8ea491d39bd408b2030ee6fd393437754` preserves that complete record
+  inventory. The hosted certificate job
   first found four stale custody-derived fixtures after the source-digest
   rotation. Replacement run `49132313880` passed the full 80-test sweep and
   then caught the current binary catalog's pre-S56 registry/graph digests; its
@@ -1327,19 +1329,21 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   2026-11-30, successor branch
   codex/odd-k2-balanced-transfer-impl-20261130; tracking-only PR #5915
   auto-merged before the implementation push; implementation draft PR #5964).
-  Current exact producers `58296230` for the binary corpus and `13a26504` for
+  Current exact producers `58296230` for the binary corpus and `4f44c1b8` for
   the odd corpus plus same-implementation source/canonical replays are pinned.
   `216248ad` is the immutable immediate source-custody predecessor for the
-  current binary corpus. For odd, `f9f2d566` is the immediate same-inventory
-  custody predecessor; `16fc9335` is the older same-inventory predecessor whose
-  live test retained pre-S56 expectations; `0eba829f` is the immediate
+  current binary corpus. For odd, `13a26504` is the immediate same-inventory
+  custody predecessor; `f9f2d566` is an older same-inventory predecessor, and
+  `16fc9335` is the older same-inventory predecessor whose live test retained
+  pre-S56 expectations; `0eba829f` is the immediate
   inventory predecessor; and `bd05bbb3`, `216248ad`, and `73314225` are older
   equal-inventory custody layers for that predecessor population. The
   `0eba829f -> 16fc9335` transition adds exactly the restored S56 map and
   supported named binding; `16fc9335 -> f9f2d566` corrects the test fixture and
   rotates source custody without changing a record; `f9f2d566 -> 13a26504`
-  synchronizes current source/build custody with normalized payload and complete
-  records unchanged. `9500a033` is the older material-inventory predecessor.
+  synchronizes source/build custody, and `13a26504 -> 4f44c1b8` rotates current
+  custody again, with normalized payload and complete records unchanged across
+  both transitions. `9500a033` is the older material-inventory predecessor.
   The exact historical `4410e9bc` Linux package gate and downloaded-artifact
   replay passed, while hosted default-feature current-head replay, independent
   catalog-wide replay, cryptanalysis mirroring, and required review remain
