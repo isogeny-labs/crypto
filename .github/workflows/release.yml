@@ -214,6 +214,8 @@ jobs:
             /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-f9f2d566.json
             /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-13a26504.json
             /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-13a26504.json
+            /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-4f44c1b8.json
+            /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-4f44c1b8.json
             /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json
             /research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json
             /docs/curves/
@@ -408,6 +410,8 @@ jobs:
              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-f9f2d566.json \
              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-13a26504.json \
              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-13a26504.json \
+             research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-4f44c1b8.json \
+             research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-4f44c1b8.json \
              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json \
              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json \
              "dist/$name/research/curve_transfer_infrastructure_20261118/"
@@ -525,6 +529,8 @@ jobs:
               research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-f9f2d566.json \
               research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-13a26504.json \
               research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-13a26504.json \
+              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-4f44c1b8.json \
+              research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-4f44c1b8.json \
               research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-bd05bbb3.json \
               research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-bd05bbb3.json; do
               test -f "$required"
@@ -578,7 +584,7 @@ jobs:
             node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync("transfer-catalog-replay.json")); if(r.schema_version!=="binary-subgroup-transfer-catalog-verification/v1"||r.status!=="verified_complete"||r.checks.optional_raw_hash_and_size!==true||r.checks.canonical_bytes_equal!==true||r.corpus.sha256!=="a52df477ad00f70859012f7e1144850bd34aa6611afaddeda57fd6d11374697c"||r.corpus.bytes!==501724||r.summary.binary_maps!==178||r.summary.maps_with_named_subgroups!==146||r.summary.maps_without_named_subgroups!==32||r.summary.named_subgroup_records!==149||r.summary.supported_named_subgroup_records!==149||r.summary.failed_named_subgroup_records!==0) process.exit(1);'
             cmp transfer-catalog-replay.json research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-canonical-replay-58296230.json
             cmp "$RUNNER_TEMP/binary-transfer-source-replay.json" research/curve_transfer_infrastructure_20261118/binary-transfer-catalog-source-replay-58296230.json
-            odd_corpus_sha256="585651509164e4204b0558aa221cc6f7139bcece6c5f4d48de4a74eb20c51c08"
+            odd_corpus_sha256="f5989b91f1baa1db41f357841f63b053a693adde6c4d77f70c6a43050d19cb40"
             odd_corpus_bytes="26139014"
             actual_odd_sha256="$(sha256sum docs/curves/odd-subgroup-transfer-certificates.json | awk '{print $1}')"
             actual_odd_bytes="$(wc -c < docs/curves/odd-subgroup-transfer-certificates.json)"
@@ -601,13 +607,13 @@ jobs:
               exit 1
             fi
             node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync("odd-transfer-catalog-replay.json")); const sha=process.argv[1], bytes=Number(process.argv[2]); if(r.schema_version!=="odd-subgroup-transfer-catalog-verification/v1"||r.status!=="verified_named_subgroup_incomplete"||r.checks.optional_raw_hash_and_size!==true||r.checks.canonical_bytes_equal!==true||r.checks.all_named_subgroup_records_supported!==false||r.corpus.sha256!==sha||r.corpus.bytes!==bytes) process.exit(1);' "$odd_corpus_sha256" "$odd_corpus_bytes"
-            cmp odd-transfer-catalog-replay.json research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-13a26504.json
+            cmp odd-transfer-catalog-replay.json research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-4f44c1b8.json
             "./odd-transfer-catalog$ext" verify-source \
               --input docs/curves/odd-subgroup-transfer-certificates.json \
               --repo-root "$GITHUB_WORKSPACE" \
               --output odd-transfer-source-replay.json
             node -e 'const fs=require("fs"); const c=JSON.parse(fs.readFileSync("docs/curves/odd-subgroup-transfer-certificates.json")); const r=JSON.parse(fs.readFileSync("odd-transfer-source-replay.json")); if(r.schema_version!=="odd-subgroup-transfer-source-verification/v1"||r.status!=="source_manifest_bound_to_recorded_git_tree"||r.producer_commit!==c.producer.git_commit||r.source_sha256!==c.producer.source_sha256||r.source_files_checked!==33||r.proof_artifacts_checked!==1||Object.values(r.checks).some(v=>v!==true)) process.exit(1);'
-            cmp odd-transfer-source-replay.json research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-13a26504.json
+            cmp odd-transfer-source-replay.json research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-4f44c1b8.json
             "./ecdlp-audit$ext" verify-fixed-f8-order \
               --input docs/curves/fixed-f8-genus3-order-certificate.json \
               --repo-root . \

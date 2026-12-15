@@ -760,7 +760,7 @@ The historical cryptanalysis implementation/custody head
 12-record source closure through crypto producer
 `5c6e43a6f0cffe0afc4c962ff54056716cf6437e`; it does not yet mirror current
 binary producer `5829623030e4b1a71b870b4cff25f99e846e2a37` or current odd producer
-`13a26504db9a45f1e8763ceddbdbd619d70e0d01`.
+`4f44c1b8ea491d39bd408b2030ee6fd393437754`.
 The direct and composed transfer
 modules are byte-exact; the prime module omits only the unmirrored
 operation-pricing module, and the integration test changes only the crate path.
@@ -1189,8 +1189,9 @@ successor; `73314225` was its immediate source-custody predecessor,
 `9500a033` was the older material-inventory predecessor, and `fcd3eb16`
 remained older historical source-custody evidence. The later `bd05bbb3` and
 `0eba829f` predecessor custody layers, the `16fc9335` S56 inventory successor,
-the `f9f2d566` test-fixture/source-custody successor, and current `13a26504`
-same-inventory custody successor are recorded below.
+the `f9f2d566` test-fixture/source-custody successor, the `13a26504`
+executable/source-custody successor, and current `4f44c1b8` same-inventory
+custody successor are recorded below.
 
 For the historical 2026-11-19 source-custody package, `CORPUS_SHA256` is
 `a55c7f9a0c836614281388f19b3b31fa622eeb1650ddc00c59e4e78562471392`
@@ -1251,13 +1252,13 @@ computational-advantage records.
 tool. Its command
 contract and fail-closed exit semantics are documented in
 [`ODD_SUBGROUP_TRANSFER_CERTIFICATES.md`](ODD_SUBGROUP_TRANSFER_CERTIFICATES.md).
-The current 2026-12-13 local successor is a 26,139,014-byte canonical corpus
+The current 2026-12-15 local successor is a 26,139,014-byte canonical corpus
 with SHA-256
-`585651509164e4204b0558aa221cc6f7139bcece6c5f4d48de4a74eb20c51c08`.
+`f5989b91f1baa1db41f357841f63b053a693adde6c4d77f70c6a43050d19cb40`.
 It records producer revision
-`13a26504db9a45f1e8763ceddbdbd619d70e0d01` and length-framed producer-source
+`4f44c1b8ea491d39bd408b2030ee6fd393437754` and length-framed producer-source
 digest
-`6983dd662f6f3ba95bedc72c8b6f82bab14b33935ffb817ff71c282836d5bb9b`.
+`900f2a23585264ff22b3501dd94f9897d278b36c4dc14c4246e16ba7dd557ddd`.
 The 33,767-map population contains 32,313 direct prime-field maps, 30
 normalized-target prime-field maps, 73 exact-basis quadratic maps, and 1,351
 higher-extension maps. Its 1,126 named bindings partition as 850 supported,
@@ -1268,16 +1269,32 @@ and 158 ramified repeated-support witnesses. A failed or unsupported row is
 not a nonexistence result. Canonical same-implementation replay exits `1` for
 the deliberately incomplete binding population and is recorded by the
 2,644-byte
-[`odd-transfer-catalog-canonical-replay-13a26504.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-13a26504.json)
+[`odd-transfer-catalog-canonical-replay-4f44c1b8.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-4f44c1b8.json)
 at SHA-256
-`87dbce2ec555ee8535a1e9e96462572506440f4c603c46fe2bbba44c9a416a03`.
+`54d7dc94d9ef320e35f83952171586633c6b627ddbc1c1e6994fc469c312192c`.
 Repository source replay binds 33 files plus the conditional proof artifact in
 the 798-byte
-[`odd-transfer-catalog-source-replay-13a26504.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-13a26504.json)
+[`odd-transfer-catalog-source-replay-4f44c1b8.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-4f44c1b8.json)
 at SHA-256
-`1cb3cc4be20fa6079b412a8a7a57c7d442ab6552be34f2cfac31dab0d40dabca`.
+`132176a85a380dcb7eb3a3af39b670e374c3789b42d5be7753bc96828a8269a9`.
 
 The immutable immediate same-inventory source-custody predecessor is producer
+`13a26504db9a45f1e8763ceddbdbd619d70e0d01`, whose corpus/source hashes are
+`585651509164e4204b0558aa221cc6f7139bcece6c5f4d48de4a74eb20c51c08`
+and
+`6983dd662f6f3ba95bedc72c8b6f82bab14b33935ffb817ff71c282836d5bb9b`.
+Its retained 2,644-byte
+[`canonical receipt`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-13a26504.json)
+and 798-byte
+[`source receipt`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-13a26504.json)
+have SHA-256 values
+`87dbce2ec555ee8535a1e9e96462572506440f4c603c46fe2bbba44c9a416a03`
+and
+`1cb3cc4be20fa6079b412a8a7a57c7d442ab6552be34f2cfac31dab0d40dabca`.
+The transition to `4f44c1b8` changes producer/source custody only; the
+normalized payload and every record remain identical.
+
+An earlier same-inventory source-custody predecessor is producer
 `f9f2d5662202b06314294602537b56c0908784f9`, whose corpus/source hashes are
 `6ae9423ff92679c450bc4b27784a23934a346b546fe330112c1d612a4c3b9d1f`
 and
@@ -1286,10 +1303,11 @@ Deleting only the top-level `producer` object gives SHA-256
 `36f91022007df3f7512203881e1d3009a33fa0ce1e11c9930d706409f760059f`,
 and the complete records array gives
 `f38509b9d91a74ffe8c1b2bcc8056240043583f193303d5396ba443bd1e9ec25`
-for both f9 and current 13a. The curated 33-path receipt is not a full compile
+for current `4f44c1b8`, immediate predecessor `13a26504`, and earlier
+predecessor `f9f2d566`. The curated 33-path receipt is not a full compile
 closure: the newly merged 1,091,144-byte resultant module is outside the
-curated path set, while the exact executable hash below identifies the built
-artifact.
+curated path set. The exact current-producer executable and retained predecessor
+executable are identified below.
 
 An earlier same-inventory source-custody predecessor is producer
 `16fc9335d83af76d0d3611bba772fd4e26f8fc81`, whose 26,139,014-byte corpus
@@ -1377,13 +1395,16 @@ while the source receipt was byte-identical to the immediate predecessor.
 That historical successor changed only the registry and cover-graph input
 digests. [pcc:unverified]
 The exact clean Rust 1.98.0 `--no-default-features` current-producer
-`odd-transfer-catalog` executable is 10,391,664 bytes at SHA-256
+`odd-transfer-catalog` executable is 10,576,480 bytes at SHA-256
+`6b434967563fdc8aa160d6f89ba6fbe32870f5c3d414afbe84dd3d0c964af488`.
+The retained predecessor-producer `13a26504` executable is 10,391,664 bytes at
+SHA-256
 `0a20dd56c95c267553a7cba404cbcefd3c45e8e9a3b6d7e148be9dd7595162dd`.
-It was compiled under the local memory ceiling. Packaging, hosted
-default-feature replay, an independent divisor-map oracle over this full
-population, cryptanalysis mirroring, and required review remain open. No row
-supplies relation collection, target decomposition, a solver, scaling support,
-or computational-advantage evidence.
+Both were compiled under the local memory ceiling. Packaging, hosted default-feature
+replay, an independent divisor-map oracle over this full population,
+cryptanalysis mirroring, and required review remain open. No row supplies
+relation collection, target decomposition, a solver, scaling support, or
+computational-advantage evidence.
 
 The historical 2026-11-19 tracked 17,879,292-byte canonical corpus has SHA-256
 `1ecfabcdaecc3e00d78ab2ce7eebeb94607e1c2c224f261fb5718a4f53b65268`.

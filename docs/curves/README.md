@@ -61,10 +61,10 @@ not a catalog-wide Jacobian or solver claim.
 
 The tracked odd corpus covers 33,767 maps and 1,126 named bindings in
 26,139,014 bytes (SHA-256
-`585651509164e4204b0558aa221cc6f7139bcece6c5f4d48de4a74eb20c51c08`).
-Clean producer commit `13a26504db9a45f1e8763ceddbdbd619d70e0d01`
+`f5989b91f1baa1db41f357841f63b053a693adde6c4d77f70c6a43050d19cb40`).
+Clean producer commit `4f44c1b8ea491d39bd408b2030ee6fd393437754`
 binds source digest
-`6983dd662f6f3ba95bedc72c8b6f82bab14b33935ffb817ff71c282836d5bb9b`
+`900f2a23585264ff22b3501dd94f9897d278b36c4dc14c4246e16ba7dd557ddd`
 across 33 ordered source blobs; source replay also checks the recorded Lean
 artifact. Its exact named-record partition is 850 supported, 259 proof-gated,
 16 higher-extension-backend unsupported, one invalid generator, and zero
@@ -79,13 +79,21 @@ catalog-wide independent evidence, a solver, or an advantage claim.
 The 33-path manifest is a curated transfer/replay closure, not the executable's
 full transitive compile closure. The newly merged 1,091,144-byte resultant
 module is compiled through a bound module export but lies outside that path
-set; the 10,391,664-byte executable is identified by SHA-256
+set. The exact clean Rust 1.98.0 `--no-default-features` current-producer
+executable is 10,576,480 bytes at SHA-256
+`6b434967563fdc8aa160d6f89ba6fbe32870f5c3d414afbe84dd3d0c964af488`.
+Immediate same-inventory source-custody predecessor `13a26504` has corpus
+SHA-256
+`585651509164e4204b0558aa221cc6f7139bcece6c5f4d48de4a74eb20c51c08`,
+source digest
+`6983dd662f6f3ba95bedc72c8b6f82bab14b33935ffb817ff71c282836d5bb9b`,
+and its retained 10,391,664-byte executable at SHA-256
 `0a20dd56c95c267553a7cba404cbcefd3c45e8e9a3b6d7e148be9dd7595162dd`.
-Immediate source-custody predecessor `f9f2d566` has the same S56 inventory and
-records: normalized-payload SHA-256 `36f91022…` and records-array SHA-256
-`f38509b9…` are identical to current `13a26504`. Earlier predecessor
-`16fc9335` also has that inventory; its focused suite passed 13 of 14 tests and
-exposed only a stale pre-S56 live-partition expectation, not an arithmetic
+Normalized-payload SHA-256 `36f91022…` and records-array SHA-256 `f38509b9…`
+are identical between that predecessor and current `4f44c1b8`. Earlier
+predecessor `f9f2d566` also has that S56 inventory and records; producer
+`16fc9335` has the same inventory but its focused suite passed 13 of 14 tests
+and exposed only a stale pre-S56 live-partition expectation, not an arithmetic
 failure. Producer `f9f2d566` changes only that fixture and source custody;
 producer `0eba829f` remains the immediate inventory predecessor.
 

@@ -763,36 +763,57 @@ or 11 supported named bindings by inference. [pcc:unverified]
 Catalog-wide odd-map disposition is recorded separately in the canonical
 `odd-transfer-catalog` corpus, not inferred from a sweep result. The current
 26,139,014-byte artifact at SHA-256
-`585651509164e4204b0558aa221cc6f7139bcece6c5f4d48de4a74eb20c51c08`
+`f5989b91f1baa1db41f357841f63b053a693adde6c4d77f70c6a43050d19cb40`
 retains 33,767 maps and 1,126 named bindings: 850 supported, 259 proof-gated,
 16 higher-extension unsupported, and one invalid generator. For producer
-`13a26504db9a45f1e8763ceddbdbd619d70e0d01`, with framed source digest
-`6983dd662f6f3ba95bedc72c8b6f82bab14b33935ffb817ff71c282836d5bb9b`,
+`4f44c1b8ea491d39bd408b2030ee6fd393437754`, with framed source digest
+`900f2a23585264ff22b3501dd94f9897d278b36c4dc14c4246e16ba7dd557ddd`,
 exact canonical same-implementation verification returns the expected
 incomplete-corpus exit `1`, while the 33-file-plus-proof Git-tree source replay
 exits `0`. The saved receipts are
 the 2,644-byte
-[`odd-transfer-catalog-canonical-replay-13a26504.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-13a26504.json)
+[`odd-transfer-catalog-canonical-replay-4f44c1b8.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-4f44c1b8.json)
 at SHA-256
-`87dbce2ec555ee8535a1e9e96462572506440f4c603c46fe2bbba44c9a416a03`
+`54d7dc94d9ef320e35f83952171586633c6b627ddbc1c1e6994fc469c312192c`
 and
 the 798-byte
-[`odd-transfer-catalog-source-replay-13a26504.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-13a26504.json)
+[`odd-transfer-catalog-source-replay-4f44c1b8.json`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-4f44c1b8.json)
 at SHA-256
-`1cb3cc4be20fa6079b412a8a7a57c7d442ab6552be34f2cfac31dab0d40dabca`.
+`132176a85a380dcb7eb3a3af39b670e374c3789b42d5be7753bc96828a8269a9`.
 The normalized payload SHA-256
 `36f91022007df3f7512203881e1d3009a33fa0ce1e11c9930d706409f760059f`
 and records-array SHA-256
 `f38509b9d91a74ffe8c1b2bcc8056240043583f193303d5396ba443bd1e9ec25`
-are identical to f9. This curated 33-path receipt is not the full transitive
+are identical to immediate predecessor `13a26504`. This curated 33-path receipt
+is not the full transitive
 Rust compile closure: the newly merged 1,091,144-byte resultant module is
-outside it, while the exact 10,391,664-byte executable is identified by
-SHA-256 `0a20dd56c95c267553a7cba404cbcefd3c45e8e9a3b6d7e148be9dd7595162dd`.
-The local producer used `--no-default-features`; hosted default-feature replay
-remains pending. Neither replay turns this bounded family sweeper into a
+outside it. The exact clean Rust 1.98.0 `--no-default-features` current-producer
+executable is 10,576,480 bytes at SHA-256
+`6b434967563fdc8aa160d6f89ba6fbe32870f5c3d414afbe84dd3d0c964af488`.
+The retained `13a26504` predecessor executable is 10,391,664 bytes at SHA-256
+`0a20dd56c95c267553a7cba404cbcefd3c45e8e9a3b6d7e148be9dd7595162dd`.
+Hosted default-feature replay remains pending. Neither replay turns this
+bounded family sweeper into a
 complete cover search, independent catalog-wide Jacobian oracle, relation
 solver, or advantage result.
 [pcc:unverified]
+
+The immutable immediate same-inventory source-custody predecessor is producer
+`13a26504db9a45f1e8763ceddbdbd619d70e0d01`, with 26,139,014-byte corpus
+SHA-256
+`585651509164e4204b0558aa221cc6f7139bcece6c5f4d48de4a74eb20c51c08`
+and framed source digest
+`6983dd662f6f3ba95bedc72c8b6f82bab14b33935ffb817ff71c282836d5bb9b`.
+Its retained 2,644-byte
+[`canonical receipt`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-canonical-replay-13a26504.json)
+and 798-byte
+[`source receipt`](../../research/curve_transfer_infrastructure_20261118/odd-transfer-catalog-source-replay-13a26504.json)
+have SHA-256 values
+`87dbce2ec555ee8535a1e9e96462572506440f4c603c46fe2bbba44c9a416a03`
+and
+`1cb3cc4be20fa6079b412a8a7a57c7d442ab6552be34f2cfac31dab0d40dabca`.
+The transition to `4f44c1b8` changes producer/source custody only; normalized
+payload and every record remain identical.
 
 The immutable immediate inventory predecessor is producer
 `0eba829f08dc2d1406f92de5e2d88cda33fc69c3`, whose 33,766-map,
@@ -859,11 +880,13 @@ remain immutable. Its semantic population matches the later `9500a033`
 predecessor after removing producer metadata; that historical equality does
 not replace the separately verified equality across the `0eba829f`,
 `bd05bbb3`, `216248ad`, and `73314225` predecessor custody layers. Producer
-`f9f2d566`, the immediate same-inventory predecessor of current `13a26504`,
+`13a26504`, the immediate same-inventory predecessor of current `4f44c1b8`,
 differs from that older population by exactly the restored S56 map and
-supported named binding. The `f9f2d566 -> 13a26504` transition is custody-only
+supported named binding. The `13a26504 -> 4f44c1b8` transition is custody-only
 under the normalized-payload and records-array comparisons above. Earlier
-source-custody predecessor `16fc9335` has the same S56 inventory and records:
+same-inventory predecessor `f9f2d566` differs from `13a26504` only in custody
+and the recorded executable identity. Source-custody predecessor `16fc9335`
+has the same S56 inventory and records:
 its 13-of-14 focused run exposed only the stale pre-S56 live-partition
 expectation corrected by `f9f2d566`, not an arithmetic failure.
 
