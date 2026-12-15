@@ -150,7 +150,8 @@ pub use rational_cover::{
 };
 pub use rational_cover_transfer::{
     PrimeGenus3ClosedPointPushforwardCertificate, PrimeGenus3DeckCertificate,
-    PrimeGenus3PullPushCertificate, PrimeGenus3PullbackCertificate, PrimeGenus3PushPullCertificate,
+    PrimeGenus3GeneratedSubgroupTransferCertificate, PrimeGenus3PullPushCertificate,
+    PrimeGenus3PullbackCertificate, PrimeGenus3PushPullCertificate,
     PrimeGenus3PushforwardCertificate, PrimeGenus3SubgroupTransferStatus, PrimeGenus3TransferError,
     MAX_GENUS3_TRANSFER_PRIME,
 };

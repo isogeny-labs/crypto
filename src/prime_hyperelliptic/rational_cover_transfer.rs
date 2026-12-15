@@ -58,7 +58,20 @@ pub enum PrimeGenus3TransferError {
     NonInvertibleDenominator {
         stage: &'static str,
     },
+    GeneratorIsIdentity,
     InvalidSubgroupOrder,
+    SubgroupOrderNotCoprime {
+        common_factor: u32,
+    },
+    DeclaredSubgroupOrderOutOfRange {
+        maximum_inclusive: u32,
+        actual: BigUint,
+    },
+    DeclaredSubgroupOrderDoesNotKillGenerator,
+    DeclaredSubgroupOrderNotExact {
+        declared: BigUint,
+        actual: BigUint,
+    },
     CertificateFailure(&'static str),
 }
 
@@ -72,12 +85,31 @@ impl fmt::Display for PrimeGenus3TransferError {
                 actual,
             } => write!(
                 out,
-                "arbitrary-class genus-three transfer supports primes p <= {maximum_inclusive}; received p={actual}"
+                "bounded genus-three transfer obligations support primes p <= {maximum_inclusive}; received p={actual}"
             ),
             Self::NonInvertibleDenominator { stage } => {
                 write!(out, "noninvertible denominator during {stage}")
             }
+            Self::GeneratorIsIdentity => write!(out, "named subgroup generator is the identity"),
             Self::InvalidSubgroupOrder => write!(out, "subgroup order must be positive"),
+            Self::SubgroupOrderNotCoprime { common_factor } => write!(
+                out,
+                "generated-subgroup certificate requires cover degree coprime to the exact order (gcd={common_factor})"
+            ),
+            Self::DeclaredSubgroupOrderOutOfRange {
+                maximum_inclusive,
+                actual,
+            } => write!(
+                out,
+                "declared subgroup order {actual} exceeds the checked Hasse upper bound {maximum_inclusive}"
+            ),
+            Self::DeclaredSubgroupOrderDoesNotKillGenerator => {
+                write!(out, "declared subgroup order does not kill the named generator")
+            }
+            Self::DeclaredSubgroupOrderNotExact { declared, actual } => write!(
+                out,
+                "declared subgroup order {declared} is not exact; the first identity multiple is {actual}"
+            ),
             Self::CertificateFailure(reason) => {
                 write!(out, "genus-three transfer certificate failed: {reason}")
             }
@@ -113,6 +145,8 @@ pub struct PrimeGenus3PullbackCertificate {
     pub input: PrimeEllipticPointP,
     pub raw_finite_fiber: MumfordDivisorP,
     pub finite_infinity_class: MumfordDivisorP,
+    pub finite_infinity_double: MumfordDivisorP,
+    pub finite_infinity_is_two_torsion: bool,
     pub infinity_correction: MumfordDivisorP,
     pub pullback: MumfordDivisorP,
     pub canonical_formula_holds: bool,
@@ -188,6 +222,34 @@ pub enum PrimeGenus3SubgroupTransferStatus {
         order: BigUint,
         common_factor: u32,
     },
+}
+
+/// Executable exact-order transfer certificate for one named target point.
+///
+/// The bounded replay checks the first positive identity multiple directly;
+/// it does not infer exactness from catalog metadata or claim primality of the
+/// order.  When the exact order is odd, `pi_*pi^*=[2]` makes pullback
+/// injective on the generated subgroup and `[2^-1]pi_*` recovers its points.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PrimeGenus3GeneratedSubgroupTransferCertificate {
+    pub claim_scope: &'static str,
+    pub generator: PrimeEllipticPointP,
+    pub exact_order: BigUint,
+    pub map_degree: u32,
+    pub degree_inverse_mod_order: BigUint,
+    pub generator_is_on_target: bool,
+    pub generator_is_nonidentity: bool,
+    pub first_identity_multiple: BigUint,
+    pub exact_order_verified: bool,
+    pub pullback: MumfordDivisorP,
+    pub pullback_is_nonidentity: bool,
+    pub pullback_is_annihilated: bool,
+    pub composition: PrimeGenus3PullPushCertificate,
+    pub arbitrary_pushforward: PrimeEllipticPointP,
+    pub arbitrary_norm_matches_composition: bool,
+    pub recovered_generator: PrimeEllipticPointP,
+    pub recovery_matches_generator: bool,
+    pub order_primality_claimed: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -332,13 +394,25 @@ impl PrimeGenus3QuadraticCoverP {
         let source = self.source_curve();
         let finite_infinity_class = self.finite_infinity_class()?;
         let identity = MumfordDivisorP::try_identity(source)?;
+        let finite_infinity_double = finite_infinity_class.checked_double(source)?;
+        let finite_infinity_is_two_torsion =
+            finite_infinity_double.checked_eq(&identity, source)?;
+        if !finite_infinity_is_two_torsion {
+            return Err(PrimeGenus3TransferError::CertificateFailure(
+                "finite point over target infinity is not two-torsion",
+            ));
+        }
         let (raw_finite_fiber, infinity_correction, pullback, expected) = match point {
-            PrimeEllipticPointP::Infinity => (
-                identity.clone(),
-                identity.clone(),
-                identity.clone(),
-                identity,
-            ),
+            PrimeEllipticPointP::Infinity => {
+                let correction = finite_infinity_class.checked_neg(source)?;
+                let corrected = finite_infinity_class.checked_add(&correction, source)?;
+                (
+                    finite_infinity_class.clone(),
+                    correction,
+                    corrected,
+                    identity,
+                )
+            }
             PrimeEllipticPointP::Affine { x, y } => {
                 let p = self.modulus();
                 let raw_u = FpPoly::from_coeffs(
@@ -380,6 +454,8 @@ impl PrimeGenus3QuadraticCoverP {
             input: point.clone(),
             raw_finite_fiber,
             finite_infinity_class,
+            finite_infinity_double,
+            finite_infinity_is_two_torsion,
             infinity_correction,
             pullback,
             canonical_formula_holds,
@@ -426,8 +502,9 @@ impl PrimeGenus3QuadraticCoverP {
         &self,
         divisor: &MumfordDivisorP,
     ) -> Result<PrimeEllipticPointP, PrimeGenus3TransferError> {
-        self.require_bounded_transfer_prime()?;
+        self.validate()?;
         divisor.validate(self.source_curve())?;
+        self.require_bounded_transfer_prime()?;
         let factors = self.factor_small_support(&divisor.u)?;
         let mut image = PrimeEllipticPointP::Infinity;
         for factor in factors {
@@ -446,8 +523,9 @@ impl PrimeGenus3QuadraticCoverP {
         &self,
         divisor: &MumfordDivisorP,
     ) -> Result<PrimeGenus3PushforwardCertificate, PrimeGenus3TransferError> {
-        self.require_bounded_transfer_prime()?;
+        self.validate()?;
         divisor.validate(self.source_curve())?;
+        self.require_bounded_transfer_prime()?;
         let factors = self.factor_small_support(&divisor.u)?;
         let reconstructed_support = reconstruct_support(self.modulus(), &factors);
         let support_reconstruction_holds = reconstructed_support == divisor.u;
@@ -507,6 +585,8 @@ impl PrimeGenus3QuadraticCoverP {
         &self,
         point: &PrimeEllipticPointP,
     ) -> Result<PrimeGenus3PullPushCertificate, PrimeGenus3TransferError> {
+        self.validate()?;
+        self.validate_target_point(point)?;
         self.require_bounded_transfer_prime()?;
         let pullback = self.pullback_point_class(point)?;
         let pushforward = self.pushforward_arbitrary_class(&pullback)?;
@@ -531,8 +611,9 @@ impl PrimeGenus3QuadraticCoverP {
         &self,
         divisor: &MumfordDivisorP,
     ) -> Result<PrimeGenus3PushPullCertificate, PrimeGenus3TransferError> {
-        self.require_bounded_transfer_prime()?;
+        self.validate()?;
         divisor.validate(self.source_curve())?;
+        self.require_bounded_transfer_prime()?;
         let pushforward = self.pushforward_arbitrary_class(divisor)?;
         let pullback = self.pullback_point_class(&pushforward)?;
         let deck_transform = self.deck_transform(divisor)?;
@@ -560,10 +641,11 @@ impl PrimeGenus3QuadraticCoverP {
         &self,
         order: &BigUint,
     ) -> Result<PrimeGenus3SubgroupTransferStatus, PrimeGenus3TransferError> {
-        self.require_bounded_transfer_prime()?;
+        self.validate()?;
         if order.is_zero() {
             return Err(PrimeGenus3TransferError::InvalidSubgroupOrder);
         }
+        self.require_bounded_transfer_prime()?;
         if order.bit(0) {
             let inverse = (order + BigUint::one()) / 2u32;
             Ok(
@@ -580,6 +662,135 @@ impl PrimeGenus3QuadraticCoverP {
                 },
             )
         }
+    }
+
+    /// Replay exact order and the degree-two recovery identity for one named
+    /// rational target generator.
+    ///
+    /// This is deliberately bounded with the arbitrary-class norm.  Exact
+    /// order is checked by adding the generator until its first positive
+    /// identity multiple, through a deterministic Hasse upper bound.  No
+    /// primality property of `exact_order` is assumed or reported.
+    pub fn generated_subgroup_transfer_certificate(
+        &self,
+        generator: &PrimeEllipticPointP,
+        exact_order: &BigUint,
+    ) -> Result<PrimeGenus3GeneratedSubgroupTransferCertificate, PrimeGenus3TransferError> {
+        self.validate()?;
+        if exact_order.is_zero() {
+            return Err(PrimeGenus3TransferError::InvalidSubgroupOrder);
+        }
+        self.validate_target_point(generator)?;
+        if *generator == PrimeEllipticPointP::Infinity {
+            return Err(PrimeGenus3TransferError::GeneratorIsIdentity);
+        }
+        self.require_bounded_transfer_prime()?;
+
+        let prime = self
+            .modulus()
+            .to_u32()
+            .expect("bounded transfer prime fits u32");
+        let maximum_inclusive = hasse_upper_bound(prime);
+        let order_word = exact_order
+            .to_u32()
+            .filter(|order| *order <= maximum_inclusive)
+            .ok_or(PrimeGenus3TransferError::DeclaredSubgroupOrderOutOfRange {
+                maximum_inclusive,
+                actual: exact_order.clone(),
+            })?;
+        let degree_inverse_mod_order = match self.subgroup_transfer_status(exact_order)? {
+            PrimeGenus3SubgroupTransferStatus::InjectiveIfExactSubgroupOrder {
+                degree_inverse_mod_order,
+                ..
+            } => degree_inverse_mod_order,
+            PrimeGenus3SubgroupTransferStatus::KernelIntersectionUnresolved {
+                common_factor,
+                ..
+            } => {
+                return Err(PrimeGenus3TransferError::SubgroupOrderNotCoprime { common_factor });
+            }
+        };
+
+        let mut multiple = PrimeEllipticPointP::Infinity;
+        let mut first_identity_multiple = None;
+        for index in 1..=order_word {
+            multiple = self.checked_target_add(&multiple, generator)?;
+            if multiple == PrimeEllipticPointP::Infinity {
+                first_identity_multiple = Some(index);
+                break;
+            }
+        }
+        let first_identity_multiple = match first_identity_multiple {
+            None => {
+                return Err(PrimeGenus3TransferError::DeclaredSubgroupOrderDoesNotKillGenerator);
+            }
+            Some(actual) if actual != order_word => {
+                return Err(PrimeGenus3TransferError::DeclaredSubgroupOrderNotExact {
+                    declared: exact_order.clone(),
+                    actual: BigUint::from(actual),
+                });
+            }
+            Some(actual) => BigUint::from(actual),
+        };
+
+        let pullback = self.pullback_point_class(generator)?;
+        let pullback_is_nonidentity = !pullback.is_identity();
+        if !pullback_is_nonidentity {
+            return Err(PrimeGenus3TransferError::CertificateFailure(
+                "named nonidentity generator had identity pullback",
+            ));
+        }
+        let pullback_is_annihilated = pullback
+            .checked_scalar_mul(exact_order, self.source_curve())?
+            .is_identity();
+        if !pullback_is_annihilated {
+            return Err(PrimeGenus3TransferError::CertificateFailure(
+                "exact order did not kill the generator pullback",
+            ));
+        }
+
+        let composition = self.pull_push_composition_certificate(generator)?;
+        if composition.pullback != pullback {
+            return Err(PrimeGenus3TransferError::CertificateFailure(
+                "composition certificate used a different pullback witness",
+            ));
+        }
+        let arbitrary_pushforward = self.pushforward_arbitrary_class(&pullback)?;
+        let arbitrary_norm_matches_composition = arbitrary_pushforward == composition.pushforward;
+        if !arbitrary_norm_matches_composition {
+            return Err(PrimeGenus3TransferError::CertificateFailure(
+                "arbitrary norm differs from the composition witness",
+            ));
+        }
+        let recovered_generator =
+            self.checked_target_scalar_mul(&arbitrary_pushforward, &degree_inverse_mod_order)?;
+        let recovery_matches_generator = recovered_generator == *generator;
+        if !recovery_matches_generator {
+            return Err(PrimeGenus3TransferError::CertificateFailure(
+                "degree-inverse pushforward did not recover the named generator",
+            ));
+        }
+
+        Ok(PrimeGenus3GeneratedSubgroupTransferCertificate {
+            claim_scope: "pullback_is_injective_on_the_named_exact_order_generated_subgroup; order_primality_not_claimed",
+            generator: generator.clone(),
+            exact_order: exact_order.clone(),
+            map_degree: 2,
+            degree_inverse_mod_order,
+            generator_is_on_target: true,
+            generator_is_nonidentity: true,
+            first_identity_multiple,
+            exact_order_verified: true,
+            pullback,
+            pullback_is_nonidentity,
+            pullback_is_annihilated,
+            composition,
+            arbitrary_pushforward,
+            arbitrary_norm_matches_composition,
+            recovered_generator,
+            recovery_matches_generator,
+            order_primality_claimed: false,
+        })
     }
 
     fn require_bounded_transfer_prime(&self) -> Result<(), PrimeGenus3TransferError> {
@@ -1013,6 +1224,14 @@ fn mod_square(value: &BigUint, p: &BigUint) -> BigUint {
     mod_mul(value, value, p)
 }
 
+fn hasse_upper_bound(prime: u32) -> u32 {
+    let mut square_root_ceiling = 0u32;
+    while square_root_ceiling * square_root_ceiling < prime {
+        square_root_ceiling += 1;
+    }
+    prime + 1 + 2 * square_root_ceiling
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1031,6 +1250,8 @@ mod tests {
         let point = PrimeEllipticPointP::Affine { x: b(0), y: b(1) };
         let certificate = cover.pullback_point_class_certificate(&point).unwrap();
         assert!(certificate.canonical_formula_holds);
+        assert!(certificate.finite_infinity_is_two_torsion);
+        assert!(certificate.finite_infinity_double.is_identity());
         assert_eq!(
             certificate.raw_finite_fiber.u.coeffs,
             vec![b(1), b(0), b(1)]
@@ -1040,12 +1261,25 @@ mod tests {
         assert_eq!(certificate.pullback.u.coeffs, vec![b(0), b(1), b(0), b(1)]);
         assert_eq!(certificate.pullback.v.coeffs, vec![b(0), b(0), b(1)]);
         assert_ne!(certificate.raw_finite_fiber, certificate.pullback);
+
+        let infinity = cover
+            .pullback_point_class_certificate(&PrimeEllipticPointP::Infinity)
+            .unwrap();
+        assert_eq!(infinity.raw_finite_fiber, infinity.finite_infinity_class);
+        assert_eq!(
+            infinity.infinity_correction,
+            infinity
+                .finite_infinity_class
+                .checked_neg(cover.source_curve())
+                .unwrap()
+        );
+        assert!(infinity.pullback.is_identity());
     }
 
     #[test]
     fn bounded_norm_handles_repeated_and_irreducible_support() {
         let cover = f5_cover();
-        let branch = PrimeEllipticPointP::Affine { x: b(4), y: b(0) };
+        let branch = PrimeEllipticPointP::Affine { x: b(2), y: b(2) };
         let repeated = cover.pullback_point_class(&branch).unwrap();
         let repeated_certificate = cover.jacobian_pushforward_certificate(&repeated).unwrap();
         assert!(repeated_certificate.support_reconstruction_holds);
@@ -1054,6 +1288,17 @@ mod tests {
             .components
             .iter()
             .any(|component| component.multiplicity > 1));
+
+        let irreducible_fiber = cover
+            .pullback_point_class(&PrimeEllipticPointP::Affine { x: b(4), y: b(0) })
+            .unwrap();
+        let irreducible_fiber_certificate = cover
+            .jacobian_pushforward_certificate(&irreducible_fiber)
+            .unwrap();
+        assert!(irreducible_fiber_certificate
+            .components
+            .iter()
+            .any(|component| component.degree == 2));
 
         let nonsplit = MumfordDivisorP::try_from_polynomials(
             cover.source_curve(),
@@ -1090,6 +1335,72 @@ mod tests {
                 .push_pull_composition_certificate(&pullback)
                 .unwrap()
                 .identity_holds
+        );
+
+        let identity = MumfordDivisorP::try_identity(cover.source_curve()).unwrap();
+        let finite_infinity = cover.finite_infinity_class().unwrap();
+        let generic = MumfordDivisorP::try_from_point(cover.source_curve(), &b(2), &b(1)).unwrap();
+        let nonsplit = MumfordDivisorP::try_from_polynomials(
+            cover.source_curve(),
+            FpPoly::from_coeffs(vec![b(3), b(3), b(1)], b(5)),
+            FpPoly::zero(b(5)),
+        )
+        .unwrap();
+        for divisor in [&identity, &finite_infinity, &generic, &nonsplit] {
+            assert!(
+                cover
+                    .deck_transform_certificate(divisor)
+                    .unwrap()
+                    .involution_holds
+            );
+        }
+    }
+
+    #[test]
+    fn exact_generated_subgroup_certificate_replays_order_and_recovery() {
+        let cover = f5_cover();
+        let generator = PrimeEllipticPointP::Affine { x: b(0), y: b(1) };
+        let certificate = cover
+            .generated_subgroup_transfer_certificate(&generator, &b(3))
+            .unwrap();
+        assert_eq!(
+            certificate.claim_scope,
+            "pullback_is_injective_on_the_named_exact_order_generated_subgroup; order_primality_not_claimed"
+        );
+        assert_eq!(certificate.generator, generator);
+        assert_eq!(certificate.exact_order, b(3));
+        assert_eq!(certificate.map_degree, 2);
+        assert_eq!(certificate.degree_inverse_mod_order, b(2));
+        assert_eq!(certificate.first_identity_multiple, b(3));
+        assert!(certificate.generator_is_on_target);
+        assert!(certificate.generator_is_nonidentity);
+        assert!(certificate.exact_order_verified);
+        assert!(certificate.pullback_is_nonidentity);
+        assert!(certificate.pullback_is_annihilated);
+        assert!(certificate.composition.identity_holds);
+        assert!(certificate.arbitrary_norm_matches_composition);
+        assert_eq!(
+            certificate.arbitrary_pushforward,
+            certificate.composition.pushforward
+        );
+        assert_eq!(certificate.recovered_generator, generator);
+        assert!(certificate.recovery_matches_generator);
+        assert!(!certificate.order_primality_claimed);
+
+        assert_eq!(
+            cover.generated_subgroup_transfer_certificate(&PrimeEllipticPointP::Infinity, &b(1),),
+            Err(PrimeGenus3TransferError::GeneratorIsIdentity)
+        );
+        assert_eq!(
+            cover.generated_subgroup_transfer_certificate(&generator, &b(6)),
+            Err(PrimeGenus3TransferError::SubgroupOrderNotCoprime { common_factor: 2 })
+        );
+        assert_eq!(
+            cover.generated_subgroup_transfer_certificate(&generator, &b(9)),
+            Err(PrimeGenus3TransferError::DeclaredSubgroupOrderNotExact {
+                declared: b(9),
+                actual: b(3),
+            })
         );
     }
 
@@ -1128,5 +1439,25 @@ mod tests {
                 actual: b(263),
             }
         );
+        assert_eq!(
+            unsupported.subgroup_transfer_status(&BigUint::zero()),
+            Err(PrimeGenus3TransferError::InvalidSubgroupOrder)
+        );
+        assert!(matches!(
+            unsupported.pull_push_composition_certificate(&PrimeEllipticPointP::Affine {
+                x: b(0),
+                y: b(0)
+            }),
+            Err(PrimeGenus3TransferError::Geometry(
+                PrimeGenus3QuadraticCoverError::TargetPointNotOnCurve
+            ))
+        ));
+        let wrong_field_identity = MumfordDivisorP::identity(b(257));
+        assert!(matches!(
+            unsupported.pushforward_arbitrary_class(&wrong_field_identity),
+            Err(PrimeGenus3TransferError::Jacobian(
+                PrimeHyperellipticError::DivisorPolynomialFieldMismatch { .. }
+            ))
+        ));
     }
 }
