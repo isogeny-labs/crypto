@@ -563,6 +563,95 @@ mod tests {
         );
     }
 
+    /// Diagnostic: extract the construction data needed for the bridge: the
+    /// resolvent cubic of T, the fibre quartic Q_k coefficients (q4, q0), the
+    /// Weierstrass k-coordinates of nu T, the map nu: nu T -> T, and the branch
+    /// values of f_u. Looks for the pattern connecting them.
+    #[test]
+    #[ignore]
+    fn bridge_data_extraction_diagnostic() {
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let fx = &ctx.fx;
+        let tt = crate::routeb::trigonal_t_construct(t, fx);
+        let h = &ctx.h;
+
+        // Q_k coefficients in x, each a polynomial in k.
+        let q = crate::routeb::generic_fx_q_coeffs(t, fx);
+        // q4(k) = Q_k's x^4 coefficient as a poly in k: q[4] = [k^0,k^1,k^2 coefs].
+        let q4: Vec<El> = q[4].clone();
+        let q0: Vec<El> = q[0].clone();
+        println!("q4(k) degree {}: {:?}", q4.len() - 1, &q4[..2.min(q4.len())]);
+        println!("q0(k) degree {}: {:?}", q0.len() - 1, &q0[..2.min(q0.len())]);
+
+        // The resolvent cubic: Z^3 + r2 Z^2 + r1 Z + r0 = 0, r2 = -q2, etc.
+        // tt.cubic = [r0, r1, r2, r3] with r3 = 1; each r_i is a poly in k.
+        println!("cubic coefficient degrees: r0 {}, r1 {}, r2 {}, r3 {}",
+            tt.cubic[0].len() - 1, tt.cubic[1].len() - 1,
+            tt.cubic[2].len() - 1, tt.cubic[3].len() - 1);
+
+        // The six Weierstrass points of nu T: (w_i, k_i).
+        let weier = nu_t_weierstrass_points(t, h);
+        println!("nu T Weierstrass points (w_i, k_i):");
+        for (i, (u, k)) in weier.iter().enumerate() {
+            let in_f47 = u.iter().skip(1).all(|&x| x == 0) && k.iter().skip(1).all(|&x| x == 0);
+            println!("  W_{i}: k = {:?} (in F_47: {})", &k[..2.min(k.len())], in_f47);
+        }
+
+        // The map nu: nu T -> T: (u,k) -> (k, Z = u*k + c0 + cinf*k^2).
+        // Compute Z at each Weierstrass point.
+        println!("nu(W_i) = (k_i, Z_i) on T:");
+        for (i, (u, k)) in weier.iter().enumerate() {
+            let z = t.add(&t.mul(u, k), &t.add(&h.c0, &t.mul(&h.cinf, &t.mul(k, k))));
+            // Verify the cubic vanishes at (k, Z).
+            let mut val = t.zero();
+            for coeff in tt.cubic.iter().rev() {
+                val = t.add(&t.mul(&val, &z), &crate::poly::poly_eval(t, coeff, k));
+            }
+            let on_t = t.is_zero(&val);
+            println!("  W_{i}: Z_i = {:?}, cubic(k_i,Z_i)=0: {on_t}", &z[..2.min(z.len())]);
+        }
+
+        // The branch values of f_u: branch_polynomial roots (8 simple) + 0, infinity.
+        let branch_roots = crate::routeb::linear_roots_fp7(t, &fx.branch_polynomial);
+        println!("f_u simple branch values (branch_polynomial roots): {}", branch_roots.len());
+        let u2 = t.mul(&fx.u, &fx.u);
+        println!("  (double fibres at k=0 and k=inf; u^2 = {:?})", &fx.u[..2.min(fx.u.len())]);
+        println!("  u^2 = {:?}", &u2[..2.min(u2.len())]);
+
+        // Are the k_i's among the branch values of f_u?
+        let mut k_is_branch = 0;
+        for (u, k) in &weier {
+            if branch_roots.iter().any(|b| b == k) {
+                k_is_branch += 1;
+            }
+        }
+        println!("Weierstrass k_i that are f_u branch values: {k_is_branch}/6");
+
+        // The W-values above nu(W_i): roots of q4(k_i) W^2 - Z_i W + q0(k_i) = 0.
+        println!("T~ points above nu(W_i): W-roots of q4(k_i)W^2 - Z_i W + q0(k_i):");
+        for (i, (u, k)) in weier.iter().enumerate() {
+            let z = t.add(&t.mul(u, k), &t.add(&h.c0, &t.mul(&h.cinf, &t.mul(k, k))));
+            let q4k = crate::poly::poly_eval(t, &q4, k);
+            let q0k = crate::poly::poly_eval(t, &q0, k);
+            // Quadratic q4k W^2 - z W + q0k = 0.
+            let a = q4k;
+            let b = t.neg(&z);
+            let c = q0k;
+            let disc = t.sub(&t.mul(&b, &b), &t.mul(&t.from_u64(4), &t.mul(&a, &c)));
+            let nroots = if t.is_zero(&disc) {
+                1
+            } else {
+                match t.sqrt(&disc) {
+                    Some(_) => 2,
+                    None => 0,
+                }
+            };
+            println!("  W_{i}: q4(k_i)={:?}, disc={:?}, #W-roots={}", &a[..2.min(a.len())], &disc[..2.min(disc.len())], nroots);
+        }
+    }
+
     /// Diagnostic: pin the frozen kernel K and the construction's alpha, and
     /// check whether alpha(f_u) lies in K. The construction uses slots
     /// {0,1,2,4} with x-coordinate orbit[sigma[j]]; the actual Weierstrass
@@ -718,3 +807,44 @@ mod tests {
 // unique pi with L(pi) = K. Steps (a)-(c) are the open increment; everything
 // downstream of them is combinatorial and already exercised by
 // dictionary_shape_diagnostic.
+//
+// ---------------------------------------------------------------------------
+// BRIDGE REDUCTION (2026-12-15, derived and verified on paper).
+// ---------------------------------------------------------------------------
+//
+// The equality test (c) collapses to a linear-algebra condition. Since
+//   nu~* o pi* o nu_* = nu pi*   (base change: pi o nu~ = nu o nu pi, and nu~
+//   is birational so nu~* is the identity away from the two nodes of T~), and
+//   ker(nu~* restricted to Prym(T~/T)[2]) = <alpha>   (Lemma 1: the kernel of
+//   the degree-2 normalization isogeny nu* is <L(b1)-L(b2)> = <alpha>; the node
+//   twists L(b1), L(b2) individually are NOT in Prym(T~/T), only their
+//   difference is), the defining equation of the bridge
+//       nu~*(x) = nu pi*(u)      (x in Prym(T~/T)[2], u in Jac(nu T)[2])
+//   is equivalent to
+//       x ≡ pi^* nu_*(u)   mod <alpha>.        (*)
+// So Psi^{-1}(u) = pi^* nu_*(u) + <alpha> and
+//       L(pi) = pi^* nu_*(L0(pi)) + <alpha>  subset of Prym(T~/T)[2],
+// where nu_*(t_i) = [nu(W_i) - nu(W_5)] with nu(W_i) = (k_i, Z_i),
+// Z_i = w_i k_i + c0 + cinf k_i^2 (verified: the cubic vanishes at nu(W_i)),
+// and pi^* of that is the degree-2 fibre divisor pi^{-1}(nu(W_i)) -
+// pi^{-1}(nu(W_5)) on T~, the W-fibres being the roots of
+// q4(k_i) W^2 - Z_i W + q0(k_i) = 0 (two roots each, verified).
+//
+// What remains for the full selection is therefore ONE concrete realization:
+// the isomorphism Phi : Prym(T~/T)[2] -> Jac(C)[2] (equivalently, the Recillas
+// trigonal isomorphism on 2-torsion), applied to the order-8 group
+// pi^* nu_*(L0(pi)) + <alpha>. Concretely: for each of the 4 basis differences
+// t_i of Jac(nu T)[2] compute pi^* nu_*(t_i) as a divisor class on T~ and read
+// off its even-subset image S_i in Jac(C)[2]; Phi is then F_2-linear, so
+// Psi^{-1}(u) = (sum over the support of u of S_i) + <alpha>, and
+// L(pi) = that preimage of L0(pi). The compatible pairing is the unique pi
+// with L(pi) = K.
+//
+// The even-subset image S_i is the only new ingredient; it is pinned by:
+//   - Phi(alpha) = L(b1) - L(b2) (DL §6, the node-difference),
+//   - F_2-linearity of Phi and of iota,
+//   - iota being a SYMPLECTIC embedding Jac(nu T)[2] -> alpha_perp/<alpha>
+//     (so the S_i must span a totally isotropic 4-dim image in the Weil
+//     pairing (-1)^{|A cap B|} on even subsets).
+// These constraints are checked in bridge_selection_diagnostic once S_i is
+// computed from the T~ divisor classes.

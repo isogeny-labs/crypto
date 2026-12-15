@@ -401,7 +401,7 @@ pub fn generic_fx_eval(t: &Tower, fx: &GenericFxData, x: &El, y: &El) -> El {
 }
 
 /// Coefficients of Q_k in x, each represented as a polynomial in k.
-fn generic_fx_q_coeffs(t: &Tower, fx: &GenericFxData) -> [Vec<El>; 5] {
+pub(crate) fn generic_fx_q_coeffs(t: &Tower, fx: &GenericFxData) -> [Vec<El>; 5] {
     let q0x = poly_scale(t, &poly_mul(t, &fx.b, &fx.b), &t.neg(&t.one()));
     let q1x = poly_add_t(
         t,
