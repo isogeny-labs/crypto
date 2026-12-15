@@ -1,0 +1,551 @@
+warning: struct `BitSampleIndex` is never constructed
+  --> crates/hashed-ecdl-tensor/src/factor_base_lsh.rs:14:19
+   |
+14 | pub(crate) struct BitSampleIndex {
+   |                   ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `new`, `signature`, and `contains_exact` are never used
+  --> crates/hashed-ecdl-tensor/src/factor_base_lsh.rs:21:19
+   |
+20 | impl BitSampleIndex {
+   | ------------------- associated items in this implementation
+21 |     pub(crate) fn new(
+   |                   ^^^
+...
+79 |     fn signature(&self, point: &Point) -> Option<u32> {
+   |        ^^^^^^^^^
+...
+97 |     pub(crate) fn contains_exact(
+   |                   ^^^^^^^^^^^^^^
+
+warning: `hashed-ecdl-tensor` (lib) generated 2 warnings
+   Compiling hashed-ecdl-tensor v0.1.0 (/home/adamburan/work/crypto-forced-recursion-20261214/crates/hashed-ecdl-tensor)
+    Finished `release` profile [optimized] target(s) in 32m 02s
+     Running unittests src/lib.rs (target/release/build/hashed-ecdl-tensor/179cc65b38c25aac/out/hashed_ecdl_tensor-179cc65b38c25aac)
+
+running 228 tests
+test arithmetic::tests::keyed_stream_matches_its_written_encoding ... ok
+test arithmetic::tests::limits_do_not_turn_unknown_primes_into_true_or_false ... ok
+test admission::reduction::tests::slot_boundary_and_invalid_inputs_are_distinguished ... ok
+test arithmetic::tests::keyed_stream_is_deterministic_and_separated_by_label_and_key ... ok
+test admission::tests::integer_root_is_exact_on_and_between_powers ... ok
+test admission::tests::every_64_bit_public_size_has_zero_root_scale ... ok
+test arithmetic::tests::exact_small_primality_and_square_roots ... ok
+test arithmetic::tests::reused_roots_preserve_failures_and_enforce_each_new_meter ... ok
+test admission::reduction::tests::curve25519_finite_reduction_ledger_is_exact ... ok
+test arithmetic::tests::root_setup_is_lazy_reused_and_charged_only_when_performed ... ok
+test batch::tests::empty_chunk_is_checked_and_performs_no_batch_work ... ok
+test batch::tests::allocation_work_and_statistics_limits_propagate_as_errors ... ok
+test binary::tests::binary_fields_check_irreducibility_inverse_and_official_131_polynomial ... ok
+test batch::tests::noncanonical_and_off_curve_inputs_are_errors_before_arithmetic ... ok
+test arithmetic::tests::checked_hash_selection_preserves_the_candidate_and_rng_stream ... ok
+test arithmetic::tests::three_mod_four_roots_fit_a_single_exponentiation_budget ... ok
+test arithmetic::tests::reused_square_roots_match_independent_residue_tables_in_both_orders ... ok
+test binary::tests::both_koblitz_coefficients_and_derived_eigenvalues_have_pinned_fixture_identities ... ok
+test batch::tests::ordinary_batch_uses_one_inverse_and_keeps_all_addition_events ... ok
+test binary::tests::binary_group_roundtrip_full_cardinality_associativity_and_frobenius ... ok
+test contraction::deformation::tests::packet_entries_keep_creation_time_representatives ... ok
+test contraction::deformation::tests::packet_entry_matches_exhaustive_multimode_coefficient_oracle ... ok
+test batch::tests::exhaustive_curve_inputs_match_scalar_arithmetic_across_chunk_boundaries ... ok
+test canonical::tests::high_arity_closures_without_typed_programs_are_rejected ... ok
+test canonical::tests::tagged_ir_round_trip_preserves_counts_prefixes_witnesses_and_bytes ... ok
+test census::tests::functional_signal_quotient_matches_raw_boundary_and_rank ... ok
+test contraction::deformation::tests::packet_entry_mutations_change_load_bearing_coefficients ... ok
+test canonical::tests::parser_rejects_truncation_trailing_bytes_and_bad_magic ... ok
+test composition_boundary_certificate::tests::rejects_mutated_source_schedule_and_shrink ... ok
+test census::tests::quotient_symmetry_rank_matches_exhaustive_raw_splits ... ok
+test canonical::tests::untagged_predicates_require_the_explicit_fixture_policy ... ok
+test canonical::tests::all_five_registered_mutations_are_detected_or_change_semantics ... ok
+test batch::tests::identity_equal_x_and_zero_y_use_checked_fallbacks_without_batch_inverse ... ok
+test census::tests::fraction_free_rank_controls_are_exact ... ok
+test binary::tests::orbit_coefficients_and_orbit_hash_enumeration_are_complete ... ok
+test census::tests::free_edge_cap_and_cut_pins_fail_closed ... ok
+test census::tests::canonical_network_boundary_is_identity_rank_two ... ok
+test composition_boundary_certificate::tests::rejects_every_unsupported_promotion ... ok
+test composition_boundary_certificate::tests::accepts_only_the_conditional_composition_boundary ... ok
+test contraction::guards::tests::first_nonzero_root_parameter_is_not_a_full_recurrence_certificate ... ok
+test contraction::packing::tests::conditional_expectations_do_not_assume_disjoint_ports ... ok
+test contraction::guards::tests::native_usize_can_never_reach_nonzero_root_u ... ok
+test census::tests::fraction_free_rank_matches_rational_elimination ... ok
+test binary::tests::xor_hash_inverse_and_binary_selector_search_match_exhaustive_domains ... ok
+test composition_boundary_certificate::tests::rejects_individually_valid_but_mismatched_schedules ... ok
+test contraction::recursive::dimension_controls::arithmetic_width_fixture_is_exact ... ok
+test contraction::recursive::dimension_controls::active_call_work_envelope_fixture_is_exact ... ok
+test contraction::recursive::dimension_controls::closed_jet_counts_equal_native_grid_and_multiplicities ... ok
+test contraction::recursive::dimension_controls::dimension_checks_reject_missing_premises_and_cover_unit_precision ... ok
+test contraction::recursive::dimension_controls::recursion_composition_has_depth_independent_constants ... ok
+test contraction::recursive::dimension_controls::node_precision_covers_exact_rational_loss_on_small_source_grids ... ok
+test contraction::recursive::dimension_controls::rational_width_envelope_covers_exact_small_grid_recovery ... ok
+test contraction::recursive::dimension_controls::smaller_root_log_size_exposes_the_unabsorbed_deep_history ... ok
+test contraction::recursive::dimension_controls::root_precision_envelope_covers_all_active_scales_and_native_increments ... ok
+test contraction::recursive::dimension_controls::weighted_tuple_exponent_covers_exact_small_enumerations ... ok
+test arithmetic::tests::aks_cyclic_identity_and_large_prime_path ... ok
+test contraction::recursive::dimension_controls::retained_jet_lengths_do_not_account_for_interpolation_vector_capacity ... ok
+test contraction::recursive::factorization_certificate::strict_source_guard_projection_accepts_nontrivial_exact_boundary ... ok
+test contraction::deformation::tests::integral_kernel_and_geometric_mode_series_match ... ok
+test contraction::packing::tests::production_and_provenance_labels_match_quadratic_objective ... ok
+test contraction::recursive::dimension_controls::symbolic_history_certificate_has_independent_exact_replay ... ok
+test contraction::recursive::coupled_controls::generated_mode_removal_or_reassignment_changes_the_group_product ... ok
+test contraction::recursive::symmetric_child_controls::under_scale_auxiliary_child_exposes_packet_padding_boundary ... ok
+test contraction::recursive::factorization_certificate::independent_certificate_checks_all_six_factorization_obligations ... ok
+test contraction::recursive::symmetric_child_controls::first_guard_boundary_auxiliary_child_paths_accept_next_scale ... ok
+test contraction::recursive::tests::tapered_hermite_recovers_the_constant_without_rounding ... ok
+test contraction::recursive::tests::usize_backend_cannot_enter_the_strict_source_branch ... ok
+test contraction::tests::dependency_pruning_handles_constant_failures_and_no_free_digits ... ok
+test contraction::tests::dependency_pruning_skips_only_rejected_input_blocks ... ok
+test contraction::tests::dependency_pruning_preserves_derived_pins_aliases_and_multiplicity ... ok
+test contraction::tests::functional_derived_interfaces_match_prefixes_for_all_output_pins ... ok
+test contraction::tests::exact_sampling_uses_counts_and_preserves_auxiliary_multiplicity ... ok
+test contraction::tests::functional_input_witness_preserves_prefix_order_without_recounts ... ok
+test contraction::tests::functional_leaf_count_equals_complete_edge_enumeration ... ok
+test contraction::recursive::dimension_controls::uniform_history_threshold_covers_every_possible_active_depth ... ok
+test curve::tests::prime_order_certificate_and_point_encoding ... ok
+test contraction::recursive::dimension_controls::mode_envelopes_cover_native_zero_filtering_and_each_weight ... ok
+test contraction::tests::sampling_respects_pins_empty_languages_and_failure_boundaries ... ok
+test encoding::tests::ripple_arithmetic_and_shared_word_copies ... ok
+test factor_base_lsh::tests::one_bit_collisions_never_become_point_hits ... ok
+test factor_base_lsh::tests::invalid_sample_width_is_rejected ... ok
+test factoring::tests::invalid_inputs_and_exhaustion_never_become_zero_counts_or_partial_success ... ok
+test metrics::tests::meter_charges_include_the_failed_limit_attempt_in_the_active_observer ... ok
+test network::tests::incomplete_graphs_and_duplicate_interfaces_are_rejected ... ok
+test optimized::tests::caller_coefficients_match_the_direct_draw ... ok
+test contraction::recursive::tests::root_precision_jets_are_insufficient_for_tapered_hermite_recovery ... ok
+test packing_provenance_certificate::tests::source_guard_closure_boundary_and_failures_are_exact ... ok
+test metrics::tests::scoped_observer_keeps_exact_counters_separate_from_clocks_and_cleans_up ... ok
+test optimized::tests::coefficient_key_round_trips_and_old_records_still_parse ... ok
+test packing_provenance_certificate::tests::label_projection_has_canonical_flat_order ... ok
+test floor_sum::tests::floor_sum_matches_naive_across_signed_and_boundary_inputs ... ok
+test contraction::tests::functional_witness_aliases_empty_unsat_and_limits_are_exact ... ok
+test packing_provenance_certificate::tests::sparse_conditional_labels_match_quadratic_reference ... ok
+test parametric_refinement_certificate::tests::composes_the_parametric_step_across_every_retained_depth ... ok
+test parametric_refinement_certificate::tests::rejects_depth_schedule_mutations ... ok
+test parametric_refinement_certificate::tests::rejects_cost_ledger_mutations ... ok
+test contraction::tests::counts_and_prefix_witnesses_match_truth_tables ... ok
+test parametric_refinement_certificate::tests::rejects_every_unsupported_promotion ... ok
+test parametric_refinement_certificate::tests::rejects_missing_premises_and_conclusions ... ok
+test parametric_refinement_certificate::tests::rejects_source_and_shrink_rule_mutations ... ok
+test prepared::tests::original_arithmetic_rejects_a_forged_table_hit ... ok
+test prepared::tests::provenance_queries_replay_even_a_forged_full_point_hit ... ok
+test optimized::tests::distinct_keys_give_distinct_coefficient_sequences ... ok
+test prepared::tests::provenance_queries_keep_first_witness_and_remove_only_revalidation ... ok
+test encoding::tests::modular_words_are_canonical_and_invalid_inputs_have_no_witness ... ok
+test network::tests::parallel_edges_pins_and_isolated_scalars ... ok
+test optimized::tests::keyed_coefficients_ignore_and_preserve_the_caller_generator ... ok
+test composition_boundary_certificate::tests::rejects_mutated_history_schedule_and_shrink ... ok
+test primality::tests::automatic_proofs_enforce_caller_limits ... ok
+test primality::tests::forged_and_incomplete_pocklington_proofs_are_rejected ... ok
+test encoding::tests::modular_multiply_by_every_constant_matches_the_product ... ok
+test primality::tests::generated_proofs_replay_with_the_candidates_bit_limit ... ok
+test contraction::recursive::tests::weighted_enumeration_has_no_missing_or_repeated_monomials ... ok
+test prepared::tests::shared_columns_keep_equal_physical_points_in_distinct_graph_slots ... ok
+test primality::tests::challenge_proofs_verify_in_any_order_with_exact_u64_leaves ... ok
+test prepared::tests::shared_columns_match_independent_tree_rows_even_with_hash_collisions ... ok
+test prepared::tests::constant_hashes_keep_complete_answers_and_exact_point_equality ... ok
+test prepared::tests::fresh_trials_rebuild_tables_before_their_queries ... ok
+test contraction::recursive::factorization_certificate::serialized_certificate_covers_every_three_edge_partition_shape ... ok
+test encoding::tests::compressed_point_accepts_exactly_one_input_per_affine_point ... ok
+test factoring::tests::complete_factorization_handles_primes_powers_and_identity ... ok
+test contraction::guards::tests::proof_invariant_scan_has_a_stable_power_of_two_boundary ... ok
+test contraction::recursive::coupled_controls::direct_deformation_matches_group_factorization_for_all_binary_tables ... ok
+test primality::tests::parsed_public_proofs_never_bypass_a_new_callers_limits ... ok
+test relation_graph::tests::square_cycle_has_modular_signs_and_matches_dense_first_dependency ... ok
+test reduction::tests::exhausted_tensor_work_is_unknown_and_identity_has_an_exact_certificate ... ok
+test reduction::tests::factor_base_enumeration_reuses_square_root_setup ... ok
+test relation_graph::tests::fixed_streams_match_dense_first_cycle_and_all_returned_dependencies_replay ... ok
+test relation_graph::tests::invalid_configuration_endpoints_rows_and_noncanonical_labels_are_rejected ... ok
+test relation_graph::tests::zero_v_screening_needs_no_provenance_vector_and_path_failure_is_retryable ... ok
+test relation_graph::tests::limits_return_errors_and_failed_edges_can_be_retried ... ok
+test reduction::tests::inverse_hash_enumeration_matches_independent_subgroup_scan ... ok
+test primality::tests::large_composites_are_rejected_and_missing_proofs_remain_unknown ... ok
+test relation_graph::tests::slot_identity_disconnected_vertices_and_compression_are_preserved ... ok
+test primality::tests::published_bound_is_strict_and_the_65bit_cliff_is_removed ... ok
+test relation_graph::tests::first_zero_v_cycle_does_not_hide_later_useful_parallel_edge ... ok
+test relations::tests::crt_moduli_exceed_the_range ... ok
+test retained_tensor_certificate::tests::independent_predicate_program_parser_matches_live_evaluator ... ok
+test relations::tests::signed_sum_negates_constant_terms_in_two_s_complement ... ok
+test relations::tests::direct_s3_vanishes_exactly_on_sums_and_differences ... ok
+test relations::tests::names_round_trip ... ok
+test retained_tensor_certificate::tests::independent_arithmetic_parser_matches_live_encoder_programs ... ok
+test primality::tests::official_curve_and_target_validate_within_original_budget ... ok
+test primality::tests::automatic_proofs_replay_for_large_known_primes ... ok
+test ring::tests::creation_precision_lifts_are_not_silently_ring_homomorphisms ... ok
+test subgroup::tests::context_identity_rejects_even_equal_curve_objects ... ok
+test symmetric_source_family_certificate::tests::threshold_root_family_satisfies_every_source_guard ... ok
+test target_walk::tests::bad_policy_rng_and_rank_deficiency_are_errors ... ok
+test target_walk::tests::fixed_v_four_edge_control_has_zero_extraction_coefficient ... ok
+test relations::tests::small_start_first_step_computes_the_b_identity ... ok
+test primality::tests::bounded_primality_matches_independent_sieve_and_handles_u64_edges ... ok
+test target_walk::tests::fresh_anchor_coefficients_are_sampled_and_steps_need_no_rng ... ok
+test subgroup::tests::checked_closure_and_joint_arithmetic_keep_exact_points_and_limits ... ok
+test target_walk::tests::identity_equal_and_opposite_targets_are_admissible ... ok
+test ring::tests::units_and_interpolation_over_nonfields ... ok
+test subgroup::tests::full_domain_binding_includes_generator_and_curve_coefficients ... ok
+test subgroup::tests::untrusted_outside_subgroup_and_noncanonical_points_cannot_enter ... ok
+test target_walk::tests::identity_increment_with_useful_label_difference_is_retained_and_replayed ... ok
+test encoding::tests::hash_membership_and_cofactor_clear_are_coordinate_predicates ... ok
+test relations::tests::signed_identity_matches_exact_arithmetic ... ok
+test arithmetic::tests::prime_fast_paths_complete_within_the_old_aks_work_budget ... ok
+test target_walk::tests::limits_rng_failures_and_context_mismatch_do_not_yield_targets ... ok
+test target_walk::tests::noncanonical_and_outside_subgroup_points_never_acquire_provenance ... ok
+test treewidth::tests::cost_counts_initial_tables_and_eliminations ... ok
+test target_walk::tests::same_public_seed_and_context_reproduce_labels_and_partitions ... ok
+test relations::tests::hashed_language_is_multiplier_independent ... ok
+test target_walk::tests::every_supported_policy_replays_and_reanchors_at_exact_boundaries ... ok
+test treewidth::tests::pace_round_trip_and_decomposition_check ... ok
+test treewidth::tests::grid_width_is_bracketed ... ok
+test weighted::tests::parity_check_profile_retains_zero_word_and_positive_distance ... ok
+test treewidth::tests::path_cycle_star_and_clique_have_known_treewidth ... ok
+test treewidth::tests::rejects_bad_orders ... ok
+test treewidth::tests::safe_rules_solve_trees_cycles_and_cliques_exactly ... ok
+test treewidth::tests::restarts_never_worsen_and_mmd_rules_agree_on_cliques ... ok
+test weighted::tests::constants_unsat_and_limits_have_distinct_outcomes ... ok
+test floor_sum::tests::floor_sum_cancellations_match_full_tau_enumeration_zero_disagreements ... ok
+test weighted::tests::triangle_maxcut_profile_has_two_constant_and_six_optimal_assignments ... ok
+test witness_policy::tests::a_scan_error_after_first_hit_is_never_a_successful_fallback ... ok
+test witness_policy::tests::caps_four_and_sixteen_count_misses_not_only_witnesses ... ok
+test witness_policy::tests::cap_zero_keeps_first_hit_and_never_queries_graph ... ok
+test witness_policy::tests::exhausted_original_scan_remains_none_without_graph_work ... ok
+test witness_policy::tests::earliest_cycle_closing_candidate_wins_at_the_budget_boundary ... ok
+test witness_policy::tests::exhaustion_after_first_witness_retains_that_exact_payload ... ok
+test witness_policy::tests::first_closing_witness_does_not_start_an_extra_scan ... ok
+test witness_policy::tests::policy_budget_errors_precede_unadmitted_callbacks ... ok
+test witness_policy::tests::callback_arithmetic_work_is_retained_in_the_shared_meter ... ok
+test witness_policy::tests::graph_errors_are_not_misses_or_fallbacks ... ok
+test canonical::tests::representative_decomposition_network_uses_typed_programs_above_the_exact_cap ... ok
+test witness_policy::tests::slot_tags_and_original_witness_order_reach_connectivity_unchanged ... ok
+test witness_policy::tests::statistical_overflow_does_not_wrap_into_an_answer ... ok
+test factoring::tests::tensor_divisor_counts_match_independent_trial_division_for_every_prefix ... ok
+test relations::tests::group_law_small_x_matches_direct_count ... ok
+test relations::tests::s3_gadget_matches_direct_evaluation_for_both_multipliers ... ok
+test contraction::recursive::factorization_certificate::serialized_certificate_covers_four_edge_partition_orbits ... ok
+test encoding::tests::repeated_checks_and_modular_operations_are_emitted_once_per_region ... ok
+test relations::tests::chained_s3_matches_direct_evaluation ... ok
+test relations::tests::prod_batch_selects_one_target ... ok
+test relations::tests::prod_crt_is_exact_when_the_product_exceeds_the_range ... ok
+test unimodular::tests::grid_contraction_and_5bit_parity_sweep_match_direct_enumeration ... ok
+test contraction::recursive::coupled_controls::both_taper_levels_match_direct_counts_for_crossing_and_local_ports ... ok
+test reduction::tests::tensor_relation_pipeline_recovers_and_replays_without_scalar_leakage ... ok
+test encoding::tests::point_network_handles_every_pair_and_rejects_counterfeit_outputs ... ok
+test relations::tests::signed_products_and_identities_are_exact ... ok
+test reduction::tests::cofactor_tensor_projection_finds_only_subgroup_points ... ok
+test short_box::tests::gauss_2d_short_box_and_prime_slope_1d_intervals_match_factor_base_exhaustively ... ok
+test relations::tests::prod_mod_q_matches_direct_arithmetic ... ok
+test contraction::recursive::port_mass_controls::child_port_mass_source_controls ... ok
+test encoding::tests::fourier_products_match_independent_integer_products_and_size_bounds ... ok
+test contraction::recursive::tests::forced_small_packet_recursion_matches_independent_direct_contraction ... ok
+test relations::tests::thue_chain_accepts_a_zero_target_numerator ... ok
+test contraction::recursive::coupled_controls::three_nested_contractions_reach_the_third_child_and_match_direct_count ... ok
+test contraction::recursive::factorization_certificate::serialized_certificate_covers_five_edge_partition_orbits ... ok
+test contraction::recursive::coupled_controls::coupled_nested_contraction_preserves_old_packet_creation_precision ... ok
+test contraction::recursive::coupled_controls::direct_factorization_matches_four_edge_partition_orbits ... ok
+test admission::tests::degree_hypothesis_fails_closed ... ok
+test reduction::tests::semantic_mid_slot_cut_is_bound_into_the_canonical_ir ... ok
+test unimodular::tests::unimodular_crossing_34368_piece_entries_and_width_bounds_hold ... ok
+test contraction::recursive::factorization_certificate::strict_source_guard_projection_accepts_larger_exact_boundaries ... ok
+test admission::tests::first_scale_boundary_is_exact_and_not_host_representable ... ok
+test contraction::recursive::coupled_controls::direct_factorization_matches_every_three_edge_partition_basis ... ok
+test encoding::tests::point_add_with_constant_first_point_accepts_only_the_sum ... ok
+test encoding::tests::point_add_graph_accepts_only_the_sum_as_output_for_every_pair ... ok
+test contraction::recursive::tests::multi_taper_hermite_recovers_extension_polynomials_across_precisions ... ok
+test reduction::tests::derived_last_slot_matches_general_network_and_brute_force ... ok
+test contraction::recursive::coupled_controls::direct_factorization_matches_five_edge_partition_orbits ... ok
+test contraction::recursive::symmetric_child_controls::four_level_auxiliary_paths_reach_next_length_array_boundary ... ok
+test contraction::recursive::coupled_controls::forced_recursion_counted_cost_against_direct_contraction ... ok
+test contraction::recursive::coupled_controls::coupled_packets_match_direct_counts_with_parallel_ports_and_quadratic_modes ... ok
+
+test result: ok. 228 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.10s
+
+     Running unittests src/bin/composition-boundary-certificate-check.rs (target/release/build/hashed-ecdl-tensor/848c578485fa6b69/out/composition_boundary_certificate_check-848c578485fa6b69)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/composition-boundary-certificate-emit.rs (target/release/build/hashed-ecdl-tensor/c97962562135fd96/out/composition_boundary_certificate_emit-c97962562135fd96)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/curve25519-subex-gate.rs (target/release/build/hashed-ecdl-tensor/8959011b307a609f/out/curve25519_subex_gate-8959011b307a609f)
+
+running 4 tests
+test tests::curve25519_pair_split_optimum_is_at_two_to_84 ... ok
+test tests::coverage_is_capped_by_the_group ... ok
+test tests::target_attempt_bound_uses_requested_row_count ... ok
+test tests::integer_square_root_rounds_up ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/factorization-certificate-check.rs (target/release/build/hashed-ecdl-tensor/dc35e9364ed69337/out/factorization_certificate_check-dc35e9364ed69337)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/hashed-ecdl.rs (target/release/build/hashed-ecdl-tensor/e1f4941e990ef674/out/hashed_ecdl-e1f4941e990ef674)
+
+running 5 tests
+test tests::strict_json_receipt_rejects_duplicate_fields_and_nested_problems ... ok
+test tests::strict_json_problem_keeps_optional_defaults_and_required_target ... ok
+test tests::input_reader_preserves_io_errors ... ok
+test tests::strict_json_problem_rejects_duplicates_even_after_null ... ok
+test tests::input_limit_applies_to_bytes_read_from_a_stream ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/bin/hashed-ecdl-panel.rs (target/release/build/hashed-ecdl-tensor/d94f910eb7e403a0/out/hashed_ecdl_panel-d94f910eb7e403a0)
+
+running 15 tests
+test driver::tests::hash_list_rejects_duplicates_and_malformed_lines ... ok
+test driver::tests::native_metrics_require_five_exclusive_phases_and_explicit_unpriced_cost ... ok
+test driver::tests::optimized_panel_uses_the_same_policy_for_either_arm ... ok
+test driver::tests::t_quantile_is_close_to_tables ... ok
+test driver::tests::analysis_identity_gives_zero_and_retains_failures ... ok
+test driver::tests::analysis_excludes_and_counts_duplicate_member_rows ... ok
+test tests::panel_preserves_every_frozen_case_and_separates_answers ... ok
+test driver::tests::analysis_detects_a_uniform_shift ... ok
+test driver::tests::schedule_is_seeded_latin_and_balanced ... ok
+test driver::tests::member_order_alternates_per_case_within_each_kind ... ok
+test tests::oracle_checks_full_cardinality_and_all_native_multiples ... ok
+test driver::tests::sha256_matches_fips_vectors ... ok
+test tests::preparation_is_complete_and_existing_evidence_is_never_replaced ... ok
+test tests::fresh_panel_has_independent_seeds_and_oracle_targets ... ok
+test tests::changed_optimized_policy_fails_run_after_retaining_rows ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+
+     Running unittests src/bin/nocon.rs (target/release/build/hashed-ecdl-tensor/e97b0a5788207679/out/nocon-e97b0a5788207679)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/parametric-refinement-certificate-check.rs (target/release/build/hashed-ecdl-tensor/4dd190922022244f/out/parametric_refinement_certificate_check-4dd190922022244f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/parametric-refinement-certificate-emit.rs (target/release/build/hashed-ecdl-tensor/d2ea8b9ae3307870/out/parametric_refinement_certificate_emit-d2ea8b9ae3307870)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/rank-check.rs (target/release/build/hashed-ecdl-tensor/35a6791260685633/out/rank_check-35a6791260685633)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/semantic-control.rs (target/release/build/hashed-ecdl-tensor/af24a3df6697ceaa/out/semantic_control-af24a3df6697ceaa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/separator-audit.rs (target/release/build/hashed-ecdl-tensor/b44dbd778dec2393/out/separator_audit-b44dbd778dec2393)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/symbolic-history-certificate-check.rs (target/release/build/hashed-ecdl-tensor/1e3cdaa6523abe57/out/symbolic_history_certificate_check-1e3cdaa6523abe57)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/symbolic-history-certificate-emit.rs (target/release/build/hashed-ecdl-tensor/3808d56a929e2929/out/symbolic_history_certificate_emit-3808d56a929e2929)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-active-call-audit.rs (target/release/build/hashed-ecdl-tensor/11653f8333bf9787/out/tensor_active_call_audit-11653f8333bf9787)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-admission-audit.rs (target/release/build/hashed-ecdl-tensor/17fae32cb687e920/out/tensor_admission_audit-17fae32cb687e920)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-arithmetic-audit.rs (target/release/build/hashed-ecdl-tensor/c7cc1644705943c2/out/tensor_arithmetic_audit-c7cc1644705943c2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-biclique.rs (target/release/build/hashed-ecdl-tensor/e92ae45c75e8ec6a/out/tensor_biclique-e92ae45c75e8ec6a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-census.rs (target/release/build/hashed-ecdl-tensor/e380a31dab6b8377/out/tensor_census-e380a31dab6b8377)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-e1-quotient-panel.rs (target/release/build/hashed-ecdl-tensor/464b6b1cf3537bd1/out/tensor_e1_quotient_panel-464b6b1cf3537bd1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-e1-rewire-dose.rs (target/release/build/hashed-ecdl-tensor/dc916e50afa6a111/out/tensor_e1_rewire_dose-dc916e50afa6a111)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-e1-shape.rs (target/release/build/hashed-ecdl-tensor/8bc48066dbfa81f2/out/tensor_e1_shape-8bc48066dbfa81f2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-e1-sparse-null.rs (target/release/build/hashed-ecdl-tensor/55446fc110caf7a8/out/tensor_e1_sparse_null-55446fc110caf7a8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-e1-typed-rewire.rs (target/release/build/hashed-ecdl-tensor/51c1db853daea5cc/out/tensor_e1_typed_rewire-51c1db853daea5cc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-factor.rs (target/release/build/hashed-ecdl-tensor/00b030d661c6dc3e/out/tensor_factor-00b030d661c6dc3e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-guards.rs (target/release/build/hashed-ecdl-tensor/9d52802c4978fd1e/out/tensor_guards-9d52802c4978fd1e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-harvest.rs (target/release/build/hashed-ecdl-tensor/4bce7bd2d5e66dbf/out/tensor_harvest-4bce7bd2d5e66dbf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-history-audit.rs (target/release/build/hashed-ecdl-tensor/d29aa3b4d5537cef/out/tensor_history_audit-d29aa3b4d5537cef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-multiplier-synth.rs (target/release/build/hashed-ecdl-tensor/6a61fdf2a77683be/out/tensor_multiplier_synth-6a61fdf2a77683be)
+
+running 51 tests
+test joint_full_adder::tests::failed_admission_is_returned_only_after_recording ... ok
+test joint_full_adder::tests::checker_timing_normalizer_changes_exactly_one_decimal_line ... ok
+test joint_full_adder::tests::planted_gadget_has_frozen_bytes_and_mutation_fails ... ok
+test joint_full_adder::tests::proof_control_modes_admit_only_the_frozen_truth_tuples ... ok
+test joint_full_adder::tests::unit_propagation_marker_is_exact_after_frozen_cr_normalization ... ok
+test tests::binary_factor_panel_enumeration_and_truth_controls_are_frozen ... ok
+test tests::circuit_blocker_excludes_only_complete_selected_circuit ... ok
+test joint_full_adder::tests::native_planted_control_is_independent_and_byte_equal ... ok
+test joint_full_adder::tests::sentinel_bytes_hashes_and_boundary_are_frozen ... ok
+test tests::exact_table_operation_counter_counts_initial_and_elimination_tables ... ok
+test tests::exact_signal_truth_signatures_match_known_input_patterns ... ok
+test joint_full_adder::tests::canonicalization_quotients_topological_numberings ... ok
+test tests::local_semantic_normalization_is_exact_for_constants_and_aliases ... ok
+test tests::gate_truth_tables_match_named_operations ... ok
+test tests::high_carry_boolean_identity_requires_guard ... ok
+test tests::exact_order_audit_is_deterministic_and_recomputes_integer_work ... ok
+test tests::joint_full_adder_repair_dispatch_is_new_and_exact_width ... ok
+test tests::initial_assignments_are_sorted_unique_and_bounded ... ok
+test tests::resume_blocker_validator_rejects_scope_sign_name_and_index_mutations ... ok
+test tests::malformed_orders_are_rejected ... ok
+test tests::legacy_strict_report_accepts_only_tiny_log_rounding_drift ... ok
+test tests::output_mutation_is_detected ... ok
+test tests::binary_factor_panel_baseline_rebuild_is_byte_identical ... ok
+test tests::payload_relocation_tiny_controls_detect_mutations ... ok
+test tests::proof_checker_verdict_requires_clean_explicit_status ... ok
+test tests::proof_prefixes_use_complete_nonempty_text_lines ... ok
+test tests::exact_resource_audit_counts_a_small_strict_multiplier ... ok
+test tests::nonfinal_high_carry_mutation_is_detected ... ok
+test joint_full_adder::tests::formula_and_planted_blocker_are_deterministic ... ok
+test tests::resume_model_literal_binding_rejects_one_flipped_literal ... ok
+test tests::resume_prefix_shape_requires_exact_contiguous_fourteen_model_state ... ok
+test tests::binary_factor_panel_mutations_are_detected ... ok
+test tests::solver_seed_derivation_matches_independent_vector ... ok
+test tests::single_relocation_neighborhood_is_complete_and_deduplicated ... ok
+test tests::semantic_normalization_removes_identity_buffers_and_detects_mutation ... ok
+test tests::width_two_global_alias_control_recovers_seven_gate_core ... ok
+test joint_full_adder::tests::planted_multiplier_replays_and_final_and_is_detected ... ok
+test tests::strict_score_uses_frozen_lexicographic_order ... ok
+test tests::strict_control_roundtrips_canonical_ir ... ok
+test tests::registered_controls_replay_exhaustively ... ok
+test tests::high_carry_builder_is_byte_deterministic ... ok
+test tests::formula_emission_is_byte_deterministic ... ok
+test tests::semantic_normalization_preserves_registered_controls ... ok
+test tests::role_transfer_builder_matches_sealed_width_three_winner ... ok
+test tests::payload_relocation_predecessor_evidence_replays ... ok
+test tests::suffix_two_relocation_controls_reject_mutations ... ok
+test tests::role_transfer_is_exact_and_mutation_is_detected_at_admitted_widths ... ok
+test tests::final_high_carry_factorization_preserves_multiplication ... ok
+test tests::suffix_two_relocation_corpus_is_complete_and_deterministic ... ok
+test tests::binary_factor_panel_candidates_are_exact_and_bounded ... ok
+test tests::payload_relocation_replays_frozen_width_four_anchors ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.30s
+
+     Running unittests src/bin/tensor-reduction-audit.rs (target/release/build/hashed-ecdl-tensor/b596ee99089ae5f5/out/tensor_reduction_audit-b596ee99089ae5f5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-structured.rs (target/release/build/hashed-ecdl-tensor/f7cc9c76a7dea6f0/out/tensor_structured-f7cc9c76a7dea6f0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tensor-treewidth.rs (target/release/build/hashed-ecdl-tensor/8bb4d8cde46581d0/out/tensor_treewidth-8bb4d8cde46581d0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/terminal-cut.rs (target/release/build/hashed-ecdl-tensor/4a97ecce3515ad62/out/terminal_cut-4a97ecce3515ad62)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/toom3-proxy.rs (target/release/build/hashed-ecdl-tensor/4ff21f99f0888727/out/toom3_proxy-4ff21f99f0888727)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/width-breakdown.rs (target/release/build/hashed-ecdl-tensor/4db1ddf50b296eb1/out/width_breakdown-4db1ddf50b296eb1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests hashed_ecdl_tensor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0

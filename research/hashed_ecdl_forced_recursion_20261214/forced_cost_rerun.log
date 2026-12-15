@@ -1,0 +1,12 @@
+FORCED_RECURSION_COST cell="A tables=3/3 labels=0/3 layers=1" count=2 direct_steps=18 forced_steps=84622 ratio=4701.222 outcome=ok
+FORCED_RECURSION_COST cell="A tables=3/3 labels=3/0 layers=1" count=2 direct_steps=18 forced_steps=1120638 ratio=62257.667 outcome=ok
+FORCED_RECURSION_COST cell="A tables=2/2 labels=0/3 layers=1" count=1 direct_steps=15 forced_steps=83274 ratio=5551.600 outcome=ok
+FORCED_RECURSION_COST cell="A tables=2/2 labels=3/0 layers=1" count=1 direct_steps=15 forced_steps=1033998 ratio=68933.200 outcome=ok
+FORCED_RECURSION_COST cell="A tables=1/2 labels=0/3 layers=1" count=0 direct_steps=14 forced_steps=85158 ratio=6082.714 outcome=ok
+FORCED_RECURSION_COST cell="A tables=1/2 labels=3/0 layers=1" count=0 direct_steps=14 forced_steps=1061898 ratio=75849.857 outcome=ok
+FORCED_RECURSION_COST cell="A tables=0/3 labels=0/3 layers=1" count=0 direct_steps=12 forced_steps=77794 ratio=6482.833 outcome=ok
+FORCED_RECURSION_COST cell="A tables=0/3 labels=3/0 layers=1" count=0 direct_steps=12 forced_steps=987618 ratio=82301.500 outcome=ok
+FORCED_RECURSION_COST cell="B tables=2/3 labels=0/3 layers=1" count=1 direct_steps=15 forced_steps=83442 ratio=5562.800 outcome=ok
+FORCED_RECURSION_COST cell="B tables=2/3 labels=0/3 layers=2" count=1 direct_steps=15 forced_steps=8459046 ratio=563936.400 outcome=ok
+FORCED_RECURSION_COST cell="C tables=6/6 labels=0/3 layers=1" count=2 direct_steps=30 forced_steps=370840 ratio=12361.333 outcome=ok
+FORCED_RECURSION_COST cell="C tables=6/6 labels=0/3 layers=2" count=2 direct_steps=30 forced_steps=170290436 ratio=5676347.867 outcome=ok
