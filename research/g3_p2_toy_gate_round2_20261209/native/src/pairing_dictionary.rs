@@ -1007,12 +1007,18 @@ mod tests {
             },
         ];
         println!("candidate 5 pairing {pairing:?}");
+        // fz_coeffs are the Z^0, Z^1, Z^3 coefficients of F_Z (F_Z has no Z^2
+        // term because c_3 == 0): [c_1, 2 c_2, 4 c_4].
+        let fz_z_powers = [0usize, 1, 3];
         for (k, fz) in fz_coeffs.iter().enumerate() {
             let deg = fz.len() - 1;
             let lead = fz.last().unwrap().clone();
             // leading coefficient membership
             let in_f47 = lead.iter().skip(1).all(|&x| x == 0);
-            println!("  F_Z Z^{k}: deg_t = {deg}, leading in F_47: {in_f47}");
+            println!(
+                "  F_Z Z^{}: deg_t = {deg}, leading in F_47: {in_f47}",
+                fz_z_powers[k]
+            );
         }
         // The fibre at t = infinity: G(0,Z) = sum_k lead(c_k) Z^k, where lead(c_k)
         // is the t^{deg c_k} coefficient of c_k. Count its roots (points over
