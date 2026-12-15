@@ -60,7 +60,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Test shared Ulmer sections for linked split relations (Cloud, started 2026-12-15, branch lane/elliptic-surface-linked-pencils)
+- [ ] Test shared Ulmer sections for linked split relations (Cloud, started 2026-12-15, branch lane/elliptic-surface-linked-pencils) — PR #8339
 
 - [x] Test trace-constrained Ulmer markings for additional target rank (Cloud, started 2026-12-15, branch lane/elliptic-surface-trace-split) — PR #8338
 
