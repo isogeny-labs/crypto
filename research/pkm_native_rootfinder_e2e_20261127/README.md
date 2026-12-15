@@ -1,7 +1,8 @@
 # Native Rust PKM end-to-end measurement
 
-Status: preparation only. No benchmark execution or performance observation
-is recorded here. Preparation PR #5303 merged as
+The [December 15 local results](local-20261215/README.md) cover 1,152 measured calls and 192 warmups. All measured calls replayed successfully. Timing is descriptive at L0. Formal L2 qualification remains open. [pcc:unverified]
+
+Preparation PR #5303 merged as
 `21268755fa5c7b96895023b4db1420ac232766d0`; the native implementation landed
 in PR #5283. The December 9 launcher continuation [PR #7497](https://github.com/isogeny-labs/crypto/pull/7497)
 merged as `a78f9464fb28b4a3e2ca8404b1608f4f5ee292d5` at 06:33:23Z,
@@ -243,6 +244,6 @@ amendment, retaining the USD 10 ceiling, concurrency one and zero retries.
 | Exact build and native planning | November release build and plans accepted; [receipt](local-validation.json); current registry is populated, next exact instrument build/plan remains |
 | Native v2 launch preparation | local Rust gate/MCP/transport checks pass; review, deployment and task-image qualification remain |
 | Checkpoint and admission | blocked; fresh OIDC failure and unknown budget recorded above |
-| Measured e2e result and full replay | not run |
+| Measured e2e result and full replay | [Local L0 results](local-20261215/README.md), full replay passed. Formal L2 pending. [pcc:unverified] |
 | Patch-specific speedup | not measured; corrected accounting requires matched controls |
 | Fastest external-backend qualification | remains open as a separate requirement |
