@@ -903,6 +903,67 @@ mod tests {
             );
         }
     }
+
+    /// Recon for the compatible-pairing selection: for each candidate whose C'
+    /// equation is F_47^7-rational, report the bidegree of the cleared cover
+    /// equation (deg_t of each Z-coefficient, Z-deg 4) and the degree of the
+    /// Z-discriminant (the branch locus over the t-line). This decides whether
+    /// the cover homogenizes directly to a total-degree-4 plane quartic (all
+    /// deg_t(c_k) + k <= 4) or needs the genus-3 canonical embedding.
+    #[test]
+    #[ignore]
+    fn compatible_pairing_cover_recon_diagnostic() {
+        use crate::routeb_canonical::{
+            canonical_construct, odd_squarefree_part, pairings6, rulings_construct,
+            trigonal_construct, trigonal_discriminant, trigonal_subfield_profile,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        // Build each pairing's C' once: record the F_47^7 profile and, for the
+        // candidates, the bidegree and Z-discriminant recon. This keeps the
+        // candidate set self-derived (not a hardcoded index list) and avoids a
+        // second expensive trigonal_construct pass.
+        let mut candidates: Vec<usize> = Vec::new();
+        let mut recon: Vec<(usize, Vec<usize>, bool, usize, usize)> = Vec::new();
+        for (index, pairing) in pairings6().into_iter().enumerate() {
+            let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+            let rulings = rulings_construct(t, &model, &ctx.points);
+            let trigonal = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+            let (_f47, f47_7, total) = trigonal_subfield_profile(t, &trigonal);
+            if f47_7 != total {
+                continue;
+            }
+            candidates.push(index);
+            let bideg: Vec<usize> =
+                trigonal.equation.iter().map(|c| c.len() - 1).collect();
+            // Direct-plane-quartic test: deg_t(c_k) + k <= 4 for every k.
+            let direct_quartic = (0..5).all(|k| bideg[k] + k <= 4);
+            let disc = trigonal_discriminant(t, &trigonal);
+            let odd = odd_squarefree_part(t, &disc);
+            recon.push((
+                index,
+                bideg,
+                direct_quartic,
+                disc.len() - 1,
+                odd.len() - 1,
+            ));
+        }
+        assert_eq!(
+            candidates,
+            vec![5, 7, 9, 11, 12, 13],
+            "the F_47^7-rational candidates are not the six established pairings"
+        );
+        println!("F_47^7-rational candidate pairing indices: {candidates:?}");
+        for (index, bideg, direct_quartic, disc_deg, odd_deg) in &recon {
+            let pairing = pairings6()[*index];
+            println!(
+                "candidate {index:2}: {pairing:?}, bideg (deg_t c_k, k=0..4) = {bideg:?}, \
+                 direct plane-quartic = {direct_quartic}, disc deg = {disc_deg}, \
+                 disc odd-part deg = {odd_deg}"
+            );
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
