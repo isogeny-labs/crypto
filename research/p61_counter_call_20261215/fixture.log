@@ -1,0 +1,6 @@
+P-61 point passes, y+1 fails. 421 coordinates below cutoff, no 111 prefix.
+0 bits, wire 307, frame 303, overhead 1530
+3 bits, wire 310, frame 306, overhead 1545
+69 bits, wire 376, frame 372, overhead 1875
+70 bits, wire 377, frame 373, overhead 1880
+71 bits, wire 378, rejected by length
