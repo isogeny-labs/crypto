@@ -483,12 +483,16 @@ mod independent {
         vectors: &[Vec<u8>],
         involution_vectors: &[Vec<u8>],
         principal: &HashMap<Vec<u8>, usize>,
-    ) -> Vec<Vec<usize>> {
+    ) -> (Vec<Vec<usize>>, usize, usize) {
         let mut table = vec![vec![usize::MAX; divisors.len()]; divisors.len()];
+        let mut upper_triangle_pairs = 0usize;
+        let mut candidate_lookups = 0usize;
         for left in 0..divisors.len() {
-            for right in 0..divisors.len() {
+            for right in left..divisors.len() {
+                upper_triangle_pairs += 1;
                 let matches: Vec<_> = (0..divisors.len())
                     .filter(|candidate| {
+                        candidate_lookups += 1;
                         let zeros = add_vectors(
                             &vectors[left],
                             &vectors[right],
@@ -504,9 +508,12 @@ mod independent {
                     .collect();
                 assert_eq!(matches.len(), 1, "sum ({left},{right}) must be unique");
                 table[left][right] = matches[0];
+                table[right][left] = matches[0];
             }
         }
-        table
+        assert_eq!(upper_triangle_pairs, 28_920);
+        assert_eq!(candidate_lookups, 6_940_800);
+        (table, upper_triangle_pairs, candidate_lookups)
     }
 
     fn inverse_indices(table: &[Vec<usize>]) -> Vec<usize> {
@@ -773,7 +780,11 @@ mod independent {
         }
     }
 
-    fn transformed_place(place: Place, places: &[Place]) -> Option<usize> {
+    fn transformed_place_with_ordinate_power(
+        place: Place,
+        places: &[Place],
+        ordinate_power: usize,
+    ) -> Option<usize> {
         if place.is_finite_infinity() {
             return None;
         }
@@ -786,17 +797,26 @@ mod independent {
         }
         let mut transformed_branch = Poly::zero();
         if let Some(branch_degree) = place.branch.degree() {
+            if branch_degree > ordinate_power {
+                return None;
+            }
             for index in 0..=branch_degree {
-                transformed_branch.coefficients[4 - index] = place.branch.coefficient(index);
+                transformed_branch.coefficients[ordinate_power - index] =
+                    place.branch.coefficient(index);
             }
         }
         transformed_branch = transformed_branch.rem(reciprocal);
+        places.iter().position(|candidate| {
+            candidate.polynomial == reciprocal && candidate.branch == transformed_branch
+        })
+    }
+
+    fn transformed_place(place: Place, places: &[Place]) -> Option<usize> {
+        if place.is_finite_infinity() {
+            return None;
+        }
         Some(
-            places
-                .iter()
-                .position(|candidate| {
-                    candidate.polynomial == reciprocal && candidate.branch == transformed_branch
-                })
+            transformed_place_with_ordinate_power(place, places, 4)
                 .expect("deck-transformed place remains in the retained list"),
         )
     }
@@ -843,22 +863,93 @@ mod independent {
     }
 
     #[derive(Clone, Debug, PartialEq, Eq)]
+    pub(super) struct GroupStructureCertificate {
+        pub(super) invariant_factors: [usize; 3],
+        pub(super) generator_indices: [usize; 3],
+        pub(super) generator_orders: [usize; 3],
+        pub(super) unique_coordinate_tuples: usize,
+        pub(super) covers_all_classes: bool,
+    }
+
+    fn derive_group_structure(
+        table: &[Vec<usize>],
+        element_orders: &[usize],
+    ) -> GroupStructureCertificate {
+        let order_two: Vec<_> = element_orders
+            .iter()
+            .enumerate()
+            .filter_map(|(index, order)| (*order == 2).then_some(index))
+            .collect();
+        let order_sixty: Vec<_> = element_orders
+            .iter()
+            .enumerate()
+            .filter_map(|(index, order)| (*order == 60).then_some(index))
+            .collect();
+        assert_eq!(order_two.len(), 7);
+        assert_eq!(order_sixty.len(), 64);
+
+        for generator_sixty in order_sixty {
+            let multiples_sixty: Vec<_> = (0..60)
+                .map(|scalar| scalar_index(table, generator_sixty, scalar))
+                .collect();
+            for (left_position, generator_left) in order_two.iter().copied().enumerate() {
+                for generator_right in order_two.iter().copied().skip(left_position + 1) {
+                    let mut coordinates = BTreeMap::new();
+                    for left_scalar in 0..2 {
+                        let left = scalar_index(table, generator_left, left_scalar);
+                        for right_scalar in 0..2 {
+                            let left_right =
+                                table[left][scalar_index(table, generator_right, right_scalar)];
+                            for (sixty_scalar, sixty) in multiples_sixty.iter().copied().enumerate()
+                            {
+                                coordinates.insert(
+                                    table[left_right][sixty],
+                                    (left_scalar, right_scalar, sixty_scalar),
+                                );
+                            }
+                        }
+                    }
+                    if coordinates.len() == table.len() {
+                        return GroupStructureCertificate {
+                            invariant_factors: [2, 2, 60],
+                            generator_indices: [generator_left, generator_right, generator_sixty],
+                            generator_orders: [
+                                element_orders[generator_left],
+                                element_orders[generator_right],
+                                element_orders[generator_sixty],
+                            ],
+                            unique_coordinate_tuples: coordinates.len(),
+                            covers_all_classes: coordinates.len() == table.len(),
+                        };
+                    }
+                }
+            }
+        }
+        panic!("no C2 x C2 x C60 direct-product decomposition found")
+    }
+
+    #[derive(Clone, Debug, PartialEq, Eq)]
     pub(super) struct OracleCounters {
         pub(super) raw_mumford_candidates: usize,
         pub(super) source_classes: usize,
         pub(super) support_degree_strata: [usize; 4],
         pub(super) normalized_principal_functions: usize,
+        pub(super) group_table_upper_triangle_pairs: usize,
+        pub(super) group_table_candidate_lookups: usize,
         pub(super) repeated_support_classes: usize,
         pub(super) ordered_shared_support_pairs: usize,
         pub(super) ordered_sums: usize,
         pub(super) associativity_triples: usize,
         pub(super) target_order: usize,
+        pub(super) target_addition_pairs: usize,
         pub(super) target_fibers: usize,
         pub(super) target_fiber_size: usize,
         pub(super) named_generated_subgroup_order: usize,
         pub(super) ambient_points_outside_named_subgroup: usize,
         pub(super) omitted_pullback_corrections: usize,
         pub(super) omitted_deck_correction_mismatches: usize,
+        pub(super) wrong_reciprocal_ordinate_exponent_refusals: usize,
+        pub(super) wrong_reciprocal_ordinate_exponent_mismatches: usize,
         pub(super) dropped_multiplicity_mismatches: usize,
         pub(super) dropped_nonsplit_mismatches: usize,
         pub(super) incomplete_frobenius_orbit_mismatches: usize,
@@ -878,6 +969,7 @@ mod independent {
         pub(super) target_points: Vec<TargetPoint>,
         pub(super) images: Vec<TargetPoint>,
         pub(super) decks: Vec<usize>,
+        pub(super) group_structure: GroupStructureCertificate,
     }
 
     impl Oracle {
@@ -903,7 +995,8 @@ mod independent {
                 .collect();
             let (principal, normalized_functions) = principal_zero_vectors(&places);
             assert_eq!(normalized_functions, 19_531);
-            let table = build_group_table(&divisors, &vectors, &involution_vectors, &principal);
+            let (table, group_table_upper_triangle_pairs, group_table_candidate_lookups) =
+                build_group_table(&divisors, &vectors, &involution_vectors, &principal);
             let inverses = inverse_indices(&table);
 
             let mut ordered_sum_count = 0usize;
@@ -959,18 +1052,35 @@ mod independent {
                 (60, 64),
             ];
             let mut order_distribution = BTreeMap::new();
-            for element in 0..divisors.len() {
-                let order = (1..=60)
-                    .find(|order| scalar_index(&table, element, *order) == 0)
-                    .expect("fixture exponent divides 60");
+            let element_orders: Vec<_> = (0..divisors.len())
+                .map(|element| {
+                    (1..=60)
+                        .find(|order| scalar_index(&table, element, *order) == 0)
+                        .expect("fixture exponent divides 60")
+                })
+                .collect();
+            for order in element_orders.iter().copied() {
                 *order_distribution.entry(order).or_insert(0usize) += 1;
             }
             assert_eq!(
                 order_distribution.into_iter().collect::<Vec<_>>(),
                 expected_orders
             );
+            let group_structure = derive_group_structure(&table, &element_orders);
+            assert_eq!(group_structure.invariant_factors, [2, 2, 60]);
+            assert_eq!(group_structure.generator_orders, [2, 2, 60]);
+            assert_eq!(group_structure.unique_coordinate_tuples, 240);
+            assert!(group_structure.covers_all_classes);
 
             let target_points = target_points();
+            let mut target_addition_pairs = 0usize;
+            for left in target_points.iter().copied() {
+                for right in target_points.iter().copied() {
+                    let _ = target_add(left, right);
+                    target_addition_pairs += 1;
+                }
+            }
+            assert_eq!(target_addition_pairs, 36);
             let images: Vec<_> = vectors
                 .iter()
                 .map(|vector| independent_pushforward(vector, &places))
@@ -1038,6 +1148,28 @@ mod independent {
                 .filter(|(mutated, correct)| mutated != correct)
                 .count();
             assert!(omitted_deck_correction_mismatches > 0);
+            let mut wrong_reciprocal_ordinate_exponent_refusals = 0usize;
+            let mut wrong_reciprocal_ordinate_exponent_mismatches = 0usize;
+            for place in places
+                .iter()
+                .copied()
+                .filter(|place| !place.is_finite_infinity())
+            {
+                let correct = transformed_place(place, &places)
+                    .expect("nonzero support has a finite deck transform");
+                match transformed_place_with_ordinate_power(place, &places, 3) {
+                    None => wrong_reciprocal_ordinate_exponent_refusals += 1,
+                    Some(mutated) if mutated != correct => {
+                        wrong_reciprocal_ordinate_exponent_mismatches += 1;
+                    }
+                    Some(_) => {}
+                }
+            }
+            assert!(
+                wrong_reciprocal_ordinate_exponent_refusals
+                    + wrong_reciprocal_ordinate_exponent_mismatches
+                    > 0
+            );
 
             let drop_multiplicity_mismatches = vectors
                 .iter()
@@ -1119,11 +1251,14 @@ mod independent {
                     source_classes: divisors.len(),
                     support_degree_strata: distribution,
                     normalized_principal_functions: normalized_functions,
+                    group_table_upper_triangle_pairs,
+                    group_table_candidate_lookups,
                     repeated_support_classes: repeated_support,
                     ordered_shared_support_pairs: shared_support,
                     ordered_sums: ordered_sum_count,
                     associativity_triples: associativity_count,
                     target_order: target_points.len(),
+                    target_addition_pairs,
                     target_fibers: fiber_counts.len(),
                     target_fiber_size: *fiber_counts
                         .values()
@@ -1133,6 +1268,8 @@ mod independent {
                     ambient_points_outside_named_subgroup,
                     omitted_pullback_corrections,
                     omitted_deck_correction_mismatches,
+                    wrong_reciprocal_ordinate_exponent_refusals,
+                    wrong_reciprocal_ordinate_exponent_mismatches,
                     dropped_multiplicity_mismatches: drop_multiplicity_mismatches,
                     dropped_nonsplit_mismatches: drop_nonsplit_mismatches,
                     incomplete_frobenius_orbit_mismatches,
@@ -1149,6 +1286,7 @@ mod independent {
                 target_points,
                 images,
                 decks,
+                group_structure,
             }
         }
 
@@ -1252,23 +1390,42 @@ fn independent_f5_oracle_checks_all_source_classes_and_transfers() {
     assert_eq!(oracle.counters.source_classes, 240);
     assert_eq!(oracle.counters.support_degree_strata, [1, 7, 37, 195]);
     assert_eq!(oracle.counters.normalized_principal_functions, 19_531);
+    assert_eq!(oracle.counters.group_table_upper_triangle_pairs, 28_920);
+    assert_eq!(oracle.counters.group_table_candidate_lookups, 6_940_800);
     assert_eq!(oracle.counters.repeated_support_classes, 42);
     assert_eq!(oracle.counters.ordered_shared_support_pairs, 17_993);
     assert_eq!(oracle.counters.ordered_sums, 57_600);
     assert_eq!(oracle.counters.associativity_triples, 13_824_000);
     assert_eq!(oracle.counters.target_order, 6);
+    assert_eq!(oracle.counters.target_addition_pairs, 36);
     assert_eq!(oracle.counters.target_fibers, 6);
     assert_eq!(oracle.counters.target_fiber_size, 40);
     assert_eq!(oracle.counters.named_generated_subgroup_order, 3);
     assert_eq!(oracle.counters.ambient_points_outside_named_subgroup, 3);
     assert_eq!(oracle.counters.omitted_pullback_corrections, 6);
     assert!(oracle.counters.omitted_deck_correction_mismatches > 0);
+    assert!(
+        oracle.counters.wrong_reciprocal_ordinate_exponent_refusals
+            + oracle
+                .counters
+                .wrong_reciprocal_ordinate_exponent_mismatches
+            > 0
+    );
     assert!(oracle.counters.dropped_multiplicity_mismatches > 0);
     assert!(oracle.counters.dropped_nonsplit_mismatches > 0);
     assert!(oracle.counters.incomplete_frobenius_orbit_mismatches > 0);
     assert_eq!(oracle.counters.finite_infinity_inversion_refusals, 1);
     assert_eq!(oracle.counters.wrong_multiplier_one_mismatches, 5);
     assert_eq!(oracle.counters.wrong_multiplier_three_mismatches, 5);
+    assert_eq!(oracle.group_structure.invariant_factors, [2, 2, 60]);
+    assert_eq!(oracle.group_structure.generator_orders, [2, 2, 60]);
+    assert!(oracle
+        .group_structure
+        .generator_indices
+        .iter()
+        .all(|index| *index < 240));
+    assert_eq!(oracle.group_structure.unique_coordinate_tuples, 240);
+    assert!(oracle.group_structure.covers_all_classes);
     assert_eq!(MAX_GENUS3_TRANSFER_PRIME, 257);
     assert_ne!(MAX_GENUS3_TRANSFER_PRIME, 256);
     assert_ne!(MAX_GENUS3_TRANSFER_PRIME, 258);
@@ -1444,8 +1601,10 @@ fn independent_f5_oracle_checks_all_source_classes_and_transfers() {
         );
     }
 
+    let mut production_target_addition_pairs = 0usize;
     for left in oracle.target_points.iter().copied() {
         for right in oracle.target_points.iter().copied() {
+            production_target_addition_pairs += 1;
             assert_eq!(
                 target_from_production(
                     &cover
@@ -1478,6 +1637,7 @@ fn independent_f5_oracle_checks_all_source_classes_and_transfers() {
             independent::target_scalar(left, 2)
         );
     }
+    assert_eq!(production_target_addition_pairs, 36);
 
     let named_generator = PrimeEllipticPointP::Affine {
         x: BigUint::from(0u32),
@@ -1532,4 +1692,107 @@ fn independent_f5_oracle_checks_all_source_classes_and_transfers() {
 
     assert_eq!(oracle.vectors.len(), 240);
     assert!(!oracle.places.is_empty());
+}
+
+#[test]
+fn gamma_two_fixture_detects_dropped_gamma_factors() {
+    let n = |value: u32| BigUint::from(value);
+    let cover = PrimeGenus3QuadraticCoverP::try_new(n(5), n(0), n(1), n(2)).unwrap();
+    assert_eq!(
+        cover.source_coefficients(),
+        &[n(0), n(3), n(0), n(2), n(1), n(1), n(0), n(1)]
+    );
+
+    // Independently reduced source point P=(3,2): f_2(3)=4.  The exact map
+    // gives x=(3^2+2)/3=2 and y=2/3^2=3 in F5.
+    let source_point = MumfordDivisorP::try_from_point(cover.source_curve(), &n(3), &n(2))
+        .expect("independently checked gamma-two source point");
+    let expected_image = PrimeEllipticPointP::Affine { x: n(2), y: n(3) };
+    assert_eq!(
+        cover.pushforward_arbitrary_class(&source_point).unwrap(),
+        expected_image
+    );
+
+    // tau(3,2)=(2/3, 2^2*2/3^4)=(4,3).  Thus the raw finite transform is
+    // [(4,3)-infinity], before the explicit -[W-infinity] correction.
+    let deck = cover.deck_transform_certificate(&source_point).unwrap();
+    assert!(deck.involution_holds);
+    assert_eq!(deck.input_support_degree, 1);
+    assert_eq!(deck.zero_support_multiplicity, 0);
+    let expected_raw_deck =
+        MumfordDivisorP::try_from_point(cover.source_curve(), &n(4), &n(3)).unwrap();
+    assert_eq!(deck.raw_reciprocal_transform, expected_raw_deck);
+    assert_eq!(
+        deck.infinity_correction,
+        deck.finite_infinity_class
+            .checked_neg(cover.source_curve())
+            .unwrap()
+    );
+    assert_eq!(
+        deck.deck_transform,
+        expected_raw_deck
+            .checked_add(&deck.infinity_correction, cover.source_curve())
+            .unwrap()
+    );
+    assert_eq!(
+        cover
+            .pushforward_arbitrary_class(&deck.deck_transform)
+            .unwrap(),
+        expected_image
+    );
+
+    // Dropping gamma from T*U(gamma/T)/U(0) sends u=3 to 1/3=2, not 4.
+    let wrong_reciprocal_support = FpPoly::from_coeffs(vec![n(3), n(1)], n(5));
+    assert_ne!(wrong_reciprocal_support, deck.raw_reciprocal_transform.u);
+    // Dropping gamma^-2 from (T^4/gamma^2)V(gamma/T) produces ordinate 2
+    // rather than 3 at the correct transformed support.
+    let wrong_ordinate = MumfordDivisorP::try_from_polynomials(
+        cover.source_curve(),
+        FpPoly::from_coeffs(vec![n(1), n(1)], n(5)),
+        FpPoly::from_coeffs(vec![n(2)], n(5)),
+    )
+    .unwrap();
+    assert_ne!(wrong_ordinate, deck.raw_reciprocal_transform);
+
+    let generator = PrimeEllipticPointP::Affine { x: n(0), y: n(1) };
+    let pullback = cover.pullback_point_class_certificate(&generator).unwrap();
+    assert_eq!(
+        pullback.pullback.u,
+        FpPoly::from_coeffs(vec![n(0), n(2), n(0), n(1)], n(5))
+    );
+    assert_eq!(
+        pullback.pullback.v,
+        FpPoly::from_coeffs(vec![n(0), n(0), n(1)], n(5))
+    );
+    let wrong_pullback_support = FpPoly::from_coeffs(vec![n(0), n(0), n(0), n(1)], n(5));
+    assert!(MumfordDivisorP::try_from_polynomials(
+        cover.source_curve(),
+        wrong_pullback_support,
+        pullback.pullback.v.clone(),
+    )
+    .is_err());
+
+    assert_eq!(
+        cover
+            .pushforward_arbitrary_class(&pullback.pullback)
+            .unwrap(),
+        PrimeEllipticPointP::Affine { x: n(0), y: n(4) }
+    );
+    assert!(
+        cover
+            .pull_push_composition_certificate(&generator)
+            .unwrap()
+            .identity_holds
+    );
+    assert!(
+        cover
+            .push_pull_composition_certificate(&source_point)
+            .unwrap()
+            .identity_holds
+    );
+
+    // Replacing gamma=2 by one in x=u+gamma/u gives the off-target (0,3).
+    assert!(cover
+        .validate_target_point(&PrimeEllipticPointP::Affine { x: n(0), y: n(3) })
+        .is_err());
 }
