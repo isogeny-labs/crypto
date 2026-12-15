@@ -25,9 +25,10 @@
 //! identity consists of the source infinity and the Weierstrass point
 //! `(u,v)=(0,0)`; both are unramified because `gamma != 0`.
 //!
-//! This module certifies the curve and rational map only.  It does not claim
-//! an arbitrary-class pushforward, composition identity, subgroup
-//! preservation, solver, or computational advantage.
+//! This module certifies the curve and rational map.  The separately typed
+//! [`super::rational_cover_transfer`] module implements the induced divisor
+//! maps and keeps its bounded arbitrary-class pushforward domain explicit.
+//! Neither module contains a solver or computational-advantage claim.
 
 use super::cover_transfer::PrimeEllipticPointP;
 use super::curve::{HyperellipticCurveP, PrimeHyperellipticError};

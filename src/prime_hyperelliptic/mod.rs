@@ -34,9 +34,11 @@
 //!   boundary charts.
 //! - [`rational_cover::PrimeGenus3QuadraticCoverP`] — checked geometry for
 //!   the odd-prime degree-two rational pullback with a monic degree-seven,
-//!   one-infinity genus-three source.  This constructor does not promote the
-//!   existing bounded point pullback into an arbitrary-class pushforward or
-//!   subgroup certificate.
+//!   one-infinity genus-three source; and
+//!   [`rational_cover_transfer`] — corrected point-class pullback, deck
+//!   action, and bounded arbitrary-class pushforward with both degree-two
+//!   composition identities.  Its exhaustive factor/Frobenius route has an
+//!   explicit small-prime bound separate from the Jacobian arithmetic domain.
 //! - **Cantor's algorithm**, char-`p` form: composition `gcd(u_1,
 //!   u_2) → d_1`, `gcd(d_1, v_1 + v_2) → d`, combine; reduce by
 //!   `u_new = (f − v²)/u` until `deg u ≤ g`.  The "no `h(x)`"
@@ -88,6 +90,7 @@ pub mod normalized_cover_transfer;
 pub mod ops;
 pub mod primality;
 pub mod rational_cover;
+pub mod rational_cover_transfer;
 
 pub use balanced::{
     BalancedDivisorP, BalancedHyperellipticError, FieldAdmission, SplitHyperellipticCurveP,
@@ -144,4 +147,11 @@ pub use rational_cover::{
     PrimeGenus3DegreeSeparabilityWitness, PrimeGenus3GeometryCertificate,
     PrimeGenus3LocalValuationWitness, PrimeGenus3QuadraticCoverError, PrimeGenus3QuadraticCoverP,
     PrimeGenus3SourcePointP,
+};
+pub use rational_cover_transfer::{
+    PrimeGenus3ClosedPointPushforwardCertificate, PrimeGenus3DeckCertificate,
+    PrimeGenus3GeneratedSubgroupTransferCertificate, PrimeGenus3PullPushCertificate,
+    PrimeGenus3PullbackCertificate, PrimeGenus3PushPullCertificate,
+    PrimeGenus3PushforwardCertificate, PrimeGenus3SubgroupTransferStatus, PrimeGenus3TransferError,
+    MAX_GENUS3_TRANSFER_PRIME,
 };
