@@ -1,8 +1,9 @@
 //! Independent coupled-port and nested-precision controls for the source path.
 
 use super::*;
+use crate::canonical::PredicateProgram;
 use crate::contraction::{Edge, Tensor, TensorKind, TensorVertex};
-use crate::network::FnPredicate;
+use crate::network::{FnPredicate, PredicateTag};
 use crate::Limits;
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -1465,6 +1466,132 @@ fn both_taper_levels_match_direct_counts_for_crossing_and_local_ports() {
                 actual, expected,
                 "labels {rows}/{columns}, tables {left_table}/{right_table}"
             );
+        }
+    }
+}
+
+/// Counted cost of the forced recursive path against direct contraction on
+/// the smallest forced cells. The cells are the public fixtures of the forced
+/// controls above. The unit is `Meter::used`, a diagnostic inventory and not
+/// a calibrated cost; no statement about admitted sizes follows.
+#[test]
+fn forced_recursion_counted_cost_against_direct_contraction() {
+    let limits = Limits {
+        steps: 5_000_000_000,
+        ..Limits::default()
+    };
+    let program_tensor = |table: u8| {
+        let tag = match table {
+            1 => PredicateTag::new(
+                "control.unary-integer-add-relation",
+                vec![("value".into(), "0".into())],
+            ),
+            _ => PredicateTag::new(
+                "control.unary-less-than-relation",
+                vec![("value".into(), "1".into())],
+            ),
+        };
+        let program = match table {
+            1 => PredicateProgram::unary_integer_add_relation(false),
+            _ => PredicateProgram::unary_less_than_relation(true),
+        };
+        Arc::new(Tensor {
+            creation_precision: 3,
+            kind: TensorKind::Boolean(Arc::new(FnPredicate::programmed(1, tag, program))),
+        }) as Arc<Tensor>
+    };
+    let one_edge = |left: Arc<Tensor>, right: Arc<Tensor>| Bipartite {
+        left: vec![TensorVertex {
+            tensor: left,
+            edges: vec![0],
+        }],
+        right: vec![TensorVertex {
+            tensor: right,
+            edges: vec![0],
+        }],
+        edges: vec![Edge {
+            left: (0, 0),
+            right: (0, 0),
+        }],
+    };
+    let mut cells: Vec<(String, Bipartite, Vec<usize>, Vec<usize>, usize)> = Vec::new();
+    for (left_table, right_table) in [(3u8, 3u8), (2, 2), (1, 2), (0, 3)] {
+        let side = |table: u8| match table {
+            1 | 2 => program_tensor(table),
+            _ => predicate(1, table),
+        };
+        for (row_label, column_label) in [(0, 3), (3, 0)] {
+            cells.push((
+                format!(
+                    "A tables={left_table}/{right_table} labels={row_label}/{column_label} layers=1"
+                ),
+                one_edge(side(left_table), side(right_table)),
+                vec![row_label],
+                vec![column_label],
+                1,
+            ));
+        }
+    }
+    for layers in [1, 2] {
+        cells.push((
+            format!("B tables=2/3 labels=0/3 layers={layers}"),
+            one_edge(predicate(1, 2), predicate(1, 3)),
+            vec![0],
+            vec![3],
+            layers,
+        ));
+    }
+    let parallel = Bipartite {
+        left: vec![TensorVertex {
+            tensor: predicate(2, 6),
+            edges: vec![0, 1],
+        }],
+        right: vec![TensorVertex {
+            tensor: predicate(2, 6),
+            edges: vec![0, 1],
+        }],
+        edges: vec![
+            Edge {
+                left: (0, 0),
+                right: (0, 0),
+            },
+            Edge {
+                left: (0, 1),
+                right: (0, 1),
+            },
+        ],
+    };
+    for layers in [1, 2] {
+        cells.push((
+            format!("C tables=6/6 labels=0/3 layers={layers}"),
+            parallel.clone(),
+            vec![0],
+            vec![3],
+            layers,
+        ));
+    }
+    let mut ring_meter = Meter::new(limits.clone());
+    let ring = Ring::new(4, 3, &mut ring_meter).unwrap();
+    for (name, graph, rows, columns, layers) in cells {
+        graph.validate().unwrap();
+        let mut direct_meter = Meter::new(limits.clone());
+        let direct =
+            brute_tensor(&graph, &ring, &mut Statistics::default(), &mut direct_meter).unwrap();
+        let mut forced_meter = Meter::new(limits.clone());
+        let outcome = forced(&graph, &ring, rows, columns, layers, &mut forced_meter);
+        let ratio = forced_meter.used as f64 / direct_meter.used as f64;
+        println!(
+            "FORCED_RECURSION_COST cell={name:?} count={} direct_steps={} forced_steps={} ratio={ratio:.3} outcome={}",
+            direct.coordinates()[0],
+            direct_meter.used,
+            forced_meter.used,
+            match &outcome {
+                Ok(_) => "ok".to_string(),
+                Err(error) => format!("error {error}"),
+            }
+        );
+        if let Ok(actual) = outcome {
+            assert_eq!(actual, direct, "{name}");
         }
     }
 }
