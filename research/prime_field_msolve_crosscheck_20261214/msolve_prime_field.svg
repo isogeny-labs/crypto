@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="844" viewBox="0 0 900 844" font-family="sans-serif" font-size="13">
+<rect width="100%" height="100%" fill="white"/>
+<text x="12" y="24" font-size="16">msolve on the exported prime-field systems: largest degree step (one thread)</text>
+<text x="12" y="44" font-size="12" fill="#444">grey: no solution (unit ideal); blue: solutions; bar label: degree / F4 rounds / basis size. Author's own run, unverified.</text>
+<text x="12" y="64" font-size="12" fill="#222">A  coordinate systems (F_1019)</text>
+<text x="322" y="90" text-anchor="end">edwards-affine-bilinear</text>
+<rect x="330" y="86" width="82.8" height="14" fill="#2f6fb5"/>
+<text x="418.7586206896552" y="98">5 / 8 / 7</text>
+<text x="322" y="114" text-anchor="end">edwards-y-semaev</text>
+<rect x="330" y="110" width="82.8" height="14" fill="#2f6fb5"/>
+<text x="418.7586206896552" y="122">5 / 2 / 2</text>
+<text x="322" y="138" text-anchor="end">montgomery-affine-slope</text>
+<rect x="330" y="134" width="99.3" height="14" fill="#2f6fb5"/>
+<text x="435.3103448275862" y="146">6 / 4 / 5</text>
+<text x="322" y="162" text-anchor="end">montgomery-u-aa</text>
+<rect x="330" y="158" width="82.8" height="14" fill="#2f6fb5"/>
+<text x="418.7586206896552" y="170">5 / 2 / 2</text>
+<text x="322" y="186" text-anchor="end">montgomery-u-semaev</text>
+<rect x="330" y="182" width="82.8" height="14" fill="#2f6fb5"/>
+<text x="418.7586206896552" y="194">5 / 2 / 2</text>
+<text x="322" y="210" text-anchor="end">montgomery-u-unsatisfiable-control</text>
+<rect x="330" y="206" width="82.8" height="14" fill="#9a9a9a"/>
+<text x="418.7586206896552" y="218">5 / 5 / 1</text>
+<text x="322" y="234" text-anchor="end">quotient-w-raw-norm</text>
+<rect x="330" y="230" width="264.8" height="14" fill="#2f6fb5"/>
+<text x="600.8275862068965" y="242">16 / 4 / 2</text>
+<text x="322" y="258" text-anchor="end">quotient-w-squarefree</text>
+<rect x="330" y="254" width="82.8" height="14" fill="#2f6fb5"/>
+<text x="418.7586206896552" y="266">5 / 2 / 2</text>
+<text x="322" y="282" text-anchor="end">weierstrass-x-semaev</text>
+<rect x="330" y="278" width="82.8" height="14" fill="#2f6fb5"/>
+<text x="418.7586206896552" y="290">5 / 2 / 2</text>
+<text x="12" y="302" font-size="12" fill="#222">B  dense random systems, standard cases</text>
+<text x="322" y="328" text-anchor="end">cubic_n3_p29</text>
+<rect x="330" y="324" width="132.4" height="14" fill="#2f6fb5"/>
+<text x="468.41379310344826" y="336">8 / 5 / 11</text>
+<text x="322" y="352" text-anchor="end">cubic_n4_p31</text>
+<rect x="330" y="348" width="165.5" height="14" fill="#2f6fb5"/>
+<text x="501.51724137931035" y="360">10 / 7 / 29</text>
+<text x="322" y="376" text-anchor="end">cubic_n5_p31</text>
+<rect x="330" y="372" width="198.6" height="14" fill="#2f6fb5"/>
+<text x="534.6206896551724" y="384">12 / 9 / 76</text>
+<text x="322" y="400" text-anchor="end">overdet_n10_m15_p65521</text>
+<rect x="330" y="396" width="82.8" height="14" fill="#9a9a9a"/>
+<text x="418.7586206896552" y="408">5 / 3 / 1</text>
+<text x="322" y="424" text-anchor="end">overdet_n12_m24_p65521</text>
+<rect x="330" y="420" width="66.2" height="14" fill="#9a9a9a"/>
+<text x="402.2068965517241" y="432">4 / 2 / 1</text>
+<text x="322" y="448" text-anchor="end">overdet_n6_m9_p101</text>
+<rect x="330" y="444" width="66.2" height="14" fill="#9a9a9a"/>
+<text x="402.2068965517241" y="456">4 / 2 / 1</text>
+<text x="322" y="472" text-anchor="end">quad_n4_p31</text>
+<rect x="330" y="468" width="99.3" height="14" fill="#2f6fb5"/>
+<text x="435.3103448275862" y="480">6 / 4 / 12</text>
+<text x="322" y="496" text-anchor="end">quad_n5_p31</text>
+<rect x="330" y="492" width="99.3" height="14" fill="#2f6fb5"/>
+<text x="435.3103448275862" y="504">6 / 4 / 21</text>
+<text x="322" y="520" text-anchor="end">quad_n6_p65521</text>
+<rect x="330" y="516" width="132.4" height="14" fill="#2f6fb5"/>
+<text x="468.41379310344826" y="528">8 / 6 / 39</text>
+<text x="322" y="544" text-anchor="end">quad_n7_p65521</text>
+<rect x="330" y="540" width="149.0" height="14" fill="#2f6fb5"/>
+<text x="484.9655172413793" y="552">9 / 7 / 67</text>
+<text x="322" y="568" text-anchor="end">quad_n8_p65521</text>
+<rect x="330" y="564" width="165.5" height="14" fill="#2f6fb5"/>
+<text x="501.51724137931035" y="576">10 / 8 / 128</text>
+<text x="322" y="592" text-anchor="end">quad_n9_p65521</text>
+<rect x="330" y="588" width="182.1" height="14" fill="#2f6fb5"/>
+<text x="518.0689655172414" y="600">11 / 9 / 223</text>
+<text x="322" y="616" text-anchor="end">quart_n3_p31</text>
+<rect x="330" y="612" width="182.1" height="14" fill="#2f6fb5"/>
+<text x="518.0689655172414" y="624">11 / 7 / 17</text>
+<text x="12" y="636" font-size="12" fill="#222">C  dense random systems, large cases</text>
+<text x="322" y="662" text-anchor="end">cubic_n6_p65521</text>
+<rect x="330" y="658" width="231.7" height="14" fill="#2f6fb5"/>
+<text x="567.7241379310344" y="670">14 / 11 / 205</text>
+<text x="322" y="686" text-anchor="end">overdet_n14_m28_p65521</text>
+<rect x="330" y="682" width="66.2" height="14" fill="#9a9a9a"/>
+<text x="402.2068965517241" y="694">4 / 6 / 1</text>
+<text x="322" y="710" text-anchor="end">quad_n10_p65521</text>
+<rect x="330" y="706" width="198.6" height="14" fill="#2f6fb5"/>
+<text x="534.6206896551724" y="718">12 / 10 / 426</text>
+<text x="322" y="734" text-anchor="end">quad_n11_p65521</text>
+<rect x="330" y="730" width="215.2" height="14" fill="#2f6fb5"/>
+<text x="551.1724137931035" y="742">13 / 11 / 767</text>
+<text x="322" y="758" text-anchor="end">quart_n4_p65521</text>
+<rect x="330" y="754" width="231.7" height="14" fill="#2f6fb5"/>
+<text x="567.7241379310344" y="766">14 / 10 / 60</text>
+<text x="12" y="778" font-size="12" fill="#222">D  one m = 3 Semaev system (F_5701)</text>
+<text x="322" y="804" text-anchor="end">cg_b13_i0</text>
+<rect x="330" y="800" width="480.0" height="14" fill="#9a9a9a"/>
+<text x="816" y="812">29 / 396 / 1</text>
+</svg>
