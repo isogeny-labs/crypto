@@ -1228,6 +1228,219 @@ mod tests {
             );
         }
     }
+
+    /// Genus-puzzle resolution: fibre ramification analysis of the candidate
+    /// C' covers. The true-branch numerator N of every candidate has deg 144
+    /// with Yun multiplicities [6,42,0,9,0,3] (5136621027): a clean
+    /// irreducible degree-4 cover has fibre-discriminant valuation sum(e-1)
+    /// <= 3 at every branch value (tame Riemann-Hurwitz), so the
+    /// multiplicity-4/6 roots mean either a reducible model (hypothesis A) or
+    /// higher-order root collisions (hypothesis B). This test decides:
+    ///   (a) the factor degrees of N's radical over F_{47^7} (staged
+    ///       Frobenius gcds). If N splits completely, every branch value is
+    ///       F_{47^7}-rational and every root's fibre is analysed too, giving
+    ///       the exact geometric genus via Riemann-Hurwitz for an irreducible
+    ///       model;
+    ///   (b) for every t0 in F_47 with c_4(t0) != 0, the fibre quartic
+    ///       F(t0,Z): its Yun multiplicity structure over F_{47^7} (the
+    ///       ramification data, contribution sum (m-1)*deg a_m) and its
+    ///       irreducible-factor type. A type-(4) fibre proves the cover is
+    ///       irreducible over F_{47^7}(t) (a reducible quartic G=G1*G2 has
+    ///       fibres that are products of fibres of degree <= 3 factors);
+    /// RESOLVED (2026-12-15): every candidate has type-(4) fibres over F_47,
+    /// so G_orig IS irreducible over F_{47^7}(t) (hypothesis A refuted, and
+    /// the sibling's open "factor G_orig" question is closed). But N's radical
+    /// has 60 distinct factors over F_{47^7} (e.g. candidate 5:
+    /// 5+2+2+1 factors of degree <= 4 plus a degree-41 leftover), so the cover
+    /// has >= 60 branch values and Riemann-Hurwitz gives genus >= (60-6)/2 =
+    /// 27, NOT 3; the affine F_47 count is 0 (not 41). Conclusion: the
+    /// (t,Z) model is an irreducible auxiliary biquadratic-resolvent cover
+    /// (N = a_1 * M^2, deg a_1 = 6, deg M = 69), NOT the genus-3 DL C'. The
+    /// canonical-embedding route on G_orig is misdirected; C' must be
+    /// re-derived from the DL Sec.6 trigonal output (sections of nu pi').
+    /// Genus bound: 2g-2 >= -8 + sum of contributions over the F_47-rational
+    /// base values (all other closed points contribute >= 0). Note for a
+    /// REDUCIBLE model the fibre Yun of G overcounts at component-crossing
+    /// values (a shared root is a double root of the fibre polynomial but not
+    /// ramification of the normalization), so its sum is an upper bound.
+    #[test]
+    #[ignore]
+    fn fiber_ramification_recon() {
+        use crate::fp7::staged_frobenius_gcd_degrees;
+        use crate::poly::{poly_eval, poly_mul, trim};
+        use crate::routeb::linear_roots_fp7;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, squarefree_decomposition,
+            trigonal_construct, trigonal_true_discriminant,
+        };
+        use std::collections::BTreeMap;
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+
+        // The radical of f over F_{47^7}: product of all Yun parts, one copy
+        // of each irreducible factor.
+        let radical_of = |f: &[El]| -> Vec<El> {
+            let decomp = squarefree_decomposition(t, f);
+            let mut radical = vec![t.one()];
+            for a in &decomp {
+                radical = poly_mul(t, &radical, a);
+            }
+            radical
+        };
+        // Yun multiplicity structure of f over F_{47^7} (multiplicity m,
+        // degree of the product of the m-multiplicity factors) and the
+        // ramification contribution sum (m-1)*deg(a_m): the geometric sum of
+        // e_P - 1 over the points of the cover above the base value.
+        let ramify = |f: &[El]| -> (Vec<(usize, usize)>, usize) {
+            let decomp = squarefree_decomposition(t, f);
+            let mut structure = Vec::new();
+            let mut contribution = 0usize;
+            for (i, a) in decomp.iter().enumerate() {
+                let m = i + 1;
+                let deg = a.len() - 1;
+                if m >= 2 && deg > 0 {
+                    structure.push((m, deg));
+                    contribution += (m - 1) * deg;
+                }
+            }
+            (structure, contribution)
+        };
+        // Irreducible-factor degree multiset of f over F_{47^7}, from the
+        // staged Frobenius gcds on the radical of f.
+        let fp7_degrees = |f: &[El]| -> Vec<usize> {
+            let radical = radical_of(f);
+            let [n1, n12, n123, n1234] = staged_frobenius_gcd_degrees(t, &radical);
+            let nq = (n12 - n1) / 2;
+            let nc = (n123 - n1) / 3;
+            let n4 = (n1234 - n12) / 4;
+            let mut degs = vec![1usize; n1];
+            degs.extend(std::iter::repeat(2).take(nq));
+            degs.extend(std::iter::repeat(3).take(nc));
+            degs.extend(std::iter::repeat(4).take(n4));
+            // The staged gcds capture the factors whose degree DIVIDES
+            // 1,2,3,4: n1234 is the total degree of the degree-1,2,4 factors
+            // only (3 does not divide 4), so the degree-3 factors (3*nc) are
+            // NOT in n1234. The leftover (factors of degree >= 5) is the
+            // radical degree minus the total degree of ALL degree-1..4 factors.
+            let captured = n1 + 2 * nq + 3 * nc + 4 * n4;
+            let leftover = radical.len() - 1 - captured;
+            if leftover > 0 {
+                degs.push(leftover);
+            }
+            degs
+        };
+        // The monic fibre quartic F(t0, Z)/c_4(t0), or None when t0 is a root
+        // of c_4 = Q^2 (the degenerate Z=inf locus).
+        let fibre_at = |eq: &[Vec<El>; 5], tv: &El| -> Option<Vec<El>> {
+            let c4v = poly_eval(t, &eq[4], tv);
+            if t.is_zero(&c4v) {
+                return None;
+            }
+            let inv = t.inv(&c4v);
+            let mut fibre: Vec<El> = eq
+                .iter()
+                .map(|c| t.mul(&poly_eval(t, c, tv), &inv))
+                .collect();
+            trim(t, &mut fibre);
+            Some(fibre)
+        };
+
+        let q7 = 506_623_120_463u64; // 47^7
+        for index in [5usize, 7, 9, 11, 12, 13] {
+            let pairing = pairings6()[index];
+            let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+            let rulings = rulings_construct(t, &model, &ctx.points);
+            let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+            let eq = &trig.equation;
+
+            // Field-of-definition check: every equation coefficient should lie
+            // in the F_{47^7} subfield (e^(47^7) = e).
+            let mut in_fp7 = 0usize;
+            let mut total_coeffs = 0usize;
+            for c in eq.iter().flatten() {
+                total_coeffs += 1;
+                if t.pow(c, q7) == *c {
+                    in_fp7 += 1;
+                }
+            }
+
+            // (a) N's radical factor degrees over F_{47^7}.
+            let td = trigonal_true_discriminant(t, &trig);
+            let n_degrees = fp7_degrees(&td.num);
+            let radical_n = radical_of(&td.num);
+            let n_splits = n_degrees.iter().all(|d| *d == 1);
+
+            // (b) fibres over F_47.
+            let mut fibre_hist: BTreeMap<Vec<usize>, usize> = BTreeMap::new();
+            let mut ram_hist: BTreeMap<Vec<(usize, usize)>, usize> = BTreeMap::new();
+            let mut sum_contrib = 0usize;
+            let mut q_roots_in_f47 = 0usize;
+            for n in 0..crate::tower::P {
+                let tv = t.from_u64(n);
+                match fibre_at(eq, &tv) {
+                    None => q_roots_in_f47 += 1,
+                    Some(fibre) => {
+                        let (structure, contribution) = ramify(&fibre);
+                        let degrees = fp7_degrees(&fibre);
+                        *fibre_hist.entry(degrees).or_insert(0) += 1;
+                        *ram_hist.entry(structure).or_insert(0) += 1;
+                        sum_contrib += contribution;
+                    }
+                }
+            }
+
+            // Exact genus when N splits completely over F_{47^7} (for an
+            // irreducible model): analyse every root's fibre. t = inf and the
+            // Q-locus contribute 0 (infinity recon: 4 smooth unramified points
+            // over t = inf; the Q-locus resolves into smooth unramified
+            // branches), so 2g-2 = -8 + sum over the branch values.
+            let mut exact_sum: Option<usize> = None;
+            if n_splits {
+                let mut s = 0usize;
+                for r in linear_roots_fp7(t, &radical_n) {
+                    if let Some(fibre) = fibre_at(eq, &r) {
+                        let (_, contribution) = ramify(&fibre);
+                        s += contribution;
+                    }
+                }
+                exact_sum = Some(s);
+            }
+
+            println!("pairing {index:2}: {pairing:?}");
+            println!(
+                "  coefficients in F_47^7: {in_fp7}/{total_coeffs}; \
+                 N radical factor degrees over F_47^7: {n_degrees:?} \
+                 (N splits completely: {n_splits})"
+            );
+            println!(
+                "  fibres over F_47 (type histogram): {fibre_hist:?}; \
+                 Q-roots in F_47: {q_roots_in_f47}"
+            );
+            println!("  fibre Yun structures (mult, deg): {ram_hist:?}");
+            println!(
+                "  sum of (e-1) over F_47-rational base values: {sum_contrib} \
+                 => genus >= {}",
+                1 + sum_contrib / 2
+            );
+            match exact_sum {
+                Some(s) => println!(
+                    "  N splits: sum of (e-1) over ALL branch values in F_47^7: \
+                     {s} => geometric genus = {} (irreducible model)",
+                    1 + s / 2
+                ),
+                None => println!("  N does not split over F_47^7: branch values over \
+                     extensions not enumerated"),
+            }
+
+            // Affine F_47-point count cross-check: if the quartic curve were
+            // X (genus 3, frozen #X(F_47) = 41), this count would sit near 41
+            // (minus points over t=inf). Hasse-Weil bounds the genus from
+            // below: g >= (|count - 48| - 4)/(2*sqrt(47)).
+            let affine = crate::routeb_canonical::trigonal_affine_count_f47(t, &trig);
+            println!("  affine F_47 count = {affine} (frozen #X(F_47) = 41)");
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

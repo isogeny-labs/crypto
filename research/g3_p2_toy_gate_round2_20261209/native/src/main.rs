@@ -19,6 +19,7 @@ mod canonical_embedding;
 mod correspondence;
 mod count;
 mod ff;
+mod fp7;
 mod instance;
 mod isogeny;
 mod jacx;
