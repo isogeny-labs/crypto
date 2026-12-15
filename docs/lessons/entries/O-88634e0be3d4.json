@@ -1,0 +1,13 @@
+{
+  "applied": [],
+  "created": "2026-12-15T17:36:40Z",
+  "evidence": [
+    "e5a98f9efe4443cecc725c380586924c0f13c610:research/relation_structural_leads_20261215/README.md"
+  ],
+  "kind": "outcome",
+  "note": "Scoped planning deliverable only: three unexecuted hypotheses, primary/source review and visually reviewed PDF. Original15x remains active/unachieved; no numerical or timing result.",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "report-evidence",
+  "task": "Produce source-grounded structural leads with explicit falsifiers for certified relation work"
+}

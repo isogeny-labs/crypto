@@ -1,0 +1,14 @@
+{
+  "action": "Populate its index from HEAD before sparse materialization, verify required files and empty staged diff, and stop on any setup failure before staging or commit/push; bound diagnostic output",
+  "created": "2026-12-15T17:36:40Z",
+  "evidence": [
+    "e5a98f9efe4443cecc725c380586924c0f13c610:docs/session-logs/2026-12-15.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "report-evidence"
+  ],
+  "trigger": "A new git worktree was created with --no-checkout for sparse metadata-only work",
+  "why": "An empty-index sparse setup failed and a dependent script continued; both groups were stopped before commit/push, index restored, exact metadata materialized, and the actual tracking commit changed only ACTIVE"
+}
