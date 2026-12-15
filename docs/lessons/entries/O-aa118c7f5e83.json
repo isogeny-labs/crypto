@@ -1,0 +1,20 @@
+{
+  "applied": [
+    "L-1e09e78e395f",
+    "L-5b0291c61e8e",
+    "L-77b44d3fe205",
+    "L-03e1d0d51c4d",
+    "L-d5062ba05212"
+  ],
+  "created": "2026-12-15T00:19:54Z",
+  "evidence": [
+    "research/prime_field_msolve_crosscheck_20261214/REPORT.md",
+    "research/prime_field_msolve_crosscheck_20261214/run-20261214T2216Z/reduced.jsonl"
+  ],
+  "kind": "outcome",
+  "note": "28 systems run, table and figure written by a Rust reducer; full library test suite not awaited",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "msolve-crosscheck",
+  "task": "msolve cross-check on the exported prime-field polynomial systems (PR #8314)"
+}
