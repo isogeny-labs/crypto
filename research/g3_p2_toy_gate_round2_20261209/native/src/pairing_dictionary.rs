@@ -1051,6 +1051,24 @@ mod tests {
             eq[4].len() - 1,
             c4_odd.len() - 1
         );
+        // S_i rational structure: numerator/denominator degrees, to set the
+        // degree bounds for the holomorphic-differential ansatz P(t,Z).
+        for (name, s) in [("S1", &trig.s1), ("S2", &trig.s2), ("S3", &trig.s3)] {
+            println!(
+                "  {name}: num deg {}, den deg {}",
+                s.num.len() - 1,
+                s.den.len() - 1
+            );
+        }
+        // The common denominator Q of the cleared equation is eq[4] (the Z^4
+        // coefficient) = Q^2; report sqrt-degree by checking eq[4] is a square.
+        let q2 = &eq[4];
+        // If eq[4] = Q^2, then deg Q = deg(eq[4])/2 = 24.
+        println!(
+            "  cleared Z^4 coeff (== Q^2) degree {} => deg Q = {}",
+            q2.len() - 1,
+            (q2.len() - 1) / 2
+        );
     }
 }
 
