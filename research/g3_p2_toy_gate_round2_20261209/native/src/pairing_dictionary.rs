@@ -1407,6 +1407,21 @@ mod tests {
                 exact_sum = Some(s);
             }
 
+            // (c) Irreducibility. G_orig is MONIC in Z, so any factorization
+            // G_orig = A*B over F_47^7(t) has lc_Z(A)*lc_Z(B) = lc_Z(G_orig)
+            // = 1, i.e. both leading Z-coefficients are nonzero constants and
+            // never vanish; then EVERY fibre G_orig(t0,Z) = A(t0,Z)*B(t0,Z) is
+            // a product of two non-constant polynomials. So a fibre that is a
+            // single irreducible quartic over F_47^7 (type (4)) proves G_orig
+            // is irreducible over F_47^7(t).
+            let irreducible = fibre_hist.contains_key(&vec![4usize]);
+            // If irreducible: the radical of N has B distinct branch values
+            // (B = radical degree), each a root of the reduced discriminant and
+            // hence a ramified fibre; the Riemann-Hurwitz ramification
+            // sum_p (e_p-1) is >= B (>= 1 per branch value), so
+            // 2g-2 = -8 + ram gives g >= (B-6)/2.
+            let radical_deg = radical_n.len() - 1;
+
             println!("pairing {index:2}: {pairing:?}");
             println!(
                 "  coefficients in F_47^7: {in_fp7}/{total_coeffs}; \
@@ -1431,6 +1446,15 @@ mod tests {
                 ),
                 None => println!("  N does not split over F_47^7: branch values over \
                      extensions not enumerated"),
+            }
+            println!("  G_orig irreducible over F_47^7(t): {irreducible} \
+                 (monic + a type-(4) fibre proves it)");
+            if irreducible {
+                println!(
+                    "  irreducible + B = {radical_deg} distinct branch values (each \
+                     ramified) => genus >= {}",
+                    (radical_deg.saturating_sub(6)) / 2
+                );
             }
 
             // Affine F_47-point count cross-check: if the quartic curve were
