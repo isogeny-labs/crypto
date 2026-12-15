@@ -15,6 +15,7 @@
 //! (Route A theta / Route B correspondence), and the fake-resistant gate
 //! T1-T6 per `research/g3_p2_toy_gate_20261206/PROTOCOL.md`.
 
+mod canonical_embedding;
 mod correspondence;
 mod count;
 mod ff;
