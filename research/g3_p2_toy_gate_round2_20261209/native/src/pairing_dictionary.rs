@@ -846,6 +846,63 @@ mod tests {
             .count();
         println!("w_i in the prime field F_47: {in_f47}/6 (rest only in F_47^7)");
     }
+
+    /// Fallback discriminator for the compatible pairing (Donagi-Livne Thm 5 +
+    /// Torelli): the compatible pairing's C' is isomorphic to X over F_47, the
+    /// other 14 are not. Build each C' (the quartic-in-Z trigonal output over
+    /// the tower, from the quadric ruling + trigonal construction) and report
+    /// the field-of-definition profile plus the naive affine F_47 point count.
+    /// A pairing whose C' equation is already F_47-rational can be counted
+    /// against the frozen #X(F_47^k) = [41, 2267, 103469] / #Jac = 90523
+    /// directly; one confined to F_47^7 \ F_47 needs the Hilbert-90 descent
+    /// (model.rs::descend) first. This locates the candidate.
+    #[test]
+    #[ignore]
+    fn compatible_pairing_fallback_diagnostic() {
+        use crate::routeb_canonical::{
+            canonical_construct, rulings_construct, trigonal_construct,
+            trigonal_subfield_profile, TrigonalModel,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        // Naive affine F_47 count of the quartic-in-Z equation: for each t in
+        // F_47, count the Z in F_47 with equation(t, Z) = 0 (evaluated in the
+        // tower). Ignores points at infinity and singular fibres.
+        let naive_f47 = |model: &TrigonalModel| -> u64 {
+            let mut total = 0u64;
+            for tv in 0..47u64 {
+                let tval = t.from_u64(tv);
+                let coeffs: Vec<El> = model
+                    .equation
+                    .iter()
+                    .map(|c| crate::poly::poly_eval(t, c, &tval))
+                    .collect();
+                for zv in 0..47u64 {
+                    let zval = t.from_u64(zv);
+                    let mut val = t.zero();
+                    for c in coeffs.iter().rev() {
+                        val = t.add(&t.mul(&val, &zval), c);
+                    }
+                    if t.is_zero(&val) {
+                        total += 1;
+                    }
+                }
+            }
+            total
+        };
+        for (index, pairing) in pairings6().into_iter().enumerate() {
+            let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+            let rulings = rulings_construct(t, &model, &ctx.points);
+            let trigonal = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+            let (f47, f47_7, total) = trigonal_subfield_profile(t, &trigonal);
+            let count = naive_f47(&trigonal);
+            println!(
+                "pairing {index:2}: {pairing:?}, C' coeffs in F_47 {f47}/{total}, \
+                 in F_47^7 {f47_7}/{total}, naive #C'(F_47)={count}"
+            );
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
