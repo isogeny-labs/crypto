@@ -307,6 +307,172 @@ mod tests {
     use super::*;
     use crate::kernel::lagrangians_containing;
 
+    /// C' section-invariant re-derivation (DL Sec.6 Thm 5). The committed
+    /// quartic (Z^2-S2)^2-4S3(S1+2Z) has the FORM of the C' equation
+    /// Z^4-2 sigma_2 Z^2-8 sigma_3 Z+(sigma_2^2-4 sigma_1 sigma_3) with
+    /// sigma_i = e_i of the section discriminants D_i, and
+    /// trigonal_check_fibre_roots confirms s_i = e_i(D). Yet the genus-puzzle
+    /// resolution (14a95e1cfa) found this quartic irreducible with 60 branch
+    /// values -> genus >= 27, NOT 3. This test resolves the contradiction by
+    /// recomputing, at SPLIT ruling fibres, the section discriminants
+    /// D_i = section_constant(u_i)+2*section_linear(u_i)*z_i directly (z_i =
+    /// -z_numerator(u_i)/z_denominator(u_i), the ruling-fibre z-coordinate),
+    /// forming the C' quartic from sigma_i = e_i(D), and comparing with the
+    /// committed quartic and its genus. It also reports the ruling-fibre cubic
+    /// root count, to test whether the code's ruling fibre is the DL g'nu'
+    /// ruling fibre (3 points of nu T' over t).
+    #[test]
+    #[ignore]
+    fn cprime_section_invariant_recon() {
+        use crate::fp7::staged_frobenius_gcd_degrees;
+        use crate::poly::{poly_eval, poly_mul, trim};
+        use crate::routeb::linear_roots_fp7;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, squarefree_decomposition,
+            trigonal_construct, trigonal_true_discriminant,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+
+        // Factor-degree multiset of the radical of f over F_{47^7}.
+        let fp7_degrees = |f: &[El]| -> Vec<usize> {
+            let decomp = squarefree_decomposition(t, f);
+            let mut radical = vec![t.one()];
+            for a in &decomp {
+                radical = poly_mul(t, &radical, a);
+            }
+            let [n1, n12, n123, n1234] = staged_frobenius_gcd_degrees(t, &radical);
+            let nq = (n12 - n1) / 2;
+            let nc = (n123 - n1) / 3;
+            let n4 = (n1234 - n12) / 4;
+            let mut degs = vec![1usize; n1];
+            degs.extend(std::iter::repeat(2).take(nq));
+            degs.extend(std::iter::repeat(3).take(nc));
+            degs.extend(std::iter::repeat(4).take(n4));
+            let leftover = radical.len() - 1 - n1234;
+            if leftover > 0 {
+                degs.push(leftover);
+            }
+            degs
+        };
+
+        for index in [5usize, 7, 9, 11, 12, 13] {
+            let pairing = pairings6()[index];
+            let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+            let rulings = rulings_construct(t, &model, &ctx.points);
+            let ruling = &rulings[0];
+            let trig = trigonal_construct(t, &ctx.b, &model, ruling);
+            let eq = &trig.equation;
+
+            // Scan t0 in F_47 for split ruling fibres (3 F_{47^7}-rational
+            // roots of the ruling-fibre cubic), and at each such t0 compute the
+            // section discriminants D_i and the C' quartic from them.
+            let mut split_fibres = 0usize;
+            let mut cprime_matches_committed = 0usize;
+            let mut cprime_genus_degs: Vec<Vec<usize>> = Vec::new();
+            for n in 0..crate::tower::P {
+                let tv = t.from_u64(n);
+                // Ruling-fibre cubic at t0 (coefficients in u).
+                let cubic: Vec<El> = trig
+                    .fibre
+                    .iter()
+                    .map(|c| poly_eval(t, c, &tv))
+                    .collect();
+                if cubic.len() == 1 && t.is_zero(&cubic[0]) {
+                    continue;
+                }
+                let roots = linear_roots_fp7(t, &cubic);
+                if roots.len() != 3 {
+                    continue;
+                }
+                split_fibres += 1;
+                // Section discriminants D_i at the ruling-fibre points.
+                let za: Vec<El> = trig
+                    .z_numerator
+                    .iter()
+                    .map(|c| poly_eval(t, c, &tv))
+                    .collect();
+                let zb: Vec<El> = trig
+                    .z_denominator
+                    .iter()
+                    .map(|c| poly_eval(t, c, &tv))
+                    .collect();
+                let mut deltas = Vec::new();
+                for u in &roots {
+                    let denominator = poly_eval(t, &zb, u);
+                    if t.is_zero(&denominator) {
+                        deltas.clear();
+                        break;
+                    }
+                    let z = t.neg(&t.mul(&poly_eval(t, &za, u), &t.inv(&denominator)));
+                    // Verify the ruling-fibre point lies on nu T': z^2 = B(u).
+                    if t.mul(&z, &z) != poly_eval(t, &ctx.b.quotient_branch, u) {
+                        deltas.clear();
+                        break;
+                    }
+                    let delta = t.add(
+                        &poly_eval(t, &ctx.b.section_constant, u),
+                        &t.mul(
+                            &t.from_u64(2),
+                            &t.mul(&poly_eval(t, &ctx.b.section_linear, u), &z),
+                        ),
+                    );
+                    deltas.push(delta);
+                }
+                if deltas.len() != 3 {
+                    continue;
+                }
+                // sigma_i = e_i(D); C' quartic Z^4-2 s2 Z^2-8 s3 Z+(s2^2-4 s1 s3).
+                let s1 = t.add(
+                    &t.add(&deltas[0], &deltas[1]),
+                    &deltas[2],
+                );
+                let s2 = t.add(
+                    &t.mul(&deltas[0], &deltas[1]),
+                    &t.add(
+                        &t.mul(&deltas[0], &deltas[2]),
+                        &t.mul(&deltas[1], &deltas[2]),
+                    ),
+                );
+                let s3 = t.mul(&deltas[0], &t.mul(&deltas[1], &deltas[2]));
+                // Committed quartic coefficients at t0 (c0..c4).
+                let committed: Vec<El> = eq.iter().map(|c| poly_eval(t, c, &tv)).collect();
+                // C' quartic coefficients: [c0', c1', c2', 0, 1] with
+                // c0' = s2^2-4 s1 s3, c1' = -8 s3, c2' = -2 s2, c3' = 0, c4' = 1.
+                let c0p = t.sub(
+                    &t.mul(&s2, &s2),
+                    &t.mul(&t.from_u64(4), &t.mul(&s1, &s3)),
+                );
+                let c1p = t.neg(&t.mul(&t.from_u64(8), &s3));
+                let c2p = t.neg(&t.mul(&t.from_u64(2), &s2));
+                // The committed quartic is cleared (scaled by common=eq[4]);
+                // the C' quartic from D_i is monic in Z. They should be the
+                // same projective quartic, so committed[i] = committed[4]*c_i.
+                let cprime = [c0p, c1p, c2p, t.zero(), t.one()];
+                let match_q = !t.is_zero(&committed[4])
+                    && (0..5).all(|i| committed[i] == t.mul(&committed[4], &cprime[i]));
+                if match_q {
+                    cprime_matches_committed += 1;
+                }
+                // Genus of the C' quartic via the true-branch discriminant.
+                let td = trigonal_true_discriminant(t, &trig);
+                let degs = fp7_degrees(&td.num);
+                cprime_genus_degs.push(degs);
+            }
+
+            println!("pairing {index:2}: {pairing:?}");
+            println!(
+                "  split ruling fibres over F_47: {split_fibres}/47; \
+                 C'-quartic (from D_i) matches committed quartic: \
+                 {cprime_matches_committed}/{split_fibres}"
+            );
+            if let Some(first) = cprime_genus_degs.first() {
+                println!("  C'-quartic true-branch radical degrees (first split fibre): {first:?}");
+            }
+        }
+    }
+
     /// Diagnostic: for each nonzero element alpha of K, try to build the
     /// g^1_4 f_u (generic_fx_construct). Reports which alpha give a valid
     /// construction, so the dictionary can be run with an alpha in K. This is
