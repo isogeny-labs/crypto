@@ -1225,11 +1225,12 @@ fn mod_square(value: &BigUint, p: &BigUint) -> BigUint {
 }
 
 fn hasse_upper_bound(prime: u32) -> u32 {
-    let mut square_root_ceiling = 0u32;
-    while square_root_ceiling * square_root_ceiling < prime {
-        square_root_ceiling += 1;
+    let radicand = 4 * prime;
+    let mut square_root_floor = 0u32;
+    while (square_root_floor + 1) * (square_root_floor + 1) <= radicand {
+        square_root_floor += 1;
     }
-    prime + 1 + 2 * square_root_ceiling
+    prime + 1 + square_root_floor
 }
 
 #[cfg(test)]
@@ -1400,6 +1401,15 @@ mod tests {
             Err(PrimeGenus3TransferError::DeclaredSubgroupOrderNotExact {
                 declared: b(9),
                 actual: b(3),
+            })
+        );
+        assert_eq!(hasse_upper_bound(5), 10);
+        assert_eq!(hasse_upper_bound(257), 290);
+        assert_eq!(
+            cover.generated_subgroup_transfer_certificate(&generator, &b(11)),
+            Err(PrimeGenus3TransferError::DeclaredSubgroupOrderOutOfRange {
+                maximum_inclusive: 10,
+                actual: b(11),
             })
         );
     }
