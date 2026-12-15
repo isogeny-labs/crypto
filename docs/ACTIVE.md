@@ -60,7 +60,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 
-- [ ] Implement the WS2-D23 prime genus-3 rational-cover transfer core: typed pullback, bounded closed-point pushforward, deck action, composition certificates, and an independent F5 oracle; no solver or advantage claim (Codex, started 2026-12-15, branch `codex/ws2-d23-rational-genus3-transfer-20261215`). [pcc:unverified]
+- [ ] Implement the WS2-D23 prime genus-3 rational-cover transfer core: typed pullback, bounded closed-point pushforward, deck action, composition certificates, and an independent F5 oracle; no solver or advantage claim (Codex, started 2026-12-15, branch `codex/ws2-d23-rational-genus3-transfer-20261215`, PR #8340). [pcc:unverified]
 - [x] Relocate prime-field certificate replay studies (#133-#187) from `isogeny-labs/isogeny-labs` website repo into `research/prime_field_certificate_replay_20261211/` (OpenCode, started and completed 2026-12-14, branch opencode/relocate-cert-replay-20261214; 63 files preserved verbatim as historical Python/C evidence) [pcc:unverified]
 - [x] Guard artifact control files against symbolic links before push side effects (Codex, started and completed 2026-12-13, branch codex/crypto-artifact-symlink-guard-20261213, PR #8057)
 - [x] Pin artifact-autofix trusted tool checkout to the workflow revision and document the blocked pull_request_target policy (Codex, started and completed 2026-12-13, branch codex/crypto-artifact-autofix-trust-20261213, PR #8044; hosted replay awaits owner Actions event-policy change)
