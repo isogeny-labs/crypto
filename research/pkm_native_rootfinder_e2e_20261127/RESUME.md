@@ -16,7 +16,11 @@ six measured rounds. Source/spec publication was
 21268755fa5c7b96895023b4db1420ac232766d0. There is no frozen canonical protocol
 and no experiment may launch from these draft inputs.
 
-## State
+## December 15 local results
+
+The [local report](local-20261215/README.md) includes the full three-curve panel, 1,152 measured calls and 192 warmups. All 1,152 measured calls replayed successfully. Timing is descriptive at L0. The user authorized local execution and waived the checkpoint and deadline for this preliminary run. The formal cloud study remains pending. Preserve the local sessions and use the original protocol for any later qualification. [pcc:unverified]
+
+## December 9 preparation history
 No benchmark launched and no performance data collected. Current registry
 entries contain all three native constructors and ICV1/EC1 representations;
 preparation-20261209/registered-curves.json retains the readback. Historical
@@ -59,7 +63,7 @@ Pass the S3 checkpoint with hash readback, build/publish the admitted image,
 execute the unchanged panel once, and retain full native replay and reports.
 Do not infer execution authority from a metadata merge or expired deadline.
 
-## Runs in flight
+## December 9 run status
 No experiment or cloud build. Local helper checks completed. The static gate
 is taskq/deploy/eks-karpenter/mcp/target/x86_64-unknown-linux-musl/release/isolab-ecbench-spec-gate;
 its hash is in the continuation receipt. It only checks metadata and cannot
