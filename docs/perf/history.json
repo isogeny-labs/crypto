@@ -6120,15 +6120,33 @@
     "relation": 1.0800149100230974,
     "sat": 0.6953774403547489
    }
+  },
+  {
+   "rev": "8633cfa893b560336893adc715404b3df0a61c47",
+   "committed_at": "2026-12-14T20:38:46-08:00",
+   "subject": "Merge pull request #8336 from isogeny-labs/codex/curve-transfer-successor-plan-20261213",
+   "overall": 1.3153752051821774,
+   "areas": {
+    "bool_gb": 1.0639274277078963,
+    "dlp": 1.0278893137340623,
+    "ecbench": 1.863180848497523,
+    "field_ec": 3.7972636569354883,
+    "fp_gb": 1.6076597085661652,
+    "gf2_la": 1.219763793455643,
+    "ic_factor_base": 0.9708966912979831,
+    "pdp": 1.0345255191079052,
+    "relation": 1.0800181886228262,
+    "sat": 0.6953774403547489
+   }
   }
  ],
  "kernels": {
   "bool_gb/crossbred_m2_n23": {
    "area": "bool_gb",
-   "latest_ir": 697187036,
-   "latest_wall_ns": 67541675,
+   "latest_ir": 697203665,
+   "latest_wall_ns": 59386109,
    "factor_base": null,
-   "index": 0.9789162545472223,
+   "index": 0.9788929064221134,
    "series_ir": [
     682487722,
     683319846,
@@ -6469,16 +6487,17 @@
     698739283,
     697204093,
     697185796,
-    697187036
+    697187036,
+    697203665
    ],
    "rebased_at": []
   },
   "bool_gb/f4_basis_m2_n17": {
    "area": "bool_gb",
-   "latest_ir": 979494166,
-   "latest_wall_ns": 73181551,
+   "latest_ir": 979494152,
+   "latest_wall_ns": 59221804,
    "factor_base": null,
-   "index": 0.9590486853999775,
+   "index": 0.9590486991077486,
    "series_ir": [
     1501484897,
     1501358353,
@@ -6819,7 +6838,8 @@
     981432324,
     979494138,
     979494206,
-    979494166
+    979494166,
+    979494152
    ],
    "rebased_at": [
     "a6223dac3a5eb6840e517a7e5176a05f39611217"
@@ -6827,10 +6847,10 @@
   },
   "bool_gb/f4_basis_random_n18": {
    "area": "bool_gb",
-   "latest_ir": 527196678,
-   "latest_wall_ns": 38556334,
+   "latest_ir": 527196664,
+   "latest_wall_ns": 33069119,
    "factor_base": null,
-   "index": 0.9552872522103497,
+   "index": 0.9552872775785329,
    "series_ir": [
     1570893133,
     1570541776,
@@ -7171,7 +7191,8 @@
     528257448,
     527196692,
     527196678,
-    527196678
+    527196678,
+    527196664
    ],
    "rebased_at": [
     "a6223dac3a5eb6840e517a7e5176a05f39611217"
@@ -7180,7 +7201,7 @@
   "bool_gb/fes_gray_m2_n23": {
    "area": "bool_gb",
    "latest_ir": 321420764,
-   "latest_wall_ns": 19972252,
+   "latest_wall_ns": 14754244,
    "factor_base": null,
    "index": 1.000008107752491,
    "series_ir": [
@@ -7523,6 +7544,7 @@
     321420764,
     321420764,
     321420764,
+    321420764,
     321420764
    ],
    "rebased_at": []
@@ -7530,7 +7552,7 @@
   "bool_gb/fes_gray_random_n28": {
    "area": "bool_gb",
    "latest_ir": 2567071323,
-   "latest_wall_ns": 159232585,
+   "latest_wall_ns": 116484372,
    "factor_base": null,
    "index": 1.00000012153928,
    "series_ir": [
@@ -7873,6 +7895,7 @@
     2567071323,
     2567071323,
     2567071323,
+    2567071323,
     2567071323
    ],
    "rebased_at": []
@@ -7880,7 +7903,7 @@
   "bool_gb/fes_moebius_random_n22": {
    "area": "bool_gb",
    "latest_ir": 165711340,
-   "latest_wall_ns": 29936060,
+   "latest_wall_ns": 29483680,
    "factor_base": null,
    "index": 0.9742654184076965,
    "series_ir": [
@@ -8223,6 +8246,7 @@
     165711340,
     165711340,
     165711340,
+    165711340,
     165711340
    ],
    "rebased_at": []
@@ -8230,7 +8254,7 @@
   "bool_gb/fes_monica_random_n25": {
    "area": "bool_gb",
    "latest_ir": 501558709,
-   "latest_wall_ns": 108277439,
+   "latest_wall_ns": 104711012,
    "factor_base": null,
    "index": 0.9506739539039715,
    "series_ir": [
@@ -8573,6 +8597,7 @@
     501558728,
     501558709,
     501558709,
+    501558709,
     501558709
    ],
    "rebased_at": []
@@ -8580,7 +8605,7 @@
   "bool_gb/fes_wide_random_n30": {
    "area": "bool_gb",
    "latest_ir": 2051473808,
-   "latest_wall_ns": 249510677,
+   "latest_wall_ns": 197630346,
    "factor_base": null,
    "index": 1.0000182346953947,
    "series_ir": [
@@ -8923,6 +8948,7 @@
     2051473807,
     2051473808,
     2051473808,
+    2051473808,
     2051473808
    ],
    "rebased_at": []
@@ -8930,7 +8956,7 @@
   "bool_gb/matrix_f4_deg3_m3_n23": {
    "area": "bool_gb",
    "latest_ir": 187017612,
-   "latest_wall_ns": 18528655,
+   "latest_wall_ns": 13949519,
    "factor_base": null,
    "index": 1.5349751712154274,
    "series_ir": [
@@ -9273,6 +9299,7 @@
     187015665,
     187017612,
     187017612,
+    187017612,
     187017612
    ],
    "rebased_at": []
@@ -9280,7 +9307,7 @@
   "bool_gb/matrix_f4_deg4_m2_n23": {
    "area": "bool_gb",
    "latest_ir": 652431445,
-   "latest_wall_ns": 71958341,
+   "latest_wall_ns": 52829651,
    "factor_base": null,
    "index": 1.3191177335114508,
    "series_ir": [
@@ -9623,6 +9650,7 @@
     652424587,
     652431445,
     652431445,
+    652431445,
     652431445
    ],
    "rebased_at": []
@@ -9630,7 +9658,7 @@
   "bool_gb/matrix_f4_deg4_m3_n15": {
    "area": "bool_gb",
    "latest_ir": 758054511,
-   "latest_wall_ns": 75769786,
+   "latest_wall_ns": 59912371,
    "factor_base": null,
    "index": 1.256456801165319,
    "series_ir": [
@@ -9973,6 +10001,7 @@
     758044985,
     758054511,
     758054511,
+    758054511,
     758054511
    ],
    "rebased_at": []
@@ -9980,7 +10009,7 @@
   "bool_gb/matrix_f5_deg4_m2_n23": {
    "area": "bool_gb",
    "latest_ir": 696827109,
-   "latest_wall_ns": 77443476,
+   "latest_wall_ns": 58767864,
    "factor_base": null,
    "index": 1.1006180142741826,
    "series_ir": [
@@ -10323,6 +10352,7 @@
     696818876,
     696827109,
     696827109,
+    696827109,
     696827109
    ],
    "rebased_at": []
@@ -10330,7 +10360,7 @@
   "bool_gb/solve_inherited_m2_n23": {
    "area": "bool_gb",
    "latest_ir": 1746782714,
-   "latest_wall_ns": 136152604,
+   "latest_wall_ns": 98697731,
    "factor_base": null,
    "index": 0.8839454342546177,
    "series_ir": [
@@ -10673,6 +10703,7 @@
     1746783258,
     1746782714,
     1746782714,
+    1746782714,
     1746782714
    ],
    "rebased_at": [
@@ -10682,7 +10713,7 @@
   "bool_gb/solve_inherited_m3_n15": {
    "area": "bool_gb",
    "latest_ir": 393295775,
-   "latest_wall_ns": 38086559,
+   "latest_wall_ns": 30087065,
    "factor_base": null,
    "index": 0.9975147378571341,
    "series_ir": [
@@ -11025,6 +11056,7 @@
     393296197,
     393295775,
     393295775,
+    393295775,
     393295775
    ],
    "rebased_at": [
@@ -11034,7 +11066,7 @@
   "bool_gb/solve_matrixf4_m2_n17": {
    "area": "bool_gb",
    "latest_ir": 1530975638,
-   "latest_wall_ns": 124371853,
+   "latest_wall_ns": 100325914,
    "factor_base": null,
    "index": 1.2612801615331763,
    "series_ir": [
@@ -11377,6 +11409,7 @@
     1531001930,
     1530975638,
     1530975638,
+    1530975638,
     1530975638
    ],
    "rebased_at": []
@@ -11384,7 +11417,7 @@
   "bool_gb/solve_matrixf5_m2_n17": {
    "area": "bool_gb",
    "latest_ir": 1552273239,
-   "latest_wall_ns": 126168654,
+   "latest_wall_ns": 102700041,
    "factor_base": null,
    "index": 1.2582249973324455,
    "series_ir": [
@@ -11727,16 +11760,17 @@
     1552255328,
     1552273239,
     1552273239,
+    1552273239,
     1552273239
    ],
    "rebased_at": []
   },
   "bool_gb/wide_found_m5_n15": {
    "area": "bool_gb",
-   "latest_ir": 1966090451,
-   "latest_wall_ns": 202222979,
+   "latest_ir": 1966098314,
+   "latest_wall_ns": 163068222,
    "factor_base": null,
-   "index": 1.005470664380944,
+   "index": 1.005466643210803,
    "series_ir": [
     1976846272,
     1977874338,
@@ -12077,16 +12111,17 @@
     1966145454,
     1966089641,
     1966086347,
-    1966090451
+    1966090451,
+    1966098314
    ],
    "rebased_at": []
   },
   "bool_gb/wide_mixed_m4_n15": {
    "area": "bool_gb",
-   "latest_ir": 2375248731,
-   "latest_wall_ns": 242201635,
+   "latest_ir": 2375249585,
+   "latest_wall_ns": 192300554,
    "factor_base": null,
-   "index": 1.0030913225651572,
+   "index": 1.0030909619125357,
    "series_ir": [
     2382591391,
     2383293851,
@@ -12427,16 +12462,17 @@
     2375289390,
     2375253764,
     2375253238,
-    2375248731
+    2375248731,
+    2375249585
    ],
    "rebased_at": []
   },
   "bool_gb/wide_refute_m3_n31": {
    "area": "bool_gb",
-   "latest_ir": 879076657,
-   "latest_wall_ns": 77166784,
+   "latest_ir": 879076733,
+   "latest_wall_ns": 61751239,
    "factor_base": null,
-   "index": 0.9887948418132112,
+   "index": 0.9887947563276043,
    "series_ir": [
     869226464,
     868550987,
@@ -12777,14 +12813,15 @@
     879102193,
     879076511,
     879076625,
-    879076657
+    879076657,
+    879076733
    ],
    "rebased_at": []
   },
   "dlp/aut_folded_rho_j0_p25": {
    "area": "dlp",
    "latest_ir": 40385030,
-   "latest_wall_ns": 4404989,
+   "latest_wall_ns": 3780002,
    "factor_base": null,
    "index": 1.0003298004235734,
    "series_ir": [
@@ -13127,6 +13164,7 @@
     40490798,
     40385030,
     40385030,
+    40385030,
     40385030
    ],
    "rebased_at": []
@@ -13134,7 +13172,7 @@
   "dlp/bsgs_fast_toy40_w1_x4": {
    "area": "dlp",
    "latest_ir": 718622947,
-   "latest_wall_ns": 105032364,
+   "latest_wall_ns": 96605439,
    "factor_base": null,
    "index": 0.912226041120282,
    "series_ir": [
@@ -13477,6 +13515,7 @@
     718622947,
     718622947,
     718622947,
+    718622947,
     718622947
    ],
    "rebased_at": []
@@ -13484,7 +13523,7 @@
   "dlp/bsgs_fast_toy40_w4_interval38_x8": {
    "area": "dlp",
    "latest_ir": 1021022445,
-   "latest_wall_ns": 159269984,
+   "latest_wall_ns": 144476373,
    "factor_base": null,
    "index": 0.9363222695853675,
    "series_ir": [
@@ -13827,6 +13866,7 @@
     1021022355,
     1021022445,
     1021022445,
+    1021022445,
     1021022445
    ],
    "rebased_at": []
@@ -13834,7 +13874,7 @@
   "dlp/collab_walkers_demo32_x8": {
    "area": "dlp",
    "latest_ir": 5264249,
-   "latest_wall_ns": 482835,
+   "latest_wall_ns": 428080,
    "factor_base": null,
    "index": 0.9752513930860939,
    "series_ir": [
@@ -14177,6 +14217,7 @@
     5264249,
     5264249,
     5264249,
+    5264249,
     5264249
    ],
    "rebased_at": [
@@ -14185,10 +14226,10 @@
   },
   "dlp/ecc2k130_certify_m131_len12": {
    "area": "dlp",
-   "latest_ir": 25238115,
-   "latest_wall_ns": 1974273,
+   "latest_ir": 25236910,
+   "latest_wall_ns": 1414066,
    "factor_base": null,
-   "index": 1.0001306357467656,
+   "index": 1.00017838950965,
    "series_ir": [
     25241412,
     25241711,
@@ -14529,16 +14570,17 @@
     25237479,
     25237248,
     25237055,
-    25238115
+    25238115,
+    25236910
    ],
    "rebased_at": []
   },
   "dlp/gaudry_schost_negation_demo32": {
    "area": "dlp",
-   "latest_ir": 137237110,
-   "latest_wall_ns": 14394242,
+   "latest_ir": 137237341,
+   "latest_wall_ns": 12229290,
    "factor_base": null,
-   "index": 0.9708725212881569,
+   "index": 0.9708708871006189,
    "series_ir": [
     133239739,
     133643871,
@@ -14879,16 +14921,17 @@
     137118614,
     137237229,
     137237542,
-    137237110
+    137237110,
+    137237341
    ],
    "rebased_at": []
   },
   "dlp/koblitz_signed_rho_k0_n41": {
    "area": "dlp",
-   "latest_ir": 139681179,
-   "latest_wall_ns": 23966340,
+   "latest_ir": 139681220,
+   "latest_wall_ns": 23593110,
    "factor_base": null,
-   "index": 1.6373571059276355,
+   "index": 1.6373566253215714,
    "series_ir": [
     228707971,
     228708334,
@@ -15229,16 +15272,17 @@
     139515609,
     139681294,
     139681184,
-    139681179
+    139681179,
+    139681220
    ],
    "rebased_at": []
   },
   "dlp/pohlig_hellman_smooth47": {
    "area": "dlp",
-   "latest_ir": 621828,
-   "latest_wall_ns": 65578,
+   "latest_ir": 621879,
+   "latest_wall_ns": 57737,
    "factor_base": null,
-   "index": 0.9880308122043093,
+   "index": 0.9879497842689353,
    "series_ir": [
     1713496,
     1716728,
@@ -15579,7 +15623,8 @@
     621434,
     621741,
     621679,
-    621828
+    621828,
+    621879
    ],
    "rebased_at": [
     "f8501268305c0c84d0e077a4ab9054c07ff74540"
@@ -15587,10 +15632,10 @@
   },
   "dlp/rho_dp_zp_multi_q34_x3": {
    "area": "dlp",
-   "latest_ir": 35413619,
-   "latest_wall_ns": 3064087,
+   "latest_ir": 35416158,
+   "latest_wall_ns": 2110293,
    "factor_base": null,
-   "index": 1.026697384415869,
+   "index": 1.0266237800271878,
    "series_ir": [
     36359070,
     36346256,
@@ -15931,16 +15976,17 @@
     34983229,
     35414727,
     35416022,
-    35413619
+    35413619,
+    35416158
    ],
    "rebased_at": []
   },
   "dlp/rho_dp_zp_wide_q30": {
    "area": "dlp",
-   "latest_ir": 199830722,
-   "latest_wall_ns": 13177858,
+   "latest_ir": 199837223,
+   "latest_wall_ns": 10224109,
    "factor_base": null,
-   "index": 1.015352344070497,
+   "index": 1.0153193131591898,
    "series_ir": [
     null,
     null,
@@ -16281,14 +16327,15 @@
     199879131,
     199836944,
     199841351,
-    199830722
+    199830722,
+    199837223
    ],
    "rebased_at": []
   },
   "dlp/rho_floyd_zp_q36": {
    "area": "dlp",
    "latest_ir": 109715969,
-   "latest_wall_ns": 7872360,
+   "latest_wall_ns": 5134978,
    "factor_base": null,
    "index": 1.0040744479046635,
    "series_ir": [
@@ -16631,6 +16678,7 @@
     108820783,
     109715969,
     109715969,
+    109715969,
     109715969
    ],
    "rebased_at": []
@@ -16638,7 +16686,7 @@
   "dlp/rho_floyd_zp_wide_q30": {
    "area": "dlp",
    "latest_ir": 335232376,
-   "latest_wall_ns": 22677509,
+   "latest_wall_ns": 16450430,
    "factor_base": null,
    "index": 1.0154805930797082,
    "series_ir": [
@@ -16981,6 +17029,7 @@
     335402110,
     335232376,
     335232376,
+    335232376,
     335232376
    ],
    "rebased_at": []
@@ -16988,7 +17037,7 @@
   "ecbench/rho_negation_prime26_p42652151": {
    "area": "ecbench",
    "latest_ir": 993208,
-   "latest_wall_ns": 3013162,
+   "latest_wall_ns": 2897066,
    "factor_base": null,
    "index": 3.428665624665562,
    "series_ir": [
@@ -17331,6 +17380,7 @@
     993048,
     993181,
     993208,
+    993208,
     993208
    ],
    "rebased_at": [
@@ -17340,7 +17390,7 @@
   "ecbench/rho_signed_frobenius_k0n41": {
    "area": "ecbench",
    "latest_ir": 108055089,
-   "latest_wall_ns": 19209769,
+   "latest_wall_ns": 17188557,
    "factor_base": null,
    "index": 1.0124763550095555,
    "series_ir": [
@@ -17683,6 +17733,7 @@
     108056411,
     108056353,
     108055089,
+    108055089,
     108055089
    ],
    "rebased_at": [
@@ -17692,7 +17743,7 @@
   "field_ec/binary_scalar_mul_sect163k1_x8": {
    "area": "field_ec",
    "latest_ir": 9332757,
-   "latest_wall_ns": 726940,
+   "latest_wall_ns": 473579,
    "factor_base": null,
    "index": 18.65531900166264,
    "series_ir": [
@@ -18035,6 +18086,7 @@
     9332757,
     9332757,
     9332757,
+    9332757,
     9332757
    ],
    "rebased_at": []
@@ -18042,7 +18094,7 @@
   "field_ec/binary_scalar_mul_sect233k1_x4": {
    "area": "field_ec",
    "latest_ir": 7484681,
-   "latest_wall_ns": 486710,
+   "latest_wall_ns": 317993,
    "factor_base": null,
    "index": 24.094683260382112,
    "series_ir": [
@@ -18385,6 +18437,7 @@
     7484681,
     7484681,
     7484681,
+    7484681,
     7484681
    ],
    "rebased_at": []
@@ -18392,7 +18445,7 @@
   "field_ec/ct_scalar_mul_p256_x16": {
    "area": "field_ec",
    "latest_ir": 44423835,
-   "latest_wall_ns": 3551880,
+   "latest_wall_ns": 2824869,
    "factor_base": null,
    "index": 2.328258490065071,
    "series_ir": [
@@ -18735,6 +18788,7 @@
     49085083,
     44423835,
     44423835,
+    44423835,
     44423835
    ],
    "rebased_at": []
@@ -18742,7 +18796,7 @@
   "field_ec/ct_scalar_mul_secp256k1_x16": {
    "area": "field_ec",
    "latest_ir": 26762315,
-   "latest_wall_ns": 2457658,
+   "latest_wall_ns": 1764899,
    "factor_base": null,
    "index": 2.632410051223149,
    "series_ir": [
@@ -19085,6 +19139,7 @@
     30247739,
     26762315,
     26762315,
+    26762315,
     26762315
    ],
    "rebased_at": []
@@ -19092,7 +19147,7 @@
   "field_ec/ecdsa_verify_p256_x4": {
    "area": "field_ec",
    "latest_ir": 12246144,
-   "latest_wall_ns": 994752,
+   "latest_wall_ns": 760845,
    "factor_base": null,
    "index": 44.57371642861618,
    "series_ir": [
@@ -19435,6 +19490,7 @@
     13256750,
     12246144,
     12246144,
+    12246144,
     12246144
    ],
    "rebased_at": []
@@ -19442,7 +19498,7 @@
   "field_ec/ecdsa_verify_secp256k1_x4": {
    "area": "field_ec",
    "latest_ir": 8409023,
-   "latest_wall_ns": 729074,
+   "latest_wall_ns": 572489,
    "factor_base": null,
    "index": 64.24160214569514,
    "series_ir": [
@@ -19785,6 +19841,7 @@
     8868648,
     8409023,
     8409023,
+    8409023,
     8409023
    ],
    "rebased_at": []
@@ -19792,7 +19849,7 @@
   "field_ec/f2m_inv_m163_2k": {
    "area": "field_ec",
    "latest_ir": 182290495,
-   "latest_wall_ns": 14093783,
+   "latest_wall_ns": 10502587,
    "factor_base": null,
    "index": 1.0520462572664584,
    "series_ir": [
@@ -20135,6 +20192,7 @@
     182290495,
     182290495,
     182290495,
+    182290495,
     182290495
    ],
    "rebased_at": []
@@ -20142,7 +20200,7 @@
   "field_ec/f2m_mul_sqr_m131_64k": {
    "area": "field_ec",
    "latest_ir": 82698581,
-   "latest_wall_ns": 6077343,
+   "latest_wall_ns": 3733823,
    "factor_base": null,
    "index": 1.1374579812923262,
    "series_ir": [
@@ -20485,6 +20543,7 @@
     82698581,
     82698581,
     82698581,
+    82698581,
     82698581
    ],
    "rebased_at": []
@@ -20492,7 +20551,7 @@
   "field_ec/f2m_mul_sqr_m163_64k": {
    "area": "field_ec",
    "latest_ir": 87146257,
-   "latest_wall_ns": 6574459,
+   "latest_wall_ns": 3885402,
    "factor_base": null,
    "index": 1.1274403787646332,
    "series_ir": [
@@ -20835,6 +20894,7 @@
     87146257,
     87146257,
     87146257,
+    87146257,
     87146257
    ],
    "rebased_at": []
@@ -20842,7 +20902,7 @@
   "field_ec/f2m_mul_sqr_m233_64k": {
    "area": "field_ec",
    "latest_ir": 113722707,
-   "latest_wall_ns": 7384193,
+   "latest_wall_ns": 4570862,
    "factor_base": null,
    "index": 1.0230475255922284,
    "series_ir": [
@@ -21185,6 +21245,7 @@
     113722707,
     113722707,
     113722707,
+    113722707,
     113722707
    ],
    "rebased_at": []
@@ -21192,10 +21253,11 @@
   "field_ec/fastfield_p61_inv": {
    "area": "field_ec",
    "latest_ir": 32546917,
-   "latest_wall_ns": 5453052,
+   "latest_wall_ns": 4838105,
    "factor_base": null,
    "index": 1.0,
    "series_ir": [
+    32546917,
     32546917,
     32546917,
     32546917,
@@ -21542,7 +21604,7 @@
   "field_ec/frobenius_canon_n53_bulk_256k": {
    "area": "field_ec",
    "latest_ir": 71238502,
-   "latest_wall_ns": 3448426,
+   "latest_wall_ns": 2506110,
    "factor_base": null,
    "index": 1.2922843464619733,
    "series_ir": [
@@ -21885,6 +21947,7 @@
     71238502,
     71238502,
     71238502,
+    71238502,
     71238502
    ],
    "rebased_at": []
@@ -21892,7 +21955,7 @@
   "field_ec/frobenius_canon_n53_shift_256k": {
    "area": "field_ec",
    "latest_ir": 66845154,
-   "latest_wall_ns": 6043302,
+   "latest_wall_ns": 4905268,
    "factor_base": null,
    "index": 1.036095526087052,
    "series_ir": [
@@ -22235,6 +22298,7 @@
     66845154,
     66845154,
     66845154,
+    66845154,
     66845154
    ],
    "rebased_at": []
@@ -22242,7 +22306,7 @@
   "field_ec/gf2_n53_batch_inv_4x64k": {
    "area": "field_ec",
    "latest_ir": 18717480,
-   "latest_wall_ns": 3657450,
+   "latest_wall_ns": 3127799,
    "factor_base": null,
    "index": 1.3385994268459218,
    "series_ir": [
@@ -22585,6 +22649,7 @@
     18717480,
     18717480,
     18717480,
+    18717480,
     18717480
    ],
    "rebased_at": []
@@ -22592,7 +22657,7 @@
   "field_ec/gf2_n53_inv_16k": {
    "area": "field_ec",
    "latest_ir": 7634986,
-   "latest_wall_ns": 1709746,
+   "latest_wall_ns": 1663776,
    "factor_base": null,
    "index": 1.6180223513179983,
    "series_ir": [
@@ -22935,6 +23000,7 @@
     7634986,
     7634986,
     7634986,
+    7634986,
     7634986
    ],
    "rebased_at": []
@@ -22942,7 +23008,7 @@
   "field_ec/gf2_n53_mul_sqr_1m": {
    "area": "field_ec",
    "latest_ir": 54683494,
-   "latest_wall_ns": 5469820,
+   "latest_wall_ns": 3902374,
    "factor_base": null,
    "index": 0.9041230979132387,
    "series_ir": [
@@ -23285,6 +23351,7 @@
     54683494,
     54683494,
     54683494,
+    54683494,
     54683494
    ],
    "rebased_at": []
@@ -23292,7 +23359,7 @@
   "field_ec/gf3m_mul_m97": {
    "area": "field_ec",
    "latest_ir": 54240169,
-   "latest_wall_ns": 3654353,
+   "latest_wall_ns": 3072925,
    "factor_base": null,
    "index": 4.298669349647491,
    "series_ir": [
@@ -23635,6 +23702,7 @@
     54240322,
     54240169,
     54240169,
+    54240169,
     54240169
    ],
    "rebased_at": []
@@ -23642,7 +23710,7 @@
   "field_ec/hyperelliptic_g2_scalar_mul_x4": {
    "area": "field_ec",
    "latest_ir": 116573552,
-   "latest_wall_ns": 8193815,
+   "latest_wall_ns": 6272113,
    "factor_base": null,
    "index": 5.655468154560482,
    "series_ir": [
@@ -23985,6 +24053,7 @@
     116573552,
     116573552,
     116573552,
+    116573552,
     116573552
    ],
    "rebased_at": []
@@ -23992,12 +24061,13 @@
   "field_ec/isogeny_field_p256_mul_sqr_pow": {
    "area": "field_ec",
    "latest_ir": 327059289,
-   "latest_wall_ns": 31689826,
+   "latest_wall_ns": 23576805,
    "factor_base": null,
    "index": 1.0,
    "series_ir": [
     null,
     null,
+    327059289,
     327059289,
     327059289,
     327059289,
@@ -24342,7 +24412,7 @@
   "field_ec/koblitz_curve_mul_n53_1k": {
    "area": "field_ec",
    "latest_ir": 11963301,
-   "latest_wall_ns": 1946409,
+   "latest_wall_ns": 1637894,
    "factor_base": null,
    "index": 0.9535056419628678,
    "series_ir": [
@@ -24685,6 +24755,7 @@
     11963301,
     11963301,
     11963301,
+    11963301,
     11963301
    ],
    "rebased_at": []
@@ -24692,7 +24763,7 @@
   "field_ec/koblitz_n53_add_many_lazy_64x2k": {
    "area": "field_ec",
    "latest_ir": 32839216,
-   "latest_wall_ns": 4528468,
+   "latest_wall_ns": 3809754,
    "factor_base": null,
    "index": 1.0619143282836008,
    "series_ir": [
@@ -25035,6 +25106,7 @@
     32839216,
     32839216,
     32839216,
+    32839216,
     32839216
    ],
    "rebased_at": []
@@ -25042,7 +25114,7 @@
   "field_ec/koblitz_n53_fast_mul_2k": {
    "area": "field_ec",
    "latest_ir": 27527025,
-   "latest_wall_ns": 4598635,
+   "latest_wall_ns": 4053136,
    "factor_base": null,
    "index": 0.9660014113403101,
    "series_ir": [
@@ -25385,6 +25457,7 @@
     27527025,
     27527025,
     27527025,
+    27527025,
     27527025
    ],
    "rebased_at": []
@@ -25392,7 +25465,7 @@
   "field_ec/point_scalar_mul_ct_secp256k1_x1": {
    "area": "field_ec",
    "latest_ir": 1675804,
-   "latest_wall_ns": 153260,
+   "latest_wall_ns": 109817,
    "factor_base": null,
    "index": 466.5704790058972,
    "series_ir": [
@@ -25735,6 +25808,7 @@
     1893686,
     1675804,
     1675804,
+    1675804,
     1675804
    ],
    "rebased_at": []
@@ -25742,7 +25816,7 @@
   "field_ec/point_scalar_mul_p256_x8": {
    "area": "field_ec",
    "latest_ir": 7061990,
-   "latest_wall_ns": 609474,
+   "latest_wall_ns": 445597,
    "factor_base": null,
    "index": 23.386962456757914,
    "series_ir": [
@@ -26085,6 +26159,7 @@
     7897271,
     7061990,
     7061990,
+    7061990,
     7061990
    ],
    "rebased_at": []
@@ -26092,7 +26167,7 @@
   "field_ec/point_scalar_mul_secp256k1_x8": {
    "area": "field_ec",
    "latest_ir": 3846287,
-   "latest_wall_ns": 382164,
+   "latest_wall_ns": 284282,
    "factor_base": null,
    "index": 41.40955810109853,
    "series_ir": [
@@ -26435,16 +26510,17 @@
     4209625,
     3846287,
     3846287,
+    3846287,
     3846287
    ],
    "rebased_at": []
   },
   "fp_gb/buchberger_katsura3_p32003": {
    "area": "fp_gb",
-   "latest_ir": 4091944,
-   "latest_wall_ns": 300670,
+   "latest_ir": 4091962,
+   "latest_wall_ns": 227786,
    "factor_base": null,
-   "index": 1.0021256015356639,
+   "index": 1.0021211933175944,
    "series_ir": [
     473072574,
     473101195,
@@ -26785,7 +26861,8 @@
     4091954,
     4091949,
     4091965,
-    4091944
+    4091944,
+    4091962
    ],
    "rebased_at": [
     "a6223dac3a5eb6840e517a7e5176a05f39611217"
@@ -26794,7 +26871,7 @@
   "fp_gb/f4_autoreduce_pkm_m2_t4_x2": {
    "area": "fp_gb",
    "latest_ir": 157201926,
-   "latest_wall_ns": 11665971,
+   "latest_wall_ns": 8507466,
    "factor_base": null,
    "index": 3.3050049590359407,
    "series_ir": [
@@ -27137,6 +27214,7 @@
     157142503,
     157201926,
     157201926,
+    157201926,
     157201926
    ],
    "rebased_at": []
@@ -27144,7 +27222,7 @@
   "fp_gb/f4_cubic_n4_p31": {
    "area": "fp_gb",
    "latest_ir": 11744737,
-   "latest_wall_ns": 1252579,
+   "latest_wall_ns": 1014542,
    "factor_base": null,
    "index": 1.8139809651729586,
    "series_ir": [
@@ -27487,6 +27565,7 @@
     11749900,
     11744737,
     11744737,
+    11744737,
     11744737
    ],
    "rebased_at": [
@@ -27496,7 +27575,7 @@
   "fp_gb/f4_cyclic5_p65521": {
    "area": "fp_gb",
    "latest_ir": 4825727,
-   "latest_wall_ns": 708238,
+   "latest_wall_ns": 547432,
    "factor_base": null,
    "index": 1.441718736778959,
    "series_ir": [
@@ -27839,6 +27918,7 @@
     4831383,
     4825727,
     4825727,
+    4825727,
     4825727
    ],
    "rebased_at": [
@@ -27848,7 +27928,7 @@
   "fp_gb/f4_katsura6_p65521": {
    "area": "fp_gb",
    "latest_ir": 23596058,
-   "latest_wall_ns": 2787107,
+   "latest_wall_ns": 2095627,
    "factor_base": null,
    "index": 1.4845310847838276,
    "series_ir": [
@@ -28191,6 +28271,7 @@
     23605026,
     23596058,
     23596058,
+    23596058,
     23596058
    ],
    "rebased_at": [
@@ -28200,7 +28281,7 @@
   "fp_gb/f4_pkm_kummer_m2_t5": {
    "area": "fp_gb",
    "latest_ir": 132768824,
-   "latest_wall_ns": 13247942,
+   "latest_wall_ns": 10195854,
    "factor_base": null,
    "index": 2.031305996445852,
    "series_ir": [
@@ -28543,6 +28624,7 @@
     132838723,
     132768824,
     132768824,
+    132768824,
     132768824
    ],
    "rebased_at": [
@@ -28552,7 +28634,7 @@
   "fp_gb/f4_pkm_kummer_m3_t2": {
    "area": "fp_gb",
    "latest_ir": 25465465,
-   "latest_wall_ns": 2887591,
+   "latest_wall_ns": 2439139,
    "factor_base": null,
    "index": 1.3435018038084716,
    "series_ir": [
@@ -28895,6 +28977,7 @@
     25482087,
     25465465,
     25465465,
+    25465465,
     25465465
    ],
    "rebased_at": [
@@ -28904,7 +28987,7 @@
   "fp_gb/f4_quad_n7_p65521": {
    "area": "fp_gb",
    "latest_ir": 72155059,
-   "latest_wall_ns": 7597598,
+   "latest_wall_ns": 5977880,
    "factor_base": null,
    "index": 1.8923131101092001,
    "series_ir": [
@@ -29247,6 +29330,7 @@
     72176409,
     72155059,
     72155059,
+    72155059,
     72155059
    ],
    "rebased_at": [
@@ -29255,10 +29339,10 @@
   },
   "fp_gb/f4_solve_cubic_n3_p29": {
    "area": "fp_gb",
-   "latest_ir": 23543224,
-   "latest_wall_ns": 3427632,
+   "latest_ir": 23543229,
+   "latest_wall_ns": 2990317,
    "factor_base": null,
-   "index": 1.4052053491139616,
+   "index": 1.405205050683073,
    "series_ir": [
     47181779,
     47333472,
@@ -29599,7 +29683,8 @@
     23566057,
     23543229,
     23543248,
-    23543224
+    23543224,
+    23543229
    ],
    "rebased_at": [
     "633d21586f84ec3659ec81f2f8b3b9f82e312a29"
@@ -29607,10 +29692,10 @@
   },
   "fp_gb/f4_solve_quad_n4_p31": {
    "area": "fp_gb",
-   "latest_ir": 27369022,
-   "latest_wall_ns": 3828316,
+   "latest_ir": 27369017,
+   "latest_wall_ns": 3056958,
    "factor_base": null,
-   "index": 1.3122838650964503,
+   "index": 1.3122841048353975,
    "series_ir": [
     48071233,
     47842336,
@@ -29951,7 +30036,8 @@
     27403125,
     27369031,
     27369017,
-    27369022
+    27369022,
+    27369017
    ],
    "rebased_at": [
     "633d21586f84ec3659ec81f2f8b3b9f82e312a29"
@@ -29959,10 +30045,10 @@
   },
   "fp_gb/f4_solve_quart_n3_p31": {
    "area": "fp_gb",
-   "latest_ir": 72459765,
-   "latest_wall_ns": 9713081,
+   "latest_ir": 72459770,
+   "latest_wall_ns": 9554599,
    "factor_base": null,
-   "index": 1.5344641030514337,
+   "index": 1.5344639971675684,
    "series_ir": [
     181596003,
     182812942,
@@ -30303,7 +30389,8 @@
     72509677,
     72459775,
     72459770,
-    72459765
+    72459765,
+    72459770
    ],
    "rebased_at": [
     "633d21586f84ec3659ec81f2f8b3b9f82e312a29"
@@ -30311,10 +30398,10 @@
   },
   "fp_gb/gaudry_quartic_generic_d3_p269": {
    "area": "fp_gb",
-   "latest_ir": 61010173,
-   "latest_wall_ns": 10846168,
+   "latest_ir": 61011671,
+   "latest_wall_ns": 8307877,
    "factor_base": null,
-   "index": 2.080842321165029,
+   "index": 2.080791230910558,
    "series_ir": [
     126952550,
     125364200,
@@ -30655,16 +30742,17 @@
     61011523,
     61012567,
     61013090,
-    61010173
+    61010173,
+    61011671
    ],
    "rebased_at": []
   },
   "fp_gb/gaudry_s4_macaulay_p1039": {
    "area": "fp_gb",
-   "latest_ir": 486218280,
-   "latest_wall_ns": 28129767,
+   "latest_ir": 486280698,
+   "latest_wall_ns": 20490236,
    "factor_base": null,
-   "index": 0.8066594555021674,
+   "index": 0.8065559143373615,
    "series_ir": [
     392212573,
     384734810,
@@ -31005,14 +31093,15 @@
     486585619,
     486618767,
     486384663,
-    486218280
+    486218280,
+    486280698
    ],
    "rebased_at": []
   },
   "fp_gb/sig_tower_kummer_m2_n12": {
    "area": "fp_gb",
    "latest_ir": 621243168,
-   "latest_wall_ns": 53990903,
+   "latest_wall_ns": 42241719,
    "factor_base": null,
    "index": 1.7271040575079535,
    "series_ir": [
@@ -31355,6 +31444,7 @@
     621239669,
     621243166,
     621243168,
+    621243168,
     621243168
    ],
    "rebased_at": [
@@ -31364,7 +31454,7 @@
   "fp_gb/sig_tower_kummer_m3_n9": {
    "area": "fp_gb",
    "latest_ir": 788796154,
-   "latest_wall_ns": 69724715,
+   "latest_wall_ns": 52514814,
    "factor_base": null,
    "index": 1.8703171606347482,
    "series_ir": [
@@ -31707,6 +31797,7 @@
     788791744,
     788796146,
     788796154,
+    788796154,
     788796154
    ],
    "rebased_at": [
@@ -31716,7 +31807,7 @@
   "fp_gb/tower_f4_kummer_m2_n12": {
    "area": "fp_gb",
    "latest_ir": 482046750,
-   "latest_wall_ns": 42245294,
+   "latest_wall_ns": 31343162,
    "factor_base": null,
    "index": 1.7507184205296689,
    "series_ir": [
@@ -32059,6 +32150,7 @@
     482044949,
     482046752,
     482046750,
+    482046750,
     482046750
    ],
    "rebased_at": [
@@ -32067,10 +32159,10 @@
   },
   "fp_gb/tower_f4_kummer_m2_n12_planted": {
    "area": "fp_gb",
-   "latest_ir": 573117825,
-   "latest_wall_ns": 48696457,
+   "latest_ir": 573118132,
+   "latest_wall_ns": 36241957,
    "factor_base": null,
-   "index": 1.7247153793991499,
+   "index": 1.7247144555274525,
    "series_ir": [
     965097786,
     964488085,
@@ -32411,7 +32503,8 @@
     573115428,
     573118372,
     573118132,
-    573117825
+    573117825,
+    573118132
    ],
    "rebased_at": [
     "fcb24f5230333a2569cdfc2cce7199421e9f46e2"
@@ -32420,7 +32513,7 @@
   "fp_gb/tower_f4_kummer_m3_n9": {
    "area": "fp_gb",
    "latest_ir": 844199310,
-   "latest_wall_ns": 73975275,
+   "latest_wall_ns": 55959732,
    "factor_base": null,
    "index": 1.7579711001192624,
    "series_ir": [
@@ -32763,6 +32856,7 @@
     844197260,
     844199312,
     844199310,
+    844199310,
     844199310
    ],
    "rebased_at": [
@@ -32772,7 +32866,7 @@
   "fp_gb/tower_f4_kummer_m4_n8": {
    "area": "fp_gb",
    "latest_ir": 356436278,
-   "latest_wall_ns": 33267859,
+   "latest_wall_ns": 26060075,
    "factor_base": null,
    "index": 1.5301028797990803,
    "series_ir": [
@@ -33115,6 +33209,7 @@
     356434678,
     356436280,
     356436278,
+    356436278,
     356436278
    ],
    "rebased_at": [
@@ -33124,7 +33219,7 @@
   "gf2_la/echelon_macaulay_k23m2d4": {
    "area": "gf2_la",
    "latest_ir": 331460157,
-   "latest_wall_ns": 29624067,
+   "latest_wall_ns": 19301589,
    "factor_base": null,
    "index": 1.0457678115442393,
    "series_ir": [
@@ -33467,6 +33562,7 @@
     331455721,
     331460157,
     331460157,
+    331460157,
     331460157
    ],
    "rebased_at": []
@@ -33474,7 +33570,7 @@
   "gf2_la/echelon_macaulay_k5m3d5": {
    "area": "gf2_la",
    "latest_ir": 226033742,
-   "latest_wall_ns": 16327359,
+   "latest_wall_ns": 19870493,
    "factor_base": null,
    "index": 0.9618278938194991,
    "series_ir": [
@@ -33817,6 +33913,7 @@
     226029343,
     226033742,
     226033742,
+    226033742,
     226033742
    ],
    "rebased_at": []
@@ -33824,7 +33921,7 @@
   "gf2_la/f5_criterion_k23m2d6": {
    "area": "gf2_la",
    "latest_ir": 1052654453,
-   "latest_wall_ns": 114386811,
+   "latest_wall_ns": 84946064,
    "factor_base": null,
    "index": 3.1147079781554887,
    "series_ir": [
@@ -34167,6 +34264,7 @@
     1053564679,
     1052654453,
     1052654453,
+    1052654453,
     1052654453
    ],
    "rebased_at": []
@@ -34174,7 +34272,7 @@
   "gf2_la/f5_criterion_k5m3d7": {
    "area": "gf2_la",
    "latest_ir": 88586681,
-   "latest_wall_ns": 9831760,
+   "latest_wall_ns": 7501273,
    "factor_base": null,
    "index": 3.506517655853926,
    "series_ir": [
@@ -34517,6 +34615,7 @@
     88837904,
     88586681,
     88586681,
+    88586681,
     88586681
    ],
    "rebased_at": []
@@ -34524,7 +34623,7 @@
   "gf2_la/legacy_echelon_macaulay_k23m2d3_x16": {
    "area": "gf2_la",
    "latest_ir": 122501467,
-   "latest_wall_ns": 7015569,
+   "latest_wall_ns": 5791193,
    "factor_base": null,
    "index": 0.9496150358078744,
    "series_ir": [
@@ -34867,6 +34966,7 @@
     122502603,
     122501467,
     122501467,
+    122501467,
     122501467
    ],
    "rebased_at": [
@@ -34876,7 +34976,7 @@
   "gf2_la/legacy_rref_macaulay_k23m3d3": {
    "area": "gf2_la",
    "latest_ir": 130025162,
-   "latest_wall_ns": 9578498,
+   "latest_wall_ns": 7235404,
    "factor_base": null,
    "index": 0.8276727238378677,
    "series_ir": [
@@ -35219,6 +35319,7 @@
     130025162,
     130025162,
     130025162,
+    130025162,
     130025162
    ],
    "rebased_at": []
@@ -35226,7 +35327,7 @@
   "gf2_la/legacy_rref_macaulay_k5m3d5": {
    "area": "gf2_la",
    "latest_ir": 1357055038,
-   "latest_wall_ns": 79475890,
+   "latest_wall_ns": 55478082,
    "factor_base": null,
    "index": 0.8937727299458285,
    "series_ir": [
@@ -35569,6 +35670,7 @@
     1367256457,
     1357055038,
     1357055038,
+    1357055038,
     1357055038
    ],
    "rebased_at": []
@@ -35576,7 +35678,7 @@
   "gf2_la/rank_refute_anf_s4_n6l3d4": {
    "area": "gf2_la",
    "latest_ir": 837901628,
-   "latest_wall_ns": 57974134,
+   "latest_wall_ns": 46364728,
    "factor_base": null,
    "index": 1.5754601362345118,
    "series_ir": [
@@ -35919,6 +36021,7 @@
     837891569,
     837901628,
     837901628,
+    837901628,
     837901628
    ],
    "rebased_at": []
@@ -35926,7 +36029,7 @@
   "gf2_la/rref_macaulay_k15m3d4": {
    "area": "gf2_la",
    "latest_ir": 617586606,
-   "latest_wall_ns": 54276205,
+   "latest_wall_ns": 40660023,
    "factor_base": null,
    "index": 1.0734779228680367,
    "series_ir": [
@@ -36269,6 +36372,7 @@
     617576094,
     617586606,
     617586606,
+    617586606,
     617586606
    ],
    "rebased_at": []
@@ -36276,7 +36380,7 @@
   "gf2_la/rref_macaulay_k17m2d5": {
    "area": "gf2_la",
    "latest_ir": 889196464,
-   "latest_wall_ns": 87948457,
+   "latest_wall_ns": 58589413,
    "factor_base": null,
    "index": 1.0756336869553726,
    "series_ir": [
@@ -36619,6 +36723,7 @@
     889188814,
     889196464,
     889196464,
+    889196464,
     889196464
    ],
    "rebased_at": []
@@ -36626,7 +36731,7 @@
   "gf2_la/rref_macaulay_k23m2d3_x16": {
    "area": "gf2_la",
    "latest_ir": 126777595,
-   "latest_wall_ns": 7210976,
+   "latest_wall_ns": 5793433,
    "factor_base": null,
    "index": 0.9578664905261844,
    "series_ir": [
@@ -36969,6 +37074,7 @@
     126779075,
     126777595,
     126777595,
+    126777595,
     126777595
    ],
    "rebased_at": []
@@ -36976,7 +37082,7 @@
   "gf2_la/rref_macaulay_k23m2d4": {
    "area": "gf2_la",
    "latest_ir": 475662531,
-   "latest_wall_ns": 46639125,
+   "latest_wall_ns": 30140532,
    "factor_base": null,
    "index": 1.0933871959740291,
    "series_ir": [
@@ -37319,6 +37425,7 @@
     475655703,
     475662531,
     475662531,
+    475662531,
     475662531
    ],
    "rebased_at": []
@@ -37326,7 +37433,7 @@
   "gf2_la/rref_macaulay_k5m3d5": {
    "area": "gf2_la",
    "latest_ir": 281054767,
-   "latest_wall_ns": 22347728,
+   "latest_wall_ns": 18266281,
    "factor_base": null,
    "index": 0.9808337568599216,
    "series_ir": [
@@ -37669,6 +37776,7 @@
     281048105,
     281054767,
     281054767,
+    281054767,
     281054767
    ],
    "rebased_at": []
@@ -37676,7 +37784,7 @@
   "gf2_la/rref_random_2048": {
    "area": "gf2_la",
    "latest_ir": 77947856,
-   "latest_wall_ns": 5030435,
+   "latest_wall_ns": 3788276,
    "factor_base": null,
    "index": 1.030155813394021,
    "series_ir": [
@@ -38019,6 +38127,7 @@
     77948176,
     77947856,
     77947856,
+    77947856,
     77947856
    ],
    "rebased_at": []
@@ -38026,7 +38135,7 @@
   "gf2_la/rref_random_4940x8357": {
    "area": "gf2_la",
    "latest_ir": 633325740,
-   "latest_wall_ns": 76005759,
+   "latest_wall_ns": 50843446,
    "factor_base": null,
    "index": 1.366434617042407,
    "series_ir": [
@@ -38369,6 +38478,7 @@
     633319779,
     633325740,
     633325740,
+    633325740,
     633325740
    ],
    "rebased_at": []
@@ -38376,7 +38486,7 @@
   "gf2_la/rref_random_4940x8357_w17": {
    "area": "gf2_la",
    "latest_ir": 544180876,
-   "latest_wall_ns": 57322834,
+   "latest_wall_ns": 41077922,
    "factor_base": null,
    "index": 1.2958034820760593,
    "series_ir": [
@@ -38719,6 +38829,7 @@
     544174915,
     544180876,
     544180876,
+    544180876,
     544180876
    ],
    "rebased_at": []
@@ -38726,7 +38837,7 @@
   "gf2_la/sparse_finish_macaulay_k7m3d5": {
    "area": "gf2_la",
    "latest_ir": 159778773,
-   "latest_wall_ns": 14731757,
+   "latest_wall_ns": 11885841,
    "factor_base": null,
    "index": 1.728152362266545,
    "series_ir": [
@@ -39069,6 +39180,7 @@
     159778090,
     159778773,
     159778773,
+    159778773,
     159778773
    ],
    "rebased_at": []
@@ -39076,7 +39188,7 @@
   "gf2_la/sparse_high_macaulay_k5m3d5": {
    "area": "gf2_la",
    "latest_ir": 231864286,
-   "latest_wall_ns": 24295368,
+   "latest_wall_ns": 20308417,
    "factor_base": null,
    "index": 0.9992119441801397,
    "series_ir": [
@@ -39419,16 +39531,17 @@
     231864286,
     231864286,
     231864286,
+    231864286,
     231864286
    ],
    "rebased_at": []
   },
   "gf2_la/sparse_rank_refute_macaulay_k5m3d5": {
    "area": "gf2_la",
-   "latest_ir": 410343139,
-   "latest_wall_ns": 47601084,
+   "latest_ir": 410355024,
+   "latest_wall_ns": 38758241,
    "factor_base": null,
-   "index": 0.9593617720997173,
+   "index": 0.9593339863678643,
    "series_ir": [
     393667521,
     388551997,
@@ -39769,14 +39882,15 @@
     406094836,
     410359288,
     410354258,
-    410343139
+    410343139,
+    410355024
    ],
    "rebased_at": []
   },
   "ic_factor_base/j0_glv_orbit_auto": {
    "area": "ic_factor_base",
-   "latest_ir": 6552916,
-   "latest_wall_ns": 4264508,
+   "latest_ir": 6552859,
+   "latest_wall_ns": 4005161,
    "factor_base": {
     "spec": "glv-orbit:size=32,group=auto",
     "symmetry": "GLV (order 6)",
@@ -39786,7 +39900,7 @@
     "abscissae": 96,
     "fb_id": "FB1he8a2e233de5e"
    },
-   "index": 0.994045286374964,
+   "index": 0.9940539330712113,
    "series_ir": [
     null,
     null,
@@ -40127,7 +40241,8 @@
     6559696,
     6561326,
     6552934,
-    6552916
+    6552916,
+    6552859
    ],
    "rebased_at": [
     "7e271266f86968843a9323e4a074f9a874448eb2",
@@ -40136,8 +40251,8 @@
   },
   "ic_factor_base/j0_glv_orbit_negation": {
    "area": "ic_factor_base",
-   "latest_ir": 6721880,
-   "latest_wall_ns": 4436445,
+   "latest_ir": 6721869,
+   "latest_wall_ns": 4290358,
    "factor_base": {
     "spec": "glv-orbit:size=32,group=negation",
     "symmetry": "negation",
@@ -40147,7 +40262,7 @@
     "abscissae": 32,
     "fb_id": "FB1h96d56dd6e95f"
    },
-   "index": 0.9747584025084307,
+   "index": 0.9747599976514523,
    "series_ir": [
     null,
     null,
@@ -40488,7 +40603,8 @@
     6723697,
     6725345,
     6721854,
-    6721880
+    6721880,
+    6721869
    ],
    "rebased_at": [
     "7e271266f86968843a9323e4a074f9a874448eb2",
@@ -40498,7 +40614,7 @@
   "ic_factor_base/j0_rho_negation": {
    "area": "ic_factor_base",
    "latest_ir": 183402,
-   "latest_wall_ns": 2932679,
+   "latest_wall_ns": 2765812,
    "factor_base": null,
    "index": 0.9868082052778003,
    "series_ir": [
@@ -40841,6 +40957,7 @@
     184454,
     184583,
     183402,
+    183402,
     183402
    ],
    "rebased_at": [
@@ -40850,7 +40967,7 @@
   "ic_factor_base/k17_binary_subspace": {
    "area": "ic_factor_base",
    "latest_ir": 5822978,
-   "latest_wall_ns": 4157968,
+   "latest_wall_ns": 4246424,
    "factor_base": {
     "spec": "binary-subspace:dimension=4",
     "symmetry": "none",
@@ -41201,6 +41318,7 @@
     5844314,
     5827273,
     5822978,
+    5822978,
     5822978
    ],
    "rebased_at": [
@@ -41211,7 +41329,7 @@
   "ic_factor_base/k17_compact_orbit_scan": {
    "area": "ic_factor_base",
    "latest_ir": 3774318,
-   "latest_wall_ns": 3696528,
+   "latest_wall_ns": 3482784,
    "factor_base": {
     "spec": "compact-orbit-scan:columns=8,raw_x_cap=5000",
     "symmetry": "signed Frobenius",
@@ -41562,6 +41680,7 @@
     3780367,
     3779343,
     3774342,
+    3774318,
     3774318
    ],
    "rebased_at": [
@@ -41572,7 +41691,7 @@
   "ic_factor_base/k17_koblitz_orbit": {
    "area": "ic_factor_base",
    "latest_ir": 7414813,
-   "latest_wall_ns": 4284489,
+   "latest_wall_ns": 4180704,
    "factor_base": {
     "spec": "koblitz-orbit:divisor=0;1",
     "symmetry": "signed Frobenius",
@@ -41923,6 +42042,7 @@
     7424729,
     7424312,
     7414813,
+    7414813,
     7414813
    ],
    "rebased_at": [
@@ -41933,7 +42053,7 @@
   "ic_factor_base/k17_rho_signed_frobenius": {
    "area": "ic_factor_base",
    "latest_ir": 787035,
-   "latest_wall_ns": 3194795,
+   "latest_wall_ns": 3182440,
    "factor_base": null,
    "index": 0.9417134299386553,
    "series_ir": [
@@ -42276,6 +42396,7 @@
     787142,
     787288,
     787035,
+    787035,
     787035
    ],
    "rebased_at": [
@@ -42284,8 +42405,8 @@
   },
   "ic_factor_base/k17_standard_subspace": {
    "area": "ic_factor_base",
-   "latest_ir": 5891867,
-   "latest_wall_ns": 4195975,
+   "latest_ir": 5891852,
+   "latest_wall_ns": 4077327,
    "factor_base": {
     "spec": "koblitz-standard-subspace:dimension=4",
     "symmetry": "none",
@@ -42295,7 +42416,7 @@
     "abscissae": 6,
     "fb_id": "FB1h554bcb8d6c56"
    },
-   "index": 0.9722431916515214,
+   "index": 0.9722456668745709,
    "series_ir": [
     null,
     null,
@@ -42636,7 +42757,8 @@
     5913271,
     5896450,
     5891786,
-    5891867
+    5891867,
+    5891852
    ],
    "rebased_at": [
     "7e271266f86968843a9323e4a074f9a874448eb2",
@@ -42645,8 +42767,8 @@
   },
   "ic_factor_base/p20_glv_orbit_generic": {
    "area": "ic_factor_base",
-   "latest_ir": 6152570,
-   "latest_wall_ns": 4283365,
+   "latest_ir": 6152558,
+   "latest_wall_ns": 4132294,
    "factor_base": {
     "spec": "glv-orbit:size=16",
     "symmetry": "negation",
@@ -42656,7 +42778,7 @@
     "abscissae": 16,
     "fb_id": "FB1h81b0d90efecd"
    },
-   "index": 0.9740662885673034,
+   "index": 0.9740681883942472,
    "series_ir": [
     null,
     null,
@@ -42997,7 +43119,8 @@
     6153804,
     6155626,
     6152544,
-    6152570
+    6152570,
+    6152558
    ],
    "rebased_at": [
     "7e271266f86968843a9323e4a074f9a874448eb2",
@@ -43007,7 +43130,7 @@
   "ic_factor_base/p20_prime_abscissa": {
    "area": "ic_factor_base",
    "latest_ir": 5757005,
-   "latest_wall_ns": 4049775,
+   "latest_wall_ns": 3999879,
    "factor_base": {
     "spec": "prime-abscissa:size=32",
     "symmetry": "negation",
@@ -43358,6 +43481,7 @@
     5761501,
     5763118,
     5757005,
+    5757005,
     5757005
    ],
    "rebased_at": [
@@ -43368,7 +43492,7 @@
   "ic_factor_base/p20_rho_negation": {
    "area": "ic_factor_base",
    "latest_ir": 660849,
-   "latest_wall_ns": 2991819,
+   "latest_wall_ns": 2834130,
    "factor_base": null,
    "index": 0.9673506704918423,
    "series_ir": [
@@ -43711,6 +43835,7 @@
     662202,
     662331,
     660849,
+    660849,
     660849
    ],
    "rebased_at": [
@@ -43720,7 +43845,7 @@
   "pdp/build_system_m2_n23": {
    "area": "pdp",
    "latest_ir": 2487643,
-   "latest_wall_ns": 237496,
+   "latest_wall_ns": 195407,
    "factor_base": null,
    "index": 1.0218162332778487,
    "series_ir": [
@@ -44063,6 +44188,7 @@
     2487643,
     2487643,
     2487643,
+    2487643,
     2487643
    ],
    "rebased_at": []
@@ -44070,7 +44196,7 @@
   "pdp/build_system_m3_n15": {
    "area": "pdp",
    "latest_ir": 14027504,
-   "latest_wall_ns": 1136585,
+   "latest_wall_ns": 910573,
    "factor_base": null,
    "index": 0.9979151672314628,
    "series_ir": [
@@ -44413,6 +44539,7 @@
     14027504,
     14027504,
     14027504,
+    14027504,
     14027504
    ],
    "rebased_at": []
@@ -44420,7 +44547,7 @@
   "pdp/descend_s3_n31_np20": {
    "area": "pdp",
    "latest_ir": 66884616,
-   "latest_wall_ns": 7797034,
+   "latest_wall_ns": 6442459,
    "factor_base": null,
    "index": 0.9804752560738339,
    "series_ir": [
@@ -44763,6 +44890,7 @@
     66884360,
     66884616,
     66884616,
+    66884616,
     66884616
    ],
    "rebased_at": []
@@ -44770,7 +44898,7 @@
   "pdp/descend_s4_n23_np6": {
    "area": "pdp",
    "latest_ir": 46272796,
-   "latest_wall_ns": 6161341,
+   "latest_wall_ns": 5201654,
    "factor_base": null,
    "index": 0.9798553128278662,
    "series_ir": [
@@ -45113,16 +45241,17 @@
     46272792,
     46272796,
     46272796,
+    46272796,
     46272796
    ],
    "rebased_at": []
   },
   "pdp/enumerate_m2_n23": {
    "area": "pdp",
-   "latest_ir": 14950595,
-   "latest_wall_ns": 1664487,
+   "latest_ir": 14949507,
+   "latest_wall_ns": 1268296,
    "factor_base": null,
-   "index": 1.0882116731809022,
+   "index": 1.0882908713979687,
    "series_ir": [
     16269412,
     16270452,
@@ -45463,16 +45592,17 @@
     14950811,
     14948723,
     14951311,
-    14950595
+    14950595,
+    14949507
    ],
    "rebased_at": []
   },
   "pdp/enumerate_m3_n15": {
    "area": "pdp",
-   "latest_ir": 9394989,
-   "latest_wall_ns": 1798438,
+   "latest_ir": 9394941,
+   "latest_wall_ns": 1516062,
    "factor_base": null,
-   "index": 0.9723094939227694,
+   "index": 0.9723144615809707,
    "series_ir": [
     9134837,
     9134665,
@@ -45813,16 +45943,17 @@
     9395025,
     9394965,
     9394917,
-    9394989
+    9394989,
+    9394941
    ],
    "rebased_at": []
   },
   "pdp/groebner_m2_n17": {
    "area": "pdp",
-   "latest_ir": 191553276,
-   "latest_wall_ns": 16192361,
+   "latest_ir": 191553268,
+   "latest_wall_ns": 12455574,
    "factor_base": null,
-   "index": 0.925499206810746,
+   "index": 0.9254992454631465,
    "series_ir": [
     177282405,
     179138558,
@@ -46163,16 +46294,17 @@
     191567495,
     191553288,
     191553272,
-    191553276
+    191553276,
+    191553268
    ],
    "rebased_at": []
   },
   "pdp/groebner_m3_n9": {
    "area": "pdp",
-   "latest_ir": 132446456,
-   "latest_wall_ns": 13306449,
+   "latest_ir": 132446516,
+   "latest_wall_ns": 10481266,
    "factor_base": null,
-   "index": 1.0603447123533674,
+   "index": 1.0603442320033767,
    "series_ir": [
     150059984,
     150067389,
@@ -46513,7 +46645,8 @@
     132445517,
     132446519,
     132446456,
-    132446456
+    132446456,
+    132446516
    ],
    "rebased_at": [
     "a6223dac3a5eb6840e517a7e5176a05f39611217"
@@ -46522,7 +46655,7 @@
   "pdp/instantiate_m2_n23": {
    "area": "pdp",
    "latest_ir": 30350165,
-   "latest_wall_ns": 4740159,
+   "latest_wall_ns": 3990910,
    "factor_base": null,
    "index": 0.9991886040817233,
    "series_ir": [
@@ -46865,6 +46998,7 @@
     30336341,
     30350165,
     30350165,
+    30350165,
     30350165
    ],
    "rebased_at": []
@@ -46872,7 +47006,7 @@
   "pdp/instantiate_m3_n15": {
    "area": "pdp",
    "latest_ir": 23679399,
-   "latest_wall_ns": 4092888,
+   "latest_wall_ns": 3464731,
    "factor_base": null,
    "index": 0.9979849150732245,
    "series_ir": [
@@ -47215,6 +47349,7 @@
     23664039,
     23679399,
     23679399,
+    23679399,
     23679399
    ],
    "rebased_at": []
@@ -47222,7 +47357,7 @@
   "pdp/mitm_m3_n31": {
    "area": "pdp",
    "latest_ir": 210513139,
-   "latest_wall_ns": 23458453,
+   "latest_wall_ns": 19011048,
    "factor_base": null,
    "index": 1.0463599424072048,
    "series_ir": [
@@ -47565,6 +47700,7 @@
     211070395,
     210513139,
     210513139,
+    210513139,
     210513139
    ],
    "rebased_at": []
@@ -47572,7 +47708,7 @@
   "pdp/mitm_m4_n31": {
    "area": "pdp",
    "latest_ir": 67958545,
-   "latest_wall_ns": 7499183,
+   "latest_wall_ns": 6158586,
    "factor_base": null,
    "index": 1.0979415171410756,
    "series_ir": [
@@ -47915,6 +48051,7 @@
     68105032,
     67958545,
     67958545,
+    67958545,
     67958545
    ],
    "rebased_at": []
@@ -47922,7 +48059,7 @@
   "pdp/pair_table_build_n31_l10": {
    "area": "pdp",
    "latest_ir": 214795612,
-   "latest_wall_ns": 27076493,
+   "latest_wall_ns": 26599290,
    "factor_base": null,
    "index": 1.75137328689936,
    "series_ir": [
@@ -48265,6 +48402,7 @@
     215303946,
     214795612,
     214795612,
+    214795612,
     214795612
    ],
    "rebased_at": []
@@ -48272,7 +48410,7 @@
   "pdp/relation_solver_u1024": {
    "area": "pdp",
    "latest_ir": 186489869,
-   "latest_wall_ns": 18032948,
+   "latest_wall_ns": 14147378,
    "factor_base": null,
    "index": 0.988595670041464,
    "series_ir": [
@@ -48615,16 +48753,17 @@
     186489877,
     186489869,
     186489869,
+    186489869,
     186489869
    ],
    "rebased_at": []
   },
   "pdp/sat_m2_n17": {
    "area": "pdp",
-   "latest_ir": 360224215,
-   "latest_wall_ns": 39069463,
+   "latest_ir": 360224227,
+   "latest_wall_ns": 32103982,
    "factor_base": null,
-   "index": 0.7287072580614823,
+   "index": 0.7287072337863602,
    "series_ir": [
     262498000,
     262563824,
@@ -48965,16 +49104,17 @@
     360159789,
     360224219,
     360224219,
-    360224215
+    360224215,
+    360224227
    ],
    "rebased_at": []
   },
   "pdp/sat_m6_n7": {
    "area": "pdp",
-   "latest_ir": 119881693,
-   "latest_wall_ns": 11188202,
+   "latest_ir": 119881713,
+   "latest_wall_ns": 9149214,
    "factor_base": null,
-   "index": 0.9593418354249904,
+   "index": 0.9593416753769212,
    "series_ir": [
     101226689,
     101323708,
@@ -49315,7 +49455,8 @@
     119883321,
     119881713,
     119881701,
-    119881693
+    119881693,
+    119881713
    ],
    "rebased_at": [
     "a6223dac3a5eb6840e517a7e5176a05f39611217"
@@ -49323,10 +49464,10 @@
   },
   "pdp/semaev_s5_symbolic": {
    "area": "pdp",
-   "latest_ir": 61919431,
-   "latest_wall_ns": 6213518,
+   "latest_ir": 61927717,
+   "latest_wall_ns": 4984533,
    "factor_base": null,
-   "index": 1.000651168774468,
+   "index": 1.0005172804933213,
    "series_ir": [
     61959751,
     58479684,
@@ -49667,14 +49808,15 @@
     61929846,
     61926281,
     61952170,
-    61919431
+    61919431,
+    61927717
    ],
    "rebased_at": []
   },
   "pdp/subspace_oracle_n20_l7": {
    "area": "pdp",
    "latest_ir": 139076164,
-   "latest_wall_ns": 16356826,
+   "latest_wall_ns": 14040893,
    "factor_base": null,
    "index": 1.0263792291538893,
    "series_ir": [
@@ -50017,16 +50159,17 @@
     139076164,
     139076164,
     139076164,
+    139076164,
     139076164
    ],
    "rebased_at": []
   },
   "pdp/symmetrised_groebner_m2_n17": {
    "area": "pdp",
-   "latest_ir": 1200275929,
-   "latest_wall_ns": 95856798,
+   "latest_ir": 1200275933,
+   "latest_wall_ns": 76931368,
    "factor_base": null,
-   "index": 1.2459668521770386,
+   "index": 1.2459668480247705,
    "series_ir": [
     1495504021,
     1495770204,
@@ -50367,14 +50510,15 @@
     1200296453,
     1200275941,
     1200275933,
-    1200275929
+    1200275929,
+    1200275933
    ],
    "rebased_at": []
   },
   "pdp/symmetrised_groebner_m3_n15": {
    "area": "pdp",
    "latest_ir": 646836484,
-   "latest_wall_ns": 65072350,
+   "latest_wall_ns": 52623275,
    "factor_base": null,
    "index": 1.1406715271181265,
    "series_ir": [
@@ -50717,6 +50861,7 @@
     646836484,
     646836484,
     646836484,
+    646836484,
     646836484
    ],
    "rebased_at": []
@@ -50724,7 +50869,7 @@
   "pdp/weil_descend_s4_sym_n17_l4": {
    "area": "pdp",
    "latest_ir": 20653778,
-   "latest_wall_ns": 2144186,
+   "latest_wall_ns": 1661204,
    "factor_base": null,
    "index": 0.9907647888923763,
    "series_ir": [
@@ -51067,6 +51212,7 @@
     20660770,
     20653778,
     20653778,
+    20653778,
     20653778
    ],
    "rebased_at": []
@@ -51074,7 +51220,7 @@
   "relation/block_wiedemann_r45_n768_w13": {
    "area": "relation",
    "latest_ir": 427229598,
-   "latest_wall_ns": 32804540,
+   "latest_wall_ns": 21718898,
    "factor_base": null,
    "index": 1.1009258820125096,
    "series_ir": [
@@ -51417,6 +51563,7 @@
     427229598,
     427229598,
     427229598,
+    427229598,
     427229598
    ],
    "rebased_at": []
@@ -51424,7 +51571,7 @@
   "relation/koblitz_collect_k0n41_w164_u4096": {
    "area": "relation",
    "latest_ir": 294680370,
-   "latest_wall_ns": 8635384,
+   "latest_wall_ns": 5894774,
    "factor_base": null,
    "index": 1.1802988743362866,
    "series_ir": [
@@ -51767,6 +51914,7 @@
     294687798,
     294680370,
     294680370,
+    294680370,
     294680370
    ],
    "rebased_at": []
@@ -51774,7 +51922,7 @@
   "relation/koblitz_collect_k0n53_w477_u1024": {
    "area": "relation",
    "latest_ir": 221473593,
-   "latest_wall_ns": 5858238,
+   "latest_wall_ns": 3587677,
    "factor_base": null,
    "index": 1.142397924613973,
    "series_ir": [
@@ -52117,16 +52265,17 @@
     221482425,
     221473593,
     221473593,
+    221473593,
     221473593
    ],
    "rebased_at": []
   },
   "relation/koblitz_descent_k0n53_m2_x4": {
    "area": "relation",
-   "latest_ir": 377969230,
-   "latest_wall_ns": 16967971,
+   "latest_ir": 377971920,
+   "latest_wall_ns": 12217867,
    "factor_base": null,
-   "index": 1.1601691968417622,
+   "index": 1.160160939997869,
    "series_ir": [
     438508258,
     438507242,
@@ -52467,14 +52616,15 @@
     377969308,
     377969317,
     377969107,
-    377969230
+    377969230,
+    377971920
    ],
    "rebased_at": []
   },
   "relation/koblitz_pair_table_k0n41_folded": {
    "area": "relation",
    "latest_ir": 92637667,
-   "latest_wall_ns": 4160140,
+   "latest_wall_ns": 3007503,
    "factor_base": null,
    "index": 1.12054106910591,
    "series_ir": [
@@ -52817,6 +52967,7 @@
     92637543,
     92637667,
     92637667,
+    92637667,
     92637667
    ],
    "rebased_at": [
@@ -52825,10 +52976,10 @@
   },
   "relation/koblitz_rung_k0n31": {
    "area": "relation",
-   "latest_ir": 138340039,
-   "latest_wall_ns": 5670298,
+   "latest_ir": 138338810,
+   "latest_wall_ns": 4059403,
    "factor_base": null,
-   "index": 1.007873921444015,
+   "index": 1.0078828753814493,
    "series_ir": [
     170601775,
     170559416,
@@ -53169,7 +53320,8 @@
     138438275,
     138339053,
     138338425,
-    138340039
+    138340039,
+    138338810
    ],
    "rebased_at": [
     "a6223dac3a5eb6840e517a7e5176a05f39611217"
@@ -53178,7 +53330,7 @@
   "relation/pq_sparse_solve_m127_c640": {
    "area": "relation",
    "latest_ir": 271720500,
-   "latest_wall_ns": 19390468,
+   "latest_wall_ns": 14985787,
    "factor_base": null,
    "index": 0.9946222276199266,
    "series_ir": [
@@ -53521,6 +53673,7 @@
     271791423,
     271720500,
     271720500,
+    271720500,
     271720500
    ],
    "rebased_at": []
@@ -53528,7 +53681,7 @@
   "relation/pq_wiedemann_m127_c160": {
    "area": "relation",
    "latest_ir": 432128537,
-   "latest_wall_ns": 31572151,
+   "latest_wall_ns": 17148066,
    "factor_base": null,
    "index": 1.0074184038440392,
    "series_ir": [
@@ -53871,6 +54024,7 @@
     432128850,
     432128537,
     432128537,
+    432128537,
     432128537
    ],
    "rebased_at": []
@@ -53878,7 +54032,7 @@
   "relation/residual_walk_lmw_b22_x3": {
    "area": "relation",
    "latest_ir": 234282733,
-   "latest_wall_ns": 34323869,
+   "latest_wall_ns": 30530061,
    "factor_base": null,
    "index": 1.0005895867707864,
    "series_ir": [
@@ -54221,16 +54375,17 @@
     234377961,
     234282733,
     234282733,
+    234282733,
     234282733
    ],
    "rebased_at": []
   },
   "relation/sparse_solve_r45_c4800_w3": {
    "area": "relation",
-   "latest_ir": 504939901,
-   "latest_wall_ns": 43023324,
+   "latest_ir": 504925465,
+   "latest_wall_ns": 29393122,
    "factor_base": null,
-   "index": 1.1072627611577897,
+   "index": 1.107294418196953,
    "series_ir": [
     559101149,
     559069050,
@@ -54571,14 +54726,15 @@
     504923291,
     504924810,
     504914435,
-    504939901
+    504939901,
+    504925465
    ],
    "rebased_at": []
   },
   "sat/koblitz_bool_cnf_m3_n15_b1500_x2": {
    "area": "sat",
    "latest_ir": 1197426918,
-   "latest_wall_ns": 127205135,
+   "latest_wall_ns": 101862815,
    "factor_base": null,
    "index": 0.7020566711529365,
    "series_ir": [
@@ -54921,6 +55077,7 @@
     1196307181,
     1197426918,
     1197426918,
+    1197426918,
     1197426918
    ],
    "rebased_at": []
@@ -54928,7 +55085,7 @@
   "sat/koblitz_bool_native_m2_n19_x2": {
    "area": "sat",
    "latest_ir": 1472540324,
-   "latest_wall_ns": 138221950,
+   "latest_wall_ns": 112179681,
    "factor_base": null,
    "index": 0.6627318044161066,
    "series_ir": [
@@ -55271,6 +55428,7 @@
     1472015450,
     1472540324,
     1472540324,
+    1472540324,
     1472540324
    ],
    "rebased_at": []
@@ -55278,7 +55436,7 @@
   "sat/koblitz_bool_native_m3_n15_x3": {
    "area": "sat",
    "latest_ir": 690887041,
-   "latest_wall_ns": 59466402,
+   "latest_wall_ns": 47761761,
    "factor_base": null,
    "index": 0.6482372043796938,
    "series_ir": [
@@ -55621,6 +55779,7 @@
     690656417,
     690887041,
     690887041,
+    690887041,
     690887041
    ],
    "rebased_at": []
@@ -55628,7 +55787,7 @@
   "sat/random3sat_n150_r426_x12": {
    "area": "sat",
    "latest_ir": 1094578825,
-   "latest_wall_ns": 152023341,
+   "latest_wall_ns": 131022961,
    "factor_base": null,
    "index": 0.693323117227304,
    "series_ir": [
@@ -55971,6 +56130,7 @@
     1093893001,
     1094578825,
     1094578825,
+    1094578825,
     1094578825
    ],
    "rebased_at": []
@@ -55978,7 +56138,7 @@
   "sat/random3sat_n200_r426_x5": {
    "area": "sat",
    "latest_ir": 1049704758,
-   "latest_wall_ns": 146110857,
+   "latest_wall_ns": 126738870,
    "factor_base": null,
    "index": 0.6936937452654665,
    "series_ir": [
@@ -56321,6 +56481,7 @@
     1049070089,
     1049704758,
     1049704758,
+    1049704758,
     1049704758
    ],
    "rebased_at": []
@@ -56328,7 +56489,7 @@
   "sat/semaev_s4_encode_n19l6_x4": {
    "area": "sat",
    "latest_ir": 61266172,
-   "latest_wall_ns": 5341751,
+   "latest_wall_ns": 4096215,
    "factor_base": null,
    "index": 0.9996531038368128,
    "series_ir": [
@@ -56671,6 +56832,7 @@
     61152990,
     61266172,
     61266172,
+    61266172,
     61266172
    ],
    "rebased_at": []
@@ -56678,7 +56840,7 @@
   "sat/semaev_s4_n15l5_cnf_x2": {
    "area": "sat",
    "latest_ir": 406444516,
-   "latest_wall_ns": 51342938,
+   "latest_wall_ns": 42046415,
    "factor_base": null,
    "index": 0.7064521323249933,
    "series_ir": [
@@ -57021,6 +57183,7 @@
     406143844,
     406444516,
     406444516,
+    406444516,
     406444516
    ],
    "rebased_at": []
@@ -57028,7 +57191,7 @@
   "sat/semaev_s4_n15l5_sat_x4": {
    "area": "sat",
    "latest_ir": 1336718849,
-   "latest_wall_ns": 122300222,
+   "latest_wall_ns": 98256651,
    "factor_base": null,
    "index": 0.6567339038098664,
    "series_ir": [
@@ -57371,6 +57534,7 @@
     1335932968,
     1336718849,
     1336718849,
+    1336718849,
     1336718849
    ],
    "rebased_at": []
@@ -57378,7 +57542,7 @@
   "sat/semaev_s4_n15l5_unsat_x1": {
    "area": "sat",
    "latest_ir": 1922787486,
-   "latest_wall_ns": 178751854,
+   "latest_wall_ns": 141144813,
    "factor_base": null,
    "index": 0.6571219972044271,
    "series_ir": [
@@ -57721,6 +57885,7 @@
     1921793695,
     1922787486,
     1922787486,
+    1922787486,
     1922787486
    ],
    "rebased_at": []
@@ -57728,7 +57893,7 @@
   "sat/semaev_s4_n17l6_sat_x1": {
    "area": "sat",
    "latest_ir": 1937089410,
-   "latest_wall_ns": 168313478,
+   "latest_wall_ns": 130528844,
    "factor_base": null,
    "index": 0.6604099673437379,
    "series_ir": [
@@ -58071,6 +58236,7 @@
     1935914966,
     1937089410,
     1937089410,
+    1937089410,
     1937089410
    ],
    "rebased_at": []
@@ -58078,7 +58244,7 @@
   "sat/xor_planted_n120_x6": {
    "area": "sat",
    "latest_ir": 1493613024,
-   "latest_wall_ns": 159971068,
+   "latest_wall_ns": 132176883,
    "factor_base": null,
    "index": 0.6296483224827583,
    "series_ir": [
@@ -58419,6 +58585,7 @@
     1493356225,
     1493356225,
     1493356225,
+    1493613024,
     1493613024,
     1493613024,
     1493613024
