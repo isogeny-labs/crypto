@@ -86,6 +86,13 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
   pre-push, hosted, merge and installed-package release gates remain open. No
   solver, advantage, nonexistence, or general subgroup-preservation claim.
 
+- [ ] Repair merged-main odd-transfer source custody and assessment freshness
+  with a new immutable producer/canonical/source replay layer, preserving every
+  historical receipt and leaving binary custody and transfer arithmetic
+  unchanged (Codex, started 2026-12-15, branch
+  `codex/odd-custody-postmerge-repair-20261215`; local unpublished tracking
+  pending root review).
+
 
 - [x] Move the high-churn CI workflows (Rust lint, Rust all-targets compile, pcc-gate) from GitHub-hosted to the owner's local wrx90 runner (self-hosted, 1 CPU / 8G cap), so they run during the billing-freeze admission outage and stop adding to the 499-deep hosted queue (OpenCode, started 2026-12-14, completed 2026-12-14, branch opencode/wrx90-runner-ci, PR #8320): **built and checked: all 8 jobs of the three workflows now carry runs-on: wrx90; the pcc-gate gate job ran and passed on the label (run 49413255445, job 152093971830, 2026-12-14T22:52Z, runner wrx90-crypto online+busy). rust-lint and rust-all-targets skipped by their own scope classifier on this docs/workflows-only diff (no Rust changed; skipped = neutral per the CI scope contract), so those moved jobs are exercised by the next code-touching PR. Hosted admission remains frozen (billing); EKS self-hosted jobs kept completing throughout, confirming self-hosted admission is unaffected.**
 - [x] Stop harvesting the `changed-generator` mutation controls into the curve registry: `build_curve_registry.py`'s `tracked()` reads every tracked file, so the deliberately corrupted generator under `evidence/controls/mutations/changed-generator/` (x = 0x1) is merged into the same curve model as the real one and served by ecdb as a second `role='generator'` point that is not on its curve (point 1131, curve_uid ...33d751edd2d87503) (Claude Code, started 2026-12-13, branch claude/drop-changed-generator-mutations-20261213)
