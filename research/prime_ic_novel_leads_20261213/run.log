@@ -1,0 +1,73 @@
+=== T-13997 Prime-Field ECDLP IC Novel Leads Study (pure Rust) ===
+
+[Lead 1A] Setup scaling: Miller-Divisor Tree vs Gray-Frobenius Poly Split-Graph
+  d= 3 (B= 6): RR-Tree FPM=     408 (cert=true) | Poly-Split found=true  trials=   2 FPM=     1319
+  d= 5 (B=10): RR-Tree FPM=     852 (cert=true) | Poly-Split found=true  trials=   4 FPM=     4356
+  d= 6 (B=12): RR-Tree FPM=    1113 (cert=true) | Poly-Split found=true  trials= 112 FPM=   101441
+  d= 8 (B=16): RR-Tree FPM=    1626 (cert=true) | Poly-Split found=true  trials= 793 FPM=  1165827
+  d=10 (B=20): RR-Tree FPM=    2229 (cert=true) | Poly-Split found=false trials= 500 FPM=  1064055
+  d=16 (B=32): RR-Tree FPM=    4089 (cert=true) | Poly-Split found=false trials= 500 FPM=  2575448
+  d=24 (B=48): RR-Tree FPM=    6929 (cert=true) | Poly-Split found=false trials= 500 FPM=  5365515
+  d=32 (B=64): RR-Tree FPM=    9984 (cert=true) | Poly-Split found=false trials= 500 FPM=  9417045
+
+[Lead 1B] m=2 Bijection & Component Cost (RR-Same2, RR-All4, Norm-All4, Batch-Sub)
+  d= 3 (B= 6): bij=(true,true) rels=(0/0) | FPM/tgt: RR-same2=   776.6 RR-all4=  1142.8 Norm-all4=   978.9 BatchSub=  52.0
+  d= 5 (B=10): bij=(true,true) rels=(4/7) | FPM/tgt: RR-same2=  1078.8 RR-all4=  2265.4 Norm-all4=  1730.6 BatchSub=  86.7
+  d= 8 (B=16): bij=(true,true) rels=(8/19) | FPM/tgt: RR-same2=  1959.2 RR-all4=  5274.1 Norm-all4=  3726.2 BatchSub= 142.8
+  d=12 (B=24): bij=(true,true) rels=(16/31) | FPM/tgt: RR-same2=  3873.8 RR-all4= 11572.1 Norm-all4=  7828.5 BatchSub= 216.9
+  d=16 (B=32): bij=(true,true) rels=(38/68) | FPM/tgt: RR-same2=  6787.6 RR-all4= 21045.5 Norm-all4= 14087.8 BatchSub= 318.8
+
+[Lead 1C] m=3 Parabola Quotient-Horner: exact w-degree halving & bijection (d=3..8)
+  p= 131 d= 3 (B= 6): deg_w(RR)= 2 vs deg_w(Norm)= 5 | bij=true rels=  6 FPM/tgt=   16516.0
+  p= 131 d= 4 (B= 8): deg_w(RR)= 3 vs deg_w(Norm)= 7 | bij=true rels= 10 FPM/tgt=  150063.9
+  p=1009 d= 5 (B=10): deg_w(RR)= 4 vs deg_w(Norm)= 9 | bij=true rels=  0 FPM/tgt=  838490.8
+  p=1009 d= 6 (B=12): deg_w(RR)= 5 vs deg_w(Norm)=11 | bij=true rels=  4 FPM/tgt= 3253152.8
+  p=4099 d= 8 (B=16): deg_w(RR)= 7 vs deg_w(Norm)=15 | bij=true rels=  0 FPM/tgt=25478753.0
+
+[Lead 1D] Cold Coordinate-Only eval_point(E, G, Q) End-to-End ECDLP Ladder
+  p= 131 (r= 137) rr-qq-same2-opt        d= 4 B= 8 | rec=16/16 | mean_S=  6.616 | mean_FPM=   23512.8 (setup=   672.2) | trials=  33.8
+  p= 131 (r= 137) rr-qq-same2-wide       d= 5 B=10 | rec=16/16 | mean_S=  6.189 | mean_FPM=   21758.6 (setup=   822.3) | trials=  23.6
+  p= 131 (r= 137) rr-qq-all4-wide        d= 5 B=10 | rec=16/16 | mean_S=  6.472 | mean_FPM=   40934.8 (setup=   880.6) | trials=  17.9
+  p= 131 (r= 137) poly-split-graph-m2    d= 3 B= 6 | rec=16/16 | mean_S=  4.368 | mean_FPM=   23488.9 (setup=  1187.4) | trials=  24.5
+  p= 131 (r= 137) batch-subtraction-m2   d= 5 B=10 | rec=16/16 | mean_S= 40.454 | mean_FPM=    3667.9 (setup=   348.8) | trials=  17.9
+  p= 131 (r= 137) matched-negation-rho   d= 0 B= 0 | rec=16/16 | mean_S= 25.684 | mean_FPM=    4276.4 (setup=     0.0) | trials=  11.2
+  p=1009 (r=1013) rr-qq-same2-opt        d= 6 B=12 | rec=12/12 | mean_S=  6.870 | mean_FPM=  212213.8 (setup=  3144.2) | trials= 154.2
+  p=1009 (r=1013) rr-qq-same2-wide       d=10 B=20 | rec=12/12 | mean_S=  6.852 | mean_FPM=  327735.9 (setup=  5691.2) | trials= 110.8
+  p=1009 (r=1013) rr-qq-all4-wide        d=10 B=20 | rec=12/12 | mean_S=  6.758 | mean_FPM=  717570.0 (setup=  5690.7) | trials=  86.3
+  p=1009 (r=1013) poly-split-graph-m2    d= 5 B=10 | rec=12/12 | mean_S=  5.464 | mean_FPM=  299965.7 (setup= 31014.9) | trials= 127.2
+  p=1009 (r=1013) batch-subtraction-m2   d=10 B=20 | rec=12/12 | mean_S= 91.930 | mean_FPM=   22058.2 (setup=  4358.0) | trials=  66.6
+  p=1009 (r=1013) matched-negation-rho   d= 0 B= 0 | rec=12/12 | mean_S= 15.772 | mean_FPM=    7124.7 (setup=     0.0) | trials=  35.8
+  p=4099 (r=4049) rr-qq-same2-opt        d= 8 B=16 | rec= 8/ 8 | mean_S=  8.374 | mean_FPM=  837445.6 (setup=  1626.0) | trials= 447.4
+  p=4099 (r=4049) rr-qq-same2-wide       d=16 B=32 | rec= 8/ 8 | mean_S=  8.598 | mean_FPM= 2335071.0 (setup=  4089.0) | trials= 358.4
+  p=4099 (r=4049) rr-qq-all4-wide        d=16 B=32 | rec= 8/ 8 | mean_S=  5.540 | mean_FPM= 3424559.1 (setup=  4089.0) | trials= 170.2
+  p=4099 (r=4049) poly-split-graph-m2    d= 5 B=10 | rec= 8/ 8 | mean_S=  8.256 | mean_FPM=  952882.2 (setup= 16982.5) | trials= 471.8
+  p=4099 (r=4049) batch-subtraction-m2   d=16 B=32 | rec= 8/ 8 | mean_S=232.820 | mean_FPM=   98792.1 (setup=  1626.0) | trials= 222.0
+  p=4099 (r=4049) matched-negation-rho   d= 0 B= 0 | rec= 8/ 8 | mean_S= 12.217 | mean_FPM=   10986.1 (setup=     0.0) | trials= 103.9
+
+[Lead 2] Semaev Projective Resultant-Coefficient Varieties V_2, V_3 & S_7 3|3 Bond Rank
+  p=101 (a=1, b=46):
+    h_V2(1..8) = [3/3 6/6 10/10 15/15 21/21 28/28 36/36 45/45 ]
+    h_V3(1..8) = [5/5 15/15 35/35 69/70 121/126 195/210 295/330 425/495 ]
+    V3 first syzygy deg=Some(4) (count=1), heldout_zero=200/200, random_P4_nonzero=198/200
+    Bond ranks: S5(2|2)=15, S6(2|3)=45, S7(3|3)=425/520 (full side 35937), S7_sym=8/8, S5_FB(B=12)=15/66
+  p=1009 (a=1, b=14):
+    h_V2(1..8) = [3/3 6/6 10/10 15/15 21/21 28/28 36/36 45/45 ]
+    h_V3(1..8) = [5/5 15/15 35/35 69/70 121/126 195/210 295/330 425/495 ]
+    V3 first syzygy deg=Some(4) (count=1), heldout_zero=200/200, random_P4_nonzero=200/200
+    Bond ranks: S5(2|2)=15, S6(2|3)=45, S7(3|3)=425/520 (full side 35937), S7_sym=8/8, S5_FB(B=12)=15/66
+  p=4099 (a=1, b=34):
+    h_V2(1..8) = [3/3 6/6 10/10 15/15 21/21 28/28 36/36 45/45 ]
+    h_V3(1..8) = [5/5 15/15 35/35 69/70 121/126 195/210 295/330 425/495 ]
+    V3 first syzygy deg=Some(4) (count=1), heldout_zero=200/200, random_P4_nonzero=200/200
+    Bond ranks: S5(2|2)=15, S6(2|3)=45, S7(3|3)=425/520 (full side 35937), S7_sym=8/8, S5_FB(B=12)=15/66
+
+[Lead 3] Miller-Cocycle Primitive U(R) (IDEA-20261017-e3a6f1 K1, K2, K3/H1)
+  p= 257 (fermat-special, r= 281): K1=1000/1000 | K2(km1)= 277/277 | WD=|S|/sqrt(p)=1.9908 (<=2!) | U_Smax=1.904 vs null=2.727 (p95=3.217, max=3.407, emp_p=1.000) | planted=16.57 | diff_coll=0.00361 (unif=0.00391)
+  p=1009 (near-power2   , r=1013): K1=1000/1000 | K2(km1)=1009/1009 | WD=|S|/sqrt(p)=1.9925 (<=2!) | U_Smax=1.989 vs null=2.958 (p95=3.464, max=3.969, emp_p=1.000) | planted=31.70 | diff_coll=0.00099 (unif=0.00099)
+  p=2003 (safe-prime    , r=2083): K1=1000/1000 | K2(km1)=2079/2079 | WD=|S|/sqrt(p)=1.9924 (<=2!) | U_Smax=1.954 vs null=3.064 (p95=3.481, max=3.600, emp_p=1.000) | planted=43.92 | diff_coll=0.00048 (unif=0.00050)
+  p=1237 (random-form   , r=1231): K1=1000/1000 | K2(km1)=1227/1227 | WD=|S|/sqrt(p)=1.9959 (<=2!) | U_Smax=2.001 vs null=2.912 (p95=3.257, max=3.600, emp_p=1.000) | planted=34.98 | diff_coll=0.00081 (unif=0.00081)
+  p=2347 (random-form   , r=2311): K1=1000/1000 | K2(km1)=2307/2307 | WD=|S|/sqrt(p)=1.9947 (<=2!) | U_Smax=2.010 vs null=3.147 (p95=3.580, max=3.651, emp_p=1.000) | planted=47.18 | diff_coll=0.00043 (unif=0.00043)
+  p=4099 (near-power2   , r=4049): K1=1000/1000 | K2(km1)=4045/4045 | WD=|S|/sqrt(p)=1.9971 (<=2!) | U_Smax=2.009 vs null=3.186 (p95=3.566, max=3.628, emp_p=1.000) | planted=62.87 | diff_coll=0.00025 (unif=0.00024)
+
+Wrote ../results.json (sha256: 7270eba38ec576b4fad384909e793b23eae93554373b6b0fa588a87e00f29361)
+Wrote ../REPORT.svg (sha256: d01e2c2f3541e2e4f0df0da059b67ee639af56b799fa90f880937975e515ea71)
