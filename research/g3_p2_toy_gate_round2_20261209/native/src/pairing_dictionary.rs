@@ -1070,6 +1070,164 @@ mod tests {
             (q2.len() - 1) / 2
         );
     }
+
+    /// True-branch discriminant recon: for each of the 6 candidate pairings,
+    /// compute the discriminant of the ORIGINAL (uncleared) equation
+    /// G_orig = (Z^2-S2)^2 - 4*S3*(S1+2Z) as a reduced rational function of t
+    /// (trigonal_true_discriminant). Its numerator N is the branch polynomial:
+    /// the finite branch values of the true t-map C' -> P^1 are the roots of
+    /// N. The cleared discriminant (trigonal_discriminant) mixes in the
+    /// c_4 = Q^2 clearing artifacts (degree 288 ~ 6*48), which contaminated
+    /// the naive holomorphic-differential degree count. Report deg N, the Yun
+    /// multiplicity decomposition of N, deg(denominator), and the
+    /// Riemann-Hurwitz check deg N + r_inf = 12 (genus 3, degree-4 cover, so
+    /// the finite ramification sum equals deg N).
+    #[test]
+    #[ignore]
+    fn true_branch_discriminant_recon() {
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, squarefree_decomposition,
+            trigonal_construct, trigonal_true_discriminant,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        for index in [5usize, 7, 9, 11, 12, 13] {
+            let pairing = pairings6()[index];
+            let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+            let rulings = rulings_construct(t, &model, &ctx.points);
+            let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+            let td = trigonal_true_discriminant(t, &trig);
+            let n = &td.num;
+            let deg_n = n.len() - 1;
+            let deg_den = td.den.len() - 1;
+            // Yun decomposition of N; verify prod a_m^m is proportional to N.
+            let decomp = squarefree_decomposition(t, n);
+            let mut recon = vec![t.one()];
+            for (m, a) in decomp.iter().enumerate() {
+                let mut apow = a.clone();
+                for _ in 1..(m + 1) {
+                    apow = crate::poly::poly_mul(t, &apow, a);
+                }
+                recon = crate::poly::poly_mul(t, &recon, &apow);
+            }
+            // Proportional check: recon * N_lead == N * recon_lead coefficientwise.
+            let mut ok = recon.len() == n.len();
+            if ok {
+                let nl = n.last().unwrap();
+                let rl = recon.last().unwrap();
+                for i in 0..n.len() {
+                    if t.mul(&recon[i], nl) != t.mul(&n[i], rl) {
+                        ok = false;
+                        break;
+                    }
+                }
+            }
+            let m_degs: Vec<usize> = decomp.iter().map(|a| a.len() - 1).collect();
+            // Cross-check: trigonal_true_discriminant must equal
+            // trigonal_discriminant / c_4^6 (disc(F) = c_4^6 disc(G_orig)).
+            let disc_cleared = crate::routeb_canonical::trigonal_discriminant(t, &trig);
+            let c4 = &trig.equation[4];
+            let mut c4_6 = vec![t.one()];
+            for _ in 0..6 {
+                c4_6 = crate::poly::poly_mul(t, &c4_6, c4);
+            }
+            // td == disc_cleared / c4_6  <=>  td.num * c4_6 == disc_cleared * td.den
+            let lhs = crate::poly::poly_mul(t, &td.num, &c4_6);
+            let rhs = crate::poly::poly_mul(t, &disc_cleared, &td.den);
+            let xcheck = lhs.len() == rhs.len()
+                && (0..lhs.len()).all(|i| lhs[i] == rhs[i]);
+            println!(
+                "pairing {index:2}: {pairing:?}, deg N = {deg_n}, deg(den) = {deg_den}, \
+                 Yun [m:deg] = {m_degs:?}, recon ok = {ok}, xcheck ok = {xcheck}"
+            );
+        }
+    }
+
+    /// Focused recon for the compatible-pairing selection (candidate pairing 5
+    /// only): the bidegree (deg_t of each Z-coefficient) of the cleared C' cover
+    /// equation, the minimal tower subfield each Z-coefficient lies in, and the
+    /// verdict on whether it homogenizes directly to a total-degree-4 plane
+    /// quartic. This pins the descent blocker (cover->plane-quartic conversion
+    /// via the canonical embedding, vs a cover-specific descent) without
+    /// rebuilding the other five candidates.
+    #[test]
+    #[ignore]
+    fn compatible_pairing_candidate5_recon() {
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+        let eq = &trig.equation;
+
+        // Minimal tower subfield F_47^d (d | 28) of a tower element: the least
+        // d with e^(47^d) = e. Divisors 1, 2, 4, 7 have u64-fitting exponents;
+        // the committed F_47^7 profile (every C' coefficient lies in F_47^7)
+        // rules out d = 14, 28, whose exponents exceed u64.
+        let min_subfield = |e: &El| -> usize {
+            for &d in &[1usize, 2, 4, 7] {
+                if t.pow(e, 47u64.pow(d as u32)) == *e {
+                    return d;
+                }
+            }
+            28
+        };
+
+        println!("candidate 5 pairing {pairing:?}");
+        let mut bideg = [0usize; 5];
+        for k in 0..5 {
+            let c = &eq[k];
+            bideg[k] = c.len() - 1;
+            let is_zero = c.len() == 1 && t.is_zero(&c[0]);
+            // Minimal subfield of the polynomial coefficient = the largest
+            // minimal degree among its tower coefficients (all lie in F_47^7).
+            let mut sub_deg = 1usize;
+            let mut n_f47 = 0usize;
+            for coeff in c {
+                let d = min_subfield(coeff);
+                if d == 1 {
+                    n_f47 += 1;
+                }
+                if d > sub_deg {
+                    sub_deg = d;
+                }
+            }
+            let total_coeffs = c.len();
+            println!(
+                "  c_{k} (Z^{k} coeff): deg_t = {deg}, zero = {is_zero}, \
+                 minimal subfield F_47^{sub_deg} ({n_f47}/{total_coeffs} tower coeffs in F_47)",
+                k = k,
+                deg = bideg[k],
+                is_zero = is_zero,
+                sub_deg = sub_deg,
+                n_f47 = n_f47,
+                total_coeffs = total_coeffs,
+            );
+        }
+        // Homogenizing t = X/W, Z = Y/W and clearing denominators gives a curve
+        // of degree max_k(deg_t c_k + k); the cleared equation is directly a
+        // plane quartic (what count_quartic_fibre/descend accept) iff that is 4.
+        let max_total = (0..5).map(|k| bideg[k] + k).max().unwrap();
+        println!(
+            "  bidegree (deg_t c_k, k=0..4) = {bideg:?}; \
+             max_k(deg_t c_k + k) = {max_total}; direct plane-quartic = {}",
+            max_total <= 4
+        );
+        // S_i rational structure (context for the canonical-embedding ansatz).
+        for (name, s) in [("S1", &trig.s1), ("S2", &trig.s2), ("S3", &trig.s3)] {
+            println!(
+                "  {name}: num deg {}, den deg {}",
+                s.num.len() - 1,
+                s.den.len() - 1
+            );
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------

@@ -822,6 +822,93 @@ pub fn odd_squarefree_part(t: &Tower, f: &[El]) -> Vec<El> {
     scale(t, &odd, &inv)
 }
 
+/// Complete squarefree (Yun) decomposition: returns [a_1, a_2, ...] where
+/// a_m is the product of the irreducible factors of f having multiplicity
+/// exactly m, so f = a_1 * a_2^2 * a_3^3 * ... up to a constant. Same loop
+/// as odd_squarefree_part, collecting every multiplicity instead of only the
+/// odd ones. All multiplicities here are below 47.
+pub fn squarefree_decomposition(t: &Tower, f: &[El]) -> Vec<Vec<El>> {
+    let df = derivative(t, f);
+    let gcd = poly_gcd(t, f, &df);
+    let mut w = div_exact(t, f, &gcd);
+    let c = div_exact(t, &df, &gcd);
+    let mut d = sub(t, &c, &derivative(t, &w));
+    let mut out: Vec<Vec<El>> = Vec::new();
+    let mut multiplicity = 1usize;
+    while !(d.len() == 1 && t.is_zero(&d[0])) {
+        let a = poly_gcd(t, &w, &d);
+        let w_next = div_exact(t, &w, &a);
+        let d_next = div_exact(t, &d, &a);
+        w = w_next;
+        d = sub(t, &d_next, &derivative(t, &w));
+        out.push(a);
+        multiplicity += 1;
+        assert!(
+            multiplicity < 47,
+            "multiplicity reaches the field characteristic"
+        );
+    }
+    // A nonconstant leftover would be the factor of this multiplicity.
+    if w.len() > 1 {
+        out.push(w);
+    }
+    out
+}
+
+/// Discriminant of the ORIGINAL (uncleared) C' equation
+/// G_orig = (Z^2 - S2)^2 - 4*S3*(S1 + 2Z) = Z^4 + p Z^2 + q Z + r with
+/// p = -2 S2, q = -8 S3, r = S2^2 - 4 S1 S3, as a reduced rational function
+/// of the ruling coordinate t. Uses the depressed-quartic discriminant
+/// (verified on x^4 - 1: Delta = -256):
+///   Delta = 16 p^4 r - 4 p^3 q^2 - 128 p^2 r^2 + 144 p q^2 r - 27 q^4 +
+///           256 r^3.
+/// This is the clearing-free branch discriminator: the finite branch values
+/// of the true t-map C' -> P^1 are the roots of `.num`, while the cleared
+/// discriminant trigonal_discriminant mixes in the c_4 clearing artifacts.
+pub fn trigonal_true_discriminant(t: &Tower, m: &TrigonalModel) -> RationalPoly {
+    let two = t.from_u64(2);
+    let four = t.from_u64(4);
+    let eight = t.from_u64(8);
+    // p = -2 S2, q = -8 S3, r = S2^2 - 4 S1 S3.
+    let p = rational_scale(t, &m.s2, &t.neg(&two));
+    let q = rational_scale(t, &m.s3, &t.neg(&eight));
+    let r = rational_add(
+        t,
+        &rational_mul(t, &m.s2, &m.s2),
+        &rational_scale(t, &rational_mul(t, &m.s1, &m.s3), &t.neg(&four)),
+    );
+    let p2 = rational_mul(t, &p, &p);
+    let p3 = rational_mul(t, &p2, &p);
+    let p4 = rational_mul(t, &p3, &p);
+    let q2 = rational_mul(t, &q, &q);
+    let q4 = rational_mul(t, &q2, &q2);
+    let r2 = rational_mul(t, &r, &r);
+    let r3 = rational_mul(t, &r2, &r);
+    let term1 = rational_scale(t, &rational_mul(t, &p4, &r), &t.from_u64(16));
+    let term2 = rational_scale(t, &rational_mul(t, &p3, &q2), &t.neg(&four));
+    let term3 = rational_scale(
+        t,
+        &rational_mul(t, &p2, &r2),
+        &t.neg(&t.from_u64(128)),
+    );
+    let term4 = rational_scale(
+        t,
+        &rational_mul(t, &rational_mul(t, &p, &q2), &r),
+        &t.from_u64(144),
+    );
+    let term5 = rational_scale(t, &q4, &t.neg(&t.from_u64(27)));
+    let term6 = rational_scale(t, &r3, &t.from_u64(256));
+    rational_add(
+        t,
+        &rational_add(
+            t,
+            &rational_add(t, &term1, &term2),
+            &rational_add(t, &term3, &term4),
+        ),
+        &rational_add(t, &term5, &term6),
+    )
+}
+
 /// Discriminant of the C' fibre quartic, as a polynomial in the ruling
 /// coordinate t.
 pub fn trigonal_discriminant(t: &Tower, m: &TrigonalModel) -> Vec<El> {
