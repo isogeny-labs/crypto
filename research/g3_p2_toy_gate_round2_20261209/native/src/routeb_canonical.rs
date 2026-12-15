@@ -1388,4 +1388,39 @@ mod tests {
             );
         }
     }
+
+    /// Genus-puzzle resolution (subagent hypothesis B): is the true discriminant
+    /// already reduced, and is the true branch locus the mult<=3 part of
+    /// N/gcd(N,Q^6)? Prints the reduction check, the Yun mult structure, the
+    /// mult-4 <-> base_locus link, and the candidate branch locus degree.
+    #[test]
+    #[ignore]
+    fn genus_puzzle_reduction_and_branch_locus() {
+        let (t, b, points) = context();
+        let model = canonical_construct(&t, &b, &points, pairings6()[0]);
+        let ruling = &rulings_construct(&t, &model, &points)[0];
+        let trigonal = trigonal_construct(&t, &b, &model, ruling);
+        let delta = trigonal_true_discriminant(&t, &trigonal);
+        let n = &delta.num;
+        let den = &delta.den;
+        println!("Delta: num deg {}, den deg {}", n.len() - 1, den.len() - 1);
+        let g = poly_gcd(&t, n, den);
+        println!("gcd(num,den) deg {} (>0 => NOT reduced)", g.len() - 1);
+        let yun = squarefree_decomposition(&t, n);
+        for (m, a) in yun.iter().enumerate() {
+            println!("  N multiplicity {}: deg {}", m + 1, a.len() - 1);
+        }
+        if yun.len() >= 4 {
+            let gbl = poly_gcd(&t, &yun[3], &trigonal.base_locus);
+            println!("gcd(a_4, base_locus) deg {}", gbl.len() - 1);
+        }
+        // Candidate true branch locus: mult<=3 part of N/gcd(N,den).
+        let nred = div_exact(&t, n, &g);
+        let yunr = squarefree_decomposition(&t, &nred);
+        let mut bl = vec![t.one()];
+        for a in yunr.iter().take(3) {
+            bl = poly_mul(&t, &bl, a);
+        }
+        println!("mult<=3 part of N/gcd(N,den): deg {}", bl.len() - 1);
+    }
 }
