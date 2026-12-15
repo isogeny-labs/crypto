@@ -66,3 +66,11 @@ case, with a discriminating corrupted-coefficient control. Frobenius trace
 classes match all 101 source points, and a mapped line-sieve DLP recovers
 1987 and loses 645.65× to source rho at the representative price. Independent
 quotient-from-kernel and Smith-negative transfer remain open.
+
+2026-12-13: `isogeny-labs/cryptanalysis#2786` (`crates/gluing-pure-ic/src/ciani_genus3_descent_ic.rs`
+and Lean 4.36.0 `CubicExtensionCianiAndHigherCovers.lean` `thm21`–`thm25`) constructs a direct
+`(2,2,2)` Galois-twisted Ciani `V_4` smooth plane-quartic descent `E/F_{q^3} -> C_Ciani/F_q`
+whenever `C_1 in (F_{q^3}^*)^2`, solving `18/18` scalar-blind Pure-IC instances across `q = 17..43`
+and beating matched 2-core native `S_3` by `1.78x–2.30x` counted `FPM` at `q = 43`
+(`[pcc:unverified]`). Tian's degree-3 odd-isogeny quotient-from-kernel proof and the 20-input
+Smith-negative holdout odd-kernel screen remain open. [pcc:unverified]

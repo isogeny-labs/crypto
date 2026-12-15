@@ -70,7 +70,13 @@ reference37 tests,1 old benchmark ignored (PCC cryptanalysis8b7ca0, unsigned).
 Six structural Lean lemmas do not construct Picard geometry. See
 [checkpoint](../research/chained_jacobian_transfers_20261110/BALANCED_CHECKPOINT.md).
 Large primes, extension fields, nonmonic/inert models, normalized targets,
-exact catalog replay and production integration remain unsupported. The
+exact catalog replay and production integration remain unsupported. In addition,
+`isogeny-labs/cryptanalysis#2786` (`crates/gluing-pure-ic`) implements
+two-points-at-infinity balanced `GhmDivisor` Mumford arithmetic and 1-inversion
+balanced divisor addition (`thm13`), solving 21/21 prime-field `(2,2)`-self-gluing
+cells (`p = 1019..10007`) and 21/21 `m = 2` (`F_{q^2} -> F_q`, `q = 31..251`)
+reciprocal `(2,2)`-gluing cells (`[pcc:unverified]`), without yet integrating
+into `crypto`'s catalog-wide `covers.json` replay harness. The
 problem and the catalog-wide checkboxes below remain open. [pcc:unverified]
 
 - [ ] Implement a canonical balanced divisor representation for each claimed
