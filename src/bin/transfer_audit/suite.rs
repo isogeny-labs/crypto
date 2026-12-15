@@ -899,7 +899,8 @@ mod tests {
     // trait records (#2746); neither is class-weak.  32 since the toy
     // icv1-fp6-tm7-fc20da94 (embedding degree 11) gained a generator in
     // the registry regeneration 204b6fe234; it is not class-weak.
-    const PINNED_SWEPT: usize = 32;
+    // 33 since PR #6573 added eip-197/alt_bn128 (k = 12, non-weak).
+    const PINNED_SWEPT: usize = 33;
     const PINNED_CLASS_WEAK: &[&str] = &[
         "icv1-fp170-tm52213820118540299389901413-869d5d3c", // mnt/mnt1, the positive control
         "icv1-fp350-t35917316178020966140770026648761406645010658995732487-6e1654f7", // bn/bn350, -13.3 bits
@@ -967,6 +968,19 @@ mod tests {
             }
         }
         // Named boundary and positive controls.
+        let alt_bn128 = rows
+            .iter()
+            .find(|r| r.alias == "eip-197/alt_bn128")
+            .expect("eip-197/alt_bn128 is not in the sweep");
+        assert_eq!(
+            (
+                alt_bn128.embedding_degree,
+                alt_bn128.evaluation.as_str(),
+                alt_bn128.verdict.as_str(),
+            ),
+            (12, "evaluated", "no weakness found in scope"),
+            "eip-197/alt_bn128 must remain evaluated and non-weak"
+        );
         let verdict_of = |alias: &str| {
             rows.iter()
                 .find(|r| r.alias == alias)
