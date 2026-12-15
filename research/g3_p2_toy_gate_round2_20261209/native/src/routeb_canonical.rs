@@ -1241,7 +1241,11 @@ mod tests {
             println!(
                 "pairing {pairing_index}: equation coefficients in F_47 {f47}/{total}; \
                  max nonzero tower index {max_idx:?}; t-degrees {:?}",
-                trigonal.equation.iter().map(|p| p.len() - 1).collect::<Vec<_>>()
+                trigonal
+                    .equation
+                    .iter()
+                    .map(|p| p.len() - 1)
+                    .collect::<Vec<_>>()
             );
         }
     }
@@ -1260,8 +1264,11 @@ mod tests {
             let nonzero_lead = (0..crate::tower::P)
                 .filter(|&n| {
                     let tv = t.from_u64(n);
-                    let lead: Vec<El> =
-                        trigonal.equation.iter().map(|c| poly_eval(&t, c, &tv)).collect();
+                    let lead: Vec<El> = trigonal
+                        .equation
+                        .iter()
+                        .map(|c| poly_eval(&t, c, &tv))
+                        .collect();
                     !t.is_zero(&lead[4])
                 })
                 .count();

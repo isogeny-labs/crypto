@@ -230,7 +230,10 @@ pub fn nu_t_weierstrass_points(t: &Tower, h: &crate::routeb::HyperellipticTData)
             let value = t.add(&t.mul(&a2, &t.mul(&k, &k)), &t.add(&t.mul(&a1, &k), &a0));
             assert!(t.is_zero(&value), "Weierstrass point not on nu T");
             let disc = t.sub(&t.mul(&a1, &a1), &t.mul(&t.from_u64(4), &t.mul(&a0, &a2)));
-            assert!(t.is_zero(&disc), "branch point is not a root of the discriminant");
+            assert!(
+                t.is_zero(&disc),
+                "branch point is not a root of the discriminant"
+            );
             (u.clone(), k)
         })
         .collect()
@@ -315,11 +318,17 @@ mod tests {
         let orbit = orbit_roots(&t);
         let sigma = compute_sigma_l0();
         let k = kernel_actual(&sigma);
-        println!("K nonzero elements: {:?}", k.iter().filter(|e| !e.is_empty()));
+        println!(
+            "K nonzero elements: {:?}",
+            k.iter().filter(|e| !e.is_empty())
+        );
         for alpha in k.iter().filter(|e| !e.is_empty()) {
             let e_alpha: Vec<El> = alpha.iter().map(|&i| orbit[i].clone()).collect();
             let ok = generic_fx_construct(&t, &e_alpha, &orbit).is_some();
-            println!("alpha {alpha:?}: generic_fx_construct {}", if ok { "OK" } else { "FAILED" });
+            println!(
+                "alpha {alpha:?}: generic_fx_construct {}",
+                if ok { "OK" } else { "FAILED" }
+            );
         }
     }
 
@@ -389,9 +398,9 @@ mod tests {
                 // span of x and y: {0, x, y, x^y}
                 let span = [0u8, x, y, x ^ y];
                 // isotropic: w2 = +1 on all pairs of distinct elements
-                let iso = span.iter().all(|&a| {
-                    span.iter().all(|&b| a == b || w2(a, b))
-                });
+                let iso = span
+                    .iter()
+                    .all(|&a| span.iter().all(|&b| a == b || w2(a, b)));
                 if iso {
                     let mut s = span.to_vec();
                     s.sort();
@@ -638,7 +647,10 @@ mod tests {
         let mut dr2 = disc_roots.clone();
         dr2.sort();
         let same2 = sr.len() == dr2.len() && sr.iter().zip(dr2.iter()).all(|(a, b)| a == b);
-        println!("section_branch roots == discriminant roots: {same2} ({} roots)", sr.len());
+        println!(
+            "section_branch roots == discriminant roots: {same2} ({} roots)",
+            sr.len()
+        );
         assert!(same2);
 
         // The six Weierstrass points of nu T sit over exactly these w_i, one
@@ -653,7 +665,10 @@ mod tests {
         println!("nu T Weierstrass u-coordinates == discriminant roots: {same3}");
         assert!(same3, "Weierstrass u-coordinates != discriminant roots");
         // The ramification points of nu pi' over these u's have the same u's.
-        let same4 = ram_u.iter().zip(weier.iter().map(|(u, _)| u)).all(|(a, b)| a == b)
+        let same4 = ram_u
+            .iter()
+            .zip(weier.iter().map(|(u, _)| u))
+            .all(|(a, b)| a == b)
             || {
                 let mut ru = ram_u.clone();
                 ru.sort();
@@ -662,7 +677,10 @@ mod tests {
         println!("ramification u == Weierstrass u (as sets): {same4}");
         assert!(same4);
         // Field of definition of the w_i: in F_47 or only in F_47^7?
-        let in_f47 = weier.iter().filter(|(u, _)| u.iter().skip(1).all(|&x| x == 0)).count();
+        let in_f47 = weier
+            .iter()
+            .filter(|(u, _)| u.iter().skip(1).all(|&x| x == 0))
+            .count();
         println!("w_i in the prime field F_47: {in_f47}/6 (rest only in F_47^7)");
     }
 }

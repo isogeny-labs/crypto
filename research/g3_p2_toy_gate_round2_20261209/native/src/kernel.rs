@@ -219,9 +219,7 @@ pub fn lagrangians_containing(alpha: &[usize]) -> Vec<Vec<Vec<usize>>> {
     let am = mask(alpha);
     // Every even subset of {0..6} is a 7-bit mask with even popcount; the
     // 63 nonzero ones are the candidate generators.
-    let nz: Vec<u8> = (1u8..128u8)
-        .filter(|m| m.count_ones() % 2 == 0)
-        .collect();
+    let nz: Vec<u8> = (1u8..128u8).filter(|m| m.count_ones() % 2 == 0).collect();
     let inter_even = |a: u8, b: u8| (a & b).count_ones() % 2 == 0;
     let mut found: Vec<Vec<u8>> = Vec::new();
     // A Lagrangian of a 6-dimensional symplectic space over F_2 is a
