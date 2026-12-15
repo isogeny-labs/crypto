@@ -1,0 +1,8 @@
+ok    P61Call.altered  [propext]
+ok    P61Call.emptyCount  [propext, Classical.choice, Quot.sound]
+ok    P61Call.point  [propext]
+ok    P61Call.prime  [propext, Classical.choice, Quot.sound]
+ok    P61Call.root  [propext, Classical.choice, Quot.sound]
+ok    P61Call.sizes  [propext, Classical.choice, Quot.sound]
+ok    P61Call.width  [propext, Classical.choice, Quot.sound]
+audited 7 theorems in [FieldChecks, Fixture, EmptyCount]; 0 failing, 0 trusted (native_decide)
