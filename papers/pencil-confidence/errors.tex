@@ -1,0 +1,46 @@
+\page{05}
+\head{5. Exceptional lists and small components}
+We need an estimate uniform over all unions, including atypical
+configurations. When $8R\le m$, at most $32R+1$ coefficients have
+$d_b\le R$. To verify it take the smaller side. Composing two such
+reflections yields a translation with defect at most $2R$ by the
+triangle inequality for symmetric differences. Fix one reflection
+and let $n$ be the number of resulting translations. A sum of
+$k=\lfloor m/(8R)\rfloor$ of them leaves overlap at least $3m/4$.
+Total overlap over translations equals $m^2$, so
+\[
+ \min(p,k(n-1)+1)\le4m/3,\qquad n\le32R+1.
+\]
+Here we used $k\ge m/(16R)$ and the prime-field sumset bound.
+For completeness, two nonempty sets of sizes $a,b$ have sumset size
+at least $\min(p,a+b-1)$. When $a+b>p$ this follows by intersection.
+Otherwise if all sums belonged to a set $C$ of size $a+b-2$,
+$\prod_{c\in C}(X+Y-c)$ would vanish on the grid. Its coefficient
+of $X^{a-1}Y^{b-1}$ is nonzero modulo $p$. But grid interpolation
+gives zero: sum each value divided by products of coordinate
+differences to the other points on its two axes. This extracts the
+coefficient by univariate interpolation since a higher individual
+degree forces the other below threshold. Iteration gives the bound.
+Zero defect alone allows at most one reflection since a nonzero
+translation generates the whole field.
+
+Let $x=j/p$ with $p^\eta\le j\le L$ for fixed $0<\eta<1$, and set
+$R=\lceil 10\log p/x\rceil$. A union with $d_b>R$ survives with
+probability at most $p^{-10}$. For exceptional lists with smaller
+side at least $8R$, the probability of any survival from such a list
+is therefore bounded, including the random coefficient, by
+\[
+ O_y(R^2/p^2+p^{-10}).
+\]
+Indeed multiply the exception probability in §4 by
+$2^{K+1}((32R+1)/p+p^{-10})$ and average, using §2.
+The case $K>p/8$ costs less than any inverse polynomial by §2.
+
+The remaining possibility is a piece of size $h<8R$. Two such
+pieces cost $O_y(R^2/p^2)$ in probability. Conditional on $K=k\le p/8$
+the corresponding bound is $O((k+1)^4 R^2/p^2)$ by checking two
+neighbor spacings on the parity grids. They impose two independent
+location constraints even if sharing one endpoint, by exposing the
+middle point first or growing a chain from a fixed endpoint.
+A chain joining both fixed endpoints in two short steps is impossible.
+This also bounds the expected count of such pairs.

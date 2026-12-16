@@ -1,0 +1,84 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION SOURCES\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/842d03f232bef54bc93e4bb2b433e8d7eca460b2/research/pencil_confidence_20261212/#1}{#2}}
+\title{When a third pencil is not enough}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries When a third pencil is not enough\par}
+\textit{Anonymous\hfill December 2026}
+
+How much work does one checked relation certificate require if failure
+must be polynomially small? A reused coefficient gives exactly the same
+valid-row rate as fresh sampling. Yet the cost comparison can reverse
+as the required confidence rises. We derive the transition, including
+the price of a fourth batch, in a synthetic model for index-calculus
+accounting.
+
+\head{1. Model and leading result}
+Fix an odd prime $p$ and distinct labels $s,t$ in $\F$ before drawing.
+Each block of $L=\lfloor p\log p+yp\rfloor$ attempts uses an independent
+uniform $b$. Here $y$ is fixed. Each attempt supplies $X^2-bX+u$
+with a fresh independent uniform $u$. Two distinct roots $i<j$ yield
+$e_i-e_j$ in representative order. Otherwise the attempt fails.
+Return a checked combination of observed rows giving $e_s-e_t$.
+Write $T$ for first feasibility and $F$ for first rank $p-1$.
+Let $m_G$ be the least integer budget with $\Pp(G>m_G)\le cp^{-a}$
+for $G=T,F$, fixed $c>0$ and $0<a<2$.
+
+Put $\lambda=e^{-y}$. For $T$ let $D$ be the distance between two
+independent uniform points of $[0,1]$. For $F$ put $D=1$. Define
+\[
+ z=\lambda D/2,\quad B=\E(1-e^{-z}),\quad A=1+2B,\quad H=3B .
+\]
+Constants depend on the goal. Both $0<H<A$ and $H$ for the target
+is strictly smaller than for full rank.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{ll}
+\hline
+Required exponent & Reused-coefficient attempt budget\\ \hline
+$0<a<1$ & $2L+(C_G(\lambda)/c+o(1))p^a$\\
+$a=1,\ c>A$ & $2L+(x_c+o(1))p$\\
+$a=1,\ H<c<A$ & $3L-(w_c+o(1))p$\\
+$a=1,\ c<H$ & $3L+O_{c,y}(1)$\\
+$1<a<2$ & $3L+(3C_G(\lambda/2)/c+o(1))p^{a-1}$\\ \hline
+\end{tabular}
+\end{center}
+Sections 2--10 define and prove the constants, tie rules and limits.
+Sections 11--13 compare fully priced procedures. This is a mathematical
+draft, with no measured or cryptographic performance claim.
+
+\small \src{PROTOCOL.md}{Protocol}\quad
+\src{proof/Budget.lean}{Lean source}\quad
+\src{proof/README.md}{Proof map}\quad
+\href{https://github.com/isogeny-labs/crypto/pull/7921}{Prior draft}
+\input{path}
+\input{profile}
+\input{boundary}
+\input{errors}
+\input{thin}
+\input{plateau}
+\input{third}
+\input{ties}
+\input{fourth}
+\input{fresh}
+\input{cost}
+\input{stopping}
+\end{document}

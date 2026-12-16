@@ -1,0 +1,11 @@
+Title: When a third pencil is not enough
+Author: Anonymous
+Category: math.PR
+Keywords: dependent sampling, incidence matrices, stopping times, coupon collection
+
+Quadratic polynomial receipts provide signed differences of labels.
+We derive a discrete failure profile when the coefficient is shared for
+p log p plus a fixed multiple of p attempts. Near failure probability
+one over p, repeated coefficients cause a plateau. We price one fixed
+target and full rank at matched confidence, distinguishing fixed-cap
+work from expected work with early checks.

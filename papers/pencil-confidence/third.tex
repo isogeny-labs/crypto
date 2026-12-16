@@ -1,0 +1,43 @@
+\page{08}
+\head{8. Three ways to have only two coefficients}
+Write $P_G(j)=p\,\Pp(G>2L+j)$ and $U_G(j)$ for the probability of
+success with a complete first matching and $j$ draws of a distinct
+matching in random relative position. For $1\le x=j/p\le L/p$,
+\[
+ P_G(j)=A-U_G(j)+2(B_p-B)+E_G(j)+O_y(1/p),
+ \qquad 0\le E_G(j)\le C_y e^{-x}.
+\]
+To see this, if the initial coefficients agree, two blocks complete
+that matching except with probability $r(1-1/p)^{2L}=O_y(1/p)$.
+The probability of another repeat conditionally is $1/p$. If instead
+the third repeats either of two different coefficients, its completed
+version gives failure $B_p$ in each case. Incompleteness beyond that
+costs at most $r(1-1/p)^{L+j}=O_y(e^{-x})$. These three patterns
+each have probability $(1-1/p)/p$.
+
+For all distinct coefficients separate unions of zero and positive
+defect. A zero outside coefficients $0,1$ in normalized coordinates
+requires an exceptional list in §4 at $R=1$: for exact reflection
+the boundary pairing is exact. Each union admits at most one such
+coefficient, so the scaled contribution is $O_y(1/p)$.
+For positive defects the expected number of surviving unions at $j=p$
+is $O_y(1/p)$ before scaling. Indeed §5 bounds, for each union, the
+number of coefficients of defect at most $d$ by $32d+1$ for
+$8d\le m$. Summing against $e^{-d}$ gives $O(1/p)+e^{-m/8}$
+after averaging. The smallest piece size $m_*$ satisfies
+$\Pp(m_*\le h\mid K=k)\le C(k+1)^2 h/p$ by the parity grids.
+Sum over $2^{k+1}$ unions using §2. Each surviving positive term
+decays further by at least the factor $e^{1-x}$. This proves the
+bound and, at $j=L$, shows the all-distinct failure probability is
+$O_y(p^{-2})$.
+
+For fixed $w\ge0$ at $j=L-\lfloor wp\rfloor$, this yields
+$P_G(j)\to 2B+B(w)$. The continuous strictly increasing function
+runs from $H$ up to $A$. Its inverse is $w_c$ in §1. For $x\to\infty$
+but $p e^{-x}\to\infty$, $U_G(j)\to0$, so the limiting scaled failure
+is $A$. The plateau is a consequence of actual coefficient repeats,
+even though the rate of valid rows has not changed.
+
+At $3L$ more precisely the scaled failure is $3B_p+O_y(1/p)$.
+When $c<H$ another block is necessary. This happens for full rank
+but not the target whenever $H_T<c<H_F$.

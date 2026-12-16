@@ -1,0 +1,46 @@
+\page{10}
+\head{10. The fourth block}
+At $3L$, all-equal and all-distinct histories together contribute
+$O_y(p^{-2})$ unfinished probability by §8. In each of the remaining
+three patterns, replace the twice-chosen matching by its completion
+at unconditional error $O_y(p^{-2})$. The missing cuts in the other
+matching lie on one parity grid and converge to uniform Poisson
+points of intensity $\mu=\lambda/2$. The normalized positions remain
+uniform and the fourth coefficient is independent uniform. There is
+no condition on having failed at the earlier horizons.
+
+Define $V_G(j)$ by drawing those Poisson cuts on $[0,1]$ and the
+two uniform target points, or testing every piece for full rank.
+Draw one uniform circle shift $a$ for the entire fourth block.
+For each of $j$ draws take a blank with probability $1/2$, otherwise
+take a fresh uniform circle point $v$ and join the pieces containing
+$f(v)$ and $f(a-v)$, where $f(v)=2\min(v,1-v)$ on $[0,1)$.
+Let $V_G(j)$ be the remaining failure probability. This is the
+one-color version of the construction in
+\href{https://github.com/isogeny-labs/crypto/pull/7921}{the prior draft}.
+A fair coin and uniform residue on heads produce precisely the finite
+edge probabilities if fixed points count as blanks. The path index
+divided by $p$ differs from the fold by at most $1/p$. For bounded
+counts and $j$, grid rounding therefore proves
+$p\,\Pp(G>3L+j)\to3V_G(j)$. The tail beyond $k$ cuts costs at most
+$\mu^{k+1}/(k+1)!$. For retained counts rounding inputs to a mesh
+$1/N$ costs at most $(8k(2+2j)+k^2)/N$ by union bounding cut ties
+and endpoint comparisons within $4/N$.
+
+Now $V_G(0)=B$, and a single cut with target on opposite sides
+gives positive chance of first connecting on any given draw.
+For almost every shift no nontrivial union is preserved: its symmetric
+lift would have a nonzero translation period permuting finitely many
+boundaries, requiring a rational boundary difference, almost surely
+absent. Thus $V_G(j)$ decreases strictly to zero. For $0<c<H$
+use the first $j$ with $3V_G(j)\le c$. The offset is eventually $j$
+under strict inequality and either $j$ or $j+1$ at equality.
+
+For $j\asymp p^{a-1}$, $1<a<2$, §§4--7 apply to the one grid.
+Replace the two weights in §3 by the single $1-\exp(-\mu D e^{-|b-e|x})$.
+For clarity, short gaps now use a lattice of step two. At each permitted
+endpoint length one end contributes $\lambda/p$, and at even lengths
+interior placements contribute $\lambda^2/(2p)$, up to the errors
+of §6. Each end has density one half. Since $x=j/p\to0$,
+summing gives $(2\mu+\mu^2)/j$ for full rank. Hence unconditional
+failure is asymptotic to $3C_G(\mu)/(pj)$, proving §1.

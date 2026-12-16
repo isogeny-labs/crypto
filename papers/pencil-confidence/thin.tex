@@ -1,0 +1,46 @@
+\page{06}
+\head{6. Adding up the contributions}
+For a single short piece the chance its reflection meets itself is
+$O(h/p)$, since its labels form at most two residue intervals, whose
+pairwise sums have total size $O(h)$. Otherwise its survival probability
+is $(1-h/p)^j$. Its chance of containing either target is $O(h/p)$.
+Thus, up to the error of §5, only full rank sees this term. For each
+$1\le h<8R$ the expected number of pieces of size $h$ is
+\[
+ (2\lambda+\lambda^2)/p+O_y((h+\log p)/p^2).
+\]
+At the two ends require a missing edge at distance $h$. In the
+interior require two missing edges $h$ apart. There are $p+O(h+1)$
+placements and the two-edge probability is
+$(\lambda/p)^2(1+O_y(\log p/p))$ for either parity combination.
+Intervening missing edges cost $O_y(h/p^2)$ in total by the same
+three-edge bound. This proves the formula. A separating union with
+smaller side $<8R$ is precisely a single such piece when there is
+only one. The remaining unions were covered in §5.
+
+\head{The ordinary contribution}
+For $|b|\le4R$ put $d_e=|b-e|$. Assuming ordinary locations, failure
+is the union over required boundaries of the event that no bridge
+was acquired there. We may evaluate this ideal union on every list,
+since discarding the exceptional lists for these $O(R)$ choices costs
+$O_y(R^2/p^2)$. For any set of $i$ requirements with color counts
+$i_e$, the exact intersection on an ordinary list is represented by
+the product
+\[
+ \prod_{e=0,1}(1-i_e/p)^L
+ \left(1-\frac{\sum_e i_e d_e}{p}\right)^j .
+\]
+Here the first factors require the old absences, the last is the new
+avoidance conditional on those cuts. More precisely, sum the last
+factor over subsets of the actually missing required edges before
+averaging over old histories. On nonordinary lists truncate a negative
+base at zero. The absolute inclusion-exclusion sum is at most $2^K$,
+so the exceptional-list error above still holds by §2 and §4.
+
+Replace the product by
+$(\lambda/p)^i\exp(-x\sum_e i_e d_e)$. The resulting error after
+inclusion-exclusion is $O_y((R+\log p)/p)$ per coefficient. Indeed old
+powers lose at most $O_y((i+1)^2\log p/p)$ relative to the exponential
+bound for $i\le p/2$. For the last factor put $v=\sum_e i_e d_e$.
+For $v\le p/2$ the absolute error is at most
+$2xv^2e^{-xv}/p=O(v/p)$, refined on the next page.

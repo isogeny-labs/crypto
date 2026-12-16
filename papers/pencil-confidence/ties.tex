@@ -1,0 +1,44 @@
+\page{09}
+\head{9. Ties at the two ends of the plateau}
+\textbf{Upper tie $c=A$, target.}
+Take $x=(\log p)/2+v$ at fixed $v$, rounding $xp$ to an integer.
+Here §7 gives error $O_y(\log p/p)$ since $R$ is bounded.
+Moreover $U_T(j)\sim4 e^x/p$. To check this, a distance $l$ requires
+$l/2+O(1)$ coupons. For $l e^{-x}\to t$ fixed, the probability all
+have occurred tends to $e^{-t/2}$ by the binomial moments of those
+missing, bounded by an exponential series. It is at most
+$\exp[-\lfloor l/2\rfloor(1-1/p)^j]$. Indeed conditioning one
+coupon absent reallocates its draws to the others, helping previous
+hit requirements. Thus conditional on previous hits the next hit
+probability cannot increase. Multiply those bounds. The exact distance
+mass $2(p-l)/(p(p-1))$ now gives the equivalent by a dominated
+Riemann sum. Equating $K_T e^{-x}$ with $4 e^x/p$ and shifting $v$
+by fixed amounts yields
+\[
+ m_T=2L+p\left[\tfrac12\log p+\tfrac12\log(K_T/4)+o(1)\right].
+\]
+
+\textbf{Upper tie $c=A$, full rank.}
+Take $x=\log p-\log\log p-\log 2+v$. Then
+$U_F(j)=p^{-e^{-v}+o(1)}$. Sandwich the draw count by Poisson
+means $(1\pm p^{-1/4})j$, coupled by the same infinite receipts.
+The ordering error is $\exp(-\Omega(\sqrt p\log p))$ by exponential
+Markov with tilt $\log(1/(1\pm p^{-1/4}))$. Splitting gives independent
+Poisson coupon counts, by factoring their generating function, so
+success in either bound is $(1-e^{-(1\pm p^{-1/4})x})^r$.
+For $v>0$ this dominates all errors in §8. For $v<0$ it is negligible.
+To check the sign in the latter case, each repeat of the third
+coefficient with different initial ones has excess failure over
+$B_p$ equal to $(M+o(1))e^{-x}$ for full rank. The other matching
+must be complete and the repeated one incomplete after $L+j$ draws.
+Their collections are independent and the latter probability is
+$\sim(\lambda/2)e^{-x}$ by the first two binomial moments.
+Hence the coefficient of $\log p/p$ in the lower bound for
+$P_F(j)-A$ is $J+4M e^{-v}>0$ since $J\ge-M$. Thus
+$m_F=2L+p[\log p-\log\log p-\log2+o(1)]$.
+
+\textbf{Lower tie $c=H$.} At $3L-d$ for $0\le d=O_y(\log p)$
+the scaled failure is $H+(3J\log p/2+dM)/p+O_y(1/p)$ by §§7--8.
+For $J<0$ this gives $m_G=3L+(3J/(2M))\log p+O_y(1)$.
+For $J=0$ the offset is bounded, and for $J>0$ it is exactly one
+eventually, using the strict improvement in §10.

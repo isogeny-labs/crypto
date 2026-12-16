@@ -1,0 +1,21 @@
+PASS                     14 thm   0 trusted  research/pencil_confidence_20261212/proof/Budget.lean
+'Budget.reflectedBoundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Budget.avoid' depends on axioms: [propext, Quot.sound]
+replaying Budget with --fresh
+Replay completed
+ok    Budget.allowed.eq_1  []
+ok    Budget.avoid  [propext, Quot.sound]
+ok    Budget.errors.eq_1  []
+ok    Budget.errors.eq_2  []
+ok    Budget.errors.eq_def  []
+ok    Budget.good.eq_1  []
+ok    Budget.jump  [propext, Classical.choice, Quot.sound]
+ok    Budget.oscillation  [propext, Classical.choice, Quot.sound]
+ok    Budget.reflectedBoundary  [propext, Classical.choice, Quot.sound]
+ok    Budget.tally.eq_1  []
+ok    Budget.total.eq_1  []
+ok    Budget.total.eq_2  []
+ok    Budget.total.eq_def  []
+ok    Budget.zero  [propext, Quot.sound]
+audited 14 theorems in [Budget]; 0 failing, 0 trusted (native_decide)
+656183044e2d4de08664234988d3a50b3f24aefc5ceea2e8ab287fe398e3adef  Budget.lean

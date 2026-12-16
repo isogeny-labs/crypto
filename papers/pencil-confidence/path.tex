@@ -1,0 +1,52 @@
+\page{02}
+\head{2. From polynomial receipts to a path}
+Subtracting the root equations and then substituting gives
+$i+j=b$ and $ij=u$, which conversely suffice. Thus for fixed $b$
+the support is the matching $v\mapsto b-v$ omitting $b/2$.
+Each of its $r=(p-1)/2$ edges has probability $1/p$. One constant
+gives a double root and $r$ give nonsplit receipts. Validity has
+probability $q=r/p$ independently over attempts even under reuse,
+by conditioning on the coefficients.
+
+Components of the observed graph give the exact certificate test.
+A path telescopes with signs, and the indicator of a component
+annihilates every row. A forest is independent by leaf removal, so
+rank is $p$ minus component count. No absent edge may be used.
+
+When the first two coefficients differ, normalize them to zero and
+one by sending each label to its difference from half the first,
+divided by the coefficient difference. This analysis changes the
+constants bijectively. The normalization is uniform over affine
+bijections, so the fixed target has uniform distinct path positions
+independent of the normalized draws. The path order is
+\[
+ 0,\ 1,\ -1,\ 2,\ -2,\ldots,\ r,\ -r.
+\]
+Its alternating edges have sums one and zero. A cut after $h$
+vertices corresponds to the prefix of $h$ consecutive residues
+centered at $e/2$ in circle coordinates, with $e=0$ for odd $h$
+and $e=1$ for even $h$. Its missing path edge has sum $1-e$.
+The two boundary gaps of the residue interval have coordinates
+$(e\pm h)/2$ modulo $p$ on the real circle of circumference $p$.
+
+\head{Coupon estimates}
+For a specified set of $d$ edges of one matching the chance none
+appear in $m$ attempts is $(1-d/p)^m$. The theorem
+\texttt{Budget.avoid} counts all words avoiding the forbidden constants,
+including repeated and failed draws. If $K$ counts missing edges
+after two distinct full blocks, then
+\[
+ \E\binom Ki\le C_y^i/i!.
+\]
+Indeed split any $i$ specified edges between the colors and bound
+their joint absence by $e^{-Li/p}$. This also bounds exponential
+moments uniformly. Conditional on counts the missing positions are
+uniform subsets of their parity grids.
+
+For fixed $i$ with $i_0+i_1=i$, the joint missing probability is
+$\prod_e(1-i_e/p)^L\sim(\lambda/p)^i$.
+The binomial moments therefore give independent Poisson limits
+of mean $\lambda/2$ by expansion of the generating functions about
+one. Positions converge to independent uniforms by grid rounding
+for bounded counts. This verifies the two-color input to the prior
+draft without replacing a deterministic horizon by a random one.

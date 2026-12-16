@@ -1,0 +1,43 @@
+\page{07}
+\head{7. A uniform estimate and the start of the plateau}
+For $v>p/2$ simply use $1\le 2v/p$, so the error in §6 is
+$O(iR/p)$ before summing with the old absence weights. All polynomial
+factors in $i$ are summable against $C_y^i/i!$, and the tail beyond
+$p/2$ is negligible. For each color the number of potentially required
+edges is $pD/2+O(1)$ by coupling the target positions to rounded
+uniform points (collision probability $1/p$). Thus after replacing
+the powers, inclusion-exclusion gives $f_b(x)+O_y(1/p)$ by multiplying
+the independent formal factors $1-(\lambda/p)e^{-x d_e}$.
+Tail terms beyond $4R$ in the series are negligible by §3.
+Replacing $(1-h/p)^j$ in the short-piece contribution by $e^{-xh}$
+has error $O(h/p)$ before weighting. Summing §6 gives, for different
+initial coefficients,
+\[
+ p\,\Pp(G>2L+j\mid b_1\ne b_2)=S_G(x)-1+
+ O_y((R^2+R\log p)/p).
+\]
+This proves the fixed-$x$ profile. For $j\asymp p^a$, $0<a<1$,
+the error is $o(p/j)$. The coincident case costs at most $1/p$ in
+unscaled probability. Hence the failure is asymptotic to $C_G(\lambda)/j$,
+proving the first budget in §1 by monotone inversion. This verifies
+the needed moving version of the prior inverse-wait law.
+
+\head{A sharper estimate near the far end}
+Let $B_p$ be the unconditional failure probability on the normalized
+random path if one matching is complete and the other exposed for
+$L$ draws. Write $J=\E[(z^2-z)e^{-z}]$ and $M=\E[z e^{-z}]>0$.
+Then
+\[
+ B_p=B+\frac{\log p}{2p}J+O_y(1/p).
+\]
+Indeed in the success sum over $i$ missing coupons keep the first
+correction $-i^2\log p/(2p)$ in $(1-i/p)^L$ after extracting
+$(\lambda/p)^i$. For $i\le\log p$ the next error is
+$O_y((i+1)^4/p)$ by the logarithm series. Replacing falling powers
+by ordinary ones costs $O_y(1/p)$ after summation, since repeated
+indices cost at most $\binom i2 r^{i-1}$. The factorial tail beyond
+$\log p$ is negligible. Apply
+$\sum_i(-z)^ii^2/i!=(z^2-z)e^{-z}$, using the bounded rounding
+error in §6. For exposure $L-d$ with $|d|=O_y(\log p)$ add
+$dM/p$ to the failure expansion. For $L-\lfloor wp\rfloor$ at
+fixed $w$ the limit instead is $B(w)=\E[1-e^{-ze^w}]$.

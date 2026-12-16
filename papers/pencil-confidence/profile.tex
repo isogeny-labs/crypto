@@ -1,0 +1,49 @@
+\page{03}
+\head{3. A discrete survival profile}
+Write $I_G=1$ for full rank and zero for the target. For $x>0$ put
+\[
+ f_b(x)=\E\left[1-\exp\{-z(e^{-|b|x}+e^{-|b-1|x})\}\right],
+ \quad
+ S_G(x)=1+\sum_{b\in\mathbb Z}f_b(x)
+       +I_G\frac{2\lambda+\lambda^2}{e^x-1}.
+\]
+Then
+\[
+ p\,\Pp(G>2L+\lfloor xp\rfloor)\longrightarrow S_G(x).
+\]
+The first term comes from coincident initial coefficients. The sum
+comes from reflections close to the two old ones. The last term
+counts short pieces that may prevent full rank while missing both
+target labels. Sections 4--6 establish this decomposition, including
+the error needed to move the horizon.
+
+The series tail beyond $|b|>M$ is at most
+$2\lambda e^{-Mx}/(1-e^{-x})$ for $M\ge1$ by $1-e^{-t}\le t$.
+Expectations over $D$ for the target use density $2(1-d)$.
+The profile is continuous, strictly decreasing from infinity to $A$,
+so $x_c$ in §1 is its unique inverse for $c>A$. The first term is
+one because if the initial coefficients coincide, the first matching
+alone cannot suffice except with probability at most $1/p$.
+Even with that matching completed for free, a distinct third coefficient
+must cover a path segment requiring a growing number of its edges
+with probability tending to one. At $xp$ draws the mean number of
+those missing tends to infinity and variance is at most the mean
+by pairwise negative correlation of absence. Another repeat has
+probability $1/p$ conditionally.
+
+\head{Two ends of the profile}
+For a Poisson variable $N$ of conditional mean $\mu D$ define
+\[
+ C_G(\mu)=2\E\sum_{i=1}^N 1/i+ I_G(2\mu+\mu^2).
+\]
+Then $xS_G(x)\to C_G(\lambda)$ at zero. Indeed a Riemann sum
+on both sides of zero gives
+$2\int_0^\infty \E[1-\exp(-\lambda D e^{-v})]\,dv$ for the series,
+with an exponential envelope. Condition on $N$ and integrate
+$1-(1-e^{-v})^N$ by the geometric series. At infinity,
+\[
+ S_G(x)= A+K_G e^{-x}+O_y(e^{-2x}),\qquad
+ K_G=2\E[z(1+e^{-z})]+I_G(2\lambda+\lambda^2).
+\]
+Only $b=0,1,-1,2$ and short pieces contribute at first order.
+A pure inverse-wait extrapolation would tend to zero, missing $A$.
