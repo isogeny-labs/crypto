@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Elliptic centralizer](Central.lean) · [Torsion counts](Torsion.lean) · [Constructing the restriction](Restriction.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Division by six](Sixth.lean) · [Ambient map](Ambient.lean) · [Rationality](Rationality.lean) · [Pullback](Pullback.lean) · [Return map](Clearing.lean) · [Sections](Sections.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Ordinary conductor](Conductor.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Elliptic centralizer](Central.lean) · [Torsion counts](Torsion.lean) · [Constructing the restriction](Restriction.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Division by six](Sixth.lean) · [Ambient map](Ambient.lean) · [Rationality](Rationality.lean) · [Pullback](Pullback.lean) · [Return map](Clearing.lean) · [Sections](Sections.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -24,6 +24,23 @@ p&=(57247^2-3)/2,\qquad 4p-3=7^2 R,\qquad R=133764041=17\cdot1873\cdot4201,\\
 \end{aligned}
 ```
 All four asserted primes pass a kernel-checked divisor test. The trace $t=3-2p$ is prime to $p$ and $t^2-4p^2=-3R\cdot7^2$. Since $-3R$ is squarefree and $1\bmod4$, this is conductor seven inside the maximal order. [Waterhouse, Theorems 4.1 and 4.2](https://www.numdam.org/article/ASENS_1969_4_2_4_521_0.pdf#page=17) give an ordinary $E/\mathbb F_{p^2}$ with this trace and maximal order. It has $j\ne0$ since the quadratic field differs from the Eisenstein field. Thus the [smooth theta construction](../genus2-theta-fixed/README.md) applies. The necessary conductor bound excludes the other order, $g=7$, at this field size.
+
+### Which ordinary orders occur in the quadratic calculation?
+
+[Conductor.lean](Conductor.lean) uses $D=401292123=3R$ in the arithmetic below. Here $D$ is a positive integer, separate from the supersingular elliptic curve denoted by $D$ in the geometry. Write
+```math
+\lambda=(3+\sqrt{-D})/2,\qquad \lambda^2=3\lambda-100323033,
+\qquad \pi_E=7\lambda-p-9.
+```
+For $x=a+b\lambda$ put $t=\operatorname{Tr}(x)$ and $v=-\operatorname{Tr}((\pi_E-\bar\pi_E)x)$. Thus $t=2a+3b$, $v=7Db$, and for norm $n$ the equation is $v^2=49D(4n-t^2)$.
+
+**Why denominators disappear.** The residue proof **reduced** shows $7D\mid v^2\Rightarrow 7D\mid v$. It checks the five factors $7,3,17,1873,4201$ separately and combines them with explicit Bézout identities. **squarefree** also rules out every positive square divisor of $D$ greater than one. Consequently $b$ is integral when $v,t,n$ are integers satisfying the equation. Then $t^2+Db^2=4n$ forces $t\equiv b\bmod 2$, giving $a\in\mathbb Z$. **integralIff** proves the converse too. **noCubeRoot** excludes the trace and norm pair $(-1,1)$.
+
+For a rational element $(a+b\lambda)/d$ with $a,b,d$ integral and $d>0$, **maximal** needs just integral trace and norm. The trace and norm equations imply $(7Db/d)^2=49D(4n-t^2)$. **integralRoot** proves that a rational square root of an integer has denominator one in lowest terms. If $u^2=d^2m$ and $u=kd+r$ with $0<r<d$, then $u/d=(md-ku)/r$, so induction reduces the denominator. This proves integrality of $v$ and gives $d\mid a,b$.
+
+**The two choices.** In the trace coordinates, **Between** requires an additive lattice of integral elements containing $1$ and $\pi_E$. It contains $7\lambda$. If any coefficient $b$ is nonzero modulo seven, **inverseSeven** supplies $ub+7w=1$ and **Between.full** puts $\lambda$ in the lattice. Otherwise every coefficient is divisible by seven. **classify** and **distinct** give precisely the lattices $\mathbb Z+f\lambda\mathbb Z$ for $f=1,7$. **realizes** checks both sets of lattice hypotheses, and **product** checks multiplication closure. **excludeSeven** applies the necessary numerator bound from [Order.lean](Order.lean) at $R\cdot7^2=4p-3$.
+
+This calculation takes place in the quadratic algebra. The existence of an elliptic curve realizing the selected order still uses the cited result of Waterhouse. The action of the generator on the ordinary surface remains a geometric input to the combined Lean theorem.
 
 ## The maps on the two covers
 
@@ -395,6 +412,8 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Classification and converse | ThetaEndpoint.small, window, realImpossible, realBox, twoHeavy, extreme, head, rotate, normalize, classify, append, converse, turn | Integer ring and residue calculations. The converse checks Pair. |
 | Exact count of ordered pairs | ThetaEndpoint.pairAtInjective, twentyFour | Fin 24, Int.mul_eq_zero and the classification in both directions. Assumes $p\ge11$, $p\equiv2\bmod3$ and an integer square root. |
 | Action at equality | ThetaEndpoint.action, endpoint | Nonzero plus-line residue for all permissible triples, with the torsion interpretation as above. |
+| Ordinary integral basis | ThetaConductor.leaf, check, join, reduced, squarefree, integralRoot, normEq, parity, integralIff, maximal, noCubeRoot | Integer division, Int.mul_emod, Bézout identities, descent on the positive denominator and the trace and norm equations. |
+| Ordinary orders at the witness | ThetaConductor.Between.seven, full, inverseSeven, classify, distinct, realizes, product, excludeSeven | Integer linear combinations of the identity and Frobenius, multiplication in the quadratic algebra, ThetaWitness.fieldData and ThetaOrder.minimalOrder. |
 | Restriction on arbitrary ordinary orders | ThetaOrder.parity, completeSquare, imaginary, conductorBound, minimalOrder | Fin 4, Int.add_emod, Int.mul_emod and ordered multiplication. Conditional on Numerator. |
 | Obstruction at 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. Uses Numerator and the odd-power field equation. |
 | Polarization on the product | ThetaCover.Diagram.crossU, crossV, sumZero, offDiagonal, polarization, coefficients | Lean.Grind.IntModule supplies the additive laws and scalar actions. Uses the two push-pull formulas, deck trace, reflection and halves. |
@@ -439,7 +458,7 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.fromPresentation, reverseMap, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 850 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 878 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
@@ -450,6 +469,8 @@ The **cover_diagram** test in [check.rs](check.rs) is an independent synthetic c
 The **cyclic_descent** test works in $\mathbb F_7[T]/(T^3-2)$ for both Galois generators. It compares the trace construction with exhaustive enumeration of $u=f\sigma(u)$ for all 342 nonzero $f$. Each generator gives 57 norm-one inputs with six nonzero solutions apiece. The other 285 inputs have none. In eight of the 57 cases the trace at 1 vanishes. This checks the function equation, independently of the divisor model.
 
 The **frobenius_images** test uses the finite quotient above. It checks both polynomial actions on all 6,561 inputs of each factor separately and on 6,561 paired inputs. The two polynomial images have sizes 27 and 81 with nine common classes. It also checks the finite counterexample for all four sign pairs.
+
+The **ordinary_conductor** test checks all numerator pairs modulo each denominator from 1 through 49 and the two remaining discriminant primes 1,873 and 4,201. It uses $0\le a,b<d$, so the integral trace $(2a+3b)/d$ can only be $0,1,2,3,4$. Of the pairs passing that filter, only $(0,0)$ has integral norm. A separate enumeration of the subsets containing zero in the quotient modulo the Frobenius order finds exactly two additive subgroups.
 
 The **elliptic_traces** test starts with every two by two matrix over the fields of orders 7 and 19, for both signs of Frobenius in the Eisenstein basis. It reconstructs the sixfold multiple from the traces of both commuting parts and their products with Frobenius. The centralizers have 49 and 361 elements respectively. These small fields test the matrix identities. The characteristic argument is in Lean.
 

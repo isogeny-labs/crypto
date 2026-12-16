@@ -558,6 +558,39 @@ fn main() {
     check();
     control();
 }
+// Reduce a+bλ modulo d and test integrality directly by trace and norm.
+// On the representative square the only possible integral traces are 0..4.
+#[test]
+fn ordinary_conductor() {
+    let norm = |a: i64, b: i64| a * a + 3 * a * b + 100323033 * b * b;
+    assert_eq!(norm(-FIELD - 9, 7), FIELD * FIELD);
+    for d in (1..=49).chain([1873, 4201]) {
+        let mut good = Vec::new();
+        for b in 0..d {
+            for t in 0..5 {
+                let twice = d * t - 3 * b;
+                if (0..2 * d).contains(&twice) && twice % 2 == 0 {
+                    let a = twice / 2;
+                    if norm(a, b) % (d * d) == 0 {
+                        good.push((a, b));
+                    }
+                }
+            }
+        }
+        assert_eq!(good, vec![(0, 0)]);
+    }
+    // Subgroups in the quotient by the Frobenius order.
+    let closed: Vec<_> = (1..128i32)
+        .filter(|&mask| {
+            let contains = |i: i32| mask & (1 << i) != 0;
+            contains(0)
+                && (0..7)
+                    .all(|i| (0..7).all(|j| !contains(i) || !contains(j) || contains((i + j) % 7)))
+        })
+        .collect();
+    assert_eq!(closed, vec![1, 127]);
+}
+
 #[test]
 fn actual_orders() {
     check();
