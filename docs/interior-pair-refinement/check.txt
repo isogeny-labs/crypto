@@ -1,0 +1,5 @@
+21 pairs, 252 unsigned label partitions, 15120 rational pooled bounds passed
+2 classes: 3489 GMP rectangles passed
+3 classes: 223 GMP rectangles passed
+2 classes: 5777 independent Fraction boxes passed
+3 classes: 313 independent Fraction boxes passed
