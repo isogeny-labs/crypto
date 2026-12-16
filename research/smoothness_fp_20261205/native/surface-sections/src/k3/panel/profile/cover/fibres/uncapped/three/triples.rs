@@ -1,6 +1,7 @@
 //! Keep the old pair IDs. New slots start at 10000, in (height,label) order.
 use super::*;
 mod inputs;
+pub(in crate::k3::panel) mod top;
 mod replay;
 const FIRST: i32 = 10000;
 use split::pack;
@@ -169,7 +170,7 @@ pub(in crate::k3::panel) fn run(id: usize, m: &Model, rank: usize, d: i128, old:
         7 => 8,
         _ => unreachable!(),
     };
-    let points = inputs::load(id, &g, e, &lat, rank, old, b);
+    let points = inputs::load(id, &g, e, &lat, rank, old, |r| r[8] > b);
     let mut search = Search::new(&a);
     let mut data = String::from("s\tx\ty\theight\told\tprior\tmixed\tdouble\tpareto\ttrial\n");
     let mut ties = String::from("s\tx\ty\tlabels\n");
