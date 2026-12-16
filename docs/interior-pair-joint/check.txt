@@ -1,0 +1,7 @@
+15795 joint contact fixtures passed
+17010 two-class and 13230 three-class checks including 5040 tie visits
+21 pairs, 252 unsigned label partitions, 30240 rational pooled bounds passed
+2 classes: 29642 GMP rectangles passed
+3 classes: 1067 GMP rectangles passed
+2 classes: 36063 independent Fraction boxes passed
+3 classes: 1346 independent Fraction boxes passed
