@@ -1,161 +1,131 @@
 # Resume: crypto @ aburan28/laughing-carson-2blaef
 
 <!-- Written for a fresh session with none of this conversation. A reader must
-     be able to continue the work from this file and the checkpoint alone.
-     Replace every placeholder line below; keep it current as the work moves. -->
+     be able to continue the work from this file and the checkpoint alone. -->
 
 ## Goal
 
-Execute **Spec A** of the prime-field best-lead dispatch card
-(`research/prime_field_best_lead_runspecs_20261210/README.md`, landed in
-PR #7688): the lead-1 F4 profiling run on one PKM `m = 3` `fp20` Kummer-tower
-system. Tracking: `docs/ACTIVE.md` (bottom of Active items) and draft
-PR #8423. New evidence dir: `research/pkm_f4_profile_fp20_20261215/`.
+Extend the PKM `m = 3` `fp20` Kummer ladder to **`t = 6` and `t = 7`** on the
+sparse tower engine (`f4_fp_tower`). Tracking: `docs/ACTIVE.md` (bottom of
+Active items) and draft PR #8443. Evidence dir:
+`research/pkm_tower_t6t7_fp20_20261216/`.
 
-Spec A separates the two independent causes of the ~5e9-op F4 wall that sits
-behind every falsified prime-field algebraic arm, because they have opposite
-fixes:
+Owner request, verbatim: "run t=6 and t=7 on the sparse engine".
 
-- **Axis 1 (decisive) — solving degree.** The exact integer terminating degree
-  and the Macaulay shape, read against the LFD / affine-Semaev `d_reg` bound.
-- **Axis 2 — machine attainment.** Roofline %-of-peak and a reference-solver
-  op-count on the byte-identical Macaulay matrix.
+This continues the merged Spec A study
+(`research/pkm_f4_profile_fp20_20261215/`, PR #8423, merged
+2026-12-16T00:23Z as `12308af0dc`). Read that directory's §6 **and §7**
+first: §7 withdraws §6.4's verdict after an owner review.
 
 ## Lead / hypothesis
 
-Lead: the PKM / radical-symmetric divisor tower solving-degree question — the
-best live prime-field ECDLP lead, and the one quantity every sub-√p claim
-reduces to. Factor base `V = {x : L(x) = 0}`, `L` a composite of degree-2 maps,
-`|V| = 2^t ≈ p^(1/m)`.
+Lead: the PKM / radical-symmetric tower solving-degree question — does the F4
+solving degree plateau or grow with tower height `t`?
 
-Hypothesis under test (Spec A's fork): is the F4 wall on this formulation an
-**algebraic** cost (the terminating degree is already at the LFD / `d_reg`
-bound, so the Macaulay matrix is intrinsically huge) or an **implementation**
-gap (the degree is above the bound and/or the solver runs far below roofline)?
-A finding either way is a valid recorded outcome; it decides whether solver
-engineering can help at all or only the exponent (Spec B) can.
+Merged evidence, Kummer arm, `p = 786433`, seed 1347112276
+(`[pcc:unverified]`): `D_obs` = **5, 6, 6, 7** at `t` = 2, 3, 4, 5. The
+syzygy first fall degree is flat at 4 across those heights and is **not** an
+upper bound on the solving degree (PR #8423 §7.1, with a verified
+counterexample), so it predicts nothing here. No `D_reg` exists at `m = 3`
+for `t <= 4` under Amendment 36's reading rule; `t = 5` is a bound (`> 14`).
 
-Prior state to beat/compare, all `[pcc:unverified]`: `m = 3` finished degrees
-are **6, 6, 7 at t = 3, 4, 5**; `t = 6` died at 13.2–13.3 GiB with `D ≥ 7`.
-Standing constraint from the corpus: over `F_p` the field equation `x^p − x`
-has degree `p`, so last-fall machinery does not port directly and the
-controlling invariant is the degree of regularity of the affine Semaev ideal
-(`research/notes/index-calculus/RESEARCH_INDEX_CALCULUS_FACTOR_BASE.md`
-§3.2–3.3).
+**Pre-registered prediction, fixed before any outcome of this effort:** the
+fit `D_obs = 4 + ceil(t/2)` reproduces all four merged cells and predicts
+**7 at `t = 6`** and **8 at `t = 7`**. A cell landing elsewhere falsifies the
+fit. Either outcome is a valid recorded result; four points are not a law.
+
+Standing caveat that must travel with any result: the ladder is
+**arm-specific**. The Dec-14 *symmetric* arm
+(`research/prime_field_pkm_tower_m3_n21_20261214/`, PR #8313) records
+`D = 6` at the same `p`, `m`, `t = 5`, `N = 15` where this Kummer arm records
+`D = 7`.
 
 ## Spec
 
-- Spec text: `research/prime_field_best_lead_runspecs_20261210/README.md`,
-  section "Spec A".
-- Instrument (Rust-first, pre-registered): `examples/pkm_tower_pilot.rs`, the
-  measurement `research/notes/index-calculus/RESEARCH_PKM_TOWER_ORACLE.md`
-  §5.2 pre-registers for exactly this question. Build:
-  `cargo build --release --example pkm_tower_pilot`.
-- Engine: `--engine f4` (degree-bounded `f4_fp`). Systems: `--kinds kummer`,
-  `--m 3`. Controls available and to be used: `tower` (the measured system),
-  `null` (same support, random coefficients, planted zero), `ladder`
-  (instrument power). `--verify` checks every tower, Vélu map and planted
-  decomposition before anything is measured.
-- Reported fields (per row, JSONL via `--out`): `solving_degree_max`, `cols`,
-  `rows`, `entries`, `macaulay_rank`, `muladds`, `ms`, `inconsistent`,
-  `radix`, `weights`, `null_width`.
-- Reference-solver arm: `--export-magma-rows ROWS.jsonl --export-dir DIR`
-  rebuilds the committed row's system and emits a Magma script timing
-  `GroebnerBasis` (F4) on the byte-identical system.
-- Prior committed runs for cross-checking: `research/pkm_tower_pilot_20260924/`
-  (pilot, `f4_fp`) and `research/pkm_tower_round2_20260925/` (round 2,
-  `f4_fp_tower`).
+- Instrument: `examples/pkm_tower_pilot` (already built at
+  `target/release/examples/pkm_tower_pilot`; rebuild with
+  `cargo build --release --example pkm_tower_pilot`, ~17 min).
+- Engine: `--engine tower` (`f4_fp_tower`, the sparse rewriting engine). It is
+  the only engine that reaches these heights: dense `f4_fp` cannot allocate
+  at `t = 5` in 13.5 GB, where the tower engine finishes in ~270 s.
+- Cells: `--p 786433 --kinds kummer --m 3 --controls tower --t-min T
+  --max-t-m3 T --planted 0 --random 1 --ladder-t none --verify --trace
+  --max-nnz 2000000000`, `T` in {6, 7}.
+- `--trace` is on this time, which the merged study lacked at `t = 5`: it
+  records per-step peak memory and `muladds`.
+- One draw per cell (`--random 1`), because of cost; a second draw only if
+  time allows. The merged `t = 5` cell has two draws, both `D = 7`, one
+  consistent and one refutation.
+- Every cell under `ulimit -v 13500000` so a blow-up fails cleanly rather
+  than OOM-killing the container. A censored or killed cell is **retained and
+  reported as a bound, never re-rolled or replaced**.
 
 ## State
 
-Done (2026-12-15, this worktree):
-- Branch fast-forwarded to `origin/main` (`25d7d25405`); all prior
-  Spec-A-card commits are already merged via PR #7688 (merge `a60750ada5`).
-- `docs/ACTIVE.md` line added at the **bottom** of Active items (deliberate:
-  the top of the list is the conflict-hot insert region) and committed alone
-  (`548b4e23f7`); branch pushed; draft PR #8423 opened with the run report
-  (run hash `rh1-6057df903b09c044`, thinking `xhigh`).
-- Capability survey: `ca-icx` (`cryptanalysis/suite`, bin `src/bin/icx.rs`) is
-  the binary-field GF(2^k) IC path and its `prime` subcommand has **no** PKM /
-  tower support, so the correct existing Rust instrument for Spec A is
-  crypto's `examples/pkm_tower_pilot.rs` + `src/cryptanalysis/ic_framework/
-  prime_tower.rs`.
-- `cargo build --release --example pkm_tower_pilot` started.
-
-**Host gaps in this container (record, do not work around):** `perf`,
-`msolve`, `cocoa5`/Magma and the `aws` CLI are all absent. Consequences:
-%-of-peak must fall back to counted ops and wall time (`tools/optlevel/run.sh`,
-`tools/profile.sh`); the reference-solver arm can be **exported** but not
-executed here; `tools/profile.sh` and `perf stat` additionally match the
-benchrec hook's `BENCH_RE`, so Axis 2 needs an open `bench.record/v1` (or an
-explicit, recorded `BENCHREC_SKIP=<reason>`).
+Done (2026-12-16):
+- Branch fast-forwarded to `origin/main` (`cb54b0dbe7`); the old remote
+  branch was deleted on merge and has been recreated by the first push.
+- `docs/ACTIVE.md` line added at the **bottom** of Active items (the top is
+  the conflict-hot insert region) and committed alone (`5d03de0e1e`).
+- Draft PR #8443 opened with the run report and the pre-registered
+  prediction.
+- `t = 6` launched (see "Runs in flight").
 
 ## Next steps
 
-1. Wait for `cargo build --release --example pkm_tower_pilot` to finish; check
-   `target/release/examples/pkm_tower_pilot` exists.
-2. Confirm this resume note is pushed (`scripts/checkpoint.sh gate`). The
-   checkpoint hook's `LAUNCH_RE` matches `cargo run ... --release`, so the
-   pilot run is **blocked** until the gate passes. If the S3 push cannot
-   complete in this container, the sanctioned escape is
-   `CHECKPOINT_SKIP=<reason>` in the command, which appends a bypass entry to
-   `pcc/ledger.jsonl` and attempts a push — use it only after a genuine push
-   attempt, and record the blocker.
-3. Run Axis 1 (the decisive axis), smallest first, into
-   `research/pkm_f4_profile_fp20_20261215/`:
-   `target/release/examples/pkm_tower_pilot --kinds kummer --m 3 --engine f4
-   --controls tower,null,ladder --verify --out <dir>/axis1.jsonl` with the
-   `fp20` prime pinned by `--p` and the tower height swept with
-   `--t-min` / `--max-t`, plus `--cap` and `--max-nnz` so a cell that blows up
-   stops instead of taking the host down. Keep satisfiable and unsatisfiable
-   natural targets; planted decompositions are interface controls only.
-4. Axis 1 read-out: tabulate `solving_degree_max` against the LFD / affine
-   Semaev `d_reg` bound, with `rows`/`cols`/`entries`/`macaulay_rank`/`muladds`
-   per cell, and compare `m = 3` against the known 6, 6, 7 at `t = 3, 4, 5`.
-5. Axis 2 where possible: `--export-magma-rows` the measured row (artifact for
-   an off-host reference solver), and counted-ops/wall attainment via
-   `tools/optlevel/run.sh`. Record `perf`/`msolve`/Magma absence as blockers
-   with what each leaves unrun.
-6. Apply the Spec A kill rule and write the verdict into the evidence dir:
-   degree at the bound **and** solver >50% peak on a sparse/block-Wiedemann
-   path ⇒ wall is fundamental for this formulation, only the exponent
-   (Spec B) can help; otherwise an implementation gap.
-7. Session log entry (`docs/session-logs/2026-12-15.md`), tick the ACTIVE.md
-   line, mark PR #8423 ready, enable auto-merge, track it to merge.
+1. Watch `t = 6` to completion or to its cap; record the row.
+2. Run `t = 7` the same way afterwards (not concurrently: 4 cores, 15 GB, and
+   the two would contend). Expect it may not fit — the Dec-14 `N = 21`
+   symmetric cell died on allocation at 13.5 GB after 2,353 s.
+3. Run `--engine dreg --hky-cmax 14 --dreg-syz-max 8` at `t = 6, 7` for the
+   first fall degree at those heights, for the record (cheap: 3 s at `t = 5`).
+4. Tabulate with the merged study's `tabulate.py`, extend the figure, write
+   the evidence README, session log, tick `docs/ACTIVE.md`, fill the PR's
+   "How it was checked", mark #8443 ready, enable auto-merge, track to merge.
 
 ## Runs in flight
 
-`cargo build --release --example pkm_tower_pilot` in `/home/user/crypto`
-(background task `b1rn4aui6`, output
-`/tmp/claude-0/-home-user/fd710d1c-6501-585c-9443-3d8fe667c652/tasks/b1rn4aui6.output`).
-No measurement has been taken yet; no Spec A cell has been run.
+`t = 6` (`N = 18`), started 2026-12-16T04:2xZ, in `/home/user/crypto`:
+`ulimit -v 13500000; target/release/examples/pkm_tower_pilot --p 786433
+--kinds kummer --m 3 --controls tower --t-min 6 --max-t-m3 6 --planted 0
+--random 1 --ladder-t none --verify --budget 10800 --engine tower --trace
+--max-nnz 2000000000 --out
+research/pkm_tower_t6t7_fp20_20261216/tower-m3-fp20-t6.jsonl`
+Log: `/tmp/claude-0/s/004980741579/scratchpad/t6.log` (trace, one line per
+step). At step 18 it was at degree 6, 16,401 cols, 385 MB peak. Rows are
+appended per system as they finish, so a kill still leaves finished rows.
 
 ## Stop and success conditions
 
-Budget: this container only; no cloud spend, no isolab-eks submission (Spec A
-is the *local* axis; the host-blocked D(8,3) / Panel A work is Spec B and is
-explicitly out of scope here). Every cell bounded by `--cap` / `--max-nnz` so
-a blow-up stops the cell, not the host; a censored or OOM-killed cell is
-retained and reported, never replaced or re-rolled.
+Budget: this container only. No cloud spend, no isolab-eks submission. Per
+cell: `--budget 10800` and the 13.5 GB address-space cap, whichever binds.
 
-Success = the terminating solving degree and Macaulay shape of at least one
-`m = 3` `fp20` cell are measured with controls passing, and the Spec A fork
-(algebraic vs implementation) is answered on that evidence, with every host
-blocker recorded. Failure/blocker = the gate, the build, or every cell
-censoring — recorded honestly, with no substitute claim.
+Success = a recorded `solving_degree_max` for `t = 6` and for `t = 7`, each
+either measured or censored with its reason, read against the pre-registered
+prediction. A censored cell is a result, not a failure to report.
 
-Standing: stage diagnostic of the solver axis only. It prices no pipeline,
-reports no `S`, and claims no improvement over matched negation-map Pollard
-rho. Every figure `[pcc:unverified]`. Authorized scope: public/toy synthetic
-20-bit curves only.
+Standing: stage diagnostic of the solver axis only. No `S`, no pipeline
+price, no claim against matched negation-map Pollard rho, no `benchmarks/`
+row and no leaderboard change. Every figure `[pcc:unverified]`. Authorized
+scope: public/toy synthetic 20-bit curves only.
 
 ## Open questions
 
-- Which exact 20-bit prime is the registered `fp20` rung with `2^t | p − 1`?
-  `docs/ic/STANDARD_PANEL.md`'s smallest registered prime alias is `P24a`, so
-  `fp20` is below the panel's alias ladder and the prime must be pinned from
-  the registry / exhaustive-ground-truth set (or by `--p`), not hand-picked.
-- Does `tools/optlevel/run.sh` produce a usable attainment figure with no
-  hardware PMU in this container, or does it also need `perf`?
+- Does `D_obs` reach 7 at `t = 6` and 8 at `t = 7`, as the fit predicts?
+- Does the sparse engine's memory stay modest at `t = 6, 7`? At `t = 4` it
+  peaked at 112 MB and at step 18 of `t = 6` it was at 385 MB, which is far
+  below the dense engine's multi-GB footprint.
+
+## Recorded blocker, carried forward from PR #8423
+
+`scripts/checkpoint.sh push|gate` cannot upload in this container: no
+`CHECKPOINT_UPLOAD_TOKEN`, no `/root/.config/checkpoint/upload-token`, and no
+`aws` executable (so the script's ambient-keys branch, which requires
+`command -v aws`, cannot be taken); the ambient `AWS_*` values are the agent
+proxy's placeholders and S3 is not a proxy-authenticated host. The same
+missing `aws` blocks `tools/artifacts/artifacts.py push`. This file is
+therefore committed to Git as the durable medium, and each run carries a
+recorded `CHECKPOINT_SKIP=<reason>`, which appends a bypass entry to
+`pcc/ledger.jsonl` so the skip is never invisible.
 
 <!-- checkpoint: complete -->
