@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Ambient map](Ambient.lean) · [Pullback](Pullback.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -230,7 +230,7 @@ In [Bridge.lean](Bridge.lean) the direction variable is $d=-e$ in $\mathbb F_3$.
 | --- | --- |
 | leftKer.geom.Product, rightKer.geom.Product | Geometric points of the source and target products $A\times P_e$, $A\times P_{-e}$ |
 | M, L | Base-field homomorphisms into $\mathcal J_{-e}$ from $\mathcal J_e$ and from $A\times P_e$, respectively |
-| P, U | Geometric homomorphisms from the source Jacobian and the source product to their respective duals |
+| P | Geometric homomorphisms from the source Jacobian to its dual |
 
 In [Frobenius.lean](Frobenius.lean), write $V$ as $((i,j),(\ell,k))$ in the chart above. Here $d=-e$ is a scalar. The input **twice** is the action of $S+7J$ on this chart. Doubling again gives
 ```math
@@ -252,17 +252,32 @@ The middle equality follows by applying $S$ to the order relation and substituti
 
 On the two ordinary generators modulo three, **onGenerator** computes $S$ from $SF$ and the known Frobenius coordinates. The resulting $J$ eigenvalues are $\epsilon=d,-d$ respectively. Given any third $x$ of such a generator, **generatorLift** takes $z=-4x-\epsilon Jx$. Then $3z=3x$ and $Jz=4\epsilon z$. In [Ordinary.lean](Ordinary.lean) the two lifts and their $S$ images give a chart. Tripling a relation reduces it to the original basis. Its coefficients are multiples of three, so the original basis applies again and all coefficients vanish modulo nine. For surjectivity, first match the triple, then correct the difference in $A[3]$. This uses completeness of the input three-torsion chart. **imageRead** evaluates the signed numerator on every point in this new basis.
 
-**Chart.lift** derives $9a=0$ from $3Sa=0$, using additivity and $S^2=[3]$. **Chart.membership** and **Chart.coverKernel** prove both directions of the vanishing tests for $\Theta$ on chart points and for $\Theta(S,1)$ on all product points. **kernelLifts** gives the explicit coordinate preimages. In [Descent.lean](Descent.lean), **PrymBlock.anti** evaluates both row differences on the anti-diagonal with **liftValue**. **Ambient.transfer** combines this calculation with **imageRead**. The graph condition forces the ordinary image into three-torsion, so **Ambient.vanish** needs just the identification of the ordinary three-torsion charts in opposite order. The quotient law applies to every homomorphism out of the source product vanishing on the source kernel. **factorThroughCover** uses these laws to construct a morphism $f$ satisfying $f d_e=h_e$.
+**Chart.lift** derives $9a=0$ from $3Sa=0$, using additivity and $S^2=[3]$. **Chart.membership** and **Chart.coverKernel** prove both directions of the vanishing tests for $\Theta$ on chart points and for $\Theta(S,1)$ on all product points. **kernelLifts** gives the explicit coordinate preimages. In [Ambient.lean](Ambient.lean), **PrymBlock.anti** evaluates both row differences on the anti-diagonal with **liftValue**. **Ambient.transfer** combines this calculation with **imageRead**. The graph condition forces the ordinary image into three-torsion, so **Ambient.vanish** needs just the identification of the ordinary three-torsion charts in opposite order. The quotient law applies to every homomorphism out of the source product vanishing on the source kernel. **factorThroughCover** uses these laws to construct a morphism $f$ satisfying $f d_e=h_e$.
 
-For the polarization calculation, **pullTarget** sends $f$ to $f^\vee\lambda_{-e}f$. Use $36d_e^*$ for **pullD** and $36l^*\lambda_{-e}$ for **pullLift** at $l$. This clears the two factors of six in the Prym matrices. The representation **rep** interprets the integer coordinates on both factors. If $T=a+bS+(c+dS)J$ is the ordinary block, the two real coordinates in $T^\dagger T$ are
+#### Polarization of the descended map
+
+[Adjoint.lean](Adjoint.lean) records adjunction as a relation between point maps of the polarized objects. It requires uniqueness, additivity, symmetry under taking the dual twice, compatibility with sums and scalar multiples, and reversal of composition. The inputs for each cover are the dualities of pullback with norm and of a deck transformation with its inverse. The identifications of the two ordinary surfaces and of the two elliptic factors preserve the principal polarizations. All these laws concern morphisms realized on geometric points.
+
+On the elliptic factor, $\alpha^\dagger=\alpha^2$ implies $\tau^\dagger=-\tau$. From $\pi^\dagger\pi=[p]$, $\pi^2=[-p]$ and surjectivity, $\pi^\dagger=-\pi$. Thus $(\tau\pi)^\dagger=\pi\tau=-\tau\pi$. Taking the dual of each column gives the conjugate transpose. On the ordinary factor write $\Phi$ for Frobenius. In [Pullback.lean](Pullback.lean), **real** uses $\Phi^\dagger=S-\Phi$ to obtain $S^\dagger=S$. The maximal order generator is required to have an adjoint. This gives one for $J$ by its integral expression. Now $7J=2\Phi-S$ has adjoint $-7J$. Taking a seventh of the input gives $J^\dagger=-J$. For $T=sT_e$, **Ambient.norm** evaluates $T^\dagger T=[3(p+1)]$.
+
+Write $I$ and $L$ for the ordinary and Prym inclusions, and use primes on the target. Set $m=6C_e$ and $B=\left(\begin{smallmatrix}2&-1\\-1&2\end{smallmatrix}\right)$. The equality $f d_e=h_e$ gives
 ```math
-(a^2+3b^2+R(c^2+3d^2),\; 2ab+2Rcd).
+f\bigl(ISx+L[6]v\bigr)=I'Tx+L'mv.
 ```
-The two form laws interpret these products for arbitrary weights $n,x,y$ in the ordinary block $[n]$ and the symmetric Prym block with diagonal $x$ and off-diagonal $y$. **coefficients** supplies $3,2,-1$ from the point calculation. Lean computes their ratio for each direction and either sign in **gramIdentity**. Then **polarizedDescent** uses functoriality, linearity and injectivity of $36d_e^*$ to obtain the multiplier equation. The cancellation uses rational inversion of the isogeny and torsion-freeness of the Hom group.
+Every source point has this form by **Polarization.onto**. First take a third and apply the reflection trace to lift the point to the product. Then use $S^2=[3]$, thirds on the ordinary factor and halves and thirds on the elliptic factor.
+
+Let $G=f^\dagger$. Dualizing the equality separately on each input yields $SI^\dagger G=T^\dagger I'^\dagger$ and $[6]L^\dagger G=m^\dagger L'^\dagger$. Apply these to the displayed identity. The product polarization kills the mixed terms and leaves the two identities
+```math
+T^\dagger[3]T=(p+1)S[3]S,\qquad
+m^\dagger Bm=(p+1)[6]B[6].
+```
+Thus **ordinaryGram** and **prymGram** give equality of the projections of $Gf$ and $[p+1]$ under $SI^\dagger$ and $[6]L^\dagger$ on all source points. Taking adjoints again gives equality on $IS$ and both columns of $L[6]$. Their images generate the whole source. **Polarization.full** concludes $Gf=[p+1]$ without cancelling an integer on torsion.
+
+In [Descent.lean](Descent.lean), **onChart** gets the displayed equality from evaluation of the composite. **polarizedDescent** uses the faithful realization of homomorphisms into the source dual in principal coordinates. It identifies $f^\vee\lambda_{-e}f$ with $(p+1)\lambda_e$. The older **gramIdentity** remains a separate check in the integral coordinates.
 
 ### Interpreting the restriction law
 
-[Intersection.lean](Intersection.lean) and [Minimum.lean](Minimum.lean) derive the four tests in **Restriction**. The input **Restricts** describes the point actions of a full morphism and its polarized adjoint, the interpretation of the principal form, surjectivity for a positive similitude, and a geometric presentation of each map oriented from split to exchanged. This presentation uses the actual morphism in the forward direction and its adjoint in the reverse direction. It is independent of the multiplier.
+[Intersection.lean](Intersection.lean) and [Minimum.lean](Minimum.lean) derive the four tests in **Restriction**. The input **Restricts** requires surjectivity for a positive similitude and a geometric presentation of each map oriented from split to exchanged. This presentation uses the actual morphism in the forward direction and its adjoint in the reverse direction. It is independent of the multiplier.
 
 **Explicit product lifts.** The target cover also has the quotient trace $jv=1+r$ for reflection $r$. Define
 ```math
@@ -308,9 +323,9 @@ Evaluating at $(3,0)$ and $(0,3)$ makes the input zero. Reducing the outputs mod
 
 If an integer $n$ kills every point, the point with coordinates $(1,0)$ on three-torsion gives $3\mid n$. For any point $x$ take a third $y$. Then $(n/3)x=ny=0$. Descent on $|n|$ gives $n=0$ in **scalarZero**. Now let a quaternion $z=(a,b,c,w)$ act as zero. Multiplying on the left by its conjugate shows that $a^2+3b^2+pc^2+3pw^2$ kills all points. This forces all four coefficients to vanish. **faithfulValue** applies this to the difference of two quaternions. Testing on both axes gives **faithful** for matrices. The divisibility hypothesis matters here since a single torsion level always has a nonzero scalar annihilator.
 
-**Frobenius and adjunction.** On the common geometric square $D^2$ write $\Pi$ for componentwise Frobenius and $R_0$ for exchange. The two cover actions proved above give $\Pi$ and $R_0\Pi$ on the inclusions. **Geometry** identifies the target elliptic factor by one injective additive map commuting with Frobenius. Applying it componentwise preserves the exchange, $B$ and $\Pi$. Apply rationality of $F$ to $FJ=J'C$ and cancel $J'$ to obtain $R_0\Pi C=C\Pi$. The integral action is faithful and $\Pi$ is surjective. Therefore the matrix $m=6C$ satisfies $\sigma(m)=R_0m$.
+**Frobenius and adjunction.** On the common geometric square $D^2$ write $\Pi$ for componentwise Frobenius and $R_0$ for exchange. Let $F$ denote a competing map oriented from split to exchanged and $L,L'$ the two Prym inclusions. **Geometry** gives the sixfold coordinates of the restriction, $FL[6]=L'm$. Apply rationality to both sides. The two cover actions and injectivity of $L'$ give $R_0\Pi m=m\Pi$. Frobenius surjectivity and faithfulness give $\sigma(m)=R_0m$.
 
-The adjoint square gives $J^\dagger F^\dagger=C^\dagger J'^\dagger$. Composing with $FJ$ and using the full equation $F^\dagger F=[k]$ gives $C^\dagger B C=kB$ by the product polarization. **weightedGram** accounts for both factors of six. For a reverse competitor, surjectivity transfers the equation to $FF^\dagger=[k]$ before applying the same argument. **competing** then supplies all four tests to **restrictionBound**.
+**Polar.columns** takes the adjoint of each column of $FL[6]=L'm$ and **adjNumer** gives $m^\dagger L'^\dagger=[6]L^\dagger F^\dagger$. No separate dual of the restricted map enters the geometric presentation. Applying this equality to $FL[6]$ and using $F^\dagger F=[k]$ gives $m^\dagger Bm=[36k]B$ in **weightedGram**. For a reverse competitor, surjectivity transfers the full equation to $FF^\dagger=[k]$ before the same argument. **competing** then supplies all four tests to **restrictionBound**.
 
 ### What fails if the intersection is omitted
 
@@ -358,7 +373,10 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Ambient action | ThetaWitness.PrymBlock.anti, Ambient.transfer, vanish | Alignment.entry on four sixfold Prym maps, liftValue, antiAction and three-torsion identification. |
 | Vanishing on the product and the S-cover | ThetaWitness.Chart.lift, membership, coverKernel | Additivity, the square of S, the action on the ordinary chart and the support theorem. |
 | Identifications and lifts | ThetaWitness.graphCoordinates, kernelLifts, mapsKernel | Finite-plane additivity, injectivity and equivariance. No input graph signs. |
-| Polarized descent | ThetaWitness.gramIdentity, factorThroughCover, polarizedDescent | Product arithmetic, congrArg and Function.Injective. Uses the stated Covers laws for the morphism statement. |
+| Adjoint of each column | ThetaIntersection.Adjoints.transfer, Polar.tau, pi, mixed, value, columns | Uniqueness, composition, scalar and sum rules, the rotation and Frobenius adjoints, deck and norm. |
+| Ordinary block adjoint | ThetaWitness.Polarization.real, imaginary, signed and Ambient.norm | Uses the Frobenius adjoint, existence of a dual for the generator, the order equation and sevenths. |
+| Polarization on points | ThetaWitness.Polarization.onto, ordinaryAdj, ordinaryGram, targetProjection, prymGram, full | Reflection trace, divisibility, Polar.columns, Diagram.polarization and adjunction in both directions. |
+| Polarized descent | ThetaWitness.factorThroughCover, onChart, polarizedDescent | Precomposition and quotient laws, Polarization.full and faithful realization of forms. |
 | Product lift | ThetaCover.Diagram.backTheta, thetaBack, liftTriple, tripleOrdinary, triplePrym and ThetaIntersection.Separated.productLift | Diagram.polarization, the two trace identities, the dihedral relation, negU and thirds on the source factors. |
 | Frobenius polynomials | ThetaIntersection.mapShift, Factors.ordinary, piSquare, killsPrym, onProduct, complement, prym | IntModule.zsmul_add, Factors.square, Arithmetic.splitF and exchangedF, the trace and elliptic equations. |
 | Splitting on geometric points | ThetaIntersection.Separated.naturalOrd, naturalPrym, pairOnto, ordinaryImage, prymImage, restrictAdd, split | Diagram.includeInjective, Classical.choose_spec, rationality, source Frobenius surjectivity, productLift and thirds. |
@@ -373,7 +391,7 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.fromPresentation, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 664 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 728 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
@@ -382,6 +400,8 @@ The **cover_diagram** test in [check.rs](check.rs) is an independent synthetic c
 The **cyclic_descent** test works in $\mathbb F_7[T]/(T^3-2)$ for both Galois generators. It compares the trace construction with exhaustive enumeration of $u=f\sigma(u)$ for all 342 nonzero $f$. Each generator gives 57 norm-one inputs with six nonzero solutions apiece. The other 285 inputs have none. In eight of the 57 cases the trace at 1 vanishes. This checks the function equation, independently of the divisor model.
 
 The **frobenius_images** test uses the finite quotient above. It checks both polynomial actions on all 6,561 inputs of each factor separately and on 6,561 paired inputs. The two polynomial images have sizes 27 and 81 with nine common classes. It also checks the finite counterexample for all four sign pairs.
+
+The **adjoint_forms** test uses finite alternating forms modulo five and nine. The ordinary form is the coefficient of $S\theta$ in $\overline{x}y$ in the regular order. On the Prym square it uses the sum of two determinants and applies $B$ to the second argument for the pullback. Frobenius is $u$ times conjugation in the Eisenstein coordinates, with $u=3+\alpha$ modulo five and $u=-7$ modulo nine. Both norms equal $-p$ at their respective levels. It compares every vector with each basis vector, for both directions and ordinary signs. Both levels reject the ordinary transpose in place of conjugate transpose. These are checks in finite modules.
 
 The **elliptic_frames** test uses synthetic torsion modules in the basis $1,\alpha$ modulo two and nine with $\pi$ acting by $-7$ times conjugation. It tests the rotation identities, both nonfixed choices of $R$ and all nine thirds of the minus generator. The projection gives three distinct lifts. For each of the nine choices, all 81 coordinate pairs are checked against direct evaluation on the four quaternion generators, all entries of the witness and adjoint, and their row differences. The integral cases also check the division convention on three-torsion. At both torsion levels the test compares all ordered products of the 16 listed entries with composition on every point and checks Frobenius conjugation. The level itself acts as zero in each finite module.
 

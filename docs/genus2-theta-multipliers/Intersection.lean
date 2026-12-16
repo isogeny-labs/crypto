@@ -1,4 +1,4 @@
-import Quaternion
+import Adjoint
 namespace ThetaIntersection
 open ThetaWitness
 open Lean.Grind
@@ -195,18 +195,16 @@ theorem preserves (h : Transport s t m) (hd : d ≠ 0) (z : Plane) :
   refine ⟨(onLift (diffQ i j) z).2,?_⟩
   exact Prod.ext (Prod.ext flag rfl) (Prod.ext flag' coord)
 
-/-- Realization of the split-to-exchanged morphism, or of the adjoint
-    of a reverse morphism. The adjoint square uses the projections from the two actual covers. -/
+/-- Sixfold coordinates of the induced restriction and the duality
+    of the full map. No dual of the restriction is supplied. -/
 structure Geometry (b : Separated s t) (m : Mat) where
   align : Alignment s t
   equivariant : ∀ x, t.ar.pi (align.ident x) = align.ident (s.ar.pi x)
-  C : Points s → Points s
-  Cdual : Points s → Points s
-  rows : ∀ v, (align.ident (C v).1,align.ident (C v).2) = b.restrict v
-  multiple : ∀ v, align.rot.act m v = C (align.rot.act (sym 6 0) v)
-  adjMultiple : ∀ v, align.rot.act (star m) v = align.rot.act (sym 6 0) (Cdual v)
+  multiple : ∀ v : Points s, b.restrict ((6:Int) • v.1,(6:Int) • v.2) =
+    (align.ident (align.rot.act m v).1,align.ident (align.rot.act m v).2)
   dual : t.geom.Z → s.geom.Z
-  adjoint : ∀ z (v : Points s), t.geom.projectP z = (align.ident v.1,align.ident v.2) → s.geom.projectP (dual z) = Cdual v
+  polar : Polar align
+  adjoint : polar.law.rel .Z .W b.map dual
 
 variable {k : Int} {b : Separated s t}
 
@@ -215,24 +213,19 @@ variable (g : Geometry b m)
 
 abbrev alg : Action s := g.align.rot.action b.src b.thirdD
 
-theorem numer (v : Points s) : g.alg.act m v = g.C (g.alg.act (sym 6 0) v) := g.multiple v
-
-theorem adjNumer (v : Points s) :
-    g.alg.act (star m) v = g.alg.act (sym 6 0) (g.Cdual v) := g.adjMultiple v
-
 theorem left (x : s.geom.D) :
     b.row11 ((6:Int) • x) = g.align.ident (g.align.rot.value m.1 x) ∧
     b.row21 ((6:Int) • x) = g.align.ident (g.align.rot.value m.2.2.1 x) := by
-  have eq := g.rows (g.alg.act (sym 6 0) (x,0))
-  rw [← g.numer,show g.alg.act m (x,0) = _ from g.align.rot.first m x,g.alg.scalar,IntModule.zsmul_zero] at eq
-  exact ⟨congrArg Prod.fst eq.symm,congrArg Prod.snd eq.symm⟩
+  have eq := g.multiple (x,0)
+  rw [g.align.rot.first,IntModule.zsmul_zero] at eq
+  exact ⟨congrArg Prod.fst eq,congrArg Prod.snd eq⟩
 
 theorem right (x : s.geom.D) :
     b.row12 ((6:Int) • x) = g.align.ident (g.align.rot.value m.2.1 x) ∧
     b.row22 ((6:Int) • x) = g.align.ident (g.align.rot.value m.2.2.2 x) := by
-  have eq := g.rows (g.alg.act (sym 6 0) (0,x))
-  rw [← g.numer,show g.alg.act m (0,x) = _ from g.align.rot.second m x,g.alg.scalar,IntModule.zsmul_zero] at eq
-  exact ⟨congrArg Prod.fst eq.symm,congrArg Prod.snd eq.symm⟩
+  have eq := g.multiple (0,x)
+  rw [g.align.rot.second,IntModule.zsmul_zero] at eq
+  exact ⟨congrArg Prod.fst eq,congrArg Prod.snd eq⟩
 
 noncomputable def pair : Pair g.align.rot :=
   Classical.choice (g.align.existsPair b.src b.thirdD)
@@ -263,14 +256,17 @@ theorem dstPi (v : Points s) : t.ar.piPair (g.dst v) = g.dst (s.ar.piPair v) := 
 end Geometry
 
 theorem inclusion (g : Geometry b m) (v : Points s) :
-    b.map (s.geom.includeP v) = t.geom.includeP (g.dst (g.C v)) := by
-  rw [Geometry.dst,g.rows]
-  exact b.restrictionEq v
+    b.map (s.geom.includeP (g.alg.act (sym 6 0) v)) =
+      t.geom.includeP (g.dst (g.alg.act m v)) := by
+  rw [b.restrictionEq,g.alg.scalar,g.multiple]
+  rfl
 
 theorem twisted (g : Geometry b m) (hs : d = 1) (ht : e = 2) (v : Points s) :
-    g.alg.act (sym 0 1) (s.ar.piPair (g.C v)) = g.C (s.ar.piPair v) := by
-  have eq := b.rational (s.geom.includeP v)
-  rw [inclusion g,t.ar.exchangedF ht,g.dstPi,s.ar.splitF hs,inclusion g] at eq
+    g.alg.act (sym 0 1) (s.ar.piPair (g.alg.act m v)) =
+      g.alg.act m (s.ar.piPair v) := by
+  have eq := b.rational (s.geom.includeP (g.alg.act (sym 6 0) v))
+  rw [inclusion g,t.ar.exchangedF ht,g.dstPi,s.ar.splitF hs,g.alg.galois (sym 6 0),
+    show conjugate (sym 6 0) = sym 6 0 by rfl,inclusion g] at eq
   rw [g.alg.swap]
   exact g.dstInj (t.geom.includeInjective t.descend eq)
 
@@ -279,23 +275,39 @@ theorem rowExchange (g : Geometry b m) (hs : d = 1) (ht : e = 2) :
   apply g.alg.faithful
   funext v
   obtain ⟨u,rfl⟩ := b.pairOnto v
-  have shift := twisted g hs ht (g.alg.act (sym 6 0) u)
-  rw [g.alg.galois (sym 6 0),show conjugate (sym 6 0) = sym 6 0 by rfl,
-    ← g.numer,← g.numer,g.alg.galois] at shift
+  have shift := twisted g hs ht u
+  rw [g.alg.galois] at shift
   rw [g.alg.compose,← shift,g.alg.swap,g.alg.swap]
+
+theorem adjNumer (g : Geometry b m) (z : t.geom.Z) :
+    g.alg.act (star m) (g.polar.pull z) =
+      g.alg.act (sym 6 0) (s.geom.projectP (g.dual z)) := by
+  rw [g.alg.scalar]
+  apply g.polar.columns b.src b.piOnto m g.adjoint _ z
+  intro v
+  have eq := inclusion g v
+  rw [g.alg.scalar] at eq
+  exact eq
+
+theorem pullInclusion (g : Geometry b m) (v : Points s) :
+    g.polar.pull (b.map (s.geom.includeP (g.alg.act (sym 6 0) v))) =
+      g.alg.act (sym 2 (-1)) (g.alg.act m v) := by
+  rw [Polar.pull,inclusion g,t.geom.prymForm]
+  change (g.polar.back (weighted (s:=t) (g.dst (g.alg.act m v))).1,
+    g.polar.back (weighted (s:=t) (g.dst (g.alg.act m v))).2) = _
+  rw [← g.dstB]
+  exact Prod.ext (g.polar.undo _) (g.polar.undo _)
 
 theorem prymMultiplier (g : Geometry b m) (hk : 0 < k)
     (scale : ∀ z, g.dual (b.map z) = k • z) (v : Points s) :
-    g.Cdual (g.alg.act (sym 2 (-1)) (g.C v)) =
-      g.alg.act (sym k 0) (g.alg.act (sym 2 (-1)) v) := by
-  have e : t.geom.projectP (b.map (s.geom.includeP v)) =
-      g.dst (g.alg.act (sym 2 (-1)) (g.C v)) := by
-    rw [inclusion g,t.geom.prymForm,g.dstB]
-    rfl
-  rw [← g.adjoint _ (g.alg.act (sym 2 (-1)) (g.C v)) e,scale,g.alg.scalar,g.alg.form]
-  have f := s.geom.projectScale k.toNat (s.geom.includeP v)
+    g.alg.act (star m) (g.alg.act (sym 2 (-1)) (g.alg.act m v)) =
+      g.alg.act (sym 6 0) (g.alg.act (sym k 0)
+        (g.alg.act (sym 2 (-1)) (g.alg.act (sym 6 0) v))) := by
+  rw [← pullInclusion g,adjNumer,scale,g.alg.scalar k,g.alg.form]
+  have f := s.geom.projectScale k.toNat (s.geom.includeP (g.alg.act (sym 6 0) v))
   rw [show (k.toNat : Int) = k by omega,s.geom.prymForm] at f
-  exact f
+  rw [f]
+  rfl
 
 theorem weightedGram (g : Geometry b m) (hk : 0 < k)
     (scale : ∀ z, g.dual (b.map z) = k • z) :
@@ -306,7 +318,7 @@ theorem weightedGram (g : Geometry b m) (hk : 0 < k)
     all_goals grind
   apply g.alg.faithful
   funext v
-  rw [factor,g.alg.compose,g.alg.compose,g.adjNumer,g.numer,prymMultiplier g hk scale]
+  rw [factor,g.alg.compose,g.alg.compose,prymMultiplier g hk scale]
   rw [g.alg.compose,g.alg.compose,g.alg.compose]
 
 #print axioms everyAnti
@@ -323,8 +335,6 @@ theorem weightedGram (g : Geometry b m) (hk : 0 < k)
 #print axioms matrixLattice
 #print axioms opposite
 #print axioms preserves
-#print axioms Geometry.numer
-#print axioms Geometry.adjNumer
 #print axioms Geometry.left
 #print axioms Geometry.right
 #print axioms Geometry.transport
@@ -334,6 +344,8 @@ theorem weightedGram (g : Geometry b m) (hk : 0 < k)
 #print axioms inclusion
 #print axioms twisted
 #print axioms rowExchange
+#print axioms adjNumer
+#print axioms pullInclusion
 #print axioms prymMultiplier
 #print axioms weightedGram
 

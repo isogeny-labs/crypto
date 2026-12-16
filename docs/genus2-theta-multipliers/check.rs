@@ -1023,3 +1023,89 @@ fn elliptic_frames() {
         assert_eq!((lifts, projected.len()), (9, 3));
     }
 }
+
+// Finite alternating forms. These computations do not use quaternion
+// multiplication to evaluate a map or to form its two pullbacks.
+#[test]
+fn adjoint_forms() {
+    let forward = [
+        [[-6, 0, -6, 0], [3, 57247, 3, 1]],
+        [[-6, 0, -6, 0], [3, -57247, 3, -1]],
+    ];
+    let reverse = [
+        [[-3, -57247, 3, -1], [-3, 57247, 3, 1]],
+        [[0, -114494, 0, -2], [0, 114494, 0, 2]],
+    ];
+    // pi is u times conjugation in the Eisenstein module. Norm u = -p.
+    for (n, u) in [(5i64, [3, 1]), (9, [-7, 0])] {
+        type Pt = [i64; 2];
+        let reduce = |x: Vec4| x.map(|i| i.rem_euclid(n));
+        let scale = |k, x| reduce(times4(k, x));
+        let plus = |x: Pt, y: Pt| [(x[0] + y[0]).rem_euclid(n), (x[1] + y[1]).rem_euclid(n)];
+        let times = |k: i64, x: Pt| x.map(|i| (i * k).rem_euclid(n));
+        let tau = |[i, j]: Pt| [i - 2 * j, 2 * i - j];
+        let pi = |[i, j]: Pt| {
+            let [a, b] = u;
+            [a * (i - j) + b * j, b * i - a * j]
+        };
+        let entry = |[a, b, c, d]: Vec4, x: Pt| {
+            plus(
+                plus(times(a, x), times(b, tau(x))),
+                plus(times(c, pi(x)), times(d, tau(pi(x)))),
+            )
+        };
+        let apply = |m: Mat, [a, b, c, d]: Vec4| {
+            let [[i, j], [k, l]] = m.map(|[q, r]| plus(entry(q, [a, b]), entry(r, [c, d])));
+            [i, j, k, l]
+        };
+        let symp =
+            |[a, b, c, d]: Vec4, [i, j, k, l]: Vec4| (a * j - b * i + c * l - d * k).rem_euclid(n);
+        let weight = |[a, b, c, d]: Vec4| reduce([2 * a - c, 2 * b - d, 2 * c - a, 2 * d - b]);
+        // Coefficient of S theta in bar(x)y for the ordinary order.
+        let ord = |[a, b, c, d]: Vec4, y: Vec4| {
+            prod([a + 3 * d, b + c, -c, -d], y, ORDER)[3].rem_euclid(n)
+        };
+        let act_ord = |q, x| reduce(prod(q, x, ORDER));
+        let frob = [0, -3, 7, 0];
+        let j = [0, -1, 2, 0];
+        let axes = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+        for (m, t) in [(forward, [52684, 4, -8, 0]), (reverse, [52684, -4, 8, 0])] {
+            let transpose: Mat = std::array::from_fn(|i| std::array::from_fn(|j| m[j][i]));
+            let mut rejected = 0;
+            for mut k in 0..n.pow(4) {
+                let x = std::array::from_fn(|_| {
+                    let a = k % n;
+                    k /= n;
+                    a
+                });
+                let mx = apply(m, x);
+                let tx = act_ord(t, x);
+                let fx = act_ord(frob, x);
+                for y in axes {
+                    let my = apply(m, y);
+                    let lhs = symp(mx, y);
+                    assert_eq!(lhs, symp(x, apply(star(m), y)));
+                    if lhs != symp(x, apply(transpose, y)) {
+                        rejected += 1;
+                    }
+                    assert_eq!(
+                        symp(mx, weight(my)),
+                        ((FIELD + 1) * symp(scale(6, x), weight(scale(6, y)))).rem_euclid(n)
+                    );
+                    assert_eq!(
+                        ord(fx, y),
+                        ord(x, reduce(add(s(y), times4(-1, act_ord(frob, y)))))
+                    );
+                    assert_eq!(ord(act_ord(j, x), y), ord(x, scale(-1, act_ord(j, y))));
+                    for sign in [-1, 1] {
+                        assert_eq!(
+                            (3 * ord(scale(sign, tx), scale(sign, act_ord(t, y)))).rem_euclid(n),
+                            (3 * (FIELD + 1) * ord(reduce(s(x)), reduce(s(y)))).rem_euclid(n)
+                        );
+                    }
+                }
+            }
+            assert!(rejected > 0);
+        }
+    }
+}

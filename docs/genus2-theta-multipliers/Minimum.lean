@@ -150,39 +150,33 @@ theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
     polarizations. Every forward map, including a reverse map's adjoint,
     has the geometric presentation above. Only positive similitudes
     are required to be surjective. -/
-structure Restricts {dir : Fin 3} {M L P U : Type} (h : Covers dir M L P U) where
-  point : M → h.leftKer.geom.Z → h.rightKer.geom.Z
-  dual : M → h.rightKer.geom.Z → h.leftKer.geom.Z
-  form : P → h.leftKer.geom.Z → h.leftKer.geom.Z
-  eval : ∀ f z, form (h.pullTarget f) z = dual f (point f z)
-  principal : ∀ k z, form (h.scaleP k h.lambda) z = k • z
-  linear : ∀ f (k : Int) z, point f (k • z) = k • point f z
+structure Restricts {dir : Fin 3} {M L P : Type} (h : Covers dir M L P) where
   onto : ∀ f k, 0 < k → h.pullTarget f = h.scaleP k h.lambda →
-    ∀ y, ∃ x, point f x = y
-  direct : dir = 1 → ∀ f, Presented h.leftKer h.rightKer (point f) (dual f)
-  reverse : dir = 2 → ∀ f, Presented h.rightKer h.leftKer (dual f) (point f)
+    ∀ y, ∃ x, h.point f x = y
+  direct : dir = 1 → ∀ f, Presented h.leftKer h.rightKer (h.point f) (h.dual f)
+  reverse : dir = 2 → ∀ f, Presented h.rightKer h.leftKer (h.dual f) (h.point f)
 
 /-- Extract the restriction from the very same competing map. In the
     reverse direction, transport the full equation by surjectivity. -/
-theorem competing {dir : Fin 3} {M L P U : Type} {h : Covers dir M L P U}
+theorem competing {dir : Fin 3} {M L P : Type} {h : Covers dir M L P}
     (r : Restricts h) (hd : dir ≠ 0) (k : Int) (f : M)
     (pos : 0 < k) (eq : h.pullTarget f = h.scaleP k h.lambda) :
     ∃ m : Mat, Restriction m k := by
-  have scale : ∀ z, r.dual f (r.point f z) = k • z := by
+  have scale : ∀ z, h.dual f (h.point f z) = k • z := by
     intro z
-    rw [← r.eval,eq,r.principal]
+    rw [← h.pull,eq,h.principal]
   have cases3 : dir = 1 ∨ dir = 2 := by omega
   rcases cases3 with a | b
   · exact fromPresentation a (by rw [a]; decide) pos (r.direct a f) scale
   · apply fromPresentation (by rw [b]; decide) b pos (r.reverse b f)
     intro z
     obtain ⟨x,rfl⟩ := r.onto f k pos eq z
-    rw [scale,r.linear]
+    rw [scale,mapCoeff (h.polar.ell.law.additive (h.adjoint f))]
 
 /-- For either direction, a map at the indicated multiplier and the
     lower bound for every competing positive multiplier. -/
-theorem minimum {dir : Fin 3} {M L P U : Type}
-    (h : Covers dir M L P U) (hd : dir ≠ 0) (r : Restricts h) :
+theorem minimum {dir : Fin 3} {M L P : Type}
+    (h : Covers dir M L P) (hd : dir ≠ 0) (r : Restricts h) :
     (∃ f : M, h.pullTarget f = h.scaleP 1638609504 h.lambda) ∧
     ∀ (k : Int) (f : M), 0 < k → h.pullTarget f = h.scaleP k h.lambda →
       1638609504 ≤ k := by
