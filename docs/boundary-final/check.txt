@@ -1,0 +1,6 @@
+seven exact chart conversions verified
+2048 direct label and interpolation checks passed
+chart seven part 0 passed
+chart seven part 1 passed
+chart seven part 2 passed
+chart seven part 3 passed
