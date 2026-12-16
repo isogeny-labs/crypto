@@ -1,0 +1,2 @@
+divergence jets=120, missing co-closure rejected
+generalized determinants=270 trace stress=identity

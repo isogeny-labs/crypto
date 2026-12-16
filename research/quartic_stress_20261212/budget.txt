@@ -1,0 +1,3 @@
+delta bound 327883509/1000000000 near eight, transition and short margins > 579, 71, 324 ppm
+delta bound 327883510/1000000000 near eight, transition and short margins > 579, 71, 324 ppm
+0.14500833 < b < 0.14500834; both lists and controls pass
