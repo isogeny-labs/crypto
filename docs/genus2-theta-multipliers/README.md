@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Competing maps](Intersection.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Competing maps](Intersection.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -74,6 +74,20 @@ The [lifted order-three symmetry](../genus2-theta-cosets/README.md#the-action-su
 Frobenius acts on these representatives by $-eF$, a translation since it acts trivially on differences in $V/W_e$. This is a nontrivial three-cycle. Indeed a $K$-rational lift would require $(F^2-1)z\in W_e$ for $3z=m$. The map from $A(K)/3A(K)$ to $V/N$ taking $[m]$ to $(F^2-1)z\bmod N$ is injective by subtracting a three-torsion lift and is $F$-equivariant. Here $m$ survives modulo triples since neither elliptic factor has rational nine-torsion of order nine over $K$. Its image has sign $-e$ whereas $W_e/N$ has sign $e$.
 
 The genus-one quotient has a rational point by the finite-field bound. An automorphism of order three with fixed points has linear part of order three. By the [short model automorphism classification](https://math.mit.edu/classes/18.782/2023sp/LectureNotes26.pdf#page=4) the model is $Y^2=X^3+B_0$. The three fixed points form a torsor for the subgroup with nonzero elements $(0,\pm\sqrt{B_0})$. A nonsquare $B_0$ would give a reflection of this torsor, contradicting the three-cycle. As cubing permutes $k$, the square $B_0$ is a sixth power. Thus both elliptic quotients have Jacobian $D:Y^2=X^3+1$ over $k$.
+
+For the witness, [Twist.lean](Twist.lean) gives a direct calculation of the permutation. Use $d=-e$ and represent a nonzero point on $H_{-e}$ by the nine-torsion coordinates $((0,0),(0,3m))$ with $m=1,2$. Its lifts under tripling are
+```math
+x=((3i,3j),(3a,m+3k)).
+```
+Two lifts differ by $W_e$ exactly when their labels $a$ agree. On the second component $J=-4s$, where $s$ is the lift of $d$ to a sign modulo nine. The first entry of $sF$ on this component is
+```math
+5s(3(m+3k)-28s\cdot3a)\equiv3(a+2dm)\pmod9.
+```
+Thus the permutation on labels is translation by $2dm$, a three-cycle. Zero gives the identity as a control.
+
+**ThetaTwist.shortTwist** starts from a short model $y^2=x^3+Ax+B_0$ with a nontrivial order-three linear part $(x,y)\mapsto(\omega x,y)$. Comparing the equations at a point with nonzero $x$ and at its image under the rotation gives $A=0$. The geometric input **Fiber** takes lifts to points, identifies equality with difference in $W_e$, and requires the points to be fixed by the same translated rotation. The image of a normalized lift under this identification must agree with Frobenius of the point. **Fiber.injective** and **Fiber.action** then transfer the label calculation to three distinct points.
+
+Subtracting the fixed point equations cancels the translation. A nonzero difference is fixed by the linear part, so its $x$ coordinate vanishes. By **Fiber.ordinate** its ordinate squares to $B_0$. Three successive differences yield three roots of the same quadratic. Two must agree, giving a rational square root $w$. Since $p\equiv2\bmod3$, $t=w^{(2p-1)/3}$ is rational and $t^6=B_0$. The construction of the model with this rotation and the verification of **Fiber** for the actual cover remain open in Lean.
 
 ### Polarization and graph
 
@@ -261,6 +275,8 @@ The seven modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std o
 | Obstruction at 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. Uses Numerator and the odd-power field equation. |
 | Polarization on the product | ThetaCover.Diagram.crossU, crossV, sumZero, offDiagonal, polarization, coefficients | Lean.Grind.IntModule supplies the additive laws and scalar actions. Uses the two push-pull formulas, deck trace, reflection and halves. |
 | Support and cardinality | ThetaCover.Diagram.gramKernel, support, killed, trivialPrym, vertical, ordinaryInjective, kernelPairs, exactSize | Subtype.ext, Classical.choose_spec, List.pairwise_map and List.Nodup.length_le_of_subset. Uses Invariants, Torsion and Duality. |
+| Twist at the witness | ThetaTwist.representatives, classes, translation, cycle, rationalRoot, sixth, twist | Fin 9 and Fin 3 with the Witness chart. Lean.Grind.Field.of_mul_eq_zero, CommSemiring.mul_pow and Semiring.pow_add. Uses the label permutation and equivariant ordinates. |
+| Short model | ThetaTwist.Model.vanish, Fiber.injective, action, nonzero, ordinate, shortTwist | Diagram.mapZero, mapNeg and Field.of_mul_eq_zero. Uses the rotation and geometric fiber laws. |
 | Deck and Prym actions | ThetaWitness.imageW, Arithmetic.ordinaryAction, deckSplit, deckExchange, splitF, exchangedF, onKernel | Fin 3 arithmetic, Diagram.mapZero and mapNeg. Uses the two torsion actions and naturality. |
 | Factor kernels | ThetaCover.Diagram.fixedDifference, antiPreimage and ThetaWitness.middleAxis, DeckData.ontoPlane, prymKernel, ordinaryKernel, factorKernels | The deck trace, invariant descent and secondDifference give the two inclusions. Uses DeckData. |
 | Projection and graph | ThetaWitness.kernelCoordinates, kernelTotal, kernelGraph | Function.Injective and Classical.choose_spec. Uses the map to the ordinary quotient, both charts and planeInjective. |
@@ -275,13 +291,13 @@ The seven modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std o
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.fromPresentation, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 372 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 406 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
 The **cover_diagram** test in [check.rs](check.rs) is an independent synthetic control on eight three-torsion coordinates. The deck action cycles three copies of the plane and fixes two additional scalars. The ordinary pullback repeats the plane coordinates and acts on the extra pair by $(j,l)\mapsto(3j,l)$. The Prym maps are the two translates of $(0,z,-z)$. The program enumerates all 6,561 inputs for each Frobenius sign, checks equivariance of both maps and the product matrix, and counts the kernels of the map, adjoint and composite. The counts are 27, 27 and 729 in both directions. The wrong deck sign fails on all 6,480 points outside the fixed subgroup for each direction. The test compares the projected kernel with the image of $F+e$, the ordinary kernel with the image of $F^2-1$ on that subspace, and the nine anti-diagonal images with the ordinary image. This control does not instantiate the varieties in Lean.
 
-For the witness the [Rust check](check.rs) tests primality and both possible orders, forms the adjoint from the forward matrix and uses the regular basis $1,S,\theta,S\theta$ on $A[9]$. It computes $W_e$ by Frobenius and enumerates all 6,561 elements before projecting. For each direction it finds 243 lifts, nine intersection classes and exactly one ordinary sign for each of 16 pairs of graph identifications. The ecdb query for the trace-zero prime field class and the required ordinary square field class returned no rows. The existence argument uses Waterhouse independently of catalogue coverage.
+For the witness the [Rust check](check.rs) tests primality and both possible orders, forms the adjoint from the forward matrix and uses the regular basis $1,S,\theta,S\theta$ on $A[9]$. It computes $W_e$ by Frobenius and enumerates all 6,561 elements before projecting. The twist check reduces each of 81 lifts per point to its least representative modulo $W_e$. For both signs it finds a three-cycle above each nonzero point of $H_{-e}$ and three fixed classes above zero. For each direction the witness check finds 243 lifts, nine intersection classes and exactly one ordinary sign for each of 16 pairs of graph identifications. The ecdb query for the trace-zero prime field class and the required ordinary square field class returned no rows. The existence argument uses Waterhouse independently of catalogue coverage.
 
 In the small-prime tests the [Rust program](check.rs) enumerates the lattice and evaluates quaternion matrices with denominators cleared by six. It verifies the reverse $B$-adjoint and both composites, and evaluates every anti-diagonal point by lifting to nine-torsion. For the ordinary part it multiplies directly in the regular representation and tests descent on 27 points for each sign. It tries every $M$ with $M^2\mid4q-3$ for the indicated fields. The coefficient bounds follow by bounding each square in the displayed norm and then solving for $a,b$.
 
@@ -296,7 +312,7 @@ set -eu
 d=docs/genus2-theta-multipliers
 g=$(mktemp -d /dev/shm/polarized-gate.XXXXXXXX)
 echo "$g"
-exp build -- env LEAN_NUM_THREADS=2 bash tools/lean/proof-gate.sh --out "$g" "$d"
+exp build -- env LEAN_NUM_THREADS=1 bash tools/lean/proof-gate.sh --out "$g" "$d"
 cd "$d"
 sed -n "s/^info: [^ ]*\.lean:[0-9]*:[0-9]*: '\(Theta.*\)$/'\1/p" \
   "$g/docs_genus2-theta-multipliers/build.log" | LC_ALL=C sort | diff -u lean-check.txt -

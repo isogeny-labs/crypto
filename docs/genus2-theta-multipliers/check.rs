@@ -397,6 +397,28 @@ fn witness() {
             .filter(|&x| mod9(prod(f, x, r)) == mod9(times4(-e, x)))
             .collect();
         assert_eq!((w.len(), ht.len()), (27, 3));
+        // Work in the regular basis. Reduce each triple lift to the least
+        // element of its W coset, without choosing J eigencoordinates.
+        let class = |x| w.iter().map(|&u| mod9(add(x, u))).min().unwrap();
+        let normalized = |x| mod9(times4(-e, prod(f, x, r)));
+        for &m in &ht {
+            let mut transitions = BTreeSet::new();
+            let mut count = 0;
+            for &x in &all {
+                if mod9(times4(3, x)) != m {
+                    continue;
+                }
+                count += 1;
+                let a = class(x);
+                let b = class(normalized(x));
+                assert_eq!(mod9(times4(3, b)), m);
+                assert_eq!(a == b, m == [0; 4]);
+                assert_eq!(class(normalized(a)), b);
+                assert_eq!(class(normalized(normalized(b))), a);
+                transitions.insert((a, b));
+            }
+            assert_eq!((count, transitions.len()), (81, 3));
+        }
         assert!(w.iter().all(|&x| ht.contains(&mod9(prod(num, x, r)))));
         let mut lifts = 0;
         let mut action = BTreeSet::new();
