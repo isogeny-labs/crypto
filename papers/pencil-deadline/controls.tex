@@ -1,0 +1,52 @@
+\page{09}
+\head{9 continued. Local charges}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lll}
+\hline
+Stage & Work on every history & Expected work\\ \hline
+Setup, thresholds, arrays & $O(p)$ & $O(p)$\\
+Receipts, rejection, movement & $O(pL)$ & $O(1+\E N)$\\
+Walk tests and control & $O(L^2+N)$ & $O(L^2+\E N)$\\
+Graph searches & $O(pL)$ & $O(p)$\\
+Output and check & $O(p)$ & $O(p)$\\ \hline
+\end{tabular}
+\end{center}
+Tabulate one square root per square. Check input ranges and reject
+zero or nonsquare discriminants $b^2-4u$. Recover the roots via
+$(b\pm\sqrt{b^2-4u})/2$, order them, recheck sum and product
+and store one edge per constant per block with receipt index,
+sign and both arcs. Rejections and duplicates are paid. Each
+walk test computes at most $O(L)$ steps by involution and checks
+products against the tables. Breadth first search scans at most
+three matchings. Follow the parent path, independently reread its
+receipts, check provenance, roots and signs and verify the accumulated
+vector in every coordinate. Peak space including the trace is
+$O(p+N)$ words. With $g/L\to\infty$ all internal work is $o(gp)$
+even at the hard limit. No setup is shared across targets.
+
+\head{10. What changes with the criterion}
+At constant confidence a sufficiently large constant times $p$
+draws per pencil suffices by §5 and the geometric circuit sum.
+A cap of $3h+o(gp)$ leaves $o(p)$ draws after three purchases,
+giving vanishing chance to touch $s$ by a union bound, while §3
+excludes earlier success except rarely. Thus the correction there
+is $\Theta(gp)$. For uncapped completion the prior
+\href{https://github.com/isogeny-labs/crypto/pull/7934}{comparison, §§3--8}
+gives mean corrections asymptotic to $gpL/2$ and $2gpA$,
+respectively. Its retries violate the present cap on some histories.
+A fixed schedule using its cheaper first two lengths would leave
+too many isolated pairs by §4.
+
+Full rank requires touching every label. At $d$ untouched,
+the decrease is at most two with conditional mean at most $d/p$.
+For $f(d)=\sum_{i=1}^d1/(i+1)$ the expected decrease is at most
+$1/p$ by bounding each lost summand by $1/d$. Sum through stopping
+to get $\E N\ge p(1-\eta)f(p)$, also a cap lower bound in draws.
+Two blocks of $\lceil 2p\log p\rceil$ each fail to provide complete
+distinct matchings with probability at most $1/p+(p-1)/p^2<\eta$
+eventually. Check a spanning tree and its original receipts,
+then the target path, all within linear work in the draw allowance.
+Thus both costs are $\Theta(gp\log p)$. A direct edge alone
+certifies the pair at rank one. No conclusion here prices a
+cryptographic output.

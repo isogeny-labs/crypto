@@ -1,0 +1,48 @@
+\page{02}
+\head{2. What the collector can do}
+Work over $\F$ for odd prime $p$. Before seeing any data fix
+distinct labels $s,t$. Pay $h$ to install a pencil and reveal its
+independent uniform coefficient $b$. Pay $g$ for each fresh uniform
+constant $u$ at the active pencil, yielding a receipt
+$X^2-bX+u$. Pay for the first purchase, failures and repetitions.
+No preview, choice of coefficient or return to an earlier pencil
+is allowed. Old receipts remain usable.
+
+A split receipt with distinct roots $i,j$ gives $e_i-e_j$ oriented
+by representative order. All other receipts fail. Since $i+j=b$
+and $ij=u$, the possible edges are the matching under
+$x\mapsto b-x$, excluding the fixed point. Each has a distinct
+constant, hence probability $1/p$ per draw. A valid output lists
+observed indices and signed contributions whose sum is independently
+checked against $e_s-e_t$. A path telescopes to this vector.
+Conversely a component indicator excludes any disconnected pair.
+Removing leaves shows that a spanning forest gives independent
+rows, hence rank equals $p$ minus component count. Full rank first
+means additionally requiring connectivity of the entire graph.
+
+\head{Two classes, one deadline}
+Adaptive policies choose draws and installations using the observed
+prefix and private coins. Precommitted schedules fix their sequence
+of block lengths independently of the stream. This includes mixtures,
+unequal, zero and infinite lengths. Both classes can stop early on
+success or report terminal failure at any time. A failed policy
+cannot resume. Require a deterministic work bound on every history
+and failure probability at most $\eta=q^{-\beta}$.
+The mean averages over \emph{all} histories. Prices $g,h\ge1$
+include the external source of uniform elements and immutable
+receipts. Internal word work is additional (§9).
+
+\head{Scope of the optimization}
+Let $L=\log q$, $A=\log L$, and $T=\beta L+\log 2$.
+Consider feasible families with cap $3h+gp(T+o(1))$. We prove
+lower bounds for each such family and construct a policy in each
+class attaining its mean bound under a common cap of that form.
+This compares the first mean corrections while approaching the
+optimal cap to additive $o(gp)$. It leaves open exact finite-size
+optimality at the smallest possible integer draw count.
+
+For the sharp implementation statements take fixed rational
+$\beta>1$. The probability arguments apply to any real $\beta>1$.
+Section 9 describes the precision and work needed for other
+computable exponents. No hidden table of policy values is available.
+All logarithms without a base are natural.

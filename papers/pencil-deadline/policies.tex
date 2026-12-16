@@ -1,0 +1,61 @@
+\page{06}
+\head{6. Two policies with a common draw limit}
+Choose an integer limit $n$ with
+$\tau=n/p=T+\Theta(1/A)$, using positive slack.
+Use an integer $m=A+\Theta(\sqrt A)$ above $A$ (§9).
+Write $x,y,z$ for block lengths divided by $p$, including planned
+continuation of the last block after early success. Thus
+$x+y+z=\tau$. Only the last block needs graph searches.
+Check after each $p$ third draws and at its end, stopping on success
+and otherwise reporting failure at the limit.
+
+\head{Precommitted lengths}
+Take the first two blocks equal, each $\lceil p(\tau/4+m)\rceil$
+draws. Give the third the balance. The extra $m$ makes circuits
+using only the first two colors expensive enough to miss the
+leading failure scale. All three lengths are positive eventually.
+
+\head{Adaptive length of the second block}
+Take $x=m$. Buy the second pencil and limit it to
+$D=\lfloor(n-pm)/2\rfloor$ draws. At each whole batch count
+$j=m,m+1,\ldots$ with $pj<D$, set
+\[
+ k_j=\left\lceil\frac{\tau+10m}{2(j-4)}\right\rceil.
+\]
+Use the two complete matchings only to \emph{list} the alternating
+walk from each endpoint starting with $b$, then $a$, ending with
+the $k_j$th $b$ step. Test whether both walks are present in the
+observations. Treat a fixed point as an automatic stay. If so,
+end the second block immediately. If no test succeeds, end it
+at $D$ regardless of observations. Buy the third pencil in either
+case and allow it the remaining draws. This rule does not inspect
+$c$ before purchase, does not depend on periods and always finishes
+by the limit. The prescribed walks cost no oracle calls.
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.58cm]
+\foreach \y/\a/\b/\labeltext in {3/2.6/5.2/Fixed,1/1/2.8/Walks present,-1/1/5/Fallback}{
+\fill[sea] (0,\y) rectangle (\a,\y+.8);
+\fill[ink] (\a,\y) rectangle (\b,\y+.8);
+\fill[rust] (\b,\y) rectangle (9,\y+.8);
+\node[anchor=east] at (-.1,\y+.4) {\small \labeltext};
+\node[white] at (\a/2,\y+.4) {$a$};
+\node[white] at ({(\a+\b)/2},\y+.4) {$b$};
+\node[white] at ({(\b+9)/2},\y+.4) {$c$};}
+\draw[dashed] (9,-1.25)--(9,4.45) node[above] {$n$};
+\end{tikzpicture}
+
+\small Illustrative allocations. Early success can shorten the last block.
+\end{center}
+
+\head{Mean time before buying the third pencil}
+The test at $j$ uses at most $4k_j$ edges. On the deterministic
+prefixes $pm,pj$ it fails with probability at most
+$4k_j e^{-m}$, by the coupon probabilities, even with repeats.
+Reaching beyond that test implies its failure. Summing the possible
+extra batches, since $\sum_j k_j=O(L\log L)$,
+\[
+ \E y\le m+O(e^{-m}L\log L)=m+o(1).
+\]
+No unconditional coupon bound is applied conditional on a stopping
+time.

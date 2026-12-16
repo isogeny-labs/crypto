@@ -1,0 +1,50 @@
+\page{04}
+\head{4. Mean work forced before the last purchase}
+An old component $S$ of $s$ still cannot reach $t$ under a full
+third matching of sum $c$ if $t\notin S\cup(c-S)$ and every label
+of $c-S$ is untouched by the old edges. Indeed the union is closed
+under both the old graph and the involution $x\mapsto c-x$.
+
+\head{Precommitted blocks}
+Fix $0<\epsilon<1$. When the first two lengths sum to at most
+$(1-\epsilon)p\beta L/2$, grant those entire prefixes even if the
+policy would stop. Except with probability $O(1/p)$,
+$\{s,c-s\}$ has size two and excludes $t$. At most two constants
+per earlier color touch it. Conditional on the lengths and
+coefficients, the probability that both streams miss it is at least
+$(1-2/p)^{(1-\epsilon)p\beta L/2}\ge q^{-(1-\epsilon)\beta}/2$.
+Then $S=\{s\}$ forces failure. Since lengths are independent of
+the tapes, such short schedules have probability $O(q^{-\epsilon\beta})$.
+By (1) both precommitted blocks must usually be paid in full.
+Letting $\epsilon$ decrease gives $\E N\ge(\beta/2-o(1))pL$.
+
+\head{Adaptive blocks}
+It suffices to consider $\E N=O(pA)$ for the adaptive lower bound,
+since larger multiples already exceed the proposed price.
+With probability $1-o(1)$ both earlier lengths are at most
+$H=\lceil p A^2\rceil$ by Markov. Set $d=\lceil L^{1-\epsilon/2}\rceil$.
+Outside probability $O(d/p)$ the first two sums differ and the path
+interval $U$ of radius $d$ around $s$ has both sides and excludes
+$t$. Fix such sums. On each side, each color has at least
+$\lfloor d/2\rfloor$ edges. At $\lfloor(1-\epsilon)pA\rfloor$
+draws of that color the missing count on this list has mean at
+least a constant times $L^{\epsilon/2}$. By §3's variance bound all
+four lists have gaps with probability $1-o(1)$. If either stream
+is that short, the actual component of $s$ lies in $U$.
+
+Now extend both streams to $H$. Count coefficients $c$ with
+$t\notin c-U$ for which no extended edge touches $c-U$.
+The count has mean at least
+$(p-|U|)(1-|U|/p)^{2H}=p\exp(-o(L))$ and variance $O(pd^2)$.
+Indeed each translate shares forbidden coupons with only $O(d^2)$
+others, since two labels $c-x,c'-y$ for $x,y\in U$ must agree
+or sum to an old coefficient, fixing $c'$ in each case.
+Disjoint lists have nonpositive covariance by
+$1-u-v\le(1-u)(1-v)$ for forbidden fractions in each stream.
+Thus at least $p/\sqrt q$ choices qualify with probability $1-o(1)$.
+
+Both tape events precede revelation of $c$. Intersect with reaching
+purchase three, both lengths at most $H$ and either short.
+This intersection has probability at most $\eta\sqrt q=o(1)$
+since every qualifying $c$ forces failure. Hence
+$\E N\ge(2-o(1))pA$.

@@ -1,0 +1,11 @@
+Title: One certificate under a reliability deadline
+Author: Anonymous
+Category: math.PR
+Keywords: incidence matrices, adaptive sampling, reliability, stopping times
+
+For one prescribed difference of labels we price signed incidence
+receipts under a deterministic budget and shrinking failure allowance.
+A two-endpoint count sets the additive deadline term. By testing
+observed paths with a deterministic fallback, an adaptive policy
+retains its mean saving under the same deadline that a schedule
+with precommitted lengths can attain.

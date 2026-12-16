@@ -1,0 +1,82 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/5e0ab9d0e4240c04c9e59d920785e7cc954656a4/research/pencil_deadline_20261212/#1}{#2}}
+\title{One certificate under a reliability deadline}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries One certificate under a reliability deadline\par}
+\textit{Anonymous\hfill December 2026}
+
+Can a policy that saves work on average still meet the best
+deadline when failure must become increasingly rare? For one
+synthetic index-calculus certificate the answer is yes, to
+the precision below. A policy can adapt its second purchase's
+duration to the rows it sees, even though a deadline rules out
+the retries used for uncapped completion.
+
+\head{1. Joint price theorem}
+Fix distinct $s,t$ in an odd prime field of size $p$. Buying a
+pencil costs $h$ and reveals an independent uniform coefficient.
+Each draw costs $g$ and gives a quadratic receipt with a fresh
+constant. Two distinct roots supply a signed incidence row. The
+goal is a checked combination for $e_s-e_t$. Include all local
+work. As $p$ tends to infinity let
+\[
+ q=h/(gp)\to\infty,\qquad q=o(\log p),\qquad
+ g/\log q\to\infty .
+\]
+For fixed rational $\beta>1$, require failure at most $q^{-\beta}$.
+Both adaptive and precommitted policies have optimal hard cap
+\[
+ \boxed{\displaystyle 3h+gp\,(\beta\log q+\log 2+o(1)).}
+\]
+At that precision each class has a policy simultaneously attaining
+its smallest leading correction in unconditional expected work.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ll}
+\hline
+Policy class & Optimal mean work less $3h$\\ \hline
+Precommitted lengths, early checks & $(\beta/2+o(1))gp\log q$\\
+Observed-prefix decisions & $(2+o(1))gp\log\log q$\\ \hline
+\end{tabular}
+\end{center}
+
+The chance of leaving either endpoint untouched accounts for the
+$\log 2$. Larger disconnected sets could in principle increase
+the deadline. We show how to suppress them by growing paths near
+both endpoints, with a deterministic fallback if those paths do
+not arrive in time. Reliability changes the precommitted mean
+coefficient from $1/2$ to $\beta/2$ while preserving the adaptive
+mean correction. The leading total bill remains $3h$.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Deadline.lean}{Lean tree bound}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Replay record}
+\input{access}
+\input{lower}
+\input{means}
+\input{lift}
+\input{policies}
+\input{cuts}
+\input{costs}
+\input{controls}
+\end{document}

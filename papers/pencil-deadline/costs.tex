@@ -1,0 +1,51 @@
+\page{08}
+\head{8. Expected work in the third block}
+After $r$ whole batches in the third block, continuing requires
+disconnection. Circuits avoiding $c$ are unchanged through the
+final limit and have the bounds of §7, including its union over
+allocations. For circuits using $c$, grant only the deterministic
+first $pm$ draws on each earlier tape and the first $pr$ draws
+on the third. Closure of the actual circuit implies closure there.
+For $r\ge B_0$ and $m\ge B_0$ with $B_0$ a sufficiently large
+absolute constant, reserve $r/4$ from the closure exponent on one
+third edge. At least $B_0\ell/4$ remains even using the two-copy
+bound. Short circuits therefore contribute $O(e^{-r/4})$ in total
+and long ones $O(p(6e^{-B_0/4})^R)$. Sum over $O(L)$ possible
+batches, adding the exceptional coefficient probability each time.
+This gives $O(1)$ expected searches and $O(p)$ expected third draws.
+
+The mean input bills are thus at most $3h+gp(\tau/2+2m+O(1))$
+for the fixed policy and $3h+gp(2m+O(1))$ for the adaptive policy.
+Together with §§3--4 this yields the claimed mean constants once
+word costs are charged.
+
+\head{9. Implementation and precision}
+Count one unit per word operation, including field operations,
+addresses, comparisons, branches, copying and integer arithmetic
+on word-sized quantities. A word can hold an address, a counter
+for this bounded trace or an $O(\log p)$-bit integer. Permit
+comparison of a supplied price with an integer multiple of the
+other price. No computed logarithm is a primitive.
+
+Find $Q=\lfloor q\rfloor$ by doubling and binary search. Let $D_0$
+be its binary length and $J$ the binary length of $D_0$. Thus
+$J=\Theta(A)$. Approximate $\log Q,\log 2,\log D_0$ from above
+within $O(J^{-2})$. For each positive integer strip powers of two
+by scaling into $[1,2]$. For the resulting rational $v$, use
+\[
+ \log v=2\sum_{i\ge0}\frac{u^{2i+1}}{2i+1},
+ \qquad u=(v-1)/(v+1)\le 1/3 .
+\]
+This follows by integrating the geometric series. Use $J^2$
+terms and add $3(1/3)^{2J^2+1}$ for the tail, also for $\log 2$.
+Even multiplied by $D_0$, the tail is $o(J^{-2})$.
+Exact rational arithmetic here uses polynomially many bits and
+operations in $L$, fitting the word and $o(p)$ work for large $p$.
+
+Take $m$ the rounded-up estimate of $\log D_0$ plus
+$\lceil\sqrt J\rceil$, found by integer comparisons. Use $n$ the
+ceiling of $p$ times the estimate of $\beta\log Q+\log 2$ plus
+$p/J$ inside that ceiling. Since $L-\log Q=O(1/Q)$ this gives the
+positive slack of §6. Other exponents suffice if an upper estimate
+to error $O(1/(D_0 J^2))$ can be computed and charged within these
+same work and storage bounds.

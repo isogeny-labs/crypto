@@ -1,0 +1,50 @@
+\page{07}
+\head{7. Only the endpoint triangles matter at the limit}
+Work on the good coefficient event of §5, also excluding loops at
+the endpoints and the direct sum. Its complement costs
+$O(R^4/p)=o(\eta/A)$. Complete the final block hypothetically
+even after early success. For either endpoint a triangle around its
+black copy is closed exactly when the label remains untouched.
+The conditional chance per draw of touching it is $1/p$ even
+with the adaptive switch. Thus by a union bound the two triangles
+cost at most $2(1-1/p)^n\le 2e^{-\tau}$. A simple triangle
+of the planar triangular lattice encloses just one primal vertex.
+
+For all other circuits first fix deterministic prefix lengths
+$px,py,pz$ and write $i,j,k$ for the numbers of edges crossed of
+colors $a,b,c$, with $i+j+k=\ell$. Put $w=ix+jy+kz$.
+Avoiding $d$ constants in $r$ draws has probability
+$(1-d/p)^r$. By §5, closure therefore costs at most $e^{-w}$
+for short surrounding circuits, $e^{-w/2}$ in general.
+Every length is at least $pm$ in draws. Long circuits cost
+$O(p(6e^{-m/2})^R)$, negligible even summed over all
+$O(L)$ possible allocations. For short circuits we show
+\[
+ w\ge \tau+m+4(\ell-4)-O(1/p),\qquad \ell\ge4. \tag{2}
+\]
+
+With three colors present, $w\ge\tau+(\ell-3)m$.
+With two colors each appears at least twice, since a closed
+simple polygon on two independent axes must return on both.
+No short polygon uses just one. In the fixed allocation the
+two smallest lengths sum to at least $\tau/2+2m$ eventually.
+In the fallback allocation they sum to at least
+$(\tau+m)/2-1/p$. Both imply (2).
+
+For a successful walk test $x=m,\ y\ge m,\ z\ge(\tau-m)/2$.
+Any two colors including $c$ suffice for (2).
+If only $a,b$ occur, the disk must contain the entire open walk
+from the enclosed endpoint. Lift this walk starting at its black
+copy. It spans horizontal distance
+$3(k_y-1)/2+1/2$, since its steps alternate $b,a$.
+Dual steps across $a$ are vertical and those across $b$ have
+horizontal displacement $\pm3/2$. Spanning the width and returning
+requires at least $2k_y$ steps across $b$. Hence
+$w-4\ell\ge 2k_y(y-4)\ge\tau+10m$, proving (2).
+
+Summing (2) against $C\ell^2 6^\ell$ gives
+$O(e^{-\tau-m})$ per allocation. Union over the deterministic
+possibilities costs $O(L e^{-\tau-m})=o(\eta/A)$.
+We used the test only to restrict possible shapes, never as a
+conditioning event for the coupon law. Thus total failure is at
+most $2e^{-\tau}+o(\eta/A)\le\eta$ for all sufficiently large $p$.
