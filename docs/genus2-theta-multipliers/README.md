@@ -1,22 +1,111 @@
-# Can the diagonal polarization multiplier equal p + 1?
+# The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Prym proof](Endpoint.lean) · [Ordinary proof](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
-**The integral column and quotient conditions below force both**
+**The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
+```math
+f^\vee\lambda_{\rm target}f=c\lambda_{\rm source}
+```
+is $1638609504$ in either direction. The degree is $c^4$. This is an existence result in an isogeny class. It supplies no curve equation or discrete-logarithm algorithm. [pcc:unverified]
+
+Lean checks the number theory of the witness, both matrices, the finite subgroup actions, an abstract quotient descent and the lower bound for the column equations. The application to Jacobians uses the geometric identifications below and the cited existence theorem. Those geometric results remain outside the Lean proof. See the [proof map](#proof-map-and-scope).
+
+## How the example was found
+
+Write $4q-3=RM^2$ with $R=dg^2$, $d$ squarefree and $g$ the actual elliptic conductor. The Prym condition below requires $z^2=2p+3$. In prime degree use an ordinary numerator $2a+2b\sqrt{-R}$ of norm $3(p+1)$. Eliminating $R$ and $p$ leaves
+```math
+(3M^2-16b^2)z^2-8M^2a^2=3M^2-72b^2 .
+```
+A continued fraction search suggested $M=7$, $b=2$, $z=57247$, $a=26342$. Only substitution is needed. The [witness](Witness.lean) verifies
+```math
+\begin{aligned}
+p&=(57247^2-3)/2,\qquad 4p-3=7^2 R,\qquad R=133764041=17\cdot1873\cdot4201,\\
+52684^2+16R&=3(p+1).
+\end{aligned}
+```
+All four asserted primes pass a kernel-checked divisor test. The trace $t=3-2p$ is prime to $p$ and $t^2-4p^2=-3R\cdot7^2$. Since $-3R$ is squarefree and $1\bmod4$, this is conductor seven inside the maximal order. [Waterhouse, Theorems 4.1 and 4.2](https://www.numdam.org/article/ASENS_1969_4_2_4_521_0.pdf#page=17) give an ordinary $E/\mathbb F_{p^2}$ with this trace and maximal order. It has $j\ne0$ since the quadratic field differs from the Eisenstein field. Thus the [smooth theta construction](../genus2-theta-fixed/README.md) applies. The necessary conductor bound excludes the other order, $g=7$, at this field size.
+
+## The maps on the two covers
+
+Write $F$ for field Frobenius on $A=\operatorname{Res}_{\mathbb F_{p^2}/\mathbb F_p} E$, $S=F+p/F$. Use $e=-1$ for split to exchanged, $e=1$ for the reverse. Let $J=(2F-S)/7$ on $A$, reserving $\mathcal J_e$ for the full Jacobian. Then $J^2=-R$, $J^\dagger=-J$, and $S^\dagger=S$. In the two elliptic factors $SJ=(2F^2+2p-3)/7$ acts diagonally by a square root of $-3R$. It is integral by the order choice. Hence $J=(2F-S)-2S(SJ)$ is integral and defined over the base field. Use
+```math
+T_e=52684+4eJ,\qquad T_e^\dagger T_e=3(p+1).
+```
+For $D:Y^2=X^3+1$ let $\pi$ be $p$-Frobenius and $\tau=\alpha-\alpha^2$ for a nontrivial cube-root rotation $\alpha$. In Prym coordinates write $L=1+\pi$, $Z=\tau(57247+\pi)$. With matrices acting on columns, put
+```math
+6C_-=\begin{pmatrix}-6L&3L+Z\\-6L&3L-Z\end{pmatrix},
+\qquad C_+=B^{-1}C_-^\dagger B.
+```
+The dagger on these matrices is the product adjoint. In the basis $1,\tau,\pi,\tau\pi$ the [Lean calculation](Witness.lean) and [independent multiplication](check.rs) check the full integral lattice, row exchange for $C_-$ and column exchange for $C_+$, both $C_e^\dagger B C_e=(p+1)B$ and both composites $C_{-e}C_e=(p+1)I$. All products are evaluated before reducing modulo torsion.
+
+Let $\Theta_e:A\times P_e\to\mathcal J_e$ have the graph kernel and polarization $3\lambda_A\oplus B$ described below. Use the source isogeny $d_e=\Theta_e(S,1)$ and the map $h_e=\Theta_{-e}(sT_e,C_e)$ with sign $s=\pm1$. A map satisfying $f d_e=h_e$ exists once $h_e$ kills $\ker d_e$. The pullbacks are
+```math
+d_e^*\lambda_e=9\lambda_A\oplus B,\qquad
+h_e^*\lambda_{-e}=9(p+1)\lambda_A\oplus(p+1)B.
+```
+Pullback on homomorphisms is injective under an isogeny by rational inversion. Thus $f$ has multiplier $p+1$. The integral adjoint between principal polarizations preserves the multiplier in reverse.
+
+## Checking the whole kernel
+
+On $A[9]$ the distinct roots of $J^2=-R$ are $4,-4$. Use the component $J=-4e$ first, $J=4e$ second. They have generalized Frobenius signs $e,-e$ since $F=(S+7J)/2$. On each component use the basis $1,S$ with $S^2=3$. Indeed on $A[3]$ the two generalized spaces have dimension two and $S$ has rank one on each. A generator and its $S$-image give a basis modulo three and hence lift to a basis modulo nine. In particular $S(u,v)=(3v,u)$. In three-torsion coordinates $W_e$ consists of the full first component and the $S$-kernel on the second. Its quotient by $H_e$ discards the $S$-coordinate of the first component.
+
+For a point in $\ker d_e$ its ordinary entry $w$ satisfies $Sw\in W_e$, so $9w=0$. The entire preimage has the form
+```math
+w=((3r,x),(3y,3z)),\qquad r,y,z\in\mathbb F_3,\quad x\in\mathbb Z/9 .
+```
+This gives 243 lifts. The class of $Sw$ has coordinates $(y,x\bmod3)$, first the opposite-sign line and then the source-sign line. On the two components $T_e$ is 0 and 5 modulo nine. Thus $sT_e w=((0,0),(-3sy,-3sz))$ lies in $W_{-e}$, with class $(0,-sy)$ in target order.
+
+On $D[9]$ take eigenvalues $7,2$ of $\pi$ and basis $t_+=\tau t_-,t_-$. Applying each row numerator to a lift, dividing by three and multiplying by $2^{-1}$ gives
+```math
+C_e\Delta(X,Y)=\Delta(0,-eX),\qquad \Delta(P)=(P,-P),\quad (X,Y)\in D[3].
+```
+Every Frobenius-compatible source identification is $(y,x)\mapsto(vy,ux)$ in these coordinates and every target identification is $(y',x')\mapsto(a'y',b'x')$ with four independent signs. The choice $s=e v b'$ gives $-sb'y=-evy$. Therefore every lifted kernel point goes to the target graph, regardless of the identifications. This proves existence in each direction without choosing a common sign. The [finite subgroup quotient property](https://www.jmilne.org/math/CourseNotes/AVc.pdf#page=45) gives descent over the base field. The kernel is étale since the characteristic is prime to three.
+
+## From the diagonal covers to the coordinates
+
+Here are the geometric inputs used above. Let $A=\operatorname{Res}_{K/k}E$, $k=\mathbb F_q$, $K=\mathbb F_{q^2}$ and $F$ its base Frobenius. Put $S=F+q/F$. Then $S^2=3$ and $S$ is self-adjoint for the principal polarization of the [smooth theta curve](../genus2-theta-fixed/README.md) $C$. Let $V=A[3]$, $H_e=\ker(F-e)$ on $V$, $W_e=(F+e)V$ and $N=SV$. Use geometric torsion throughout. On each elliptic factor $F^2$ is unipotent on three-torsion and cannot be the identity because $(q+1)^2-3\equiv6\bmod9$. Thus $F$ has two size-two Jordan blocks of opposite signs on $V$ by the [transported basis calculation](../genus2-theta-cosets/README.md#the-action-survives-the-cover). Since $FS=F^2-1$ there, $N=\ker S$ and $W_e$ is the generalized $e$-plane plus $H_{-e}$.
+
+Factor $[3]=f_e u_e$ with $u_e:A\to A/W_e$. The pullback $X_e=f_e^{-1}(C)$ is a cyclic étale triple cover. Disconnection over the algebraic closure would give a section by primality and transitivity on components. A section would split $f_e$ via the [Jacobian universal property](https://www.jmilne.org/math/xnotes/JVs.pdf#page=19), impossible by degrees. Riemann–Hurwitz gives genus four. Inversion has one fixed point over each of the six fixed points on $C$, hence its quotient has genus one.
+
+### Identifying the twist
+
+The [lifted order-three symmetry](../genus2-theta-cosets/README.md#the-action-survives-the-cover) preserves both $W_e$. In transported Jordan coordinates $F(a,b,l,d)=(l+d,d,a,b)$ the hyperplane has $d=eb$. The symmetry minus identity sends $(a,b,l,d)$ to $(d,0,-b,0)$ and thus maps $W_e$ onto $H_{-e}$. The fixed points upstairs map to exactly this line because the two conjugate differences of the symmetry from identity multiply to three. Both nonzero elements lie on $C$ by the [mixed fixed point calculation](../genus2-theta-cosets/README.md#why-the-trace-vanishes), while zero misses $C$. The three points above one nonzero element $m$ therefore represent all three fixed inversion-orbits. No other fixed orbit occurs since a permutation of order three cannot interchange a pair.
+
+Frobenius acts on these representatives by $-eF$, a translation since it acts trivially on differences in $V/W_e$. This is a nontrivial three-cycle. Indeed a $K$-rational lift would require $(F^2-1)z\in W_e$ for $3z=m$. The map from $A(K)/3A(K)$ to $V/N$ taking $[m]$ to $(F^2-1)z\bmod N$ is injective by subtracting a three-torsion lift and is $F$-equivariant. Here $m$ survives modulo triples since neither elliptic factor has rational nine-torsion of order nine over $K$. Its image has sign $-e$ whereas $W_e/N$ has sign $e$.
+
+The genus-one quotient has a rational point by the finite-field bound. An automorphism of order three with fixed points has linear part of order three. By the [short model automorphism classification](https://math.mit.edu/classes/18.782/2023sp/LectureNotes26.pdf#page=4) the model is $Y^2=X^3+B_0$. The three fixed points form a torsor for the subgroup with nonzero elements $(0,\pm\sqrt{B_0})$. A nonsquare $B_0$ would give a reflection of this torsor, contradicting the three-cycle. As cubing permutes $k$, the square $B_0$ is a sixth power. Thus both elliptic quotients have Jacobian $D:Y^2=X^3+1$ over $k$.
+
+### Polarization and graph
+
+Let $i$ be pullback from $C$, $d$ a deck generator and $j_l=d^l r^*$ for $r$ the quotient by inversion. Use pushforward for automorphisms. The [Jacobian adjunction](https://www.jmilne.org/math/xnotes/JVs.pdf#page=23) gives $i^\dagger i=3$, $ii^\dagger=1+d+d^2$, and $j_0^\dagger j_0=2$. Inversion fixes $j_0$ and acts by negation on $i$, giving $i^\dagger j_l=0$. Thus $\sum j_l=0$. Reflection identifies $j_0^\dagger j_1$ and $j_0^\dagger j_2$, whose sum is $-2$. By cycling, each off-diagonal pairing is $-1$. Consequently
+```math
+\Theta_e=(i,j_1,j_2),\qquad
+\Theta_e^\dagger\Theta_e=3\oplus B,\qquad
+B=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
+```
+This gives $\deg\Theta_e=27$ and puts its kernel in $V\times\Delta D[3]$. Frobenius on the deck group has sign $-e$ and therefore preserves the two Prym coordinates separately for $e=-1$ and exchanges them for $e=1$.
+
+The Prym inclusion is injective. A kernel point must be $(z,-z)$ with $3z=0$. Then $j_1z=j_2z$, so $j_0z$ is deck-invariant. An invariant line bundle admits descent here because a linearization for a generator can be rescaled by a cube root to make its third power one. Thus $j_0z\in i(A)$, where inversion acts by negation. As it is fixed, $j_0z=0$ and $2z=0$ implies $z=0$. The same descent identifies the kernel of $i$ with the three deck characters, of Frobenius sign $q/(-e)\equiv e\bmod3$, hence with $H_e$.
+
+The map from the Jacobian to $A/W_e$ induced by the inclusion of $X_e$ composes with $f_e$ to $i^\dagger$. Its composites with $i$ and the Prym inclusion are therefore $u_e$ and zero, by connectedness. Projection of $\ker\Theta_e$ into $V$ is injective with image contained in $W_e$, hence equals it by cardinality. This yields the graph $(w,\Delta\gamma_e(w))$ where $\gamma_e$ induces $W_e/H_e\simeq D[3]$ and $\gamma_eF=-e\pi\gamma_e$ at $q=p$. In particular the two signs in each graph identification account for all possibilities.
+
+### The integral Prym columns
+
+The ordinary and supersingular factors have no mutual geometric homomorphisms. Thus every full similitude restricts to a Prym similitude preserving the anti-diagonal intersection. For $p$-Frobenius $\pi$ on $D$, take $\tau=\alpha-\alpha^2$ with $\alpha$ scaling $X$ by a primitive cube root. Then $\pi^2=-p$, $\tau^2=-3$, $\pi\tau=-\tau\pi$, and both duals are negatives. All geometric endomorphisms descend to the quadratic field since $\pi^2$ is scalar. The Galois involution $\sigma$ fixes $\pi$ and negates $\tau$. The rational centralizer is $\mathbb Q(\pi)$ by the [Tate module injection](https://www.jmilne.org/math/xnotes/AVs.pdf#page=21) and the two distinct roots. The fixed order is $\mathbb Z[\pi]$ since the only possible larger order contains $(1+\pi)/2$, whereas $\pi$ exchanges two nonzero two-torsion points.
+
+For entries $u,u^\sigma$ of a forward column put $X=u+u^\sigma=x+y\pi$, $Y=-\tau(u-u^\sigma)=z+w\pi$. Both are fixed and $6u=3X+\tau Y$. On three-torsion $\tau$ kills the plus line and maps the minus line onto it. Since $u-u^\sigma$ exchanges the eigenlines, $Y$ kills the minus line, giving $z\equiv w\bmod3$. Conversely this congruence makes $\tau Y$ kill $D[3]$, so division by three is possible by the [torsion factorization property](https://www.jmilne.org/math/xnotes/AVs.pdf#page=21). On two-torsion $\tau=1+2\alpha$ is the identity. Independence of $1,\pi$ there gives the two parity conditions for division of $X+\tau Y/3$ by two.
+
+## Why no smaller multiplier works
+
+For any positive multiplier $k$, the two column norms are $4k$ and the Hermitian pairing is $-2k$ in the equations below. The negative sum has the same norm. If $k\le p$ each $y^2+w^2\le4$. If a $y$ has magnitude two, cycle to that column. Then $w=x=z=0$ and $k=p$. The next two $y$ entries have magnitude one by congruence and zero sum. The imaginary pairing forces the next $x$ to vanish, so its $z$ is even and its $w$ has magnitude one. This gives $z^2=2p$, impossible modulo four. Otherwise the $y$ entries are equal by congruence and all vanish. A nonzero $w$ would have magnitude two and force $z=0$, violating $z\equiv w\bmod3$. All three columns are now real. Their first two vectors have Gram determinant $12k^2$, impossible for an integer determinant square by descent at three. This proves the lower bound without imposing an ordinary order.
+
+## Equality conditions for arbitrary orders
+
+For general $q=p^n\ge17$ with $p\equiv11\bmod12$, $n$ odd, write $4q-3=dm^2$ with $d$ squarefree. For $g\mid m$ the conductor of the elliptic order, put $R=dg^2$, $M=m/g$. The same fixed order applies since $q$-Frobenius on $D$ is $(-p)^{(n-1)/2}\pi$. The column and ordinary equations below force
 ```math
 z^2=2p+3,\qquad 4dg^2\le3(p+1).
 ```
-Here $q=p^n\ge17$, $p\equiv11\bmod12$ is prime, $n$ is odd, $4q-3=dm^2$ with $d$ squarefree, and $g\mid m$ is the conductor of the actual elliptic endomorphism order. In particular the second condition excludes $g=m$ in every degree. The possibility of simultaneous realization for some smaller conductor remains open. [pcc:unverified]
-
-The question concerns a map $f$ between the full genus-four Jacobians of the two diagonal triple covers of the smooth genus-two theta, with $f^\vee\lambda_{\rm target}f=(p+1)\lambda_{\rm source}$. The principal polarizations make the adjoint integral, with the same multiplier in reverse. We orient the calculation from split to exchanged Prym coordinates. This study concerns the arithmetic conditions for that question. It makes no discrete-logarithm claim.
-
-## Geometric inputs to the arithmetic
-
-These are the hypotheses needed to apply the two Lean modules. The actual curve-to-lattice identifications still need formalization.
-
-* Write $A=\operatorname{Res}_{\mathbb F_{q^2}/\mathbb F_q}E$ for the surface with elliptic trace $3-2q$, $F$ for its Frobenius, $S=F+q/F$, $S^2=3$. Write $Q_e:A\to A/H_e$ for quotient by $H_e=\ker(F-e)$ on $A[3]$ with $e=\pm1$. The common subgroup with the Prym is $Q_e((F+e)A[3])$. Its line $Q_e(H_{-e})$ corresponds to the anti-diagonal copy of the plus eigenline on $D[3]$ for $D:Y^2=X^3+1$. Compatibility requires the same action on this line in the two factors, up to the chosen graph identifications.
-* Use the Prym polarization $B$ with diagonal entries 2 and other entries $-1$. For $p$-Frobenius $\pi$ on $D$, take $\tau=\alpha-\alpha^2$ where $\alpha$ scales $X$ by a primitive cube root. Use $\pi^2=-p$, $\tau^2=-3$, $\pi\tau=-\tau\pi$. The Galois involution $\sigma$ fixes $\pi$ and negates $\tau$. The two entries of a forward column are $u,u^\sigma$. Write $X=u+u^\sigma=x+y\pi$ and $Y=-\tau(u-u^\sigma)=z+w\pi$. The fixed order used here is $\mathbb Z[\pi]$. On two-torsion $\tau$ acts as 1. On three-torsion it kills the plus line and maps the minus line onto it. The column lattice below expresses divisibility in $6u=3X+\tau Y$. The [quotient property for torsion](https://www.jmilne.org/math/xnotes/AVs.pdf#page=21) explains division by two and three.
-* For an ordinary restriction $a_0:A/H_e\to A/H_{-e}$ take $T=r_{-e}a_0 Q_e$ with $r_{-e}Q_{-e}=S$. Then $Q_{-e}T=a_0 Q_e S$. Use the ordinary order and relative norm specified below, with $\bar T T=3(p+1)$ because $T/S$ represents the restriction and the two pulled-back ordinary polarizations coincide. This convention includes maps whose representatives have a denominator.
+In particular $g=m$ is excluded. For an ordinary restriction $a_0:A/H_e\to A/H_{-e}$ write $Q_e:A\to A/H_e$ for the quotient and take $T=r_{-e}a_0Q_e$ where $r_{-e}Q_{-e}=S$. Then $Q_{-e}T=a_0 Q_e S$ and $\bar T T=3(p+1)$ by the pullback polarizations. This includes maps whose representative $T/S$ on $A$ has a denominator.
 
 ## Prym calculation
 
@@ -46,6 +135,8 @@ For the plus line, lift to the two Frobenius eigenlines on $D[9]$, using a gener
 
 Put $R=dg^2$, $M=m/g$ and $\theta=(S+(2F-S)/M)/2$. Use the order $\mathbb Z[S]+\mathbb Z[S]\theta$ with $\theta^2=S\theta-(R+3)/4$ and conjugation $\bar\theta=S-\theta$. Write $T=a+bS+(C+D S)\theta$. Here $R\equiv1\bmod8$ because $4q-3=RM^2$ and $M$ is odd. On the two generalized Frobenius spaces modulo three, $\theta$ acts as $\pm\rho+S/2$ with $\rho=e/M\bmod3$.
 
+To see the order used here, $\mathbb Q(F)=\mathbb Q(\sqrt3,\sqrt{-R})$ has degree four, with four distinct eigenvalues. The Tate-module centralizer therefore gives the rational endomorphism algebra of $A$ over $k$. The diagonal element $\lambda=S\theta=(3+(2F^2+2q-3)/M)/2$ generates the input order on each elliptic factor since its discriminant is $-3R$. It is integral and commutes with Frobenius. Hence $3\theta=S\lambda$ and $M\theta=F+(M-1)S/2$ are integral. Since $3\nmid M$, so is $\theta$. For a rational expression $a+bS+(C+DS)\theta$ that is integral, the diagonal parts of this endomorphism and its product by $S$ are $a+D\lambda$ and $3b+C\lambda$. Thus $a,C,D$ are integers. Subtraction leaves $bS$ integral and $3b^2$ integral forces $b$ integral. This proves the order formula even for nonmaximal inputs.
+
 Descent requires $a+\rho C=0\bmod3$. The nonzero action just found requires $a-\rho C\ne0\bmod3$. Indeed a point of $H_{-e}$ has an $S$-preimage in its generalized space. Applying $Q_{-e}T$ to that preimage retains precisely the scalar $a-\rho C$ on the quotient by $H_{-e}$. In particular $3\nmid C$. The Lean predicate **Numerator** uses these necessary tests. It allows arbitrary integer $\rho$ and omits the second descent congruence, so its exclusion holds even in this larger set.
 
 Put $U=2a+3D$, $V=2b+C$. Taking the two coefficients of $\bar T T=3(p+1)$ gives
@@ -66,23 +157,29 @@ For example $p=2963$ passes the first two numerical filters at $n=1,g=1$ since $
 
 ## Proof map and scope
 
-Lean 4.35.0 with Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. No external Lean packages are imported. The assembly probe used **Int.sq_nonneg** and **Int.mul_le_mul_of_nonneg_left** on the two real squares and $5\le y^2+w^2$ to force $p\le4$. The checked files contain the resulting instance at $p\ge11$. No new general library laws or limit overrides are needed.
+The standalone modules use Lean 4.35.0 and Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. The assembly probes checked the ordered ring inequalities, multiplication of natural number bounds, finite coordinates and **Quotient.lift**. No external packages, limit overrides or trusted native entries were used. All kernel computations of closed propositions use decidable reduction or definitional equality.
 
-| Arithmetic statement | Lean declarations | Inheritance and scope |
+| Claim | Lean declarations | Inheritance and exact scope |
 | --- | --- | --- |
-| Column window and real obstruction | ThetaEndpoint.small, window, detImpossible, realImpossible, realBox, twoHeavy | Int order, squared norms and descent by division by three. |
-| Triple classification | ThetaEndpoint.append, rotate, extreme, head, normalize, classify | Int ring and remainder, Pair implies Triple. Only the necessary equations enter Triple. |
-| Sufficiency for the column equations | ThetaEndpoint.converse, turn | Int multiplication and addition. The count of 24 is a written consequence and tested independently. |
-| Nonzero residue and square condition | ThetaEndpoint.action, endpoint | Int remainder. Interpreting onPlus on geometric torsion uses the eigenbasis above. |
-| Ordinary parity and bound | ThetaOrder.parity, completeSquare, imaginary, conductorBound, minimalOrder | Fin 4, Int.add_emod, Int.mul_emod and ordered multiplication. Conditional on Numerator. |
-| Split prime 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. In addition to Numerator this requires the odd-power field equation. |
-| Full Jacobian application | Geometric inputs above | Open Lean dependencies include the polarizations and gluing, lattice identifications, ordinary order and the link from the graph to the two line conditions. |
+| Prime, factorization, trace and norm | ThetaWitness.characteristic, factors, fieldData | Nat.mul_le_mul and Nat.dvd_iff_mod_eq_zero with a balanced interval test. Prime means greater than one with no nontrivial natural factor pair. |
+| Integral matrices, descent and weighted identities | ThetaWitness.pryms, weights, pulledBack | Int product coordinates with $\tau^2=-3$, $\pi^2=-p$ and anticommutation. Tests both conjugation rules and the stated order lattice. |
+| Nine-torsion actions | ThetaWitness.prymAction, ordinaryScalars, liftShape, sourceLift, ordinaryDescent, liftedImage, antiAction | Fin 9, Fin 3 and exact integer division on lifts in the indicated bases. |
+| Sign and graph compatibility | ThetaWitness.matchGraphs, commonSign, graphImage | Every nonzero sign choice, with commonSign conditional on the extra opposite-product relation. The proof of existence does not require commonSign. |
+| Induced map on quotients | ThetaWitness.descent | Quotient.lift with explicit assumptions identifying source differences, the two block actions and target differences. This constructs the quotient function. Descent as an algebraic homomorphism uses the geometric quotient theorem. |
+| Uniform lower bound | ThetaEndpoint.lowerBound, detImpossible | Int.sq_nonneg, ordered multiplication, determinant descent. Positive odd $p$, positive multiplier, the two norms and congruences, alternating and real pairings, shared $y$ residue. No assumption on the ordinary order. |
+| Classification and converse | ThetaEndpoint.small, window, realImpossible, realBox, twoHeavy, extreme, head, rotate, normalize, classify, append, converse, turn | Integer ring and residue calculations. The converse checks Pair. The count of 24 follows by counting the written sign choices and is independently tested. |
+| Action at equality | ThetaEndpoint.action, endpoint | Nonzero plus-line residue for all permissible triples, with the torsion interpretation as above. |
+| Restriction on arbitrary ordinary orders | ThetaOrder.parity, completeSquare, imaginary, conductorBound, minimalOrder | Fin 4, Int.add_emod, Int.mul_emod and ordered multiplication. Conditional on Numerator. |
+| Obstruction at 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. Uses Numerator and the odd-power field equation. |
+| Application to full Jacobians | Geometric inputs in this note | Curve existence, group schemes, polarization functoriality and the derivation of the given lattice and torsion presentations are external mathematical steps. There is no end-to-end Lean construction of the actual varieties. |
 
-Both targets passed the repository proof gate with respectively 40 and 13 audited declarations, zero trusted native entries. The [printed dependencies](lean-check.txt) use only standard foundations. The independent checker **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 46 declarations for Endpoint, 13 for Order and 20 for Witness. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
-The [Rust program](check.rs) enumerates the lattice and evaluates quaternion matrices with denominators cleared by six. It verifies the reverse $B$-adjoint and both composites, and evaluates every anti-diagonal point by lifting to nine-torsion. For the ordinary part it multiplies directly in the regular representation and tests descent on 27 points for each sign. It tries every $M$ with $M^2\mid4q-3$ for the indicated fields. The coefficient bounds follow by bounding each square in the displayed norm and then solving for $a,b$.
+For the witness the [Rust check](check.rs) tests primality and both possible orders, forms the adjoint from the forward matrix and uses the regular basis $1,S,\theta,S\theta$ on $A[9]$. It computes $W_e$ by Frobenius and enumerates all 6,561 elements before projecting. For each direction it finds 243 lifts, nine intersection classes and exactly one ordinary sign for each of 16 pairs of graph identifications. The ecdb query for the trace-zero prime field class and the required ordinary square field class returned no rows. The existence argument uses Waterhouse independently of catalogue coverage.
+
+In the small-prime tests the [Rust program](check.rs) enumerates the lattice and evaluates quaternion matrices with denominators cleared by six. It verifies the reverse $B$-adjoint and both composites, and evaluates every anti-diagonal point by lifting to nine-torsion. For the ordinary part it multiplies directly in the regular representation and tests descent on 27 points for each sign. It tries every $M$ with $M^2\mid4q-3$ for the indicated fields. The coefficient bounds follow by bounding each square in the displayed norm and then solving for $a,b$.
 
 For the 25 primes below 500 it found [216 ordered pairs per direction](expected.txt), at nine primes. For $q=p,p^3$ with $q\ge17$ there were 53 order cases. Of the 22 descending numerators per direction, none gave a matching nonzero line when a Prym pair existed. The initial ecdb query returned trace-zero classes at 11, 23, 47 and 59. The sample comes from integer enumeration independently of catalogue coverage.
 
@@ -94,11 +191,14 @@ Run from the repository root on the lab host.
 set -eu
 d=docs/genus2-theta-multipliers
 g=$(mktemp -d /dev/shm/endpoint-gate.XXXXXXXX)
-exp build -- bash tools/lean/proof-gate.sh --out "$g" "$d/Endpoint.lean" "$d/Order.lean"
+echo "$g"
+exp build -- bash tools/lean/proof-gate.sh --out "$g" "$d/Endpoint.lean" "$d/Order.lean" "$d/Witness.lean"
 cd "$d"
 { sed '$d' "$g/docs_genus2-theta-multipliers_Endpoint_lean/build.log"
   echo
   sed '$d' "$g/docs_genus2-theta-multipliers_Order_lean/build.log"
+  echo
+  sed '$d' "$g/docs_genus2-theta-multipliers_Witness_lean/build.log"
 } | diff -u lean-check.txt -
 work=$(mktemp -d /dev/shm/theta-endpoint.XXXXXXXX)
 rustfmt +stable --edition 2021 --check check.rs

@@ -298,6 +298,126 @@ theorem endpoint (hp : 11 ≤ p) (h : Pair p a b) :
   · exact ⟨⟨(third a b).z,e.2.2.2.1⟩,(action e).2.2⟩
   · exact ⟨⟨a.z,e.2.2.2.1⟩,(action e).2.1⟩
 
+
+/-! Lower bound for any positive multiplier, independent of the ordinary order. -/
+structure Below (p k : Int) (a : Col) : Prop where
+  length : norm p a = 4*k
+  twoX : (a.x-a.z)%2 = 0
+  twoY : (a.y-a.w)%2 = 0
+  three : (a.z-a.w)%3 = 0
+
+def alternating (a b : Col) := a.x*b.y-a.y*b.x+a.z*b.w-a.w*b.z
+
+variable {k : Int}
+
+private theorem span (hp : p > 0) (h : k ≤ p) (ha : Below p k a) :
+    a.y^2+a.w^2 ≤ 4 ∧ -2 ≤ a.y ∧ a.y ≤ 2 ∧ -2 ≤ a.w ∧ a.w ≤ 2 := by
+  have n := ha.length
+  unfold norm at n
+  have := Int.sq_nonneg a.x
+  have := Int.sq_nonneg a.z
+  have e := Int.le_of_mul_le_mul_left (b:=a.y^2+a.w^2) (c:=4) (by omega) hp
+  have := Int.sq_nonneg a.y
+  have := Int.sq_nonneg a.w
+  have := box (x:=a.y) (by omega)
+  have := box (x:=a.w) (by omega)
+  omega
+
+private theorem fullLength (h : k ≤ p) (ha : Below p k a) (e : a.y^2+a.w^2 = 4) :
+    a.x = 0 ∧ a.z = 0 ∧ k = p := by
+  have n := ha.length
+  unfold norm at n
+  rw [e] at n
+  have := Int.sq_nonneg a.x
+  have := Int.sq_nonneg a.z
+  have hx : a.x^2 = 0 := by omega
+  have hz : a.z^2 = 0 := by omega
+  have x : a.x*a.x = 0 := by grind
+  have z : a.z*a.z = 0 := by grind
+  exact ⟨(Int.mul_eq_zero.mp x).elim id id, (Int.mul_eq_zero.mp z).elim id id, by omega⟩
+
+private theorem innerY (hp : p > 0) (odd : p%2=1) (h : k ≤ p)
+    (ha : Below p k a) (hb : Below p k b) (hc : Below p k c)
+    (sum : a.y+b.y+c.y=0) (eq : (a.y-b.y)%3=0) (alt : alternating a b=0) :
+    -1 ≤ a.y ∧ a.y ≤ 1 := by
+  have sa := span hp h ha
+  have sb := span hp h hb
+  have sc := span hp h hc
+  by_cases ex : a.y = -2 ∨ a.y = 2
+  · have yy : a.y^2 = 4 := by grind
+    have := Int.sq_nonneg a.w
+    have wz : a.w^2 = 0 := by omega
+    have ww : a.w*a.w = 0 := by grind
+    have aw := (Int.mul_eq_zero.mp ww).elim id id
+    have ⟨ax,az,kp⟩ := fullLength h ha (by omega)
+    have axb : a.y*b.x = 0 := by
+      simp [alternating,ax,az,aw] at alt
+      exact alt
+    have bx := (Int.mul_eq_zero.mp axb).resolve_left (by omega)
+    have by1 : b.y = -1 ∨ b.y = 1 := by omega
+    have := hb.twoY
+    have bw : b.w = -1 ∨ b.w = 1 := by omega
+    have bl : b.y^2+b.w^2=2 := by grind
+    have nb := hb.length
+    unfold norm at nb
+    rw [bl,bx] at nb
+    have := hb.twoX
+    have bz : b.z = 2*(b.z/2) := by omega
+    have sq : b.z^2=4*(b.z/2)^2 := by grind
+    omega
+  · omega
+
+private theorem noW (hp : p > 0) (h : k ≤ p) (ha : Below p k a)
+    (y : a.y = 0) : a.w = 0 := by
+  have := span hp h ha
+  have := ha.twoY
+  by_cases e : a.w = 0
+  · exact e
+  · have ex : a.w = -2 ∨ a.w = 2 := by omega
+    have l : a.y^2+a.w^2=4 := by grind
+    have := fullLength h ha l
+    have := ha.three
+    omega
+
+theorem lowerBound (hp : 0 < p) (odd : p%2=1) (pos : 0 < k)
+    (ha : Below p k a) (hb : Below p k b)
+    (dot : a.x*b.x+a.z*b.z+p*(a.y*b.y+a.w*b.w) = -2*k)
+    (alt : alternating a b = 0) (eq : (a.y-b.y)%3=0) : p+1 ≤ k := by
+  by_cases h : k ≤ p
+  · let d := third a b
+    have n := ha.length
+    have m := hb.length
+    unfold norm at n m
+    have hd : Below p k d := by
+      obtain ⟨_,ax,ay,az⟩ := ha
+      obtain ⟨_,bx,by',bz⟩ := hb
+      constructor
+      · simp only [d,third,norm]; grind
+      all_goals simp only [d,third]; omega
+    have s : a.y+b.y+d.y = 0 := by simp only [d,third]; omega
+    have i := innerY hp odd h ha hb hd s eq alt
+    have bd : alternating b d = 0 := by
+      simp only [d,third,alternating] at alt ⊢
+      grind
+    have da : alternating d a = 0 := by
+      simp only [d,third,alternating] at alt ⊢
+      grind
+    have j := innerY hp odd h hb hd ha (by omega) (by omega) bd
+    have l := innerY hp odd h hd ha hb (by omega) (by omega) da
+    have ay : a.y = 0 := by omega
+    have by0 : b.y = 0 := by omega
+    have aw := noW hp h ha ay
+    have bw := noW hp h hb by0
+    simp [ay,by0,aw,bw] at n m dot
+    exfalso
+    apply detImpossible (a.x*b.z-a.z*b.x) k pos
+    calc
+      _ = (a.x^2+a.z^2)*(b.x^2+b.z^2) - (a.x*b.x+a.z*b.z)^2 := by grind
+      _ = _ := by rw [n,m,dot]; grind
+  · omega
+
+#print axioms lowerBound
+
 #print axioms rotate
 #print axioms small
 #print axioms window
@@ -314,5 +434,6 @@ theorem endpoint (hp : 11 ≤ p) (h : Pair p a b) :
 #print axioms converse
 #print axioms action
 #print axioms endpoint
+
 
 end ThetaEndpoint

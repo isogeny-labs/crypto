@@ -1,3 +1,4 @@
+'ThetaEndpoint.lowerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaEndpoint.rotate' depends on axioms: [propext, Quot.sound]
 'ThetaEndpoint.small' depends on axioms: [propext, Quot.sound]
 'ThetaEndpoint.window' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -22,3 +23,21 @@
 'ThetaOrder.minimalOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaOrder.splitThirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaOrder.exclude2963' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+'ThetaWitness.characteristic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.fieldData' does not depend on any axioms
+'ThetaWitness.pryms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.weights' does not depend on any axioms
+'ThetaWitness.prymAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.ordinaryScalars' depends on axioms: [propext, Quot.sound]
+'ThetaWitness.liftShape' depends on axioms: [propext, Quot.sound]
+'ThetaWitness.sourceLift' depends on axioms: [propext, Quot.sound]
+'ThetaWitness.ordinaryDescent' depends on axioms: [propext, Quot.sound]
+'ThetaWitness.matchGraphs' depends on axioms: [propext]
+'ThetaWitness.commonSign' depends on axioms: [propext]
+'ThetaWitness.liftedImage' depends on axioms: [propext, Quot.sound]
+'ThetaWitness.antiAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.graphImage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.pulledBack' does not depend on any axioms

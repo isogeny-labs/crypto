@@ -307,7 +307,155 @@ fn at_2963() {
 fn retained_prime() {
     at_2963();
 }
+
+// Independent positive witness. Work in the regular basis on A[9].
+const FIELD: i64 = 1_638_609_503;
+const ORDER: i64 = 133_764_041;
+fn mod9(v: Vec4) -> Vec4 {
+    v.map(|x| x.rem_euclid(9))
+}
+fn component([a, b, c, d]: Vec4, e: i64) -> [i64; 2] {
+    // Evaluate theta=(S+J)/2 on the J=-4e summand modulo nine.
+    [
+        (a + 5 * (3 * d - 4 * e * c)).rem_euclid(9),
+        (b + 5 * (c - 4 * e * d)).rem_euclid(9),
+    ]
+}
+fn coords(w: Vec4, e: i64) -> Option<[i64; 2]> {
+    if w.iter().any(|i| i % 3 != 0) {
+        return None;
+    }
+    let [a, _] = component(w, e);
+    let [b, c] = component(w, -e);
+    if b != 0 {
+        return None;
+    }
+    Some([c / 3, a / 3])
+}
+fn witness() {
+    let p = FIELD;
+    let r = ORDER;
+    for n in [p, 17, 1873, 4201] {
+        assert!((2..=n.isqrt()).all(|i| n % i != 0));
+    }
+    assert_eq!(p % 12, 11);
+    assert_eq!(r, 17 * 1873 * 4201);
+    assert_eq!(4 * p - 3, 49 * r);
+    assert_eq!(orders(p), [(4 * p - 3, 1), (r, 7)]);
+    assert_eq!(57247i64.pow(2), 2 * p + 3);
+    let block = [
+        [[-6, 0, -6, 0], [3, 57247, 3, 1]],
+        [[-6, 0, -6, 0], [3, -57247, 3, -1]],
+    ];
+    let dual = adj(block, p);
+    let t = [52684, 4, -8, 0];
+    let dual_t = [52684, -4, 8, 0];
+    assert_eq!(prod(t, dual_t, r), [3 * (p + 1), 0, 0, 0]);
+    let f = [0, -3, 7, 0];
+    assert_eq!(add(prod(f, f, r), [p, 0, 0, 0]), s(f));
+    let all: Vec<Vec4> = (0..6561)
+        .map(|mut n| {
+            std::array::from_fn(|_| {
+                let i = n % 9;
+                n /= 9;
+                i
+            })
+        })
+        .collect();
+    let v: Vec<_> = all
+        .iter()
+        .copied()
+        .filter(|x| x.iter().all(|i| i % 3 == 0))
+        .collect();
+    let split: BTreeSet<_> = all
+        .iter()
+        .map(|&x| (component(x, -1), component(x, 1)))
+        .collect();
+    assert_eq!(split.len(), all.len());
+    for (e, pr, op, num) in [(-1i64, block, dual, t), (1, dual, block, dual_t)] {
+        assert!(pr.iter().flatten().all(|&u| integral(u)));
+        let swapped = if e == -1 {
+            product(mat(0, 1), pr, p)
+        } else {
+            product(pr, mat(0, 1), p)
+        };
+        assert_eq!(swapped, pr.map(|row| row.map(sigma)));
+        assert_eq!(
+            product(product(star(pr), mat(2, -1), p), pr, p),
+            mat(72 * (p + 1), -36 * (p + 1))
+        );
+        assert_eq!(product(pr, op, p), mat(36 * (p + 1), 0));
+        lines(pr, p);
+        assert_eq!(plane(pr, p), Some((-e).rem_euclid(3)));
+        let w: BTreeSet<_> = v
+            .iter()
+            .map(|&x| mod9(add(prod(f, x, r), times4(e, x))))
+            .collect();
+        let ht: BTreeSet<_> = v
+            .iter()
+            .copied()
+            .filter(|&x| mod9(prod(f, x, r)) == mod9(times4(-e, x)))
+            .collect();
+        assert_eq!((w.len(), ht.len()), (27, 3));
+        assert!(w.iter().all(|&x| ht.contains(&mod9(prod(num, x, r)))));
+        let mut lifts = 0;
+        let mut action = BTreeSet::new();
+        for &x in &all {
+            let sx = mod9(s(x));
+            assert_eq!(w.contains(&sx), coords(sx, e).is_some());
+            if !w.contains(&sx) {
+                continue;
+            }
+            let input = coords(sx, e).unwrap();
+            let output = coords(mod9(prod(num, x, r)), -e).unwrap();
+            assert_eq!(output, [0, (-input[0]).rem_euclid(3)]);
+            action.insert((input, output));
+            lifts += 1;
+        }
+        assert_eq!((lifts, action.len()), (243, 9));
+        let mut graphs = 0;
+        for v in [-1, 1] {
+            for u in [-1, 1] {
+                for a in [-1, 1] {
+                    for b in [-1, 1] {
+                        let mut signs = vec![];
+                        for sign in [-1, 1] {
+                            if action.iter().all(|&([x, y], [h, k])| {
+                                let left =
+                                    [(sign * a * h).rem_euclid(3), (sign * b * k).rem_euclid(3)];
+                                let [i, j] = pr[0];
+                                act(
+                                    add(i, times4(-1, j)),
+                                    [(v * x).rem_euclid(3), (u * y).rem_euclid(3)],
+                                    7,
+                                ) == left
+                            }) {
+                                signs.push(sign);
+                            }
+                        }
+                        assert_eq!(signs, [e * v * b]);
+                        if v * u == -a * b {
+                            assert_eq!(signs, [-e * a * u]);
+                        }
+                        graphs += 1;
+                    }
+                }
+            }
+        }
+        println!(
+            "witness p={p} source={e} lifts={lifts} intersection={} graphs={graphs} multiplier={}",
+            action.len(),
+            p + 1
+        );
+    }
+}
+#[test]
+fn positive_witness() {
+    witness();
+}
+
 fn main() {
+    witness();
     at_2963();
     check();
     control();
