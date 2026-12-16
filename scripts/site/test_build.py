@@ -158,7 +158,8 @@ class BuildTests(unittest.TestCase):
                 newest = max(newest or point["date"], point["date"])
                 matching = [row for row in rows
                             if row.startswith(f'<tr><td>{point["date"]}</td>')
-                            and f'<td>{series["label"]}<br>' in html.unescape(row)
+                            and (f'<td>{series["label"]}<br>' if series.get("note")
+                                 else f'<td>{series["label"]}</td>') in html.unescape(row)
                             and f'<td>{point["label"]}<br>' in html.unescape(row)
                             and f'href="{point["anchor"]}"' in html.unescape(row)]
                 self.assertEqual(len(matching), 1, f"missing or duplicate table row for {series['id']}: {point['label']}")
@@ -166,8 +167,10 @@ class BuildTests(unittest.TestCase):
                 shown_value = re.search(r'<td class="n">([^<]+)&times;', row)
                 self.assertIsNotNone(shown_value)
                 self.assertEqual(float(shown_value.group(1)), point["value"])
-                for text in (point["detail"], point["reference"], point["class"], series["note"]):
+                for text in (point["detail"], point["reference"], point["class"]):
                     self.assertIn(text, html.unescape(row))
+                if series.get("note"):
+                    self.assertIn(series["note"], html.unescape(row))
                 if "unit" in point:
                     self.assertIn(point["unit"], html.unescape(row))
                 self.assertIn(f'href="{point["source"]}"', html.unescape(row))

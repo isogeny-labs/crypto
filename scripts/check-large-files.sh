@@ -6,25 +6,30 @@
 #   scripts/check-large-files.sh BASE [HEAD] [LIMIT_BYTES]   # HEAD default HEAD, limit 10 MiB
 #
 # Checks the blobs that BASE..HEAD adds or modifies; files already in BASE are
-# not re-judged. Generated text that git delta-compresses well is exempt (ALLOW):
-# 33 versions of the 31 MB docs/browser/data.json pack into 3 MB. Thin git orchestration only, per AGENTS.md ("Implementation
-# language"). Exit 1 lists each offending path with its size.
+# not re-judged. Built-in generated catalogs and text listed in BASE's reviewed
+# allowlist are exempt; reading BASE prevents a PR from approving its own new
+# large files. Exit 1 lists each offending path with its size.
 set -euo pipefail
 
 base=${1:?usage: check-large-files.sh BASE [HEAD] [LIMIT_BYTES]}
 head=${2:-HEAD}
 limit=${3:-10485760}
 
-# Regenerated on most PRs (CLAUDE.md: leaderboard and lab browser); shell globs.
-ALLOW=(
-  docs/browser/data.json
-  'docs/curves/*.json'
-  docs/curves/cover-links.yaml  # JSON graph regenerated with registry.json
-)
-
 # The diff below runs in a process substitution, whose failure set -e misses.
 git rev-parse --quiet --verify "$base^{commit}" >/dev/null || { echo "check-large-files: not a commit: $base" >&2; exit 2; }
 git rev-parse --quiet --verify "$head^{commit}" >/dev/null || { echo "check-large-files: not a commit: $head" >&2; exit 2; }
+
+ALLOW=(
+  docs/browser/data.json
+  'docs/curves/*.json'
+  docs/curves/cover-links.yaml
+)
+if reviewed=$(git show "$base:.github/large-files-allowed.txt" 2>/dev/null); then
+  while IFS= read -r pat; do
+    [[ -z $pat || $pat == \#* ]] && continue
+    ALLOW+=("$pat")
+  done <<<"$reviewed"
+fi
 
 declare -a blobs=() paths=()
 # --raw -z: ":<old mode> <new mode> <old blob> <new blob> <status>\0<path>\0"

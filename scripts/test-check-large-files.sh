@@ -39,3 +39,42 @@ case "$output" in
 esac
 
 echo 'PASS: unavailable changed blobs fail closed after the batched fetch fails'
+
+git init -q "$tmp/allowed-repo"
+cd "$tmp/allowed-repo"
+git config user.name 'large-file check test'
+git config user.email 'large-file-check@example.invalid'
+mkdir -p .github
+printf 'docs/ic/leaderboard.json\n' > .github/large-files-allowed.txt
+git add .github/large-files-allowed.txt
+git commit -qm 'review generated leaderboard path'
+reviewed_base=$(git rev-parse HEAD)
+
+mkdir -p docs/ic docs/curves
+printf '%070d\n' 0 > docs/ic/leaderboard.json
+printf '%070d\n' 0 > docs/curves/new-generated.json
+git add docs/ic/leaderboard.json docs/curves/new-generated.json
+git commit -qm 'update reviewed generated file'
+allowed_head=$(git rev-parse HEAD)
+"$checker" "$reviewed_base" "$allowed_head" 64 >/dev/null
+
+mkdir -p research
+printf '%070d\n' 0 > research/raw.bin
+printf 'research/raw.bin\n' >> .github/large-files-allowed.txt
+git add research/raw.bin .github/large-files-allowed.txt
+git commit -qm 'try to self-approve raw evidence'
+if output=$("$checker" "$reviewed_base" HEAD 64 2>&1); then
+  echo 'expected unreviewed raw evidence to fail the size check' >&2
+  exit 1
+fi
+case "$output" in
+  *'research/raw.bin'*'check-large-files: 1 file(s) over 64 bytes'*) ;;
+  *) printf 'unexpected allowlist output:\n%s\n' "$output" >&2; exit 1 ;;
+esac
+case "$output" in
+  *'docs/ic/leaderboard.json'*) echo 'reviewed generated file was rejected' >&2; exit 1 ;;
+esac
+case "$output" in
+  *'docs/curves/new-generated.json'*) echo 'built-in generated catalog was rejected' >&2; exit 1 ;;
+esac
+echo 'PASS: reviewed and built-in generated files are allowed; PR-added raw-file exemption is ignored'

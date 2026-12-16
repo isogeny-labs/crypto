@@ -22,12 +22,13 @@ TABLE = re.compile(r'(<summary>Every plotted point as a table</summary>.*?<tbody
 def point_rows(timeline: dict) -> str:
     rows = []
     for series in timeline["series"]:
+        note = f'<br><small>{html.escape(series["note"], quote=True)}</small>' if series.get("note") else ""
         for point in series["points"]:
             e = lambda value: html.escape(str(value), quote=True)
             unit = f' <small>{e(point["unit"])}</small>' if "unit" in point else ""
             rows.append(
                 f'<tr><td>{e(point["date"])}</td>'
-                f'<td>{e(series["label"])}<br><small>{e(series["note"])}</small></td>'
+                f'<td>{e(series["label"])}{note}</td>'
                 f'<td>{e(point["label"])}<br><small>{e(point["detail"])}</small></td>'
                 f'<td class="n">{e(point["value"])}&times;{unit}</td>'
                 f'<td>{e(point["reference"])}</td>'
