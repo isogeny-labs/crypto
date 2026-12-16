@@ -1,0 +1,2 @@
+24 directed matchings, 21 pairs, 162 ordered independent classes
+singleton passed, 5494 rational pair boxes passed
