@@ -1,0 +1,8 @@
+15 x 7 shear (0,0) bins=1157625 near pairs=308 layers=9
+15 x 21 shear (1,-1) bins=1157625 near pairs=1600 layers=50
+35 x 15 shear (-1,1) bins=1157625 near pairs=6508 layers=89
+21 x 35 shear (1,1) bins=1157625 near pairs=12512 layers=126
+15 x 15 shear (0,0) bins=3375 near pairs=732 layers=13
+35 x 35 shear (-1,-1) bins=42875 near pairs=33504 layers=157
+21 x 21 shear (1,0) bins=9261 near pairs=3856 layers=56
+zero positive negative diagonal horizontal vanishing nonprimitive nonprimitive-layer excess vertical [377, 2146, 5348, 3, 144, 256, 104, 54, 100, 146]

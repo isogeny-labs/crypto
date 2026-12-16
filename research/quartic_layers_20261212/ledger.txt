@@ -1,0 +1,8 @@
+strict rank margins ppm [366666, 477716, 942209, 188806, 2806, 1485] [294036, 182786]
+z=Q(107747821, 125000000) u=Q(1, 40) first order=133363 ppm target=144615 ppm smallest strict gap=35 ppm unsplit box gap=7653 ppm
+z=Q(107747821, 125000000) u=Q(1, 22) first order=133363 ppm target=141868 ppm smallest strict gap=33 ppm unsplit box gap=63 ppm
+z=Q(107747821, 125000000) u=Q(1, 15) first order=133363 ppm target=139008 ppm smallest strict gap=75 ppm unsplit box gap=-7948 ppm
+z=Q(861982569, 1000000000) u=Q(1, 40) first order=133363 ppm target=144615 ppm smallest strict gap=35 ppm unsplit box gap=7653 ppm
+z=Q(861982569, 1000000000) u=Q(1, 22) first order=133363 ppm target=141868 ppm smallest strict gap=33 ppm unsplit box gap=63 ppm
+z=Q(861982569, 1000000000) u=Q(1, 15) first order=133363 ppm target=139008 ppm smallest strict gap=75 ppm unsplit box gap=-7948 ppm
+rejected unsplit g=21, narrow-prefix g=14, old prefix at 15, cluster y=1/7 and perturbed scales

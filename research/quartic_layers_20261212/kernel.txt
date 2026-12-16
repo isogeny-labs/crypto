@@ -1,0 +1,8 @@
+n=2 Haar numerator=1643356 denominator=68719476736 central-even candidates=44
+n=3 Haar numerator=1198012815 denominator=150094635296999121 central-even candidates=231
+n=4 Haar numerator=124788169584 denominator=4722366482869645213696 central-even candidates=670
+n=5 Haar numerator=4371825138813 denominator=14551915228366851806640625 central-even candidates=1469
+n=6 Haar numerator=77510753670636 denominator=10314424798490535546171949056 central-even candidates=2736
+n=7 Haar numerator=864827883774491 denominator=2651730845859653471779023381601 central-even candidates=4579
+n=8 Haar numerator=6904003833032384 denominator=324518553658426726783156020576256 central-even candidates=7106
+n=9 Haar numerator=42787704614341401 denominator=22528399544939174411840147874772641 central-even candidates=10425
