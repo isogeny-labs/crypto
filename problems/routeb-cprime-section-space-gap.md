@@ -1,24 +1,32 @@
-# Route B: the DL §6 orbit-invariant quartic is a resolvent, not C′ — section-space embedding reading contradicted
+# Route B: DL §6 C′ — section-space resolution found (C′ = {Q=0}); branch-structure/genus verification pending
 
-- **Status:** `investigating`
-- **Kind:** proof gap + implementation gap (the section-space embedding
-  reading of DL §3/§6 is wrong somewhere; the correct reading that yields
-  C′ is not yet identified)
+- **Status:** `investigating` — construction RESOLVED (C′ = {Q=0} via
+  F(C′) = F(X̃)^ι = k(t)(Z), subagent 2026-12-16 21:30Z); the remaining gap
+  is the empirical branch-structure verification (genus 3) + descent/count.
+- **Kind:** measurement gap (the construction is identified; its genus and
+  branch structure are not yet verified on the instance)
 - **Affected work:** Route B Donagi–Livne §6 construction (T-167, branch
   `g3-p2-round2-native-20261209`, PR #7731): C′ construction → plane-quartic
   model → descend n=7 → count vs frozen [41,2267,103469]/#Jac=90523 → name
   the compatible pairing π*; then correspondence Z, 4b.2 eval Ψ=Φ, 4b.4
   divisor reconstruction, gate runner on the frozen instance, validator/replay.
-- **Next action owner:** subagent `ses_d80a87121ffezOnmjBrJc6ixG2`
-  (dispatched 2026-12-16 by the parent OpenCode session), parent reviews.
+- **Next action owner:** parent OpenCode session (the previous subagent
+  `ses_d80a87121ffezOnmjBrJc6ixG2` died on compaction after logging the
+  resolution; a fresh subagent is dispatched for the branch measurement),
+  parent reviews.
 - **Last updated:** 2026-12-16
 
 ## Problem
 
-We cannot yet construct C′ (the genus-3 curve of DL §6 Theorem 5,
-Jac(C)/L ≅ Jac(C′)) because every candidate equation tried so far is the
-auxiliary biquadratic resolvent of the section data, not C′ itself, and the
-natural section-space embedding reading is internally contradictory.
+C′ (the genus-3 curve of DL §6 Theorem 5, Jac(C)/L ≅ Jac(C′)) is now
+identified: C′ = {Q=0}, the orbit-invariant quartic, via the section-space
+resolution F(C′) = F(X̃)^ι = k(t)(Z) (see "Resolved" below). What is NOT yet
+established on the instance is that {Q=0} has genus 3 with the DL branch
+structure (f′: C′ → P¹(t) degree 4, 9 branch values, ramification
+6×1+3×2 = 12) — the committed measurements said 60 branch values / genus
+≥ 27, which the resolution attributes to over-counted branch values and a
+lower-bound affine point count, but this must be re-measured before the
+descent/count.
 
 Instance: the frozen p=47 genus-3 toy instance; X given by its compatible
 g^1_4 f_u; the DL chain f → trigonal → bigonal → T′ (3 nodes at the w′ᵢ
@@ -64,17 +72,18 @@ be constructed differently.
   genus ≥ 27 ≠ 3. Hence one of: deg f′ ≠ 4, C′ not irreducible over
   F_{47^7}, e₂ ∉ F(C′), or the complementation ι is not "flip all Yᵢ", or
   the embedding X̃ ⊂ (νT̃′)³ is wrong.
-  - **Hasse-Weil refinement (2026-12-16):** #{Q=0}(F_47) ≤ 4 (affine F_47
-    count 0 + ≤ 4 points over t=∞), but genus 3 over F_47 requires
-    ≥ ceil(48 − 6√47) = 7 points, so genus({Q=0}) ≥ 4 — an INDEPENDENT
-    confirmation {Q=0} ≠ C′, not relying on the 60-branch-value count
-    (which over-counts: non-ramified double roots, ∂Q/∂t ≠ 0 at the
-    repeated root, split into two e=1 places contributing 0 to Σ(e−1);
-    the genus-puzzle "genus ≥ 27" was an over-count). Since Q irreducible
-    and #{Q=0}(F_47) ≤ 4 are verified, at least one of these must be FALSE
-    for this instance: (a) fibre of C′ = the 4 ι-orbits of the 8 lifts;
-    (b) deg f′ = 4; (c) ι fixes e₂; (d) the 4 orbit values are distinct
-    conjugates of e₂.
+  - **Hasse-Weil refinement (2026-12-16) — RETRACTED 2026-12-16:** the
+    claim "#{Q=0}(F_47) ≤ 4 < 7 ⟹ genus({Q=0}) ≥ 4 ⟹ {Q=0} ≠ C′" was an
+    UNDERCOUNT. `trigonal_affine_count_f47` (routeb_canonical.rs:1189) is
+    explicitly a LOWER bound: it skips every t where the Z⁴ leading
+    coefficient vanishes (poles of the rational model) and omits t=∞, so
+    points over the finitely many poles are missing. If the poles carry
+    enough F_47 fibres, #{Q=0}(F_47) can be ≥ 7, consistent with genus 3.
+    The genus of {Q=0} is decided by the branch structure (Riemann-Hurwitz),
+    not by the affine count. The premise-narrowing (a)-(d) below is also
+    superseded: the subagent's section-space resolution (next bullet) shows
+    (b) deg f′ = 4, (c) ι fixes e₂, (d) distinct conjugates all HOLD, and
+    the contradiction came from the genus measurement, not from (a)-(d).
   - **Structural note:** the frozen C is hyperelliptic (C_F: y²=f(x),
     counted by count_hyperelliptic in main.rs verify_p47_run), and the §6
     degree-4 map is f = h∘π₁ (h: P¹→P¹ deg 2 composed with the
@@ -82,63 +91,75 @@ be constructed differently.
     (§5 is "a degeneration of the general one"). The section-space
     structure / branch types may differ from the generic §6 picture; this
     is the leading candidate for which of (a)-(d) breaks.
-- **Suspected explanation:** the section space X̃ is NOT embedded in
-  (νT̃′)³ with the fibre-point coordinates as functions; the correct
-  embedding (per DL §3 "closure of X/U in X×X×X" — possibly X×X×X =
-  E×E×E with the sections as graphs, or an abstract quotient) changes which
-  functions descend to C′ and how deg f′ = 4 is realized. Distinguishing
-  these requires re-reading DL §3/§6 exactly and constructing C′ directly.
-- **Missing capability:** the correct section-space construction of C′
-  (the equation of C′ as a plane quartic / (t,Z) model), and the verification
-  that it has genus 3 + 9 branch values.
-- **What this evidence does not establish:** it does NOT establish that C′
-  does not exist or that DL §6 fails — the construction is correct in
-  characteristic 0 / > 3 (DL) and the instance is generic; it establishes
-  only that the orbit-invariant quartic route and the current embedding
-  reading are wrong.
+- **RESOLVED (subagent, 2026-12-16 21:30Z entry; re-verified by parent):**
+  X̃ is the ABSTRACT 8-sheeted etale section cover of U (a section = one lift
+  of each of the 3 points of a g′ν′-fibre), NOT a subvariety of (νT̃′)³ with
+  global slot coordinates. The S₃ monodromy of the fibre cubic permutes the
+  slots, so the fibre-point coordinates uᵢ are NOT functions on X̃ (only
+  locally defined) — this is what dissolves "6 ∤ 4": the splitting field
+  does not sit inside F(C′) because the uᵢ are not in F(X̃) at all. The
+  slot-symmetric functions sY = Y₁+Y₂+Y₃, Z = e₂ = Y₁Y₂+Y₁Y₃+Y₂Y₃,
+  m = Y₁Y₂Y₃ ARE well-defined on X̃, with sY² = σ₁+2Z, m² = σ₃,
+  sY·m = (Z²−σ₂)/2. Complementation ι flips sY and m, fixes Z, so
+  F(C′) = F(X̃)^ι = k(t)(Z) and [F(C′):k(t)] = 4 = deg f′. CONSEQUENCE:
+  C′ = {Q=0} birationally — the committed orbit-invariant quartic IS C′,
+  not a resolvent. The "60 branch values / genus ≥ 27" and the Hasse-Weil
+  lower bound were measurement artifacts (over-counted branch values;
+  affine count is a lower bound). Remaining gap: confirm the branch
+  structure of {Q=0} gives genus 3 (measurement, next step).
+- **Missing capability:** the branch-structure measurement of {Q=0}
+  (identify the geometric branch values of {Q=0} → P¹(t), compute Σ(e−1),
+  confirm genus 3) and the descent/count of the resulting plane-quartic
+  model.
+- **What this evidence does not establish:** it does NOT establish that
+  {Q=0} has genus 3 on the instance — the committed measurements (60 branch
+  values, genus ≥ 27) predate the resolution and must be re-measured with
+  the corrected branch interpretation before the descent/count.
 
 ## What would unblock it
 
-Identify the correct section-space reading of DL §3/§6 and construct C′
-directly (not through the e₂ orbit-invariant quartic).
+Confirm on the instance that C′ = {Q=0} has genus 3 with the DL branch
+structure, then descend and count.
 
-- [ ] Construct C′ = X̃/ι explicitly from the data (E: z²=B(u);
-  g′ν′ = (α₀+β₀z)/(α₁+β₁z); νπ′: Y² = S(u)+2L(u)z; fibre = roots of
-  F(·,t) + chart z; lifts Yᵢ = ±√Dᵢ), as a (t,Z) model or plane quartic.
-  Acceptance: the constructed curve has genus 3 and f′: C′ → P¹(t) of
-  degree 4 with exactly 9 branch values, ramification structure
-  6·(2,1,1) + 3·(2,2) = 12 (verified via fp7 staged gcds +
-  squarefree_decomposition), the 3 type-(2,2) branch values being the
-  images under g′ of the identified pairs w′₁₂, w′₃₄, w′₅₆ (node images).
+- [ ] Branch-structure measurement (cprime_section_space_recon): for the
+  committed quartic Q = Z⁴−2σ₂Z²−8σ₃Z+(σ₂²−4σ₁σ₃), identify the geometric
+  branch values of the cover {Q=0} → P¹(t). Expected 9 = 6 g′ν′-ramification
+  values + 3 node images (the σ₃ = D₁D₂D₃ zeros, since node identification
+  forces g′ν′(w′₁) = g′ν′(w′₂) = g′(node)). Compute Σ(e−1) at each and
+  confirm Riemann-Hurwitz gives genus 3 (Σ(e−1) = 12 = 6×1 + 3×2),
+  reconciling with the 60-factor N radical (most of its F_{47^7} roots are
+  expected to be poles / non-branching repeated roots, not branch values).
+  Verified via fp7 staged gcds + squarefree_decomposition.
 - [ ] Then: plane-quartic model → `model.rs::descend(t,·,·,7)` →
   `count.rs::count_quartic_fibre` vs frozen [41,2267,103469]/#Jac=90523 →
   name π* among {5,7,9,11,12,13} (the compatible pairing = the one whose
   C′ counts match; C′ ~ X by Torelli).
 
-Meeting the first condition establishes C′ and unblocks the descent/count
-and the downstream correspondence Z / 4b.2 / 4b.4 / gate runner /
-validator-replay. These conditions are necessary (no C′ equation means no
-count) and jointly sufficient for naming π*.
+Meeting the first condition confirms C′ and unblocks the descent/count and
+the downstream correspondence Z / 4b.2 / 4b.4 / gate runner /
+validator-replay. These conditions are necessary (no genus-3 confirmation
+means no count) and jointly sufficient for naming π*.
 
 ## Next discriminating step
 
-- **Action or proof obligation:** subagent
-  `ses_d80a87121ffezOnmjBrJc6ixG2` re-reads DL §3 (trigonal construction:
-  "X̃/U represents the sheaf of sections of π: (fπ)⁻¹U → f⁻¹U ... X as the
-  closure of X/U in X×X×X") and §6 from the fetched paper text
-  (arXiv HTML alg-geom/9712027v1), pins down what X̃ is and which functions
-  descend to C′, resolves the 6 ∤ 4 contradiction, and constructs C′
-  computationally.
+- **Action or proof obligation:** fresh subagent implements
+  `cprime_section_space_recon` in pairing_dictionary.rs (K-context,
+  candidate 5, ruling 0): measure the branch structure of the committed
+  quartic and confirm genus 3. Context: the parent session log entry
+  2026-12-16T22:10Z and the subagent's 21:30Z entry in
+  docs/session-logs/2026-12-15.md carry the resolution and the derivation.
 - **Inputs and controls:** candidate 5 (pairing [[0,2],[1,5],[3,4]]),
-  ruling 0, K-context alpha=[0,1,2,4]; controls: the resolvent Q (known
-  60 branches), the ram=6 gate (known PASS), the fibre identity (known).
+  ruling 0, K-context alpha=[0,1,2,4]; controls: the ram=6 gate (known
+  PASS), the section-invariant form match (known, 262a205edb), the
+  Disc_Z(Q) = 2¹²·σ₃²·[(D₁−D₂)(D₁−D₃)(D₂−D₃)]² identity (verified on
+  D=(1,2,3): 589824 both ways).
 - **Execution limits and stop condition:** exp compute / exp build; if the
-  construction cannot be made to verify genus 3 + 9 branch values, report
-  the exact missing lemma/definition and stop (do not invent a campaign).
+  branch structure cannot be made to verify genus 3 + 9 branch values,
+  report the exact missing measurement and stop (do not invent a campaign).
 - **Outcomes and next actions:** success → descent/count/name π*, then
   correspondence Z etc.; bounded negative → the obstruction narrows to the
   named missing piece, recorded here; the parent reviews either way.
-- **Recheck trigger:** subagent idle report, or new evidence from DL §3/§6.
+- **Recheck trigger:** subagent idle report.
 
 ## Resolution and history
 
@@ -151,3 +172,13 @@ count) and jointly sufficient for naming π*.
   four testable premises (a)-(d); structural note: frozen C is
   hyperelliptic with f = h∘π₁ (a §5 specialization of §6). Refinement
   sent to the subagent. Unresolved.
+- 2026-12-16 (resolution): the subagent re-read DL §3/§6 from source and
+  resolved the section space: X̃ is the abstract 8-sheeted etale section
+  cover (uᵢ not global functions), F(X̃) = k(t)(sY, Z, m) with
+  sY² = σ₁+2Z, m² = σ₃, sY·m = (Z²−σ₂)/2; ι: sY→−sY, Z→Z, m→−m, so
+  F(C′) = k(t)(Z), [F(C′):k(t)] = 4 = deg f′, and C′ = {Q=0} birationally.
+  The Hasse-Weil refinement above is RETRACTED (affine count is a lower
+  bound; poles + t=∞ omitted). The subagent then died on compaction before
+  the branch measurement. Parent re-verified the derivation and re-delegated
+  the measurement (cprime_section_space_recon). Unresolved pending genus-3
+  confirmation.
