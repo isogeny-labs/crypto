@@ -4,20 +4,20 @@ P1 witness identity: holds  |  P2 arithmetic invariance: holds  |  parity: holds
 
 P3 (scan vs charged, >= 100x): holds  |  P4 (membership priced): holds  |  P5 (units agree): FAILS
 
-Provenance (merged arms reproduce PR #7923's published cells): True over 10 cells checked
+Provenance (merged arms reproduce PR #7923's **rev2** cells, the current revision): False over 10 cells checked; revisions actually reproduced: rev1 (superseded)
 
-| p | mult | label | reproduces the predecessor | problems |
-|---|---|---|---|---|
-| 16777259 | 2 | dp-cell | True | none |
-| 16777259 | 4 | aa | True | none |
-| 16777259 | 4 | primary | True | none |
-| 16777259 | 4 | replicate | True | none |
-| 268435459 | 4 | aa | True | none |
-| 268435459 | 4 | primary | True | none |
-| 268435459 | 4 | replicate | True | none |
-| 67108879 | 4 | aa | True | none |
-| 67108879 | 4 | primary | True | none |
-| 67108879 | 4 | replicate | True | none |
+| p | mult | label | reproduces rev2 | revision reproduced | problems |
+|---|---|---|---|---|---|
+| 16777259 | 2 | dp-cell | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 16777259 | 4 | aa | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 16777259 | 4 | primary | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 16777259 | 4 | replicate | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 268435459 | 4 | aa | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 268435459 | 4 | primary | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 268435459 | 4 | replicate | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 67108879 | 4 | aa | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 67108879 | 4 | primary | False | rev1 (superseded) | median_query_pc differs from the predecessor |
+| 67108879 | 4 | replicate | False | rev1 (superseded) | median_query_pc differs from the predecessor |
 
 ## P3: the linear scan against the charged structure (median query, point comparisons)
 
@@ -33,6 +33,23 @@ Provenance (merged arms reproduce PR #7923's published cells): True over 10 cell
 | 67108879 | 4 | aa | 132,216,433 | 62,408 | 2118.6x |
 | 67108879 | 4 | primary | 132,216,433 | 62,408 | 2118.6x |
 | 67108879 | 4 | replicate | 130,896,051 | 62,103 | 2107.7x |
+
+## P3 against the MERGED both-lazy (predecessor rev2, median query, point comparisons)
+
+The `both_lazy_scan` column above is the pre-fix linear scan. Against the merged code — a `BTreeMap` whose probes are charged as table lookups, not comparisons — the charged twin's priced probes are a **rise**, not a fall:
+
+| p | mult | label | merged (rev2) | both_lazy_charged | factor |
+|---|---|---|---|---|---|
+| 16777259 | 2 | dp-cell | 25,367 | 50,663 | 2.00x |
+| 16777259 | 4 | aa | 13,769 | 25,399 | 1.84x |
+| 16777259 | 4 | primary | 13,769 | 25,399 | 1.84x |
+| 16777259 | 4 | replicate | 11,385 | 21,143 | 1.86x |
+| 268435459 | 4 | aa | 58,719 | 107,946 | 1.84x |
+| 268435459 | 4 | primary | 58,719 | 107,946 | 1.84x |
+| 268435459 | 4 | replicate | 57,107 | 105,033 | 1.84x |
+| 67108879 | 4 | aa | 32,713 | 62,408 | 1.91x |
+| 67108879 | 4 | primary | 32,713 | 62,408 | 1.91x |
+| 67108879 | 4 | replicate | 32,551 | 62,103 | 1.91x |
 
 ## P4: membership that was priced at zero (median query, point comparisons)
 

@@ -64,3 +64,38 @@ the multiplier-4 cell at the same prime. The seven cells hold 200 distinct
 (field, input hash) identifiers. The two seeds are the predecessor's own, so
 the targets are its targets; this is replay, not an independent sample, and no
 claim here rests on treating the rows as independent draws.
+
+## A6. The predecessor receipt was repinned from rev1 to rev2, 2026-12-16
+
+**What was frozen.** `PROTOCOL.md` names the provenance control — the merged
+arms must reproduce the predecessor's published cell — without naming a receipt
+file. The implementation pinned one: `figures/analyze.py:7` read
+`prime_pdp_cold_scaling_bigger_20261212/native/runs/raw-result-rev1.json`.
+
+**What was wrong.** rev1 had been superseded before this study's protocol
+freeze. The predecessor's commit `7d86572213` ("T-611 Item A — BTreeMap
+`r_seen` in `lazy_both_query`") is dated 2026-12-13 01:50 UTC; the freeze
+`07eac45b7c` is 02:41 UTC, 51 minutes later; and the predecessor's own
+`raw-result-rev2.json` reports the fixed code. Pinning rev1 is why the
+provenance predicate reported "reproduces the predecessor: True" although the
+study's `both_lazy_scan` arm carries pre-fix numbers. The study's prose never
+mentioned either revision.
+
+**Delivered (2026-12-16, heartbeat tick, workspace PR #821).** `analyze.py`
+judges provenance against `raw-result-rev2.json` (`PRED_REVISION = 'rev2'`) and
+keeps rev1 only to name which revision the committed arms do reproduce, as
+`reproduces_revision`. `records/SUMMARY.{json,md}` were regenerated from the
+committed cells with no instrument re-run; `provenance_ok` flips to **false**
+on 10/10 cells, each with the one problem `median_query_pc differs from the
+predecessor` and `reproduces_revision: rev1 (superseded)`. A second table,
+`p3_vs_merged`, reports prediction P3's quantity against the merged code, where
+it rises 1.84x-2.00x instead of falling 918x-3,959x (`p3_vs_merged_holds:
+false`).
+
+**Standing.** A correction to the provenance control, not a new measurement and
+not a change to any frozen predicate: P3, P4 and P5 keep their frozen
+definitions and their outcomes, and every residual in the Results section is
+unchanged, because no winner at any cell is `both_lazy_scan`. The remaining
+step — re-running the ten passes against the merged crate — is open as gap G3
+in `records/GAPS.md` and is blocked in these sessions on the resume-checkpoint
+S3 push. `figures/test_provenance.py` passes unchanged (13/13 cases).

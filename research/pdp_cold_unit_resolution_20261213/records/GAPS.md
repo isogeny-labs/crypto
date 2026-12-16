@@ -51,3 +51,44 @@ value and no higher.
 Inherited from PR #7923 and untouched here. Its report records below-DP as
 confirmed only at the one measured DP cell and unknown at the skipped rungs.
 This study changes nothing about that question.
+
+## G3. The baseline arms carry the predecessor's superseded rev1 numbers — OPEN (2026-12-16)
+
+**Measured**: no. **Resource it is waiting on**: a re-run of the seven passes
+against the merged crate, which this heartbeat container cannot land (the
+repository's resume-checkpoint and benchmark-record hooks require an S3 push,
+and the AWS credentials in these sessions are rejected — see the trunk's
+`docs/ACTIVE.md` "Blocked / questions", 2026-12-03).
+
+What is established here, from the committed receipts alone and with no
+instrument re-run:
+
+- With `figures/analyze.py` pinned to the predecessor's current revision
+  (`raw-result-rev2.json`, "T-611 Item A: BTreeMap `r_seen` in
+  `lazy_both_query`"), the provenance predicate reports `provenance_ok: false`
+  on **10/10** cells, each with the single problem
+  `median_query_pc differs from the predecessor` and
+  `reproduces_revision: rev1 (superseded)`.
+- The mismatch is confined to **one arm and one unit**: `both_lazy_scan`'s
+  point comparisons. `median_query_adds` and `median_query_glc` match rev2
+  exactly on every merged arm of every cell, and so do the other three arms'
+  comparisons.
+- The study's `both_lazy_scan` medians are rev1's to the digit (23,324,366 /
+  132,216,433 / 427,379,384 at mult 4, 77,985,067 at the DP cell), so the
+  binary was built against a pre-fix state of the path dependency. The fix
+  `7d86572213` is dated 2026-12-13 01:50 UTC and this study's protocol freeze
+  `07eac45b7c` 02:41 UTC, 51 minutes later.
+
+Why it does not move the study's own numbers: the charged arms are this
+study's, not the predecessor's, and neither winner at any cell is
+`both_lazy_scan`, so every residual in the Results section (1.79x / 2.50x /
+2.43x primary, 1.51x / 2.53x / 2.32x replicate, 4.62x DP) is unchanged. What it
+does move is prediction P3, whose fall of 918x-3,959x is against the pre-fix
+scan; against the merged code the same quantity **rises** 1.84x-2.00x
+(`p3_vs_merged` in `records/SUMMARY.{json,md}`, `p3_vs_merged_holds: false`).
+
+**What closes it**: re-run `run` for the ten passes against the merged crate on
+a host where the resume-checkpoint push succeeds, regenerate
+`records/SUMMARY.*` and `SHA256SUMS`, and confirm `provenance_ok: true` against
+`raw-result-rev2.json`. Until then the `both_lazy_scan` column is the only part
+of these receipts that is not attributable to the merged code.
