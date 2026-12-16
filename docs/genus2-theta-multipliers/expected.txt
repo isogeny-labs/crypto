@@ -1,3 +1,4 @@
+p=2963 q=p ordered pairs=24 orders=2 descending numerators=0 per direction
 p=11 ordered pairs per direction=24
 p=23 ordered pairs per direction=24
 p=59 ordered pairs per direction=24

@@ -20,3 +20,5 @@
 'ThetaOrder.imaginary' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaOrder.conductorBound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaOrder.minimalOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaOrder.splitThirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaOrder.exclude2963' depends on axioms: [propext, Classical.choice, Quot.sound]

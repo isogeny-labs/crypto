@@ -122,10 +122,83 @@ theorem minimalOrder {q : Int} (h : Numerator p (4* q-3) a b c d) (hqp : p ≤ q
   have := conductorBound h
   omega
 
+/-- On either split component at 13 the residue norm is anisotropic. -/
+private theorem anisotropic (x y : Int) (e : 13 ∣ x*x-7*(y*y)) :
+    13 ∣ x ∧ 13 ∣ y := by
+  have table : ∀ i j : Fin 13, let u : Int := i.val; let v : Int := j.val
+      (u*u-7*(v*v))%13 = 0 → u = 0 ∧ v = 0 := by decide
+  have f := table ⟨(x%13).toNat,by omega⟩ ⟨(y%13).toNat,by omega⟩
+  have ex : (↑(x%13).toNat : Int) = x%13 := by omega
+  have ey : (↑(y%13).toNat : Int) = y%13 := by omega
+  simp only [ex,ey] at f
+  have e' : (x*x-7*(y*y))%13 = 0 := by omega
+  rw [Int.sub_emod, Int.mul_emod x x, Int.mul_emod 7, Int.mul_emod y y] at e'
+  have eq : ((x%13)*(x%13)-7*((y%13)*(y%13)))%13 = 0 := by
+    rw [Int.sub_emod,Int.mul_emod 7]
+    exact e'
+  have := f eq
+  omega
+
+private theorem oddPower (p : Int) (k : Nat) (e : 13 ∣ p+1) :
+    13 ∣ p^(2*k+1)+1 := by
+  induction k with
+  | zero =>
+    change 13 ∣ p^1+1
+    rw [Int.pow_succ,Int.pow_zero,Int.one_mul]
+    exact e
+  | succ k ih =>
+    have q : 2*(k+1)+1 = (2*k+1)+2 := by omega
+    rw [q,Int.pow_add]
+    obtain ⟨a,ha⟩ := ih
+    obtain ⟨b,hb⟩ := e
+    exact ⟨a*p^2-b*(p-1),by grind⟩
+
+/-- Evaluate at 108, a square root of three modulo 169. -/
+private theorem liftNorm (p R M U V C D : Int)
+    (n : U^2+3*V^2+R*(C^2+3*D^2) = 12*(p+1)) (v : U*V+R*C*D = 0) :
+    (M*(U+108*V))^2 + (R*M^2)*(C+108*D)^2 =
+    12*M^2*(p+1) + 169*(69*M^2*(V^2+R*D^2)) := by
+  calc
+    _ = M^2*(U^2+3*V^2+R*(C^2+3*D^2)) + 216*M^2*(U*V+R*C*D)
+        + 169*(69*M^2*(V^2+R*D^2)) := by grind
+    _ = _ := by rw [n,v]; grind
+
+private theorem normDivides (p t x y w : Int) (hp : 13 ∣ p+1)
+    (ht : 13 ∣ t+7) (m : Int)
+    (h : x^2+t*y^2 = 12*m*(p+1)+169*w) : 169 ∣ 12*m*(p+1) := by
+  obtain ⟨a,ha⟩ := hp
+  obtain ⟨b,hb⟩ := ht
+  have eq : 13 ∣ x*x-7*(y*y) := by
+    exact ⟨12*m*a+13*w-b*y^2,by grind⟩
+  obtain ⟨⟨i,hi⟩,⟨j,hj⟩⟩ := anisotropic x y eq
+  exact ⟨i^2+t*j^2-w,by grind⟩
+
+theorem splitThirteen {M : Int} {k : Nat}
+    (h : Numerator p R a b c d) (eq : R*M^2 = 4*p^(2*k+1)-3)
+    (hp : 13 ∣ p+1) : 169 ∣ p+1 := by
+  have ht : 13 ∣ R*M^2+7 := by
+    have := oddPower p k hp
+    omega
+  obtain ⟨n,v⟩ := completeSquare h
+  have L := liftNorm p R M (2*a+3*d) (2*b+c) c d n v
+  have Z := normDivides p (R*M^2) _ _ _ hp ht (M^2) L
+  obtain ⟨s,hs⟩ := Z
+  obtain ⟨u,hu⟩ := ht
+  obtain ⟨j,hj⟩ := hp
+  have e : 169 ∣ 84*(p+1) := ⟨12*u*j-R*s,by grind⟩
+  omega
+
+theorem exclude2963 {M : Int} {k : Nat} (h : Numerator 2963 R a b c d)
+    (eq : R*M^2 = 4*(2963:Int)^(2*k+1)-3) : False := by
+  have := splitThirteen h eq (by decide)
+  omega
+
 #print axioms parity
 #print axioms completeSquare
 #print axioms imaginary
 #print axioms conductorBound
 #print axioms minimalOrder
+#print axioms splitThirteen
+#print axioms exclude2963
 
 end ThetaOrder

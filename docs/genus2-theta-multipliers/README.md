@@ -54,6 +54,16 @@ U^2+3V^2+R(C^2+3D^2)=12(p+1),\qquad UV+RCD=0.
 ```
 Since $4\mid p+1$ and $(R+3)/4$ is odd, reducing the original norm coefficients modulo four forces $b,C,D$ even. Lean checks that implication on all residue tuples and proves the reduction from integers. If $D\ne0$ then $C^2+3D^2\ge16$. If $D=0$ the two line conditions imply $a\ne0$, hence $V=0$ and $C=-2b$ is a nonzero multiple of four. The same bound follows. This proves $16R\le12(p+1)$.
 
+## An obstruction at 13 for all odd extensions
+
+If $13\mid p+1$ then a necessary condition is $169\mid p+1$. This applies even before imposing the graph on the ordinary norm equation. For $n=2k+1$ set $t=RM^2=4p^n-3$. Then $t\equiv-7\bmod13$. Evaluate at $108$, a square root of three modulo 169. For $X=M(U+108V)$ and $Y=C+108D$ the two norm equations give
+```math
+X^2+tY^2=12M^2(p+1)+169\cdot69 M^2(V^2+RD^2).
+```
+Modulo 13 this forces $X^2=7Y^2$, hence both vanish since 7 is a nonsquare. The left side is therefore zero modulo 169. Multiplication by $R$ and $t\equiv-7\bmod13$ give $169\mid84(p+1)$ and hence $169\mid p+1$.
+
+For example $p=2963$ passes the first two numerical filters at $n=1,g=1$ since $2p+3=77^2$ and $4p-3=41\cdot17^2$. Yet $2964=13\cdot228$ with $13\nmid228$. This eliminates every odd extension degree and every conductor at this characteristic under the ordinary norm hypothesis. The separate ecdb lookup for the trace-zero class at 2963 returned no row. The Rust program tests primality directly, checks all 24 Prym pairs in each direction, and finds zero descending ordinary numerators for both orders at $q=2963$. It also checks all residue pairs modulo 169 for the binary form.
+
 ## Proof map and scope
 
 Lean 4.35.0 with Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. No external Lean packages are imported. The assembly probe used **Int.sq_nonneg** and **Int.mul_le_mul_of_nonneg_left** on the two real squares and $5\le y^2+w^2$ to force $p\le4$. The checked files contain the resulting instance at $p\ge11$. No new general library laws or limit overrides are needed.
@@ -65,9 +75,10 @@ Lean 4.35.0 with Std only. The companion library was inspected at 6cedf744660abe
 | Sufficiency for the column equations | ThetaEndpoint.converse, turn | Int multiplication and addition. The count of 24 is a written consequence and tested independently. |
 | Nonzero residue and square condition | ThetaEndpoint.action, endpoint | Int remainder. Interpreting onPlus on geometric torsion uses the eigenbasis above. |
 | Ordinary parity and bound | ThetaOrder.parity, completeSquare, imaginary, conductorBound, minimalOrder | Fin 4, Int.add_emod, Int.mul_emod and ordered multiplication. Conditional on Numerator. |
+| Split prime 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. In addition to Numerator this requires the odd-power field equation. |
 | Full Jacobian application | Geometric inputs above | Open Lean dependencies include the polarizations and gluing, lattice identifications, ordinary order and the link from the graph to the two line conditions. |
 
-Both targets passed the repository proof gate with respectively 40 and 11 audited declarations, zero trusted native entries. The [printed dependencies](lean-check.txt) use only standard foundations. The independent checker **lean4checker** was unavailable on the lab host.
+Both targets passed the repository proof gate with respectively 40 and 13 audited declarations, zero trusted native entries. The [printed dependencies](lean-check.txt) use only standard foundations. The independent checker **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 

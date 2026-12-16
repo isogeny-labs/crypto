@@ -280,7 +280,35 @@ fn control() {
         println!("synthetic p={p} R={r} nonzero line={} per direction", out.1);
     }
 }
+fn at_2963() {
+    let p = 2963;
+    assert!((2..=54).all(|i| p % i != 0));
+    assert_eq!(2 * p + 3, 77 * 77);
+    assert_eq!(orders(p), [(11849, 1), (41, 17)]);
+    assert_eq!(pryms(p), 24);
+    for (r, m) in orders(p) {
+        for e in [-1, 1] {
+            assert_eq!(ordinary(p, r, m, e), (0, 0));
+        }
+    }
+    let mut count = 0;
+    for x in 0..169 {
+        for y in 0..169 {
+            if (x * x - 7 * y * y) % 13 == 0 {
+                assert_eq!((x * x - 7 * y * y) % 169, 0);
+                count += 1;
+            }
+        }
+    }
+    assert_eq!(count, 169);
+    println!("p=2963 q=p ordered pairs=24 orders=2 descending numerators=0 per direction");
+}
+#[test]
+fn retained_prime() {
+    at_2963();
+}
 fn main() {
+    at_2963();
     check();
     control();
 }
