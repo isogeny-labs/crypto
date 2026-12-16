@@ -943,6 +943,93 @@ fn frobenius_images() {
     }
 }
 
+// Start from arbitrary linear maps in the Eisenstein basis. Reconstruct
+// their sixfold multiples using only conjugation, traces and the two axes.
+#[test]
+fn elliptic_traces() {
+    for (n, root) in [(7_i64, 1), (19, 7)] {
+        let red = |x: Vec4| x.map(|v| v.rem_euclid(n));
+        let prod = |[a, b, c, d]: Vec4, [e, f, g, h]: Vec4| {
+            red([a * e + b * g, a * f + b * h, c * e + d * g, c * f + d * h])
+        };
+        let id = [1, 0, 0, 1];
+        let bar = [1, -1, 0, -1];
+        let tau = [1, -2, 2, -1];
+        for k in [root, -root] {
+            let pi = times4(k, bar);
+            assert_eq!(prod(pi, pi), red(times4(-FIELD, id)));
+            let lin = |i, j| red(add(times4(i, id), times4(j, pi)));
+            let trace = |v: Vec4| (v[0] + v[3]) % n;
+            let coords = |v: Vec4| {
+                assert_eq!(prod(pi, v), prod(v, pi));
+                let i = trace(v) * ((n + 1) / 2) % n;
+                let s = trace(prod(pi, v));
+                let j = (0..n)
+                    .find(|&j| (-2 * FIELD * j).rem_euclid(n) == s)
+                    .unwrap();
+                assert_eq!(lin(i, j), v);
+                (i, j)
+            };
+            let mut fixed = 0;
+            for r in 0..n.pow(4) {
+                let u = [r % n, r / n % n, r / n / n % n, r / n / n / n];
+                let twist = prod(bar, prod(u, bar));
+                assert_eq!(prod(twist, pi), prod(pi, u));
+                if u == twist {
+                    fixed += 1;
+                }
+                let (i, j) = coords(red(add(u, twist)));
+                let (l, m) = coords(prod(tau, add(u, times4(-1, twist))));
+                let rebuilt = red(add(lin(3 * i, 3 * j), prod(tau, lin(-l, -m))));
+                assert_eq!(rebuilt, red(times4(6, u)));
+            }
+            assert_eq!(fixed, n * n);
+        }
+    }
+}
+
+// At a finite level the projection onto an image may miss a translate.
+// Compare the actual labels, then lift one level in each direction.
+#[test]
+fn level_translates() {
+    for k in [2, 3] {
+        let n = 6 * k;
+        for [a, b] in [[k, 1], [1, k]] {
+            let f = |[x, y]: [i64; 2]| [(a * x) % n, (b * y) % n];
+            let g = |[x, y]: [i64; 2]| [(b * x) % n, (a * y) % n];
+            let points: Vec<_> = (0..n * n).map(|i| [i % n, i / n]).collect();
+            let image: BTreeSet<_> = points.iter().copied().map(f).collect();
+            let labels: BTreeSet<_> = points.iter().copied().filter(|&x| f(x) == [0, 0]).collect();
+            assert_eq!(labels.len(), k as usize);
+            assert!(labels.iter().all(|x| x.iter().all(|v| v * k % n == 0)));
+            let mut grid = BTreeSet::new();
+            for &[x, y] in &points {
+                let z = [x, y];
+                let [u, v] = f(z);
+                assert_eq!(g(f(z)), [k * x % n, k * y % n]);
+                assert_eq!(f(g(z)), g(f(z)));
+                let label = [x - u / a, y - v / b];
+                assert!(labels.contains(&label));
+                for i in 0..k {
+                    let shift = if a == k { [i, 0] } else { [0, i] };
+                    assert!(grid.insert(([(u + shift[0]) % n, (v + shift[1]) % n], label)));
+                }
+                // Embed z into k*n torsion and check a preimage there.
+                let lift = [b * x, a * y];
+                assert_eq!(
+                    [a * lift[0] % (k * n), b * lift[1] % (k * n)],
+                    [k * x, k * y]
+                );
+            }
+            assert_eq!(grid.len(), points.len() * labels.len());
+            assert_eq!(image.len() * labels.len(), points.len());
+            let missed = if a == k { [1, 0] } else { [0, 1] };
+            assert!(!image.contains(&missed));
+            assert!(!points.iter().any(|p| p.map(|v| k * v % n) == missed));
+        }
+    }
+}
+
 // Synthetic geometric torsion in the basis 1, alpha with alpha²+alpha+1=0.
 // Frobenius is -7 times conjugation. No diagonalization is used to evaluate it.
 #[test]
@@ -1150,6 +1237,27 @@ fn sixfold_descent() {
             (a * x[i] + b * tau(x)[i] + c * pi(x)[i] + d * tau(pi(x))[i]).rem_euclid(54)
         })
     };
+    // Test all residues using the original Eisenstein basis. The
+    // three-torsion alone misses a nondivisible numerator.
+    let kills = |q, n| {
+        [[1, 0], [0, 1]]
+            .iter()
+            .all(|&x| raw(q, x).iter().all(|v| v % n == 0))
+    };
+    let mut zeros = BTreeSet::new();
+    for k in 0..9i64.pow(4) {
+        let q = [k % 9, k / 9 % 9, k / 81 % 9, k / 729];
+        if kills(q, 9) {
+            assert!(q.iter().all(|x| x % 3 == 0));
+            zeros.insert(q);
+        }
+    }
+    assert_eq!(
+        zeros,
+        BTreeSet::from([[0, 0, 0, 0], [0, 3, 0, 3], [0, 6, 0, 6]])
+    );
+    assert!(kills([0, 1, 0, 1], 3));
+    assert!(!kills([0, 1, 0, 1], 9));
     let index = |[a, b]: Pt| (a.rem_euclid(9) + 9 * b.rem_euclid(9)) as usize;
     let ninth: Vec<_> = (0..81).map(|k| [k % 9, k / 9]).collect();
     let chart3 = |[i, j]: Pt| [(3 * (i + j)) % 9, (6 * i) % 9];

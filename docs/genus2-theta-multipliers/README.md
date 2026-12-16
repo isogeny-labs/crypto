@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Division by six](Sixth.lean) · [Ambient map](Ambient.lean) · [Rationality](Rationality.lean) · [Pullback](Pullback.lean) · [Return map](Clearing.lean) · [Sections](Sections.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Elliptic centralizer](Central.lean) · [Torsion counts](Torsion.lean) · [Constructing the restriction](Restriction.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Division by six](Sixth.lean) · [Ambient map](Ambient.lean) · [Rationality](Rationality.lean) · [Pullback](Pullback.lean) · [Return map](Clearing.lean) · [Sections](Sections.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -300,7 +300,15 @@ In [Descent.lean](Descent.lean), **Models.descend** applies the two section argu
 
 ### Interpreting the restriction law
 
-[Intersection.lean](Intersection.lean) and [Minimum.lean](Minimum.lean) derive the four tests in **Restriction**. The input **Restricts** requires surjectivity for a positive similitude and a geometric presentation of each map oriented from split to exchanged. This presentation uses the actual morphism in the forward direction and its adjoint in the reverse direction. It is independent of the multiplier.
+[Intersection.lean](Intersection.lean) and [Minimum.lean](Minimum.lean) derive the four tests in **Restriction**. The input **Restricts** describes the fixed pair of objects, including their elliptic trace and conjugation laws. [Restriction.lean](Restriction.lean) constructs a presentation for each competing map. It uses the actual morphism in the forward direction and its adjoint in the reverse direction.
+
+**Reversing a similitude.** Suppose $GF=[k]$ with $k>0$ on the source $X$. Then $\ker F\subset X[k]$. In [Torsion.lean](Torsion.lean) the target $Y$ is divisible and torsion, and $X[N],Y[N]$ have equal finite cardinalities at every positive level, including levels divisible by the characteristic. These are assumptions on the two groups of geometric points. There is no formula $N^8$ imposed at the characteristic.
+
+Set $m=\#X[k]$. If $y$ is missed, choose $z$ so that $y$ is a multiple of each $iz$ for $1\le i\le m$. **Levels.common** constructs such a lift by successive divisions. Pick $N$ killing $z$. For $0\le i\le m$ the sets $F(X[N])+iz$ are disjoint, since a collision would put a positive multiple $(j-i)z$ and hence $y$ in the image. Choose one representative $r(u)$ of each nonempty fiber of $F$. The map
+```math
+(i,x)\longmapsto (F(x)+iz,\ x-r(F(x)))\quad\text{in }Y[N]\times X[k]
+```
+is injective. **Levels.gridBound** gives $(m+1)\#X[N]\le m\#Y[N]$, impossible since zero belongs to $X[N]$. This proves **Levels.onto**. On $F(x)$, the reverse composite is $F(kx)=kF(x)$. Commutation of $F$ with Frobenius also gives $G\Phi_YF(x)=k\Phi_X(x)=\Phi_XGF(x)$. In **reverseMap** these equalities now hold on the entire target.
 
 **Explicit product lifts.** The target cover also has the quotient trace $jv=1+r$ for reflection $r$. Define
 ```math
@@ -309,7 +317,7 @@ Q=\operatorname{diag}(1,\operatorname{adj}(B))\Theta^\dagger,\qquad
 ```
 In [Diagram.lean](Diagram.lean), **backTheta** gives $Q\Theta=[3]$ by the product polarization. For **thetaBack**, write $N=1+d+d^2$ for the deck trace. The ordinary term of $\Theta Q$ is $N$. Expanding the other terms with $jv=1+r$ and $rd=d^2r$ gives $4+d+d^2+2Nr$. Since $Nr=iur=-iu=-N$, the sum is $[3]$ on the full Jacobian.
 
-**productLift** uses this identity on the target. Given a source product point $x$, choose a third $y$ of it componentwise. The point $Q'F\Theta y$ maps to $F\Theta x$ under $\Theta'$. This supplies every lift used below. The argument needs no surjectivity assumption on the target product map. The separate hypothesis on positive competing similitudes still enters the reverse direction.
+**productLift** uses this identity on the target. Given a source product point $x$, choose a third $y$ of it componentwise. The point $Q'F\Theta y$ maps to $F\Theta x$ under $\Theta'$. This supplies every lift used below. The argument needs no surjectivity assumption on the target product map.
 
 **Splitting the map.** Write $I$ for the ordinary pullback and $J$ for the Prym inclusion. Denote field Frobenius by $\Phi$ to distinguish it from the competing map $F$. In [Separation.lean](Separation.lean) use the integral polynomials
 ```math
@@ -331,6 +339,14 @@ Normalize the three-torsion chart so that $\tau$ carries the minus generator to 
 ```math
 \pi(i,j)=(7i,-7j),\qquad \tau(i,j)=(j,-3i).
 ```
+
+**The elliptic centralizer.** [Central.lean](Central.lean) assumes the trace identity $u+u^\dagger=[t]$ with integral $t$ for geometric elliptic endomorphisms and closure under the twist $r\pi=\pi u$. Let $u$ commute with $\pi$ and put $w=u-u^\dagger$. Taking the trace of $\pi u$ gives $w\pi=[n]$. Since $w^\dagger=-w$, the trace law for $w^2$ gives $2w^2=[m]$. Evaluate this on $\pi^2x$ and use $w\pi=[n]$ twice. **skewDivides** gets $2n^2+pm=0$ by scalar faithfulness. Here $2\cdot819304752=p+1$, so $p$ divides $n^2$. In the given field of characteristic $p$, the image of $n$ vanishes. Thus $p$ divides $n$.
+
+Surjectivity of $\pi$ gives $w=-(n/p)\pi$. Therefore $2u=t-(n/p)\pi$. Evaluation at $R$ forces both coefficients even by **pairTwo**. Taking a half of each argument proves **centralizer**, giving $u\in\mathbb Z[\pi]$. For arbitrary $u$, its twist satisfies $\pi r=u\pi$ by $\pi^2=-p$ and surjectivity. Both $X=u+r$ and $Y=\tau(u-r)$ commute with $\pi$. **coordinates** uses $6u=3X-\tau Y$. The choice of sign for $Y$ here is opposite to the convention in the column discussion.
+
+**Constructing a competitor matrix.** On each source axis, apply the two target projections and the inverse elliptic identification. For a restriction column $(u,v)$ this gives $2u-v,2v-u$ in common coordinates. Both have adjoints by composition. The two rows of the adjugate give $3u,3v$. Applying **coordinates** to each yields an integral numerator for eighteen times the original entry.
+
+For $18u=q$ the numerator kills $D[9]$. Testing the two basis vectors gives $a\pm7c=0$, $b-7w=0$ and $3(b+7w)=0$ modulo nine. **Pair.thirdCoefficients** deduces that all four coefficients are divisible by three. Write $q=3q'$. Evaluating $q'$ at $x=3y$ gives $q'(x)=q(y)=18u(y)=6u(x)$. This use of a third avoids cancellation on a group with three-torsion. **SixOrder.matrix** reassembles the four entries and **Comparison.present** identifies the map and dual used throughout.
 
 **Alignment.entry** uses an additive injection identifying the elliptic factors on their three-torsion charts. It transports both bases and derives the entry tables from $f(6x)$ on geometric points. For competitors **Geometry.left** and **Geometry.right** specialize the sixfold equality to the two axes of the Prym square. **Geometry.transport** then obtains the entries of the induced restriction using the same identification as the adjoint calculation.
 
@@ -362,7 +378,7 @@ At $h=3$, $t=-2$ the characteristic is 23 and the multiplier is 18. **rejected23
 
 ### Remaining geometric inputs
 
-The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The integral generator of the maximal order on the ordinary surface and its relation to Frobenius remain inputs. The point-group laws used here include push-pull, naturality of deck translations and pullbacks, torsion and quotient charts, the two quotient traces, the Frobenius identities and divisibility on geometric points. The divisor presentation requires the cyclic action on functions, algebraically closed constants of characteristic different from three, degree and principal divisor rules, and compatibility of the two Picard groups with pullback. The minimum no longer assumes invariant-class descent, the dual kernel count or vanishing of the mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, sixfold quaternion representations for competitors, the two generator actions and the identification of the elliptic factors, the isogeny properties, and the geometric and base section models. The latter require local frames for multiplication by 18, independence on fibers, the spanning and Frobenius laws on sections, and agreement between regular additive maps and the adjoint relation. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
+The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The integral generator of the maximal order on the ordinary surface and its relation to Frobenius remain inputs. The point-group laws used here include push-pull, naturality of deck translations and pullbacks, torsion and quotient charts, the two quotient traces, the Frobenius identities and divisibility on geometric points. The divisor presentation requires the cyclic action on functions, algebraically closed constants of characteristic different from three, degree and principal divisor rules, and compatibility of the two Picard groups with pullback. The minimum no longer assumes invariant-class descent, the dual kernel count or vanishing of the mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, the field characteristic, elliptic trace and twist laws, the two generator actions and the identification of the elliptic factors, equal finite torsion counts at all levels, torsion and division on the target, agreement of adjunction after reversing the objects, and the geometric and base section models. The latter require local frames for multiplication by 18, independence on fibers, the spanning and Frobenius laws on sections, and agreement between regular additive maps and the adjoint relation. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
 
 ## Proof map and scope
 
@@ -411,6 +427,9 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Splitting on geometric points | ThetaIntersection.Separated.naturalOrd, naturalPrym, pairOnto, ordinaryImage, prymImage, restrictAdd, split | Diagram.includeInjective, Classical.choose_spec, rationality, source Frobenius surjectivity, productLift and thirds. |
 | One finite quotient | ThetaFinite.linear, killsGraph, independent, onGraph, frobLinear, frobClass, commutes, escapes, noThird | ThetaTwist.blockF, ThetaWitness.frobW and distributivity in Fin 9. |
 | Elliptic bases | ThetaIntersection.RotationData.square, anti, pairTwo, eigenLift, Pair.kerNine, piLine, tauLine | Cyclotomic relation, Frobenius, normalization, a nonfixed two-torsion point and thirds. |
+| Centralizer and denominator | ThetaIntersection.noSquare, EllipticLaws.skewDivides, centralizer, coordinates | Lean.Grind.IsCharP.intCast_eq_zero_iff, Ring.intCast_mul, scalarZero, pairTwo, halves, Frobenius and elliptic trace. |
+| Recovering both columns | ThetaIntersection.Pair.thirdCoefficients, Alignment.reduceEighteen, Polar.projections, SixOrder.coordinate, axis, matrix, Comparison.present | Pair.valueNine and kerNine, prymForm, Adjoints.comp and sum, Separated.restrictAdd and expand. |
+| Surjectivity on geometric points | ThetaIntersection.Levels.common, lengthGrid, gridBound, onto | List.pairwise_flatMap, pairwise_lt_range, Nodup.length_le_of_subset and the finite torsion counts. |
 | Quaternion coordinates | ThetaIntersection.Pair.valueNine, Alignment.entry, Geometry.left, right, transport | IntModule, the two axes of the integral action and the additive identification of elliptic factors. |
 | Integral entries and their actions | ThetaIntersection.lattice, difference, liftValue, matrixLattice | Int residues in the two and nine charts. The opening of onLift in liftValue interprets both division flags and output coordinates. |
 | Intersection on competitors | ThetaIntersection.everyAnti, opposite, preserves | graphCoordinates and target support give the plane condition. Uses the actual restriction columns. |
@@ -418,9 +437,9 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Frobenius and adjunction | ThetaIntersection.inclusion, twisted, rowExchange, prymMultiplier, weightedGram | Function.Injective and Diagram.projectScale. Uses the derived integral matrix action and the full multiplier identity. |
 | Dropping the intersection | ThetaMinimum.omittedIntersection, rejected23 and ThetaWitness.negScalar | Integer equations, the quaternion product mmAt at 23, and kernel reduction over Fin 3. |
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
-| Full minimum | ThetaMinimum.fromPresentation, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
+| Full minimum | ThetaMinimum.fromPresentation, reverseMap, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 814 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 850 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
@@ -432,7 +451,11 @@ The **cyclic_descent** test works in $\mathbb F_7[T]/(T^3-2)$ for both Galois ge
 
 The **frobenius_images** test uses the finite quotient above. It checks both polynomial actions on all 6,561 inputs of each factor separately and on 6,561 paired inputs. The two polynomial images have sizes 27 and 81 with nine common classes. It also checks the finite counterexample for all four sign pairs.
 
-The **sixfold_descent** test evaluates the eight integral numerators on all 2,916 vectors of the synthetic Eisenstein module modulo 54, with $\pi$ equal to $-25$ times conjugation. Its square is $-p$ modulo 54. Each table has 81 outputs with 36 agreeing preimages per input. The test checks additivity, agreement with **act** on three-torsion and Frobenius exchange on all 6,561 pairs in both directions. Adding the identity to a numerator breaks the zero fiber. Omitting the exchange fails in both directions.
+The **elliptic_traces** test starts with every two by two matrix over the fields of orders 7 and 19, for both signs of Frobenius in the Eisenstein basis. It reconstructs the sixfold multiple from the traces of both commuting parts and their products with Frobenius. The centralizers have 49 and 361 elements respectively. These small fields test the matrix identities. The characteristic argument is in Lean.
+
+The **level_translates** test exchanges the diagonal weights $1,k$ for $k=2,3$ at level $N=6k$. It checks the labels and all $k$ disjoint translates. A target generator is missed at that level and has no $k$-division there. All points have preimages after embedding into level $kN$.
+
+The **sixfold_descent** test also enumerates all 6,561 residues of a numerator modulo nine. Exactly $(0,0,0,0),(0,3,0,3),(0,6,0,6)$ annihilate the module. The numerator $(0,1,0,1)$ kills the three-torsion but fails at nine. The test evaluates the eight integral numerators on all 2,916 vectors of the synthetic Eisenstein module modulo 54, with $\pi$ equal to $-25$ times conjugation. Its square is $-p$ modulo 54. Each table has 81 outputs with 36 agreeing preimages per input. The test checks additivity, agreement with **act** on three-torsion and Frobenius exchange on all 6,561 pairs in both directions. Adding the identity to a numerator breaks the zero fiber. Omitting the exchange fails in both directions.
 
 The **adjoint_forms** test uses finite alternating forms modulo five and nine. The ordinary form is the coefficient of $S\theta$ in $\overline{x}y$ in the regular order. On the Prym square it uses the sum of two determinants and applies $B$ to the second argument for the pullback. Frobenius is $u$ times conjugation in the Eisenstein coordinates, with $u=3+\alpha$ modulo five and $u=-7$ modulo nine. Both norms equal $-p$ at their respective levels. It compares every vector with each basis vector, for both directions and ordinary signs. Both levels reject the ordinary transpose in place of conjugate transpose. These are checks in finite modules.
 

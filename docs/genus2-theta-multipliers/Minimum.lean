@@ -1,4 +1,5 @@
-import Descent
+import Restriction
+import Torsion
 import Endpoint
 
 /-! From an arbitrary integral Prym matrix to minimality of the witness. -/
@@ -146,15 +147,34 @@ theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
   exact ⟨m,ThetaIntersection.matrixLattice g.transport,ThetaIntersection.rowExchange g hs ht,
     ThetaIntersection.weightedGram g hk scale,ThetaIntersection.preserves g.transport (by rw [hs]; decide)⟩
 
-/-- Interpret full morphisms on geometric points using the two principal
-    polarizations. Every forward map, including a reverse map's adjoint,
-    has the geometric presentation above. Only positive similitudes
-    are required to be surjective. -/
+/-- The comparison data belong to the fixed pair of objects. In reverse
+    order the two adjunction relations agree after relabelling. -/
 structure Restricts {dir : Fin 3} {P : Type} (h : Covers dir P) where
-  onto : ∀ f k, 0 < k → h.pullTarget f = h.scaleP k h.lambda →
-    ∀ y, ∃ x, f.point x = y
-  direct : dir = 1 → ∀ f : Hom h.models, Presented h.leftKer h.rightKer (f.point) (f.dual)
-  reverse : dir = 2 → ∀ f : Hom h.models, Presented h.rightKer h.leftKer (f.dual) (f.point)
+  characteristic : Lean.Grind.IsCharP h.models.k p.toNat
+  direct : dir = 1 → ThetaIntersection.Comparison h.polar.ell
+  reverse : dir = 2 →
+    ThetaIntersection.Levels h.leftKer.geom.Z h.rightKer.geom.Z ∧
+    ∃ c : ThetaIntersection.Alignment h.rightKer h.leftKer, ∃ a : ThetaIntersection.Polar c,
+      Nonempty (ThetaIntersection.Comparison a) ∧
+      ∀ {F G}, h.polar.ell.law.rel .W .Z F G → a.law.rel .Z .W F G
+
+theorem reverseMap {dir : Fin 3} {P : Type} {h : Covers dir P}
+    (counts : ThetaIntersection.Levels h.leftKer.geom.Z h.rightKer.geom.Z)
+    {k : Int} (pos : 0 < k) (f : Hom h.models)
+    (scale : ∀ z, f.dual (f.point z) = k • z) :
+    (∀ z, f.point (f.dual z) = k • z) ∧
+    (∀ z, h.leftKer.ar.F (f.dual z) = f.dual (h.rightKer.ar.F z)) := by
+  have ker (x) (zero : f.point x = 0) : k • x = 0 := by
+    rw [← scale,zero,ThetaCover.Diagram.mapZero
+      (h.polar.ell.law.additive (h.polar.ell.law.swap f.adjoint))]
+  have onto := counts.onto f.add pos ker
+  constructor
+  · intro z
+    obtain ⟨x,rfl⟩ := onto z
+    rw [scale,mapCoeff f.add]
+  · intro z
+    obtain ⟨x,rfl⟩ := onto z
+    rw [f.equiv,scale,scale,mapCoeff h.leftKer.ar.fAdd]
 
 /-- Extract the restriction from the very same competing map. In the
     reverse direction, transport the full equation by surjectivity. -/
@@ -165,13 +185,15 @@ theorem competing {dir : Fin 3} {P : Type} {h : Covers dir P}
   have scale : ∀ z, f.dual (f.point z) = k • z := by
     intro z
     rw [← h.pull,eq,h.principal]
+  letI := r.characteristic
   have cases3 : dir = 1 ∨ dir = 2 := by omega
   rcases cases3 with a | b
-  · exact fromPresentation a (by rw [a]; decide) pos (r.direct a f) scale
-  · apply fromPresentation (by rw [b]; decide) b pos (r.reverse b f)
-    intro z
-    obtain ⟨x,rfl⟩ := r.onto f k pos eq z
-    rw [scale,mapCoeff f.add]
+  · exact fromPresentation a (by rw [a]; decide) pos
+      ((r.direct a).present h.models.k f.adjoint f.equiv) scale
+  · obtain ⟨counts,c,pol,⟨data⟩,agree⟩ := r.reverse b
+    obtain ⟨dualScale,rat⟩ := reverseMap (h:=h) counts pos f scale
+    have adj := agree (h.polar.ell.law.swap f.adjoint)
+    exact fromPresentation (by rw [b]; decide) b pos (data.present h.models.k adj rat) dualScale
 
 /-- For either direction, a map at the indicated multiplier and the
     lower bound for every competing positive multiplier. -/
@@ -208,6 +230,7 @@ theorem matrixMinimum :
 #print axioms rejected23
 #print axioms restrictionBound
 #print axioms fromPresentation
+#print axioms reverseMap
 #print axioms competing
 #print axioms minimum
 #print axioms witnessRestriction
