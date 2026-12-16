@@ -1,0 +1,8 @@
+n=12 singular=1248/1728 singular_weight=0/245185118208 t=11520 initial=1344 enlarged=1728 wall_shifts=46656/46656
+n=12 singular=1248/1728 singular_weight=0/245185118208 t=46080 initial=1728 enlarged=1728 wall_shifts=46656/46656
+n=16 singular=2416/4096 singular_weight=0/97271301537792 t=11520 initial=2512 enlarged=4096 wall_shifts=110592/110592
+n=16 singular=2416/4096 singular_weight=0/97271301537792 t=46080 initial=2608 enlarged=4096 wall_shifts=110592/110592
+n=24 singular=5904/13824 singular_weight=0/465256197461901312 t=11520 initial=6000 enlarged=13344 wall_shifts=360288/360288
+n=24 singular=5904/13824 singular_weight=0/465256197461901312 t=46080 initial=6096 enlarged=13344 wall_shifts=360288/360288
+wide=192 t=195689447424000 retained=6924 shifts=865500 away=99348 crossing=12432
+lists=481 centered_zero=8 weight=3001 first=61640 same=1547272 distinct=614488 centered=1367584

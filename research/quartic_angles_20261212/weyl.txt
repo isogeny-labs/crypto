@@ -1,0 +1,15 @@
+alternant=48 wall_terms=759 constant=48 missing_root_rejected=true
+n=2 width=2 integral=6 second=4/6 fejer_fails=false
+width=2 weights=10 nonzero=10 mean=30 norm2=4719 absolute_dimension_sum=4096 identity=4096
+n=3 width=4 integral=19 second=6/19 fejer_fails=true
+width=4 weights=35 nonzero=34 mean=36 norm2=62705 absolute_dimension_sum=531889 identity=531441
+n=4 width=6 integral=44 second=8/44 fejer_fails=true
+width=6 weights=84 nonzero=80 mean=204 norm2=1507395 absolute_dimension_sum=18417916 identity=16777216
+n=5 width=8 integral=85 second=10/85 fejer_fails=true
+width=8 weights=165 nonzero=145 mean=180 norm2=8645125 absolute_dimension_sum=300538081 identity=244140625
+n=6 width=10 integral=146 second=12/146 fejer_fails=true
+width=10 weights=286 nonzero=228 mean=324 norm2=32132295 absolute_dimension_sum=3019546252 identity=2176782336
+n=8 width=14 integral=344 second=16/344 fejer_fails=true
+n=16 width=30 integral=2736 second=32/2736 fejer_fails=true
+n=32 width=62 integral=21856 second=64/21856 fejer_fails=true
+n=64 width=126 integral=174784 second=128/174784 fejer_fails=true
