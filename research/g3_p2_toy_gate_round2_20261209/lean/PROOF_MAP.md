@@ -87,3 +87,36 @@ field interface with an evaluation-specialization law, and the
 discriminant/ramification-divisor machinery for the covers themselves (the
 same geometric gap as `Bigonal`). No `sorry`, custom axiom, `native_decide`,
 or kernel bypass is used.
+
+## C' section-invariant quartic (T-167, 2026-12-16) — formalization status
+
+The C' equation confirmed by `262a205edb` (`cprime_section_invariant_recon`:
+the committed quartic IS the section-invariant quartic of the section
+discriminants D_i on every split fibre, all 6 candidates) has its algebraic
+core formalized in `CprimeQuartic.lean`:
+
+| Mathematical statement | Lean declaration | Exact scope / verification |
+| --- | --- | --- |
+| For lifts `v_i^2 = delta_i`, the product of `(Z - e_2)` over the four even-sign section classes `secA..secD` equals `Z^4 - 2*sigma_2*Z^2 - 8*sigma_3*Z + (sigma_2^2 - 4*sigma_1*sigma_3)` with `sigma_i = e_i(delta)`. | `G3P2Round2.CprimeQuartic.cprime_quartic_section_invariant` (auxiliary: `secA_add_secB`, `secC_add_secD`, `secA_mul_secB`, `secC_mul_secD`) | Generic `CommRing` — a pure ring identity, no geometry. PASS: `lake build CprimeQuartic` and repository proof gate (15 theorems, 0 trusted); axioms `propext`, `Quot.sound` only [pcc:unverified]. |
+
+lean-instance-gate: the skill is not installed in this runtime (as for
+`Bigonal`/`GenusPuzzle`); the proof is `ring` normalization plus rewriting
+with the `v_i^2 = delta_i` hypotheses — the same `CommRing` structure the
+existing Bigonal identities use — so the manual structure check applies
+unchanged.
+
+Receipt: `lake build CprimeQuartic` PASS under toolchain
+`leanprover/lean4:v4.35.0` with Mathlib `cfc55fc58714a59dc06e6e79edc6d1d95140d3c2`;
+`#print axioms` reports `propext` and `Quot.sound` only;
+`tools/lean/proof-gate.sh research/g3_p2_toy_gate_round2_20261209/lean`
+PASS, 15 theorems, 0 trusted [pcc:unverified].
+
+Not formalized (native checks / open, [pcc:unverified]):
+- which discriminants are the section discriminants over the DL g'nu' :
+  nu T' -> P^1 fibres (the fibre construction is the active increment;
+  the ruling-pencil fibre is refuted, `097f35fcf6`);
+- the step "the sections of nu pi' over a fibre are the even-sign lifts of
+  the square roots of the D_i" (needs the normalization/cover interface);
+- the genus 3 + 12-ramification corollary for the constructed C' (needs the
+  ramification-divisor machinery recorded above).
+No `sorry`, custom axiom, `native_decide`, or kernel bypass is used.

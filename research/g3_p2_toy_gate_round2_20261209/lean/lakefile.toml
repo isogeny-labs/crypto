@@ -1,6 +1,6 @@
 name = "g3_p2_round2_bigonal"
 version = "0.1.0"
-defaultTargets = ["Bigonal", "GenusPuzzle"]
+defaultTargets = ["Bigonal", "GenusPuzzle", "CprimeQuartic"]
 
 [[require]]
 name = "mathlib"
@@ -12,3 +12,6 @@ name = "Bigonal"
 
 [[lean_lib]]
 name = "GenusPuzzle"
+
+[[lean_lib]]
+name = "CprimeQuartic"
