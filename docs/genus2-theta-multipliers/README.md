@@ -127,7 +127,7 @@ Rotate so the first $y$ has magnitude two. Its $w$ is zero and $3\mid z$ forces 
 (-2i,-2j,0,0),\quad(i,j,z,w),\quad(i,j,-z,-w),
 \qquad i,j,w\in\{-1,1\},\quad z^2=2p+3,\quad z\equiv w\pmod3 .
 ```
-The converse checks the full Hermitian equation including its imaginary part. Cyclic permutation preserves the pair conditions. At a prime in this class each square root determines one $w$, giving 24 ordered pairs if the square exists.
+The converse checks the full Hermitian equation including its imaginary part. Cyclic permutation preserves the pair conditions. If the square exists and $p\equiv2\bmod3$, choose its root $r\equiv1\bmod3$. Then $z=wr$. There are 24 ordered pairs. The [Lean enumeration](Endpoint.lean) indexes three cyclic positions and the three signs $i,j,w$ by **Fin 24**. To recover the position, look for the column with zero $w$ in the ordered pair. If neither entry has zero $w$, the omitted column has it. The inverse reads the three signs from a side column, reversing the last sign when the pair starts with the third column. **twentyFour** proves injectivity and both directions of membership for every such $p\ge11$. This counts solutions of **Pair** before imposing the ordinary map or choosing a graph.
 
 For the plus line, lift to the two Frobenius eigenlines on $D[9]$, using a generator $t_-$ and $t_+=\tau t_-$. Since $\tau t_+=-3t_-$, the minus coordinate of $u t_+$ modulo three is $-(z+w)/2=z+w$. Thus the action of the difference of consecutive entries is measured by **onPlus** in the Lean file. All three differences are nonzero.
 
@@ -202,7 +202,8 @@ The five modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std on
 | Sign and graph compatibility | ThetaWitness.matchGraphs, commonSign, graphImage | Every nonzero sign choice, with commonSign conditional on the extra opposite-product relation. The proof of existence does not require commonSign. |
 | Induced map on quotients | ThetaWitness.descent | Quotient.lift with explicit assumptions identifying source differences, the two block actions and target differences. This constructs the quotient function. Descent as an algebraic homomorphism uses the geometric quotient theorem. |
 | Uniform lower bound | ThetaEndpoint.lowerBound, detImpossible | Int.sq_nonneg, ordered multiplication, determinant descent. Positive odd $p$, positive multiplier, the two norms and congruences, alternating and real pairings, shared $y$ residue. No assumption on the ordinary order. |
-| Classification and converse | ThetaEndpoint.small, window, realImpossible, realBox, twoHeavy, extreme, head, rotate, normalize, classify, append, converse, turn | Integer ring and residue calculations. The converse checks Pair. The count of 24 follows by counting the written sign choices and is independently tested. |
+| Classification and converse | ThetaEndpoint.small, window, realImpossible, realBox, twoHeavy, extreme, head, rotate, normalize, classify, append, converse, turn | Integer ring and residue calculations. The converse checks Pair. |
+| Exact count of ordered pairs | ThetaEndpoint.pairAtInjective, twentyFour | Fin 24, Int.mul_eq_zero and the classification in both directions. Assumes $p\ge11$, $p\equiv2\bmod3$ and an integer square root. |
 | Action at equality | ThetaEndpoint.action, endpoint | Nonzero plus-line residue for all permissible triples, with the torsion interpretation as above. |
 | Restriction on arbitrary ordinary orders | ThetaOrder.parity, completeSquare, imaginary, conductorBound, minimalOrder | Fin 4, Int.add_emod, Int.mul_emod and ordered multiplication. Conditional on Numerator. |
 | Obstruction at 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. Uses Numerator and the odd-power field equation. |
@@ -213,7 +214,7 @@ The five modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std on
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 155 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 158 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 

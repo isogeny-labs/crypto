@@ -416,6 +416,136 @@ theorem lowerBound (hp : 0 < p) (odd : p%2=1) (pos : 0 < k)
       _ = _ := by rw [n,m,dot]; grind
   · omega
 
+
+/-! Enumerate the ordered pairs, including all rotations. Choose the
+    square root r with residue 1, so the w sign determines z. -/
+private abbrev Pattern := Int × Int × Int × Fin 3
+private def bitSign (n : Nat) : Int := if n%2 = 0 then -1 else 1
+private def pattern (n : Fin 24) : Pattern :=
+  (bitSign n.val,bitSign (n.val/2),bitSign (n.val/4),⟨n.val/8,by omega⟩)
+
+private def number (v : Pattern) : Fin 24 :=
+  ⟨(if v.1 = 1 then 1 else 0) + (if v.2.1 = 1 then 2 else 0) +
+    (if v.2.2.1 = 1 then 4 else 0) + 8*v.2.2.2.val, by split <;> split <;> split <;> omega⟩
+
+private theorem numberPattern : ∀ n, number (pattern n) = n := by decide +kernel
+
+private theorem patternNumber {x y w : Int} (hx : x = -1 ∨ x = 1)
+    (hy : y = -1 ∨ y = 1) (hw : w = -1 ∨ w = 1) (t : Fin 3) :
+    pattern (number (x,y,w,t)) = (x,y,w,t) := by
+  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
+    rcases hw with rfl | rfl <;> revert t <;> decide
+
+private def arrange (r : Int) : Pattern → Col × Col
+  | (x,y,w,t) =>
+    let z := if w = 1 then r else -r
+    let a : Col := ⟨-2*x,-2*y,0,0⟩
+    let b : Col := ⟨x,y,z,w⟩
+    let c : Col := ⟨x,y,-z,-w⟩
+    if t = 0 then (a,b) else if t = 1 then (b,c) else (c,a)
+
+def pairAt (r : Int) (n : Fin 24) : Col × Col := arrange r (pattern n)
+
+private def readPattern (v : Col × Col) : Pattern :=
+  let (a,b) := v
+  if a.w = 0 then (b.x,b.y,b.w,0)
+  else if b.w = 0 then (a.x,a.y,-a.w,2)
+  else (a.x,a.y,a.w,1)
+
+private theorem recoverPattern (r x y w : Int) (hw : w = -1 ∨ w = 1) (t : Fin 3) :
+    readPattern (arrange r (x,y,w,t)) = (x,y,w,t) := by
+  have ht : t = 0 ∨ t = 1 ∨ t = 2 := by omega
+  rcases ht with rfl | rfl | rfl <;> rcases hw with rfl | rfl <;> rfl
+
+private theorem signs (n : Fin 24) :
+    let (x,y,w,_) := pattern n
+    (x = -1 ∨ x = 1) ∧ (y = -1 ∨ y = 1) ∧ (w = -1 ∨ w = 1) := by
+  revert n; decide +kernel
+
+theorem pairAtInjective (r : Int) : Function.Injective (pairAt r) := by
+  have inverse : ∀ n, number (readPattern (pairAt r n)) = n := by
+    intro n
+    have h := signs n
+    have e := numberPattern n
+    unfold pairAt
+    generalize pattern n = u at h e ⊢
+    obtain ⟨x,y,w,t⟩ := u
+    rwa [recoverPattern _ _ _ _ h.2.2]
+  intro i j e
+  exact (inverse i).symm.trans ((congrArg (fun v => number (readPattern v)) e).trans (inverse j))
+
+private theorem rotations (h : Normal p a b c) : Pair p a b ∧ Pair p b c ∧ Pair p c a := by
+  have ab := converse h
+  obtain ⟨_,_,_,_,_,rfl,rfl⟩ := h
+  have bc := turn (c:=⟨b.x,b.y,-b.z,-b.w⟩) ab (by simp only; omega)
+    (by simp only; omega) (by simp only; omega) (by simp only; omega)
+  exact ⟨ab,bc,turn bc (by simp only; omega) (by simp only; omega)
+    (by simp only; omega) (by simp only; omega)⟩
+
+private theorem validPattern {x y w r : Int} (hr : r^2 = 2*p+3) (res : r%3 = 1)
+    (hx : x = -1 ∨ x = 1) (hy : y = -1 ∨ y = 1) (hw : w = -1 ∨ w = 1) (t : Fin 3) :
+    let v := arrange r (x,y,w,t)
+    Pair p v.1 v.2 := by
+  let z := if w = 1 then r else -r
+  have hz : z^2 = 2*p+3 := by unfold z; split <;> grind
+  have m : (z-w)%3 = 0 := by unfold z; split <;> omega
+  have h : Normal p ⟨-2*x,-2*y,0,0⟩ ⟨x,y,z,w⟩ ⟨x,y,-z,-w⟩ :=
+    ⟨hx,hy,hw,hz,m,rfl,rfl⟩
+  have all := rotations h
+  have ht : t = 0 ∨ t = 1 ∨ t = 2 := by omega
+  rcases ht with rfl | rfl | rfl
+  · exact all.1
+  · exact all.2.1
+  · exact all.2.2
+
+private theorem coversNormal {r : Int} (hr : r^2 = 2*p+3) (res : r%3 = 1)
+    (h : Normal p a b c) :
+    (∃ n, pairAt r n = (a,b)) ∧ (∃ n, pairAt r n = (b,c)) ∧
+    (∃ n, pairAt r n = (c,a)) := by
+  obtain ⟨x,y,w,z,m,rfl,rfl⟩ := h
+  have root : (b.z-r)*(b.z+r) = 0 := by grind
+  have choice := Int.mul_eq_zero.mp root
+  have eq : (if b.w = 1 then r else -r) = b.z := by split <;> omega
+  have atPos (t : Fin 3) :
+      pairAt r (number (b.x,b.y,b.w,t)) = arrange r (b.x,b.y,b.w,t) := by
+    rw [pairAt,patternNumber x y w]
+  refine ⟨⟨_,(atPos 0).trans ?_⟩,⟨_,(atPos 1).trans ?_⟩,⟨_,(atPos 2).trans ?_⟩⟩
+  all_goals simp only [arrange,eq]; rfl
+
+theorem twentyFour (hp : 11 ≤ p) (mod3 : p%3 = 2) (sq : ∃ z : Int, z^2 = 2*p+3) :
+    ∃ f : Fin 24 → Col × Col, Function.Injective f ∧
+      ∀ a b, Pair p a b ↔ ∃ n, f n = (a,b) := by
+  obtain ⟨z,e⟩ := sq
+  have nz : z%3 ≠ 0 := by
+    intro zero
+    have g : z^2%3 = 0 := by
+      have eq : z^2 = z*z := by grind
+      rw [eq,Int.mul_emod,zero]; simp
+    omega
+  obtain ⟨r,hr,res⟩ : ∃ r : Int, r^2 = 2*p+3 ∧ r%3 = 1 := by
+    by_cases pos : z%3 = 1
+    · exact ⟨z,e,pos⟩
+    · exact ⟨-z,by grind,by omega⟩
+  refine ⟨pairAt r,pairAtInjective r,?_⟩
+  intro a b
+  constructor
+  · intro h
+    rcases classify hp (append h) with l | l | l
+    · exact (coversNormal hr res l).1
+    · exact (coversNormal hr res l).2.2
+    · exact (coversNormal hr res l).2.1
+  · rintro ⟨n,hn⟩
+    have v : Pair p (pairAt r n).1 (pairAt r n).2 := by
+      have hs := signs n
+      unfold pairAt
+      generalize pattern n = u at hs ⊢
+      obtain ⟨x,y,w,t⟩ := u
+      exact validPattern hr res hs.1 hs.2.1 hs.2.2 t
+    rw [hn] at v
+    exact v
+
+#print axioms pairAtInjective
+#print axioms twentyFour
 #print axioms lowerBound
 
 #print axioms rotate
