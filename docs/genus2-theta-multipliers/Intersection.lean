@@ -1,4 +1,4 @@
-import Elliptic
+import Quaternion
 namespace ThetaIntersection
 open ThetaWitness
 open Lean.Grind
@@ -195,35 +195,16 @@ theorem preserves (h : Transport s t m) (hd : d ≠ 0) (z : Plane) :
   refine ⟨(onLift (diffQ i j) z).2,?_⟩
   exact Prod.ext (Prod.ext flag rfl) (Prod.ext flag' coord)
 
-abbrev Points (s : DeckData d K) := s.geom.D × s.geom.D
-
-def weighted (v : Points s) : Points s :=
-  (v.1+v.1-v.2,v.2+v.2-v.1)
-
-/-- The integral quaternion matrices act on the geometric square D².
-    All products here are products of numerators, before division by six. -/
-structure Action (s : DeckData d K) where
-  act : Mat → Points s → Points s
-  faithful : Function.Injective act
-  compose : ∀ a b v, act (mm a b) v = act a (act b v)
-  scalar : ∀ n v, act (sym n 0) v = (n • v.1,n • v.2)
-  form : ∀ v, act (sym 2 (-1)) v = weighted (s:=s) v
-  swap : ∀ v, act (sym 0 1) v = (v.2,v.1)
-  galois : ∀ a v, s.ar.piPair (act a v) = act (conjugate a) (s.ar.piPair v)
-
 /-- Realization of the split-to-exchanged morphism, or of the adjoint
     of a reverse morphism. The adjoint square uses the projections from the two actual covers. -/
 structure Geometry (b : Separated s t) (m : Mat) where
-  alg : Action s
   align : Alignment s t
   equivariant : ∀ x, t.ar.pi (align.ident x) = align.ident (s.ar.pi x)
-  first : ∀ x, alg.act m (x,0) = (align.rot.value m.1 x,align.rot.value m.2.2.1 x)
-  second : ∀ x, alg.act m (0,x) = (align.rot.value m.2.1 x,align.rot.value m.2.2.2 x)
   C : Points s → Points s
   Cdual : Points s → Points s
   rows : ∀ v, (align.ident (C v).1,align.ident (C v).2) = b.restrict v
-  numer : ∀ v, alg.act m v = C (alg.act (sym 6 0) v)
-  adjNumer : ∀ v, alg.act (star m) v = alg.act (sym 6 0) (Cdual v)
+  multiple : ∀ v, align.rot.act m v = C (align.rot.act (sym 6 0) v)
+  adjMultiple : ∀ v, align.rot.act (star m) v = align.rot.act (sym 6 0) (Cdual v)
   dual : t.geom.Z → s.geom.Z
   adjoint : ∀ z (v : Points s), t.geom.projectP z = (align.ident v.1,align.ident v.2) → s.geom.projectP (dual z) = Cdual v
 
@@ -232,18 +213,25 @@ variable {k : Int} {b : Separated s t}
 namespace Geometry
 variable (g : Geometry b m)
 
+abbrev alg : Action s := g.align.rot.action b.src b.thirdD
+
+theorem numer (v : Points s) : g.alg.act m v = g.C (g.alg.act (sym 6 0) v) := g.multiple v
+
+theorem adjNumer (v : Points s) :
+    g.alg.act (star m) v = g.alg.act (sym 6 0) (g.Cdual v) := g.adjMultiple v
+
 theorem left (x : s.geom.D) :
     b.row11 ((6:Int) • x) = g.align.ident (g.align.rot.value m.1 x) ∧
     b.row21 ((6:Int) • x) = g.align.ident (g.align.rot.value m.2.2.1 x) := by
   have eq := g.rows (g.alg.act (sym 6 0) (x,0))
-  rw [← g.numer,g.first,g.alg.scalar,IntModule.zsmul_zero] at eq
+  rw [← g.numer,show g.alg.act m (x,0) = _ from g.align.rot.first m x,g.alg.scalar,IntModule.zsmul_zero] at eq
   exact ⟨congrArg Prod.fst eq.symm,congrArg Prod.snd eq.symm⟩
 
 theorem right (x : s.geom.D) :
     b.row12 ((6:Int) • x) = g.align.ident (g.align.rot.value m.2.1 x) ∧
     b.row22 ((6:Int) • x) = g.align.ident (g.align.rot.value m.2.2.2 x) := by
   have eq := g.rows (g.alg.act (sym 6 0) (0,x))
-  rw [← g.numer,g.second,g.alg.scalar,IntModule.zsmul_zero] at eq
+  rw [← g.numer,show g.alg.act m (0,x) = _ from g.align.rot.second m x,g.alg.scalar,IntModule.zsmul_zero] at eq
   exact ⟨congrArg Prod.fst eq.symm,congrArg Prod.snd eq.symm⟩
 
 noncomputable def pair : Pair g.align.rot :=
@@ -335,6 +323,8 @@ theorem weightedGram (g : Geometry b m) (hk : 0 < k)
 #print axioms matrixLattice
 #print axioms opposite
 #print axioms preserves
+#print axioms Geometry.numer
+#print axioms Geometry.adjNumer
 #print axioms Geometry.left
 #print axioms Geometry.right
 #print axioms Geometry.transport

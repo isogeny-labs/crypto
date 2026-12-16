@@ -952,6 +952,17 @@ fn elliptic_frames() {
         };
         let points: Vec<_> = (0..n * n).map(|i| [i % n, i / n]).collect();
         for &x in &points {
+            for &q in &entries {
+                assert_eq!(pi(eval(q, x)), eval(sigma(q), pi(x)));
+                let norm = mul(conj(q), q, FIELD);
+                assert!(norm[0] > 0);
+                assert_eq!(&norm[1..], &[0, 0, 0]);
+                for &r in &entries {
+                    assert_eq!(eval(mul(q, r, FIELD), x), eval(q, eval(r, x)));
+                }
+            }
+            // A nonzero integer can vanish at either finite level.
+            assert_eq!(eval([n, 0, 0, 0], x), [0, 0]);
             assert_eq!(plus(plus(alpha(alpha(x)), alpha(x)), x), [0, 0]);
             assert_eq!(pi(alpha(x)), alpha(alpha(pi(x))));
             assert_eq!(pi(pi(x)), scale(-FIELD, x));
