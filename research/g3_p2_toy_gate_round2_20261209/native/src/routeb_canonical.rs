@@ -1498,6 +1498,52 @@ mod tests {
         }
     }
 
+    /// Context rebuilt with the INTENDED alpha convention: e_alpha is taken
+    /// directly from the ACTUAL Weierstrass x-coordinates orbit[0], orbit[1],
+    /// orbit[2], orbit[4] (routeb.rs fx_construction_diagnostic's alpha =
+    /// [0,1,2,4]), bypassing the committed slots->sigma relabelling
+    /// (`slot_x(j) = orbit[sigma[j]]` lands on actual {0,1,2,6}, not in K).
+    /// alpha flows into fx, t, h, b and points, so C' and its subfield
+    /// profile depend on it; this re-derives the count-feasibility candidate
+    /// set under the corrected alpha. Does NOT modify `context()`.
+    fn context_alpha_0124() -> (Tower, BigonalData, Vec<CanonicalPoint>) {
+        let t = Tower::new();
+        let orbit = orbit_roots(&t);
+        let e_alpha = vec![
+            orbit[0].clone(),
+            orbit[1].clone(),
+            orbit[2].clone(),
+            orbit[4].clone(),
+        ];
+        let fx = generic_fx_construct(&t, &e_alpha, &orbit).unwrap();
+        let tt = trigonal_t_construct(&t, &fx);
+        let h = canonical_hyperelliptic_construct(&t, &fx, &tt);
+        let b = bigonal_construct(&t, &fx, &h);
+        let points = bigonal_ramification_points(&t, &b);
+        (t, b, points)
+    }
+
+    /// Subfield-membership profile of the cleared C' equation for all 15
+    /// pairings under the corrected alpha (actual indices {0,1,2,4}), mirroring
+    /// trigonal_subfield_profile_diagnostic exactly except for the context.
+    /// Decides whether the committed-construction count-feasibility candidate
+    /// set {1,4,5,7,8,9,10,11,12,14} drifts under the alpha fix.
+    #[test]
+    #[ignore]
+    fn trigonal_subfield_profile_alpha_fix_diagnostic() {
+        let (t, b, points) = context_alpha_0124();
+        for (index, pairing) in pairings6().into_iter().enumerate() {
+            let model = canonical_construct(&t, &b, &points, pairing);
+            let ruling = &rulings_construct(&t, &model, &points)[0];
+            let trigonal = trigonal_construct(&t, &b, &model, ruling);
+            let (f47, f47_7, total) = trigonal_subfield_profile(&t, &trigonal);
+            println!(
+                "alpha-fix pairing {index}: {pairing:?}, C' equation coefficients in F_47 {f47}/{total}, \
+                 in F_47^7 {f47_7}/{total}"
+            );
+        }
+    }
+
     /// Genus-puzzle resolution (subagent hypothesis B): is the true discriminant
     /// already reduced, and is the true branch locus the mult<=3 part of
     /// N/gcd(N,Q^6)? Prints the reduction check, the Yun mult structure, the
