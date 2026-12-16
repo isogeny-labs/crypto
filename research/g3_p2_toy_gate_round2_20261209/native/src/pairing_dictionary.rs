@@ -2756,6 +2756,609 @@ mod tests {
         }
     }
 
+    /// Corrected ramification measurement for the ruling-ratio map
+    /// f = (a0+b0 z)/(a1+b1 z) (DL §6 g'nu'). The 2026-12-16 gate
+    /// (gprime_fibre_fix_recon) measured the critical points of f as the zeros
+    /// of Res_z(z^2-B, N), with N the numerator of df/du and z held FIXED,
+    /// and got radical 16 (not 6). But on E (z^2 = B(u)) the TOTAL derivative
+    /// of f is
+    ///     df = [N du + W' dz] / (a1+b1 z)^2,   W' = a1*b0 - a0*b1,
+    /// and dz = B' du / (2z), so the genuine critical equation is
+    ///     M(u,z) = 2 z N(u,z) + W'(u) B'(u) = 0,
+    /// whose common zeros with z^2 - B give the ramification points of
+    /// g'nu' (a clean degree-3 morphism on genus-1 nu T' has ram = 6 by RH).
+    /// This test measures, for BOTH node-incident rulings:
+    ///   (1) the corrected radical deg Res_z(z^2-B, M) and its F_47 roots;
+    ///   (2) the branch values t = (a0+b0 z)/(a1+b1 z) at the corrected
+    ///       critical points;
+    ///   (3) the infinity fibre (zeros of N1 = a1+b1 z);
+    ///   (4) a decomposition of the code's F repeated-root values (rational
+    ///       roots of Res_u(F,F_u)) into GENUINE ramification (M vanishes at
+    ///       the fibre point (u0,z0)) vs IOTA-COLLISION (both a0-t*a1 and
+    ///       b0-t*b1 vanish at u0: the fibre contains the pair (u0,z0),
+    ///       (u0,-z0): a double root in u without ramification).
+    /// GATE: genuine ramification = 6.
+    #[test]
+    #[ignore]
+    fn gprime_ramification_corrected_recon() {
+        use crate::poly::{poly_eval, poly_gcd, poly_mul};
+        use crate::routeb::{linear_roots_fp7, upoly_resultant};
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct,
+            ruling_fibre_data_full, squarefree_decomposition,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        println!("candidate 5 pairing: {pairing:?}");
+        let B = &ctx.b.quotient_branch;
+        let derivative = |a: &[El]| -> Vec<El> {
+            if a.len() <= 1 {
+                return vec![t.zero()];
+            }
+            let mut out: Vec<El> = a
+                .iter()
+                .enumerate()
+                .skip(1)
+                .map(|(i, c)| t.mul(c, &t.from_u64(i as u64)))
+                .collect();
+            crate::poly::trim(t, &mut out);
+            out
+        };
+        let scale_poly = |a: &[El], c: &El| -> Vec<El> {
+            let mut out: Vec<El> = a.iter().map(|x| t.mul(x, c)).collect();
+            crate::poly::trim(t, &mut out);
+            out
+        };
+        let add_poly = |x: &[El], y: &[El]| -> Vec<El> {
+            let mut out = vec![t.zero(); x.len().max(y.len())];
+            for (i, v) in x.iter().enumerate() {
+                out[i] = t.add(&out[i], v);
+            }
+            for (i, v) in y.iter().enumerate() {
+                out[i] = t.add(&out[i], v);
+            }
+            crate::poly::trim(t, &mut out);
+            out
+        };
+        let radical_of = |f: &[El]| -> Vec<El> {
+            let decomp = squarefree_decomposition(t, f);
+            let mut r = vec![t.one()];
+            for comp in &decomp {
+                r = poly_mul(t, &r, comp);
+            }
+            r
+        };
+        let eval_at = |u: &El, z: &El, poly: &[Vec<El>]| -> El {
+            poly.iter().enumerate().fold(t.zero(), |acc, (i, c)| {
+                t.add(&acc, &t.mul(&poly_eval(t, c, u), &t.pow(z, i as u64)))
+            })
+        };
+        let Bd = derivative(B);
+        // z^2 - B as a polynomial in z (coefficients: polynomials in u).
+        let b_neg: Vec<El> = B.iter().map(|c| t.neg(c)).collect();
+        let zero_poly = vec![t.zero(); b_neg.len().max(1)];
+        let zq: Vec<Vec<El>> = vec![b_neg, zero_poly, vec![t.one()]];
+        for (ri, ruling) in rulings.iter().enumerate() {
+            // Plane forms on E: H_k(u,z) = a_k(u) + b_k(u)z, recomputed from
+            // the model directly (a_k = sum_j plane_forms[k][j]*p_j, b_k =
+            // sum_j plane_forms[k][j]*q_j) so this test does not depend on
+            // form_on_canonical's visibility.
+            let mut a0 = vec![t.zero()];
+            let mut b0 = vec![t.zero()];
+            let mut a1 = vec![t.zero()];
+            let mut b1 = vec![t.zero()];
+            let scale_add = |acc: &mut Vec<El>, poly: &[El], c: &El| {
+                for (i, x) in poly.iter().enumerate() {
+                    if i >= acc.len() {
+                        acc.push(t.zero());
+                    }
+                    acc[i] = t.add(&acc[i], &t.mul(x, c));
+                }
+                crate::poly::trim(t, acc);
+            };
+            for j in 0..4 {
+                let f = &model.functions[j];
+                scale_add(&mut a0, &f.p, &ruling.plane_forms[0][j]);
+                scale_add(&mut b0, &f.q, &ruling.plane_forms[0][j]);
+                scale_add(&mut a1, &f.p, &ruling.plane_forms[1][j]);
+                scale_add(&mut b1, &f.q, &ruling.plane_forms[1][j]);
+            }
+            // W' = a1*b0 - a0*b1: the z-derivative numerator of f.
+            let wp = t_sub_poly(t, &poly_mul(t, &a1, &b0), &poly_mul(t, &a0, &b1));
+            println!(
+                "ruling {ri}: deg W' = a1*b0 - a0*b1 = {}  \
+                 (W' == 0 would make f a function of u alone)",
+                wp.len() - 1
+            );
+            // N = numerator of df/du (z held fixed): the code's old measurement.
+            let a0d = derivative(&a0);
+            let b0d = derivative(&b0);
+            let a1d = derivative(&a1);
+            let b1d = derivative(&b1);
+            let nz2 = t_sub_poly(t, &poly_mul(t, &b0d, &b1), &poly_mul(t, &b0, &b1d));
+            let nz1 = t_sub_poly(
+                t,
+                &add_poly(&poly_mul(t, &a0d, &b1), &poly_mul(t, &b0d, &a1)),
+                &add_poly(&poly_mul(t, &a0, &b1d), &poly_mul(t, &b0, &a1d)),
+            );
+            let nz0 = t_sub_poly(t, &poly_mul(t, &a0d, &a1), &poly_mul(t, &a0, &a1d));
+            let n_poly: Vec<Vec<El>> = vec![nz0.clone(), nz1.clone(), nz2.clone()];
+            // M = 2 z N + W' B': the genuine critical equation on E.
+            let m_poly: Vec<Vec<El>> = vec![
+                poly_mul(t, &wp, &Bd),
+                scale_poly(&nz0, &t.from_u64(2)),
+                scale_poly(&nz1, &t.from_u64(2)),
+                scale_poly(&nz2, &t.from_u64(2)),
+            ];
+            let res_m = upoly_resultant(t, &zq, &m_poly);
+            let res_m_rad = radical_of(&res_m);
+            let crit_roots = linear_roots_fp7(t, &res_m_rad);
+            let res_n = upoly_resultant(t, &zq, &n_poly);
+            let res_n_rad = radical_of(&res_n);
+            println!(
+                "  CORRECTED: Res_z(z^2-B, M) deg {}, radical {}, F_47 roots {} \
+                 [old df/du-only Res_z(z^2-B,N) radical {}] \
+                 (clean degree-3 morphism predicts ram = 6)",
+                res_m.len() - 1,
+                res_m_rad.len() - 1,
+                crit_roots.len(),
+                res_n_rad.len() - 1
+            );
+            // At each rational critical u: M vanishing at the square roots.
+            // A critical point with N0 = N1 = 0 is an INDETERMINACY of f
+            // (0/0: phi undefined at the conjugates, base point on L): it is
+            // excluded from the genuine ramification count (the resolved
+            // morphism g'nu' is unramified there, by RH: total ram = 6 and
+            // the genuine critical points already supply 6 with e = 2).
+            // A critical point with (N0,N1) != (0,0) is a genuine ramification
+            // point of g'nu', with branch value t = N0/N1.
+            let mut ram_points = 0usize;
+            let mut indet_us: Vec<El> = Vec::new();
+            for u in &crit_roots {
+                let Some(z) = t.sqrt(&poly_eval(t, B, u)) else {
+                    println!("    critical u = {u:?}: B(u) not a square");
+                    continue;
+                };
+                for &sign in &[1i32, -1i32] {
+                    let zz = if sign > 0 { z.clone() } else { t.neg(&z) };
+                    if !t.is_zero(&eval_at(u, &zz, &m_poly)) {
+                        continue;
+                    }
+                    let n0v = t.add(&poly_eval(t, &a0, u), &t.mul(&poly_eval(t, &b0, u), &zz));
+                    let n1v = t.add(&poly_eval(t, &a1, u), &t.mul(&poly_eval(t, &b1, u), &zz));
+                    if t.is_zero(&n0v) && t.is_zero(&n1v) {
+                        if !indet_us.contains(u) {
+                            indet_us.push(u.clone());
+                        }
+                        println!("    critical u = {u:?}, z-sign {sign}: INDETERMINACY (N0=N1=0, excluded)");
+                        continue;
+                    }
+                    ram_points += 1;
+                    if t.is_zero(&n1v) {
+                        println!(
+                            "    critical u = {u:?}, z-sign {sign}: GENUINE critical point over infinity"
+                        );
+                        continue;
+                    }
+                    let tbr = t.mul(&n0v, &t.inv(&n1v));
+                    println!(
+                        "    critical u = {u:?}, z-sign {sign}: GENUINE critical point, branch value t = {tbr:?}"
+                    );
+                }
+            }
+            // All indeterminacies have rational u (the 6 conjugates and the
+            // genuine base radical), so the non-rational radical roots are all
+            // genuine: genuine critical u-count = radical - |indeterminacy u|.
+            let genuine_crit_u = (res_m_rad.len() - 1) - indet_us.len();
+            println!(
+                "  corrected critical points at rational u: {ram_points} genuine, {} indeterminacy u's; \
+                 genuine critical u-count = radical {} - {} = {} (DL §6 expects 6)",
+                indet_us.len(),
+                res_m_rad.len() - 1,
+                indet_us.len(),
+                genuine_crit_u
+            );
+            // Infinity fibre: zeros of N1 = a1 + b1 z.
+            let res_inf = upoly_resultant(t, &zq, &vec![a1.clone(), b1.clone()]);
+            let res_inf_rad = radical_of(&res_inf);
+            let inf_roots = linear_roots_fp7(t, &res_inf_rad);
+            println!(
+                "  infinity fibre: Res_z(z^2-B, N1) deg {}, radical {}, F_47 roots {}",
+                res_inf.len() - 1,
+                res_inf_rad.len() - 1,
+                inf_roots.len()
+            );
+            // The code's F (resultant/gcd): repeated-root values (rational
+            // roots of Res_u(F,F_u)) decomposed into genuine vs iota-collision.
+            let ((fibre_code, base_locus, _e, _bt, _at), _cc) =
+                ruling_fibre_data_full(t, &ctx.b, &model, ruling);
+            // Iota-collision count: an iota-collision repeated-root value of F
+            // sits at t* = a0(u)/a1(u) for a root u of W' that is NOT a root
+            // of the removed base locus (base-locus roots are killed by the
+            // gcd division and give no repeated-root value). So the number of
+            // iota-collisions = deg W' - deg gcd(W', base_locus).
+            let w_base_gcd = poly_gcd(t, &wp, &base_locus);
+            let iota_count = (wp.len() - 1) - (w_base_gcd.len() - 1);
+            println!(
+                "  iota-collision count = deg W' - deg gcd(W', base) = {} - {} = {}",
+                wp.len() - 1,
+                w_base_gcd.len() - 1,
+                iota_count
+            );
+            let fu_old: Vec<Vec<El>> = (1..4)
+                .map(|k| {
+                    let kc = t.from_u64(k as u64);
+                    let mut scaled: Vec<El> =
+                        fibre_code[k].iter().map(|c| t.mul(c, &kc)).collect();
+                    crate::poly::trim(t, &mut scaled);
+                    scaled
+                })
+                .collect();
+            let res_old = upoly_resultant(t, &fibre_code, &fu_old);
+            let res_old_rad = radical_of(&res_old);
+            let t_stars = linear_roots_fp7(t, &res_old_rad);
+            println!(
+                "  code F: Res_u(F,F_u) radical {} -> {} rational repeated-root values",
+                res_old_rad.len() - 1,
+                t_stars.len()
+            );
+            let mut genuine = 0usize;
+            let mut iota_collisions = 0usize;
+            let mut other = 0usize;
+            for t_star in &t_stars {
+                let cubic: Vec<El> = fibre_code
+                    .iter()
+                    .map(|c| poly_eval(t, c, t_star))
+                    .collect();
+                let cu = derivative(&cubic);
+                let gcd_ff = poly_gcd(t, &cubic, &cu);
+                if gcd_ff.len() <= 1 {
+                    println!("    t* = {t_star:?}: gcd deg 0 (no rational double root)");
+                    continue;
+                }
+                let dr = linear_roots_fp7(t, &gcd_ff);
+                for u0 in &dr {
+                    let a0t1 =
+                        t.sub(&poly_eval(t, &a0, u0), &t.mul(t_star, &poly_eval(t, &a1, u0)));
+                    let b0t1 =
+                        t.sub(&poly_eval(t, &b0, u0), &t.mul(t_star, &poly_eval(t, &b1, u0)));
+                    if t.is_zero(&a0t1) && t.is_zero(&b0t1) {
+                        iota_collisions += 1;
+                        println!(
+                            "    t* = {t_star:?}: u0 = {u0:?}: IOTA-COLLISION \
+                             (a0-t*a1 = b0-t*b1 = 0 at u0)"
+                        );
+                    } else if t.is_zero(&b0t1) {
+                        other += 1;
+                        println!(
+                            "    t* = {t_star:?}: u0 = {u0:?}: b0-t*b1 = 0, a0-t*a1 != 0 \
+                             (degenerate, unclassified)"
+                        );
+                    } else {
+                        let z0 = t.mul(&t.neg(&a0t1), &t.inv(&b0t1));
+                        let m_val = eval_at(u0, &z0, &m_poly);
+                        let n0v =
+                            t.add(&poly_eval(t, &a0, u0), &t.mul(&poly_eval(t, &b0, u0), &z0));
+                        let n1v =
+                            t.add(&poly_eval(t, &a1, u0), &t.mul(&poly_eval(t, &b1, u0), &z0));
+                        let t_br = if t.is_zero(&n1v) {
+                            "infinity".to_string()
+                        } else {
+                            format!("{:?}", t.mul(&n0v, &t.inv(&n1v)))
+                        };
+                        if t.is_zero(&m_val) {
+                            genuine += 1;
+                            println!(
+                                "    t* = {t_star:?}: u0 = {u0:?}: GENUINE ramification \
+                                 point, f(x) = {t_br}"
+                            );
+                        } else {
+                            other += 1;
+                            println!(
+                                "    t* = {t_star:?}: u0 = {u0:?}: double root but M != 0 \
+                                 (f(x) = {t_br})"
+                            );
+                        }
+                    }
+                }
+            }
+            // Genuine fibre repeated-root values = the 6 branch values (images
+            // of the 6 genuine ramification points; each ramification gives a
+            // double root of F). The fibre radical carries the remaining roots
+            // as artifacts: iota-collisions (counted) + unidentified.
+            let genuine_fibre = genuine_crit_u;
+            let fibre_artifacts = (res_old_rad.len() - 1) - genuine_fibre;
+            let unidentified = fibre_artifacts - iota_count;
+            let gate_pass = genuine_crit_u == 6;
+            println!(
+                "  GATE ruling {ri}: genuine critical u-count = {genuine_crit_u} \
+                 (radical {} - {} indeterminacy); genuine fibre repeated-root values \
+                 (branch values) = {genuine_fibre}; fibre radical {} = {genuine_fibre} genuine \
+                 + {fibre_artifacts} artifacts ({iota_count} iota-collision, {unidentified} unidentified); \
+                 rational classification: genuine {genuine}, iota {iota_collisions}, other {other} -> {}",
+                res_m_rad.len() - 1,
+                indet_us.len(),
+                res_old_rad.len() - 1,
+                if gate_pass { "PASS: ram = 6" } else { "FAIL" }
+            );
+        }
+    }
+
+    /// Candidate (b): compute g'nu' as a MORPHISM via the quadric Segre
+    /// structure, not the plane-pencil chart. The ruling projection along the
+    /// ruling L = {p + s*d} is g'(x) = [x^T A p : x^T A d] (the ratio of the
+    /// polar planes of p and d): a line through x meets L in a point q with
+    /// polar(x,q) = 0, so q = p + s*d gives s = -polar(x,p)/polar(x,d); the
+    /// fibres are the polar planes of (p - t*d), each containing L (the same
+    /// pencil as the chart [H_0:H_1], cross-multiplication identity), and g'
+    /// extends across L with g'|_L = the identity. Composed with the canonical
+    /// map (extended to the conjugates by the limit direction [q_j(u_i)]),
+    ///     g'nu' = [F^T A p : F^T A d] = (alpha_0 + beta_0 z)/(alpha_1 + beta_1 z),
+    ///     alpha_0 = sum_j p_j (Ap)_j,  beta_0 = sum_j q_j (Ap)_j,
+    ///     alpha_1 = sum_j p_j (Ad)_j,  beta_1 = sum_j q_j (Ad)_j.
+    /// This test measures the ramification of the morphism directly via the
+    /// corrected differential M_psi = 2 z N_psi + W_psi B' (W_psi = alpha_1
+    /// beta_0 - alpha_0 beta_1), Res_z(z^2-B, M_psi), and reports the value of
+    /// the morphism at the conjugates, (q^T A p)/(q^T A d). GATE: genuine
+    /// ramification = 6 for BOTH rulings.
+    #[test]
+    #[ignore]
+    fn gprime_segre_morphism_recon() {
+        use crate::poly::{poly_eval, poly_mul};
+        use crate::routeb::{linear_roots_fp7, upoly_resultant};
+        use crate::routeb_canonical::{canonical_construct, pairings6, rulings_construct,
+            squarefree_decomposition};
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        println!("candidate 5 pairing: {pairing:?} (Segre morphism g'nu')");
+        let B = &ctx.b.quotient_branch;
+        let derivative = |a: &[El]| -> Vec<El> {
+            if a.len() <= 1 {
+                return vec![t.zero()];
+            }
+            let mut out: Vec<El> = a
+                .iter()
+                .enumerate()
+                .skip(1)
+                .map(|(i, c)| t.mul(c, &t.from_u64(i as u64)))
+                .collect();
+            crate::poly::trim(t, &mut out);
+            out
+        };
+        let scale_poly = |a: &[El], c: &El| -> Vec<El> {
+            let mut out: Vec<El> = a.iter().map(|x| t.mul(x, c)).collect();
+            crate::poly::trim(t, &mut out);
+            out
+        };
+        let radical_of = |f: &[El]| -> Vec<El> {
+            let decomp = squarefree_decomposition(t, f);
+            let mut r = vec![t.one()];
+            for comp in &decomp {
+                r = poly_mul(t, &r, comp);
+            }
+            r
+        };
+        let eval_at = |u: &El, z: &El, poly: &[Vec<El>]| -> El {
+            poly.iter().enumerate().fold(t.zero(), |acc, (i, c)| {
+                t.add(&acc, &t.mul(&poly_eval(t, c, u), &t.pow(z, i as u64)))
+            })
+        };
+        let Bd = derivative(B);
+        let b_neg: Vec<El> = B.iter().map(|c| t.neg(c)).collect();
+        let zero_poly = vec![t.zero(); b_neg.len().max(1)];
+        let zq: Vec<Vec<El>> = vec![b_neg, zero_poly, vec![t.one()]];
+        for (ri, ruling) in rulings.iter().enumerate() {
+            let p = &ruling.point;
+            let d = &ruling.direction;
+            // (Ap)_j = sum_k A_jk p_k; (Ad)_j = sum_k A_jk d_k.
+            let ap: Vec<El> = (0..4)
+                .map(|j| {
+                    (0..4).fold(t.zero(), |acc, k| {
+                        t.add(&acc, &t.mul(&model.quadric_matrix[j][k], &p[k]))
+                    })
+                })
+                .collect();
+            let ad: Vec<El> = (0..4)
+                .map(|j| {
+                    (0..4).fold(t.zero(), |acc, k| {
+                        t.add(&acc, &t.mul(&model.quadric_matrix[j][k], &d[k]))
+                    })
+                })
+                .collect();
+            // alpha_0 + beta_0 z = F^T A p; alpha_1 + beta_1 z = F^T A d.
+            let mut al0 = vec![t.zero()];
+            let mut be0 = vec![t.zero()];
+            let mut al1 = vec![t.zero()];
+            let mut be1 = vec![t.zero()];
+            for j in 0..4 {
+                let f = &model.functions[j];
+                for (i, c) in f.p.iter().enumerate() {
+                    if i >= al0.len() {
+                        al0.push(t.zero());
+                    }
+                    al0[i] = t.add(&al0[i], &t.mul(c, &ap[j]));
+                    if i >= al1.len() {
+                        al1.push(t.zero());
+                    }
+                    al1[i] = t.add(&al1[i], &t.mul(c, &ad[j]));
+                }
+                for (i, c) in f.q.iter().enumerate() {
+                    if i >= be0.len() {
+                        be0.push(t.zero());
+                    }
+                    be0[i] = t.add(&be0[i], &t.mul(c, &ap[j]));
+                    if i >= be1.len() {
+                        be1.push(t.zero());
+                    }
+                    be1[i] = t.add(&be1[i], &t.mul(c, &ad[j]));
+                }
+                crate::poly::trim(t, &mut al0);
+                crate::poly::trim(t, &mut be0);
+                crate::poly::trim(t, &mut al1);
+                crate::poly::trim(t, &mut be1);
+            }
+            // W_psi = alpha_1 beta_0 - alpha_0 beta_1.
+            let wp = {
+                let p1 = poly_mul(t, &al1, &be0);
+                let p2 = poly_mul(t, &al0, &be1);
+                let mut out = vec![t.zero(); p1.len().max(p2.len())];
+                for (i, v) in p1.iter().enumerate() {
+                    out[i] = t.add(&out[i], v);
+                }
+                for (i, v) in p2.iter().enumerate() {
+                    out[i] = t.sub(&out[i], v);
+                }
+                crate::poly::trim(t, &mut out);
+                out
+            };
+            // N_psi = numerator of dpsi/du.
+            let al0d = derivative(&al0);
+            let be0d = derivative(&be0);
+            let al1d = derivative(&al1);
+            let be1d = derivative(&be1);
+            let nz2 = {
+                let mut out = vec![t.zero(); poly_mul(t, &be0d, &be1).len().max(poly_mul(t, &be0, &be1d).len())];
+                for (i, v) in poly_mul(t, &be0d, &be1).iter().enumerate() {
+                    out[i] = t.add(&out[i], v);
+                }
+                for (i, v) in poly_mul(t, &be0, &be1d).iter().enumerate() {
+                    out[i] = t.sub(&out[i], v);
+                }
+                crate::poly::trim(t, &mut out);
+                out
+            };
+            let nz1 = {
+                let mut out = vec![t.zero()];
+                let pos = poly_mul(t, &al0d, &be1);
+                let pos2 = poly_mul(t, &be0d, &al1);
+                let neg = poly_mul(t, &al0, &be1d);
+                let neg2 = poly_mul(t, &be0, &al1d);
+                let mut acc = pos;
+                for (i, v) in pos2.iter().enumerate() {
+                    if i >= acc.len() {
+                        acc.push(t.zero());
+                    }
+                    acc[i] = t.add(&acc[i], v);
+                }
+                for (i, v) in neg.iter().enumerate() {
+                    if i >= acc.len() {
+                        acc.push(t.zero());
+                    }
+                    acc[i] = t.sub(&acc[i], v);
+                }
+                for (i, v) in neg2.iter().enumerate() {
+                    if i >= acc.len() {
+                        acc.push(t.zero());
+                    }
+                    acc[i] = t.sub(&acc[i], v);
+                }
+                crate::poly::trim(t, &mut acc);
+                let _ = out;
+                acc
+            };
+            let nz0 = {
+                let mut out = poly_mul(t, &al0d, &al1);
+                for (i, v) in poly_mul(t, &al0, &al1d).iter().enumerate() {
+                    if i >= out.len() {
+                        out.push(t.zero());
+                    }
+                    out[i] = t.sub(&out[i], v);
+                }
+                crate::poly::trim(t, &mut out);
+                out
+            };
+            // M_psi = 2 z N_psi + W_psi B'.
+            let m_poly: Vec<Vec<El>> = vec![
+                poly_mul(t, &wp, &Bd),
+                scale_poly(&nz0, &t.from_u64(2)),
+                scale_poly(&nz1, &t.from_u64(2)),
+                scale_poly(&nz2, &t.from_u64(2)),
+            ];
+            let res = upoly_resultant(t, &zq, &m_poly);
+            let res_rad = radical_of(&res);
+            let crit_roots = linear_roots_fp7(t, &res_rad);
+            println!(
+                "ruling {ri}: Segre morphism g'nu' = [F^TAp : F^TAd]: \
+                 deg W_psi = {}, Res_z(z^2-B, M_psi) deg {}, radical {}, F_47 roots {}",
+                wp.len() - 1,
+                res.len() - 1,
+                res_rad.len() - 1,
+                crit_roots.len()
+            );
+            // At each rational critical u: M_psi vanishing at the square roots;
+            // classify conjugate-point indeterminacies (alpha_0+beta_0 z = 0)
+            // vs genuine critical points; the morphism value at the conjugates
+            // is (q^T A p)/(q^T A d).
+            let mut ram_points = 0usize;
+            let mut indet_us: Vec<El> = Vec::new();
+            for u in &crit_roots {
+                let Some(z) = t.sqrt(&poly_eval(t, B, u)) else {
+                    println!("    critical u = {u:?}: B(u) not a square");
+                    continue;
+                };
+                for &sign in &[1i32, -1i32] {
+                    let zz = if sign > 0 { z.clone() } else { t.neg(&z) };
+                    if !t.is_zero(&eval_at(u, &zz, &m_poly)) {
+                        continue;
+                    }
+                    let n0v = t.add(&poly_eval(t, &al0, u), &t.mul(&poly_eval(t, &be0, u), &zz));
+                    let n1v = t.add(&poly_eval(t, &al1, u), &t.mul(&poly_eval(t, &be1, u), &zz));
+                    if t.is_zero(&n0v) && t.is_zero(&n1v) {
+                        if !indet_us.contains(u) {
+                            indet_us.push(u.clone());
+                        }
+                        println!("    critical u = {u:?}, z-sign {sign}: conjugate-point chart indeterminacy (excluded)");
+                        continue;
+                    }
+                    ram_points += 1;
+                    if t.is_zero(&n1v) {
+                        println!("    critical u = {u:?}, z-sign {sign}: GENUINE critical point over infinity");
+                        continue;
+                    }
+                    let tbr = t.mul(&n0v, &t.inv(&n1v));
+                    println!("    critical u = {u:?}, z-sign {sign}: GENUINE critical point, branch value t = {tbr:?}");
+                }
+            }
+            let genuine_crit_u = (res_rad.len() - 1) - indet_us.len();
+            println!(
+                "  Segre morphism: genuine critical u-count = {} (radical {} - {} chart \
+                 indeterminacy); rational genuine critical points = {ram_points} (DL §6 expects 6)",
+                genuine_crit_u,
+                res_rad.len() - 1,
+                indet_us.len()
+            );
+            // Morphism value at the conjugates: (q^T A p)/(q^T A d), where
+            // q_j(u_i) is the z-coefficient polynomial of F_j evaluated at u_i.
+            for point in &ctx.points {
+                let qap_u: El = (0..4).fold(t.zero(), |acc, j| {
+                    t.add(&acc, &t.mul(&poly_eval(t, &model.functions[j].q, &point.u), &ap[j]))
+                });
+                let qad_u: El = (0..4).fold(t.zero(), |acc, j| {
+                    t.add(&acc, &t.mul(&poly_eval(t, &model.functions[j].q, &point.u), &ad[j]))
+                });
+                if t.is_zero(&qad_u) {
+                    println!("  conjugate u = {:?}: morphism value: q^T A d = 0 (undefined?)", point.u);
+                } else {
+                    let val = t.mul(&qap_u, &t.inv(&qad_u));
+                    println!("  conjugate u = {:?}: morphism value (q^TAp)/(q^TAd) = {val:?}", point.u);
+                }
+            }
+            let gate_pass = genuine_crit_u == 6;
+            println!(
+                "  GATE ruling {ri} (Segre morphism): genuine critical u-count = {genuine_crit_u} -> {}",
+                if gate_pass { "PASS: ram = 6" } else { "FAIL" }
+            );
+        }
+    }
+
     fn t_sub_poly(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
         let mut out = vec![t.zero(); a.len().max(b.len())];
         for (i, x) in a.iter().enumerate() {
