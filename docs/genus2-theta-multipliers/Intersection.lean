@@ -1,4 +1,4 @@
-import Bridge
+import Separation
 namespace ThetaIntersection
 open ThetaWitness
 open Lean.Grind
@@ -123,37 +123,8 @@ theorem negChart (T : Frame t) (z : Plane) :
   rw [AddCommGroup.sub_eq_add_neg,AddCommMonoid.zero_add] at e
   exact e.symm
 
-/-- Only the mixed projections are constrained. The two same-type
-    restrictions are constructed below from point images. -/
-structure Separated (s : DeckData d K) (t : DeckData e H) where
-  map : s.geom.Z → t.geom.Z
-  add : ∀ x y, map (x+y) = map x + map y
-  onto : t.geom.Onto
-  thirdA : ∀ x : s.geom.A, ∃ a, x = a+a+a
-  thirdD : ∀ x : s.geom.D, ∃ b, x = b+b+b
-  ordinary : ∀ a, t.geom.projectP (map (s.geom.i a)) = (0,0)
-  prym : ∀ v, t.geom.u (map (s.geom.includeP v)) = 0
-
 namespace Separated
 variable (b : Separated s t)
-
-theorem zero : b.map 0 = 0 := by
-  have eq := b.add 0 0
-  rw [AddCommMonoid.add_zero] at eq
-  grind
-
-theorem ordinaryImage (x : s.geom.A) : ∃ y, b.map (s.geom.i x) = t.geom.i y := by
-  obtain ⟨a,rfl⟩ := b.thirdA x
-  rw [s.geom.iAdd,s.geom.iAdd,b.add,b.add]
-  exact t.geom.tripleOrdinary b.onto _ (b.ordinary a)
-
-theorem prymImage (v : s.geom.D × s.geom.D) :
-    ∃ w, b.map (s.geom.includeP v) = t.geom.includeP w := by
-  obtain ⟨x,y⟩ := v
-  obtain ⟨a,rfl⟩ := b.thirdD x
-  obtain ⟨c,rfl⟩ := b.thirdD y
-  rw [s.geom.includeAdd,s.geom.includeAdd,b.add,b.add]
-  exact t.geom.triplePrym b.onto _ (b.prym (a,c))
 
 noncomputable def restrict (v : s.geom.D × s.geom.D) : t.geom.D × t.geom.D :=
   Classical.choose (b.prymImage v)
@@ -257,7 +228,6 @@ structure Action (s : DeckData d K) where
   scalar : ∀ n v, act (sym n 0) v = (n • v.1,n • v.2)
   form : ∀ v, act (sym 2 (-1)) v = weighted (s:=s) v
   swap : ∀ v, act (sym 0 1) v = (v.2,v.1)
-  onto : ∀ v, ∃ u, s.ar.piPair u = v
   galois : ∀ a v, s.ar.piPair (act a v) = act (conjugate a) (s.ar.piPair v)
 
 /-- Realization of the split-to-exchanged morphism, or of the adjoint
@@ -273,7 +243,6 @@ structure Geometry (h : Transport s t m) where
   rows : ∀ v, (identify (C v).1,identify (C v).2) = h.base.restrict v
   numer : ∀ v, alg.act m v = C (alg.act (sym 6 0) v)
   adjNumer : ∀ v, alg.act (star m) v = alg.act (sym 6 0) (Cdual v)
-  rational : ∀ z, t.ar.F (h.base.map z) = h.base.map (s.ar.F z)
   dual : t.geom.Z → s.geom.Z
   adjoint : ∀ z (v : Points s), t.geom.projectP z = (identify v.1,identify v.2) → s.geom.projectP (dual z) = Cdual v
 
@@ -305,7 +274,7 @@ theorem inclusion (g : Geometry h) (v : Points s) :
 
 theorem twisted (g : Geometry h) (hs : d = 1) (ht : e = 2) (v : Points s) :
     g.alg.act (sym 0 1) (s.ar.piPair (g.C v)) = g.C (s.ar.piPair v) := by
-  have eq := g.rational (s.geom.includeP v)
+  have eq := h.base.rational (s.geom.includeP v)
   rw [inclusion g,t.ar.exchangedF ht,g.dstPi,s.ar.splitF hs,inclusion g] at eq
   rw [g.alg.swap]
   exact g.dstInj (t.geom.includeInjective t.descend eq)
@@ -314,7 +283,7 @@ theorem rowExchange (g : Geometry h) (hs : d = 1) (ht : e = 2) :
     conjugate m = mm (sym 0 1) m := by
   apply g.alg.faithful
   funext v
-  obtain ⟨u,rfl⟩ := g.alg.onto v
+  obtain ⟨u,rfl⟩ := h.base.pairOnto v
   have shift := twisted g hs ht (g.alg.act (sym 6 0) u)
   rw [g.alg.galois (sym 6 0),show conjugate (sym 6 0) = sym 6 0 by rfl,
     ← g.numer,← g.numer,g.alg.galois] at shift
@@ -351,9 +320,6 @@ theorem weightedGram (g : Geometry h) (hk : 0 < k)
 #print axioms difference
 #print axioms liftValue
 #print axioms negChart
-#print axioms Separated.zero
-#print axioms Separated.ordinaryImage
-#print axioms Separated.prymImage
 #print axioms Separated.restrictionEq
 #print axioms Separated.restrictAdd
 #print axioms Separated.secondNeg

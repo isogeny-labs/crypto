@@ -1,4 +1,5 @@
 import Frobenius
+import Divisors
 
 namespace ThetaWitness
 
@@ -129,8 +130,7 @@ private theorem codeInjective : Function.Injective codeW := by
 structure DeckData (d : Fin 3) (K : Triple → Plane → Prop) where
   geom : ThetaCover.Diagram
   ar : Arithmetic d geom
-  dual : geom.Duality
-  invariant : geom.Descent
+  divisors : ThetaCover.Divisors geom
   ellAll : ∀ b : geom.D, ThetaCover.Diagram.Three b → ∃ z, ar.ell z = b
   Q : Type
   zeroQ : Q
@@ -145,6 +145,8 @@ namespace DeckData
 variable (h : DeckData d K)
 abbrev ord := h.ar.ord
 abbrev ell := h.ar.ell
+
+theorem invariant : h.geom.Descent := h.divisors.descend
 
 theorem descend : h.geom.Invariants := h.geom.reflectionOnFixed h.invariant
 
@@ -209,7 +211,7 @@ theorem kernelCoordinates (h : DeckData d K) (hd : d ≠ 0) :
     rw [← chart,← chart,e]
   refine ⟨lab,chart,inj,?_⟩
   intro a
-  obtain ⟨x,hx⟩ := h.geom.exactSize h.ar.torsion h.dual (fun x => codeW (lab x))
+  obtain ⟨x,hx⟩ := h.divisors.coversLabels h.ar.torsion (fun x => codeW (lab x))
     (fun _ _ eq => inj (codeInjective eq)) (codeW a)
   exact ⟨x,codeInjective hx⟩
 
@@ -492,6 +494,7 @@ theorem polarizedDescent (h : Covers dir M L P U) (hd : dir ≠ 0) :
 
 #print axioms graphCoordinates
 #print axioms kernelLifts
+#print axioms DeckData.invariant
 #print axioms DeckData.descend
 #print axioms DeckData.kernelU
 #print axioms DeckData.add

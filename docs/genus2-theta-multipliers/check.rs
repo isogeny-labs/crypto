@@ -569,6 +569,7 @@ fn cover_diagram() {
         let mut wrong_sign = 0;
         let (mut direct, mut dual, mut composite) = (0, 0, 0);
         let mut projected = BTreeSet::new();
+        let mut kernel = BTreeSet::new();
         for n in 0..3_i64.pow(8) {
             let p: Point = std::array::from_fn(|i| (n / 3_i64.pow(i as u32)) % 3);
             let [k, i, j, l, x, y, u, v] = p;
@@ -619,6 +620,7 @@ fn cover_diagram() {
             );
             if image == [0; 8] {
                 direct += 1;
+                assert!(kernel.insert(p));
                 assert_eq!(l, 0);
                 assert_eq!(reduce([x + k, y + i, u - k, v - i, 0, 0, 0, 0]), [0; 8]);
                 assert!(projected.insert((i, j, k)));
@@ -636,6 +638,18 @@ fn cover_diagram() {
         assert_eq!(killed, (0..3).map(|j| [0, 0, j, 0, 0, 0, 0, 0]).collect());
         assert_eq!(anti.len(), 9);
         assert!(anti.is_subset(&ordinary));
+        // Pick one lift of each plane coordinate, then translate by
+        // the ordinary kernel. Compare with the full zero set.
+        let mut translates = BTreeSet::new();
+        for x in 0..3 {
+            for y in 0..3 {
+                let a = kernel.iter().find(|p| p[4] == x && p[5] == y).unwrap();
+                for b in &killed {
+                    assert!(translates.insert(diff(*a, *b)));
+                }
+            }
+        }
+        assert_eq!(translates, kernel);
         assert_eq!(
             (direct, dual, composite, projected.len()),
             (27, 27, 729, 27)
@@ -673,4 +687,152 @@ fn intersection_is_essential() {
     }
     assert_eq!(failures, 6);
     assert_eq!(plane(m, p), None);
+}
+
+// Over F7 the polynomial T^3-2 has no root. Test both generators of
+// Gal(F343/F7) and brute-force the equation independently of the trace.
+#[test]
+fn cyclic_descent() {
+    type El = [i64; 3];
+    const ONE: El = [1, 0, 0];
+    const ZERO: El = [0; 3];
+    fn mul([a, b, c]: El, [d, e, f]: El) -> El {
+        [
+            a * d + 2 * (b * f + c * e),
+            a * e + b * d + 2 * c * f,
+            a * f + b * e + c * d,
+        ]
+        .map(|x| x % 7)
+    }
+    assert!((0..7).all(|i| i * i * i % 7 != 2));
+    let elems: Vec<El> = (1..343).map(|i| [i % 7, i / 7 % 7, i / 49]).collect();
+    for exponent in [7, 49] {
+        let deck = |x| (0..exponent).fold(ONE, |y, _| mul(y, x));
+        let table: Vec<_> = elems.iter().map(|&x| (x, deck(x))).collect();
+        let mut success = 0;
+        let mut fallback = 0;
+        for &(f, sf) in &table {
+            let ssf = deck(sf);
+            assert_eq!(deck(ssf), f);
+            let norm = mul(mul(f, sf), ssf);
+            let sols: BTreeSet<_> = table
+                .iter()
+                .filter_map(|&(u, su)| (u == mul(f, su)).then_some(u))
+                .collect();
+            if norm != ONE {
+                assert!(sols.is_empty());
+                continue;
+            }
+            success += 1;
+            assert_eq!(sols.len(), 6);
+            let mut seen = false;
+            for a in [ONE, [0, 1, 0], [0, 0, 1]] {
+                let sa = deck(a);
+                let b = mul(f, sa);
+                let c = mul(mul(f, sf), deck(sa));
+                let u = std::array::from_fn(|i| (a[i] + b[i] + c[i]) % 7);
+                if u != ZERO {
+                    assert!(sols.contains(&u));
+                    seen = true;
+                } else if a == ONE {
+                    fallback += 1;
+                }
+            }
+            assert!(seen);
+            if f == [2, 0, 0] || f == [4, 0, 0] {
+                assert!(sols.iter().all(|&u| deck(u) != u));
+            }
+        }
+        assert_eq!((success, fallback), (57, 8));
+    }
+}
+
+// The quotient of the product's 9-torsion by the graph at 3.
+// The first four coordinates are i,j,l,k in the two S bases.
+#[test]
+fn frobenius_images() {
+    type P = [i64; 8];
+    fn lin(a: i64, x: P, b: i64, y: P) -> P {
+        std::array::from_fn(|i| (a * x[i] + b * y[i]).rem_euclid(9))
+    }
+    fn glue(i: i64, j: i64, k: i64) -> P {
+        [3 * i, 3 * j, 0, 3 * k, 3 * k, 3 * i, -3 * k, -3 * i].map(|x| x.rem_euclid(9))
+    }
+    fn class(x: P) -> P {
+        lin(1, x, -1, glue(x[0] / 3, x[1] / 3, x[3] / 3))
+    }
+    fn frob(d: i64, [i, j, l, k, a, b, c, h]: P) -> P {
+        let [a, b, c, h] = if d == 1 { [a, b, c, h] } else { [c, h, a, b] };
+        [
+            5 * (3 * j + 28 * d * i),
+            5 * (i + 28 * d * j),
+            5 * (3 * k - 28 * d * l),
+            5 * (l - 28 * d * k),
+            7 * a,
+            2 * b,
+            7 * c,
+            2 * h,
+        ]
+        .map(|x| x.rem_euclid(9))
+    }
+    for d in [-1, 1] {
+        let f = |x| frob(d, x);
+        let shift = |x| lin(1, f(f(x)), FIELD % 9, x);
+        let ordinary = |x| shift(shift(x));
+        let prym = |x| lin(3, f(f(x)), -1, ordinary(x));
+        // A map defined only on this finite quotient can commute with
+        // Frobenius and still carry an ordinary point outside its factor.
+        let mixed = |e: i64, x: P| {
+            let v = 3 * (x[0] % 3);
+            let (u, v) = if d == 1 { (0, v) } else { (v, 0) };
+            if e == 1 {
+                [0, 0, 0, 0, u, v, 0, 0]
+            } else {
+                [0, 0, 0, 0, u, v, u, v]
+            }
+        };
+        for i in 0..3 {
+            for j in 0..3 {
+                for k in 0..3 {
+                    let v = glue(i, j, k);
+                    assert_eq!(class(f(v)), [0; 8]);
+                    for e in [-1, 1] {
+                        assert_eq!(mixed(e, v), [0; 8]);
+                    }
+                }
+            }
+        }
+        let mut a_img = BTreeSet::new();
+        let mut d_img = BTreeSet::new();
+        let mut full_a = BTreeSet::new();
+        for n in 0..6561 {
+            let [i, j, l, k] = std::array::from_fn(|u| n / 9i64.pow(u as u32) % 9);
+            let x = [i, j, l, k, 0, 0, 0, 0];
+            let y = [0, 0, 0, 0, i, j, l, k];
+            let triple = |x| lin(3, f(f(x)), 0, x);
+            assert_eq!(ordinary(x), triple(x));
+            assert_eq!(prym(x), [0; 8]);
+            assert_eq!(ordinary(y), [0; 8]);
+            assert_eq!(prym(y), triple(y));
+            let z = class(lin(1, x, 1, y));
+            assert_eq!(class(ordinary(z)), class(triple(x)));
+            assert_eq!(class(prym(z)), class(triple(y)));
+            for e in [-1, 1] {
+                assert_eq!(mixed(e, f(z)), frob(e, mixed(e, z)));
+            }
+            a_img.insert(class(ordinary(z)));
+            d_img.insert(class(prym(z)));
+            full_a.insert(class(x));
+        }
+        assert_eq!(
+            (a_img.len(), d_img.len(), a_img.intersection(&d_img).count()),
+            (27, 81, 9)
+        );
+        let e = [1, 0, 0, 0, 0, 0, 0, 0];
+        assert!(full_a.contains(&class(e)));
+        assert!(full_a.iter().all(|&a| class(lin(3, a, 0, a)) != class(e)));
+        for target in [-1, 1] {
+            assert!(!full_a.contains(&class(mixed(target, e))));
+        }
+    }
 }
