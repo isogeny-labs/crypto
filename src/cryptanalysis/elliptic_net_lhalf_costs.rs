@@ -106,8 +106,16 @@ mod tests {
         assert!(close(profile(6.0, 0.5, 10.0, root12), root12, 1e-12));
         assert!(close(leading_constant(6.0, 0.5, 10.0), root12, 1e-12));
         // sqrt(10) endpoints in current R=10 model
-        assert!(close(profile(5.0, 0.5, 10.0, 10.0f64.sqrt()), 10.0f64.sqrt(), 1e-12));
-        assert!(close(leading_constant(5.0, 0.5, 10.0), 10.0f64.sqrt(), 1e-12));
+        assert!(close(
+            profile(5.0, 0.5, 10.0, 10.0f64.sqrt()),
+            10.0f64.sqrt(),
+            1e-12
+        ));
+        assert!(close(
+            leading_constant(5.0, 0.5, 10.0),
+            10.0f64.sqrt(),
+            1e-12
+        ));
         assert!(close(
             profile(6.0, 5.0 / 12.0, 10.0, (72.0f64 / 5.0).sqrt()),
             10.0f64.sqrt(),
@@ -115,8 +123,16 @@ mod tests {
         ));
         // c = 3 endpoints
         assert!(close(profile(6.0, 3.0 / 8.0, 10.0, 4.0), 3.0, 1e-12));
-        assert!(close(profile(40.0 / 9.0, 0.5, 10.0, 10.0 / 3.0), 3.0, 1e-12));
-        assert!(close(profile(4.0, 0.5, 10.0, 12.0f64.sqrt()), 5.0 / 3.0f64.sqrt(), 1e-10));
+        assert!(close(
+            profile(40.0 / 9.0, 0.5, 10.0, 10.0 / 3.0),
+            3.0,
+            1e-12
+        ));
+        assert!(close(
+            profile(4.0, 0.5, 10.0, 12.0f64.sqrt()),
+            5.0 / 3.0f64.sqrt(),
+            1e-10
+        ));
     }
 
     #[test]
