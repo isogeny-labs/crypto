@@ -1776,6 +1776,666 @@ mod tests {
         );
     }
 
+    /// Base-locus structure probe (model audit). The ruling-pencil base locus
+    /// `base = gcd(c0,c1,c2)` (= nu T' cap L in u-coordinates) has degree 9.
+    /// For a type-(3,3) curve on the quadric, T' cap L (a ruling line) = 3
+    /// points, so the base locus should have 3 distinct u-roots (each with
+    /// eliminant multiplicity) — OR 9 distinct roots if the canonical curve is
+    /// NOT type (3,3) (the model-suspect hypothesis). Report the radical
+    /// degree (= number of distinct F-bar roots) and the Yun multiplicity
+    /// structure for both rulings. Discriminator: radical deg 3 => 3 distinct
+    /// intersection points (consistent with type (3,3)); radical deg 9 => the
+    /// curve meets the ruling line in 9 points (model wrong).
+    #[test]
+    #[ignore]
+    fn base_locus_structure_recon() {
+        use crate::poly::poly_mul;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, ruling_fibre_data_full,
+            squarefree_decomposition,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        for (ri, ruling) in rulings.iter().enumerate() {
+            let ((_fibre, base, _e, _bt, _at), _cc) =
+                ruling_fibre_data_full(t, &ctx.b, &model, ruling);
+            let decomp = squarefree_decomposition(t, &base);
+            let mut radical = vec![t.one()];
+            for comp in &decomp {
+                radical = poly_mul(t, &radical, comp);
+            }
+            let yun: Vec<(usize, usize)> = decomp
+                .iter()
+                .enumerate()
+                .map(|(m, c)| (m + 1, c.len() - 1))
+                .filter(|(_, d)| *d > 0)
+                .collect();
+            println!(
+                "ruling {ri}: base locus deg {}, distinct roots (radical deg) {}, Yun [(mult,deg)] = {:?} — type (3,3) predicts 3 distinct",
+                base.len() - 1,
+                radical.len() - 1,
+                yun
+            );
+        }
+    }
+
+    /// Canonical-model audit (model-suspect follow-up to 209c896176).
+    ///
+    /// Hypothesis under test: the six vanishing constraints of
+    /// canonical_construct force EVERY canonical numerator F_j to vanish at
+    /// the conjugate point (u_i,-z_i) of each ramification point. In the
+    /// [F_j] coordinate representation that makes the ruling-ratio map
+    /// [H_0:H_1] INDETERMINATE at all six conjugates - an artifact of the
+    /// representation, not of the geometry: the true canonical map (whose
+    /// sections are G_j = F_j/R in the du/z trivialization of omega) is
+    /// defined at the conjugates. The artifact injects the six ramification
+    /// u-coordinates into the ruling-pencil base locus gcd(c0,c1,c2)
+    /// (degree 9 = 6 artifact + 3 genuine, the genuine part being X cap L
+    /// for a type-(3,3) canonical curve).
+    ///
+    /// Per ruling, measure:
+    ///   a. H_k(ιP_i) = a_k(u_i) - b_k(u_i)z_i for both plane forms k and
+    ///      all six i: zero everywhere confirms the artifact mechanism;
+    ///   b. base locus: Yun structure, radical degree, F_47^7 roots; which
+    ///      radical roots are the six u_i (artifact) vs genuine; for each
+    ///      genuine root: which points of E over it lie on L;
+    ///   c. bidegree: genuine common zeros of H_0,H_1 on E (= X cap L
+    ///      lifted): 3 distinct => type (3,3) intersection number;
+    ///   d. disc_u(fibre): radical degree; per rational root t*: is
+    ///      F(.,t*) squarefree (poly_gcd(F,F') - sound per the tooling
+    ///      note) and if not, does the double root sit at a base root;
+    ///   e. true ruling values t0_i = lim_{x->ιP_i} [H_0:H_1](x) (the
+    ///      L'Hopital derivative ratio on the z = -z_i branch), tested
+    ///      against the disc_u radical via minimal polynomials (exact
+    ///      Frobenius-equality + gcd, no is_zero on computed values).
+    #[test]
+    #[ignore]
+    fn canonical_model_audit_recon() {
+        use crate::fp7::staged_frobenius_gcd_degrees;
+        use crate::poly::{poly_eval, poly_gcd, poly_mod, poly_mul};
+        use crate::routeb::linear_roots_fp7;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, ruling_fibre_data_full,
+            squarefree_decomposition,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let derivative = |a: &[El]| -> Vec<El> {
+            if a.len() <= 1 {
+                return vec![t.zero()];
+            }
+            let mut out: Vec<El> = a
+                .iter()
+                .enumerate()
+                .skip(1)
+                .map(|(i, c)| t.mul(c, &t.from_u64(i as u64)))
+                .collect();
+            crate::poly::trim(t, &mut out);
+            out
+        };
+        let B = &ctx.b.quotient_branch;
+        let Bp = derivative(B);
+        println!("candidate 5 pairing: {pairing:?}");
+        for (ri, ruling) in rulings.iter().enumerate() {
+            let ((_fibre, base, _e, _bt, _at), [c0, c1, c2]) =
+                ruling_fibre_data_full(t, &ctx.b, &model, ruling);
+            // Plane forms on E: H_k(u,z) = a_k(u) + b_k(u)z, recomputed
+            // directly as form_on_canonical does: a_k = sum_j form_k[j]*p_j,
+            // b_k = sum_j form_k[j]*q_j (the at/bt vectors are trimmed and
+            // lose their second component).
+            let mut a0 = vec![t.zero()];
+            let mut b0 = vec![t.zero()];
+            let mut a1 = vec![t.zero()];
+            let mut b1 = vec![t.zero()];
+            let scale_add = |acc: &mut Vec<El>, poly: &[El], c: &El| {
+                for (i, x) in poly.iter().enumerate() {
+                    if i >= acc.len() {
+                        acc.push(t.zero());
+                    }
+                    acc[i] = t.add(&acc[i], &t.mul(x, c));
+                }
+                crate::poly::trim(t, acc);
+            };
+            for j in 0..4 {
+                let f = &model.functions[j];
+                scale_add(&mut a0, &f.p, &ruling.plane_forms[0][j]);
+                scale_add(&mut b0, &f.q, &ruling.plane_forms[0][j]);
+                scale_add(&mut a1, &f.p, &ruling.plane_forms[1][j]);
+                scale_add(&mut b1, &f.q, &ruling.plane_forms[1][j]);
+            }
+            let a0p = derivative(&a0);
+            let a1p = derivative(&a1);
+            let b0p = derivative(&b0);
+            let b1p = derivative(&b1);
+            println!("ruling {ri}:");
+
+            // (a) artifact check: H_k at the conjugates (u_i,-z_i) and at
+            // the points themselves.
+            let mut artifact_hits = 0usize;
+            let mut at_points = Vec::new();
+            for point in &ctx.points {
+                let u = &point.u;
+                let z = &point.z;
+                let h0_conj = t.sub(
+                    &poly_eval(t, &a0, u),
+                    &t.mul(&poly_eval(t, &b0, u), z),
+                );
+                let h1_conj = t.sub(
+                    &poly_eval(t, &a1, u),
+                    &t.mul(&poly_eval(t, &b1, u), z),
+                );
+                if t.is_zero(&h0_conj) && t.is_zero(&h1_conj) {
+                    artifact_hits += 1;
+                }
+                let h0 = t.add(
+                    &poly_eval(t, &a0, u),
+                    &t.mul(&poly_eval(t, &b0, u), z),
+                );
+                let h1 = t.add(
+                    &poly_eval(t, &a1, u),
+                    &t.mul(&poly_eval(t, &b1, u), z),
+                );
+                at_points.push((h0, h1));
+            }
+            println!(
+                "  (a) conjugate artifact: H_k(u_i,-z_i) = 0 at {artifact_hits}/6 points \
+                 (both plane forms); H_k(P_i) zeros: {:?}",
+                at_points
+                    .iter()
+                    .enumerate()
+                    .map(|(i, (h0, h1))| (i, t.is_zero(h0), t.is_zero(h1)))
+                    .collect::<Vec<_>>()
+            );
+
+            // (b) base locus structure: Yun, radical, F_47^7 roots, artifact
+            // vs genuine classification.
+            let decomp = squarefree_decomposition(t, &base);
+            let mut radical = vec![t.one()];
+            for comp in &decomp {
+                radical = poly_mul(t, &radical, comp);
+            }
+            let yun: Vec<(usize, usize)> = decomp
+                .iter()
+                .enumerate()
+                .map(|(m, c)| (m + 1, c.len() - 1))
+                .filter(|(_, d)| *d > 0)
+                .collect();
+            let radical_roots = linear_roots_fp7(t, &radical);
+            let us: Vec<El> = ctx.points.iter().map(|p| p.u.clone()).collect();
+            let is_artifact_u = |u: &El| us.iter().any(|ui| u == ui);
+            let mut artifact_roots = 0usize;
+            let mut genuine_roots = Vec::new();
+            for u in &radical_roots {
+                if is_artifact_u(u) {
+                    artifact_roots += 1;
+                } else {
+                    genuine_roots.push(u.clone());
+                }
+            }
+            println!(
+                "  (b) base deg {}, Yun [(mult,deg)] = {yun:?}, radical deg {}, \
+                 F_47^7 roots {}, artifact-u roots {artifact_roots}, genuine roots {}",
+                base.len() - 1,
+                radical.len() - 1,
+                radical_roots.len(),
+                genuine_roots.len()
+            );
+            // For each genuine radical root: which points of E over it lie
+            // on L (both plane forms vanishing)?
+            for u in &genuine_roots {
+                let Some(z) = t.sqrt(&poly_eval(t, B, u)) else {
+                    println!("    genuine root u = {u:?}: B(u) not a square in F_47^7");
+                    continue;
+                };
+                let on = |sign: i32| -> (bool, bool) {
+                    let zz = if sign > 0 { z.clone() } else { t.neg(&z) };
+                    let h0 = t.add(
+                        &poly_eval(t, &a0, u),
+                        &t.mul(&poly_eval(t, &b0, u), &zz),
+                    );
+                    let h1 = t.add(
+                        &poly_eval(t, &a1, u),
+                        &t.mul(&poly_eval(t, &b1, u), &zz),
+                    );
+                    (t.is_zero(&h0), t.is_zero(&h1))
+                };
+                let (zp0, zp1) = on(1);
+                let (zm0, zm1) = on(-1);
+                println!(
+                    "    genuine root: (u,z) on L? ({zp0},{zp1}); (u,-z) on L? ({zm0},{zm1})"
+                );
+            }
+
+            // (c) bidegree: genuine common zeros of H_0,H_1 on E, i.e.
+            // X cap L lifted to nu T'. Common zeros <=> D(u) = a0*b1 -
+            // a1*b0 = 0 and c0(u) = 0 (generic case). Classify BY POINT:
+            // a common zero (u,z) is an artifact iff it is a conjugate
+            // (u_i,-z_i) (automatic: all F_j vanish there); otherwise it
+            // is genuine. Type (3,3) predicts 3 genuine: the two first-node
+            // preimages (intersection number 2 at the node image) plus one
+            // transverse point.
+            let d_poly = t_sub_poly(
+                t,
+                &poly_mul(t, &a0, &b1),
+                &poly_mul(t, &a1, &b0),
+            );
+            let g = poly_gcd(t, &d_poly, &c0);
+            let g_roots = linear_roots_fp7(t, &g);
+            let mut genuine_zeros = 0usize;
+            let mut artifact_zeros = 0usize;
+            let mut degenerate = 0usize;
+            let mut genuine_base_points: Vec<(El, El)> = Vec::new();
+            for u in &g_roots {
+                let Some(zabs) = t.sqrt(&poly_eval(t, B, u)) else {
+                    println!("    common-zero root u = {u:?}: B(u) not a square");
+                    continue;
+                };
+                for &sign in &[1i32, -1i32] {
+                    let z = if sign > 0 { zabs.clone() } else { t.neg(&zabs) };
+                    // Is this point a conjugate (u_i,-z_i)?
+                    let is_conj = ctx.points.iter().any(|p| p.u == *u && p.z == t.neg(&z));
+                    // Verify it is a common zero of both plane forms.
+                    let h0 = t.add(
+                        &poly_eval(t, &a0, u),
+                        &t.mul(&poly_eval(t, &b0, u), &z),
+                    );
+                    let h1 = t.add(
+                        &poly_eval(t, &a1, u),
+                        &t.mul(&poly_eval(t, &b1, u), &z),
+                    );
+                    let zero = t.is_zero(&h0) && t.is_zero(&h1);
+                    if is_conj {
+                        if zero {
+                            artifact_zeros += 1;
+                        }
+                    } else if zero {
+                        genuine_zeros += 1;
+                        genuine_base_points.push((u.clone(), z.clone()));
+                    }
+                }
+                // Degenerate check: b0(u) = 0 forces H_0 constant on the
+                // fibre; both points were still tested above via h0/h1.
+                if t.is_zero(&poly_eval(t, &b0, u)) {
+                    degenerate += 1;
+                }
+            }
+            println!(
+                "  (c) bidegree: genuine common zeros of H_0,H_1 on E = {genuine_zeros} \
+                 (type (3,3) predicts 3: node preimages + one transverse), \
+                 conjugate artifacts = {artifact_zeros} (expect 6), degenerate-u = {degenerate}, \
+                 gcd(D,c0) F_47^7 roots = {}",
+                g_roots.len()
+            );
+
+            // (d) disc_u(fibre): radical degree; rational roots classified
+            // by squarefreeness of the specialised fibre.
+            let disc_u = upoly_discriminant_cubic(t, &_fibre);
+            let disc_decomp = squarefree_decomposition(t, &disc_u);
+            let mut disc_radical = vec![t.one()];
+            for comp in &disc_decomp {
+                disc_radical = poly_mul(t, &disc_radical, comp);
+            }
+            let [n1, n12, n123, n1234] = staged_frobenius_gcd_degrees(t, &disc_radical);
+            let disc_roots_fp7 = linear_roots_fp7(t, &disc_radical);
+            println!(
+                "  (d) deg disc_u = {}, radical deg {} (n1={n1}, n12={n12}, n123={n123}, \
+                 n1234={n1234}); F_47^7 rational roots {}",
+                disc_u.len() - 1,
+                disc_radical.len() - 1,
+                disc_roots_fp7.len()
+            );
+            for tv in &disc_roots_fp7 {
+                let cubic: Vec<El> = _fibre.iter().map(|c| poly_eval(t, c, tv)).collect();
+                let cu = derivative(&cubic);
+                let gcd_ff = poly_gcd(t, &cubic, &cu);
+                let squarefree = gcd_ff.len() == 1 && t.is_zero(&gcd_ff[0]);
+                let mut note = String::from("squarefree fibre (disc root not a ramification)");
+                if !squarefree {
+                    // Double root location: roots of the gcd vs base roots.
+                    let dr = linear_roots_fp7(t, &gcd_ff);
+                    let at_base = dr.iter().all(|u| {
+                        let rem = poly_mod(t, &base, &vec![t.neg(u), t.one()]);
+                        rem.len() == 1 && t.is_zero(&rem[0])
+                    });
+                    note = format!("double root at u = {dr:?}, at base locus? {at_base}");
+                }
+                println!("    disc root t* = {tv:?}: {note}");
+            }
+
+            // (e) true ruling values t0_i at the conjugates: L'Hopital
+            // derivative ratio on the z = -z_i branch; test against the
+            // disc_u radical via minimal polynomials.
+            let mut t0_roots_in_disc = 0usize;
+            for point in &ctx.points {
+                let u = &point.u;
+                let z = &point.z;
+                let two_z = t.mul(&t.from_u64(2), z);
+                let bz = t.mul(&poly_eval(t, &b0, u), &poly_eval(t, &Bp, u));
+                let bz1 = t.mul(&poly_eval(t, &b1, u), &poly_eval(t, &Bp, u));
+                let num = t.sub(
+                    &t.sub(
+                        &poly_eval(t, &a0p, u),
+                        &t.mul(z, &poly_eval(t, &b0p, u)),
+                    ),
+                    &t.mul(&bz, &t.inv(&two_z)),
+                );
+                let den = t.sub(
+                    &t.sub(
+                        &poly_eval(t, &a1p, u),
+                        &t.mul(z, &poly_eval(t, &b1p, u)),
+                    ),
+                    &t.mul(&bz1, &t.inv(&two_z)),
+                );
+                if den.len() == 1 && t.is_zero(&den) {
+                    println!("    t0: degenerate (denominator zero) at u = {u:?}");
+                    continue;
+                }
+                let t0 = t.mul(&num, &t.inv(&den));
+                // Minimal polynomial of t0 over F_47 by exact Frobenius
+                // equality (no is_zero on computed values).
+                let mut cur = t0.clone();
+                let mut factors = vec![vec![t.neg(&t0), t.one()]];
+                let mut size = 1usize;
+                loop {
+                    cur = t.pow(&cur, 47);
+                    if cur == t0 {
+                        break;
+                    }
+                    factors.push(vec![t.neg(&cur), t.one()]);
+                    size += 1;
+                    if size > 28 {
+                        break;
+                    }
+                }
+                let mut minpoly = factors[0].clone();
+                for f in &factors[1..] {
+                    minpoly = poly_mul(t, &minpoly, f);
+                }
+                let shared = poly_gcd(t, &minpoly, &disc_radical);
+                let is_root = shared.len() == minpoly.len();
+                if is_root {
+                    t0_roots_in_disc += 1;
+                }
+                println!(
+                    "    t0 at u = {u:?}: orbit size {size}, t0 a root of disc_u radical? {is_root}"
+                );
+            }
+            println!(
+                "  (e) true conjugate ruling values t0_i that are disc_u radical roots: \
+                 {t0_roots_in_disc}/6"
+            );
+
+            // (f) true ruling values at the GENUINE base points (the common
+            // zeros found in (c) that are not conjugates): the L'Hopital
+            // derivative ratio along the branch through the point itself
+            // (z = +z_b here, vs the conjugate branch z = -z_i in (e)).
+            // These are the values the TRUE morphism g'nu' (ruling-2
+            // projection composed with the G-representation canonical map)
+            // takes at the genuine base points. Test each against the
+            // disc_u radical via minimal polynomials.
+            let mut base_roots_in_disc = 0usize;
+            for (u, z) in &genuine_base_points {
+                let two_z = t.mul(&t.from_u64(2), z);
+                let bz = t.mul(&poly_eval(t, &b0, u), &poly_eval(t, &Bp, u));
+                let bz1 = t.mul(&poly_eval(t, &b1, u), &poly_eval(t, &Bp, u));
+                let num = t.add(
+                    &t.add(
+                        &poly_eval(t, &a0p, u),
+                        &t.mul(z, &poly_eval(t, &b0p, u)),
+                    ),
+                    &t.mul(&bz, &t.inv(&two_z)),
+                );
+                let den = t.add(
+                    &t.add(
+                        &poly_eval(t, &a1p, u),
+                        &t.mul(z, &poly_eval(t, &b1p, u)),
+                    ),
+                    &t.mul(&bz1, &t.inv(&two_z)),
+                );
+                if den.len() == 1 && t.is_zero(&den) {
+                    println!("    base-point true value: degenerate at u = {u:?}");
+                    continue;
+                }
+                let tb = t.mul(&num, &t.inv(&den));
+                // Minimal polynomial by exact Frobenius orbit.
+                let mut cur = tb.clone();
+                let mut factors = vec![vec![t.neg(&tb), t.one()]];
+                let mut size = 1usize;
+                loop {
+                    cur = t.pow(&cur, 47);
+                    if cur == tb {
+                        break;
+                    }
+                    factors.push(vec![t.neg(&cur), t.one()]);
+                    size += 1;
+                    if size > 28 {
+                        break;
+                    }
+                }
+                let mut minpoly = factors[0].clone();
+                for f in &factors[1..] {
+                    minpoly = poly_mul(t, &minpoly, f);
+                }
+                let shared = poly_gcd(t, &minpoly, &disc_radical);
+                let is_root = shared.len() == minpoly.len();
+                if is_root {
+                    base_roots_in_disc += 1;
+                }
+                println!(
+                    "    base-point true value at u = {u:?}: orbit size {size}, \
+                     root of disc_u radical? {is_root}"
+                );
+            }
+            println!(
+                "  (f) genuine base points whose true ruling value is a disc_u radical \
+                 root: {base_roots_in_disc}/{}",
+                genuine_base_points.len()
+            );
+
+            // (g) fibre-cubic sanity + discriminant-root characterisation.
+            // (g1) At a generic F_47-rational split fibre: the 3 roots must
+            // be genuine nu T' points (z^2 = B(u), ruling ratio = t). This
+            // confirms the base-removed fibre cubic IS the genuine fibre.
+            let mut generic_checked = 0usize;
+            let mut generic_ok = true;
+            for tv in 0..47u64 {
+                let tval = t.from_u64(tv);
+                let cubic: Vec<El> = _fibre.iter().map(|c| poly_eval(t, c, &tval)).collect();
+                if cubic.len() != 4 || cubic.iter().any(|c| c.len() == 1 && t.is_zero(c)) {
+                    continue;
+                }
+                let roots = linear_roots_fp7(t, &cubic);
+                if roots.len() != 3 {
+                    continue;
+                }
+                generic_checked += 1;
+                for u in &roots {
+                    let Some(z) = t.sqrt(&poly_eval(t, B, u)) else {
+                        generic_ok = false;
+                        continue;
+                    };
+                    // z is determined up to sign by the fibre equation; test
+                    // both signs for the ruling-ratio condition.
+                    let h0 = poly_eval(t, &a0, u);
+                    let b0v = poly_eval(t, &b0, u);
+                    let h1 = poly_eval(t, &a1, u);
+                    let b1v = poly_eval(t, &b1, u);
+                    let ratio_holds = |zz: &El| -> bool {
+                        // H_0(u,zz) = tval * H_1(u,zz)
+                        let lhs = t.add(&h0, &t.mul(&b0v, zz));
+                        let rhs = t.mul(&tval, &t.add(&h1, &t.mul(&b1v, zz)));
+                        lhs == rhs || (t.is_zero(&lhs) && t.is_zero(&rhs))
+                    };
+                    if !(ratio_holds(&z) || ratio_holds(&t.neg(&z))) {
+                        generic_ok = false;
+                    }
+                }
+                if generic_checked >= 3 {
+                    break;
+                }
+            }
+            println!(
+                "  (g1) generic split fibres checked: {generic_checked}, all 3 roots \
+                 genuine nu T' points with correct ruling ratio: {generic_ok}"
+            );
+
+            // (g2) At each rational disc_u root: the specialised fibre's
+            // gcd(F,F') degree (number of double roots over F_47^7bar).
+            for tv in &disc_roots_fp7 {
+                let cubic: Vec<El> = _fibre.iter().map(|c| poly_eval(t, c, tv)).collect();
+                let cu = derivative(&cubic);
+                let gcd_ff = poly_gcd(t, &cubic, &cu);
+                println!(
+                    "  (g2) disc root t*: gcd(F,F') deg {} (double roots over the \
+                     algebraic closure; F_47^7 rational: {})",
+                    gcd_ff.len() - 1,
+                    linear_roots_fp7(t, &gcd_ff).len()
+                );
+            }
+
+            // (h) Sound cross-check of the discriminant polynomial: the
+            // resultant Res_u(F, F_u) vanishes exactly at the genuine
+            // repeated-root values of the fibre cubic, independent of the
+            // discriminant formula (whose tower coefficients can carry
+            // trim/is_zero outliers). upoly_resultant eliminates the FIRST
+            // variable: passing the u-coefficient vectors (_fibre[k] = the
+            // u^k coefficient, a polynomial in t) computes Res_u.
+            let fu: Vec<Vec<El>> = (1.._fibre.len())
+                .map(|k| {
+                    let kc = t.from_u64(k as u64);
+                    let mut scaled: Vec<El> =
+                        _fibre[k].iter().map(|c| t.mul(c, &kc)).collect();
+                    crate::poly::trim(t, &mut scaled);
+                    scaled
+                })
+                .collect();
+            let res_ff = crate::routeb::upoly_resultant(t, &_fibre, &fu);
+            let res_decomp = squarefree_decomposition(t, &res_ff);
+            let mut res_radical = vec![t.one()];
+            for comp in &res_decomp {
+                res_radical = crate::poly::poly_mul(t, &res_radical, comp);
+            }
+            let res_roots_fp7 = linear_roots_fp7(t, &res_radical);
+            println!(
+                "  (h) Res_u(F,F_u): deg {}, radical deg {}, F_47^7 roots {} \
+                 (disc_u radical deg {} for comparison)",
+                res_ff.len() - 1,
+                res_radical.len() - 1,
+                res_roots_fp7.len(),
+                disc_radical.len() - 1
+            );
+            for tv in &disc_roots_fp7 {
+                let in_res = res_roots_fp7.iter().any(|r| r == tv);
+                println!(
+                    "    rational disc root t* is a genuine repeated-root value \
+                     (root of Res_u(F,F_u))? {in_res}"
+                );
+            }
+
+            // (i) Characterise the genuine repeated-root values: at each
+            // F_47^7 rational root of Res_u(F,F_u), the specialised fibre's
+            // gcd(F,F') and whether the repeated root sits at a base-locus
+            // u-coordinate. Also test the true ruling values at the six
+            // conjugates and the genuine base points against the Res_u
+            // radical (sound), to see whether the 9 are the true-map branch
+            // values plus base-locus escapes.
+            for tv in &res_roots_fp7 {
+                let cubic: Vec<El> = _fibre.iter().map(|c| poly_eval(t, c, tv)).collect();
+                let cu = derivative(&cubic);
+                let gcd_ff = poly_gcd(t, &cubic, &cu);
+                let dr = linear_roots_fp7(t, &gcd_ff);
+                let at_base = dr.iter().all(|u| {
+                    let rem = poly_mod(t, &base, &vec![t.neg(u), t.one()]);
+                    rem.len() == 1 && t.is_zero(&rem[0])
+                });
+                println!(
+                    "  (i) Res-root t*: gcd(F,F') deg {}, repeated roots at base? {at_base}",
+                    gcd_ff.len() - 1
+                );
+            }
+            // True ruling values at conjugates vs Res_u radical.
+            let mut t0_in_res = 0usize;
+            for point in &ctx.points {
+                let u = &point.u;
+                let z = &point.z;
+                let two_z = t.mul(&t.from_u64(2), z);
+                let bz = t.mul(&poly_eval(t, &b0, u), &poly_eval(t, &Bp, u));
+                let bz1 = t.mul(&poly_eval(t, &b1, u), &poly_eval(t, &Bp, u));
+                let num = t.sub(
+                    &t.sub(
+                        &poly_eval(t, &a0p, u),
+                        &t.mul(z, &poly_eval(t, &b0p, u)),
+                    ),
+                    &t.mul(&bz, &t.inv(&two_z)),
+                );
+                let den = t.sub(
+                    &t.sub(
+                        &poly_eval(t, &a1p, u),
+                        &t.mul(z, &poly_eval(t, &b1p, u)),
+                    ),
+                    &t.mul(&bz1, &t.inv(&two_z)),
+                );
+                if den.len() == 1 && t.is_zero(&den) {
+                    continue;
+                }
+                let t0 = t.mul(&num, &t.inv(&den));
+                if res_roots_fp7.contains(&t0) || minpoly_divides(t, &t0, &res_radical) {
+                    t0_in_res += 1;
+                }
+            }
+            println!(
+                "  (i) conjugate true ruling values that are Res_u(F,F_u) radical \
+                 roots: {t0_in_res}/6"
+            );
+        }
+    }
+
+    /// True (sound) membership test: does element e lie in the root set of
+    /// radical f? Build e's minimal polynomial by the exact Frobenius orbit
+    /// and test whether it divides f.
+    fn minpoly_divides(t: &Tower, e: &El, f: &[El]) -> bool {
+        let mut cur = e.clone();
+        let mut factors = vec![vec![t.neg(e), t.one()]];
+        let mut size = 1usize;
+        loop {
+            cur = t.pow(&cur, 47);
+            if cur == *e {
+                break;
+            }
+            factors.push(vec![t.neg(&cur), t.one()]);
+            size += 1;
+            if size > 28 {
+                return false;
+            }
+        }
+        let mut minpoly = factors[0].clone();
+        for fac in &factors[1..] {
+            minpoly = crate::poly::poly_mul(t, &minpoly, fac);
+        }
+        let shared = crate::poly::poly_gcd(t, &minpoly, f);
+        shared.len() == minpoly.len()
+    }
+
+    fn t_sub_poly(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
+        let mut out = vec![t.zero(); a.len().max(b.len())];
+        for (i, x) in a.iter().enumerate() {
+            out[i] = t.add(&out[i], x);
+        }
+        for (i, x) in b.iter().enumerate() {
+            out[i] = t.sub(&out[i], x);
+        }
+        crate::poly::trim(t, &mut out);
+        out
+    }
+
     /// Discriminant of a cubic in u with polynomial-in-t coefficients
     /// (bivariate: each coefficient is a Vec<El> in t), as a polynomial in t.
     fn upoly_discriminant_cubic(t: &Tower, coeffs: &[Vec<El>; 4]) -> Vec<El> {

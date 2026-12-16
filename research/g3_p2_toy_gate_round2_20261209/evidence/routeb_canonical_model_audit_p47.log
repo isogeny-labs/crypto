@@ -1,0 +1,56 @@
+running 1 test
+candidate 5 pairing: [[0, 2], [1, 5], [3, 4]]
+ruling 0:
+  (a) conjugate artifact: H_k(u_i,-z_i) = 0 at 6/6 points (both plane forms); H_k(P_i) zeros: [(0, true, true), (1, false, false), (2, true, true), (3, false, false), (4, false, false), (5, false, false)]
+  (b) base deg 9, Yun [(mult,deg)] = [(1, 5), (2, 2)], radical deg 7, F_47^7 roots 7, artifact-u roots 6, genuine roots 1
+    genuine root: (u,z) on L? (true,true); (u,-z) on L? (false,false)
+  (c) bidegree: genuine common zeros of H_0,H_1 on E = 3 (type (3,3) predicts 3: node preimages + one transverse), conjugate artifacts = 6 (expect 6), degenerate-u = 2, gcd(D,c0) F_47^7 roots = 7
+  (d) deg disc_u = 10, radical deg 10 (n1=0, n12=0, n123=0, n1234=0); F_47^7 rational roots 0
+    t0 at u = [11, 13, 16, 12, 0, 31, 40, 13, 44, 45, 17, 5, 4, 40, 9, 2, 11, 41, 11, 18, 12, 22, 36, 16, 11, 5, 9, 25]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [45, 16, 16, 17, 45, 23, 6, 35, 3, 18, 37, 29, 28, 41, 36, 26, 0, 24, 22, 25, 23, 8, 19, 4, 9, 4, 40, 3]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [30, 33, 23, 45, 33, 29, 23, 6, 33, 15, 42, 42, 38, 5, 30, 23, 7, 2, 40, 19, 30, 6, 44, 40, 4, 22, 31, 4]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [17, 31, 1, 39, 28, 15, 16, 12, 46, 25, 19, 9, 23, 37, 34, 25, 22, 6, 11, 3, 31, 37, 7, 31, 34, 11, 34, 21]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [46, 29, 28, 0, 0, 27, 27, 3, 41, 17, 19, 38, 36, 40, 18, 4, 32, 2, 4, 29, 10, 32, 30, 8, 45, 40, 29, 23]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [26, 21, 10, 4, 32, 12, 42, 7, 27, 41, 30, 44, 26, 26, 35, 22, 0, 6, 45, 14, 14, 8, 23, 41, 2, 46, 15, 4]: orbit size 7, t0 a root of disc_u radical? false
+  (e) true conjugate ruling values t0_i that are disc_u radical roots: 0/6
+    base-point true value at u = [11, 13, 16, 12, 0, 31, 40, 13, 44, 45, 17, 5, 4, 40, 9, 2, 11, 41, 11, 18, 12, 22, 36, 16, 11, 5, 9, 25]: orbit size 7, root of disc_u radical? false
+    base-point true value at u = [30, 33, 23, 45, 33, 29, 23, 6, 33, 15, 42, 42, 38, 5, 30, 23, 7, 2, 40, 19, 30, 6, 44, 40, 4, 22, 31, 4]: orbit size 7, root of disc_u radical? false
+    base-point true value at u = [1, 0, 28, 44, 39, 11, 34, 40, 40, 37, 41, 13, 30, 26, 28, 6, 32, 9, 9, 22, 9, 2, 17, 23, 3, 25, 19, 3]: orbit size 7, root of disc_u radical? false
+  (f) genuine base points whose true ruling value is a disc_u radical root: 0/3
+  (g1) generic split fibres checked: 3, all 3 roots genuine nu T' points with correct ruling ratio: true
+  (h) Res_u(F,F_u): deg 10, radical deg 9, F_47^7 roots 2 (disc_u radical deg 10 for comparison)
+  (i) Res-root t*: gcd(F,F') deg 1, repeated roots at base? false
+  (i) Res-root t*: gcd(F,F') deg 1, repeated roots at base? false
+  (i) conjugate true ruling values that are Res_u(F,F_u) radical roots: 0/6
+ruling 1:
+  (a) conjugate artifact: H_k(u_i,-z_i) = 0 at 6/6 points (both plane forms); H_k(P_i) zeros: [(0, true, true), (1, false, false), (2, true, true), (3, false, false), (4, false, false), (5, false, false)]
+  (b) base deg 9, Yun [(mult,deg)] = [(1, 5), (2, 2)], radical deg 7, F_47^7 roots 7, artifact-u roots 6, genuine roots 1
+    genuine root: (u,z) on L? (false,false); (u,-z) on L? (true,true)
+  (c) bidegree: genuine common zeros of H_0,H_1 on E = 3 (type (3,3) predicts 3: node preimages + one transverse), conjugate artifacts = 6 (expect 6), degenerate-u = 2, gcd(D,c0) F_47^7 roots = 7
+  (d) deg disc_u = 10, radical deg 10 (n1=2, n12=2, n123=2, n1234=2); F_47^7 rational roots 2
+    disc root t* = [30, 12, 33, 6, 42, 9, 11, 24, 41, 32, 39, 38, 29, 19, 2, 44, 35, 0, 7, 41, 20, 15, 18, 45, 45, 10, 20, 26]: double root at u = [], at base locus? true
+    disc root t* = [4, 11, 16, 23, 45, 21, 40, 3, 37, 22, 16, 41, 3, 7, 38, 42, 46, 22, 35, 36, 35, 30, 45, 44, 15, 15, 29, 21]: double root at u = [], at base locus? true
+    t0 at u = [11, 13, 16, 12, 0, 31, 40, 13, 44, 45, 17, 5, 4, 40, 9, 2, 11, 41, 11, 18, 12, 22, 36, 16, 11, 5, 9, 25]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [45, 16, 16, 17, 45, 23, 6, 35, 3, 18, 37, 29, 28, 41, 36, 26, 0, 24, 22, 25, 23, 8, 19, 4, 9, 4, 40, 3]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [30, 33, 23, 45, 33, 29, 23, 6, 33, 15, 42, 42, 38, 5, 30, 23, 7, 2, 40, 19, 30, 6, 44, 40, 4, 22, 31, 4]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [17, 31, 1, 39, 28, 15, 16, 12, 46, 25, 19, 9, 23, 37, 34, 25, 22, 6, 11, 3, 31, 37, 7, 31, 34, 11, 34, 21]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [46, 29, 28, 0, 0, 27, 27, 3, 41, 17, 19, 38, 36, 40, 18, 4, 32, 2, 4, 29, 10, 32, 30, 8, 45, 40, 29, 23]: orbit size 7, t0 a root of disc_u radical? false
+    t0 at u = [26, 21, 10, 4, 32, 12, 42, 7, 27, 41, 30, 44, 26, 26, 35, 22, 0, 6, 45, 14, 14, 8, 23, 41, 2, 46, 15, 4]: orbit size 7, t0 a root of disc_u radical? false
+  (e) true conjugate ruling values t0_i that are disc_u radical roots: 0/6
+    base-point true value at u = [11, 13, 16, 12, 0, 31, 40, 13, 44, 45, 17, 5, 4, 40, 9, 2, 11, 41, 11, 18, 12, 22, 36, 16, 11, 5, 9, 25]: orbit size 7, root of disc_u radical? false
+    base-point true value at u = [30, 33, 23, 45, 33, 29, 23, 6, 33, 15, 42, 42, 38, 5, 30, 23, 7, 2, 40, 19, 30, 6, 44, 40, 4, 22, 31, 4]: orbit size 7, root of disc_u radical? false
+    base-point true value at u = [25, 1, 6, 6, 17, 26, 44, 35, 14, 32, 37, 13, 35, 16, 25, 45, 44, 29, 43, 41, 32, 39, 21, 0, 46, 16, 24, 12]: orbit size 7, root of disc_u radical? false
+  (f) genuine base points whose true ruling value is a disc_u radical root: 0/3
+  (g1) generic split fibres checked: 3, all 3 roots genuine nu T' points with correct ruling ratio: true
+  (g2) disc root t*: gcd(F,F') deg 0 (double roots over the algebraic closure; F_47^7 rational: 0)
+  (g2) disc root t*: gcd(F,F') deg 0 (double roots over the algebraic closure; F_47^7 rational: 0)
+  (h) Res_u(F,F_u): deg 10, radical deg 9, F_47^7 roots 3 (disc_u radical deg 10 for comparison)
+    rational disc root t* is a genuine repeated-root value (root of Res_u(F,F_u))? false
+    rational disc root t* is a genuine repeated-root value (root of Res_u(F,F_u))? false
+  (i) Res-root t*: gcd(F,F') deg 1, repeated roots at base? false
+  (i) Res-root t*: gcd(F,F') deg 1, repeated roots at base? false
+  (i) Res-root t*: gcd(F,F') deg 1, repeated roots at base? false
+  (i) conjugate true ruling values that are Res_u(F,F_u) radical roots: 0/6
+test pairing_dictionary::tests::canonical_model_audit_recon ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 2.39s
