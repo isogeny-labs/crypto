@@ -1,0 +1,111 @@
+{
+  "schema": "isogeny-walk-summary/v1",
+  "tool": "src/bin/isogeny_walk.rs",
+  "root": {
+    "name": "Curve25519",
+    "icv1_slug": "icv1-fp255-tm221938542218978828286815502327069187962-36f15f4b",
+    "curve_id": "EC1P255Ccurve25519h30d75e769798",
+    "curve_uid": "urn:ec-record:1:sha256:30d75e76979897a288bb80a6c4869d7c25e60c6abc27f4cc93f01f33d92c445a"
+  },
+  "config": {
+    "primes": [2],
+    "max_curves": 16,
+    "max_depth": 2,
+    "seed": 1,
+    "audit_points": 1,
+    "skipped_primes": [],
+    "threads": 14
+  },
+  "rules": {
+    "canonical_model": "icwalk-canon/v1: the registered model when the curve is the walk's root; else an a=-3 model with the least b when one exists over F_p; else y^2=x^3+3j(1728-j)c^2*x+2j(1728-j)^2c^3 with c the least of {1, least non-residue} that gives an F_p-isomorphic model",
+    "generator": "icwalk-gen/v1: [cofactor]P for the point P with the least x >= 0 whose y is nonzero (the smaller y as an integer) and whose multiple is not the identity",
+    "edge_direction": "d/u/h when both endpoint levels are proved (depth 0: all level 0; depth 1: ell+1 rational ell-isogenies = surface, one = floor); x otherwise"
+  },
+  "class": {
+    "trace": "-221938542218978828286815502327069187962",
+    "frobenius_discriminant": "-182327461952346943041501861960574501101830607238491160231834140453704173566352",
+    "frobenius_discriminant_trial_factors": [
+      [2, 4],
+      [16451, 1]
+    ],
+    "frobenius_discriminant_trial_bound": 1048576,
+    "frobenius_discriminant_cofactor": "692691409155776788042907201540083053848666521938222449364150129375509747",
+    "frobenius_discriminant_cofactor_status": "composite_unfactored",
+    "frobenius_discriminant_fundamental_if_cofactor_prime": false,
+    "order_probable_prime": false,
+    "twist_order": "57896044618658097711785492504343953926413053790601303191441976501629495631988",
+    "twist_order_trial_factors": [
+      [2, 2]
+    ],
+    "twist_order_cofactor": "14474011154664524427946373126085988481603263447650325797860494125407373907997",
+    "twist_order_cofactor_status": "probable_prime",
+    "embedding_degree": null,
+    "embedding_degree_searched_to": 1000,
+    "ell": [
+      {
+        "ell": 2,
+        "splitting": "divides_discriminant",
+        "v_ell_discriminant": 4,
+        "volcano_depth": 2,
+        "level_zero_proved": false,
+        "expected_rational_neighbours": null
+      }
+    ]
+  },
+  "modular_polynomials": [],
+  "counts": {
+    "curves": 4,
+    "curves_expanded": 2,
+    "max_depth_reached": 2,
+    "edges_verified": 4,
+    "edges_beyond_cap": 0,
+    "failures": 0,
+    "order_proved_prime": 0,
+    "order_consistent_unproved": 4,
+    "order_refuted": 0,
+    "a_minus_3_models": 0,
+    "qr_prefix_64_min": 25,
+    "qr_prefix_64_max": 35
+  },
+  "qr_prefix_64_histogram": [
+    [25, 1],
+    [28, 1],
+    [30, 1],
+    [35, 1]
+  ],
+  "proved_levels": [
+    {
+      "ell": 2,
+      "volcano_depth": 2,
+      "curves_by_level": [],
+      "curves_unresolved": 4
+    }
+  ],
+  "roots_per_expanded_curve": [
+    {
+      "ell": 2,
+      "roots": 1,
+      "curves": 1
+    },
+    {
+      "ell": 2,
+      "roots": 3,
+      "curves": 1
+    }
+  ],
+  "failures": [],
+  "class_audits": null,
+  "timing_practicality_note": {
+    "walk_ms": 665,
+    "audit_ms": 8
+  },
+  "run": {
+    "run_id": "curve25519-a19e5c41a9a697a4",
+    "curve_args": ["--curve", "curve25519"],
+    "walk_args": ["--primes", "2", "--max-curves", "16", "--max-depth", "2"]
+  },
+  "outputs": {
+    "curves.yaml": "0b2271502a771bdf792977df98ef9ca1c3d2b233e4267f13d36307aca24f3471",
+    "isogeny_routes.json": "35d459da8783a93ac40c9ef0a784281f226fcece3ddd1dd01b0e72cfcdb3cee4"
+  }
+}

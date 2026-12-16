@@ -1,0 +1,354 @@
+{
+  "certificates": [
+    {
+      "check": "registry_model",
+      "detail": "a=(3-A^2)/3, b=(2A^3-9A)/27 reproduce the registry W-25519 coefficients",
+      "status": "proved"
+    },
+    {
+      "check": "registry_j",
+      "detail": "j(E) equals the registry j",
+      "status": "proved"
+    },
+    {
+      "check": "nonsingular",
+      "detail": "disc(E) != 0",
+      "status": "proved"
+    },
+    {
+      "check": "generator_on_curve",
+      "detail": "the u = 9 point (smaller y) is on E",
+      "status": "proved"
+    },
+    {
+      "check": "generator_order",
+      "detail": "[ell]G = O, G != O: G generates the prime-order subgroup",
+      "status": "proved"
+    },
+    {
+      "check": "one_rational_2torsion",
+      "detail": "1 F_p root(s) of the 2-division cubic",
+      "status": "proved"
+    },
+    {
+      "check": "t2_is_montgomery_origin",
+      "detail": "the unique rational 2-torsion x is A/3, i.e. Montgomery (0,0) shifted",
+      "status": "proved"
+    },
+    {
+      "check": "t2_order2",
+      "detail": "2*T2 = O",
+      "status": "proved"
+    },
+    {
+      "check": "velu_t_T2_is_one",
+      "detail": "3*x_T2^2 + a = 1 (x_T2 = A/3, a = (3-A^2)/3)",
+      "status": "proved"
+    },
+    {
+      "check": "p4_root_census",
+      "detail": "2 doubling-equation root(s): 1 with square rhs, 1 with nonsquare rhs",
+      "status": "proved"
+    },
+    {
+      "check": "p4_doubles_to_t2",
+      "detail": "P4 has order 4 and 2*P4 = T2, so <P4> is a cyclic subgroup of order 4 over F_p",
+      "status": "proved"
+    },
+    {
+      "check": "p4_plus_t2_is_neg",
+      "detail": "P4 + T2 = -P4 (both order 4, same x): one cyclic subgroup, not two",
+      "status": "proved"
+    },
+    {
+      "check": "local_add_law",
+      "detail": "add([7]G,[11]G) = [18]G",
+      "status": "proved"
+    },
+    {
+      "check": "deg2_codomain",
+      "detail": "E/<T2> is nonsingular",
+      "status": "proved"
+    },
+    {
+      "check": "crater_j_cm_record",
+      "detail": "j(E') equals the CM study's Velu-climb crater j",
+      "status": "proved"
+    },
+    {
+      "check": "crater_three_rational_2isogenies",
+      "detail": "E' cubic has 3 F_p roots: full rational 2-torsion, three rational 2-isogenies",
+      "status": "proved"
+    },
+    {
+      "check": "phi2_p4_is_2torsion",
+      "detail": "phi2(P4) is the order-2 kernel point of the second step on E'",
+      "status": "proved"
+    },
+    {
+      "check": "deg4_direct_eq_composition_model",
+      "detail": "direct Velu codomain for <P4> equals the composed codomain model exactly",
+      "status": "proved"
+    },
+    {
+      "check": "deg4_j_cm_record",
+      "detail": "j(E'') equals the CM study's second crater neighbour j",
+      "status": "proved"
+    },
+    {
+      "check": "maps_land_on_codomain",
+      "detail": "phi2 lands on E' on 12/12 test points, phi4 on E'' on 12/12",
+      "status": "proved"
+    },
+    {
+      "check": "direct_eq_composition_on_points",
+      "detail": "closed phi4 equals phi2' . phi2 on 12/12 test points",
+      "status": "proved"
+    },
+    {
+      "check": "homomorphism",
+      "detail": "phi(P+Q)=phi(P)+phi(Q) on 12 (deg2) and 12 (deg4) of 12 pairs",
+      "status": "proved"
+    },
+    {
+      "check": "kernel_deg2_exact",
+      "detail": "ker(phi2) on the test cosets is {O, T2}",
+      "status": "proved"
+    },
+    {
+      "check": "kernel_deg4_exact",
+      "detail": "ker(phi4) on the test cosets is <P4> = {O, P4, T2, -P4}",
+      "status": "proved"
+    },
+    {
+      "check": "dual_deg2_is_2",
+      "detail": "phihat2 . phi2 = [2] on every test point for one choice of sqrt(s)",
+      "status": "proved"
+    },
+    {
+      "check": "dual_deg2b_is_2",
+      "detail": "phihat2' . phi2' = [2] on the transported test points",
+      "status": "proved"
+    },
+    {
+      "check": "order_audits",
+      "detail": "#E = #E' = #E'' = 8*ell consistent on 3 deterministic points each (composite order: consistency, not a proof)",
+      "status": "proved"
+    },
+    {
+      "check": "transported_generator_orders",
+      "detail": "[ell]phi(G) = O on E' and E''",
+      "status": "proved"
+    }
+  ],
+  "curve": {
+    "cofactor": 8,
+    "field": "57896044618658097711785492504343953926634992332820282019728792003956564819949",
+    "generator_montgomery_u9_short_weierstrass": [
+      "19298681539552699237261830834781317975544997444273427339909597334652188435546",
+      "14781619447589544791020593568409986887264606134616475288964881837755586237401"
+    ],
+    "montgomery": {
+      "A": 486662,
+      "B": 1,
+      "slug": "icv1-fp255-tm221938542218978828286815502327069187962-5eb6d947"
+    },
+    "name": "Curve25519",
+    "order": "57896044618658097711785492504343953926856930875039260848015607506283634007912",
+    "short_weierstrass": {
+      "a": "19298681539552699237261830834781317975544997444273427339909597334573241639236",
+      "b": "55751746669818908907645289078257140818241103727901012315294400837956729358436",
+      "j": "39240375672115510010799456308813573486606784421612167109713554819120306934551",
+      "slug": "icv1-fp255-tm221938542218978828286815502327069187962-36f15f4b"
+    },
+    "subgroup_order": "7237005577332262213973186563042994240857116359379907606001950938285454250989",
+    "trace": "-221938542218978828286815502327069187962"
+  },
+  "curves": {
+    "E": {
+      "a": "19298681539552699237261830834781317975544997444273427339909597334573241639236",
+      "b": "55751746669818908907645289078257140818241103727901012315294400837956729358436",
+      "j": "39240375672115510010799456308813573486606784421612167109713554819120306934551"
+    },
+    "E_prime_canonical": {
+      "a": "14924999619475957440037341195841001953732080562924896893347007762018380557448",
+      "b": "29054576019307446763841444097330582711748908109029214359837597773166979378867",
+      "j": "43568718494741276676866088815864995635559167777804559368335083089150099697741",
+      "slug": "icv1-fp255-tm221938542218978828286815502327069187962-f5bd2cbb"
+    },
+    "E_prime_velu": {
+      "a": "19298681539552699237261830834781317975544997444273427339909597334573241639231",
+      "b": "36453065130266209670383458243475822842696106283627584975384803503304539949575",
+      "j": "43568718494741276676866088815864995635559167777804559368335083089150099697741"
+    },
+    "E_second_canonical": {
+      "a": "6297874849699941966701604205278202843299310898542172220194518128192032297579",
+      "b": "14908765946238744248108262483826234760144443295713525284738746555624555242730",
+      "j": "18734953496051071385294018418999294216227180062912144985581487815619741358693",
+      "slug": "icv1-fp255-tm221938542218978828286815502327069187962-c0195fb3"
+    },
+    "E_second_velu": {
+      "a": "19298681539552699237261830834781317975544997444273427339909597334573231905951",
+      "b": "17154383590713510433121627408694504867151108839354157635475206166441809584440",
+      "j": "18734953496051071385294018418999294216227180062912144985581487815619741358693"
+    }
+  },
+  "isogenies": [
+    {
+      "certificate": "kernel::verify_kernel ell=2 accepts the monic linear kernel at the rational root x_T2=A/3 (rhs=0); codomain nonsingular; phi2(P+Q)=phi2(P)+phi2(Q) and lands on E' on all test points; dual kernel on E' transports with phihat.phi=[2].",
+      "codomain_raw": {
+        "a4": "19298681539552699237261830834781317975544997444273427339909597334573241639231",
+        "a6": "36453065130266209670383458243475822842696106283627584975384803503304539949575"
+      },
+      "degree": 2,
+      "direction": "ascending",
+      "ell": 2,
+      "external_id": "curve25519-velu2-f5bd2cbb",
+      "formula": "velu",
+      "kernel_generators": [
+        [
+          "19298681539552699237261830834781317975544997444273427339909597334652188435537",
+          "0"
+        ]
+      ],
+      "kernel_polynomial": [
+        "38597363079105398474523661669562635951089994888546854679819194669304376384412",
+        "1"
+      ],
+      "kernel_structure": [
+        2
+      ],
+      "post_isomorphism": {
+        "u2": "35878360864210599076407827183781752784487588525505545421782228180204254297145"
+      },
+      "rational_map": {
+        "x_den": [
+          "38597363079105398474523661669562635951089994888546854679819194669304376384412",
+          "1"
+        ],
+        "x_num": [
+          "1",
+          "38597363079105398474523661669562635951089994888546854679819194669304376384412",
+          "1"
+        ],
+        "y_factor_den": [
+          "51463150772140531299364882226083514601453326518062472906425592892432150940204",
+          "19298681539552699237261830834781317975544997444273427339909597334652187948875",
+          "1"
+        ],
+        "y_factor_num": [
+          "51463150772140531299364882226083514601453326518062472906425592892432150940203",
+          "19298681539552699237261830834781317975544997444273427339909597334652187948875",
+          "1"
+        ]
+      },
+      "source_slug_montgomery": "icv1-fp255-tm221938542218978828286815502327069187962-5eb6d947",
+      "source_slug_short_weierstrass": "icv1-fp255-tm221938542218978828286815502327069187962-36f15f4b",
+      "status": "proved",
+      "target_slug_canonical": "icv1-fp255-tm221938542218978828286815502327069187962-f5bd2cbb"
+    },
+    {
+      "certificate": "direct Velu sums over <P4>={O,P4,T2,-P4} give exactly the composed codomain model; closed phi4 equals phi2'.phi2 and is a homomorphism on all test points; kernel on the constructed cosets is exactly <P4>; [ell]phi4(G)=O.",
+      "codomain_raw": {
+        "a4": "19298681539552699237261830834781317975544997444273427339909597334573231905951",
+        "a6": "17154383590713510433121627408694504867151108839354157635475206166441809584440"
+      },
+      "composition": [
+        "curve25519-velu2 (E->E')",
+        "velu2 (E'->E''), kernel phi2(P4)"
+      ],
+      "degree": 4,
+      "direction": "ascending",
+      "ell": 2,
+      "external_id": "curve25519-velu4-c0195fb3",
+      "formula": "velu",
+      "kernel_generators": [
+        [
+          "19298681539552699237261830834781317975544997444273427339909597334652188435538",
+          "9094040566125962849133224048217411091405536248825867518642941381412595940312"
+        ],
+        [
+          "19298681539552699237261830834781317975544997444273427339909597334652188435537",
+          "0"
+        ]
+      ],
+      "kernel_polynomial": [
+        "12865787693035132824841220556520878650363331629515618226606398223127774555792",
+        "19298681539552699237261830834781317975544997444273427339909597334652187948874",
+        "1"
+      ],
+      "kernel_structure": [
+        4
+      ],
+      "post_isomorphism": {
+        "u2": "53745241116788966592772452046487383436431416235982517335302285618022747829578"
+      },
+      "rational_map": {
+        "x_den": [
+          "42885958976783776082804068521736262167877772098385394088687989808027027656890",
+          "78947282965",
+          "57896044618658097711785492504343953926634992332820282019728792003956564333285",
+          "1"
+        ],
+        "x_num": [
+          "25731575386070265649682441113041757300726663259031236453212847673542204977565",
+          "23587277437231076845542237686954944192332774654111966748778392472743263390949",
+          "78949229622",
+          "57896044618658097711785492504343953926634992332820282019728792003956564333285",
+          "1"
+        ],
+        "y_factor_den": [
+          "14771830314225522872965845824153601413380121500554856733822996628844574726166",
+          "13580553675981529092887955031883149686494627831155374798213788814375239289151",
+          "30020171283748643257962847965215383517514440468869775862081553164177683505303",
+          "51463150772140531299364882226083514601453326518062472906425592892668992789099",
+          "19298681539552699237261830834781317975544997444273427339909597334652187462210",
+          "1"
+        ],
+        "y_factor_num": [
+          "38359107751456599718508083511108545605712896154666823490911475274652649354286",
+          "32879235215534228330149785866664467662039625275428802138123232467641141391219",
+          "30020171283748643257962847965215383517514440468869775862081553165125045547584",
+          "51463150772140531299364882226083514601453326518062472906425592892668990842442",
+          "19298681539552699237261830834781317975544997444273427339909597334652187462210",
+          "1"
+        ]
+      },
+      "source_slug_montgomery": "icv1-fp255-tm221938542218978828286815502327069187962-5eb6d947",
+      "source_slug_short_weierstrass": "icv1-fp255-tm221938542218978828286815502327069187962-36f15f4b",
+      "status": "proved",
+      "target_slug_canonical": "icv1-fp255-tm221938542218978828286815502327069187962-c0195fb3"
+    }
+  ],
+  "notes": [
+    "Levels at ell=2 (depth-1 volcano, f_pi=2; research/cm_p256_curve25519_20261205): E is on the floor (level 1), E' and E'' on the crater (level 0).",
+    "E' has three rational 2-isogenies: back to E (the dual), to E'' above, and to a third crater curve; all three are recorded by the ell=2 walk routes file.",
+    "The Montgomery-model source slug is the registry Curve25519 curve; the short Weierstrass twin carries the same j and order and is model-change related to it in ecdb."
+  ],
+  "producer": "src/bin/curve25519_quotients.rs",
+  "schema": "ecdb.cofactor-quotients/v1",
+  "torsion": {
+    "P4": {
+      "neg_y": "48802004052532134862652268456126542835229456083994414501085850622543968879637",
+      "x": "19298681539552699237261830834781317975544997444273427339909597334652188435538",
+      "y": "9094040566125962849133224048217411091405536248825867518642941381412595940312"
+    },
+    "T2": {
+      "montgomery": [
+        0,
+        0
+      ],
+      "x": "19298681539552699237261830834781317975544997444273427339909597334652188435537",
+      "y": "0"
+    },
+    "kernel_structure_deg2": [
+      2
+    ],
+    "kernel_structure_deg4": [
+      4
+    ],
+    "other_doubling_root_x_nonsquare_rhs": [
+      "19298681539552699237261830834781317975544997444273427339909597334652188435536"
+    ]
+  }
+}

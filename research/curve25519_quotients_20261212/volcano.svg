@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" font-family="monospace">
+<rect width="760" height="300" fill="white"/>
+<text x="20" y="28" font-size="16">Curve25519: the 2-volcano floor and crater (ell = 2)</text>
+<circle cx="380" cy="90" r="58" fill="#dbeafe" stroke="#1d4ed8"/>
+<text x="380" y="86" text-anchor="middle" font-size="13">E' crater</text>
+<text x="380" y="104" text-anchor="middle" font-size="8">j=435687184..697741</text>
+<circle cx="380" cy="220" r="58" fill="#fee2e2" stroke="#b91c1c"/>
+<text x="380" y="216" text-anchor="middle" font-size="13">E floor</text>
+<text x="380" y="234" text-anchor="middle" font-size="8">j=392403756..934551</text>
+<circle cx="610" cy="90" r="58" fill="#dbeafe" stroke="#1d4ed8"/>
+<text x="610" y="86" text-anchor="middle" font-size="13">E'' crater</text>
+<text x="610" y="104" text-anchor="middle" font-size="8">j=187349534..358693</text>
+<line x1="380" y1="168" x2="380" y2="142" stroke="black" stroke-width="2"/>
+<text x="388" y="158" font-size="11">phi2, ker &lt;T2&gt;</text>
+<line x1="432" y1="90" x2="558" y2="90" stroke="black" stroke-width="2"/>
+<text x="440" y="80" font-size="11">phi2', ker &lt;phi2(P4)&gt;</text>
+<path d="M 430 205 Q 560 235 600 145" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="470" y="262" font-size="11">phi4 = phi2' o phi2, ker &lt;P4&gt; (deg 4)</text>
+</svg>

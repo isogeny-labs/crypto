@@ -22,6 +22,7 @@ pub const DEFAULT_FILES: &[&str] = &[
     "research/prime61_isogeny_20261016/one-hop-l13/isogeny_routes.json",
     "research/prime61_isogeny_20261016/one-hop-l61/isogeny_routes.json",
     "docs/ic/fixtures/current_head_prime_route_20261024/isogeny_routes.json",
+    "research/curve25519_quotients_20261212/runs/walk-ell2-depth2/isogeny_routes.json",
 ];
 
 const LEVEL_SQL: &str = "
