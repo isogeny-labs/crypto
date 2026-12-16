@@ -110,9 +110,9 @@
         "sha256": "3d80726b5295843e97d4c9d91e1b94b3ae193991be5c4e514e1240c59c0463c2"
       },
       {
-        "bytes": 20549,
+        "bytes": 20755,
         "path": "src/cryptanalysis/mod.rs",
-        "sha256": "0cf9e1f503a03e9249e3a8d720dafda35b765e828633a0f27749ffd8241c9e4b"
+        "sha256": "7538447f40384977b973f4d18eed3d25dfe206937370a0a8aed2d4a84e0ecdb5"
       },
       {
         "bytes": 79863,
@@ -255,7 +255,7 @@
       "Cargo.toml",
       "Cargo.lock"
     ],
-    "source_sha256": "6983dd662f6f3ba95bedc72c8b6f82bab14b33935ffb817ff71c282836d5bb9b"
+    "source_sha256": "02369647689139a6bea1668f016f5075e616026f7cd25548c3f55fdbab13f12d"
   },
   "proof_artifacts": [
     {
