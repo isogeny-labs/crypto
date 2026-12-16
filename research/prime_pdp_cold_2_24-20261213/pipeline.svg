@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="540" viewBox="0 0 1180 540" font-family="Helvetica,Arial,sans-serif">
+  <rect width="1180" height="540" fill="#fbfaf7"/>
+  <text x="590" y="34" text-anchor="middle" font-size="19" font-weight="bold" fill="#1a1a1a">
+    Cold single-target at 2^24: the cold-winner map flips with scale
+  </text>
+  <text x="590" y="56" text-anchor="middle" font-size="12" fill="#555">
+    T-675 / PR #8094 · extends T-253/T-269 to the rank-closure scale · group-addition units · [pcc:unverified]
+  </text>
+
+  <rect x="30" y="85" width="1120" height="230" rx="10" fill="#eaf2f8" stroke="#2471a3" stroke-width="1.5"/>
+  <text x="590" y="109" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a5276">2^24 (p=16777259, prime order n=16773749, b=252, cols=248, construction 122016 adds)</text>
+  <text x="60" y="135" font-size="12" fill="#333" font-family="monospace">cold single target:  split 122663   lazy 135453   rho 6353  --  rho wins ~19-21x cold</text>
+  <text x="60" y="157" font-size="12" fill="#333" font-family="monospace">batch query / target: split 393   lazy 23081   rho 6217   (all arms 300/300 found, witnesses re-checked)</text>
+  <text x="60" y="179" font-size="12.5" font-weight="bold" fill="#196f3d" font-family="monospace">crossover: split arm N=21 (warm win from 21 targets)   lazy arm: none within 300</text>
+  <text x="60" y="202" font-size="11.5" fill="#666">the both-lazy arm's on-demand generation is ~59x the split arm's per-target query at this box size</text>
+  <text x="60" y="222" font-size="11.5" fill="#666">the p=4093 cold-winner (both-lazy, PR #7898: 865 vs full-split 1689) FLIPS to full-split at 2^24</text>
+  <text x="60" y="242" font-size="11.5" fill="#666">the lazy construction saving is swamped at larger boxes by slower generation</text>
+  <text x="60" y="262" font-size="11.5" fill="#666">crossovers measured on cumulative sums, not modeled; the split arm's crossing is the hard check</text>
+  <text x="60" y="282" font-size="11.5" fill="#666">the 2^32 rung runs detached (order counting ~6h), collected on a later check-in</text>
+  <text x="60" y="302" font-size="11.5" fill="#666">deterministic at fixed seed; 20/20 tests</text>
+
+  <rect x="180" y="350" width="820" height="120" rx="10" fill="#eafaf1" stroke="#1e8449" stroke-width="1.5"/>
+  <text x="590" y="374" text-anchor="middle" font-size="14" font-weight="bold" fill="#196f3d">DECISION + NEXT</text>
+  <text x="196" y="398" font-size="11.5" fill="#333">the cold-winner map is scale-dependent and must be quoted per scale, not as a lane-wide law:</text>
+  <text x="196" y="415" font-size="11.5" fill="#333">at 2^24 -- rho cold, split-table warm from N=21, both-lazy dominated; class: engineering</text>
+  <text x="196" y="435" font-size="11.5" fill="#333">next: collect the detached 2^32 rung, or the held-out predictor leg (PR #7876's other open thread)</text>
+
+  <text x="590" y="500" text-anchor="middle" font-size="11" fill="#555">
+    Evidence: native/runs/raw-result.json · REPORT.md · cold-winner history: #7898 (p=4093) → #7899 (crossover map) → this
+  </text>
+</svg>

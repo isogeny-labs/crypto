@@ -1,0 +1,18 @@
+{
+  "schema": "prime-pdp-cold-2-24/v1",
+  "tier": "mid",
+  "hard_ok": true,
+  "p": 16777259,
+  "prime_order": 16773749,
+  "b": 252,
+  "table_construction": 122016,
+  "cold_split": 122663,
+  "cold_lazy": 135453,
+  "cold_rho": 6353,
+  "batch_split_query_median": 393,
+  "batch_lazy_query_median": 23081,
+  "batch_rho_median": 6217,
+  "crossover_split_n": 21,
+  "crossover_lazy_n": 0,
+  "notes": ["cold single-target PDP at 2^24: both table arms vs matched rho", "crossovers measured on cumulative sums, not modeled", "every decomposition re-checked by exact group law", "group-addition units only"]
+}
