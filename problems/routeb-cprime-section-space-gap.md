@@ -1,21 +1,31 @@
-# Route B: DL §6 C′ — section-space resolution found (C′ = {Q=0}); branch-structure/genus verification pending
+# Route B: DL §6 C′ — section-space resolution found (C′ = {Q=0}); genus 3 + 9 branch values confirmed; count blocked on the plane-quartic model
 
 - **Status:** `investigating` — construction RESOLVED (C′ = {Q=0} via
   F(C′) = F(X̃)^ι = k(t)(Z), subagent 2026-12-16 21:30Z); branch
   structure/genus 3 CONFIRMED on the instance (commit `592c6f4a01`);
-  remaining gap is the plane-quartic model → descend n=7 → count → name π*.
-- **Kind:** measurement gap (the construction is identified; its genus and
-  branch structure are not yet verified on the instance)
+  count INFEASIBLE on the constructed model (cleared (t,Z) coefficients
+  live in F_47^7 — 2/197 in F_47 for every pairing; cleared model
+  degenerate over the 24 roots of Q; commits `1c4d4da7d2`, `b57b1e6a80`);
+  remaining gap is the plane-quartic canonical model (holomorphic-
+  differential local analysis + elimination + Frobenius matrix) →
+  descend n=7 → count → name π*.
+- **Kind:** measurement gap (the construction is identified; genus 3 and
+  the branch structure ARE verified on the instance; the count is blocked
+  on the missing plane-quartic model)
 - **Affected work:** Route B Donagi–Livne §6 construction (T-167, branch
   `g3-p2-round2-native-20261209`, PR #7731): C′ construction → plane-quartic
   model → descend n=7 → count vs frozen [41,2267,103469]/#Jac=90523 → name
   the compatible pairing π*; then correspondence Z, 4b.2 eval Ψ=Φ, 4b.4
   divisor reconstruction, gate runner on the frozen instance, validator/replay.
-- **Next action owner:** parent OpenCode session (the previous subagent
-  `ses_d80a87121ffezOnmjBrJc6ixG2` died on compaction after logging the
-  resolution; a fresh subagent is dispatched for the branch measurement),
-  parent reviews.
-- **Last updated:** 2026-12-16
+- **Next action owner:** parent OpenCode session — branch measurement
+  finished (`592c6f4a01`); count-feasibility subagent
+  `ses_d7f90ace0ffeQUVEoeWxpQ0JMr` handed back its verdict (commits
+  `1c4d4da7d2`, `b57b1e6a80`); alpha-convention subagent
+  `ses_d7f4d2646ffe1MU4JUfPmLOvOb` resolved the alpha slip (commit
+  `4bdbb2fafa`: corrected alpha [0,1,2,4] in K restores candidate set
+  {5,7,9,11,12,13}); the plane-quartic model work is now owned by count
+  subagent `ses_d7f44ccd9ffe9W6NYWWsvgfXWb` (in flight).
+- **Last updated:** 2026-12-17
 
 ## Problem
 
@@ -119,48 +129,74 @@ be constructed differently.
 
 ## What would unblock it
 
-Confirm on the instance that C′ = {Q=0} has genus 3 with the DL branch
-structure, then descend and count.
+Genus-3 confirmation is DONE (history below). The count is infeasible on
+the constructed (t,Z) model; it is unblocked by building the plane-quartic
+canonical model of C′ first.
 
-- [ ] Branch-structure measurement (cprime_section_space_recon): for the
-  committed quartic Q = Z⁴−2σ₂Z²−8σ₃Z+(σ₂²−4σ₁σ₃), identify the geometric
-  branch values of the cover {Q=0} → P¹(t). Expected 9 = 6 g′ν′-ramification
-  values + 3 node images (the σ₃ = D₁D₂D₃ zeros, since node identification
-  forces g′ν′(w′₁) = g′ν′(w′₂) = g′(node)). Compute Σ(e−1) at each and
-  confirm Riemann-Hurwitz gives genus 3 (Σ(e−1) = 12 = 6×1 + 3×2),
-  reconciling with the 60-factor N radical (most of its F_{47^7} roots are
-  expected to be poles / non-branching repeated roots, not branch values).
-  Verified via fp7 staged gcds + squarefree_decomposition.
-- [ ] Then: plane-quartic model → `model.rs::descend(t,·,·,7)` →
-  `count.rs::count_quartic_fibre` vs frozen [41,2267,103469]/#Jac=90523 →
-  name π* among {5,7,9,11,12,13} (the compatible pairing = the one whose
-  C′ counts match; C′ ~ X by Torelli).
-
-Meeting the first condition confirms C′ and unblocks the descent/count and
-the downstream correspondence Z / 4b.2 / 4b.4 / gate runner /
-validator-replay. These conditions are necessary (no genus-3 confirmation
-means no count) and jointly sufficient for naming π*.
+- [x] Branch-structure measurement (DONE, commit `592c6f4a01`,
+  `evidence/routeb_cprime_branch_structure_p47.log`): {Q=0} → P¹(t) has
+  9 branch values — 6 pure-e=2 (multiplicity-1 N-roots) + 3 node images
+  (σ₃ zeros, two shared e=2 points each) — Σ(e−1) = 6×1+3×2 = 12,
+  genus 3 consistent (2g−2 = −8+12); the other 51 N-roots are shared-only
+  (unramified), reconciling the 60-root radical.
+- [ ] Plane-quartic canonical model of C′ (THE missing piece;
+  `canonical_embedding.rs::holomorphic_numerators` is the OPEN stub):
+  (i) local valuation analysis at the special points — the 12
+  t-ramification points, the 4 points over t=inf, the degenerate fibres
+  over the 24 roots of Q (c_4 = Q², deg Q = 24, S_i = n_i/Q simple poles,
+  dominant balance Z ~ (t−t₀)^(−1/2), two e=2 Z=inf places, no affine
+  points), and the zeros of F_Z on C′ (zero-divisor degree 240, only 12
+  of which are the t-ramification points) — giving the 3-dim space of
+  numerators P with P·dt/F_Z holomorphic; (ii) elimination of (t,Z) to
+  the image plane quartic G over F_47^7; (iii) the Frobenius matrix h
+  with G^(47) proportional to G(h·); (iv) `model.rs::descend(t,G,h,7)` +
+  `count.rs::count_quartic_fibre` over F_47^k, k=1,2,3 vs frozen
+  [41,2267,103469]/#Jac=90523 → name π* (C′ ~ X by Torelli). The counter
+  machinery itself is VALIDATED (verify-p47 PASS: count_quartic_fibre on
+  x_terms() reproduces the frozen counts, #J(F_47)=90523 prime); the
+  blocker is the C′-side model, not the counter. Alternative discriminator
+  L=K is ALSO blocked: the bridge iota carrying L0(π) to K/<α> is the
+  Recillas trigonal isomorphism Φ : Prym(T~/T)[2] → Jac(C)[2] ("build Φ"
+  thread), so neither discriminator can name π* until one of the two is
+  built.
+- [ ] Candidate-set re-derivation before counting: the live F_47^7-rational
+  pairing set is {1,4,5,7,8,9,10,11,12,14} (10), NOT the brief's
+  {5,7,9,11,12,13} — 13 is no longer F_47^7-rational and 1,4,8,10,14 are
+  newly so (the ruling-construction fix c6da405760 changed the
+  construction; the stale assertion in compatible_pairing_cover_recon_diagnostic
+  no longer matches). Re-derive the candidate list from the live profile
+  (or the L=K filter) before counting.
 
 ## Next discriminating step
 
-- **Action or proof obligation:** fresh subagent implements
-  `cprime_section_space_recon` in pairing_dictionary.rs (K-context,
-  candidate 5, ruling 0): measure the branch structure of the committed
-  quartic and confirm genus 3. Context: the parent session log entry
-  2026-12-16T22:10Z and the subagent's 21:30Z entry in
-  docs/session-logs/2026-12-15.md carry the resolution and the derivation.
-- **Inputs and controls:** candidate 5 (pairing [[0,2],[1,5],[3,4]]),
-  ruling 0, K-context alpha=[0,1,2,4]; controls: the ram=6 gate (known
-  PASS), the section-invariant form match (known, 262a205edb), the
-  Disc_Z(Q) = 2¹²·σ₃²·[(D₁−D₂)(D₁−D₃)(D₂−D₃)]² identity (verified on
-  D=(1,2,3): 589824 both ways).
-- **Execution limits and stop condition:** exp compute / exp build; if the
-  branch structure cannot be made to verify genus 3 + 9 branch values,
-  report the exact missing measurement and stop (do not invent a campaign).
-- **Outcomes and next actions:** success → descent/count/name π*, then
-  correspondence Z etc.; bounded negative → the obstruction narrows to the
-  named missing piece, recorded here; the parent reviews either way.
-- **Recheck trigger:** subagent idle report.
+- **Action or proof obligation:** build the plane-quartic canonical model
+  of C′: implement the holomorphic-differential numerators
+  (`canonical_embedding.rs::holomorphic_numerators`, currently an OPEN
+  stub) via local valuation analysis at the special points listed above,
+  eliminate (t,Z) to the image plane quartic G over F_47^7, compute the
+  Frobenius matrix h, then `model.rs::descend(t,G,h,7)` +
+  `count.rs::count_quartic_fibre` over F_47^k and compare against the
+  frozen [41,2267,103469]/#Jac=90523. Context: the count-feasibility
+  verdict and the exact missing piece are in the subagent's entry in
+  docs/session-logs/2026-12-15.md and
+  evidence/routeb_cprime_count_feasibility_p47.log.
+- **Inputs and controls:** the verified counter (verify-p47 PASS on
+  x_terms()); the section-space construction C′ = {Q=0} with
+  F(C′) = k(t)(Z); the Lean-verified relations
+  (`section_space_lift_relations`, `cprime_quartic_discriminant`;
+  proof gate 23 thm / 0 trusted). Controls: the descent must reproduce
+  #X(F_47^k) on the x_terms() model before any C′ count is trusted;
+  re-derive the candidate set from the live F_47^7 profile
+  ({1,4,5,7,8,9,10,11,12,14}) before counting.
+- **Execution limits and stop condition:** exp compute / exp build; if
+  the local valuation analysis cannot be made to produce the holomorphic
+  space, report the exact obstruction and stop (do not invent a campaign).
+- **Outcomes and next actions:** success → counts matching the frozen
+  values name π*, then correspondence Z, 4b.2 eval Ψ=Φ, 4b.4 divisor
+  reconstruction, gate runner, validator/replay; bounded negative → the
+  obstruction narrows to the named missing piece, recorded here.
+- **Recheck trigger:** the plane-quartic model subagent's report, or an
+  owner decision to build the Recillas Φ bridge instead (the L=K route).
 
 ## Resolution and history
 
@@ -195,3 +231,16 @@ means no count) and jointly sufficient for naming π*.
   plane-quartic model → descend n=7 → count vs frozen [41,2267,103469]/
   #Jac=90523 → name π* (subagent `ses_d7f90ace0ffeQUVEoeWxpQ0JMr`).
   Unresolved pending the count / π* naming.
+- 2026-12-16/17 (count feasibility ASSESSED — infeasible on the constructed
+  model): the count-feasibility subagent established: every pairing's
+  cleared (t,Z) equation has exactly 2/197 coefficients in F_47 (the rest
+  F_47^7), so the naive F_47 fibre count is 0 for every pairing (vs frozen
+  41); cleared F = Q²·G (deg Q = 24, S_i = n_i/Q) is degenerate over the
+  24 roots of Q; verify-p47 PASS validates the counting machinery on
+  x_terms(), so the blocker is the C′-side model; the F_47^7-rational
+  candidate set drifted to {1,4,5,7,8,9,10,11,12,14}; the L=K discriminator
+  is also blocked on the open Recillas Φ. Route chosen: plane-quartic
+  canonical model → descend → count (both brief routes hit the same
+  descent wall); handed back rather than half-built. Evidence:
+  `evidence/routeb_cprime_count_feasibility_p47.log` (commits 1c4d4da7d2,
+  b57b1e6a80). Unresolved pending the plane-quartic model / π*.
