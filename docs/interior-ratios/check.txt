@@ -1,0 +1,5 @@
+7490 deletion tests, surviving masks 15 22 25 37 42 51 60 67 76 85 90 102 112
+k=1 exact inequalities passed
+k=2 exact inequalities passed
+k=3 exact inequalities passed
+k=4 exact inequalities passed
