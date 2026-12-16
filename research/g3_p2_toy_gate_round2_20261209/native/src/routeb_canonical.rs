@@ -653,6 +653,21 @@ fn ruling_fibre_data(
     Vec<Vec<El>>,
     Vec<Vec<El>>,
 ) {
+    ruling_fibre_data_full(t, b, model, ruling).0
+}
+
+/// Full ruling-fibre eliminant pieces for diagnostics: the three degree-12
+/// eliminant coefficients c0,c1,c2 (before base-locus removal), the base
+/// locus, and the fibre cubic.
+pub fn ruling_fibre_data_full(
+    t: &Tower,
+    b: &BigonalData,
+    model: &CanonicalModel,
+    ruling: &RulingData,
+) -> (
+    ([Vec<El>; 4], Vec<El>, Vec<Vec<El>>, Vec<Vec<El>>, Vec<Vec<El>>),
+    [Vec<El>; 3],
+) {
     let (a0, b0) = form_on_canonical(t, model, &ruling.plane_forms[0]);
     let (a1, b1) = form_on_canonical(t, model, &ruling.plane_forms[1]);
     let u = &b.quotient_branch;
@@ -712,7 +727,10 @@ fn ruling_fibre_data(
     let c = bi_constant(&b.section_constant);
     let d = bi_constant(&scale(t, &b.section_linear, &t.from_u64(2)));
     let e = bi_sub(t, &bi_mul(t, &c, &bt), &bi_mul(t, &d, &at));
-    (fibre, base, e, bt, at)
+    (
+        (fibre, base, e, bt, at),
+        [c0.clone(), c1.clone(), c2.clone()],
+    )
 }
 
 /// Construct C' from one ruling by exact symmetric-function resultants.

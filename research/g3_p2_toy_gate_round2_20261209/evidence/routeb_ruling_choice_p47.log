@@ -1,0 +1,46 @@
+Both-rulings discriminator — Route B (T-167), candidate 5, p = 47
+==================================================================
+Date: 2026-12-16T00:43Z (run started ~00:34Z)
+Commit under test: 67451d9d6c + uncommitted WIP (ruling_choice_recon,
+  ruling_structure_probe; ruling_fibre_data_full refactor).
+Host: shared 64-thread box, exp compute cgroup (44G cap).
+Commands:
+  cd research/g3_p2_toy_gate_round2_20261209/native
+  exp compute -- cargo test --release                # suite gate
+  exp compute -- cargo test --release -- --ignored ruling_choice_recon --nocapture
+  exp compute -- cargo test --release -- --ignored ruling_structure_probe --nocapture
+
+Suite gate: 85 passed; 0 failed; 36 ignored; 0 measured; finished in 191.66s.
+
+--- ruling_choice_recon (48.20s) ----------------------------------------------
+candidate 5 pairing: [[0, 2], [1, 5], [3, 4]]
+ruling 0: deg N = 144, deg den = 144, Yun [m:deg] = [(1, 6), (2, 42), (4, 9), (6, 3)], distinct N roots over F_47^7 = 60 (n1=5, nq=2, nc=2, n4=1, leftover_deg=41), genus >= 27
+ruling 1: deg N = 144, deg den = 144, Yun [m:deg] = [(1, 6), (2, 42), (4, 9), (6, 3)], distinct N roots over F_47^7 = 60 (n1=6, nq=1, nc=1, n4=2, leftover_deg=41), genus >= 27
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 120 filtered out
+
+Verdict [pcc:unverified]: BOTH rulings of the canonical quadric give the SAME
+auxiliary configuration — 60 branch values, genus >= 27. Neither realizes the
+DL g'nu' fibration (expected ~9 branch values / genus 3; 12-ramification
+= 6x1 + 3x2). The ruling hypothesis is REFUTED: no choice of ruling family
+turns the code's ruling-pencil section data into the DL section data.
+
+--- ruling_structure_probe (14.30s, ruling 0) ---------------------------------
+degrees: c0 = 12, c1 = 12, c2 = 12, base = 9, fibre = 2
+base locus divisible by (X-u_i) at 6/6 ramification u-coordinates
+deg disc_u(fibre) = 10
+disc_u radical degree = 10 over F_47^7 (n1=0, n12=0, n123=0, n1234=0); Yun multiplicities: [(1, 10)]
+reference: true quartic discriminant num/den deg 144/144
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 120 filtered out
+
+Reading [pcc:unverified]: the code's ruling-pencil eliminant has a degree-9
+base locus (divisible by every ramification u-coordinate) and its fibre
+cubic degenerates over 10 distinct F_47^7 t-values — neither is the DL
+6-point branch locus of g'nu' : nu T' -> P^1 (nu T' genus 1, degree 3,
+Riemann-Hurwitz: 0 = -6 + 6). The section discriminants D_i must therefore
+be computed over the true g'nu' fibres (3 points of nu T'), not over the
+P^3 ruling-pencil fibre T' cap L'_t.
+
+Note: the two diagnostics' Yun tuples differ slightly in factorization detail
+between rulings (ruling 0: n1=5,nq=2,nc=2,n4=1; ruling 1: n1=6,nq=1,nc=1,n4=2)
+while carrying the same radical degree 60 and the same section-invariant
+quartic discriminant shape; the genus bound is identical.

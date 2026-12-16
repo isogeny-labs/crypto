@@ -1631,6 +1631,194 @@ mod tests {
             println!("  affine F_47 count = {affine} (frozen #X(F_47) = 41)");
         }
     }
+
+    /// Both rulings of the quadric, tested on candidate 5 (K-context
+    /// alpha = [0,1,2,4]). rulings_construct returns the two lines through the
+    /// node image p (one per ruling family); trigonal_construct has only ever
+    /// been called with rulings[0]. DL Sec.6 says "choosing one of the two
+    /// rulings of this quadric gives a map g': T' -> P^1": the section data
+    /// (the type-(2,2)-/-,-,- pattern at the node images vs type-(2,2)=/(2,-)
+    /// at the g'nu' branch points) may single out one family. For each ruling
+    /// build the trigonal model, compute the true discriminant N/D of the
+    /// section-invariant quartic, and report deg N, its Yun multiplicity
+    /// structure, the number of distinct roots of N over F_47^7 (= deg of the
+    /// radical), and the genus lower bound (B-6)/2. Discriminator: the DL
+    /// ruling gives ~9 branch values / genus 3; the auxiliary cover reproduces
+    /// 60 branch values / genus >= 27.
+    #[test]
+    #[ignore]
+    fn ruling_choice_recon() {
+        use crate::fp7::staged_frobenius_gcd_degrees;
+        use crate::poly::poly_mul;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, squarefree_decomposition,
+            trigonal_construct, trigonal_true_discriminant,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        println!("candidate 5 pairing: {pairing:?}");
+        for (ri, ruling) in rulings.iter().enumerate() {
+            let trig = trigonal_construct(t, &ctx.b, &model, ruling);
+            let td = trigonal_true_discriminant(t, &trig);
+            let n = &td.num;
+            let decomp = squarefree_decomposition(t, n);
+            let yun: Vec<(usize, usize)> = decomp
+                .iter()
+                .enumerate()
+                .map(|(i, a)| (i + 1, a.len() - 1))
+                .filter(|(_, d)| *d > 0)
+                .collect();
+            let mut radical = vec![t.one()];
+            for a in &decomp {
+                radical = poly_mul(t, &radical, a);
+            }
+            let [n1, n12, n123, n1234] = staged_frobenius_gcd_degrees(t, &radical);
+            let nq = (n12 - n1) / 2;
+            let nc = (n123 - n1) / 3;
+            let n4 = (n1234 - n12) / 4;
+            let captured = n1 + 2 * nq + 3 * nc + 4 * n4;
+            let radical_deg = radical.len() - 1;
+            let leftover = radical_deg as i64 - captured as i64;
+            println!(
+                "ruling {ri}: deg N = {}, deg den = {}, Yun [m:deg] = {yun:?}, \
+                 distinct N roots over F_47^7 = {radical_deg} \
+                 (n1={n1}, nq={nq}, nc={nc}, n4={n4}, leftover_deg={leftover}), \
+                 genus >= {}",
+                n.len() - 1,
+                td.den.len() - 1,
+                (radical_deg.saturating_sub(6)) / 2
+            );
+        }
+    }
+
+    /// Structure probe for candidate 5, ruling 0: the base locus of the ruling
+    /// pencil (is it the preimage set of nu T' / the T'-cap-L points?), the
+    /// u-discriminant of the ruling fibre cubic (its t-roots are the g'nu'
+    /// branch points; DL says 6), and the fibre eliminant degrees. Answers
+    /// "is the code's ruling fibration the DL g'nu' fibration" by identifying
+    /// the special base values instead of assuming them.
+    #[test]
+    #[ignore]
+    fn ruling_structure_probe() {
+        use crate::fp7::staged_frobenius_gcd_degrees;
+        use crate::poly::poly_mod;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, ruling_fibre_data_full,
+            squarefree_decomposition, trigonal_construct, trigonal_true_discriminant,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let ruling = &rulings_construct(t, &model, &ctx.points)[0];
+        let ((fibre, base, _e, _bt, _at), [c0, c1, c2]) =
+            ruling_fibre_data_full(t, &ctx.b, &model, ruling);
+        println!(
+            "degrees: c0 = {}, c1 = {}, c2 = {}, base = {}, fibre = {}",
+            c0.len() - 1,
+            c1.len() - 1,
+            c2.len() - 1,
+            base.len() - 1,
+            fibre[3].len() - 1
+        );
+
+        // Base-locus roots at the ramification-point u-coordinates: which of
+        // the six w'_i u-coordinates are base-locus roots?
+        let mut hits = Vec::new();
+        for point in &ctx.points {
+            let linear = vec![t.neg(&point.u), t.one()];
+            let rem = poly_mod(t, &base, &linear);
+            if rem.len() == 1 && t.is_zero(&rem[0]) {
+                hits.push(point.u.clone());
+            }
+        }
+        println!(
+            "base locus divisible by (X-u_i) at {}/6 ramification u-coordinates",
+            hits.len()
+        );
+
+        // u-discriminant of the fibre cubic (roots in t = branch values of
+        // g'nu', plus leading-coefficient roots). Factor over F_47^7 via
+        // staged Frobenius gcds on its radical.
+        let disc_u = upoly_discriminant_cubic(t, &fibre);
+        println!("deg disc_u(fibre) = {}", disc_u.len() - 1);
+        let decomp = squarefree_decomposition(t, &disc_u);
+        let mut radical = vec![t.one()];
+        for a in &decomp {
+            radical = crate::poly::poly_mul(t, &radical, a);
+        }
+        let [n1, n12, n123, n1234] = staged_frobenius_gcd_degrees(t, &radical);
+        println!(
+            "disc_u radical degree = {} over F_47^7 (n1={n1}, n12={n12}, n123={n123}, n1234={n1234}); \
+             Yun multiplicities: {:?}",
+            radical.len() - 1,
+            decomp
+                .iter()
+                .enumerate()
+                .map(|(i, a)| (i + 1, a.len() - 1))
+                .filter(|(_, d)| *d > 0)
+                .collect::<Vec<_>>()
+        );
+
+        // Cross-check: the g'nu' branch points should be 6 (DL). Also report
+        // the true quartic discriminant numerator degree for reference.
+        let trig = trigonal_construct(t, &ctx.b, &model, ruling);
+        let td = trigonal_true_discriminant(t, &trig);
+        println!(
+            "reference: true quartic discriminant num/den deg {}/{}",
+            td.num.len() - 1,
+            td.den.len() - 1
+        );
+    }
+
+    /// Discriminant of a cubic in u with polynomial-in-t coefficients
+    /// (bivariate: each coefficient is a Vec<El> in t), as a polynomial in t.
+    fn upoly_discriminant_cubic(t: &Tower, coeffs: &[Vec<El>; 4]) -> Vec<El> {
+        let add = |a: &[El], b: &[El]| -> Vec<El> {
+            let mut out = vec![t.zero(); a.len().max(b.len())];
+            for (i, x) in a.iter().enumerate() {
+                out[i] = t.add(&out[i], x);
+            }
+            for (i, x) in b.iter().enumerate() {
+                out[i] = t.add(&out[i], x);
+            }
+            crate::poly::trim(t, &mut out);
+            out
+        };
+        let scale = |a: &[El], c: &El| -> Vec<El> {
+            let mut out: Vec<El> = a.iter().map(|x| t.mul(x, c)).collect();
+            crate::poly::trim(t, &mut out);
+            out
+        };
+        // f = a u^3 + b u^2 + c u + d; disc = 18abcd - 4b^3d + b^2c^2 -
+        // 4ac^3 - 27a^2d^2.
+        let a = &coeffs[3];
+        let b = &coeffs[2];
+        let c = &coeffs[1];
+        let d = &coeffs[0];
+        let a2 = crate::poly::poly_mul(t, a, a);
+        let b2 = crate::poly::poly_mul(t, b, b);
+        let b3 = crate::poly::poly_mul(t, &b2, b);
+        let c2 = crate::poly::poly_mul(t, c, c);
+        let c3 = crate::poly::poly_mul(t, &c2, c);
+        let d2 = crate::poly::poly_mul(t, d, d);
+        let abcd = crate::poly::poly_mul(
+            t,
+            &crate::poly::poly_mul(t, a, b),
+            &crate::poly::poly_mul(t, c, d),
+        );
+        let mut out = scale(&abcd, &t.from_u64(18));
+        out = add(&out, &scale(&crate::poly::poly_mul(t, &b3, d), &t.neg(&t.from_u64(4))));
+        out = add(&out, &crate::poly::poly_mul(t, &b2, &c2));
+        out = add(&out, &scale(&crate::poly::poly_mul(t, &a2, &c3), &t.neg(&t.from_u64(4))));
+        out = add(&out, &scale(&crate::poly::poly_mul(t, &a2, &d2), &t.neg(&t.from_u64(27))));
+        out
+    }
 }
 
 // ---------------------------------------------------------------------------
