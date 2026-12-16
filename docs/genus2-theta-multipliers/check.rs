@@ -505,12 +505,52 @@ fn cover_diagram() {
             -e * t,
         ])
     }
+    fn deck([a, b, c, d, f, g, h, t]: Point) -> Point {
+        [f, g, a, b, c, d, h, t]
+    }
+    fn diff(x: Point, y: Point) -> Point {
+        reduce(std::array::from_fn(|i| x[i] - y[i]))
+    }
     for e in [-1, 1] {
+        let mut image_w = BTreeSet::new();
+        let mut drift = BTreeSet::new();
+        let mut killed = BTreeSet::new();
+        let mut ordinary = BTreeSet::new();
+        let mut anti = BTreeSet::new();
+        let mut wrong_sign = 0;
         let (mut direct, mut dual, mut composite) = (0, 0, 0);
         let mut projected = BTreeSet::new();
         for n in 0..3_i64.pow(8) {
             let p: Point = std::array::from_fn(|i| (n / 3_i64.pow(i as u32)) % 3);
             let [k, i, j, l, x, y, u, v] = p;
+            // Compare the two possible generator actions on every Jacobian point.
+            let fp = jac_frob(p, e);
+            let (right, wrong) = if e == 1 {
+                (deck(deck(fp)), deck(fp))
+            } else {
+                (deck(fp), deck(deck(fp)))
+            };
+            assert_eq!(jac_frob(deck(p), e), right);
+            assert_eq!(wrong != right, deck(p) != p);
+            wrong_sign += usize::from(wrong != right);
+            if [x, y, u, v] == [0; 4] {
+                let f = product_frob(p, e);
+                assert_eq!(f[3], (-e * l).rem_euclid(3));
+                let w = diff(f, p.map(|a| -e * a));
+                assert_eq!(w[3], 0);
+                image_w.insert((w[1], w[2], w[0]));
+                if l == 0 {
+                    drift.insert(diff(product_frob(f, e), p));
+                }
+                if theta(p) == [0; 8] {
+                    killed.insert(p);
+                }
+                ordinary.insert(theta(p));
+            }
+            if [k, i, j, l] == [0; 4] && (x + u) % 3 == 0 && (y + v) % 3 == 0 {
+                assert_eq!(deck(theta(p)), theta(p));
+                anti.insert(theta(p));
+            }
             let image = theta(p);
             assert_eq!(theta(product_frob(p, e)), jac_frob(image, e));
             assert_eq!(adjoint(jac_frob(p, e)), product_frob(adjoint(p), e));
@@ -541,6 +581,12 @@ fn cover_diagram() {
                 composite += 1;
             }
         }
+        assert_eq!(wrong_sign, 6561 - 81);
+        assert_eq!(image_w, projected);
+        assert_eq!(drift, killed);
+        assert_eq!(killed, (0..3).map(|j| [0, 0, j, 0, 0, 0, 0, 0]).collect());
+        assert_eq!(anti.len(), 9);
+        assert!(anti.is_subset(&ordinary));
         assert_eq!(
             (direct, dual, composite, projected.len()),
             (27, 27, 729, 27)

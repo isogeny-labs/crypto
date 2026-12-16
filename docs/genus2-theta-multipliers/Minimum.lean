@@ -139,12 +139,12 @@ def Presented {d e : Fin 3} {K H : Triple → Plane → Prop}
 
 theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
     {s : DeckData d K} {t : DeckData e H} {F : s.geom.Z → t.geom.Z}
-    {G : t.geom.Z → s.geom.Z} {k : Int} (hd : d ≠ 0) (hk : 0 < k)
+    {G : t.geom.Z → s.geom.Z} {k : Int} (hs : d = 1) (ht : e = 2) (hk : 0 < k)
     (p : Presented s t F G) (scale : ∀ z, G (F z) = k • z) :
     ∃ m : Mat, Restriction m k := by
   obtain ⟨m,h,g,rfl,rfl⟩ := p
-  exact ⟨m,ThetaIntersection.matrixLattice h,ThetaIntersection.rowExchange g,
-    ThetaIntersection.weightedGram g hk scale,ThetaIntersection.preserves h hd⟩
+  exact ⟨m,ThetaIntersection.matrixLattice h,ThetaIntersection.rowExchange g hs ht,
+    ThetaIntersection.weightedGram g hk scale,ThetaIntersection.preserves h (by rw [hs]; decide)⟩
 
 /-- Interpret full morphisms on geometric points using the two principal
     polarizations. Every forward map, including a reverse map's adjoint,
@@ -173,9 +173,8 @@ theorem competing {dir : Fin 3} {M L P U : Type} {h : Covers dir M L P U}
     rw [← r.eval,eq,r.principal]
   have cases3 : dir = 1 ∨ dir = 2 := by omega
   rcases cases3 with a | b
-  · exact fromPresentation hd pos (r.direct a f) scale
-  · have inv : -dir ≠ 0 := by rw [b]; decide
-    apply fromPresentation inv pos (r.reverse b f)
+  · exact fromPresentation a (by rw [a]; decide) pos (r.direct a f) scale
+  · apply fromPresentation (by rw [b]; decide) b pos (r.reverse b f)
     intro z
     obtain ⟨x,rfl⟩ := r.onto f k pos eq z
     rw [scale,r.linear]

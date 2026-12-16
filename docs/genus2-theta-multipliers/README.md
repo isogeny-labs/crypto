@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Competing maps](Intersection.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Competing maps](Intersection.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -85,9 +85,9 @@ B=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
 ```
 This gives $\deg\Theta_e=27$ and puts its kernel in $V\times\Delta D[3]$. Frobenius on the deck group has sign $-e$ and therefore preserves the two Prym coordinates separately for $e=-1$ and exchanges them for $e=1$.
 
-The Prym inclusion is injective. A kernel point must be $(z,-z)$ with $3z=0$. Then $j_1z=j_2z$, so $j_0z$ is deck-invariant. An invariant line bundle admits descent here because a linearization for a generator can be rescaled by a cube root to make its third power one. Thus $j_0z\in i(A)$, where inversion acts by negation. As it is fixed, $j_0z=0$ and $2z=0$ implies $z=0$. The same descent identifies the kernel of $i$ with the three deck characters, of Frobenius sign $q/(-e)\equiv e\bmod3$, hence with $H_e$.
+The Prym inclusion is injective. A kernel point must be $(z,-z)$ with $3z=0$. Then $j_1z=j_2z$, so $j_0z$ is deck-invariant. An invariant line bundle admits descent here because a linearization for a generator can be rescaled by a cube root to make its third power one. Thus $j_0z\in i(A)$, where inversion acts by negation. As it is fixed, $j_0z=0$ and $2z=0$ implies $z=0$. Conversely, for every such $z$ the difference $j_1z-j_2z$ is deck-invariant by the trace relation and $3z=0$. Descent puts this difference in $i(A)$. Thus every anti-diagonal three-torsion point occurs in the intersection.
 
-The map from the Jacobian to $A/W_e$ induced by the inclusion of $X_e$ composes with $f_e$ to $i^\dagger$. Its composites with $i$ and the Prym inclusion are therefore $u_e$ and zero, by connectedness. Projection of $\ker\Theta_e$ into $V$ is injective with image contained in $W_e$, hence equals it by cardinality. This yields the graph $(w,\Delta\gamma_e(w))$ where $\gamma_e$ induces $W_e/H_e\simeq D[3]$ and $\gamma_eF=-e\pi\gamma_e$ at $q=p$. In particular the two signs in each graph identification account for all possibilities.
+The map from the Jacobian to $A/W_e$ induced by the inclusion of $X_e$ composes with $f_e$ to $i^\dagger$. Its composites with $i$ and the Prym inclusion are therefore $u_e$ and zero, by connectedness. Projection of $\ker\Theta_e$ into $V$ is injective with image contained in $W_e$, hence equals it by cardinality. On the anti-diagonal the square of Frobenius acts trivially. Applying $F^2-1$ to the kernel therefore puts $(F^2-1)W_e=H_e$ in $\ker i$. The 27 kernel points map onto the nine anti-diagonal points, so this accounts for the entire ordinary kernel. This yields the graph $(w,\Delta\gamma_e(w))$ where $\gamma_e$ induces $W_e/H_e\simeq D[3]$ and $\gamma_eF=-e\pi\gamma_e$ at $q=p$. In particular the two signs in each graph identification account for all possibilities.
 
 ### The integral Prym columns
 
@@ -170,7 +170,7 @@ For example $p=2963$ passes the first two numerical filters at $n=1,g=1$ since $
 \Theta^\dagger\Theta(a,b,c)=(3a,2b-c,2c-b)=0
 \quad\Longleftrightarrow\quad 3a=3b=0,\quad c=-b.
 ```
-In particular **killed** shows that three kills the geometric kernel of $\Theta$. **Torsion** supplies 81 distinct points in $A[3]$ and nine in $D[3]$. For the actual varieties the point counts and the availability of halves follow from [Milne, Theorem 8.2](https://www.jmilne.org/math/xnotes/AVs.pdf#page=13).
+In particular **killed** shows that three kills the geometric kernel of $\Theta$. **Arithmetic.torsion** obtains the 81 distinct points in $A[3]$ and nine in $D[3]$ from the two additive injective charts. For the actual varieties the point counts and the availability of halves follow from [Milne, Theorem 8.2](https://www.jmilne.org/math/xnotes/AVs.pdf#page=13).
 
 **Duality** asks for an injection of the adjoint kernel into the original kernel after the three-torsion condition is proved. Here is the geometric justification outside Lean. Interpreting the product formula as an equality of morphisms also bounds the scheme kernel by $A[3]\times\Delta D[3]$. Indeed the same two linear equations hold on every test scheme. The kernel is finite étale in this characteristic, and the source and target have equal dimension. The adjoint kernel is the Cartier dual under the principal polarizations by [Milne, Theorem 11.1](https://www.jmilne.org/math/xnotes/AVs.pdf#page=18). Over the algebraic closure these two kernels have equally many points. The Lean argument needs no choice of an equivariant duality isomorphism.
 
@@ -190,7 +190,15 @@ In [Bridge.lean](Bridge.lean) the direction variable is $d=-e$ in $\mathbb F_3$.
 | M, L | Base-field homomorphisms into $\mathcal J_{-e}$ from $\mathcal J_e$ and from $A\times P_e$, respectively |
 | P, U | Geometric homomorphisms from the source Jacobian and the source product to their respective duals |
 
-**DeckData** interprets $K(w,z)$ as vanishing of $\Theta(w,z,-z)$ in the charts and supplies closure under sums and differences and Frobenius stability. On the triples Frobenius acts by $(-di,-dj+2i,dk)$. **ordinaryKernel** uses the identification with the three deck characters and their Frobenius sign to recover the middle axis. **kernelTotal** and **kernelGraph** give $K((i,j,k),z)$ exactly when $z=g(k,i)$. The injection, additivity and Frobenius compatibility of $g$ give the two nonzero diagonal coefficients.
+In [Frobenius.lean](Frobenius.lean), write $V$ as $((i,j),(\ell,k))$ in the chart above. Here $d=-e$ is a scalar. The input **twice** is the action of $S+7J$ on this chart. Doubling again gives
+```math
+F((i,j),(\ell,k))=((-di,-dj+2i),(d\ell,dk+2\ell)).
+```
+**imageW** proves that $(F-d)V$ consists of exactly the points with $\ell=0$. Thus the generator with $\ell=1$ maps to $d$ times itself modulo that image. Translations by $V$ on the cover compose by addition, act trivially on the image of $F-d$ and commute with Frobenius after applying $F$ to the translation vector. **deckSplit** and **deckExchange** now give the action on the generator. Naturality for $i,j$ yields **splitF** and **exchangedF** on the two Prym inclusions.
+
+**DeckData** interprets $K(w,z)$ as vanishing of $\Theta(w,z,-z)$ in the charts. **add**, **sub** and **frob** derive closure from the point actions. Given a triple $w$, take its kernel point and subtract it from its second Frobenius iterate. The plane coordinate vanishes. As $w$ varies the ordinary differences are precisely $(0,j,0)$ by **secondDifference** and the formula for $F$. This proves **middleAxis**.
+
+Conversely **fixedDifference** and **antiPreimage** use the deck trace and invariant bundle descent to put every anti-diagonal point in the intersection. **ontoPlane** takes this to the ordinary quotient chart. The induced map from $(k,i)$ to $z$ is onto, hence injective on nine points by **planeInjective**. Thus **kernelGraph** identifies $K((i,j,k),z)$ with $z=g(k,i)$ and **ordinaryKernel** recovers the exact middle axis. No deck characters or character signs are inputs. Additivity and Frobenius compatibility give the two nonzero diagonal coefficients.
 
 **Chart.lift** derives $9a=0$ from $3Sa=0$, using additivity and $S^2=[3]$. **Chart.membership** and **Chart.coverKernel** prove both directions of the vanishing tests for $\Theta$ on chart points and for $\Theta(S,1)$ on all product points. **kernelLifts** gives the explicit coordinate preimages. The action law describes the ambient block on ordinary nine-torsion and the Prym anti-diagonal. The two ordinary components are swapped in the target chart. The quotient law applies to every homomorphism out of the source product vanishing on the source kernel. **factorThroughCover** uses these laws to construct a morphism $f$ satisfying $f d_e=h_e$.
 
@@ -216,7 +224,7 @@ Evaluating at $(3,0)$ and $(0,3)$ makes the input zero. Reducing the outputs mod
 
 **The intersection.** By **everyAnti**, for each $z\in D[3]$ there exists an ordinary point $a$ with $\Theta(a,z,-z)=0$. This uses the invertible diagonal coefficients of the source graph. Apply $F$ to this equality and use the splitting above. The support of the target kernel forces opposite Prym components. **preserves** converts that equality into the plane test for the matrix, including the two divisibility flags.
 
-**Frobenius and adjunction.** On the common geometric square $D^2$ write $\Pi$ for componentwise Frobenius and $R_0$ for exchange. On the two inclusions the Frobenius actions are $\Pi$ and $R_0\Pi$. Apply rationality of $F$ to $FJ=J'C$ and cancel $J'$ to obtain $R_0\Pi C=C\Pi$. The integral action is faithful and $\Pi$ is surjective. Therefore the matrix $m=6C$ satisfies $\sigma(m)=R_0m$.
+**Frobenius and adjunction.** On the common geometric square $D^2$ write $\Pi$ for componentwise Frobenius and $R_0$ for exchange. The two cover actions proved above give $\Pi$ and $R_0\Pi$ on the inclusions. **Geometry** identifies the target elliptic factor by one injective additive map commuting with Frobenius. Applying it componentwise preserves the exchange, $B$ and $\Pi$. Apply rationality of $F$ to $FJ=J'C$ and cancel $J'$ to obtain $R_0\Pi C=C\Pi$. The integral action is faithful and $\Pi$ is surjective. Therefore the matrix $m=6C$ satisfies $\sigma(m)=R_0m$.
 
 The adjoint square gives $J^\dagger F^\dagger=C^\dagger J'^\dagger$. Composing with $FJ$ and using the full equation $F^\dagger F=[k]$ gives $C^\dagger B C=kB$ by the product polarization. **weightedGram** accounts for both factors of six. For a reverse competitor, surjectivity transfers the equation to $FF^\dagger=[k]$ before applying the same argument. **competing** then supplies all four tests to **restrictionBound**.
 
@@ -232,7 +240,7 @@ At $h=3$, $t=-2$ the characteristic is 23 and the multiplier is 18. **rejected23
 
 ### Remaining geometric inputs
 
-The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The point-group laws used here include push-pull, invariant line bundle descent, deck characters, Cartier duality, torsion and quotient charts, and the vanishing of mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the inclusions, faithful quaternion coordinates and their torsion actions, and the isogeny and quotient properties. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
+The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The point-group laws used here include push-pull, invariant line bundle descent, naturality of deck translations and pullbacks, Cartier duality, torsion and quotient charts, and the vanishing of mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, faithful quaternion coordinates and their torsion actions, and the isogeny and quotient properties. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
 
 ## Proof map and scope
 
@@ -253,8 +261,9 @@ The seven modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std o
 | Obstruction at 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. Uses Numerator and the odd-power field equation. |
 | Polarization on the product | ThetaCover.Diagram.crossU, crossV, sumZero, offDiagonal, polarization, coefficients | Lean.Grind.IntModule supplies the additive laws and scalar actions. Uses the two push-pull formulas, deck trace, reflection and halves. |
 | Support and cardinality | ThetaCover.Diagram.gramKernel, support, killed, trivialPrym, vertical, ordinaryInjective, kernelPairs, exactSize | Subtype.ext, Classical.choose_spec, List.pairwise_map and List.Nodup.length_le_of_subset. Uses Invariants, Torsion and Duality. |
-| Factor kernels | ThetaWitness.prymKernel, ordinaryKernel, factorKernels | Function.Injective and congrArg on the deck, reflection and pushforward maps, with Fin 3 arithmetic. Uses DeckData. |
-| Projection and graph | ThetaWitness.kernelCoordinates, kernelTotal, kernelGraph | Function.Injective and Classical.choose_spec. Uses the map to the ordinary quotient and both charts. |
+| Deck and Prym actions | ThetaWitness.imageW, Arithmetic.ordinaryAction, deckSplit, deckExchange, splitF, exchangedF, onKernel | Fin 3 arithmetic, Diagram.mapZero and mapNeg. Uses the two torsion actions and naturality. |
+| Factor kernels | ThetaCover.Diagram.fixedDifference, antiPreimage and ThetaWitness.middleAxis, DeckData.ontoPlane, prymKernel, ordinaryKernel, factorKernels | The deck trace, invariant descent and secondDifference give the two inclusions. Uses DeckData. |
+| Projection and graph | ThetaWitness.kernelCoordinates, kernelTotal, kernelGraph | Function.Injective and Classical.choose_spec. Uses the map to the ordinary quotient, both charts and planeInjective. |
 | Vanishing on the product and the S-cover | ThetaWitness.Chart.lift, membership, coverKernel | Additivity, the square of S, the action on the ordinary chart and the support theorem. |
 | Identifications and lifts | ThetaWitness.graphCoordinates, kernelLifts, mapsKernel | Finite-plane additivity, injectivity and equivariance. No input graph signs. |
 | Polarized descent | ThetaWitness.gramIdentity, factorThroughCover, polarizedDescent | Product arithmetic, congrArg and Function.Injective. Uses the stated Covers laws for the morphism statement. |
@@ -266,11 +275,11 @@ The seven modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std o
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.fromPresentation, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 316 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 372 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
-The **cover_diagram** test in [check.rs](check.rs) is an independent synthetic control on eight three-torsion coordinates. The deck action cycles three copies of the plane and fixes two additional scalars. The ordinary pullback repeats the plane coordinates and acts on the extra pair by $(j,l)\mapsto(3j,l)$. The Prym maps are the two translates of $(0,z,-z)$. The program enumerates all 6,561 inputs for each Frobenius sign, checks equivariance of both maps and the product matrix, and counts the kernels of the map, adjoint and composite. The counts are 27, 27 and 729 in both directions. This control does not instantiate the varieties in Lean.
+The **cover_diagram** test in [check.rs](check.rs) is an independent synthetic control on eight three-torsion coordinates. The deck action cycles three copies of the plane and fixes two additional scalars. The ordinary pullback repeats the plane coordinates and acts on the extra pair by $(j,l)\mapsto(3j,l)$. The Prym maps are the two translates of $(0,z,-z)$. The program enumerates all 6,561 inputs for each Frobenius sign, checks equivariance of both maps and the product matrix, and counts the kernels of the map, adjoint and composite. The counts are 27, 27 and 729 in both directions. The wrong deck sign fails on all 6,480 points outside the fixed subgroup for each direction. The test compares the projected kernel with the image of $F+e$, the ordinary kernel with the image of $F^2-1$ on that subspace, and the nine anti-diagonal images with the ordinary image. This control does not instantiate the varieties in Lean.
 
 For the witness the [Rust check](check.rs) tests primality and both possible orders, forms the adjoint from the forward matrix and uses the regular basis $1,S,\theta,S\theta$ on $A[9]$. It computes $W_e$ by Frobenius and enumerates all 6,561 elements before projecting. For each direction it finds 243 lifts, nine intersection classes and exactly one ordinary sign for each of 16 pairs of graph identifications. The ecdb query for the trace-zero prime field class and the required ordinary square field class returned no rows. The existence argument uses Waterhouse independently of catalogue coverage.
 

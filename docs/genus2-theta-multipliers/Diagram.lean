@@ -43,13 +43,13 @@ attribute [instance] Diagram.ordGroup Diagram.ellGroup Diagram.jacGroup
 namespace Diagram
 variable (h : Diagram)
 
-private theorem mapZero {X Y : Type} [IntModule X] [IntModule Y]
+theorem mapZero {X Y : Type} [IntModule X] [IntModule Y]
     {f : X → Y} (add : ∀ x y, f (x+y) = f x + f y) : f 0 = 0 := by
   have e := add 0 0
   rw [AddCommMonoid.add_zero] at e
   grind
 
-private theorem mapNeg {X Y : Type} [IntModule X] [IntModule Y]
+theorem mapNeg {X Y : Type} [IntModule X] [IntModule Y]
     {f : X → Y} (add : ∀ x y, f (x+y) = f x + f y) (x : X) : f (-x) = -f x := by
   have e := add x (-x)
   rw [AddCommGroup.add_neg_cancel,mapZero add] at e
@@ -225,6 +225,42 @@ theorem thetaSplit (a : h.A) (b c : h.D) :
   rw [AddCommMonoid.add_zero,AddCommMonoid.zero_add,AddCommMonoid.zero_add,h.thetaOrigin] at e
   exact e
 
+
+/-- Every deck-fixed degree-zero class descends to the base. -/
+def Descent (h : Diagram) : Prop := ∀ z, h.deck z = z → ∃ a, h.i a = z
+
+theorem reflectionOnFixed (desc : h.Descent) : h.Invariants := by
+  intro z e
+  obtain ⟨a,rfl⟩ := desc z e
+  exact h.negI a
+
+/-- On three-torsion the difference of the two Prym translates is fixed
+    by the deck group. This uses the trace-zero relation on all points. -/
+theorem fixedDifference (b : h.D) (hb : Three b) :
+    h.deck (h.includeP (b,-b)) = h.includeP (b,-b) := by
+  unfold Three at hb
+  have v := congrArg (fun x => h.deck (h.deck (h.j x))) hb
+  simp only [h.jAdd,h.deckAdd,mapZero h.jAdd,mapZero h.deckAdd] at v
+  have sum := h.sumZero b
+  simp only [includeP,theta,mapZero h.iAdd,AddCommMonoid.zero_add,
+    mapNeg h.jAdd,mapNeg h.deckAdd,h.deckAdd,h.cycle]
+  have identity : ∀ x y z : h.Z, z + -x = (y + -z) + (z+z+z) - (x+y+z) := by
+    intro x y z
+    grind
+  rw [identity (h.j b) (h.deck (h.j b)) (h.deck (h.deck (h.j b))),v,sum]
+  grind
+
+theorem antiPreimage (desc : h.Descent) (b : h.D) (hb : Three b) :
+    ∃ a, h.theta (a,b,-b) = 0 := by
+  obtain ⟨a,e⟩ := desc _ (h.fixedDifference b hb)
+  exact ⟨-a,by rw [h.thetaSplit,mapNeg h.iAdd,e,AddCommGroup.neg_add_cancel]⟩
+
+theorem thetaSub (a a' : h.A) (b b' c c' : h.D) :
+    h.theta (a-a',b-b',c-c') = h.theta (a,b,c) - h.theta (a',b',c') := by
+  simp only [AddCommGroup.sub_eq_add_neg,h.thetaAdd]
+  simp only [theta,mapNeg h.iAdd,mapNeg h.jAdd,mapNeg h.deckAdd]
+  grind
+
 theorem thetaTriple (a : h.A) (b c : h.D) :
     h.theta (a+a+a,b+b+b,c+c+c) = h.theta (a,b,c)+h.theta (a,b,c)+h.theta (a,b,c) := by
   rw [h.thetaAdd,h.thetaAdd]
@@ -334,19 +370,20 @@ private theorem splitCode {a b c d : Fin 27} (e : encode a b = encode c d) :
   simp only [encode] at eq
   omega
 
-private theorem fills (f : Fin 729 → Fin 729) (inj : Function.Injective f)
-    (z : Fin 729) : ∃ n, f n = z := by
-  let l := (List.finRange 729).map f
+theorem fills {n : Nat} (f : Fin n → Fin n) (inj : Function.Injective f)
+    (z : Fin n) : ∃ n, f n = z := by
+  let l := (List.finRange n).map f
   have nd : l.Nodup := by
     unfold l List.Nodup
     rw [List.pairwise_map]
-    exact (List.nodup_finRange 729).imp fun ne e => ne (inj e)
+    exact (List.nodup_finRange n).imp fun ne e => ne (inj e)
   have all : z ∈ l := by
     by_cases ha : z ∈ l
     · exact ha
     · have ext : (z :: l).Nodup := List.nodup_cons.mpr ⟨ha,nd⟩
-      have bad := ext.length_le_of_subset (l₂ := List.finRange 729) (by intro i _; simp)
+      have bad := ext.length_le_of_subset (l₂ := List.finRange n) (by intro i _; simp)
       simp [l] at bad
+      omega
   obtain ⟨i,_,e⟩ := List.mem_map.mp all
   exact ⟨i,e⟩
 
@@ -364,6 +401,13 @@ theorem exactSize (t : h.Torsion) (dual : h.Duality)
   obtain ⟨n,en⟩ := fills index hi (encode a 0)
   exact ⟨(f n).1,(splitCode en).1⟩
 
+#print axioms mapZero
+#print axioms mapNeg
+#print axioms reflectionOnFixed
+#print axioms fixedDifference
+#print axioms antiPreimage
+#print axioms thetaSub
+#print axioms fills
 #print axioms crossU
 #print axioms crossV
 #print axioms sumZero
