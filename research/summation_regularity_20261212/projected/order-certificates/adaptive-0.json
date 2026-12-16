@@ -1,0 +1,163 @@
+{
+  "chains": [
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "lower": 272,
+  "rows": [
+    {
+      "counts": [
+        0,
+        0
+      ],
+      "edges": [
+        {
+          "chain": 0,
+          "lower": 48,
+          "upper": 48
+        },
+        {
+          "chain": 1,
+          "lower": 24,
+          "upper": 24
+        }
+      ],
+      "floor": 272
+    },
+    {
+      "counts": [
+        0,
+        1
+      ],
+      "edges": [
+        {
+          "chain": 0,
+          "lower": 64,
+          "upper": 80
+        },
+        {
+          "chain": 1,
+          "lower": 24,
+          "upper": 30
+        }
+      ],
+      "floor": 248
+    },
+    {
+      "counts": [
+        0,
+        2
+      ],
+      "edges": [
+        {
+          "chain": 0,
+          "lower": 64,
+          "upper": 64
+        }
+      ],
+      "floor": 224
+    },
+    {
+      "counts": [
+        1,
+        0
+      ],
+      "edges": [
+        {
+          "chain": 0,
+          "lower": 120,
+          "upper": 120
+        },
+        {
+          "chain": 1,
+          "lower": 96,
+          "upper": 96
+        }
+      ],
+      "floor": 312
+    },
+    {
+      "counts": [
+        1,
+        1
+      ],
+      "edges": [
+        {
+          "chain": 0,
+          "lower": 160,
+          "upper": 200
+        },
+        {
+          "chain": 1,
+          "lower": 96,
+          "upper": 120
+        }
+      ],
+      "floor": 256
+    },
+    {
+      "counts": [
+        1,
+        2
+      ],
+      "edges": [
+        {
+          "chain": 0,
+          "lower": 160,
+          "upper": 160
+        }
+      ],
+      "floor": 160
+    },
+    {
+      "counts": [
+        2,
+        0
+      ],
+      "edges": [
+        {
+          "chain": 1,
+          "lower": 96,
+          "upper": 96
+        }
+      ],
+      "floor": 192
+    },
+    {
+      "counts": [
+        2,
+        1
+      ],
+      "edges": [
+        {
+          "chain": 1,
+          "lower": 96,
+          "upper": 96
+        }
+      ],
+      "floor": 96
+    },
+    {
+      "counts": [
+        2,
+        2
+      ],
+      "edges": [],
+      "floor": 0
+    }
+  ],
+  "schema": 1,
+  "upper": 278,
+  "witness": [
+    2,
+    3,
+    0,
+    1
+  ]
+}
