@@ -1,0 +1,6 @@
+name = "ThetaMultipliers"
+defaultTargets = ["ThetaMultipliers"]
+
+[[lean_lib]]
+name = "ThetaMultipliers"
+roots = ["Endpoint", "Order", "Witness", "Bridge", "Minimum"]

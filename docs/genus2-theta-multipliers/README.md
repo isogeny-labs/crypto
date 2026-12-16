@@ -8,7 +8,7 @@ f^\vee\lambda_{\rm target}f=c\lambda_{\rm source}
 ```
 is $1638609504$ in either direction. The degree is $c^4$. This is an existence result in an isogeny class. It supplies no curve equation or discrete-logarithm algorithm. [pcc:unverified]
 
-Lean checks the number theory of the witness, both matrices, the finite subgroup actions, an abstract quotient descent and the lower bound for the column equations. The application to Jacobians uses the geometric identifications below and the cited existence theorem. Those geometric results remain outside the Lean proof. See the [proof map](#proof-map-and-scope).
+Lean proves the exact minimum in the integral matrix problem. The [combined theorem](Minimum.lean) constructs a morphism and proves minimality under the [geometric cover and restriction laws](#what-the-combined-lean-theorem-proves). The construction of the varieties and the verification of those geometric inputs remain outside Lean. See the [proof map](#proof-map-and-scope).
 
 ## How the example was found
 
@@ -155,9 +155,37 @@ Modulo 13 this forces $X^2=7Y^2$, hence both vanish since 7 is a nonsquare. The 
 
 For example $p=2963$ passes the first two numerical filters at $n=1,g=1$ since $2p+3=77^2$ and $4p-3=41\cdot17^2$. Yet $2964=13\cdot228$ with $13\nmid228$. This eliminates every odd extension degree and every conductor at this characteristic under the ordinary norm hypothesis. The separate ecdb lookup for the trace-zero class at 2963 returned no row. The Rust program tests primality directly, checks all 24 Prym pairs in each direction, and finds zero descending ordinary numerators for both orders at $q=2963$. It also checks all residue pairs modulo 169 for the binary form.
 
+## What the combined Lean theorem proves
+
+[Minimum.lean](Minimum.lean) has two endpoints. **ThetaMinimum.matrixMinimum** shows unconditionally that the least multiplier in the integral matrix problem at this prime is 1,638,609,504. **ThetaMinimum.minimum** gives existence and minimality on the full objects for either direction, conditional on the two geometric inputs **Covers** and **Restricts**. The distinction matters because an admissible matrix alone need not extend across the common subgroup.
+
+### Interpreting the cover laws
+
+In [Bridge.lean](Bridge.lean), take the direction $d=-e$ in $\mathbb F_3$. Use these types in **ThetaWitness.Covers**.
+
+| Lean type | Mathematical object |
+| --- | --- |
+| X, Y | Geometric points of the source and target products $A\times P_e$, $A\times P_{-e}$ |
+| M, L | Base-field homomorphisms into $\mathcal J_{-e}$ from $\mathcal J_e$ and from $A\times P_e$, respectively |
+| P, U | Geometric homomorphisms from the source Jacobian and the source product to their respective duals |
+
+The two **Identification** inputs are additive injections intertwining the indicated Frobenius maps. The proof derives linearity over $\mathbb F_3$ and the two nonzero diagonal coefficients. **kernelLifts** proves both directions of the preimage calculation. The kernel law for the source cover uses $Sw\in W_e$ and the actual graph, before the choice of sign. The target law recognizes points of its graph as zero under $\Theta_{-e}$. The two ordinary components are swapped when passing to target order. The action law expresses the ambient block's action on lifts as the two finite coordinate operations. The quotient law applies to any homomorphism out of the source product vanishing on the source kernel. **factorThroughCover** uses these laws to construct a morphism $f$ satisfying $f d_e=h_e$.
+
+For the polarization calculation, **pullTarget** sends $f$ to $f^\vee\lambda_{-e}f$. Use $36d_e^*$ for **pullD** and $36l^*\lambda_{-e}$ for **pullLift** at $l$. This clears the two factors of six in the Prym matrices. The representation **rep** interprets the integer coordinates on both factors. If $T=a+bS+(c+dS)J$ is the ordinary block, the two real coordinates in $T^\dagger T$ are
+```math
+(a^2+3b^2+R(c^2+3d^2),\; 2ab+2Rcd).
+```
+The two form laws use this product and the Prym matrix product separately for the source and target. Lean computes their ratio for each direction and either sign in **gramIdentity**. Then **polarizedDescent** uses functoriality, linearity and injectivity of $36d_e^*$ to obtain the multiplier equation. The cancellation uses rational inversion of the isogeny and torsion-freeness of the Hom group.
+
+### Interpreting the restriction law
+
+**Restricts** means that any competing polarized morphism gives an integral forward Prym matrix satisfying the lattice, row exchange, weighted Gram matrix and anti-diagonal conditions. For the reverse direction use the adjoint first. **restrictionBound** extracts both column norms, the two parts of the off-diagonal pairing and the common residues from those matrix conditions. In particular the common residue follows from the images of the two anti-diagonal basis points. The proof then applies the general lower bound. **witnessRestriction** independently checks the same conditions on the displayed forward matrix.
+
+The remaining unformalized inputs are the existence of the elliptic class and the construction of the varieties with these cover and restriction laws. The group-scheme quotient property and the interpretation of the integral endomorphism coordinates are among those inputs. The combined theorem does not take a descended morphism, its multiplier, or a lower bound as a hypothesis.
+
 ## Proof map and scope
 
-The standalone modules use Lean 4.35.0 and Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. The assembly probes checked the ordered ring inequalities, multiplication of natural number bounds, finite coordinates and **Quotient.lift**. No external packages, limit overrides or trusted native entries were used. All kernel computations of closed propositions use decidable reduction or definitional equality.
+The five modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. The assembly probes checked the ordered ring inequalities, multiplication of natural number bounds, finite coordinates and **Quotient.lift**. No external packages, limit overrides or trusted native entries were used. All kernel computations of closed propositions use decidable reduction or definitional equality.
 
 | Claim | Lean declarations | Inheritance and exact scope |
 | --- | --- | --- |
@@ -171,9 +199,12 @@ The standalone modules use Lean 4.35.0 and Std only. The companion library was i
 | Action at equality | ThetaEndpoint.action, endpoint | Nonzero plus-line residue for all permissible triples, with the torsion interpretation as above. |
 | Restriction on arbitrary ordinary orders | ThetaOrder.parity, completeSquare, imaginary, conductorBound, minimalOrder | Fin 4, Int.add_emod, Int.mul_emod and ordered multiplication. Conditional on Numerator. |
 | Obstruction at 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. Uses Numerator and the odd-power field equation. |
-| Application to full Jacobians | Geometric inputs in this note | Curve existence, group schemes, polarization functoriality and the derivation of the given lattice and torsion presentations are external mathematical steps. There is no end-to-end Lean construction of the actual varieties. |
+| Identifications and lifts | ThetaWitness.graphCoordinates, kernelLifts, mapsKernel | Finite-plane additivity, injectivity and equivariance. No input graph signs. |
+| Polarized descent | ThetaWitness.gramIdentity, factorThroughCover, polarizedDescent | Product arithmetic, congrArg and Function.Injective. Uses the stated Covers laws for the morphism statement. |
+| Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
+| Full minimum | ThetaMinimum.minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 46 declarations for Endpoint, 13 for Order and 20 for Witness. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 129 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
@@ -190,16 +221,12 @@ Run from the repository root on the lab host.
 ```sh
 set -eu
 d=docs/genus2-theta-multipliers
-g=$(mktemp -d /dev/shm/endpoint-gate.XXXXXXXX)
+g=$(mktemp -d /dev/shm/polarized-gate.XXXXXXXX)
 echo "$g"
-exp build -- bash tools/lean/proof-gate.sh --out "$g" "$d/Endpoint.lean" "$d/Order.lean" "$d/Witness.lean"
+exp build -- env LEAN_NUM_THREADS=3 bash tools/lean/proof-gate.sh --out "$g" "$d"
 cd "$d"
-{ sed '$d' "$g/docs_genus2-theta-multipliers_Endpoint_lean/build.log"
-  echo
-  sed '$d' "$g/docs_genus2-theta-multipliers_Order_lean/build.log"
-  echo
-  sed '$d' "$g/docs_genus2-theta-multipliers_Witness_lean/build.log"
-} | diff -u lean-check.txt -
+sed -n "s/^info: [^ ]*\.lean:[0-9]*:[0-9]*: '\(Theta.*\)$/'\1/p" \
+  "$g/docs_genus2-theta-multipliers/build.log" | LC_ALL=C sort | diff -u lean-check.txt -
 work=$(mktemp -d /dev/shm/theta-endpoint.XXXXXXXX)
 rustfmt +stable --edition 2021 --check check.rs
 exp build -- env TMPDIR="$work" rustc +stable --edition 2021 -Dwarnings -C opt-level=2 -C overflow-checks=yes -C strip=symbols check.rs -o "$work/check"
