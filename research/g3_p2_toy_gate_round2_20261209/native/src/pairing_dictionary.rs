@@ -1819,6 +1819,206 @@ mod tests {
         out = add(&out, &scale(&crate::poly::poly_mul(t, &a2, &d2), &t.neg(&t.from_u64(27))));
         out
     }
+
+    /// DL Sec.6 fibre hypothesis test, candidate 5, BOTH rulings. The code's
+    /// ruling-fibre cubic F(u,t) is the g'nu' fibre equation modulo the
+    /// degree-9 base locus; disc_u(F) has 10 distinct roots (ruling 0 probe),
+    /// but DL says g'nu' : nu T' -> P^1 is ramified over exactly 6 points.
+    /// Classification: a root t* of disc_u is SPURIOUS if the multiple root
+    /// of F(.,t*) is also a root of the base locus (the removed component
+    /// re-entering the fibre at t*), GENUINE otherwise. Computation:
+    /// G(t) = Res_u(F(u,t), base(u)) — spurious = roots of disc_u shared
+    /// with G (gcd of radicals); genuine = deg(radical disc_u) - shared.
+    /// Per rational branch value: evaluate F(.,t*), test double root via
+    /// gcd(F, dF/du), and whether that root is also a root of base. Also:
+    /// are the two rulings' quartic discriminants N identical polynomials?
+    #[test]
+    #[ignore]
+    fn gprime_fibre_hypothesis_recon() {
+        use crate::fp7::staged_frobenius_gcd_degrees;
+        use crate::poly::{poly_eval, poly_gcd, poly_mul};
+        use crate::routeb::{linear_roots_fp7, upoly_resultant};
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, ruling_fibre_data_full,
+            squarefree_decomposition, trigonal_construct, trigonal_true_discriminant,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+
+        let mut ns: Vec<Vec<El>> = Vec::new();
+        // Sanity: cubic with a known double root over the tower must give
+        // gcd(F,F') degree >= 1 and zero discriminant.
+        {
+            let alpha = t.from_u64(3);
+            let beta = t.from_u64(7);
+            let lin1 = vec![t.neg(&alpha), t.one()];
+            let lin2 = vec![t.neg(&beta), t.one()];
+            let sq = crate::poly::poly_mul(t, &lin1, &lin1);
+            let f2 = crate::poly::poly_mul(t, &sq, &lin2);
+            let f2p: Vec<El> = vec![
+                f2.get(1).cloned().unwrap_or_else(|| t.zero()),
+                t.mul(&t.from_u64(2), f2.get(2).unwrap_or(&t.zero())),
+                t.mul(&t.from_u64(3), f2.get(3).unwrap_or(&t.zero())),
+            ];
+            let gcd2 = poly_gcd(t, &f2, &f2p);
+            let pm2 = |x: &El, y: &El| t.mul(x, y);
+            let (a3, b3, c3, d3) = (
+                f2.get(3).cloned().unwrap_or_else(|| t.zero()),
+                f2.get(2).cloned().unwrap_or_else(|| t.zero()),
+                f2.get(1).cloned().unwrap_or_else(|| t.zero()),
+                f2.get(0).cloned().unwrap_or_else(|| t.zero()),
+            );
+            let neg2 = |x: El| t.neg(&x);
+            let s1 = t.mul(&t.from_u64(18), &pm2(&pm2(&pm2(&a3, &b3), &c3), &d3));
+            let s2 = neg2(t.mul(&t.from_u64(4), &pm2(&pm2(&pm2(&b3, &b3), &b3), &d3)));
+            let s3 = pm2(&pm2(&b3, &b3), &pm2(&c3, &c3));
+            let s4 = neg2(t.mul(&t.from_u64(4), &pm2(&pm2(&a3, &a3), &pm2(&pm2(&c3, &c3), &c3))));
+            let s5 = neg2(t.mul(&t.from_u64(27), &pm2(&pm2(&a3, &a3), &pm2(&d3, &d3))));
+            let disc2 = t.add(&t.add(&t.add(&t.add(&s1, &s2), &s3), &s4), &s5);
+            println!(
+                "sanity (u-3)^2(u-7): gcd deg = {} (expect 1), disc zero = {} (expect true)",
+                gcd2.len() - 1,
+                t.is_zero(&disc2)
+            );
+        }
+        // Sanity2: same, but with non-integer tower elements as the roots
+        // (localizes whether poly_gcd/is_zero misbehave for general elements).
+        {
+            let qb = &ctx.b.quotient_branch;
+            if qb.len() >= 2 {
+                let alpha = qb[0].clone();
+                let beta = qb[1].clone();
+                let lin1 = vec![t.neg(&alpha), t.one()];
+                let lin2 = vec![t.neg(&beta), t.one()];
+                let sq = crate::poly::poly_mul(t, &lin1, &lin1);
+                let f2 = crate::poly::poly_mul(t, &sq, &lin2);
+                let f2p: Vec<El> = vec![
+                    f2.get(1).cloned().unwrap_or_else(|| t.zero()),
+                    t.mul(&t.from_u64(2), f2.get(2).unwrap_or(&t.zero())),
+                    t.mul(&t.from_u64(3), f2.get(3).unwrap_or(&t.zero())),
+                ];
+                let gcd2 = poly_gcd(t, &f2, &f2p);
+                println!(
+                    "sanity2 ((u-q0)^2(u-q1), q0,q1 = quotient_branch coeffs): gcd deg = {} (expect 1)",
+                    gcd2.len() - 1
+                );
+            }
+        }
+        for (ri, ruling) in rulings.iter().enumerate() {
+            let ((fibre, base, _e, _bt, _at), _cc) =
+                ruling_fibre_data_full(t, &ctx.b, &model, ruling);
+            let trig = trigonal_construct(t, &ctx.b, &model, ruling);
+            let td = trigonal_true_discriminant(t, &trig);
+            ns.push(td.num.clone());
+
+            // disc_u of the fibre cubic and its radical.
+            let disc_u = upoly_discriminant_cubic(t, &fibre);
+            let decomp = squarefree_decomposition(t, &disc_u);
+            let mut radical = vec![t.one()];
+            for a in &decomp {
+                radical = poly_mul(t, &radical, a);
+            }
+            let [n1, n12, n123, n1234] = staged_frobenius_gcd_degrees(t, &radical);
+            let roots = linear_roots_fp7(t, &radical);
+            println!(
+                "ruling {ri}: deg disc_u = {}, radical deg = {} (n1={n1}, nq={}, nc={}, n4={}), F_47^7 rational roots = {}",
+                disc_u.len() - 1,
+                radical.len() - 1,
+                n12 - n1,
+                (n123 - n1) / 3,
+                (n1234 - n12) / 4,
+                roots.len()
+            );
+
+            // G(t) = Res_u(F(u,t), base(u)); spurious = shared roots.
+            let base_lift: Vec<Vec<El>> =
+                base.iter().map(|c| vec![c.clone()]).collect();
+            let g = upoly_resultant(t, fibre.as_slice(), &base_lift);
+            let g_decomp = squarefree_decomposition(t, &g);
+            let mut g_radical = vec![t.one()];
+            for a in &g_decomp {
+                g_radical = poly_mul(t, &g_radical, a);
+            }
+            let shared = poly_gcd(t, &radical, &g_radical);
+            // Degree-drop values: roots of the leading u-coefficient of F.
+            let lead = &fibre[3];
+            let lead_decomp = squarefree_decomposition(t, lead);
+            let mut lead_radical = vec![t.one()];
+            for a in &lead_decomp {
+                lead_radical = poly_mul(t, &lead_radical, a);
+            }
+            let lead_shared = poly_gcd(t, &radical, &lead_radical);
+            let genuine = (radical.len() - 1) as i64
+                - (shared.len() - 1) as i64
+                - (lead_shared.len() - 1) as i64;
+            println!(
+                "  deg G = {}, shared(disc_u, G) = {}, deg lead = {}, shared(disc_u, lead) = {}, genuine branch values = {} (DL expects 6)",
+                g.len() - 1,
+                shared.len() - 1,
+                lead.len() - 1,
+                lead_shared.len() - 1,
+                genuine
+            );
+
+            // Per rational branch value: F(.,t*) degree, double root, base.
+            for (k, ti) in roots.iter().enumerate() {
+                // Sanity: is ti really a root of disc_u / the radical?
+                let disc_at = poly_eval(t, &disc_u, ti);
+                let rad_at = poly_eval(t, &radical, ti);
+                let real_root = t.is_zero(&disc_at) && t.is_zero(&rad_at);
+                // F(.,ti) as a cubic in u: evaluate each t-coefficient at ti.
+                let fc: Vec<El> = fibre.iter().map(|c| poly_eval(t, c, ti)).collect();
+                let deg = fc.iter().rposition(|c| !t.is_zero(c)).unwrap_or(0);
+                // d/du of F(.,ti)
+                let fp: Vec<El> = vec![
+                    fc.get(1).cloned().unwrap_or_else(|| t.zero()),
+                    t.mul(&t.from_u64(2), fc.get(2).unwrap_or(&t.zero())),
+                    t.mul(&t.from_u64(3), fc.get(3).unwrap_or(&t.zero())),
+                ];
+                let gcd_deg = poly_gcd(t, &fc, &fp).len() - 1;
+                // Direct discriminant of the specialized cubic fc:
+                // 18abcd - 4b^3d + b^2c^2 - 4ac^3 - 27a^2d^2.
+                let (a3, b3, c3, d3) = (
+                    fc.get(3).cloned().unwrap_or_else(|| t.zero()),
+                    fc.get(2).cloned().unwrap_or_else(|| t.zero()),
+                    fc.get(1).cloned().unwrap_or_else(|| t.zero()),
+                    fc.get(0).cloned().unwrap_or_else(|| t.zero()),
+                );
+                let pm = |x: &El, y: &El| t.mul(x, y);
+                let neg = |x: El| t.neg(&x);
+                let term1 = t.mul(&t.from_u64(18), &pm(&pm(&pm(&a3, &b3), &c3), &d3));
+                let term2 = neg(t.mul(&t.from_u64(4), &pm(&pm(&pm(&b3, &b3), &b3), &d3)));
+                let term3 = pm(&pm(&b3, &b3), &pm(&c3, &c3));
+                let term4 = neg(t.mul(&t.from_u64(4), &pm(&pm(&a3, &a3), &pm(&pm(&c3, &c3), &c3))));
+                let term5 = neg(t.mul(&t.from_u64(27), &pm(&pm(&a3, &a3), &pm(&d3, &d3))));
+                let disc_fc = t.add(&t.add(&t.add(&t.add(&term1, &term2), &term3), &term4), &term5);
+                let shares_base = poly_gcd(t, &fc, &base).len() > 1;
+                // Independent repeated-root check: Res(F, F') = 0 iff F has a
+                // repeated root (a3 != 0), bypassing poly_gcd entirely.
+                let fc_lift: Vec<Vec<El>> = fc.iter().map(|c| vec![c.clone()]).collect();
+                let fp_lift: Vec<Vec<El>> = fp.iter().map(|c| vec![c.clone()]).collect();
+                let res_ff = upoly_resultant(t, &fc_lift, &fp_lift);
+                let res_zero = res_ff.iter().all(|c| t.is_zero(c));
+                println!(
+                    "  root {k}: real root = {real_root} (disc_u(t*)=0: {}, radical(t*)=0: {}), \
+                     deg_u F(.,t*) = {deg}, gcd(F,F') deg = {gcd_deg}, disc(F(.,t*)) zero = {}, \
+                     Res(F,F') zero = {}, shares base = {shares_base}",
+                    t.is_zero(&disc_at),
+                    t.is_zero(&rad_at),
+                    t.is_zero(&disc_fc),
+                    res_zero,
+                );
+            }
+        }
+        println!(
+            "N(ruling 0) == N(ruling 1) as polynomials: {}",
+            ns[0] == ns[1]
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------
