@@ -1,0 +1,12 @@
+p=11 ordered pairs per direction=24
+p=23 ordered pairs per direction=24
+p=59 ordered pairs per direction=24
+p=83 ordered pairs per direction=24
+p=179 ordered pairs per direction=24
+p=263 ordered pairs per direction=24
+p=311 ordered pairs per direction=24
+p=419 ordered pairs per direction=24
+p=479 ordered pairs per direction=24
+primes=25 ordered pairs=216 order cases=53 descending numerators=22 matching nonzero line=0 (per direction)
+synthetic p=23 R=17 nonzero line=2 per direction
+synthetic p=59 R=41 nonzero line=2 per direction

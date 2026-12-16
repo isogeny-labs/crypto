@@ -14,3 +14,9 @@
 'ThetaEndpoint.converse' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaEndpoint.action' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaEndpoint.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+'ThetaOrder.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaOrder.completeSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaOrder.imaginary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaOrder.conductorBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaOrder.minimalOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
