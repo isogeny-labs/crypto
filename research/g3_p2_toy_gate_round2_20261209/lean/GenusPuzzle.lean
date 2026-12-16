@@ -4,10 +4,7 @@ Genus-puzzle resolution (T-167): the committed Route-B (t,Z) model
 Thm 5: genus 3, 12 ramification = 6 points contributing 1 + 3 contributing 2).
 
 Two exact native checks over F_{47^7} establish this (native/src/fp7.rs
-staged Frobenius gcds + pairing_dictionary.rs::fiber_ramification_recon).
-They are native exact checks, not reproved in Lean, because the Lean
-environment carries only CommRing algebra and integer arithmetic, not smooth
-curves, Jacobians, ramification divisors or Riemann--Hurwitz:
+staged Frobenius gcds + pairing_dictionary.rs::fiber_ramification_recon):
 
   (1) G_orig is IRREDUCIBLE over F_{47^7}(t): it is monic in Z and every
       candidate has a type-(4) fibre (an irreducible quartic over
@@ -21,11 +18,16 @@ curves, Jacobians, ramification divisors or Riemann--Hurwitz:
 Tame Riemann--Hurwitz for a degree-4 cover of P^1 (base genus 0):
   2g - 2 = 4*(2*0 - 2) + ram = -8 + ram,  ram >= 60  =>  g >= 27,
 so the cover has geometric genus >= 27 (not 3) and affine F_47 point count 0
-(not 41). The numerical consequence is formalized below. The natural next
-Lean target is the general lemma "a polynomial monic in Z with one
-irreducible fibre is irreducible over the rational-function field", which
-needs bivariate specialization on coefficients plus Gauss's lemma; it is
-recorded as open in PROOF_MAP.md.
+(not 41). The numerical consequence is formalized below, and the
+irreducibility check (1) is formalized as
+`irreducible_of_monic_of_one_irreducible_fibre` below, as an instance of
+Mathlib's `Monic.irreducible_of_irreducible_map` (R = K[t], S = K, phi =
+evaluation at t0): a polynomial monic in Z with one irreducible fibre is
+irreducible. The remaining native checks are the finite-instance computations
+(the type-(4) fibre, the 60-factor radical) and the Riemann--Hurwitz
+geometric interface; the transfer from irreducibility in K[t][Z] to the
+rational-function field K(t)[Z] is Gauss's lemma (monic => primitive), whose
+Mathlib interface is recorded as open in PROOF_MAP.md.
 -/
 import Mathlib
 
@@ -43,5 +45,36 @@ theorem genus_ge_27_of_degree_four_cover_with_sixty_branch_values
   omega
 
 #print axioms genus_ge_27_of_degree_four_cover_with_sixty_branch_values
+
+/-- Evaluation at `t0 : K`, bundled as a ring homomorphism `K[t] -> K`. This
+is the fibre specialisation of the native check (1): `Polynomial.map
+(specHom t0)` sends `G` over `K[t]` to its fibre `G(t0, Z)` over `K`. -/
+noncomputable def specHom {K : Type*} [Field K] (t0 : K) : Polynomial K →+* K where
+  toFun := fun p => Polynomial.eval t0 p
+  map_one' := by simp
+  map_mul' := fun _ _ => Polynomial.eval_mul
+  map_zero' := by simp
+  map_add' := fun _ _ => Polynomial.eval_add
+
+/-- The irreducibility argument behind the genus-puzzle native check (1): a
+polynomial `G` over `K[t]`, monic in `Z`, with one irreducible fibre (at
+`t0`) is irreducible in `K[t][Z]`.
+
+Instantiates Mathlib's `Monic.irreducible_of_irreducible_map` at
+`R = Polynomial K`, `S = K`, `φ = specHom t0`: the monicity of `G` keeps the
+leading Z-coefficient equal to 1 under the specialisation, so a factorisation
+`G = A*B` would specialise to `G(t0) = A(t0)*B(t0)` with both factors
+positive-degree unless one of `A`, `B` is already a unit — an irreducible
+fibre therefore forces the factorisation to be trivial. The native check
+applies this with `K = F_{47^7}` and the type-(4) fibre. -/
+theorem irreducible_of_monic_of_one_irreducible_fibre
+    {K : Type*} [Field K]
+    (G : Polynomial (Polynomial K)) (hG : G.Monic)
+    (t0 : K)
+    (hfib : Irreducible (Polynomial.map (specHom t0) G)) :
+    Irreducible G :=
+  Polynomial.Monic.irreducible_of_irreducible_map (φ := specHom t0) (f := G) hG hfib
+
+#print axioms irreducible_of_monic_of_one_irreducible_fibre
 
 end G3P2Round2.GenusPuzzle

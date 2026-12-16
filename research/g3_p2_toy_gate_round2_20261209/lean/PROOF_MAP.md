@@ -52,41 +52,42 @@ textbook content, which the anti-gate-inflation rule keeps as a native check
 rather than a standalone Lean file. No `sorry`, custom axiom, `native_decide`,
 or kernel bypass is used; the finite-instance facts remain native exact checks.
 
-## Genus-puzzle resolution (T-167, 2026-12-15) — formalization status
+## Genus-puzzle resolution (T-167, 2026-12-15/16) — formalization status
 
 The genus-puzzle increment — the committed `(t,Z)` model `G_orig` is
 irreducible over F_{47^7}(t) with 60 distinct branch values, so tame
 Riemann–Hurwitz forces geometric genus >= 27 and the model is NOT the DL §6
-genus-3 C' — has one feasible Lean piece, formalized in `GenusPuzzle.lean`:
+genus-3 C' — has two feasible Lean pieces, formalized in `GenusPuzzle.lean`:
 
 | Mathematical statement | Lean declaration | Exact scope / verification |
 | --- | --- | --- |
-| A degree-4 cover of P^1 with at least 60 ramified branch values has geometric genus at least 27. | `G3P2Round2.GenusPuzzle.genus_ge_27_of_degree_four_cover_with_sixty_branch_values` | Numerical Riemann–Hurwitz corollary only: the cover equation `2*g - 2 = 4*(2*0 - 2) + ram` and `60 <= ram` are explicit hypotheses, as in `Bigonal`. PASS: `lake build GenusPuzzle` and repository proof gate (10 theorems, 0 trusted); axioms `propext`, `Quot.sound` only [pcc:unverified]. |
+| A degree-4 cover of P^1 with at least 60 ramified branch values has geometric genus at least 27. | `G3P2Round2.GenusPuzzle.genus_ge_27_of_degree_four_cover_with_sixty_branch_values` | Numerical Riemann–Hurwitz corollary only: the cover equation `2*g - 2 = 4*(2*0 - 2) + ram` and `60 <= ram` are explicit hypotheses, as in `Bigonal`. PASS: `lake build GenusPuzzle`; axioms `propext`, `Quot.sound` only [pcc:unverified]. |
+| A polynomial over `K[t]`, monic in `Z`, with one irreducible fibre (at `t0`) is irreducible in `K[t][Z]`. | `G3P2Round2.GenusPuzzle.irreducible_of_monic_of_one_irreducible_fibre` (with `specHom`: the evaluation-at-`t0` fibre specialisation `K[t] -> K`) | Instantiates Mathlib's `Monic.irreducible_of_irreducible_map` at `R = Polynomial K`, `S = K`, `φ = specHom t0` — applied as stated, no re-derivation. PASS: `lake build GenusPuzzle` and repository proof gate (16 theorems, 0 trusted); axioms `propext`, `Quot.sound` only [pcc:unverified]. |
 
 lean-instance-gate: the skill is not installed in this runtime (as for
-`Bigonal`); the statement is an instance of integer linear arithmetic over
-`ℤ`, discharged by `omega` — the same structure the existing Bigonal genus
-corollaries use — so the manual structure check applies unchanged.
+`Bigonal`); the genus corollary is an instance of integer linear arithmetic
+over `ℤ` discharged by `omega` (the structure the existing Bigonal genus
+corollaries use), and the irreducibility lemma applies the existing Mathlib
+theorem as stated — the instance-gate rule in its strongest form — with the
+manual structure check recorded here in its place.
 
 Receipt: `lake build GenusPuzzle` PASS under toolchain
 `leanprover/lean4:v4.35.0` with Mathlib `cfc55fc58714a59dc06e6e79edc6d1d95140d3c2`;
-`#print axioms` reports `propext` and `Quot.sound` only;
+`#print axioms` reports `propext` and `Quot.sound` only for both theorems;
 `tools/lean/proof-gate.sh research/g3_p2_toy_gate_round2_20261209/lean` PASS,
-10 theorems, 0 trusted (the gate discovers sources via `git ls-files`, so the
+16 theorems, 0 trusted (the gate discovers sources via `git ls-files`, so the
 module must be tracked for the count to include it) [pcc:unverified].
 
-Not formalized (native exact checks, [pcc:unverified]): the irreducibility of
-`G_orig` (monic-in-Z plus type-(4)-fibre argument; `fp7.rs` staged Frobenius
-gcds, `pairing_dictionary.rs::fiber_ramification_recon`) and the branch count
-60 (squarefree decomposition of the reduced discriminant's radical over
-F_{47^7}). The natural next Lean target is the general lemma "a polynomial
-monic in Z with one irreducible fibre is irreducible over the
-rational-function field", which needs bivariate specialization on coefficients
-plus Gauss's lemma; concretely missing are a `Polynomial`-over-a-function-
-field interface with an evaluation-specialization law, and the
-discriminant/ramification-divisor machinery for the covers themselves (the
-same geometric gap as `Bigonal`). No `sorry`, custom axiom, `native_decide`,
-or kernel bypass is used.
+Not formalized (native exact checks / open, [pcc:unverified]): the
+finite-instance computations — the type-(4) fibre and the 60-factor radical
+(`fp7.rs` staged Frobenius gcds, `pairing_dictionary.rs::fiber_ramification_recon`).
+The transfer from irreducibility in `K[t][Z]` to the rational-function field
+`K(t)[Z]` is Gauss's lemma (monic => primitive); no Mathlib interface for
+that transfer was located (searched `fractionRing`/`Primitive` in
+`Algebra/Polynomial`), so it is recorded as open. The
+discriminant/ramification-divisor machinery for the covers themselves
+remains open (the same geometric gap as `Bigonal`). No `sorry`, custom
+axiom, `native_decide`, or kernel bypass is used.
 
 ## C' section-invariant quartic (T-167, 2026-12-16) — formalization status
 
