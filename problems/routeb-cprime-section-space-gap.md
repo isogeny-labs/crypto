@@ -64,6 +64,24 @@ be constructed differently.
   genus ≥ 27 ≠ 3. Hence one of: deg f′ ≠ 4, C′ not irreducible over
   F_{47^7}, e₂ ∉ F(C′), or the complementation ι is not "flip all Yᵢ", or
   the embedding X̃ ⊂ (νT̃′)³ is wrong.
+  - **Hasse-Weil refinement (2026-12-16):** #{Q=0}(F_47) ≤ 4 (affine F_47
+    count 0 + ≤ 4 points over t=∞), but genus 3 over F_47 requires
+    ≥ ceil(48 − 6√47) = 7 points, so genus({Q=0}) ≥ 4 — an INDEPENDENT
+    confirmation {Q=0} ≠ C′, not relying on the 60-branch-value count
+    (which over-counts: non-ramified double roots, ∂Q/∂t ≠ 0 at the
+    repeated root, split into two e=1 places contributing 0 to Σ(e−1);
+    the genus-puzzle "genus ≥ 27" was an over-count). Since Q irreducible
+    and #{Q=0}(F_47) ≤ 4 are verified, at least one of these must be FALSE
+    for this instance: (a) fibre of C′ = the 4 ι-orbits of the 8 lifts;
+    (b) deg f′ = 4; (c) ι fixes e₂; (d) the 4 orbit values are distinct
+    conjugates of e₂.
+  - **Structural note:** the frozen C is hyperelliptic (C_F: y²=f(x),
+    counted by count_hyperelliptic in main.rs verify_p47_run), and the §6
+    degree-4 map is f = h∘π₁ (h: P¹→P¹ deg 2 composed with the
+    hyperelliptic double cover π₁: C→P¹) — a hyperelliptic specialization
+    (§5 is "a degeneration of the general one"). The section-space
+    structure / branch types may differ from the generic §6 picture; this
+    is the leading candidate for which of (a)-(d) breaks.
 - **Suspected explanation:** the section space X̃ is NOT embedded in
   (νT̃′)³ with the fibre-point coordinates as functions; the correct
   embedding (per DL §3 "closure of X/U in X×X×X" — possibly X×X×X =
@@ -128,3 +146,8 @@ count) and jointly sufficient for naming π*.
   (d51d57d355) pinned the contradiction (spldeg 6 ∤ deg f′ = 4) and the
   C′ section-space construction was delegated to subagent
   `ses_d80a87121ffezOnmjBrJc6ixG2`. Unresolved.
+- 2026-12-16 (refinement): Hasse-Weil independently confirms {Q=0} ≠ C′
+  (genus ≥ 4, not 3; #{Q=0}(F_47) ≤ 4 < 7); contradiction narrowed to
+  four testable premises (a)-(d); structural note: frozen C is
+  hyperelliptic with f = h∘π₁ (a §5 specialization of §6). Refinement
+  sent to the subagent. Unresolved.
