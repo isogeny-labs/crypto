@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -287,6 +287,15 @@ The restriction $C$ on the Prym is now defined by $FJ=J'C$. Injectivity of $J'$ 
 
 **linear** and **independent** give a well-defined additive map. **frobClass** and **commutes** check Frobenius equivariance. At $i=1$ the two output coordinates have nonzero sum, so **escapes** excludes every ordinary representative. This works in both directions. By **noThird**, tripling any representative gives first coordinate zero modulo three. The source generator has first coordinate one modulo three even after adding a graph element. In particular this finite map cannot witness a competing geometric morphism.
 
+**Elliptic bases.** In [Elliptic.lean](Elliptic.lean) use the cubic rotation $\alpha$ with $\alpha^2+\alpha+1=0$ and $\pi\alpha=\alpha^2\pi$. Then $\tau=1+2\alpha$ squares to $-3$ and anticommutes with $\pi$. Take a two-torsion point $R$ moved by Frobenius. The two points $R,\pi R$ are nonzero since $\pi^2=-p$ and $p$ is odd. They differ by hypothesis. **pairTwo** derives the parity test from this independence. The choice of $R$ and the rotation identities are geometric inputs.
+
+Normalize the three-torsion chart so that $\tau$ carries the minus generator to the plus generator. Given any third $x$ of the minus generator, take $v=(\pi-7)x$. Then $3v=3x$ since $-8$ is one modulo three. Also $(\pi+7)v=-(p+49)x=0$ since $9$ divides $p+49$. This is **eigenLift**. In the basis $(\tau v,v)$, tripling both vectors gives the normalized basis of three-torsion. Applying the kernel test there twice gives **Pair.kerNine**. The two actions now follow from the rotation identities and the eigenvalue of $v$.
+```math
+\pi(i,j)=(7i,-7j),\qquad \tau(i,j)=(j,-3i).
+```
+
+**Alignment.entry** uses an additive injection identifying the elliptic factors on their three-torsion charts. It transports both bases and derives the entry tables from $f(6x)$ on geometric points. For competitors **Geometry.left** and **Geometry.right** specialize the sixfold equality to the two axes of the Prym square. **Geometry.transport** then obtains the entries of the induced restriction using the same identification as the adjoint calculation.
+
 **Integral coordinates.** The quaternion numerator $q=(a,b,c,w)$ represents six times an entry $f$. On two-torsion take a point $R$ such that $R,\pi R$ form a basis. Since $\tau$ acts trivially there, the coordinates of $f(6R)$ are $a+b,c+w$ modulo two. On nine-torsion, use the basis from the witness. The coordinates of $f(6(i,j))$ are
 ```math
 U=(a+7c)i+(b-7w)j,\qquad V=-3(b+7w)i+(a-7c)j .
@@ -311,7 +320,7 @@ At $h=3$, $t=-2$ the characteristic is 23 and the multiplier is 18. **rejected23
 
 ### Remaining geometric inputs
 
-The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The integral generator of the maximal order on the ordinary surface and its relation to Frobenius remain inputs. The point-group laws used here include push-pull, naturality of deck translations and pullbacks, torsion and quotient charts, the two quotient traces, the Frobenius identities and divisibility on geometric points. The divisor presentation requires the cyclic action on functions, algebraically closed constants of characteristic different from three, degree and principal divisor rules, and compatibility of the two Picard groups with pullback. The minimum no longer assumes invariant-class descent, the dual kernel count or vanishing of the mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, faithful quaternion coordinates and their torsion actions, and the isogeny and quotient properties. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
+The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The integral generator of the maximal order on the ordinary surface and its relation to Frobenius remain inputs. The point-group laws used here include push-pull, naturality of deck translations and pullbacks, torsion and quotient charts, the two quotient traces, the Frobenius identities and divisibility on geometric points. The divisor presentation requires the cyclic action on functions, algebraically closed constants of characteristic different from three, degree and principal divisor rules, and compatibility of the two Picard groups with pullback. The minimum no longer assumes invariant-class descent, the dual kernel count or vanishing of the mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, faithful quaternion coordinates, the two generator actions and the identification of the elliptic factors, and the isogeny and quotient properties. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
 
 ## Proof map and scope
 
@@ -342,7 +351,7 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Projection and graph | ThetaWitness.kernelCoordinates, kernelTotal, kernelGraph | Function.Injective and Classical.choose_spec. Uses the map to the ordinary quotient, both charts and planeInjective. |
 | Ordinary generator and lifts | ThetaWitness.OrdinaryData.seven, commute, square, onGenerator, eigen, generatorLift | IntModule identities, the order equation and divisibility by seven and three. |
 | Ordinary nine-torsion chart | ThetaWitness.Roots.incRead, readTriple, faithful, complete, chart, imageRead | Fin 9 reductions, additivity and the given three-torsion chart. |
-| Ambient action | ThetaWitness.PrymBlock.anti, Ambient.transfer, vanish | Entry on four Prym maps, liftValue, antiAction and three-torsion identification. |
+| Ambient action | ThetaWitness.PrymBlock.anti, Ambient.transfer, vanish | Alignment.entry on four sixfold Prym maps, liftValue, antiAction and three-torsion identification. |
 | Vanishing on the product and the S-cover | ThetaWitness.Chart.lift, membership, coverKernel | Additivity, the square of S, the action on the ordinary chart and the support theorem. |
 | Identifications and lifts | ThetaWitness.graphCoordinates, kernelLifts, mapsKernel | Finite-plane additivity, injectivity and equivariance. No input graph signs. |
 | Polarized descent | ThetaWitness.gramIdentity, factorThroughCover, polarizedDescent | Product arithmetic, congrArg and Function.Injective. Uses the stated Covers laws for the morphism statement. |
@@ -350,6 +359,8 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Frobenius polynomials | ThetaIntersection.mapShift, Factors.ordinary, piSquare, killsPrym, onProduct, complement, prym | IntModule.zsmul_add, Factors.square, Arithmetic.splitF and exchangedF, the trace and elliptic equations. |
 | Splitting on geometric points | ThetaIntersection.Separated.naturalOrd, naturalPrym, pairOnto, ordinaryImage, prymImage, restrictAdd, split | Diagram.includeInjective, Classical.choose_spec, rationality, source Frobenius surjectivity, productLift and thirds. |
 | One finite quotient | ThetaFinite.linear, killsGraph, independent, onGraph, frobLinear, frobClass, commutes, escapes, noThird | ThetaTwist.blockF, ThetaWitness.frobW and distributivity in Fin 9. |
+| Elliptic bases | ThetaIntersection.RotationData.square, anti, pairTwo, eigenLift, Pair.kerNine, piLine, tauLine | Cyclotomic relation, Frobenius, normalization, a nonfixed two-torsion point and thirds. |
+| Quaternion coordinates | ThetaIntersection.Pair.valueNine, Alignment.entry, Geometry.left, right, transport | IntModule, the two axes of the integral action and the additive identification of elliptic factors. |
 | Integral entries and their actions | ThetaIntersection.lattice, difference, liftValue, matrixLattice | Int residues in the two and nine charts. The opening of onLift in liftValue interprets both division flags and output coordinates. |
 | Intersection on competitors | ThetaIntersection.everyAnti, opposite, preserves | graphCoordinates and target support give the plane condition. Uses the actual restriction columns. |
 | Frobenius and adjunction | ThetaIntersection.inclusion, twisted, rowExchange, prymMultiplier, weightedGram | Function.Injective and Diagram.projectScale. Uses a faithful integral matrix action and the full multiplier identity. |
@@ -357,7 +368,7 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.fromPresentation, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 598 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 644 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
@@ -366,6 +377,8 @@ The **cover_diagram** test in [check.rs](check.rs) is an independent synthetic c
 The **cyclic_descent** test works in $\mathbb F_7[T]/(T^3-2)$ for both Galois generators. It compares the trace construction with exhaustive enumeration of $u=f\sigma(u)$ for all 342 nonzero $f$. Each generator gives 57 norm-one inputs with six nonzero solutions apiece. The other 285 inputs have none. In eight of the 57 cases the trace at 1 vanishes. This checks the function equation, independently of the divisor model.
 
 The **frobenius_images** test uses the finite quotient above. It checks both polynomial actions on all 6,561 inputs of each factor separately and on 6,561 paired inputs. The two polynomial images have sizes 27 and 81 with nine common classes. It also checks the finite counterexample for all four sign pairs.
+
+The **elliptic_frames** test uses synthetic torsion modules in the basis $1,\alpha$ modulo two and nine with $\pi$ acting by $-7$ times conjugation. It tests the rotation identities, both nonfixed choices of $R$ and all nine thirds of the minus generator. The projection gives three distinct lifts. For each of the nine choices, all 81 coordinate pairs are checked against direct evaluation on the four quaternion generators, all entries of the witness and adjoint, and their row differences. The integral cases also check the division convention on three-torsion.
 
 The **projected_basis** check uses the regular representation of the integral order, with $\lambda=S\theta$ and $J=2\theta-S$. For each generator it tries all 81 thirds. They yield nine distinct projected lifts, each nine times. Choosing one lift per generator, it checks bijectivity, the action of $S$ and both signs of the ordinary numerator at all 6,561 points in each direction.
 

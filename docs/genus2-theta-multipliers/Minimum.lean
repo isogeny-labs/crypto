@@ -134,8 +134,8 @@ theorem restrictionBound {m : Mat} {k : Int} (h : Restriction m k)
 def Presented {d e : Fin 3} {K H : Triple → Plane → Prop}
     (s : DeckData d K) (t : DeckData e H)
     (F : s.geom.Z → t.geom.Z) (G : t.geom.Z → s.geom.Z) : Prop :=
-  ∃ m : Mat, ∃ h : ThetaIntersection.Transport s t m, ∃ g : ThetaIntersection.Geometry h,
-    h.base.map = F ∧ g.dual = G
+  ∃ m : Mat, ∃ b : ThetaIntersection.Separated s t, ∃ g : ThetaIntersection.Geometry b m,
+    b.map = F ∧ g.dual = G
 
 theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
     {s : DeckData d K} {t : DeckData e H} {F : s.geom.Z → t.geom.Z}
@@ -143,8 +143,8 @@ theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
     (p : Presented s t F G) (scale : ∀ z, G (F z) = k • z) :
     ∃ m : Mat, Restriction m k := by
   obtain ⟨m,h,g,rfl,rfl⟩ := p
-  exact ⟨m,ThetaIntersection.matrixLattice h,ThetaIntersection.rowExchange g hs ht,
-    ThetaIntersection.weightedGram g hk scale,ThetaIntersection.preserves h (by rw [hs]; decide)⟩
+  exact ⟨m,ThetaIntersection.matrixLattice g.transport,ThetaIntersection.rowExchange g hs ht,
+    ThetaIntersection.weightedGram g hk scale,ThetaIntersection.preserves g.transport (by rw [hs]; decide)⟩
 
 /-- Interpret full morphisms on geometric points using the two principal
     polarizations. Every forward map, including a reverse map's adjoint,

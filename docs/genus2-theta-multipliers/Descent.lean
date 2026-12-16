@@ -6,10 +6,10 @@ open ThetaIntersection Lean.Grind
 variable {d : Fin 3} {K H : Triple → Plane → Prop}
 
 /-- The four entries of the proposed Prym block, in the same sixfold
-    torsion convention as for competitors. -/
+    quaternion convention as for competitors. -/
 structure PrymBlock (l : DeckData d K) (t : DeckData (-d) H) where
-  src : Frame l
-  dst : Frame t
+  align : Alignment l t
+  third : ∀ x : l.geom.D, ∃ y, x = y+y+y
   f11 : l.geom.D → t.geom.D
   f12 : l.geom.D → t.geom.D
   f21 : l.geom.D → t.geom.D
@@ -18,27 +18,28 @@ structure PrymBlock (l : DeckData d K) (t : DeckData (-d) H) where
   add12 : ∀ x y, f12 (x+y) = f12 x + f12 y
   add21 : ∀ x y, f21 (x+y) = f21 x + f21 y
   add22 : ∀ x y, f22 (x+y) = f22 x + f22 y
-  aa : Entry src dst (block d).1 f11
-  bb : Entry src dst (block d).2.1 f12
-  cc : Entry src dst (block d).2.2.1 f21
-  ll : Entry src dst (block d).2.2.2 f22
+  aa : align.Represents (block d).1 f11
+  bb : align.Represents (block d).2.1 f12
+  cc : align.Represents (block d).2.2.1 f21
+  ll : align.Represents (block d).2.2.2 f22
 
 variable {l : DeckData d K} {t : DeckData (-d) H}
 
 def PrymBlock.apply (b : PrymBlock l t) (v : l.geom.D × l.geom.D) :=
   (b.f11 v.1 + b.f12 v.2,b.f21 v.1 + b.f22 v.2)
 
-theorem PrymBlock.anti (b : PrymBlock l t) (hd : d ≠ 0) (z : Plane) :
+theorem PrymBlock.anti (b : PrymBlock l t) (a : Factors l) (hd : d ≠ 0) (z : Plane) :
     b.apply (l.ell z,-l.ell z) = (t.ell (prym d z),-t.ell (prym d z)) := by
+  obtain ⟨r⟩ := b.align.existsPair a b.third
   have eq := antiAction d hd z
-  have top := (liftValue (difference b.aa b.bb) z).2
-  have bot := (liftValue (difference b.cc b.ll) z).2
+  have top := (liftValue (difference (b.align.entry a r b.aa) (b.align.entry a r b.bb)) z).2
+  have bot := (liftValue (difference (b.align.entry a r b.cc) (b.align.entry a r b.ll)) z).2
   change b.f11 (l.ell z) - b.f12 (l.ell z) = t.ell (onAnti (block d) z).1.2 at top
   change b.f21 (l.ell z) - b.f22 (l.ell z) = t.ell (onAnti (block d) z).2.2 at bot
   rw [eq] at top bot
   simp only [apply,ThetaCover.Diagram.mapNeg b.add12,ThetaCover.Diagram.mapNeg b.add22,
     ← AddCommGroup.sub_eq_add_neg,top,bot]
-  exact Prod.ext rfl (negChart b.dst _).symm
+  exact Prod.ext rfl (negChart (b.align.target (r.frame a)) _).symm
 
 /-- On the common ordinary surface only the three-torsion labels need
     identification. The target lists the two summands in reverse order. -/
@@ -60,7 +61,7 @@ theorem transfer (hd : d ≠ 0) (s : Fin 3) (w : Lift) (z : Plane) :
       (b.ident (b.ord.roots.read (image s w)),t.ell (prym d z),-t.ell (prym d z)) := by
   change (b.ident (b.ord.evaluate (numerator d s) (b.ord.roots.read w)),
     b.rows.apply (l.ell z,-l.ell z)) = _
-  rw [Roots.imageRead,b.rows.anti hd]
+  rw [Roots.imageRead,b.rows.anti b.ord.ops hd]
 
 theorem vanish (hd : d ≠ 0) (s : Fin 3) (w : Lift) (z : Plane)
     (target : graphAt H ((image s w).2,(image s w).1) (prym d z)) :

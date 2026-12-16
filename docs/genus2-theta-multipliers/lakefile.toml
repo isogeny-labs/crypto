@@ -3,4 +3,4 @@ defaultTargets = ["ThetaMultipliers"]
 
 [[lean_lib]]
 name = "ThetaMultipliers"
-roots = ["Endpoint", "Order", "Witness", "Diagram", "Divisors", "Frobenius", "Twist", "Finite", "Orbit", "Bridge", "Separation", "Intersection", "Basis", "Ordinary", "Descent", "Minimum"]
+roots = ["Endpoint", "Order", "Witness", "Diagram", "Divisors", "Frobenius", "Twist", "Finite", "Orbit", "Bridge", "Separation", "Elliptic", "Intersection", "Basis", "Ordinary", "Descent", "Minimum"]

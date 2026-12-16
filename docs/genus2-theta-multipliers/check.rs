@@ -921,3 +921,94 @@ fn frobenius_images() {
         }
     }
 }
+
+// Synthetic geometric torsion in the basis 1, alpha with alpha²+alpha+1=0.
+// Frobenius is -7 times conjugation. No diagonalization is used to evaluate it.
+#[test]
+fn elliptic_frames() {
+    type Point = [i64; 2];
+    let forward = [
+        [[-6, 0, -6, 0], [3, 57247, 3, 1]],
+        [[-6, 0, -6, 0], [3, -57247, 3, -1]],
+    ];
+    let mut entries = vec![[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]];
+    for m in [forward, adj(forward, FIELD)] {
+        for [x, y] in m {
+            entries.extend([x, y, add(x, times4(-1, y))]);
+        }
+    }
+    for n in [2i64, 9] {
+        let red = |p: Point| p.map(|i| i.rem_euclid(n));
+        let plus = |[a, b]: Point, [c, d]: Point| red([a + c, b + d]);
+        let scale = |k: i64, x: Point| red(x.map(|i| k * i));
+        let alpha = |[a, b]: Point| red([-b, a - b]);
+        let pi = |[a, b]: Point| scale(-7, [a - b, -b]);
+        let tau = |x| plus(x, scale(2, alpha(x)));
+        let eval = |[a, b, c, d]: Vec4, x| {
+            plus(
+                plus(scale(a, x), scale(b, tau(x))),
+                plus(scale(c, pi(x)), scale(d, tau(pi(x)))),
+            )
+        };
+        let points: Vec<_> = (0..n * n).map(|i| [i % n, i / n]).collect();
+        for &x in &points {
+            assert_eq!(plus(plus(alpha(alpha(x)), alpha(x)), x), [0, 0]);
+            assert_eq!(pi(alpha(x)), alpha(alpha(pi(x))));
+            assert_eq!(pi(pi(x)), scale(-FIELD, x));
+            assert_eq!(tau(tau(x)), scale(-3, x));
+        }
+        if n == 2 {
+            for &r in points.iter().filter(|&&x| pi(x) != x) {
+                let basis = |[i, j]: Point| plus(scale(i, r), scale(j, pi(r)));
+                assert_eq!(
+                    points
+                        .iter()
+                        .copied()
+                        .map(basis)
+                        .collect::<BTreeSet<_>>()
+                        .len(),
+                    4
+                );
+                for &[a, b, c, d] in &entries {
+                    assert_eq!(eval([a, b, c, d], r), basis([a + b, c + d]));
+                }
+            }
+            continue;
+        }
+        let mut lifts = 0;
+        let mut projected = BTreeSet::new();
+        for &x in points.iter().filter(|&&x| scale(3, x) == [3, 0]) {
+            let v = plus(pi(x), scale(-7, x));
+            lifts += 1;
+            projected.insert(v);
+            assert_eq!(scale(3, v), [3, 0]);
+            assert_eq!(pi(v), scale(-7, v));
+            let basis = |[i, j]: Point| plus(scale(i, tau(v)), scale(j, v));
+            assert_eq!(
+                points
+                    .iter()
+                    .copied()
+                    .map(basis)
+                    .collect::<BTreeSet<_>>()
+                    .len(),
+                81
+            );
+            for &[i, j] in &points {
+                for &q @ [a, b, c, d] in &entries {
+                    let y = eval(q, basis([i, j]));
+                    assert_eq!(
+                        y,
+                        basis([
+                            (a + 7 * c) * i + (b - 7 * d) * j,
+                            -3 * (b + 7 * d) * i + (a - 7 * c) * j
+                        ])
+                    );
+                    if integral(q) {
+                        assert_eq!(scale(2, y), scale(3, basis(act(q, [i, j], 7))));
+                    }
+                }
+            }
+        }
+        assert_eq!((lifts, projected.len()), (9, 3));
+    }
+}
