@@ -473,6 +473,254 @@ mod tests {
         }
     }
 
+    /// True-fibre pencil identity + fibre-cubic irreducibility probe (DL §6
+    /// refinement, T-167 cont.).
+    ///
+    /// Part A verifies the pencil identity: the polar-plane forms ap = A*p,
+    /// ad = A*d (the ruling projection g'(x) = [x^T A p : x^T A d], the
+    /// morphism on Q whose composition with nu' has ram=6) lie in the SAME
+    /// pencil as the chart forms H0, H1 (both pairs vanish on the ruling line
+    /// L), so the polar fibre equals the chart fibre up to a Mobius
+    /// reparametrization of t. At a split fibre this compares the code's
+    /// z = -at/bt against the polar z at the Mobius-corrected parameter.
+    ///
+    /// Part B records the factor-degree pattern of the fibre cubic F(.,t0)
+    /// over F_{47^7} for all t0 in F_47 (Frobenius cycle types of the
+    /// Galois group of F over F_{47^7}(t)). If F is irreducible over
+    /// F_{47^7}(t) (a [3] pattern at some good non-split t0, say), then its
+    /// splitting-field Galois Z/3 must divide [F(C'):F_{47^7}(t)] = deg f'
+    /// = 4 because the fibre-point coordinates u_i lie in F(C') and the
+    /// section-space Galois cycles Y_1Y_2 -> Y_2Y_3 -> Y_3Y_1 - but 3 does
+    /// not divide 4. That contradiction would prove the orbit-invariant
+    /// quartic {Q=0} CANNOT be C' (it is the auxiliary resolvent of the
+    /// genus-puzzle closure), and C' must be constructed directly from the
+    /// section space X~/iota rather than through the e_2 invariant quartic.
+    #[test]
+    #[ignore]
+    fn true_fibre_pencil_recon() {
+        use crate::fp7::staged_frobenius_gcd_degrees;
+        use crate::poly::poly_eval;
+        use crate::routeb::linear_roots_fp7;
+        use crate::routeb_canonical::{
+            canonical_construct, form_on_canonical, pairings6, rulings_construct,
+            trigonal_construct,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let ruling = &rulings[0];
+        println!("candidate 5 pairing: {pairing:?}, ruling 0");
+
+        // Chart forms on E: H_k|_E = a_k(u) + b_k(u) z.
+        let (_a0, _b0) = form_on_canonical(t, &model, &ruling.plane_forms[0]);
+        let (_a1, _b1) = form_on_canonical(t, &model, &ruling.plane_forms[1]);
+
+        // Polar-plane forms: ap = A*p, ad = A*d (covectors x |-> x^T A p).
+        let ap: [El; 4] = std::array::from_fn(|j| {
+            (0..4).fold(t.zero(), |acc, i| {
+                t.add(&acc, &t.mul(&model.quadric_matrix[j][i], &ruling.point[i]))
+            })
+        });
+        let ad: [El; 4] = std::array::from_fn(|j| {
+            (0..4).fold(t.zero(), |acc, i| {
+                t.add(&acc, &t.mul(&model.quadric_matrix[j][i], &ruling.direction[i]))
+            })
+        });
+        let (p0, q0) = form_on_canonical(t, &model, &ap);
+        let (p1, q1) = form_on_canonical(t, &model, &ad);
+
+        // Part A1: pencil relation ap = x0*H0 + x1*H1, ad = y0*H0 + y1*H1.
+        let solve_pair = |v: &[El; 4]| -> Option<[El; 2]> {
+            for i in 0..4 {
+                for j in i + 1..4 {
+                    let det = t.sub(
+                        &t.mul(&ruling.plane_forms[0][i], &ruling.plane_forms[1][j]),
+                        &t.mul(&ruling.plane_forms[0][j], &ruling.plane_forms[1][i]),
+                    );
+                    if t.is_zero(&det) {
+                        continue;
+                    }
+                    let idet = t.inv(&det);
+                    let x0 = t.mul(
+                        &t.sub(
+                            &t.mul(&ruling.plane_forms[1][j], &v[i]),
+                            &t.mul(&ruling.plane_forms[1][i], &v[j]),
+                        ),
+                        &idet,
+                    );
+                    let x1 = t.mul(
+                        &t.sub(
+                            &t.mul(&ruling.plane_forms[0][i], &v[j]),
+                            &t.mul(&ruling.plane_forms[0][j], &v[i]),
+                        ),
+                        &idet,
+                    );
+                    if (0..4).all(|k| {
+                        let lhs = t.add(
+                            &t.mul(&x0, &ruling.plane_forms[0][k]),
+                            &t.mul(&x1, &ruling.plane_forms[1][k]),
+                        );
+                        lhs == v[k]
+                    }) {
+                        return Some([x0, x1]);
+                    }
+                }
+            }
+            None
+        };
+        let coef_ap = solve_pair(&ap);
+        let coef_ad = solve_pair(&ad);
+        println!(
+            "pencil relation: ap in chart pencil: {}; ad in chart pencil: {}",
+            coef_ap.is_some(),
+            coef_ad.is_some()
+        );
+        let (x0, x1, y0, y1) = match (coef_ap, coef_ad) {
+            (Some(x), Some(y)) => {
+                println!("  ap = {:?}*H0 + {:?}*H1", x[0], x[1]);
+                println!("  ad = {:?}*H0 + {:?}*H1", y[0], y[1]);
+                (x[0].clone(), x[1].clone(), y[0].clone(), y[1].clone())
+            }
+            _ => {
+                println!("  pencil relation FAILED - polar forms not in chart pencil");
+                (t.zero(), t.zero(), t.zero(), t.zero())
+            }
+        };
+
+        let trig = trigonal_construct(t, &ctx.b, &model, ruling);
+
+        // Part A2: at split fibres, compare the code's z against the polar z
+        // at the Mobius-corrected parameter t* = (t0*x0 + x1)/(y1 + t0*y1).
+        let mut checked = 0usize;
+        let mut mismatches = 0usize;
+        for n in 0..crate::tower::P {
+            let tv = t.from_u64(n);
+            let cubic: Vec<El> = trig
+                .fibre
+                .iter()
+                .map(|c| poly_eval(t, c, &tv))
+                .collect();
+            if cubic.len() == 1 && t.is_zero(&cubic[0]) {
+                continue;
+            }
+            let roots = linear_roots_fp7(t, &cubic);
+            if roots.len() != 3 {
+                continue;
+            }
+            let za: Vec<El> = trig
+                .z_numerator
+                .iter()
+                .map(|c| poly_eval(t, c, &tv))
+                .collect();
+            let zb: Vec<El> = trig
+                .z_denominator
+                .iter()
+                .map(|c| poly_eval(t, c, &tv))
+                .collect();
+            // Mobius-corrected polar parameter.
+            let tstar = t.mul(
+                &t.add(&t.mul(&tv, &x0), &x1),
+                &t.inv(&t.add(&y1, &t.mul(&tv, &y0))),
+            );
+            for u in &roots {
+                let denom = poly_eval(t, &zb, u);
+                if t.is_zero(&denom) {
+                    continue;
+                }
+                let z_code = t.neg(&t.mul(&poly_eval(t, &za, u), &t.inv(&denom)));
+                // Polar form at t*: (p0 - t* p1)(u) + (q0 - t* q1)(u) z = 0.
+                let num_p = t.sub(
+                    &poly_eval(t, &p0, u),
+                    &t.mul(&tstar, &poly_eval(t, &p1, u)),
+                );
+                let den_p = t.sub(
+                    &poly_eval(t, &q0, u),
+                    &t.mul(&tstar, &poly_eval(t, &q1, u)),
+                );
+                if t.is_zero(&den_p) {
+                    continue;
+                }
+                let z_polar = t.neg(&t.mul(&num_p, &t.inv(&den_p)));
+                let bu = poly_eval(t, &ctx.b.quotient_branch, u);
+                let ok_code = t.mul(&z_code, &z_code) == bu;
+                let ok_polar = t.mul(&z_polar, &z_polar) == bu;
+                checked += 1;
+                if z_code != z_polar {
+                    mismatches += 1;
+                    if mismatches <= 3 {
+                        println!(
+                            "  z MISMATCH at t0={n}, u={u:?}: code={z_code:?} polar={z_polar:?}"
+                        );
+                    }
+                }
+                if !ok_code || !ok_polar {
+                    println!(
+                        "  OFF-CONIC at t0={n}, u={u:?}: ok_code={ok_code} ok_polar={ok_polar}"
+                    );
+                }
+            }
+        }
+        println!(
+            "fibre identity: {checked} fibre points checked, {mismatches} z mismatches"
+        );
+
+        // Part B: factor-degree pattern of the fibre cubic over F_{47^7}.
+        let mut histogram: std::collections::BTreeMap<Vec<usize>, usize> =
+            std::collections::BTreeMap::new();
+        for n in 0..crate::tower::P {
+            let tv = t.from_u64(n);
+            let cubic: Vec<El> = trig
+                .fibre
+                .iter()
+                .map(|c| poly_eval(t, c, &tv))
+                .collect();
+            if cubic.len() == 1 && t.is_zero(&cubic[0]) {
+                continue;
+            }
+            let [n1, n12, n123, _n1234] = staged_frobenius_gcd_degrees(t, &cubic);
+            let nq = (n12 - n1) / 2;
+            let nc = (n123 - n1) / 3;
+            let mut degs = vec![1usize; n1];
+            degs.extend(std::iter::repeat(2).take(nq));
+            degs.extend(std::iter::repeat(3).take(nc));
+            // Leftover: factors of degree >= 5. n1234 only captures degrees
+            // dividing 4 (1,2,4), so degree-3 factors are invisible there;
+            // subtract n12 (degrees 1,2) and 3*nc (degree 3) instead.
+            let leftover = cubic.len() - 1 - n12 - 3 * nc;
+            if leftover > 0 {
+                degs.push(leftover);
+            }
+            *histogram.entry(degs).or_insert(0) += 1;
+        }
+        println!("fibre cubic factor degrees over F_(47^7) by t0 in F_47:");
+        for (degs, count) in &histogram {
+            println!("  {degs:?}: {count}");
+        }
+        let cubic3 = histogram.get(&vec![3usize]).copied().unwrap_or(0);
+        let non_split: usize = histogram
+            .iter()
+            .filter(|(degs, _)| **degs != vec![1, 1, 1])
+            .map(|(_, c)| *c)
+            .sum();
+        println!("non-split t0: {non_split}; [3] (3-cycle) patterns: {cubic3}");
+        if cubic3 > 0 {
+            println!(
+                "VERDICT: a [3] pattern at some good t0 gives a 3-cycle in the \
+                 Galois group -> transitive -> F is IRREDUCIBLE over \
+                 F_(47^7)(t), splitting field degree 6 (S_3: 3-cycle + the \
+                 [1,2] transpositions). 6 does not divide \
+                 [F(C'):F_(47^7)(t)] = deg f' = 4, so the fibre-point \
+                 coordinates u_i cannot all lie in F(C'): the orbit-invariant \
+                 quartic {{Q=0}} (irreducible, 60 branch values, genus >= 27) \
+                 is the auxiliary resolvent, NOT C'. C' must be constructed \
+                 directly from the section space X~/iota."
+            );
+        }
+    }
+
     /// Diagnostic: for each nonzero element alpha of K, try to build the
     /// g^1_4 f_u (generic_fx_construct). Reports which alpha give a valid
     /// construction, so the dictionary can be run with an alpha in K. This is

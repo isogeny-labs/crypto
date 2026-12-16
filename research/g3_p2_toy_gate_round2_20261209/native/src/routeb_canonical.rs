@@ -631,7 +631,14 @@ pub struct TrigonalModel {
     pub z_denominator: Vec<Vec<El>>,
 }
 
-fn form_on_canonical(t: &Tower, model: &CanonicalModel, form: &[El; 4]) -> (Vec<El>, Vec<El>) {
+/// Restrict a linear form on P^3 (constant coefficient vector) to the
+/// canonical curve on E: the form evaluated at the canonical functions
+/// F_j = p_j(u) + q_j(u) z gives (a(u), b(u)) with form|_E = a(u) + b(u) z.
+pub(crate) fn form_on_canonical(
+    t: &Tower,
+    model: &CanonicalModel,
+    form: &[El; 4],
+) -> (Vec<El>, Vec<El>) {
     let mut a = vec![t.zero()];
     let mut b = vec![t.zero()];
     for j in 0..4 {
