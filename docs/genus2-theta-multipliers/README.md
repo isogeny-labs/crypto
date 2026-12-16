@@ -169,7 +169,14 @@ In [Bridge.lean](Bridge.lean), take the direction $d=-e$ in $\mathbb F_3$. Use t
 | M, L | Base-field homomorphisms into $\mathcal J_{-e}$ from $\mathcal J_e$ and from $A\times P_e$, respectively |
 | P, U | Geometric homomorphisms from the source Jacobian and the source product to their respective duals |
 
-The two **Identification** inputs are additive injections intertwining the indicated Frobenius maps. The proof derives linearity over $\mathbb F_3$ and the two nonzero diagonal coefficients. **kernelLifts** proves both directions of the preimage calculation. The kernel law for the source cover uses $Sw\in W_e$ and the actual graph, before the choice of sign. The target law recognizes points of its graph as zero under $\Theta_{-e}$. The two ordinary components are swapped when passing to target order. The action law expresses the ambient block's action on lifts as the two finite coordinate operations. The quotient law applies to any homomorphism out of the source product vanishing on the source kernel. **factorThroughCover** uses these laws to construct a morphism $f$ satisfying $f d_e=h_e$.
+For each product, **DeckData** describes the relation $K$ cut out by the kernel in $W_e\times\Delta D[3]$. It requires 27 distinct points, closure under sums and differences, and Frobenius stability. In the coordinates $(i,j,k)$ on $W_e$, the action is $(-di,-dj+2i,dk)$. The other input laws concern the two individual factors.
+
+* **prymKernel** starts with $j_1 z=j_2 z$ for an anti-diagonal kernel point. Cancelling a deck transformation makes $j_0 z$ invariant. The geometric descent law then identifies reflection with inversion there. Reflection fixes $j_0 z$, so pushforward along the degree-two quotient gives $2z=-2z$. Lean checks that this forces $z=0$ in the plane.
+* **ordinaryKernel** uses the identification of the kernel of $i$ with the three distinct deck characters and their Frobenius sign. It computes the eigenspace in $W_e$ and uses a nontrivial character and its double to recover the entire middle axis.
+
+**kernelTotal** proves that projection of the 27 points has no repetitions. It numbers the triples by $9i+3j+k$. A missing triple would give a list of 28 distinct elements of **Fin 27**. **kernelGraph** takes the value over $(i,0,k)$, adds back the middle axis and proves that $K((i,j,k),z)$ holds exactly when $z=g(k,i)$. Differences show that $g$ is injective. Addition and the Frobenius action descend to the plane. Thus **Identification** and the two nonzero diagonal coefficients follow from the stated laws.
+
+**kernelLifts** proves both directions of the preimage calculation. The kernel law for the source cover uses $Sw\in W_e$ and the actual graph, before the choice of sign. The target law recognizes points of its graph as zero under $\Theta_{-e}$. The two ordinary components are swapped when passing to target order. The action law expresses the ambient block's action on lifts as the two finite coordinate operations. The quotient law applies to any homomorphism out of the source product vanishing on the source kernel. **factorThroughCover** uses these laws to construct a morphism $f$ satisfying $f d_e=h_e$.
 
 For the polarization calculation, **pullTarget** sends $f$ to $f^\vee\lambda_{-e}f$. Use $36d_e^*$ for **pullD** and $36l^*\lambda_{-e}$ for **pullLift** at $l$. This clears the two factors of six in the Prym matrices. The representation **rep** interprets the integer coordinates on both factors. If $T=a+bS+(c+dS)J$ is the ordinary block, the two real coordinates in $T^\dagger T$ are
 ```math
@@ -181,7 +188,7 @@ The two form laws use this product and the Prym matrix product separately for th
 
 **Restricts** means that any competing polarized morphism gives an integral forward Prym matrix satisfying the lattice, row exchange, weighted Gram matrix and anti-diagonal conditions. For the reverse direction use the adjoint first. **restrictionBound** extracts both column norms, the two parts of the off-diagonal pairing and the common residues from those matrix conditions. In particular the common residue follows from the images of the two anti-diagonal basis points. The proof then applies the general lower bound. **witnessRestriction** independently checks the same conditions on the displayed forward matrix.
 
-The remaining unformalized inputs are the existence of the elliptic class and the construction of the varieties with these cover and restriction laws. The group-scheme quotient property and the interpretation of the integral endomorphism coordinates are among those inputs. The combined theorem does not take a descended morphism, its multiplier, or a lower bound as a hypothesis.
+The remaining unformalized inputs are the existence of the elliptic class and the construction of the varieties with these cover and restriction laws. These inputs include the kernel size and containment, invariant line bundle descent, the identification with deck characters and their Frobenius action, the push-pull identities, the group-scheme quotient property and the interpretation of the integral endomorphism coordinates. The combined theorem does not take a descended morphism, its multiplier, or a lower bound as a hypothesis.
 
 ## Proof map and scope
 
@@ -199,12 +206,14 @@ The five modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std on
 | Action at equality | ThetaEndpoint.action, endpoint | Nonzero plus-line residue for all permissible triples, with the torsion interpretation as above. |
 | Restriction on arbitrary ordinary orders | ThetaOrder.parity, completeSquare, imaginary, conductorBound, minimalOrder | Fin 4, Int.add_emod, Int.mul_emod and ordered multiplication. Conditional on Numerator. |
 | Obstruction at 13 | ThetaOrder.splitThirteen, exclude2963 | Fin 13, Int.pow_add and Euclidean remainder. Uses Numerator and the odd-power field equation. |
+| Factor kernels | ThetaWitness.prymKernel, ordinaryKernel, factorKernels | Function.Injective and congrArg on the deck, reflection and pushforward maps, with Fin 3 arithmetic. Uses DeckData. |
+| Projection and graph | ThetaWitness.kernelTotal, kernelGraph | List.pairwise_map, List.nodup_finRange, List.Nodup.length_le_of_subset and Classical.choose_spec. Recovers the graph from KernelData, including both directions of membership. |
 | Identifications and lifts | ThetaWitness.graphCoordinates, kernelLifts, mapsKernel | Finite-plane additivity, injectivity and equivariance. No input graph signs. |
 | Polarized descent | ThetaWitness.gramIdentity, factorThroughCover, polarizedDescent | Product arithmetic, congrArg and Function.Injective. Uses the stated Covers laws for the morphism statement. |
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 129 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 155 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
