@@ -67,6 +67,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [x] Genus-2 theta-divisor obstruction check for the elliptic-net L[1/2] extension, with native Rust finite-field tool (opencode, started 2026-12-16 UTC, branch research/ecdlp-net-lhalf-genus2-20261216): research/elliptic_net_lhalf_genus2_20261216/, src/cryptanalysis/genus2_theta_obstruction.rs (PR #8447)
+- [x] Restore the display equations in the theta coset proof (Codex, started 2026-12-16, branch lane/genus2-theta-cosets-render, PR #8495)
 - [x] Count the three cosets of a smooth theta over the base field (Codex, started 2026-12-16, branch lane/genus2-theta-cosets, PR #8487)
 - [x] Classify the two theta counts on a fixed surface for trace 3 − 2q (Codex, started 2026-12-16, branch lane/genus2-theta-fixed, PR #8478)
 
