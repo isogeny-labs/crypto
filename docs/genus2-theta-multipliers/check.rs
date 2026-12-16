@@ -401,6 +401,28 @@ fn witness() {
         // element of its W coset, without choosing J eigencoordinates.
         let class = |x| w.iter().map(|&u| mod9(add(x, u))).min().unwrap();
         let normalized = |x| mod9(times4(-e, prod(f, x, r)));
+        // Synthetic rotation in the regular basis. Conjugation here
+        // negates S and theta. Thus tau = S * conjugation squares to -3.
+        let rot = |x: Vec4| {
+            let [a, b, c, d] = x;
+            let tau = s([a, -b, -c, d]);
+            mod9(times4(5, add(tau, times4(-1, x))))
+        };
+        let diff = |x| mod9(add(rot(x), times4(-1, x)));
+        let bar = |x| mod9(add(rot(rot(x)), times4(-1, x)));
+        let mut fixed = 0;
+        for &x in &all {
+            let m = mod9(times4(3, x));
+            assert_eq!(rot(rot(rot(x))), x);
+            assert_eq!(bar(diff(x)), m);
+            assert_eq!(diff(bar(x)), m);
+            assert_eq!(normalized(rot(x)), rot(rot(normalized(x))));
+            assert_eq!(w.contains(&diff(x)), ht.contains(&m));
+            if ht.contains(&m) {
+                fixed += 1;
+            }
+        }
+        assert_eq!(fixed, 243);
         for &m in &ht {
             let mut transitions = BTreeSet::new();
             let mut count = 0;
@@ -413,6 +435,11 @@ fn witness() {
                 let b = class(normalized(x));
                 assert_eq!(mod9(times4(3, b)), m);
                 assert_eq!(a == b, m == [0; 4]);
+                if m != [0; 4] {
+                    assert_ne!(class(times4(-1, x)), a);
+                    assert_ne!(class(times4(-1, x)), b);
+                    assert_ne!(class(times4(-1, x)), class(normalized(b)));
+                }
                 assert_eq!(class(normalized(a)), b);
                 assert_eq!(class(normalized(normalized(b))), a);
                 transitions.insert((a, b));
