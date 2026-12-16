@@ -1,0 +1,7 @@
+'LocalTape.local_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalTape.local_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalTape.local_halt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalTape.replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalTape.return_home' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalTape.left_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LocalTape.buffer_return' depends on axioms: [propext, Classical.choice, Quot.sound]

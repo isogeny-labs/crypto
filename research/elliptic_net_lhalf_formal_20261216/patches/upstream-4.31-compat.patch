@@ -1,0 +1,21 @@
+--- a/ECIdentity/Rate.lean
++++ b/ECIdentity/Rate.lean
+@@ -535,5 +535,6 @@ theorem even_tuning (ht : 0 < t) : Tuning (fun n => 2 * ⌈t * raw n / 2⌉₊) t
+     linarith [Nat.ceil_lt_add_one (by positivity : 0 ≤ t * raw n / 2)]
+ 
+ theorem dim_tuning : Tuning dim 1 := by
+-  simpa only [one_mul, dim] using (ceiling_tuning (by norm_num : (0 : ℝ) < 1))
++  unfold dim
++  simpa only [one_mul] using (ceiling_tuning (by norm_num : (0 : ℝ) < 1))
+ 
+--- a/LocalTape.lean
++++ b/LocalTape.lean
+@@ -361,7 +361,7 @@ theorem buffer_return {q s : Λ} {u v : Γ} {l k : List Γ} {L R U V : ListBlank Γ}
+       (TM0.step M (buffer s v k L' R') = none ↔ TM0.step M (buffer s v k U V) = none) := by
+   obtain ⟨hr, hp, hs, hfix, hh⟩ := return_home (b := buffer q u l L' R')
+     (f := buffer s v k L' R') (W := fun x => -(l.length : ℤ) ≤ x ∧ x ≤ 0)
+-    he hw (by dsimp; omega) home rfl (buffer_inside q u l L' R' L R) rfl
++    he hw (by constructor <;> omega) home rfl (buffer_inside q u l L' R' L R) rfl
+     (by simpa only [hlen] using buffer_inside s v k L' R' U V)
+     (buffer_outside q s u v l k L' R' hlen)
+   refine ⟨ListBlank.ext ?_, ListBlank.ext ?_, hr, hp, hs, hh⟩
