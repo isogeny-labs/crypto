@@ -108,6 +108,58 @@ theorem cprime_quartic_section_invariant (v₁ v₂ v₃ δ₁ δ₂ δ₃ Z : R
         ((δ₁ * δ₂ + δ₁ * δ₃ + δ₂ * δ₃) ^ 2 - 4 * (δ₁ + δ₂ + δ₃) * (δ₁ * δ₂ * δ₃)) := by
           ring
 
+/-- Elementary symmetric functions σ₁, σ₂, σ₃ of three section
+discriminants δ₁, δ₂, δ₃. -/
+def sig1 (δ₁ δ₂ δ₃ : R) : R := δ₁ + δ₂ + δ₃
+def sig2 (δ₁ δ₂ δ₃ : R) : R := δ₁ * δ₂ + δ₁ * δ₃ + δ₂ * δ₃
+def sig3 (δ₁ δ₂ δ₃ : R) : R := δ₁ * δ₂ * δ₃
+
+/-- Discriminant of the depressed quartic `Z⁴ + pZ² + qZ + r`, the formula
+`trigonal_true_discriminant` uses (verified on `x⁴ − 1`: Δ = −256). -/
+def depressedDiscr (p q r : R) : R :=
+  16 * p ^ 4 * r - 4 * p ^ 3 * q ^ 2 - 128 * p ^ 2 * r ^ 2 +
+    144 * p * q ^ 2 * r - 27 * q ^ 4 + 256 * r ^ 3
+
+/-- The section-space lift relations of the C' section cover X̃ (DL §3/§6):
+for lifts `Yᵢ` with `Yᵢ² = δᵢ`, the slot-symmetric functions
+`sY = Y₁+Y₂+Y₃`, `Z = e₂ = Y₁Y₂+Y₁Y₃+Y₂Y₃`, `m = Y₁Y₂Y₃` satisfy
+`sY² = σ₁ + 2Z`, `m² = σ₃`, and `2·(sY·m) = Z² − σ₂`. These are the
+relations that make `F(X̃) = k(t)(sY, Z, m)` (m = W/sY from the third
+relation, so a degree-8 extension) with `ι : sY ↦ −sY, Z ↦ Z, m ↦ −m`,
+hence `F(C') = F(X̃)^ι = k(t)(Z)` and `[F(C'):k(t)] = 4 = deg f'` — the
+section-space resolution of the DL §6 obstruction (session log
+2026-12-16T21:30Z). -/
+theorem section_space_lift_relations (Y₁ Y₂ Y₃ δ₁ δ₂ δ₃ : R)
+    (h₁ : Y₁ ^ 2 = δ₁) (h₂ : Y₂ ^ 2 = δ₂) (h₃ : Y₃ ^ 2 = δ₃) :
+    (Y₁ + Y₂ + Y₃) ^ 2 = (δ₁ + δ₂ + δ₃) +
+        2 * (Y₁ * Y₂ + Y₁ * Y₃ + Y₂ * Y₃) ∧
+      (Y₁ * Y₂ * Y₃) ^ 2 = δ₁ * δ₂ * δ₃ ∧
+      2 * ((Y₁ + Y₂ + Y₃) * (Y₁ * Y₂ * Y₃)) =
+        (Y₁ * Y₂ + Y₁ * Y₃ + Y₂ * Y₃) ^ 2 -
+          (δ₁ * δ₂ + δ₁ * δ₃ + δ₂ * δ₃) := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← h₁, ← h₂, ← h₃]; ring
+  · rw [← h₁, ← h₂, ← h₃]; ring
+  · rw [← h₁, ← h₂, ← h₃]; ring
+
+/-- Discriminant of the C' section-invariant quartic
+`Z⁴ − 2σ₂Z² − 8σ₃Z + (σ₂² − 4σ₁σ₃)` (depressed quartic with
+`p = −2σ₂`, `q = −8σ₃`, `r = σ₂² − 4σ₁σ₃`) equals
+`2¹²·σ₃²·[(δ₁−δ₂)(δ₁−δ₃)(δ₂−δ₃)]²`. This pins the branch values of the
+C' cover `{Q=0} → P¹(t)`: the discriminant vanishes exactly at the node
+images (σ₃ = D₁D₂D₃ = 0, the 3 type-(2,2) branch values) and at the
+coincidences δᵢ = δⱼ. Verified numerically on D=(1,2,3): 589824 both
+ways, and on six integer triples incl. two degenerate ones. -/
+theorem cprime_quartic_discriminant (δ₁ δ₂ δ₃ : R) :
+    depressedDiscr (-2 * sig2 δ₁ δ₂ δ₃) (-8 * sig3 δ₁ δ₂ δ₃)
+      ((sig2 δ₁ δ₂ δ₃) ^ 2 - 4 * sig1 δ₁ δ₂ δ₃ * sig3 δ₁ δ₂ δ₃) =
+    2 ^ 12 * (sig3 δ₁ δ₂ δ₃) ^ 2 *
+      ((δ₁ - δ₂) * (δ₁ - δ₃) * (δ₂ - δ₃)) ^ 2 := by
+  simp only [depressedDiscr, sig1, sig2, sig3]
+  ring
+
 #print axioms cprime_quartic_section_invariant
+#print axioms section_space_lift_relations
+#print axioms cprime_quartic_discriminant
 
 end G3P2Round2.CprimeQuartic

@@ -1,8 +1,9 @@
 # Route B: DL §6 C′ — section-space resolution found (C′ = {Q=0}); branch-structure/genus verification pending
 
 - **Status:** `investigating` — construction RESOLVED (C′ = {Q=0} via
-  F(C′) = F(X̃)^ι = k(t)(Z), subagent 2026-12-16 21:30Z); the remaining gap
-  is the empirical branch-structure verification (genus 3) + descent/count.
+  F(C′) = F(X̃)^ι = k(t)(Z), subagent 2026-12-16 21:30Z); branch
+  structure/genus 3 CONFIRMED on the instance (commit `592c6f4a01`);
+  remaining gap is the plane-quartic model → descend n=7 → count → name π*.
 - **Kind:** measurement gap (the construction is identified; its genus and
   branch structure are not yet verified on the instance)
 - **Affected work:** Route B Donagi–Livne §6 construction (T-167, branch
@@ -182,3 +183,15 @@ means no count) and jointly sufficient for naming π*.
   the branch measurement. Parent re-verified the derivation and re-delegated
   the measurement (cprime_section_space_recon). Unresolved pending genus-3
   confirmation.
+- 2026-12-16 (genus 3 CONFIRMED): the branch-structure measurement (commit
+  `592c6f4a01`, `evidence/routeb_cprime_branch_structure_p47.log`) confirms
+  {Q=0} → P¹(t) has 9 branch values — 6 pure-e=2 from the multiplicity-1
+  part of N plus 3 node images (σ₃ zeros) with two shared e=2 points each —
+  Σ(e−1) = 12 = 6×1+3×2, consistent with genus 3 (2g−2 = −8+12). The
+  orbit-premise diagnostic (`cprime_section_orbit_premise_recon`, the renamed
+  cprime_section_space_recon) passes 15/15: the orbit values ARE the 4
+  distinct roots of Q → C′={Q=0} fibre-wise. The other 51 N-roots are
+  shared-only (unramified), reconciling the 60-root radical. Remaining step:
+  plane-quartic model → descend n=7 → count vs frozen [41,2267,103469]/
+  #Jac=90523 → name π* (subagent `ses_d7f90ace0ffeQUVEoeWxpQ0JMr`).
+  Unresolved pending the count / π* naming.

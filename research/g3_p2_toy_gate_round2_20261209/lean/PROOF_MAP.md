@@ -54,6 +54,8 @@ or kernel bypass is used; the finite-instance facts remain native exact checks.
 
 ## Genus-puzzle resolution (T-167, 2026-12-15/16) — formalization status
 
+> **Supersession note (2026-12-16):** the conclusion below that the committed model is "not C′" was superseded by the section-space resolution (session log 2026-12-16T21:30Z): C′ = {Q=0}, and the "60 branch values / genus >= 27" measurement was an overcount — the true branch structure is 9 values with sum(e-1) = 12 (6x1 + 3x2), genus 3 (native measurement `592c6f4a01`, `evidence/routeb_cprime_branch_structure_p47.log`). The GenusPuzzle.lean theorems below remain valid numerical Riemann–Hurwitz corollaries; what was superseded is their application to the committed quartic.
+
 The genus-puzzle increment — the committed `(t,Z)` model `G_orig` is
 irreducible over F_{47^7}(t) with 60 distinct branch values, so tame
 Riemann–Hurwitz forces geometric genus >= 27 and the model is NOT the DL §6
@@ -100,20 +102,30 @@ attestations (`canonical_model_audit_recon`), not Lean targets; the genus-1
 consequence of the corrected degree-3 g'nu' is already formalized above
 (`genus_one_of_degree_three_cover_with_six_simple_branch_points`).
 
-## C' section-invariant quartic (T-167, 2026-12-16) — formalization status
+## C' section-invariant quartic + section-space resolution (T-167, 2026-12-16) — formalization status
 
 The C' equation confirmed by `262a205edb` (`cprime_section_invariant_recon`:
 the committed quartic IS the section-invariant quartic of the section
 discriminants D_i on every split fibre, all 6 candidates) has its algebraic
-core formalized in `CprimeQuartic.lean`:
+core formalized in `CprimeQuartic.lean`. The section-space resolution
+(session log 2026-12-16T21:30Z: X~ is the abstract 8-sheeted etale section
+cover, NOT a subvariety of (nu T~')^3, so the fibre-point coordinates u_i
+are not global functions; the slot-symmetric functions sY = Sum Y_i,
+Z = e_2(Y), m = Prod Y_i with sY^2 = sigma_1 + 2Z, m^2 = sigma_3,
+sY*m = (Z^2 - sigma_2)/2 give F(X~) = k(t)(sY, Z, m), and complementation
+iota (sY -> -sY, Z -> Z, m -> -m) fixes Z, so F(C') = F(X~)^iota = k(t)(Z)
+and [F(C'):k(t)] = 4 = deg f'; hence C' = {Q=0} birationally) is formalized
+by the lift relations and the discriminant identity:
 
 | Mathematical statement | Lean declaration | Exact scope / verification |
 | --- | --- | --- |
-| For lifts `v_i^2 = delta_i`, the product of `(Z - e_2)` over the four even-sign section classes `secA..secD` equals `Z^4 - 2*sigma_2*Z^2 - 8*sigma_3*Z + (sigma_2^2 - 4*sigma_1*sigma_3)` with `sigma_i = e_i(delta)`. | `G3P2Round2.CprimeQuartic.cprime_quartic_section_invariant` (auxiliary: `secA_add_secB`, `secC_add_secD`, `secA_mul_secB`, `secC_mul_secD`) | Generic `CommRing` — a pure ring identity, no geometry. PASS: `lake build CprimeQuartic` and repository proof gate (15 theorems, 0 trusted); axioms `propext`, `Quot.sound` only [pcc:unverified]. |
+| For lifts `v_i^2 = delta_i`, the product of `(Z - e_2)` over the four even-sign section classes `secA..secD` equals `Z^4 - 2*sigma_2*Z^2 - 8*sigma_3*Z + (sigma_2^2 - 4*sigma_1*sigma_3)` with `sigma_i = e_i(delta)`. | `G3P2Round2.CprimeQuartic.cprime_quartic_section_invariant` (auxiliary: `secA_add_secB`, `secC_add_secD`, `secA_mul_secB`, `secC_mul_secD`) | Generic `CommRing` — a pure ring identity, no geometry. PASS: `lake build CprimeQuartic` and repository proof gate; axioms `propext`, `Quot.sound` only [pcc:unverified]. |
+| For lifts `Y_i` with `Y_i^2 = delta_i`, the slot-symmetric functions `sY = Y_1+Y_2+Y_3`, `Z = e_2(Y)`, `m = Y_1Y_2Y_3` satisfy `sY^2 = sigma_1 + 2Z`, `m^2 = sigma_3`, and `2*(sY*m) = Z^2 - sigma_2` (the relations making `F(X~) = k(t)(sY,Z,m)` a degree-8 extension with `iota : sY -> -sY, Z -> Z, m -> -m`, hence `F(C') = k(t)(Z)`). | `G3P2Round2.CprimeQuartic.section_space_lift_relations` | Generic `CommRing` — pure ring identities under the `Y_i^2 = delta_i` hypotheses; the algebraic core of the section-space resolution. PASS: repository proof gate; axioms `propext`, `Quot.sound` only [pcc:unverified]. |
+| The discriminant of the C' section-invariant quartic (`p = -2*sigma_2`, `q = -8*sigma_3`, `r = sigma_2^2 - 4*sigma_1*sigma_3`) equals `2^12 * sigma_3^2 * ((delta_1-delta_2)(delta_1-delta_3)(delta_2-delta_3))^2` — pins the branch values of `{Q=0} -> P^1(t)` at the node images (`sigma_3 = 0`) and the coincidences `delta_i = delta_j`. | `G3P2Round2.CprimeQuartic.cprime_quartic_discriminant` (with `depressedDiscr`, `sig1`, `sig2`, `sig3`) | Generic `CommRing` — `simp only` unfold + `ring`; verified numerically on 6 integer triples incl. 2 degenerate. PASS: repository proof gate; axioms `propext`, `Quot.sound` only [pcc:unverified]. |
 
 lean-instance-gate: the skill is not installed in this runtime (as for
-`Bigonal`/`GenusPuzzle`); the proof is `ring` normalization plus rewriting
-with the `v_i^2 = delta_i` hypotheses — the same `CommRing` structure the
+`Bigonal`/`GenusPuzzle`); the proofs are `ring` normalization plus rewriting
+with the `Y_i^2 = delta_i` hypotheses — the same `CommRing` structure the
 existing Bigonal identities use — so the manual structure check applies
 unchanged.
 
@@ -121,14 +133,18 @@ Receipt: `lake build CprimeQuartic` PASS under toolchain
 `leanprover/lean4:v4.35.0` with Mathlib `cfc55fc58714a59dc06e6e79edc6d1d95140d3c2`;
 `#print axioms` reports `propext` and `Quot.sound` only;
 `tools/lean/proof-gate.sh research/g3_p2_toy_gate_round2_20261209/lean`
-PASS, 15 theorems, 0 trusted [pcc:unverified].
+PASS, 0 trusted [pcc:unverified].
 
 Not formalized (native checks / open, [pcc:unverified]):
+- the field-theory conclusion `F(C') = F(X~)^iota = k(t)(Z)` from the lift
+  relations (needs the function-field / Galois-descent interface: the
+  degree-8 extension `k(t)(sY,Z,m) / k(t)`, the `iota`-action, and the
+  invariant-field identification);
 - which discriminants are the section discriminants over the DL g'nu' :
-  nu T' -> P^1 fibres (the fibre construction is the active increment;
-  the ruling-pencil fibre is refuted, `097f35fcf6`);
-- the step "the sections of nu pi' over a fibre are the even-sign lifts of
-  the square roots of the D_i" (needs the normalization/cover interface);
-- the genus 3 + 12-ramification corollary for the constructed C' (needs the
-  ramification-divisor machinery recorded above).
+  nu T' -> P^1 fibres (native: `cprime_section_space_recon`, now
+  `cprime_section_orbit_premise_recon`, confirms the orbit values ARE the
+  4 distinct roots of Q on every split fibre, 15/15);
+- the genus 3 + 12-ramification corollary for C' (native measurement
+  `592c6f4a01` confirms 9 branch values, sum(e-1) = 12 = 6x1 + 3x2, genus
+  3; the Lean ramification-divisor machinery above remains open).
 No `sorry`, custom axiom, `native_decide`, or kernel bypass is used.
