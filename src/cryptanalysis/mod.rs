@@ -186,6 +186,7 @@ pub mod ecdsa_audit;
 pub mod ecm;
 pub mod eds_mov;
 pub mod eds_net;
+pub mod genus2_theta_obstruction;
 pub mod eds_residue;
 pub mod eds_tate;
 pub mod efd_representations;
