@@ -1,0 +1,960 @@
+{
+  "boundary": {
+    "B_zero_tuples": 0,
+    "alpha_zero_g_zero": 0,
+    "ordinate_zero_points": 0,
+    "repeated_roots": "impossible: F_V is squarefree, so M | F_V has four distinct roots"
+  },
+  "closed_form_check": "withdrawn: a shortcut equating the X^3 coefficient to zero (s = 0) was wrong; for this chart the norm coefficients read 2s - g^2 = -e1 and s^2 + 2t = e2",
+  "converse_check": {
+    "parabolas_over_all_sign_patterns": 11,
+    "parabolas_that_are_zero_sums": 11
+  },
+  "cost": {
+    "expanded4_field_multiplications": 11744276,
+    "l2_field_multiplications": 570102422,
+    "l2_over_best_native": 195.12020907652507,
+    "ledger": {
+      "base": {
+        "field_add": 0,
+        "field_inv": 0,
+        "field_mul": 0,
+        "field_mul_sq": 0,
+        "field_sq": 0,
+        "group_add": 125,
+        "group_combine": 0,
+        "group_double": 141,
+        "group_mul": 0,
+        "group_ops": 266,
+        "hash_probes": 16,
+        "other": 0,
+        "rank_ops": 0,
+        "total": 282
+      },
+      "setup": {
+        "field_add": 0,
+        "field_inv": 0,
+        "field_mul": 0,
+        "field_mul_sq": 0,
+        "field_sq": 0,
+        "group_add": 0,
+        "group_combine": 0,
+        "group_double": 0,
+        "group_mul": 0,
+        "group_ops": 0,
+        "hash_probes": 0,
+        "other": 0,
+        "rank_ops": 0,
+        "total": 0
+      },
+      "solver": {
+        "field_add": 1154613,
+        "field_inv": 58317,
+        "field_mul": 833972,
+        "field_mul_sq": 833972,
+        "field_sq": 0,
+        "group_add": 0,
+        "group_combine": 0,
+        "group_double": 0,
+        "group_mul": 0,
+        "group_ops": 0,
+        "hash_probes": 0,
+        "other": 0,
+        "rank_ops": 0,
+        "total": 2046902
+      },
+      "sum": {
+        "field_add": 1154613,
+        "field_inv": 58317,
+        "field_mul": 833972,
+        "field_mul_sq": 833972,
+        "field_sq": 0,
+        "group_add": 125,
+        "group_combine": 0,
+        "group_double": 141,
+        "group_mul": 0,
+        "group_ops": 266,
+        "hash_probes": 16,
+        "other": 0,
+        "rank_ops": 0,
+        "total": 2047184
+      },
+      "verify": {
+        "field_add": 0,
+        "field_inv": 0,
+        "field_mul": 0,
+        "field_mul_sq": 0,
+        "field_sq": 0,
+        "group_add": 0,
+        "group_combine": 0,
+        "group_double": 0,
+        "group_mul": 0,
+        "group_ops": 0,
+        "hash_probes": 0,
+        "other": 0,
+        "rank_ops": 0,
+        "total": 0
+      }
+    },
+    "split4_field_multiplications": 2921801
+  },
+  "derived_seed_u64": 11116606023297032063,
+  "f4": {
+    "degree_reached": 27,
+    "field_ops": 569268450,
+    "g_zero_solutions": 0,
+    "max_columns": 1963,
+    "max_rows": 1953,
+    "solution_count": 22,
+    "solving_degree": 6,
+    "timed_out": false
+  },
+  "fixture_checks": {
+    "G": [
+      0,
+      425
+    ],
+    "G_order_r": true,
+    "Q_public": [
+      779,
+      357
+    ],
+    "a": 1,
+    "b": 14,
+    "count_E_Fp_by_scan": 1013,
+    "count_is_r": true,
+    "fixture": "T1009",
+    "hasse_interval": [
+      946,
+      1074
+    ],
+    "p": 1009,
+    "p_prime": true,
+    "r": 1013,
+    "r_prime": true,
+    "slug": ""
+  },
+  "fixture_id": "T1009",
+  "interpolation_check": {
+    "M_zero_at_roots": 11,
+    "annihilate_remainder_equations": 11,
+    "oracle_sign_patterns": 11,
+    "parabolas_tested": 11,
+    "parabolas_whose_M_vanishes_at_roots": 11,
+    "parabolas_with_nonzero_alpha": 11
+  },
+  "l2_solutions": [
+    {
+      "alpha": 299,
+      "g_s_t": [
+        27,
+        35,
+        681
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        13,
+        420,
+        480,
+        755
+      ]
+    },
+    {
+      "alpha": 265,
+      "g_s_t": [
+        99,
+        479,
+        407
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        13,
+        284,
+        583,
+        900
+      ]
+    },
+    {
+      "alpha": 875,
+      "g_s_t": [
+        128,
+        900,
+        4
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        284,
+        364,
+        551
+      ]
+    },
+    {
+      "alpha": 842,
+      "g_s_t": [
+        145,
+        212,
+        181
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        364,
+        420,
+        755,
+        900
+      ]
+    },
+    {
+      "alpha": 645,
+      "g_s_t": [
+        158,
+        530,
+        34
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        367,
+        520,
+        551
+      ]
+    },
+    {
+      "alpha": 159,
+      "g_s_t": [
+        165,
+        224,
+        78
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        284,
+        480,
+        520
+      ]
+    },
+    {
+      "alpha": 88,
+      "g_s_t": [
+        172,
+        292,
+        985
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        13,
+        364,
+        480,
+        900
+      ]
+    },
+    {
+      "alpha": 681,
+      "g_s_t": [
+        323,
+        369,
+        841
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        284,
+        367,
+        480,
+        551
+      ]
+    },
+    {
+      "alpha": 85,
+      "g_s_t": [
+        368,
+        504,
+        381
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        13,
+        268,
+        364,
+        583
+      ]
+    },
+    {
+      "alpha": 713,
+      "g_s_t": [
+        467,
+        678,
+        16
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        284,
+        364,
+        900
+      ]
+    },
+    {
+      "alpha": 595,
+      "g_s_t": [
+        485,
+        911,
+        195
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        420,
+        754,
+        900
+      ]
+    },
+    {
+      "alpha": 414,
+      "g_s_t": [
+        524,
+        911,
+        195
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        420,
+        754,
+        900
+      ]
+    },
+    {
+      "alpha": 296,
+      "g_s_t": [
+        542,
+        678,
+        16
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        284,
+        364,
+        900
+      ]
+    },
+    {
+      "alpha": 924,
+      "g_s_t": [
+        641,
+        504,
+        381
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        13,
+        268,
+        364,
+        583
+      ]
+    },
+    {
+      "alpha": 328,
+      "g_s_t": [
+        686,
+        369,
+        841
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        284,
+        367,
+        480,
+        551
+      ]
+    },
+    {
+      "alpha": 921,
+      "g_s_t": [
+        837,
+        292,
+        985
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        13,
+        364,
+        480,
+        900
+      ]
+    },
+    {
+      "alpha": 850,
+      "g_s_t": [
+        844,
+        224,
+        78
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        284,
+        480,
+        520
+      ]
+    },
+    {
+      "alpha": 364,
+      "g_s_t": [
+        851,
+        530,
+        34
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        367,
+        520,
+        551
+      ]
+    },
+    {
+      "alpha": 167,
+      "g_s_t": [
+        864,
+        212,
+        181
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        364,
+        420,
+        755,
+        900
+      ]
+    },
+    {
+      "alpha": 134,
+      "g_s_t": [
+        881,
+        900,
+        4
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        268,
+        284,
+        364,
+        551
+      ]
+    },
+    {
+      "alpha": 744,
+      "g_s_t": [
+        910,
+        479,
+        407
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        13,
+        284,
+        583,
+        900
+      ]
+    },
+    {
+      "alpha": 710,
+      "g_s_t": [
+        982,
+        35,
+        681
+      ],
+      "root_count": 4,
+      "roots_in_V": [
+        13,
+        420,
+        480,
+        755
+      ]
+    }
+  ],
+  "l2_tuples": [
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        13,
+        268,
+        364,
+        583
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        13,
+        284,
+        583,
+        900
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        13,
+        364,
+        480,
+        900
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        13,
+        420,
+        480,
+        755
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        268,
+        284,
+        364,
+        551
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        268,
+        284,
+        364,
+        900
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        268,
+        284,
+        480,
+        520
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        268,
+        367,
+        520,
+        551
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        268,
+        420,
+        754,
+        900
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        284,
+        367,
+        480,
+        551
+      ]
+    },
+    {
+      "B_zero": 0,
+      "informative": 1,
+      "ordinate_zero_points": 0,
+      "sign_patterns_zero_sum": 1,
+      "x": [
+        364,
+        420,
+        755,
+        900
+      ]
+    }
+  ],
+  "native_arms": {
+    "Expanded4": {
+      "complete": true,
+      "coordinate_sets": [
+        [
+          13,
+          420,
+          480,
+          755
+        ],
+        [
+          268,
+          367,
+          520,
+          551
+        ]
+      ],
+      "core_work": {
+        "combines": 0,
+        "expression_multiplications": 2094,
+        "lifts": 16,
+        "point_adds": 0,
+        "scalar_mults": 0
+      },
+      "domain_evaluations": 52,
+      "expression_multiplications": 2094,
+      "f4_field_multiplications": 11742182,
+      "max_columns": 518,
+      "max_rows": 359,
+      "root_field_multiplications": 0,
+      "solving_degree": 3
+    },
+    "Split4": {
+      "complete": true,
+      "coordinate_sets": [
+        [
+          13,
+          420,
+          480,
+          755
+        ],
+        [
+          268,
+          367,
+          520,
+          551
+        ]
+      ],
+      "core_work": {
+        "combines": 0,
+        "expression_multiplications": 138,
+        "lifts": 16,
+        "point_adds": 0,
+        "scalar_mults": 0
+      },
+      "domain_evaluations": 80,
+      "expression_multiplications": 138,
+      "f4_field_multiplications": 2921133,
+      "max_columns": 317,
+      "max_rows": 334,
+      "root_field_multiplications": 530,
+      "solving_degree": 5
+    }
+  },
+  "numeric_check": [
+    {
+      "a": 1,
+      "b": 14,
+      "fv": [
+        635,
+        874,
+        700,
+        617,
+        140,
+        527,
+        697,
+        874,
+        154,
+        928,
+        941,
+        371,
+        844,
+        331,
+        117,
+        886,
+        1
+      ],
+      "fv_at_roots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "g_s_t": [
+        641,
+        504,
+        381
+      ],
+      "m_at_roots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "m_coeff_c0_to_c4": [
+        849,
+        410,
+        510,
+        790,
+        1
+      ],
+      "numeric_remainder_c0_to_c3": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_remainder_c3_to_c0_at_point": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "symbolic_eqs_c3_to_c0_at_point": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "x_roots": [
+        13,
+        268,
+        364,
+        583
+      ]
+    },
+    {
+      "a": 1,
+      "b": 14,
+      "fv": [
+        635,
+        874,
+        700,
+        617,
+        140,
+        527,
+        697,
+        874,
+        154,
+        928,
+        941,
+        371,
+        844,
+        331,
+        117,
+        886,
+        1
+      ],
+      "fv_at_roots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "g_s_t": [
+        99,
+        479,
+        407
+      ],
+      "m_at_roots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "m_coeff_c0_to_c4": [
+        183,
+        721,
+        203,
+        238,
+        1
+      ],
+      "numeric_remainder_c0_to_c3": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "raw_remainder_c3_to_c0_at_point": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "symbolic_eqs_c3_to_c0_at_point": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "x_roots": [
+        13,
+        284,
+        583,
+        900
+      ]
+    }
+  ],
+  "oracle": {
+    "B_zero": 0,
+    "informative": 11,
+    "subsets_checked": 1820,
+    "zero_sum_subsets": 11
+  },
+  "parity": {
+    "cross_part_equals_expanded4": true,
+    "cross_part_equals_split4": true,
+    "cross_part_l2": 2,
+    "l2_equals_oracle": true,
+    "l2_minus_oracle": 0,
+    "l2_tuples": 11,
+    "native_expanded4_sets": 2,
+    "native_split4_sets": 2,
+    "oracle_minus_l2": 0,
+    "oracle_tuples": 11
+  },
+  "parts": [
+    [
+      [
+        862,
+        639,
+        843,
+        530
+      ],
+      [
+        520,
+        529,
+        533,
+        455
+      ],
+      [
+        420,
+        40,
+        245,
+        847
+      ],
+      [
+        364,
+        473,
+        695,
+        781
+      ]
+    ],
+    [
+      [
+        13,
+        721,
+        560,
+        324
+      ],
+      [
+        551,
+        941,
+        925,
+        872
+      ],
+      [
+        900,
+        779,
+        902,
+        967
+      ],
+      [
+        754,
+        823,
+        239,
+        975
+      ]
+    ],
+    [
+      [
+        480,
+        324,
+        336,
+        835
+      ],
+      [
+        583,
+        92,
+        659,
+        343
+      ],
+      [
+        284,
+        936,
+        910,
+        484
+      ],
+      [
+        268,
+        613,
+        919,
+        1005
+      ]
+    ],
+    [
+      [
+        755,
+        628,
+        244,
+        216
+      ],
+      [
+        367,
+        873,
+        628,
+        975
+      ],
+      [
+        1002,
+        623,
+        472,
+        936
+      ],
+      [
+        72,
+        1007,
+        804,
+        743
+      ]
+    ]
+  ],
+  "rejected_draws": 0,
+  "seed_id": 1,
+  "system": {
+    "chart": "q = alpha(X^2+sX+t), g = 1/alpha, alpha != 0 <=> g != 0",
+    "equation_terms": [
+      308,
+      361,
+      397,
+      410
+    ],
+    "variables": [
+      "g",
+      "s",
+      "t"
+    ]
+  }
+}

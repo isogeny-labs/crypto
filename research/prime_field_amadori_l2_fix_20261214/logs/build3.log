@@ -1,0 +1,135 @@
+warning: struct `BitSampleIndex` is never constructed
+  --> /home/adamburan/work/crypto-amadori-l2-fix-20261214/crates/hashed-ecdl-tensor/src/factor_base_lsh.rs:14:19
+   |
+14 | pub(crate) struct BitSampleIndex {
+   |                   ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `new`, `signature`, and `contains_exact` are never used
+  --> /home/adamburan/work/crypto-amadori-l2-fix-20261214/crates/hashed-ecdl-tensor/src/factor_base_lsh.rs:21:19
+   |
+20 | impl BitSampleIndex {
+   | ------------------- associated items in this implementation
+21 |     pub(crate) fn new(
+   |                   ^^^
+...
+79 |     fn signature(&self, point: &Point) -> Option<u32> {
+   |        ^^^^^^^^^
+...
+97 |     pub(crate) fn contains_exact(
+   |                   ^^^^^^^^^^^^^^
+
+warning: `hashed-ecdl-tensor` (lib) generated 2 warnings
+warning: unused import: `RelationSearch`
+ --> src/aps.rs:7:104
+  |
+7 | use crypto_lib::cryptanalysis::aps_single_relation::{self as aps, Encoding, LabeledBase, LabeledPoint, RelationSearch};
+  |                                                                                                        ^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `amo-native` (lib) generated 1 warning (run `cargo fix --lib -p amo-native` to apply 1 suggestion)
+   Compiling amo-native v0.1.0 (/home/adamburan/work/crypto-amadori-l2-fix-20261214/research/prime_field_amadori_leads_run_20261214/native)
+warning: unused import: `scalar_ops`
+  --> src/bin/amo_l4.rs:12:87
+   |
+12 | use amo_native::aps::{draw_parts, native_base, oracle_zero, parts_json, s3_quadratic, scalar_ops, sign_patterns, LPoint};
+   |                                                                                       ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ledger_json`
+  --> src/bin/amo_l1.rs:20:18
+   |
+20 | use amo_native::{ledger_json, provenance, stream};
+   |                  ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `acc` is never read
+   --> src/bin/amo_l1.rs:377:30
+    |
+377 |     let mut acc: Option<P> = None;
+    |                              ^^^^ this value is reassigned later and never used
+...
+390 |                         acc = None;
+    |                         ---------- `acc` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `sse`
+   --> src/bin/amo_l1.rs:668:13
+    |
+668 |         let sse: f64 = xs.iter().zip(&ys).map(|(x, y)| (y - a - b * x).powi(2)).sum();
+    |             ^^^ help: if this is intentional, prefix it with an underscore: `_sse`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `ceil_div` is never used
+  --> src/bin/amo_l1.rs:32:4
+   |
+32 | fn ceil_div(a: u64, b: u64) -> u64 {
+   |    ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `xyj` is never used
+   --> src/bin/amo_l1.rs:211:4
+    |
+211 | fn xyj(p: &LPoint) -> Value {
+    |    ^^^
+
+warning: function `slope` is never used
+   --> src/bin/amo_l1.rs:470:4
+    |
+470 | fn slope(xs: &[f64], ys: &[f64]) -> (f64, f64) {
+    |    ^^^^^
+
+warning: `amo-native` (bin "amo_l4") generated 1 warning (run `cargo fix --bin "amo_l4" -p amo-native` to apply 1 suggestion)
+warning: `amo-native` (bin "amo_l1") generated 6 warnings (run `cargo fix --bin "amo_l1" -p amo-native` to apply 2 suggestions)
+warning: variable does not need to be mutable
+   --> src/bin/amo_l6.rs:274:46
+    |
+274 |     let (mut total, mut agree, mut accepted, mut no_witness) = (0u64, 0u64, 0u64, 0u64);
+    |                                              ----^^^^^^^^^^
+    |                                              |
+    |                                              help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `mux_tree` is never used
+  --> src/bin/amo_l6.rs:85:4
+   |
+85 | fn mux_tree(
+   |    ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `amo-native` (bin "amo_l6") generated 2 warnings (run `cargo fix --bin "amo_l6" -p amo-native` to apply 1 suggestion)
+warning: unused variable: `e2`
+   --> src/bin/amo_l2.rs:394:30
+    |
+394 |                     let [e1, e2, e3, e4] = elem(sub, p);
+    |                              ^^ help: if this is intentional, prefix it with an underscore: `_e2`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `e3`
+   --> src/bin/amo_l2.rs:394:34
+    |
+394 |                     let [e1, e2, e3, e4] = elem(sub, p);
+    |                                  ^^ help: if this is intentional, prefix it with an underscore: `_e3`
+
+warning: unused variable: `e4`
+   --> src/bin/amo_l2.rs:394:38
+    |
+394 |                     let [e1, e2, e3, e4] = elem(sub, p);
+    |                                      ^^ help: if this is intentional, prefix it with an underscore: `_e4`
+
+warning: `amo-native` (bin "amo_l2") generated 3 warnings (run `cargo fix --bin "amo_l2" -p amo-native` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 11.54s
+
+real	0m11.905s
+user	0m15.138s
+sys	0m3.321s
