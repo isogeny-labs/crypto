@@ -6,7 +6,19 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 o = json.load(open(os.path.join(ROOT, 'records', 'SUMMARY.json')))
-PUB = {16777259: 7.8e6, 67108879: 44e6, 268435459: 142e6}   # PR #7923, as published
+# PR #7923's cross-unit gap, read from its CURRENT receipt (rev2) rather than
+# hardcoded: both-lazy's median-query point comparisons over full split's, per
+# cell. Repinned 2026-12-16 from the superseded rev1 reading
+# ({16777259: 7.8e6, 67108879: 44e6, 268435459: 142e6}); see
+# PROTOCOL_AMENDMENTS.md A6.
+PRED_REV = 'rev2'
+PRED = os.path.join(os.path.dirname(ROOT), 'prime_pdp_cold_scaling_bigger_20261212',
+                    'native', 'runs', f'raw-result-{PRED_REV}.json')
+PUB = {}
+for _ps in json.load(open(PRED))['passes']:
+    if _ps['label'] == 'primary':
+        _pc = _ps['cell']['median_query_pc']
+        PUB[_ps['p']] = _pc[3] / _pc[0]
 
 prim = [x for x in o['p5'] if x['label'] == 'primary']
 prim.sort(key=lambda x: x['p'])
@@ -19,14 +31,14 @@ before = [PUB[p] for p in ps]
 after = [x['residual_gap']['ratio'] if x['residual_gap'] else 1.0 for x in prim]
 xs = range(len(ps))
 ax.bar([x - 0.19 for x in xs], before, width=0.36, color='C3',
-       label='as published (PR #7923): membership priced for one arm only')
+       label='PR #7923 at its current receipt (rev2): membership priced for one arm only')
 ax.bar([x + 0.19 for x in xs], after, width=0.36, color='C0',
        label='commensurate charging (this study)')
 for x, v in zip(xs, before):
     ax.text(x - 0.19, v * 1.4, f'{v:,.0f}x', ha='center', fontsize=7.5, color='C3')
 for x, v in zip(xs, after):
     ax.text(x + 0.19, v * 1.4, f'{v:.2f}x', ha='center', fontsize=7.5, color='C0')
-ax.set_yscale('log'); ax.set_ylim(0.5, 1e12)
+ax.set_yscale('log'); ax.set_ylim(0.5, 1e6)
 ax.xaxis.set_major_locator(FixedLocator(list(xs))); ax.set_xticklabels(lab, fontsize=8)
 ax.set_ylabel('cross-unit disagreement (x)')
 ax.set_title('How much the cold-mechanism winner disagrees across units,\nbefore and after pricing every arm’s membership the same way',
@@ -49,18 +61,20 @@ for ax, p in zip(axes, ps):
     for a in arms[:3]:
         rec = [x for x in p4 if x['p'] == p and x['arm'] == a][0]
         merged.append(max(rec['merged_pc'], 0.5)); charged.append(max(rec['charged_pc'], 0.5))
-    rec = [x for x in p3 if x['p'] == p][0]
-    merged.append(rec['scan_pc']); charged.append(rec['charged_pc'])
+    # both-lazy as MERGED is the predecessor's rev2 reading, not this study's
+    # pre-fix `both_lazy_scan` arm (repinned 2026-12-16; A6).
+    rec = [x for x in o['p3_vs_merged'] if x['p'] == p and x['label'] == 'primary'][0]
+    merged.append(rec['merged_pc']); charged.append(rec['charged_pc'])
     xs = range(len(arms))
     ax.bar([x - 0.19 for x in xs], merged, width=0.36, color='C3', label='as merged')
     ax.bar([x + 0.19 for x in xs], charged, width=0.36, color='C0', label='membership priced')
-    ax.set_yscale('log'); ax.set_ylim(0.5, 1e9)
+    ax.set_yscale('log'); ax.set_ylim(0.5, 1e7)
     ax.xaxis.set_major_locator(FixedLocator(list(xs)))
     ax.set_xticklabels(arms, rotation=30, ha='right', fontsize=7.5)
     ax.set_title(f'p = {p:,}', fontsize=9)
 axes[0].set_ylabel('point comparisons per median query')
 axes[0].legend(fontsize=7.5)
-fig.suptitle('Membership priced at zero (red) against membership counted (blue): the scan arm falls, the map arms rise',
+fig.suptitle('Membership priced at zero (red) against membership counted (blue), every arm as merged at rev2',
              fontsize=9.5)
 fig.tight_layout()
 fig.savefig(os.path.join(ROOT, 'figures', 'per_arm.svg'))
