@@ -1,0 +1,2 @@
+triples=9450 single_even=2520 parents=280 nested=420 disjoint=210
+primitive_chain_pairs=16

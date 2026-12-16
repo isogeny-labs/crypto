@@ -1,0 +1,4 @@
+cutoff=8 dominant=54
+cutoff=16 dominant=126
+cutoff=32 dominant=270
+orders=31 shifted_degrees=5,7 unrestricted_degree=9

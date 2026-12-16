@@ -1,0 +1,4 @@
+case=[0, 0, 0] individual=12 pair=24 triple=8 kernel=28
+case=[0, 1, 2] individual=26 pair=48 triple=12 kernel=62
+case=[3, 2, 1] individual=52 pair=96 triple=24 kernel=124
+case=[2, 2, 2] individual=48 pair=48 triple=8 kernel=88
