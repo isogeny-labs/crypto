@@ -4671,9 +4671,10 @@ mod tests {
         if all_sqrt > 0 && orbit_root_ok == all_sqrt && orbit_distinct == all_sqrt {
             println!(
                 "VERDICT: the 4 iota-orbit values ARE the 4 distinct roots of Q at every split \
-                 fibre tested -> C' = {{Q=0}} fibre-wise. The genus clash (Hasse-Weil genus >= 4 vs \
-                 DL genus 3) is then a premise-(a) issue: analyse the section-space connectedness / \
-                 the fibre of C' (the 8 lifts may not form one iota-irreducible orbit structure)."
+                 fibre tested -> C' = {{Q=0}} fibre-wise. The genus clash is RESOLVED: the \
+                 section-space resolution (X~ is the abstract 8-sheeted etale section cover) \
+                 dissolved the premise-(a) connectedness issue; the branch-structure measurement \
+                 (592c6f4a01) confirms genus 3 + 9 branch values (sum(e-1) = 12 = 6x1 + 3x2)."
             );
         } else {
             println!(
