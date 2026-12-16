@@ -1,0 +1,950 @@
+{
+  "quartic-small-0": {
+    "decompositions": [],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 2,
+    "certificate_pairs": 15,
+    "total_seconds": 0.961422,
+    "python_rss_kib": 48056,
+    "solver": {
+      "seconds": 0.863532,
+      "coefficient_updates": 308110882,
+      "symbolic_rows": 42682,
+      "pairs": 2015,
+      "matrix_columns_peak": 3578,
+      "operator_rss_kib": 22124,
+      "basis_size": 6,
+      "geometric_basis_size": 173,
+      "geometric_updates": 139829668,
+      "geometric_symbolic_rows": 20278,
+      "geometric_pairs": 797,
+      "geometric_matrix_columns_peak": 2998,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "quartic-small-1": {
+    "decompositions": [],
+    "rational_norm_vectors": 1,
+    "rejected_boundary": 1,
+    "certificate_pairs": 15,
+    "total_seconds": 0.938485,
+    "python_rss_kib": 49080,
+    "solver": {
+      "seconds": 0.885559,
+      "coefficient_updates": 321889920,
+      "symbolic_rows": 43091,
+      "pairs": 2013,
+      "matrix_columns_peak": 3381,
+      "operator_rss_kib": 22352,
+      "basis_size": 6,
+      "geometric_basis_size": 173,
+      "geometric_updates": 146557957,
+      "geometric_symbolic_rows": 20558,
+      "geometric_pairs": 805,
+      "geometric_matrix_columns_peak": 3327,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "quartic-small-2": {
+    "decompositions": [
+      [
+        [
+          1,
+          228
+        ],
+        [
+          2,
+          165
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          4,
+          27
+        ],
+        [
+          10,
+          71
+        ],
+        [
+          12,
+          263
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 3,
+    "rejected_boundary": 2,
+    "certificate_pairs": 21,
+    "total_seconds": 0.919111,
+    "python_rss_kib": 49080,
+    "solver": {
+      "seconds": 0.847017,
+      "coefficient_updates": 320704672,
+      "symbolic_rows": 43052,
+      "pairs": 2023,
+      "matrix_columns_peak": 3494,
+      "operator_rss_kib": 22500,
+      "basis_size": 7,
+      "geometric_basis_size": 173,
+      "geometric_updates": 146214442,
+      "geometric_symbolic_rows": 20268,
+      "geometric_pairs": 797,
+      "geometric_matrix_columns_peak": 2994,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g2-small-0": {
+    "decompositions": [
+      [
+        [
+          3,
+          51
+        ],
+        [
+          5,
+          107
+        ],
+        [
+          7,
+          107
+        ],
+        [
+          8,
+          65
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 1,
+    "rejected_boundary": 0,
+    "certificate_pairs": 6,
+    "total_seconds": 0.011089,
+    "python_rss_kib": 49080,
+    "solver": {
+      "seconds": 0.002989,
+      "coefficient_updates": 11475,
+      "symbolic_rows": 262,
+      "pairs": 80,
+      "matrix_columns_peak": 74,
+      "operator_rss_kib": 1836,
+      "basis_size": 4,
+      "geometric_basis_size": 12,
+      "geometric_updates": 4857,
+      "geometric_symbolic_rows": 150,
+      "geometric_pairs": 26,
+      "geometric_matrix_columns_peak": 74,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g2-small-1": {
+    "decompositions": [],
+    "rational_norm_vectors": 0,
+    "rejected_boundary": 0,
+    "certificate_pairs": 0,
+    "total_seconds": 0.004823,
+    "python_rss_kib": 49080,
+    "solver": {
+      "seconds": 0.002485,
+      "coefficient_updates": 11025,
+      "symbolic_rows": 258,
+      "pairs": 68,
+      "matrix_columns_peak": 76,
+      "operator_rss_kib": 1840,
+      "basis_size": 1,
+      "geometric_basis_size": 12,
+      "geometric_updates": 5645,
+      "geometric_symbolic_rows": 155,
+      "geometric_pairs": 26,
+      "geometric_matrix_columns_peak": 76,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g3-small-0": {
+    "decompositions": [
+      [
+        [
+          5,
+          209
+        ],
+        [
+          7,
+          252
+        ],
+        [
+          8,
+          152
+        ],
+        [
+          10,
+          97
+        ],
+        [
+          15,
+          154
+        ],
+        [
+          16,
+          97
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 1,
+    "certificate_pairs": 15,
+    "total_seconds": 0.039035,
+    "python_rss_kib": 49080,
+    "solver": {
+      "seconds": 0.011603,
+      "coefficient_updates": 1068236,
+      "symbolic_rows": 2545,
+      "pairs": 398,
+      "matrix_columns_peak": 559,
+      "operator_rss_kib": 2128,
+      "basis_size": 6,
+      "geometric_basis_size": 30,
+      "geometric_updates": 372174,
+      "geometric_symbolic_rows": 1609,
+      "geometric_pairs": 113,
+      "geometric_matrix_columns_peak": 559,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g3-small-1": {
+    "decompositions": [],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 2,
+    "certificate_pairs": 15,
+    "total_seconds": 0.0377,
+    "python_rss_kib": 49080,
+    "solver": {
+      "seconds": 0.011222,
+      "coefficient_updates": 1087191,
+      "symbolic_rows": 2055,
+      "pairs": 414,
+      "matrix_columns_peak": 370,
+      "operator_rss_kib": 2064,
+      "basis_size": 6,
+      "geometric_basis_size": 32,
+      "geometric_updates": 382039,
+      "geometric_symbolic_rows": 1153,
+      "geometric_pairs": 123,
+      "geometric_matrix_columns_peak": 370,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g4-small-0": {
+    "decompositions": [
+      [
+        [
+          0,
+          232
+        ],
+        [
+          4,
+          292
+        ],
+        [
+          6,
+          351
+        ],
+        [
+          8,
+          351
+        ],
+        [
+          11,
+          222
+        ],
+        [
+          12,
+          191
+        ],
+        [
+          13,
+          222
+        ],
+        [
+          15,
+          43
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 4,
+    "rejected_boundary": 3,
+    "certificate_pairs": 55,
+    "total_seconds": 0.307371,
+    "python_rss_kib": 49464,
+    "solver": {
+      "seconds": 0.193716,
+      "coefficient_updates": 51184827,
+      "symbolic_rows": 26506,
+      "pairs": 1258,
+      "matrix_columns_peak": 4434,
+      "operator_rss_kib": 6904,
+      "basis_size": 11,
+      "geometric_basis_size": 105,
+      "geometric_updates": 30083773,
+      "geometric_symbolic_rows": 17103,
+      "geometric_pairs": 631,
+      "geometric_matrix_columns_peak": 4434,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g4-small-1": {
+    "decompositions": [],
+    "rational_norm_vectors": 1,
+    "rejected_boundary": 1,
+    "certificate_pairs": 28,
+    "total_seconds": 0.191064,
+    "python_rss_kib": 49592,
+    "solver": {
+      "seconds": 0.15469,
+      "coefficient_updates": 49284001,
+      "symbolic_rows": 21583,
+      "pairs": 1224,
+      "matrix_columns_peak": 2094,
+      "operator_rss_kib": 5668,
+      "basis_size": 8,
+      "geometric_basis_size": 107,
+      "geometric_updates": 29904450,
+      "geometric_symbolic_rows": 12933,
+      "geometric_pairs": 645,
+      "geometric_matrix_columns_peak": 1982,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "quartic-g3-p31-positive": {
+    "decompositions": [
+      [
+        [
+          8,
+          339
+        ],
+        [
+          11,
+          824
+        ],
+        [
+          12,
+          352
+        ],
+        [
+          21,
+          119
+        ],
+        [
+          24,
+          929
+        ],
+        [
+          29,
+          883
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 3,
+    "rejected_boundary": 2,
+    "certificate_pairs": 21,
+    "total_seconds": 1.158768,
+    "python_rss_kib": 50104,
+    "solver": {
+      "seconds": 1.039897,
+      "coefficient_updates": 343786552,
+      "symbolic_rows": 42029,
+      "pairs": 2023,
+      "matrix_columns_peak": 3379,
+      "operator_rss_kib": 23104,
+      "basis_size": 7,
+      "geometric_basis_size": 173,
+      "geometric_updates": 155436540,
+      "geometric_symbolic_rows": 20293,
+      "geometric_pairs": 797,
+      "geometric_matrix_columns_peak": 2995,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "quartic-g3-p31-independent": {
+    "decompositions": [],
+    "rational_norm_vectors": 1,
+    "rejected_boundary": 1,
+    "certificate_pairs": 15,
+    "total_seconds": 1.079368,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 1.026559,
+      "coefficient_updates": 339457516,
+      "symbolic_rows": 42248,
+      "pairs": 2012,
+      "matrix_columns_peak": 3492,
+      "operator_rss_kib": 23156,
+      "basis_size": 6,
+      "geometric_basis_size": 173,
+      "geometric_updates": 152936638,
+      "geometric_symbolic_rows": 19970,
+      "geometric_pairs": 797,
+      "geometric_matrix_columns_peak": 2937,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "quartic-g3-p67-positive": {
+    "decompositions": [
+      [
+        [
+          4,
+          2360
+        ],
+        [
+          19,
+          4181
+        ],
+        [
+          29,
+          3713
+        ],
+        [
+          30,
+          830
+        ],
+        [
+          45,
+          1347
+        ],
+        [
+          49,
+          1563
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 1,
+    "certificate_pairs": 15,
+    "total_seconds": 1.167485,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 1.103649,
+      "coefficient_updates": 358324003,
+      "symbolic_rows": 43207,
+      "pairs": 2016,
+      "matrix_columns_peak": 3565,
+      "operator_rss_kib": 23244,
+      "basis_size": 6,
+      "geometric_basis_size": 173,
+      "geometric_updates": 160307728,
+      "geometric_symbolic_rows": 20335,
+      "geometric_pairs": 797,
+      "geometric_matrix_columns_peak": 3001,
+      "frobenius_products": 54,
+      "frobenius_term_products": 1031949
+    }
+  },
+  "quartic-g3-p67-independent": {
+    "decompositions": [],
+    "rational_norm_vectors": 3,
+    "rejected_boundary": 3,
+    "certificate_pairs": 21,
+    "total_seconds": 1.119802,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 1.040873,
+      "coefficient_updates": 356927243,
+      "symbolic_rows": 43226,
+      "pairs": 2023,
+      "matrix_columns_peak": 3575,
+      "operator_rss_kib": 23328,
+      "basis_size": 7,
+      "geometric_basis_size": 173,
+      "geometric_updates": 159049512,
+      "geometric_symbolic_rows": 20286,
+      "geometric_pairs": 797,
+      "geometric_matrix_columns_peak": 2996,
+      "frobenius_products": 54,
+      "frobenius_term_products": 1030734
+    }
+  },
+  "quartic-g3-p67-degenerate": {
+    "rejected_input": "auxiliary support needs distinct abscissae"
+  },
+  "quartic-g3-p67-off-curve": {
+    "rejected_input": "auxiliary point off curve"
+  },
+  "hyperelliptic-g2-p31-positive": {
+    "decompositions": [
+      [
+        [
+          0,
+          324
+        ],
+        [
+          16,
+          394
+        ],
+        [
+          20,
+          922
+        ],
+        [
+          30,
+          199
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 1,
+    "certificate_pairs": 6,
+    "total_seconds": 0.017676,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 0.003743,
+      "coefficient_updates": 32466,
+      "symbolic_rows": 269,
+      "pairs": 79,
+      "matrix_columns_peak": 76,
+      "operator_rss_kib": 1844,
+      "basis_size": 4,
+      "geometric_basis_size": 12,
+      "geometric_updates": 6018,
+      "geometric_symbolic_rows": 155,
+      "geometric_pairs": 26,
+      "geometric_matrix_columns_peak": 76,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g2-p31-independent": {
+    "decompositions": [],
+    "rational_norm_vectors": 0,
+    "rejected_boundary": 0,
+    "certificate_pairs": 0,
+    "total_seconds": 0.004815,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 0.002326,
+      "coefficient_updates": 15307,
+      "symbolic_rows": 270,
+      "pairs": 80,
+      "matrix_columns_peak": 76,
+      "operator_rss_kib": 1840,
+      "basis_size": 1,
+      "geometric_basis_size": 12,
+      "geometric_updates": 5834,
+      "geometric_symbolic_rows": 155,
+      "geometric_pairs": 26,
+      "geometric_matrix_columns_peak": 76,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g2-p67-positive": {
+    "decompositions": [
+      [
+        [
+          5,
+          4174
+        ],
+        [
+          9,
+          2561
+        ],
+        [
+          10,
+          3415
+        ],
+        [
+          27,
+          3296
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 1,
+    "rejected_boundary": 0,
+    "certificate_pairs": 6,
+    "total_seconds": 0.012183,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 0.003122,
+      "coefficient_updates": 16877,
+      "symbolic_rows": 270,
+      "pairs": 80,
+      "matrix_columns_peak": 76,
+      "operator_rss_kib": 1844,
+      "basis_size": 4,
+      "geometric_basis_size": 12,
+      "geometric_updates": 6262,
+      "geometric_symbolic_rows": 155,
+      "geometric_pairs": 26,
+      "geometric_matrix_columns_peak": 76,
+      "frobenius_products": 36,
+      "frobenius_term_products": 784
+    }
+  },
+  "hyperelliptic-g2-p67-independent": {
+    "decompositions": [],
+    "rational_norm_vectors": 0,
+    "rejected_boundary": 0,
+    "certificate_pairs": 0,
+    "total_seconds": 0.013014,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 0.003145,
+      "coefficient_updates": 16568,
+      "symbolic_rows": 269,
+      "pairs": 80,
+      "matrix_columns_peak": 76,
+      "operator_rss_kib": 1844,
+      "basis_size": 1,
+      "geometric_basis_size": 12,
+      "geometric_updates": 6136,
+      "geometric_symbolic_rows": 154,
+      "geometric_pairs": 26,
+      "geometric_matrix_columns_peak": 76,
+      "frobenius_products": 9,
+      "frobenius_term_products": 788
+    }
+  },
+  "hyperelliptic-g2-p67-degenerate": {
+    "rejected_input": "auxiliary support needs distinct abscissae"
+  },
+  "hyperelliptic-g2-p67-off-curve": {
+    "rejected_input": "auxiliary point off curve"
+  },
+  "hyperelliptic-g3-p31-positive": {
+    "decompositions": [
+      [
+        [
+          1,
+          128
+        ],
+        [
+          3,
+          755
+        ],
+        [
+          4,
+          755
+        ],
+        [
+          14,
+          128
+        ],
+        [
+          17,
+          199
+        ],
+        [
+          27,
+          47
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 1,
+    "certificate_pairs": 15,
+    "total_seconds": 0.045334,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 0.017236,
+      "coefficient_updates": 1239559,
+      "symbolic_rows": 2072,
+      "pairs": 418,
+      "matrix_columns_peak": 371,
+      "operator_rss_kib": 2076,
+      "basis_size": 6,
+      "geometric_basis_size": 32,
+      "geometric_updates": 401634,
+      "geometric_symbolic_rows": 1159,
+      "geometric_pairs": 123,
+      "geometric_matrix_columns_peak": 371,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g3-p31-independent": {
+    "decompositions": [],
+    "rational_norm_vectors": 0,
+    "rejected_boundary": 0,
+    "certificate_pairs": 0,
+    "total_seconds": 0.017959,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 0.010991,
+      "coefficient_updates": 1177549,
+      "symbolic_rows": 1975,
+      "pairs": 359,
+      "matrix_columns_peak": 358,
+      "operator_rss_kib": 2068,
+      "basis_size": 1,
+      "geometric_basis_size": 32,
+      "geometric_updates": 402496,
+      "geometric_symbolic_rows": 1142,
+      "geometric_pairs": 123,
+      "geometric_matrix_columns_peak": 358,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g3-p67-positive": {
+    "decompositions": [
+      [
+        [
+          2,
+          2674
+        ],
+        [
+          19,
+          2277
+        ],
+        [
+          24,
+          1506
+        ],
+        [
+          27,
+          4299
+        ],
+        [
+          42,
+          3999
+        ],
+        [
+          55,
+          382
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 5,
+    "rejected_boundary": 4,
+    "certificate_pairs": 66,
+    "total_seconds": 0.136221,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 0.014999,
+      "coefficient_updates": 1257390,
+      "symbolic_rows": 2053,
+      "pairs": 436,
+      "matrix_columns_peak": 370,
+      "operator_rss_kib": 2080,
+      "basis_size": 12,
+      "geometric_basis_size": 32,
+      "geometric_updates": 422022,
+      "geometric_symbolic_rows": 1159,
+      "geometric_pairs": 123,
+      "geometric_matrix_columns_peak": 370,
+      "frobenius_products": 54,
+      "frobenius_term_products": 12937
+    }
+  },
+  "hyperelliptic-g3-p67-independent": {
+    "decompositions": [],
+    "rational_norm_vectors": 3,
+    "rejected_boundary": 3,
+    "certificate_pairs": 21,
+    "total_seconds": 0.057231,
+    "python_rss_kib": 50232,
+    "solver": {
+      "seconds": 0.013803,
+      "coefficient_updates": 1245449,
+      "symbolic_rows": 2054,
+      "pairs": 423,
+      "matrix_columns_peak": 370,
+      "operator_rss_kib": 2076,
+      "basis_size": 7,
+      "geometric_basis_size": 32,
+      "geometric_updates": 422944,
+      "geometric_symbolic_rows": 1159,
+      "geometric_pairs": 123,
+      "geometric_matrix_columns_peak": 370,
+      "frobenius_products": 54,
+      "frobenius_term_products": 12200
+    }
+  },
+  "hyperelliptic-g3-p67-degenerate": {
+    "rejected_input": "auxiliary support needs distinct abscissae"
+  },
+  "hyperelliptic-g3-p67-off-curve": {
+    "rejected_input": "auxiliary point off curve"
+  },
+  "hyperelliptic-g4-p31-positive": {
+    "decompositions": [
+      [
+        [
+          0,
+          668
+        ],
+        [
+          1,
+          864
+        ],
+        [
+          5,
+          548
+        ],
+        [
+          13,
+          47
+        ],
+        [
+          18,
+          237
+        ],
+        [
+          24,
+          409
+        ],
+        [
+          26,
+          495
+        ],
+        [
+          30,
+          793
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 1,
+    "certificate_pairs": 28,
+    "total_seconds": 0.2353,
+    "python_rss_kib": 50616,
+    "solver": {
+      "seconds": 0.176778,
+      "coefficient_updates": 52228805,
+      "symbolic_rows": 21634,
+      "pairs": 1243,
+      "matrix_columns_peak": 2117,
+      "operator_rss_kib": 5844,
+      "basis_size": 8,
+      "geometric_basis_size": 107,
+      "geometric_updates": 30846758,
+      "geometric_symbolic_rows": 12813,
+      "geometric_pairs": 645,
+      "geometric_matrix_columns_peak": 1932,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g4-p31-independent": {
+    "decompositions": [],
+    "rational_norm_vectors": 0,
+    "rejected_boundary": 0,
+    "certificate_pairs": 0,
+    "total_seconds": 0.189983,
+    "python_rss_kib": 50616,
+    "solver": {
+      "seconds": 0.170091,
+      "coefficient_updates": 52037472,
+      "symbolic_rows": 21252,
+      "pairs": 997,
+      "matrix_columns_peak": 2133,
+      "operator_rss_kib": 5876,
+      "basis_size": 1,
+      "geometric_basis_size": 107,
+      "geometric_updates": 30925996,
+      "geometric_symbolic_rows": 13083,
+      "geometric_pairs": 645,
+      "geometric_matrix_columns_peak": 2001,
+      "frobenius_products": 0,
+      "frobenius_term_products": 0
+    }
+  },
+  "hyperelliptic-g4-p67-positive": {
+    "decompositions": [
+      [
+        [
+          0,
+          950
+        ],
+        [
+          16,
+          3141
+        ],
+        [
+          20,
+          4299
+        ],
+        [
+          26,
+          3154
+        ],
+        [
+          47,
+          1615
+        ],
+        [
+          53,
+          1260
+        ],
+        [
+          55,
+          4126
+        ],
+        [
+          60,
+          2029
+        ]
+      ]
+    ],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 1,
+    "certificate_pairs": 28,
+    "total_seconds": 0.254439,
+    "python_rss_kib": 50744,
+    "solver": {
+      "seconds": 0.197756,
+      "coefficient_updates": 54075119,
+      "symbolic_rows": 21671,
+      "pairs": 1243,
+      "matrix_columns_peak": 2114,
+      "operator_rss_kib": 5800,
+      "basis_size": 8,
+      "geometric_basis_size": 107,
+      "geometric_updates": 31863855,
+      "geometric_symbolic_rows": 12872,
+      "geometric_pairs": 645,
+      "geometric_matrix_columns_peak": 1970,
+      "frobenius_products": 72,
+      "frobenius_term_products": 129523
+    }
+  },
+  "hyperelliptic-g4-p67-independent": {
+    "decompositions": [],
+    "rational_norm_vectors": 2,
+    "rejected_boundary": 2,
+    "certificate_pairs": 28,
+    "total_seconds": 0.262136,
+    "python_rss_kib": 50744,
+    "solver": {
+      "seconds": 0.201165,
+      "coefficient_updates": 54723970,
+      "symbolic_rows": 21672,
+      "pairs": 1242,
+      "matrix_columns_peak": 2120,
+      "operator_rss_kib": 5896,
+      "basis_size": 8,
+      "geometric_basis_size": 107,
+      "geometric_updates": 32299995,
+      "geometric_symbolic_rows": 12940,
+      "geometric_pairs": 645,
+      "geometric_matrix_columns_peak": 1981,
+      "frobenius_products": 72,
+      "frobenius_term_products": 127001
+    }
+  },
+  "hyperelliptic-g4-p67-degenerate": {
+    "rejected_input": "auxiliary support needs distinct abscissae"
+  },
+  "hyperelliptic-g4-p67-off-curve": {
+    "rejected_input": "auxiliary point off curve"
+  }
+}

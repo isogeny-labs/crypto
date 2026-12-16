@@ -1,0 +1,31 @@
+{
+  "pr": "https://github.com/isogeny-labs/crypto/pull/7868",
+  "base_commit": "c6c9a78843dd075d37b5af7493c4780470bdb5a9",
+  "baseline_git_blob_sha1": {
+    "verify_closed_places.py": "25c35784ca37881f840ab49d5542a09ac4401dbd",
+    "verify_extension_factor_curve.py": "bb178fe3b7dc3ea03ea27bd1e4f59f3c1c0c2a45",
+    "verify_quartic_chart_replay.py": "27e9ca9dd5bfad612a21e6fd64ff60a840f3a2b9",
+    "RESEARCH.md": "85b3915cd959b2966c8b6dd2ebe1de057639a1be"
+  },
+  "coordinate_panel_sha256": "7c499a0f299ff17cca02c68025dd160bb863dfe5af56a90e9921c94c77130cbd",
+  "deterministic_results_sha256": "af4f0e5203f15aed5738677614eeb1ccccd25fbb795940381f65a64251bf5a42",
+  "verified_panel_cases": 33,
+  "symbolic_basis_checks": 36,
+  "exhaustive_rational_grid_checks": 24,
+  "targeted_rational_basis_checks": 3,
+  "malformed_native_inputs_rejected": 6,
+  "synthetic_fibre_determinants_matching_prior_formula": 240,
+  "negative_controls_with_explicit_zero_expectations": 8,
+  "optimized_replay_rejects_wrong_negative_expectation": true,
+  "regenerated_coordinate_inputs_byte_identical": true,
+  "isolated_solver_reference_comparison_cases": 9,
+  "isolated_comparison_preserves_reference_and_solver_counts": true,
+  "projected_panel_cases": 33,
+  "direct_and_projected_reduced_basis_matches": 25,
+  "paired_native_runs_per_quartic_mode": 3,
+  "sanitized_native_protocol_and_projection_checks_passed": true,
+  "unit_ideal_subsequent_input_regression_passed": true,
+  "solver_succeeds_with_expectations_file_removed": true,
+  "planted_decomposition_field_rejected_before_backend": true,
+  "same_decompositions_rejections_and_operation_counts_as_first_replay": true
+}
