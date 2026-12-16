@@ -1,4 +1,4 @@
-import ECIdentity.Telescope
+import Telescope
 
 /-!
 # Proposition 3.2 in the paper's `Omega` notation

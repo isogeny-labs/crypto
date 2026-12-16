@@ -37,6 +37,7 @@ connect the pieces without rebuilding the 508-module upstream development.
   project pins Lean 4.30.0-rc2.
 - `patches/upstream-4.31-compat.patch`: compatibility edits to upstream
   `Rate.lean` and `LocalTape.lean` needed only for the local 4.31 cache.
+- `notes/roadmap.md`: exact relation map, gap list G1--G11, proved-vs-assumed inventory and phased roadmap.
 - `check.sh`: reproducible lightweight Lean check using locally cached Lean
   4.31 + Mathlib; stages the four extension modules plus upstream
   `LocalTape`, `RateSqrtTwelve`, `ECIdentity/Rate`, `ECIdentity/Telescope`.
@@ -50,8 +51,13 @@ conditional clock packaging.  They do not prove the elliptic-net construction
 `W_v` (Lemma 3.1), the general shell-weight Lemma 6.1, the numerical
 Gaussian-sum/truncation arguments, or Theorem 1.2 end-to-end.  The upstream
 Lean theorem's constant remains existential and its machine is a different
-algorithm.  Local check status is recorded in the extension workspace's
-`extension/formal/results/` log.
+algorithm.  All eight staged modules (`ECIdentity.Rate`, `Telescope`, `LocalTape`,
+`RateSqrtTwelve`, `ExplicitSpec`, `GateSupport`, `SphereBridge`,
+`ShellWeights`) compiled with `-DwarningAsError=true` under the local Lean
+4.31.0 + cached Mathlib; audited declarations depend only on `propext`,
+`Classical.choice`, `Quot.sound`. Logs are in `results/`. `ECSolveAdapter.lean`
+is written but not compiled locally (requires the archived 4.30.0-rc2 /
+508-module tree).
 
 ## Sources checked (KB)
 

@@ -1,0 +1,6 @@
+'SphereBridge.halts_iff_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SphereBridge.charged_machine_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SphereBridge.charged_searchAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SphereBridge.charged_orderAndSearchAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SphereBridge.rate_clock_of_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SphereBridge.sqrt12_parameter_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
