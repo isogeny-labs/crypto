@@ -1,0 +1,51 @@
+\page{02}
+\head{2. Observations and the cost of early success}
+A purchase reveals a new independent uniform coefficient in $\F$,
+including on a repeat. Pay for the first, never preview or select,
+and never return to an earlier installation. Keep earlier receipts.
+While installed at $b$, draw independent uniform constants $u$.
+The roots $i,j$ of $X^2-bX+u$ must satisfy $i+j=b,\ ij=u$.
+Distinct roots give one row $e_i-e_j$ in representative order.
+All other attempts fail. Each of the $(p-1)/2$ edges of the
+involution $x\mapsto b-x$ has a different constant, hence chance
+$1/p$ per draw. Its fixed point earns nothing.
+
+Output receipt indices and signed terms summing to $e_s-e_t$,
+checked independently. A path suffices by telescoping. A component
+indicator rules out a disconnected pair. A forest has independent
+rows by deleting leaves, so rank is $p$ minus component count.
+The full-rank control additionally requires a connected graph.
+
+An adaptive policy uses past observations and private coins to
+draw, refresh or stop. A precommitted policy fixes its entire sequence
+of block lengths independently of observations. This includes random
+mixtures, unequal, zero and infinite lengths. Both may stop early on
+success. For expectation require almost sure success. For a cap
+charge all histories and allow failure up to a fixed $1-\alpha$,
+$0<\alpha<1$. Use infima over the respective classes.
+
+\head{An estimate uniform in the policy}
+Write $I,N$ for installations and draws. Expose independent coefficient
+and constant tapes, one stream per installation. For different first
+coefficients $a,b$, the change $x\mapsto(x-a/2)/(b-a)$ gives sums
+zero and one. The graph of both complete matchings is the path
+$0,1,-1,2,-2,\ldots,(p-1)/2,-(p-1)/2$.
+Conditional on distinct coefficients the affine map is uniform,
+so $s,t$ have uniform distinct positions.
+
+Except with probability $O(p^{-1/4})$, including repeats, the
+segment needs at least $p^{2/3}$ edges of each color. In
+$M=\lfloor p\sqrt{q\log p}\rfloor$ draws the missing count for
+one such list has mean $\mu\ge p^{2/3}(1-1/p)^M=p^{2/3-o(1)}$
+as a lower bound and variance at most $\mu$ by
+$1-2/p\le(1-1/p)^2$. Thus success within two installations and
+$N\le M$ has probability $O(p^{-1/4})$, even granting $M$ draws
+on both tapes.
+
+Consequently for mean total work $W$, including internal operations,
+\[
+ W-3h\ \ge\ (1-o(1))g\E N+h\Pp(I\ge4)-o(gp). \tag{1}
+\]
+Indeed the negative contribution is at most
+$3h[O(p^{-1/4})+\E N/M]$, and $h/M=o(g)$. All bounds are uniform.
+This controls even policies that spend heavily on rare two-pencil wins.

@@ -1,0 +1,50 @@
+\page{06}
+\head{6. A precommitted schedule with early checks}
+Use $K=\lceil\log_2 q\rceil$ and take
+$m=\lceil(1+\epsilon)pL/4\rceil$ draws of each of the first
+two colors. For the third, precommit to $16Kp$ draws, checking
+after each $p$ draws and stopping on success. Repeat independent
+groups of three on failure. Use only the current group's edges
+for the group's test. All purchases and draws are paid.
+
+\head{What can still fail at the last check?}
+For circuits of length at least nine but below $R$, the sum in
+§5 is $O(\exp(-9m/(2p)))=o(1/q)$ since it is a polynomially
+weighted geometric tail with ratio parameter $6e^{-m/(2p)}$.
+Lengths at least $R$ cost at most
+$p(6e^{-m/(2p)})^R/(1-6e^{-m/(2p)})=o(1/q)$.
+
+Shorter circuits around either endpoint contain no duplicate coupon
+outside an additional event of probability $O(1/p)$. Indeed fix
+$b-a,c-a$. Lift around a specified black endpoint $x$.
+The black labels on two distinct edges of the same color have
+the form $x+\alpha,x+\beta$ with distinct fixed offsets, since
+the patch is injective and each color is a matching.
+If the same coupon opens both edges then
+$2x+\alpha+\beta=a+\gamma$ for the corresponding fixed difference
+$\gamma$. This fixes the uniform $a$, and only boundedly many
+local edge pairs occur. Thus for these circuits the factor two in
+the exponent of §5 can be removed.
+
+A short circuit crossing any third edge now costs at most $e^{-16K}$.
+One using only the first two directions has at least four steps,
+since it is a closed simple polygon with steps on two independent
+axes. It costs at most $e^{-4m/p}$. Including the bad-period event,
+failure in one group is $o(1/q)$.
+
+\head{Why the long third cap is affordable}
+Here and in §7, after $j$ batches of $p$ third-color draws,
+short circuits containing that color have probability
+$O(e^{-j/4})$ in total once $j$ and both earlier draw counts
+divided by $p$ exceed a large absolute constant $B$. Reserve
+$j/4$ of the exponent from one third edge. At least $B\ell/4$
+remains, summable against $C\ell^2 6^\ell$ for large $B$.
+Long circuits contribute $O(p(6e^{-B/2})^R)$.
+Short circuits avoiding the third color have the same bound as
+at the last check. Summing the failure probabilities through
+$16K$ checks gives $O(1)$ expected checks and $O(p)$ expected
+third draws. Only deterministic prefixes were used in the bounds.
+
+The geometric retry factor is $1+o(1/q)$. Hence mean input cost
+is at most $3h+(1+\epsilon)gpL/2+O(gp)$.
+Section 8 includes word costs and parameter rounding.

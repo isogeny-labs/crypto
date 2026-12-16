@@ -1,0 +1,47 @@
+\page{09}
+\head{9. Two controls that change the conclusion}
+\textbf{A hard cap.} A deterministic budget of $3h+C_\alpha gp$
+suffices for either class. Use three equal blocks of $Bp$ draws
+with $B$ a large constant. The short-circuit sum in §5 tends to
+zero as $B$ increases, and the long-circuit and period terms vanish
+with $p$. One search and check fit in this budget. Conversely,
+on histories with fewer than three installations such a budget
+allows $O(pq)$ draws, below $M$ in §2. They contribute vanishing
+success. A cap $3h+cgp$ allows at most $cp$ draws if three are
+bought. Success requires touching $s$, with probability at most
+$1/p$ at each draw even under adaptation. The union bound on
+the first $\lfloor cp\rfloor$ draws is $c$, so any fixed
+$c<\alpha$ eventually fails. Thus both cap corrections are
+$\Theta(gp)$. The mean penalty for buying a fourth pencil cannot
+be read from a cap allowing failure.
+
+\head{Full rank first}
+Let $d$ be the number of untouched labels. Given the history, a
+draw reduces $d$ by at most two and by at most $d/p$ in expectation.
+For $f(d)=\sum_{i=1}^d1/(i+1)$ the decrement $Y$ satisfies
+$dY\le\Delta d$, using $\Delta d$ for the nonnegative decrease.
+Thus expected progress is at most $1/p$ per draw. Sum through
+stopping, padding stopped histories by zero and using monotone
+convergence. Full rank requires $d=0$, hence at least
+$pf(p)=(1-o(1))p\log p$ expected draws.
+
+For a cap, center each increment by its conditional mean.
+The sum through $n$ draws has variance at most $\E\sum Y^2\le2$
+by orthogonality and the pathwise bound
+$2\sum_{i\ge1}(i+1)^{-2}\le2$. Each summand is spent at most
+once. At $n=(1-\epsilon)p\log p$ the probability of touching
+everyone is at most $2/(f(p)-n/p)^2=o(1)$. For a matching upper
+order, two fixed blocks of $\lceil2p\log p\rceil$ draws fail
+to supply distinct complete matchings with probability at most
+$1/p+(p-1)p^{-2}$. Test connectivity, retaining a spanning tree
+whose receipts are independently checked. Repeat fresh pairs on
+failure for expectation. Word costs are linear per group in the
+draw count. Since $q=o(\log p)$ both criteria cost
+$\Theta(gp\log p)$, even after subtracting $3h$.
+
+A path between two labels may leave all others untouched. Even a
+single direct edge is a valid certificate of rank one. Thus the
+saving here cannot price full rank. Also, the same observed row
+repeated many times can never replace one missing cut edge.
+All results concern independent streams and the stated output.
+They imply no cryptographic performance comparison.

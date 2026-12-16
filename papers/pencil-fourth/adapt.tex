@@ -1,0 +1,48 @@
+\page{07}
+\head{7. Adapting to observed gaps}
+Use $m=\lceil(1+\epsilon)pA\rceil$ draws of color $a$, then buy
+$b$. On the complete two-color path, start at each of $s,t$ with
+a $b$ step and alternate $b,a,b,\ldots$ up to $K$ steps of color
+$b$ and $K-1$ of color $a$. If the coefficients repeat or either
+walk encounters an end too early, declare this group unsuccessful
+and retry. This costs probability $O(K/p)$ by §2.
+
+Let $k\le K$ be maximal such that on both walks the first $k-1$
+required $a$ edges have arrived. In particular $k\ge1$. Draw at
+least $m+\lceil 8pK/k\rceil$ times from $b$ and continue until
+the first $k$ required $b$ edges of both walks have arrived.
+Then buy $c$ and use the third block and checks of §6.
+
+\head{Cost of forming the two paths}
+On valid walks, for $1\le i<K$ the event $k=i$ requires some
+$i$th edge of color $a$ to be missing. Conditional on the
+coefficients, its probability is at most $2e^{-m/p}$. Therefore
+\[
+ \E[K/k]\le 1+2K e^{-m/p}\sum_{i<K}1/i=1+o(1)
+\]
+on valid walks. Each of at most $2K$ required $b$ coupons still
+missing after $m$ draws has a further mean wait $p$. Summing
+these waits bounds expected extra draws for completion by
+$2Kp e^{-m/p}=o(p)$, since the lists were fixed before drawing
+from $b$. The first two blocks thus use at most $2m+O(p)$ draws
+in expectation.
+
+\head{Why observed length helps}
+A short separating circuit with no $c$ edge encloses an endpoint.
+Its entire open alternating walk must lie inside, since no open
+edge crosses the circuit. Lift from the black endpoint. The $k$
+steps of type $b$ and $k-1$ of type $a$ span horizontal distance
+$3(k-1)/2+1/2$. Dual steps across $a$ are vertical and those
+across $b$ have horizontal displacement $\pm3/2$. To span that
+width and return requires at least $2k$ steps across $b$.
+
+For each possible $k$, bound closure using just the deterministic
+prefixes $m,m+\lceil 8pK/k\rceil$. The extra second prefix gives
+a factor at most $e^{-8K}$ by §5. The remaining short-circuit
+sum is bounded since $m/p\to\infty$. Union over $K$ possibilities
+costs $O(K e^{-8K})$. This step uses no conditional coupon law
+given the observed gap. For circuits involving $c$ use §6 with
+the two baseline prefixes $m,m$ irrespective of $k$.
+Hence final failure is $o(1/q)$, the third block takes $O(p)$
+expected draws, and the geometric retries give mean input work
+at most $3h+2(1+\epsilon)gpA+O(gp)$.

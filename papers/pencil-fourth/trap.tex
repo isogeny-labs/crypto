@@ -1,0 +1,60 @@
+\page{03}
+\head{3. When a fourth purchase is forced}
+Let $G$ be the graph before buying the third pencil. Grant the
+entire third matching $r_c(x)=c-x$. Suppose a set $S$ contains
+$s$ and no old edge crosses its boundary. Suppose further that
+$t\notin S\cup r_c(S)$ and every label in $r_c(S)$ is untouched
+in $G$. Then $S\cup r_c(S)$ is still closed after granting the
+matching. Indeed $r_c$ preserves this union by involutivity,
+and old edges cannot leave it. Its indicator takes equal values
+on every available pair, but differs between $s$ and $t$.
+
+\begin{center}
+\begin{tikzpicture}[scale=.93]
+\fill[teal!9,rounded corners] (-.55,-.5) rectangle (4.55,2.1);
+\foreach \x in {0,2,4}{
+  \draw[very thick,rust,dashed] (\x,0)--(\x,1.6);
+  \filldraw[fill=white,draw=rust,thick] (\x,1.6) circle (.1);}
+\draw[very thick,sea] (0,0)--(4,0);
+\foreach \x in {0,2,4}{\fill[ink] (\x,0) circle (.1);}
+\node[left] at (-.6,0) {$S$};
+\node[left] at (-.6,1.6) {$r_c(S)$};
+\node[below] at (0,-.1) {$s$};
+\fill[ink] (6,0) circle (.1);
+\node[below] at (6,-.1) {$t$};
+\draw[thick,rust,dashed] (6,0)--(7.3,1.6);
+\fill[ink] (7.3,1.6) circle (.1);
+\end{tikzpicture}
+
+\small Solid edges are observed. Dashed edges are granted. The shaded
+set remains closed even if all dashed edges arrive.
+\end{center}
+
+For every old history reaching the third purchase, count the
+coefficients $c$ admitting such a witness. Dividing by $p$ lower
+bounds the conditional probability of a fourth purchase for an
+almost surely successful policy, up to null histories. One may
+fix the remaining tapes except $c$ because there are only $p$
+choices and the policy must finish almost surely for each.
+The Lean theorem \texttt{Fourth.forced} proves the finite counting
+inequality, allowing a different witness for each coefficient.
+
+\head{The precommitted lower bound}
+Put $L=\log q$. Fix $0<\epsilon<1$. If the first two scheduled
+lengths sum to at most $(1-\epsilon)pL/2$, give the policy all
+those draws. With probability $1-O(1/p)$ the set $\{s,c-s\}$
+has two members and excludes $t$. At most two constants per
+color touch it. Both streams avoid the pair with probability at
+least
+\[
+ (1-2/p)^{(1-\epsilon)pL/2}\ge \tfrac12 q^{-1+\epsilon}.
+\]
+The singleton witness $S=\{s\}$ then forces a fourth purchase.
+There could have been no earlier success. This argument draws the
+third coefficient on its tape even if never bought.
+
+For policies with $W-3h=O(gpL)$, (1) gives $\Pp(I\ge4)=O(L/q)$.
+By independence of lengths from tapes, the probability of the short
+schedule above is $O(Lq^{-\epsilon})$. Also $\Pp(I<3)=o(1)$ by
+§2 and (1). Hence $\E N\ge(1/2-o(1))pL$, letting $\epsilon$
+decrease. Section 6 supplies the matching upper bound.

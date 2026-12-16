@@ -1,0 +1,11 @@
+Title: Avoiding a fourth pencil
+Author: Anonymous
+Category: math.PR
+Keywords: incidence matrices, dependent sampling, adaptive policies, percolation
+
+For a fixed pair of labels, we price the collection of signed
+incidence rows from random quadratic polynomials. In an intermediate
+range of refresh prices, adapting block lengths changes the order
+of the expected excess above three purchases. We prove matching
+bounds by counting obstructed coefficients and closed dual circuits.
+The improvement disappears at fixed confidence.
