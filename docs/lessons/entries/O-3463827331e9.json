@@ -1,0 +1,17 @@
+{
+  "applied": [
+    "L-77b44d3fe205",
+    "L-d5062ba05212"
+  ],
+  "created": "2026-12-16T18:20:47Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/8495",
+    "https://github.com/isogeny-labs/crypto/commit/12c0f947cf05b359fca305e6456ab45aa0c4fa03"
+  ],
+  "kind": "outcome",
+  "note": "Checked the rendered HTML at the exact review commit and linted the body before submission. Staged the session journal explicitly in the cone worktree. The change only affects display delimiters and project records.",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "docs-tooling",
+  "task": "GitHub display equations for the theta coset proof (#8495)"
+}

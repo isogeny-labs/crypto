@@ -67,7 +67,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [x] Import Zhang elliptic-net L[1/2] ECDLP preprint and implement the regularized elliptic-net gate and toy search in Rust (opencode, started 2026-12-16 UTC, branch research/ecdlp-net-lhalf-import-20261216): research/elliptic_net_lhalf_20261216/, src/cryptanalysis/elliptic_net_lhalf.rs (PR #8444)
-- [ ] Determine the lower multiplier for the diagonal Jacobians in Lean (Codex, started 2026-12-16, branch lane/genus2-theta-multipliers)
+- [ ] Determine the lower multiplier for the diagonal Jacobians in Lean (Codex, started 2026-12-16, branch lane/genus2-theta-multipliers, PR #8499)
 
 - [x] Restore the display equations in the theta coset proof (Codex, started 2026-12-16, branch lane/genus2-theta-cosets-render, PR #8495)
 - [x] Bump rust-all-targets scope/check timeouts (45→90, 25→60) so the local runner survives research-load storms (OpenCode, started 2026-12-16, completed 2026-12-16, branch opencode/sparse-checkout-guard, PR #8496; draft gating and the workflows-only diff skip the Rust jobs in this PR's CI, so the caps are exercised by the post-merge main rust-all-targets run and the next Rust-touching PR)
