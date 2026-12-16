@@ -1,0 +1,2 @@
+24 triangles with a fourth coplanar site, 11 without
+quadratic minimum 154339772771/5348233267200, error cap 543381/20000000
