@@ -1,4 +1,4 @@
-import Intersection
+import Descent
 import Endpoint
 
 /-! From an arbitrary integral Prym matrix to minimality of the witness. -/

@@ -332,6 +332,54 @@ fn coords(w: Vec4, e: i64) -> Option<[i64; 2]> {
     }
     Some([c / 3, a / 3])
 }
+// Test the construction in the regular order, before changing basis.
+fn projected_basis(all: &[Vec4], e: i64, f: Vec4, num: Vec4) {
+    let lam = [0, 0, 0, 1];
+    let j = [0, -1, 2, 0];
+    assert_eq!(add(prod(f, f, ORDER), [FIELD + 9, 0, 0, 0]), times4(7, lam));
+    assert_eq!(add(add(times4(2, f), [0, 5, 0, 0]), times4(-4, s(lam))), j);
+    assert_eq!(prod(j, j, ORDER), [-ORDER, 0, 0, 0]);
+    let third = |x| mod9(times4(3, x));
+    let choose = |sign: i64| {
+        let mut count = std::collections::BTreeMap::new();
+        for &x in all {
+            let base = third(x);
+            if component(base, sign) != [3, 0] || component(base, -sign) != [0, 0] {
+                continue;
+            }
+            // The sign in component is the negative of the reduced J eigenvalue.
+            let y = mod9(add(times4(-4, x), times4(sign, prod(j, x, ORDER))));
+            assert_eq!(third(y), base);
+            assert_eq!(mod9(prod(j, y, ORDER)), mod9(times4(-4 * sign, y)));
+            *count.entry(y).or_insert(0) += 1;
+        }
+        assert_eq!(count.len(), 9);
+        assert!(count.values().all(|&n| n == 9));
+        *count.keys().next().unwrap()
+    };
+    let a = choose(e);
+    let b = choose(-e);
+    let read = |[i, k, l, m]: Vec4| {
+        mod9(add(
+            add(times4(i, a), times4(k, s(a))),
+            add(times4(l, b), times4(m, s(b))),
+        ))
+    };
+    let mut seen = BTreeSet::new();
+    for &[i, k, l, m] in all {
+        let x = read([i, k, l, m]);
+        assert!(seen.insert(x));
+        assert_eq!(mod9(s(x)), read([3 * k, i, 3 * m, l]));
+        for sign in [-1, 1] {
+            assert_eq!(
+                mod9(times4(sign, prod(num, x, ORDER))),
+                read([0, 0, 5 * sign * l, 5 * sign * m])
+            );
+        }
+    }
+    assert_eq!(seen.len(), 6561);
+}
+
 fn witness() {
     let p = FIELD;
     let r = ORDER;
@@ -373,6 +421,7 @@ fn witness() {
         .collect();
     assert_eq!(split.len(), all.len());
     for (e, pr, op, num) in [(-1i64, block, dual, t), (1, dual, block, dual_t)] {
+        projected_basis(&all, e, f, num);
         assert!(pr.iter().flatten().all(|&u| integral(u)));
         let swapped = if e == -1 {
             product(mat(0, 1), pr, p)

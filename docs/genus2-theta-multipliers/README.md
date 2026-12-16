@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Competing maps](Intersection.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -224,7 +224,7 @@ The following alternative is separate from the hypotheses of **ThetaMinimum.mini
 
 ### Interpreting the cover laws
 
-In [Bridge.lean](Bridge.lean) the direction variable is $d=-e$ in $\mathbb F_3$. The types in **ThetaWitness.Covers** are as follows.
+In [Bridge.lean](Bridge.lean) the direction variable is $d=-e$ in $\mathbb F_3$. The types in [ThetaWitness.Covers](Descent.lean) are as follows.
 
 | Lean type | Mathematical object |
 | --- | --- |
@@ -242,7 +242,17 @@ F((i,j),(\ell,k))=((-di,-dj+2i),(d\ell,dk+2\ell)).
 
 Conversely **fixedDifference** and **antiPreimage** use the deck trace and invariant bundle descent to put every anti-diagonal point in the intersection. **ontoPlane** takes this to the ordinary quotient chart. The induced map from $(k,i)$ to $z$ is onto, hence injective on nine points by **planeInjective**. Thus **kernelGraph** identifies $K((i,j,k),z)$ with $z=g(k,i)$ and **ordinaryKernel** recovers the exact middle axis. No deck characters or character signs are inputs. Additivity and Frobenius compatibility give the two nonzero diagonal coefficients.
 
-**Chart.lift** derives $9a=0$ from $3Sa=0$, using additivity and $S^2=[3]$. **Chart.membership** and **Chart.coverKernel** prove both directions of the vanishing tests for $\Theta$ on chart points and for $\Theta(S,1)$ on all product points. **kernelLifts** gives the explicit coordinate preimages. The action law describes the ambient block on ordinary nine-torsion and the Prym anti-diagonal. The two ordinary components are swapped in the target chart. The quotient law applies to every homomorphism out of the source product vanishing on the source kernel. **factorThroughCover** uses these laws to construct a morphism $f$ satisfying $f d_e=h_e$.
+#### From three-torsion to nine-torsion
+
+In [Basis.lean](Basis.lean) the ordinary order input is an additive endomorphism $\lambda$ with $7\lambda=F^2+p+9$. In the maximal order this is $(3+\sqrt{-3R})/2$ with the root chosen by Frobenius. The point calculation uses
+```math
+J=2F+5S-4S\lambda,\qquad 7J=2F-S,\qquad (2F-S)^2=3-4p=-49R.
+```
+The middle equality follows by applying $S$ to the order relation and substituting $F^2+p=SF$ and $S^2=3$. To deduce commutation with $S$ and $J^2=-R$, take preimages under seven and 49 on geometric points. Cancelling seven on the output would lose information on seven-torsion.
+
+On the two ordinary generators modulo three, **onGenerator** computes $S$ from $SF$ and the known Frobenius coordinates. The resulting $J$ eigenvalues are $\epsilon=d,-d$ respectively. Given any third $x$ of such a generator, **generatorLift** takes $z=-4x-\epsilon Jx$. Then $3z=3x$ and $Jz=4\epsilon z$. In [Ordinary.lean](Ordinary.lean) the two lifts and their $S$ images give a chart. Tripling a relation reduces it to the original basis. Its coefficients are multiples of three, so the original basis applies again and all coefficients vanish modulo nine. For surjectivity, first match the triple, then correct the difference in $A[3]$. This uses completeness of the input three-torsion chart. **imageRead** evaluates the signed numerator on every point in this new basis.
+
+**Chart.lift** derives $9a=0$ from $3Sa=0$, using additivity and $S^2=[3]$. **Chart.membership** and **Chart.coverKernel** prove both directions of the vanishing tests for $\Theta$ on chart points and for $\Theta(S,1)$ on all product points. **kernelLifts** gives the explicit coordinate preimages. In [Descent.lean](Descent.lean), **PrymBlock.anti** evaluates both row differences on the anti-diagonal with **liftValue**. **Ambient.transfer** combines this calculation with **imageRead**. The graph condition forces the ordinary image into three-torsion, so **Ambient.vanish** needs just the identification of the ordinary three-torsion charts in opposite order. The quotient law applies to every homomorphism out of the source product vanishing on the source kernel. **factorThroughCover** uses these laws to construct a morphism $f$ satisfying $f d_e=h_e$.
 
 For the polarization calculation, **pullTarget** sends $f$ to $f^\vee\lambda_{-e}f$. Use $36d_e^*$ for **pullD** and $36l^*\lambda_{-e}$ for **pullLift** at $l$. This clears the two factors of six in the Prym matrices. The representation **rep** interprets the integer coordinates on both factors. If $T=a+bS+(c+dS)J$ is the ordinary block, the two real coordinates in $T^\dagger T$ are
 ```math
@@ -301,11 +311,11 @@ At $h=3$, $t=-2$ the characteristic is 23 and the multiplier is 18. **rejected23
 
 ### Remaining geometric inputs
 
-The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The point-group laws used here include push-pull, naturality of deck translations and pullbacks, torsion and quotient charts, the two quotient traces, the Frobenius identities and divisibility on geometric points. The divisor presentation requires the cyclic action on functions, algebraically closed constants of characteristic different from three, degree and principal divisor rules, and compatibility of the two Picard groups with pullback. The minimum no longer assumes invariant-class descent, the dual kernel count or vanishing of the mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, faithful quaternion coordinates and their torsion actions, and the isogeny and quotient properties. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
+The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The integral generator of the maximal order on the ordinary surface and its relation to Frobenius remain inputs. The point-group laws used here include push-pull, naturality of deck translations and pullbacks, torsion and quotient charts, the two quotient traces, the Frobenius identities and divisibility on geometric points. The divisor presentation requires the cyclic action on functions, algebraically closed constants of characteristic different from three, degree and principal divisor rules, and compatibility of the two Picard groups with pullback. The minimum no longer assumes invariant-class descent, the dual kernel count or vanishing of the mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, faithful quaternion coordinates and their torsion actions, and the isogeny and quotient properties. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
 
 ## Proof map and scope
 
-The seven modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. The assembly probes checked additive groups, torsion charts, ordered ring inequalities, multiplication of natural number bounds, finite coordinates and **Quotient.lift**. No external packages, limit overrides or trusted native entries were used. All kernel computations of closed propositions use decidable reduction or definitional equality.
+The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. The assembly probes checked additive groups, torsion charts, ordered ring inequalities, multiplication of natural number bounds, finite coordinates and **Quotient.lift**. No external packages, limit overrides or trusted native entries were used. All kernel computations of closed propositions use decidable reduction or definitional equality.
 
 | Claim | Lean declarations | Inheritance and exact scope |
 | --- | --- | --- |
@@ -330,11 +340,14 @@ The seven modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std o
 | Deck and Prym actions | ThetaWitness.imageW, Arithmetic.ordinaryAction, deckSplit, deckExchange, splitF, exchangedF, onKernel | Fin 3 arithmetic, Diagram.mapZero and mapNeg. Uses the two torsion actions and naturality. |
 | Factor kernels | ThetaCover.Diagram.fixedDifference, antiPreimage and ThetaWitness.middleAxis, DeckData.ontoPlane, prymKernel, ordinaryKernel, factorKernels | The deck trace, invariant descent and secondDifference give the two inclusions. Uses DeckData. |
 | Projection and graph | ThetaWitness.kernelCoordinates, kernelTotal, kernelGraph | Function.Injective and Classical.choose_spec. Uses the map to the ordinary quotient, both charts and planeInjective. |
+| Ordinary generator and lifts | ThetaWitness.OrdinaryData.seven, commute, square, onGenerator, eigen, generatorLift | IntModule identities, the order equation and divisibility by seven and three. |
+| Ordinary nine-torsion chart | ThetaWitness.Roots.incRead, readTriple, faithful, complete, chart, imageRead | Fin 9 reductions, additivity and the given three-torsion chart. |
+| Ambient action | ThetaWitness.PrymBlock.anti, Ambient.transfer, vanish | Entry on four Prym maps, liftValue, antiAction and three-torsion identification. |
 | Vanishing on the product and the S-cover | ThetaWitness.Chart.lift, membership, coverKernel | Additivity, the square of S, the action on the ordinary chart and the support theorem. |
 | Identifications and lifts | ThetaWitness.graphCoordinates, kernelLifts, mapsKernel | Finite-plane additivity, injectivity and equivariance. No input graph signs. |
 | Polarized descent | ThetaWitness.gramIdentity, factorThroughCover, polarizedDescent | Product arithmetic, congrArg and Function.Injective. Uses the stated Covers laws for the morphism statement. |
 | Product lift | ThetaCover.Diagram.backTheta, thetaBack, liftTriple, tripleOrdinary, triplePrym and ThetaIntersection.Separated.productLift | Diagram.polarization, the two trace identities, the dihedral relation, negU and thirds on the source factors. |
-| Frobenius polynomials | ThetaIntersection.mapShift, Factors.ordinary, piSquare, killsPrym, onProduct, complement, prym | IntModule.zsmul_add, Chart.square, Arithmetic.splitF and exchangedF, the trace and elliptic equations. |
+| Frobenius polynomials | ThetaIntersection.mapShift, Factors.ordinary, piSquare, killsPrym, onProduct, complement, prym | IntModule.zsmul_add, Factors.square, Arithmetic.splitF and exchangedF, the trace and elliptic equations. |
 | Splitting on geometric points | ThetaIntersection.Separated.naturalOrd, naturalPrym, pairOnto, ordinaryImage, prymImage, restrictAdd, split | Diagram.includeInjective, Classical.choose_spec, rationality, source Frobenius surjectivity, productLift and thirds. |
 | One finite quotient | ThetaFinite.linear, killsGraph, independent, onGraph, frobLinear, frobClass, commutes, escapes, noThird | ThetaTwist.blockF, ThetaWitness.frobW and distributivity in Fin 9. |
 | Integral entries and their actions | ThetaIntersection.lattice, difference, liftValue, matrixLattice | Int residues in the two and nine charts. The opening of onLift in liftValue interprets both division flags and output coordinates. |
@@ -344,7 +357,7 @@ The seven modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std o
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.fromPresentation, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 523 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 598 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
@@ -353,6 +366,8 @@ The **cover_diagram** test in [check.rs](check.rs) is an independent synthetic c
 The **cyclic_descent** test works in $\mathbb F_7[T]/(T^3-2)$ for both Galois generators. It compares the trace construction with exhaustive enumeration of $u=f\sigma(u)$ for all 342 nonzero $f$. Each generator gives 57 norm-one inputs with six nonzero solutions apiece. The other 285 inputs have none. In eight of the 57 cases the trace at 1 vanishes. This checks the function equation, independently of the divisor model.
 
 The **frobenius_images** test uses the finite quotient above. It checks both polynomial actions on all 6,561 inputs of each factor separately and on 6,561 paired inputs. The two polynomial images have sizes 27 and 81 with nine common classes. It also checks the finite counterexample for all four sign pairs.
+
+The **projected_basis** check uses the regular representation of the integral order, with $\lambda=S\theta$ and $J=2\theta-S$. For each generator it tries all 81 thirds. They yield nine distinct projected lifts, each nine times. Choosing one lift per generator, it checks bijectivity, the action of $S$ and both signs of the ordinary numerator at all 6,561 points in each direction.
 
 For the witness the [Rust check](check.rs) tests primality and both possible orders, forms the adjoint from the forward matrix and uses the regular basis $1,S,\theta,S\theta$ on $A[9]$. It computes $W_e$ by Frobenius and enumerates all 6,561 elements before projecting. The twist check reduces each of 81 lifts per point to its least representative modulo $W_e$. For both signs it finds a three-cycle above each nonzero point of $H_{-e}$ and three fixed classes above zero. For a synthetic order-three rotation, let conjugation negate $S$ and $\theta$ in the regular basis. Put $\tau=S\circ\text{conjugation}$, so $\tau^2=-3$, and use $(\tau-1)/2$ as the rotation. The test checks the two norm identities, Frobenius conjugation and the fixed-class equivalence at all 6,561 inputs for both directions. It finds 243 lifts fixed modulo $W_e$ per sign, including the lifts over zero. For each direction the witness check finds 243 lifts, nine intersection classes and exactly one ordinary sign for each of 16 pairs of graph identifications. The ecdb query for the trace-zero prime field class and the required ordinary square field class returned no rows. The existence argument uses Waterhouse independently of catalogue coverage.
 

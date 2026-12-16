@@ -418,80 +418,6 @@ theorem gramIdentity (dir s : Fin 3) (hd : dir ≠ 0) (hs : s ≠ 0) :
   have e : s = 1 ∨ s = 2 := by omega
   rcases d with rfl | rfl <;> rcases e with rfl | rfl <;> rfl
 
-
-/-- Interface to a pair of polarized isogeny presentations. M is the type of
-    base-field homomorphisms between the two Jacobians. L is the type from
-    the source product to the target Jacobian. P and U are homomorphisms to the duals of
-    the source Jacobian and source product. No map in M is supplied. -/
-structure Covers (dir : Fin 3) (M L P U : Type) where
-  left : Triple → Plane → Prop
-  right : Triple → Plane → Prop
-  leftKer : DeckData dir left
-  rightKer : DeckData (-dir) right
-  source : Chart leftKer
-  target : Chart rightKer
-  /- The ambient block acts on all ordinary nine-torsion and all Prym
-     anti-diagonal points. The target chart uses the opposite order. -/
-  move : Fin 3 → leftKer.geom.Product → rightKer.geom.Product
-  action : ∀ s w z, s ≠ 0 → move s (source.point w z) =
-    target.point ((image s w).2,(image s w).1) (prym dir z)
-  /- h_s = Θ_target ∘ move_s. pre f means f ∘ d. -/
-  h : Fin 3 → L
-  pre : M → L
-  eval : L → leftKer.geom.Product → rightKer.geom.Z
-  composite : ∀ s x, s ≠ 0 → eval (h s) x = rightKer.geom.theta (move s x)
-  quotient : ∀ l, (∀ x, source.cover x = 0 → eval l x = 0) → ∃ f, pre f = l
-  /- Pullback into the dual Hom groups. rep encodes the form multiplied
-     by 36 in the coordinates used in gram36. -/
-  lambda : P
-  pullTarget : M → P
-  pullLift : L → U
-  pullD : P → U
-  rep : Form → U
-  scaleP : Int → P → P
-  scaleU : Int → U → U
-  functorial : ∀ f, pullD (pullTarget f) = pullLift (pre f)
-  cancel : Function.Injective pullD
-  linear : ∀ n x, pullD (scaleP n x) = scaleU n (pullD x)
-  homogeneous : ∀ n v, rep (timesForm n v) = scaleU n (rep v)
-  inputForm : ∀ n x y, leftKer.geom.GramAt n x y →
-    pullD lambda = rep (gramAt36 n x y (0,1,0,0) (sym 6 0))
-  outputForm : ∀ n x y, rightKer.geom.GramAt n x y → ∀ s, s ≠ 0 →
-    pullLift (h s) = rep (gramAt36 n x y (numerator dir s) (block dir))
-
-variable {dir : Fin 3} {M L P U : Type}
-
-theorem factorThroughCover (h : Covers dir M L P U) (hd : dir ≠ 0) :
-    ∃ s : Fin 3, s ≠ 0 ∧ ∃ f : M, h.pre f = h.h s := by
-  obtain ⟨g,hg,_,src⟩ := kernelGraph (factorKernels h.leftKer hd)
-  obtain ⟨g',hg',_,tgt⟩ := kernelGraph (factorKernels h.rightKer
-    ((by decide : ∀ b : Fin 3, b ≠ 0 → -b ≠ 0) dir hd))
-  obtain ⟨s,hs,matchAll⟩ := mapsKernel hd hg hg'
-  refine ⟨s,hs,h.quotient (h.h s) ?_⟩
-  intro x hx
-  obtain ⟨w,z,hz,rfl⟩ := (h.source.coverKernel hd x).mp hx
-  obtain ⟨z',target,eq⟩ := matchAll w z ((src _ _).mp hz)
-  rw [antiAction dir hd] at eq
-  have zEq : prym dir z = z' := congrArg (fun y : (Bool × Plane) × (Bool × Plane) => y.1.2) eq
-  rw [h.composite s _ hs,h.action s w z hs,zEq]
-  exact (h.target.membership ((by decide : ∀ b : Fin 3, b ≠ 0 → -b ≠ 0) dir hd) _ _).mpr ((tgt _ _).mpr target)
-
-/-- Existence of a morphism with the polarization equality. The argument
-    factors an actual ambient morphism via the quotient law, then cancels d*. -/
-theorem polarizedDescent (h : Covers dir M L P U) (hd : dir ≠ 0) :
-    ∃ f : M, h.pullTarget f = h.scaleP (p+1) h.lambda ∧
-      ∃ s : Fin 3, s ≠ 0 ∧ h.pre f = h.h s := by
-  obtain ⟨s,hs,f,hf⟩ := factorThroughCover h hd
-  refine ⟨f,h.cancel ?_,s,hs,hf⟩
-  calc
-    h.pullD (h.pullTarget f) = h.pullLift (h.pre f) := h.functorial f
-    _ = h.pullLift (h.h s) := congrArg h.pullLift hf
-    _ = h.rep (targetGram dir s) := h.outputForm 3 2 (-1) h.rightKer.geom.coefficients s hs
-    _ = h.rep (timesForm (p+1) sourceGram) := congrArg h.rep (gramIdentity dir s hd hs)
-    _ = h.scaleU (p+1) (h.rep sourceGram) := h.homogeneous _ _
-    _ = h.scaleU (p+1) (h.pullD h.lambda) := congrArg (h.scaleU (p+1)) (h.inputForm 3 2 (-1) h.leftKer.geom.coefficients).symm
-    _ = h.pullD (h.scaleP (p+1) h.lambda) := (h.linear _ _).symm
-
 #print axioms graphCoordinates
 #print axioms kernelLifts
 #print axioms DeckData.invariant
@@ -513,7 +439,5 @@ theorem polarizedDescent (h : Covers dir M L P U) (hd : dir ≠ 0) :
 #print axioms Chart.membership
 #print axioms Chart.coverKernel
 #print axioms gramIdentity
-#print axioms factorThroughCover
-#print axioms polarizedDescent
 
 end ThetaWitness

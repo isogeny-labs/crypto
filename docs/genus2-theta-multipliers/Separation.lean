@@ -12,7 +12,7 @@ def ordOp {X : Type} [IntModule X] (F : X → X) (x : X) := shift F (shift F x)
 def prymOp {X : Type} [IntModule X] (F : X → X) (x : X) :=
   F (F (x+x+x)) - ordOp F x
 
-private theorem scaleNat {X Y : Type} [IntModule X] [IntModule Y]
+theorem scaleNat {X Y : Type} [IntModule X] [IntModule Y]
     {f : X → Y} (add : ∀ x y, f (x+y) = f x + f y) (n : Nat) (x : X) :
     f ((n : Int) • x) = (n : Int) • f x := by
   induction n with
@@ -29,9 +29,11 @@ theorem mapShift {X Y : Type} [IntModule X] [IntModule Y]
 
 structure Factors (s : DeckData d K) where
   hd : d ≠ 0
-  chart : Chart s
-  trace : ∀ a, shift s.ar.FA a = chart.S (s.ar.FA a)
-  commute : ∀ a, s.ar.FA (chart.S a) = chart.S (s.ar.FA a)
+  S : s.geom.A → s.geom.A
+  add : ∀ x y, S (x+y) = S x + S y
+  square : ∀ x, S (S x) = x+x+x
+  trace : ∀ a, shift s.ar.FA a = S (s.ar.FA a)
+  commute : ∀ a, s.ar.FA (S a) = S (s.ar.FA a)
   elliptic : ∀ b, s.ar.pi (s.ar.pi b) = -(p • b)
 
 namespace Factors
@@ -42,7 +44,7 @@ theorem ordinary (a : s.geom.A) : ordOp s.ar.F (s.geom.i a) =
     s.geom.i (s.ar.FA (s.ar.FA (a+a+a))) := by
   unfold ordOp
   rw [← mapShift s.geom.iAdd s.ar.pullI,← mapShift s.geom.iAdd s.ar.pullI,
-    r.trace,r.trace,r.commute,r.chart.square]
+    r.trace,r.trace,r.commute,r.square]
   simp only [s.ar.faAdd]
 
 theorem piSquare (x y : s.geom.D) :
@@ -160,6 +162,7 @@ theorem prymImage (v : s.geom.D × s.geom.D) :
 
 end Separated
 
+#print axioms scaleNat
 #print axioms mapShift
 #print axioms Factors.ordinary
 #print axioms Factors.piSquare
