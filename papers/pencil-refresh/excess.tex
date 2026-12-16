@@ -1,0 +1,44 @@
+\page{09}
+\head{9. The first correction when refresh is expensive}
+Take $h/g=p^{1+\delta}$ with fixed $\delta>0$. Write $B=\E J_*$
+for the goal-specific floor from §5. For any successful policy with
+$N$ draws and $I$ installations the excess in expected input cost is
+\[
+ g\E N + h\E(I-J_*).
+\]
+Both terms are nonnegative. This identity is important even for
+a target, since the possible saving on the direct first pair
+cancels the cost of some repeated coefficients.
+
+\head{Adaptive completion}
+Observe the first coefficient. For a target with $b=s+t$ keep
+drawing until the pair occurs. Otherwise draw until the matching
+is complete. Pay for new coefficients until one differs from the
+first and complete that matching. Always use this second procedure
+for full rank. Each count of distinct coupons is maintained from
+the observed roots. The policy never returns to an old pencil.
+
+Exactly $J_*$ installations are used. A complete matching takes
+expected $p\sum_{i=1}^r1/i=D+O(p)$ draws by summing the waits with
+$i$ missing coupons. The favorable direct case takes mean $p$.
+Thus $\E N=2D+O(p)$ and the excess including word costs is at most
+$2V+O(gp+D)$. This gives $(2+o(1))V$ when $g\to\infty$.
+
+For a matching lower bound consider any policies whose total excess
+is $O(V)$, sufficient by the preceding construction. Then
+\[
+ \Pp(I>J_*)\le O(V/h)=O(\log p/p^\delta)=o(1).
+\]
+Also $J_*=2$ with probability $1-O(1/p)$. Thus §5 forces
+$\E N\ge(2-o(1))D$. These bounds include policies that try many
+installations on a rare exceptional history.
+
+\head{Why the confidence criterion differs}
+At any fixed success probability strictly between zero and one the
+optimal hard budget is $2h+(2+o(1))V$ for growing $g$.
+The upper bound uses the two predetermined blocks in §8.
+A smaller correction cannot afford three installations for large
+$p$, and the two-color lower bound applies. No adaptive improvement
+in this correction is possible at that criterion. In contrast a
+schedule for almost sure completion must pay for recovery on every
+failure. Its mean bill is analyzed next.

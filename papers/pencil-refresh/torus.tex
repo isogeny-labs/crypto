@@ -1,0 +1,51 @@
+\page{06}
+\head{6. Three pencils give a periodic honeycomb}
+Take three independent coefficients $a,b,c$ and put $d_1=b-a$,
+$d_2=c-a$. Given $a$, these differences are independent uniform
+elements. Let $\phi(i,j)=id_1+jd_2$. On the integer lattice draw
+black and white vertices $B_z,W_z$ in each cell $z$ and join
+\[
+ B_z\longleftrightarrow W_z,\ W_{z-e_1},\ W_{z-e_2}.
+\]
+This is the hexagonal tiling: place $B_z$ at $i u+j v$ with
+$u=(3/2,-\sqrt3/2),v=(3/2,\sqrt3/2)$ and put $W_z$ one unit
+to its right. Quotient by the periods $\ker\phi$. When $\phi$ is
+onto, its kernel is a rank-two lattice of index $p$, giving a torus
+with $p$ cells, $2p$ vertices, $3p$ edges and $p$ hexagonal faces.
+
+\begin{center}
+\begin{tikzpicture}[scale=.77]
+\foreach \i in {-1,0,1}{
+\foreach \j in {-1,0,1}{
+\pgfmathsetmacro{\xx}{1.5*(\i+\j)}
+\pgfmathsetmacro{\yy}{.8660254*(\j-\i)}
+\draw[ink,very thick] (\xx,\yy)--++(1,0);
+\draw[sea,very thick] (\xx,\yy)--++(-.5,.8660254);
+\draw[rust,very thick] (\xx,\yy)--++(-.5,-.8660254);
+\fill[ink] (\xx,\yy) circle (.11);
+\filldraw[fill=white,draw=ink] (\xx+1,\yy) circle (.11);
+}}
+\foreach \y/\col/\name in {1/ink/a,0/sea/b,-1/rust/c}{
+\draw[\col,very thick] (5.2,\y)--(6.35,\y);
+\node[anchor=west] at (6.6,\y) {sum $\name$};}
+\end{tikzpicture}
+
+\small A patch of the lift. Each unoriented nonloop receipt opens two edges.
+\end{center}
+Label $B_z$ by $\phi(z)$ and $W_z$ by $a-\phi(z)$. The three
+neighbor sums are $a,b,c$. Declare an edge open when its receipt
+occurred, or when both labels coincide (a stay). Each lifted path
+projects to a valid walk after deleting stays. No extra receipt has
+been credited. For three distinct coefficients each nonloop receipt
+opens exactly two lifted edges, corresponding to the two choices
+of black endpoint. The lift serves only to prove sufficient conditions
+for connectivity. It need not be constructed during collection.
+
+Let $R=\lceil(\log p)^2\rceil$. Exclude, for this bound only, a
+nonzero period of maximum coordinate at most $100R$ in absolute
+value. Each candidate relation has probability $1/p$ for large $p$
+by uniform differences. The union costs $O(R^2/p)$ and includes
+failures of surjectivity and coincident coefficients. On the remaining
+event disks of radius $O(R)$ needed below lift without identifications:
+one dual triangular-lattice step has cell displacement of maximum
+norm at most one.

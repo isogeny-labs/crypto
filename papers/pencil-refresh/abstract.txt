@@ -1,0 +1,12 @@
+Title: When should a pencil be refreshed?
+Author: Anonymous
+Category: math.PR
+Keywords: incidence matrices, coupon collection, optimal stopping, percolation
+
+A paid random coefficient supplies a stream of quadratic polynomial
+receipts. We price a checked difference of two prescribed labels and
+compare the requirement of full incidence rank. A dependent honeycomb
+construction gives bounds for three coefficients. We find different
+refresh thresholds for the two outputs. At high refresh prices adaptive
+block lengths reduce a lower-order term in the expected bill even
+against schedules that check for early success.

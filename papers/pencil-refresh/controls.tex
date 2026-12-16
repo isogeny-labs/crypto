@@ -1,0 +1,50 @@
+\page{12}
+\head{12. Controls, counterexamples and limitations}
+\textbf{Fresh coefficients.} Drawing a new pencil every time gives
+uniform pairs conditional on validity. For the fixed target,
+the mean number of draws to feasibility is $2p$. Indeed by vertex
+symmetry the expected next rank gain equals $(r/p)$ times the
+current probability of unresolved target status. Sum over all
+prefixes and use eventual rank $p-1$, since every pair has positive
+probability. Checking at doubling horizons beginning at $p$ and
+reusing the receipts keeps total expected work $O((g+h)p)$.
+For full rank the order is $(g+h)D$: §4 gives the lower bound,
+and a union bound over smaller sides of cuts gives at $m$ draws
+\[
+ \Pp(\text{disconnected})\le
+ \sum_{k=1}^{r}\binom pk e^{-mk(p-k)/p^2}.
+\]
+At $m=6D$ this tends to zero by comparison with a geometric series.
+Use independent retries. Thus refreshing every draw can waste a
+factor of order $p$ for a target when $h\gg gp$.
+
+\textbf{Long fixed blocks.} For $L=\lfloor D+yp\rfloor$ with fixed
+$y$, a target normally needs a second installation and at least
+$(1-o(1))D$ draws from it by §5, or has used the entire block
+before a third. For a direct upper order, two independent blocks
+both complete with probability bounded below. Indeed the missing
+count in each has binomial moments $\binom ri(1-i/p)^L$ tending to
+$(e^{-y}/2)^i/i!$, dominated by $C_y^i/i!$, giving complete
+probability $\exp(-e^{-y}/2)$ by inclusion-exclusion.
+Hence the order is $V+h$ even with early checks. A fixed block
+length of order $\sqrt p$ instead needs at least order $\sqrt p$
+installations in expectation to get a target by §4. These controls
+cover schedules from \href{https://github.com/isogeny-labs/crypto/pull/7913}{the batch study}
+and \href{https://github.com/isogeny-labs/crypto/pull/7926}{the confidence study}
+without assuming their finer limit laws.
+
+\textbf{Interpretation.} At $h/g=p^{1+\delta}$ adaptation beats
+every fixed schedule in expected work even for a sufficiently large
+constant $g$: the adaptive internal upper bound $C D$ for fixed
+$\delta$ is absorbed when $\delta g>C$. The displayed correction
+constants in §1 require $g\to\infty$. Neither argument decides the
+optimal constant at bounded input prices or proves an improvement
+over every adaptive competitor. Stopping at a repeated fixture
+does not give an independent stream. All probability comparisons
+refer to fresh independent tapes, with paired tapes only for
+counterfactual bounds. Nothing here gives a cryptographic output.
+
+\small
+Background: H. Duminil-Copin, \emph{Introduction to Bernoulli
+percolation} (2018), §1. The finite dependent estimates are proved
+in §§6--7. The contour argument uses no sampled data.

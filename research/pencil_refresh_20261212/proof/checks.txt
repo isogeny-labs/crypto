@@ -1,0 +1,13 @@
+PASS                      7 thm   0 trusted  research/pencil_refresh_20261212/proof/Refresh.lean
+'Refresh.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Refresh with --fresh
+Replay completed
+ok    Refresh.budget  [propext, Classical.choice, Quot.sound]
+ok    Refresh.drift  [propext, Quot.sound]
+ok    Refresh.gain.eq_1  []
+ok    Refresh.gain.eq_2  []
+ok    Refresh.gain.eq_def  []
+ok    Refresh.oneStep  [propext, Quot.sound]
+ok    Refresh.total.eq_1  []
+audited 7 theorems in [Refresh]; 0 failing, 0 trusted (native_decide)
+5a5e245b66de69fc4a18148b0a88204db7bd95ca40e52b80ba34ed1fdc02a88b  Refresh.lean

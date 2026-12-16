@@ -1,0 +1,50 @@
+\page{02}
+\head{2. Access, output and comparison classes}
+All choices use only the seen history and private randomness. An
+installation draws an independent uniform coefficient even if it
+coincides with a previous one. The first is paid. No preview, choice,
+or return to an earlier pencil is allowed. Old receipts remain usable
+in the output. Sampling, installing again and stopping are the only
+actions. Failed draws and abandoned prefixes are paid. Output must
+give valid receipt indices and signed contributions whose checked
+sum is the requested difference. The full arm must also reach rank
+$p-1$. No work is shared between targets.
+
+A fixed schedule chooses its sequence of block lengths independently
+of the stream, allowing mixtures, unequal lengths, zero and infinite
+lengths. It can stop early. It cannot accelerate a planned refresh
+when a block is unpromising. An adaptive schedule may also choose
+the next action from the observed data. For expectation minimize the
+total expected work of almost surely successful policies. For a cap
+minimize a deterministic work bound on every history that permits
+success probability at least $\alpha\in(0,1)$, fixed before sampling.
+The comparison is between infima, so lower bounds allow arbitrarily
+near-optimal policies.
+
+\head{Geometry of a receipt}
+Subtract the two root equations to get $i+j=b$, then substitute
+to obtain $ij=u$. Conversely these suffice. Distinct roots form
+the matching under $v\mapsto b-v$, excluding $b/2$. Its $r=(p-1)/2$
+edges have distinct constants and probability $1/p$ each. A repeated
+root and all nonsplit cases fail. A failed attempt costs the same
+draw price. Each next draw is valid with probability $r/p$ even after
+conditioning on previous observations and the installed coefficient.
+
+A walk telescopes, using negative signs for reversed edges. Conversely
+a component indicator annihilates all rows, so no disconnected pair
+can be certified. The rank is $p$ minus component count since each
+tree contributes independent edges by peeling leaves. Thus the
+two objectives are connection of one fixed pair and connection of
+the entire graph. This gives an exact, efficiently checked stopping
+test. It also explains why a count of valid receipts alone cannot
+price success.
+
+\head{Prices}
+External prices $g,h$ include supply of exact uniform elements and
+immutable receipts, separately from our own operations. Count each
+word access, index operation, comparison, branch and field operation
+at unit cost. A word holds a field element, address or counter for the
+realized trace. This is a logical model, with no bit-time or resident
+memory claim. Section 11 gives implementations. All asymptotics are
+as $p$ grows through odd primes. Fixed schedules can depend on $p$
+and prices. Integer lengths are rounded up unless stated otherwise.

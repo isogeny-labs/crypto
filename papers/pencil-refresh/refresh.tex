@@ -1,0 +1,85 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{173049}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{A34419}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/b69b1fcca37c6740608c009ce1db5451958808e0/research/pencil_refresh_20261212/#1}{#2}}
+\title{When should a pencil be refreshed?}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries When should a pencil be refreshed?\par}
+\textit{Anonymous\hfill December 2026}
+
+Can decisions based on observed relations reduce the cost of one
+certificate? We study a synthetic index-calculus comparison where
+a decision maker can keep sampling a pencil or pay to change it.
+Fixed schedules attain the optimal order at every price. Adaptation
+still saves a quantifiable amount when a refresh is expensive.
+
+\head{1. Main results}
+Fix distinct $s,t\in\F$ for an odd prime $p$. Installing a pencil
+costs $h\ge1$ and reveals an independent uniform $b$. Each draw
+costs $g\ge1$ and supplies $X^2-bX+u$ for fresh uniform $u$.
+Two distinct roots $i<j$ earn the incidence difference $e_i-e_j$.
+Return a checked sum with coefficients giving $e_s-e_t$. Compare
+also requiring rank $p-1$ first. Charge all input and execution
+costs to this target. Put $D=p\log p$ and $V=gD$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{lll}
+\hline
+Criterion & One target & Full rank first\\ \hline
+Expected completion & $\Theta(gp+h)$ & $\Theta(V+h)$\\
+Fixed-confidence cap & $\Theta(gp+h)$ & $\Theta(V+h)$\\
+Either, $h/V\to\lambda\in(0,\infty)$
+ & $\min(3\lambda,2\lambda+2)$ & $\min(3\lambda+1,2\lambda+2)$\\
+\hline
+\end{tabular}
+\end{center}
+The last line gives limits after division by $V$ when $g\to\infty$
+in word units. All rows apply to both adaptive and fixed schedules
+with early stopping. The crossings are $\lambda=2$ for a target and
+$\lambda=1$ for full rank. Success probability in the capped comparison
+is any fixed number in $(0,1)$.
+
+For $h/g=p^{1+\delta}$ with fixed $\delta>0$ the leading charge
+conceals a separation. Subtract the unavoidable expected installation
+bill, $2h$ for a target or $(1+p/(p-1))h$ for full rank.
+With $g\to\infty$ the remaining optimal expected bills are
+\[
+ \text{adaptive}\quad(2+o(1))V,\qquad
+ \text{fixed schedule}\quad(2+\delta+o(1))V .
+\]
+This is a lower-order saving in total work. It does not imply a
+different asymptotic order or any cryptographic performance result.
+
+\small \src{PROTOCOL.md}{Frozen question}\quad
+\src{proof/Refresh.lean}{Lean source}\quad
+\src{proof/README.md}{Formal scope}\quad
+\href{https://github.com/isogeny-labs/crypto/pull/7926}{Earlier comparison}
+\input{model}
+\input{decision}
+\input{drift}
+\input{two}
+\input{torus}
+\input{contours}
+\input{frontier}
+\input{excess}
+\input{schedule}
+\input{ledger}
+\input{controls}
+\end{document}
