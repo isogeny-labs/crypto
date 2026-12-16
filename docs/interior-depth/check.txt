@@ -1,0 +1,4 @@
+7490 deletion tests, surviving masks 15 22 25 37 42 51 60 67 76 85 90 102 112
+seven expanded reference margins verified
+all scale, deletion and reduction inequalities verified
+coordinate fold and circle bounds verified
