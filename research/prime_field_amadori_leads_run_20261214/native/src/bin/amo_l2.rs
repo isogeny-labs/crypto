@@ -6,6 +6,10 @@
 //! `M(X) = (X^2+sX+t)^2 - g^2 (X^3 + aX + b)` is monic of degree 4 with
 //! polynomial coefficients in `(g,s,t)`; the membership condition is
 //! `F_V mod M = 0`, four polynomial equations solved with the native `f4_fp`.
+//! Coefficients of `M` (ascending): `t^2 - g^2 b`, `2st - g^2 a`,
+//! `s^2 + 2t`, `2s - g^2`, `1`. (Until 2026-12-15 the instrument built
+//! `m2 = s^2 + 2t - g^2` and `m3 = 2s`, shifting the `-g^2 X^3` term of the
+//! norm into the `X^2` slot; its unit test shared that polynomial.)
 //!
 //! Usage: `amo_l2 <out_dir>`
 #![forbid(unsafe_code)]
@@ -84,8 +88,8 @@ fn remainder(fv: &[u64], p: u64, a: u64, b: u64) -> [Poly; 4] {
     let n = 3;
     let (g, s, t) = (var(0, n), var(1, n), var(2, n));
     let g2 = pmul(&g, &g, p);
-    let m3 = pscale(2, &s, p);
-    let m2 = padd(&padd(&pmul(&s, &s, p), &pscale(2, &t, p), p), &pneg(&g2, p), p);
+    let m3 = padd(&pscale(2, &s, p), &pneg(&g2, p), p);
+    let m2 = padd(&pmul(&s, &s, p), &pscale(2, &t, p), p);
     let m1 = padd(&pscale(2, &pmul(&s, &t, p), p), &pneg(&pscale(a, &g2, p), p), p);
     let m0 = padd(&pmul(&t, &t, p), &pneg(&pscale(b, &g2, p), p), p);
     let m = [m0, m1, m2, m3];
@@ -245,7 +249,10 @@ fn main() {
             let (mut oracle_inf, mut oracle_b0) = (0, 0);
             for sub in subsets4(&xs) {
                 let cl = classify(&c, &by_x, &sub);
+                let mut sub = sub;
+                sub.sort();
                 if cl["sign_patterns_zero_sum"].as_u64().unwrap() > 0 {
+                    // canonical (sorted) abscissa order, the same one `l2_sets` uses
                     oracle_sets.insert(sub.clone());
                 }
                 oracle_inf += cl["informative"].as_u64().unwrap();
@@ -255,6 +262,9 @@ fn main() {
             // (x_i, eps_i y_i); it must be a parabola (X^3 coefficient 0, alpha != 0), and its
             // (g,s,t) = (1/alpha, s/alpha, t/alpha) must annihilate the remainder equations.
             let mut interp = (0u64, 0u64, 0u64, 0u64);
+            MZ.with(|c| c.set(0));
+            NUM.with(|c| c.set(0));
+            NUMREC.with(|r| r.borrow_mut().clear());
             let eqs_eval: Vec<&Poly> = eqs.iter().collect();
             for sub in oracle_sets.iter() {
                 let pts: Vec<&LPoint> = sub.iter().map(|x| &by_x[x]).collect();
@@ -299,13 +309,9 @@ fn main() {
                         ff.sub(ff.mul(q2, q2), ff.mul(ff.mul(g, g), rhs)) == 0
                     });
                     if m_zero {
-                        interp.3 += 1;
-                    }
-                    interp.3 -= 1;
-                    if m_zero {
                         MZ.with(|c| c.set(c.get() + 1));
                     }
-                    if interp.2 == 0 && NUM.with(|c| c.get()) < 2 {
+                    if NUM.with(|c| c.get()) < 2 {
                         NUM.with(|c| c.set(c.get() + 1));
                         // numeric remainder of F_V mod M at this (g,s,t) versus the symbolic one
                         let (g_, s_, t_) = (point[0], point[1], point[2]);
@@ -313,8 +319,8 @@ fn main() {
                         let m_coeff: Vec<u64> = (0..=4usize).map(|k| match k {
                             0 => ff.sub(ff.mul(t_, t_), ff.mul(g2, c.b)),
                             1 => ff.sub(ff.mul(2, ff.mul(s_, t_)), ff.mul(g2, c.a)),
-                            2 => ff.add(ff.mul(s_, s_), ff.sub(ff.mul(2, t_), g2)),
-                            3 => ff.mul(2, s_),
+                            2 => ff.add(ff.mul(s_, s_), ff.mul(2, t_)),
+                            3 => ff.sub(ff.mul(2, s_), g2),
                             _ => 1,
                         }).collect();
                         let mut dividend = fv.clone();
@@ -329,7 +335,7 @@ fn main() {
                         }
                         dividend.truncate(4);
                         let sym: Vec<u64> = eqs_eval.iter().map(|e| f4_fp::eval(e, &point, p)).collect();
-                        NUMREC.with(|r| r.borrow_mut().push(json!({"x_roots": sub, "g_s_t": point, "numeric_remainder_c0_to_c3": dividend, "symbolic_eqs_c3_to_c0_at_point": sym})));
+                        NUMREC.with(|r| r.borrow_mut().push(json!({"x_roots": sub, "g_s_t": point, "numeric_remainder_c0_to_c3": dividend, "symbolic_eqs_c3_to_c0_at_point": sym, "raw_remainder_c3_to_c0_at_point": remainder(&fv, p, c.a, c.b).iter().map(|e| f4_fp::eval(e, &point, p)).collect::<Vec<u64>>(), "fv": fv, "m_coeff_c0_to_c4": m_coeff, "fv_at_roots": sub.iter().map(|&x| fv.iter().rev().fold(0u64, |acc, &cf| ff.add(ff.mul(acc, x), cf))).collect::<Vec<u64>>(), "m_at_roots": sub.iter().map(|&x| m_coeff.iter().rev().fold(0u64, |acc, &cf| ff.add(ff.mul(acc, x), cf))).collect::<Vec<u64>>(), "a": c.a, "b": c.b})));
                     }
                     if eqs_eval.iter().all(|e| f4_fp::eval(e, &point, p) == 0) {
                         interp.2 += 1;
@@ -438,9 +444,9 @@ fn main() {
                 "l2_tuples": l2_class,
                 "oracle": {"zero_sum_subsets": oracle_sets.len(), "informative": oracle_inf, "B_zero": oracle_b0, "subsets_checked": subsets4(&xs).len()},
                 "converse_check": {"parabolas_over_all_sign_patterns": para, "parabolas_that_are_zero_sums": para_zero},
-                "interpolation_check": {"M_zero_at_roots": MZ.with(std::cell::Cell::get), "oracle_sign_patterns": interp.0, "parabolas_with_nonzero_alpha": interp.1, "annihilate_remainder_equations": interp.2, "parabolas_tested": interp.3},
+                "interpolation_check": {"M_zero_at_roots": MZ.with(std::cell::Cell::get), "oracle_sign_patterns": interp.0, "parabolas_with_nonzero_alpha": interp.1, "annihilate_remainder_equations": interp.2, "parabolas_tested": interp.3, "parabolas_whose_M_vanishes_at_roots": MZ.with(std::cell::Cell::get)},
                 "numeric_check": NUMREC.with(|r| r.borrow().clone()),
-                "closed_form_check": "withdrawn: a shortcut equating the X^3 coefficient to zero (s = 0) was wrong; the identity is 2*alpha*s = 1 - alpha^2*e1",
+                "closed_form_check": "withdrawn: a shortcut equating the X^3 coefficient to zero (s = 0) was wrong; for this chart the norm coefficients read 2s - g^2 = -e1 and s^2 + 2t = e2",
                 "parity": {"l2_equals_oracle": l2_sets == oracle_sets, "l2_tuples": l2_sets.len(), "oracle_tuples": oracle_sets.len(),
                     "l2_minus_oracle": l2_sets.difference(&oracle_sets).count(), "oracle_minus_l2": oracle_sets.difference(&l2_sets).count(),
                     "cross_part_l2": cross.len(), "native_split4_sets": native_sets("Split4").len(), "native_expanded4_sets": native_sets("Expanded4").len(),
@@ -484,8 +490,8 @@ mod tests {
             let m: Vec<u64> = (0..=4usize).map(|k| match k {
                 0 => f.sub(f.mul(t, t), f.mul(g2, b)),
                 1 => f.sub(f.mul(2, f.mul(s, t)), f.mul(g2, a)),
-                2 => f.add(f.mul(s, s), f.sub(f.mul(2, t), g2)),
-                3 => f.mul(2, s),
+                2 => f.add(f.mul(s, s), f.mul(2, t)),
+                3 => f.sub(f.mul(2, s), g2),
                 _ => 1,
             }).collect();
             let mut dividend = fv.clone();
@@ -512,7 +518,25 @@ mod tests {
                 let rhs = f.add(f.add(f.mul(f.mul(x, x), x), f.mul(a, x)), b);
                 f.sub(f.mul(q, q), f.mul(g2, rhs))
             };
+            // the built quartic must be the norm: its coefficients are the elementary
+            // symmetric values of its own roots
             let roots: Vec<u64> = (0..p).filter(|&x| m(x) == 0).collect();
+            if roots.len() == 4 {
+                let [e1, e2, e3, e4] = elem(&roots, p);
+                let g2i = f.inv(f.mul(g, g));
+                let built = (0..=4usize).map(|k| match k {
+                    0 => f.sub(f.mul(t, t), f.mul(g2, b)),
+                    1 => f.sub(f.mul(2, f.mul(s, t)), f.mul(g2, a)),
+                    2 => f.add(f.mul(s, s), f.mul(2, t)),
+                    3 => f.sub(f.mul(2, s), g2),
+                    _ => 1,
+                }).collect::<Vec<u64>>();
+                let g2v = f.mul(g, g);
+                assert_eq!(built[3], f.sub(0, g2v));
+                assert_eq!(built[3], f.mul(f.sub(0, e1), f.mul(g2v, g2i)), "norm X^3 coefficient at g={g} s={s} t={t}");
+                assert_eq!(built[2], f.mul(e2, f.mul(g2v, g2i)), "norm X^2 coefficient at g={g} s={s} t={t}");
+                assert_eq!(built[2], e2, "X^2 coefficient carries no g term at g={g} s={s} t={t}");
+            }
             if roots.len() != 4 {
                 continue;
             }
