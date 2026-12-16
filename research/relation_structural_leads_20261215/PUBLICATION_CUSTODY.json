@@ -1,0 +1,81 @@
+{
+  "schema": "actual-remote-structural-lead-custody/v1",
+  "published_commit": "e5a98f9efe4443cecc725c380586924c0f13c610",
+  "remote_tree": "982e8e4277a3bbf975e521ae9f0f81f99af9e50b",
+  "all_paths_modes_GitIDs_payload_bytes_match": true,
+  "actual_remote_payloads": 10,
+  "proposal_statuses_source_PDF_SVG_verified": true,
+  "scientific_tests_or_performance_claim": false,
+  "files": [
+    {
+      "path": "LEADS.json",
+      "mode": "100644",
+      "blob": "3890d0aff9e4848ecd23539d062c7ffe68e92987",
+      "bytes": 2472,
+      "sha256": "c0a5ca6f68f5162abf2b5d65178dddccada723d23549879d52eed489b9398646"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "blob": "a2f75ff4c719e6aaff80de65c4505924f0a21e34",
+      "bytes": 11604,
+      "sha256": "d4f3bab1bef5fda39af6f54cb3d935859c1435f0e0c941c17dec8b29e967d870"
+    },
+    {
+      "path": "SOURCE_REVIEW.json",
+      "mode": "100644",
+      "blob": "d73cb0614bf27336ddab710b34a6f0071422f2b6",
+      "bytes": 6315,
+      "sha256": "def8791547675b2adfe9a82483a334da84721f94cb1b6e20225737449adea159"
+    },
+    {
+      "path": "VALIDATION.json",
+      "mode": "100644",
+      "blob": "78b843d3ca1fe76e558b3593d27e304c54f2d5ca",
+      "bytes": 562,
+      "sha256": "d344a18549c80cfa98e034a751ec77f70ada57f1410510d701c73a56b28d57fc"
+    },
+    {
+      "path": "render-proposals.py",
+      "mode": "100644",
+      "blob": "5d5c3b1c8c52ba17d06f09c0cecbea1249e3b566",
+      "bytes": 2382,
+      "sha256": "73c4b7b5070d65d8f5d26914b078707ad7cb6d3201b1a60ee13f38fe9c084cd4"
+    },
+    {
+      "path": "reports/search-20261215/.gitignore",
+      "mode": "100644",
+      "blob": "8ca6aada7aff59f58dd123520ecc3b8f49abd5b8",
+      "bytes": 36,
+      "sha256": "e36fd68a7dca9ab3afdbe64a2ed2c1bb09a8ba04adde8daa95fc2a3deade4866"
+    },
+    {
+      "path": "reports/search-20261215/proposals.png",
+      "mode": "100644",
+      "blob": "d00047b5492f9a48d347ec179e31d38fa783e67e",
+      "bytes": 105774,
+      "sha256": "e5b06308ad61818db2510a60d8df8f90ee35e79a8421e7f7bf0b94f1f17523c3"
+    },
+    {
+      "path": "reports/search-20261215/proposals.svg",
+      "mode": "100644",
+      "blob": "b95dd31208a5ac03cff69a2e8512744025aa463c",
+      "bytes": 61300,
+      "sha256": "0bf56726c5a89f789d4781787345dd9305b0597cdbe7a8b15b57e5ca5c48d45b"
+    },
+    {
+      "path": "reports/search-20261215/report.pdf",
+      "mode": "100644",
+      "blob": "5b9f4bca787a4f7445af35544642f42f4e89cbcd",
+      "bytes": 134610,
+      "sha256": "9fca859fba64bfb4664d6aec3c16c88b58c7a85fd08d45da594a042a8eea62cb"
+    },
+    {
+      "path": "reports/search-20261215/report.tex",
+      "mode": "100644",
+      "blob": "0433fa107bc042a33e8c19cef6b4938be6f7cad9",
+      "bytes": 6426,
+      "sha256": "b80ac33756a81e8050a60c7ae1896b0333cd9b7940b36187da959562a0f9f0fa"
+    }
+  ]
+}

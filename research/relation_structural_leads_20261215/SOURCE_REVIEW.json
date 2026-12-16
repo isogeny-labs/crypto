@@ -1,0 +1,109 @@
+{
+  "schema": "structural-relation-source-review/v1",
+  "reviewed_source_receipt": "51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53",
+  "source_files": [
+    {
+      "path": "research/relation_p53_production_20261209/control/src/kernels/cheap.rs",
+      "git_blob": "4d06d2826d84c71173b54ecbb2977174c2d88571",
+      "sha256": "e88b4bcf37bb1e3100390ed33cb68a9a21a9fc52f6df5f1fbf600607720692a5",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_p53_production_20261209/control/src/kernels/cheap.rs"
+    },
+    {
+      "path": "research/relation_p53_production_20261209/control/src/kernels/projection.rs",
+      "git_blob": "fd7b764f5f4d5f48e7c0f196354f1ff5d11bd3d7",
+      "sha256": "529ba3320d0605ac810d8b8df58c46b0ab3d96bacd7c9bc31e70fd94477147ee",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_p53_production_20261209/control/src/kernels/projection.rs"
+    },
+    {
+      "path": "research/relation_p53_production_20261209/control/src/kernels/quotient.rs",
+      "git_blob": "d124666e56e7cd77e64143abb9893df1a15046bb",
+      "sha256": "50643d14d3dc072eded174b4bb443cdbd5da37b1f2ed419147f284ad025c84af",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_p53_production_20261209/control/src/kernels/quotient.rs"
+    },
+    {
+      "path": "research/relation_p53_production_20261209/control/src/degree_space.rs",
+      "git_blob": "f1888e397e5c6141ffbcd92602ac5355fba4b3ff",
+      "sha256": "e86d81c697944f4c6a531272628dcf9b86c969aaa57a87b4e53558429a0fdaf9",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_p53_production_20261209/control/src/degree_space.rs"
+    },
+    {
+      "path": "research/relation_p53_production_20261209/control/src/relation_labels.rs",
+      "git_blob": "df0a88de2c26d2451365eb30a0c51baf44253c59",
+      "sha256": "94400fcbdbcd5a190af27799246f1054f734dd8f57c5e5eecc8f640d87ef7fa5",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_p53_production_20261209/control/src/relation_labels.rs"
+    },
+    {
+      "path": "src/cryptanalysis/f4_fp/reuse.rs",
+      "git_blob": "c1372c0c2b153640899cbedc7a0319abda37e3d1",
+      "sha256": "f8d1a8229bf89696c777a91b07738afa1dc0e5a805e113e94ba7c963edbc8aab",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/src/cryptanalysis/f4_fp/reuse.rs"
+    },
+    {
+      "path": "src/cryptanalysis/f4_fp/pair_certificate.rs",
+      "git_blob": "bbee8fd6b34bee78b0c76c28af31aeacf195ae98",
+      "sha256": "c8a23e621b68ca9e37b40ee22f561244815a417ed36124aa679728a1869e766b",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/src/cryptanalysis/f4_fp/pair_certificate.rs"
+    },
+    {
+      "path": "research/relation_degree_trace_20261115/README.md",
+      "git_blob": "bc5beb686c19f753d71cdb9b9add7bb1fccc0f35",
+      "sha256": "35b4e2914b7354a5b34c9680c18be692de208440b1853745833e4accd491b6f7",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_degree_trace_20261115/README.md"
+    },
+    {
+      "path": "research/relation_degree_trace_20261115/FOLLOWUP_LEAD_REPORT.md",
+      "git_blob": "dfab49c43b55f7d3857d4198b27b577c8cd7f311",
+      "sha256": "224adb4ec9632cd5a43a8da1d015e8324f1bcaeec82decad4c2207d6859db7fe",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_degree_trace_20261115/FOLLOWUP_LEAD_REPORT.md"
+    },
+    {
+      "path": "research/relation_degree_trace_20261115/LEAD_STATUS.md",
+      "git_blob": "ff027e02051262938d69a1945e2fa1d14250a5c1",
+      "sha256": "9536804d65e7b1930d40f0f47674f5758201a9a87e3c31214df27ce173a8323b",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_degree_trace_20261115/LEAD_STATUS.md"
+    },
+    {
+      "path": "research/relation_degree_trace_20261115/FUSED_SHIFT_HYPOTHESIS.md",
+      "git_blob": "4a000cc90a71bcb9c1fcf190fdf987ace3217c0c",
+      "sha256": "e70921352adc387a69345fa1713627046c4e12fbee74f60c700462e75becd590",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_degree_trace_20261115/FUSED_SHIFT_HYPOTHESIS.md"
+    },
+    {
+      "path": "research/relation_degree_trace_20261115/FGLM_FRONTIER_HYPOTHESIS.md",
+      "git_blob": "af2885fcc0bba218174b80f61a28babd00898b76",
+      "sha256": "4329712b3fe2e866570cb0da48aac5c9b899e9f75fd64ee460d04d527029ec22",
+      "source_url": "https://github.com/isogeny-labs/crypto/blob/51cd9e6fc0d7378446bb6b72e55cc24fe7d42a53/research/relation_degree_trace_20261115/FGLM_FRONTIER_HYPOTHESIS.md"
+    }
+  ],
+  "primary_texts": [
+    {
+      "download_url": "https://arxiv.org/html/2112.05579v2",
+      "version": "v2",
+      "sha256": "b89a4c997cf6b8a4ff8e48b312b73b82aff3322db91ff9b61bb53f0a3f786103",
+      "bytes": 381566,
+      "read_scope": "Definitions1.1,1.4,1.5 and degree-compatible closure discussion",
+      "paper_redistributed": false
+    },
+    {
+      "download_url": "https://arxiv.org/pdf/1803.04360",
+      "version": "v1 read from first page",
+      "sha256": "579716aae0658589e1f688bfd64986b5bc346788c9b911e121c0577bc5c1a999",
+      "bytes": 3217799,
+      "read_scope": "Sections1-3, generic quotient bases, GB-based independence scout and random selection assumptions",
+      "paper_redistributed": false
+    },
+    {
+      "download_url": "https://arxiv.org/pdf/1912.10268",
+      "version": "v1 read from first page",
+      "sha256": "c43f540cfd0370fd8a2c53a1bd2c72ae27f316f0a8a5764ac91528c074ab2728",
+      "bytes": 3752102,
+      "read_scope": "background and solver-generation method; online/offline and zero-dimensional assumptions",
+      "paper_redistributed": false
+    }
+  ],
+  "research_KB": "no tools available; bounded source fallback",
+  "novelty_claim": false,
+  "new_numerical_runs": 0,
+  "timing_observations": 0,
+  "proposals_implemented": false
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "structural-lead-document-validation/v1",
+  "proposal_metadata": "all3 explicitly unexecuted, speedup null, no15x claim",
+  "source_review": "12 pinned source blobs,3 fetched primary texts; no redistributed papers",
+  "prose_lint": "PASS0",
+  "parity": "PASS21",
+  "rendering_helper_AST": "PASS",
+  "SVG_XML": "PASS",
+  "relative_markdown_links": "PASS files or actual Git objects",
+  "PDF": "2pages; both final pages visually inspected; no overfull boxes after scope-line correction",
+  "scientific_tests_run": false,
+  "timing_observations": 0
+}
