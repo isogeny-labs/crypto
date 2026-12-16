@@ -1,0 +1,2 @@
+6 planes, 3 coordinate faces, 48 exact table fixtures passed
+exact transfer, fold and tail bounds passed
