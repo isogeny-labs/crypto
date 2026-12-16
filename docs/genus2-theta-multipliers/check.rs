@@ -547,3 +547,35 @@ fn cover_diagram() {
         );
     }
 }
+
+// At 23 this matrix has multiplier 18 on the product. It fails to
+// preserve the intersection needed by a map of the full Jacobians.
+#[test]
+fn intersection_is_essential() {
+    let p = 23;
+    let k = 18;
+    let a = [18, 6, 0, 0];
+    let b = [-15, -1, 3, -1];
+    let m = [[a, b], [sigma(a), sigma(b)]];
+    assert!(k < p);
+    assert!(m.iter().flatten().all(|&x| integral(x)));
+    assert_eq!(m.map(|row| row.map(sigma)), product(mat(0, 1), m, p));
+    let gram = product(product(star(m), mat(2, -1), p), m, p);
+    assert_eq!(gram, mat(72 * k, -36 * k));
+    let ell = (1..9)
+        .find(|&i| i % 3 == 1 && (i * i + p) % 9 == 0)
+        .unwrap();
+    let image = |z| m.map(|[u, v]| act(add(u, times4(-1, v)), z, ell));
+    assert_eq!(image([1, 0]), [[2, 2], [2, 1]]);
+    let mut failures = 0;
+    for i in 0..3 {
+        for j in 0..3 {
+            let [x, y] = image([i, j]);
+            if (x[0] + y[0]) % 3 != 0 || (x[1] + y[1]) % 3 != 0 {
+                failures += 1;
+            }
+        }
+    }
+    assert_eq!(failures, 6);
+    assert_eq!(plane(m, p), None);
+}

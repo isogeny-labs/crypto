@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Prym equations](Endpoint.lean) · [Competing maps](Intersection.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -202,13 +202,41 @@ The two form laws interpret these products for arbitrary weights $n,x,y$ in the 
 
 ### Interpreting the restriction law
 
-**Restricts** means that any competing polarized morphism gives an integral forward Prym matrix satisfying the lattice, row exchange, weighted Gram matrix and anti-diagonal conditions. For the reverse direction use the adjoint first. **restrictionBound** extracts both column norms, the two parts of the off-diagonal pairing and the common residues from those matrix conditions. In particular the common residue follows from the images of the two anti-diagonal basis points. The proof then applies the general lower bound. **witnessRestriction** independently checks the same conditions on the displayed forward matrix.
+[Intersection.lean](Intersection.lean) and [Minimum.lean](Minimum.lean) derive the four tests in **Restriction**. The input **Restricts** describes the point actions of a full morphism and its polarized adjoint, the interpretation of the principal form, surjectivity for a positive similitude, and a geometric presentation of each map oriented from split to exchanged. This presentation uses the actual morphism in the forward direction and its adjoint in the reverse direction. It is independent of the multiplier.
 
-The remaining unformalized inputs are the existence of the elliptic class and the construction of the varieties with these cover and restriction laws. These inputs include Cartier duality, torsion and quotient charts, invariant line bundle descent, the identification with deck characters and their Frobenius action, the push-pull identities, the group-scheme quotient property and the interpretation of the integral endomorphism coordinates. The combined theorem does not take a descended morphism, its multiplier, or a lower bound as a hypothesis.
+**Splitting the map.** Write $I$ for the ordinary inclusion up to its character kernel and $J$ for the Prym inclusion. The two mixed projections of the full map $F$ vanish by the ordinary and supersingular decomposition. Given a target point, lift it to the target product using surjectivity of $\Theta$. If its Prym projection vanishes then the two Prym coordinates of a lift satisfy $2b-c=2c-b=0$, so tripling the point puts it in the ordinary image. Similarly, tripling a point with zero ordinary projection puts it in the Prym image. Take thirds of the inputs before applying $F$. This proves that $F$ preserves both images, even when a projection kernel is disconnected.
+
+The restriction $C$ on the Prym is now defined by $FJ=J'C$. Injectivity of $J'$ proves uniqueness and additivity. Its values on the two columns define the four entries. On the ordinary side a target representative can be chosen separately for each input. The proof needs no homomorphism lifting the ordinary restriction to $A$.
+
+**Integral coordinates.** The quaternion numerator $q=(a,b,c,w)$ represents six times an entry $f$. On two-torsion take a point $R$ such that $R,\pi R$ form a basis. Since $\tau$ acts trivially there, the coordinates of $f(6R)$ are $a+b,c+w$ modulo two. On nine-torsion, use the basis from the witness. The coordinates of $f(6(i,j))$ are
+```math
+U=(a+7c)i+(b-7w)j,\qquad V=-3(b+7w)i+(a-7c)j .
+```
+Evaluating at $(3,0)$ and $(0,3)$ makes the input zero. Reducing the outputs modulo nine forces $3\mid a,c$ and $b\equiv w\bmod3$. Together with the two-torsion test this gives **entryOK**. Evaluating at twice a lift gives the actual action on three-torsion with coordinates $2U/3,2V/3$ modulo three. **liftValue** proves both divisions exact.
+
+**The intersection.** By **everyAnti**, for each $z\in D[3]$ there exists an ordinary point $a$ with $\Theta(a,z,-z)=0$. This uses the invertible diagonal coefficients of the source graph. Apply $F$ to this equality and use the splitting above. The support of the target kernel forces opposite Prym components. **preserves** converts that equality into the plane test for the matrix, including the two divisibility flags.
+
+**Frobenius and adjunction.** On the common geometric square $D^2$ write $\Pi$ for componentwise Frobenius and $R_0$ for exchange. On the two inclusions the Frobenius actions are $\Pi$ and $R_0\Pi$. Apply rationality of $F$ to $FJ=J'C$ and cancel $J'$ to obtain $R_0\Pi C=C\Pi$. The integral action is faithful and $\Pi$ is surjective. Therefore the matrix $m=6C$ satisfies $\sigma(m)=R_0m$.
+
+The adjoint square gives $J^\dagger F^\dagger=C^\dagger J'^\dagger$. Composing with $FJ$ and using the full equation $F^\dagger F=[k]$ gives $C^\dagger B C=kB$ by the product polarization. **weightedGram** accounts for both factors of six. For a reverse competitor, surjectivity transfers the equation to $FF^\dagger=[k]$ before applying the same argument. **competing** then supplies all four tests to **restrictionBound**.
+
+### What fails if the intersection is omitted
+
+For $3\mid h$, $t\equiv1\bmod3$ and $t^2<h^2$, put $r=3h^2-t^2$, $k=2h^2$. The two columns
+```math
+(2h,0,2h,0),\qquad (t-h,1,-t-h,-1)
+```
+pass the individual lattice and norm equations at $r$ and the real and alternating pairing tests. Yet $k<r$ and their $y$ residues differ. **omittedIntersection** proves these statements without a primality assumption.
+
+At $h=3$, $t=-2$ the characteristic is 23 and the multiplier is 18. **rejected23** checks the full quaternion product with $\pi^2=-23$, the exchange rule, the lattice and all nine anti-diagonal inputs. Only the three inputs with first coordinate zero stay on the anti-diagonal. For example, $(1,0)$ gives the pair $((2,2),(2,1))$, whose sum is $(1,0)$ modulo three. The [independent Rust test](check.rs) checks the same failure. The example explains why the lower bound 24 for the full problem requires the intersection condition.
+
+### Remaining geometric inputs
+
+The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The point-group laws used here include push-pull, invariant line bundle descent, deck characters, Cartier duality, torsion and quotient charts, and the vanishing of mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the inclusions, faithful quaternion coordinates and their torsion actions, and the isogeny and quotient properties. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
 
 ## Proof map and scope
 
-The six modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. The assembly probes checked additive groups, torsion charts, ordered ring inequalities, multiplication of natural number bounds, finite coordinates and **Quotient.lift**. No external packages, limit overrides or trusted native entries were used. All kernel computations of closed propositions use decidable reduction or definitional equality.
+The seven modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. The companion library was inspected at 6cedf744660abed73c0e4e942210e0d50b5a0352. The assembly probes checked additive groups, torsion charts, ordered ring inequalities, multiplication of natural number bounds, finite coordinates and **Quotient.lift**. No external packages, limit overrides or trusted native entries were used. All kernel computations of closed propositions use decidable reduction or definitional equality.
 
 | Claim | Lean declarations | Inheritance and exact scope |
 | --- | --- | --- |
@@ -230,10 +258,15 @@ The six modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std onl
 | Vanishing on the product and the S-cover | ThetaWitness.Chart.lift, membership, coverKernel | Additivity, the square of S, the action on the ordinary chart and the support theorem. |
 | Identifications and lifts | ThetaWitness.graphCoordinates, kernelLifts, mapsKernel | Finite-plane additivity, injectivity and equivariance. No input graph signs. |
 | Polarized descent | ThetaWitness.gramIdentity, factorThroughCover, polarizedDescent | Product arithmetic, congrArg and Function.Injective. Uses the stated Covers laws for the morphism statement. |
+| Splitting on geometric points | ThetaCover.Diagram.includeInjective, tripleOrdinary, triplePrym and ThetaIntersection.Separated.ordinaryImage, prymImage, restrictAdd, split | Lean.Grind.IntModule, Classical.choose_spec and the product polarization. Uses vanishing mixed projections, surjectivity and thirds. |
+| Integral entries and their actions | ThetaIntersection.lattice, difference, liftValue, matrixLattice | Int residues in the two and nine charts. The opening of onLift in liftValue interprets both division flags and output coordinates. |
+| Intersection on competitors | ThetaIntersection.everyAnti, opposite, preserves | graphCoordinates and target support give the plane condition. Uses the actual restriction columns. |
+| Frobenius and adjunction | ThetaIntersection.inclusion, twisted, rowExchange, prymMultiplier, weightedGram | Function.Injective and Diagram.projectScale. Uses a faithful integral matrix action and the full multiplier identity. |
+| Dropping the intersection | ThetaMinimum.omittedIntersection, rejected23 and ThetaWitness.negScalar | Integer equations, the quaternion product mmAt at 23, and kernel reduction over Fin 3. |
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
-| Full minimum | ThetaMinimum.minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. |
+| Full minimum | ThetaMinimum.fromPresentation, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 218 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 316 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 

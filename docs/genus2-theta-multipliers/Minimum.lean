@@ -1,4 +1,4 @@
-import Bridge
+import Intersection
 import Endpoint
 
 /-! From an arbitrary integral Prym matrix to minimality of the witness. -/
@@ -27,12 +27,12 @@ private theorem unpack {v : Q} (h : entryOK v) :
 
 private theorem exchanged {i j l n : Q}
     (h : conjugate (i,j,l,n) = mm (sym 0 1) (i,j,l,n)) : gal i = l ∧ gal j = n := by
-  have e : ∀ x y : Q, addQ (mulQ (0,0,0,0) x) (mulQ (1,0,0,0) y) = y := by
+  have e : ∀ x y : Q, addQ (mulAt p (0,0,0,0) x) (mulAt p (1,0,0,0) y) = y := by
     intro ⟨a,b,c,d⟩ ⟨t,u,v,w⟩
-    simp [addQ,mulQ]
+    simp [addQ,mulAt]
   have h1 := congrArg (fun m : Mat => m.1) h
   have h2 := congrArg (fun m : Mat => m.2.1) h
-  simp only [conjugate,sym,mm,e] at h1 h2
+  simp only [conjugate,sym,mm,mmAt,e] at h1 h2
   exact ⟨h1,h2⟩
 
 /-- Read the two diagonal real terms and one full off-diagonal pairing. -/
@@ -42,7 +42,7 @@ theorem expandGram (a b : Col) :
     g.1.1 = 18*norm p a ∧ g.2.2.2.1 = 18*norm p b ∧
     g.2.1.1 = 18*(a.x*b.x+a.z*b.z+p*(a.y*b.y+a.w*b.w)) ∧
     g.2.1.2.2.1 = 18*alternating a b := by
-  simp only [columns,pack,mm,star,sym,gal,bar,addQ,mulQ,norm,alternating]
+  simp only [columns,pack,mm,mmAt,star,sym,gal,bar,addQ,mulAt,norm,alternating]
   refine ⟨?_,?_,?_,?_⟩ <;> grind
 
 private theorem diagonalResidue (a b : Col) :
@@ -53,7 +53,7 @@ private theorem diagonalResidue (a b : Col) :
     t.2.2.1 = residue (2*(a.x-b.x+7*(a.y-b.y))) ∧
     w.1.2.2 = residue (2*(a.x-b.x-7*(a.y-b.y))) ∧
     w.2.2.2 = residue (2*(a.x-b.x-7*(a.y-b.y))) := by
-  simp [onAnti,columns,pack,addQ,mulQ,gal,onLift]
+  simp [onAnti,columns,pack,addQ,negQ,gal,onLift]
   all_goals refine ⟨?_,?_⟩ <;> congr 1 <;> omega
 
 theorem commonResidue (a b : Col)
@@ -73,6 +73,44 @@ theorem commonResidue (a b : Col)
   simp only [residue,Fin.val_zero] at u v
   omega
 
+
+/-- A family of false positives for the column equations if the
+    intersection is omitted. The characteristic is denoted by r. -/
+theorem omittedIntersection (h t r : Int) (field : r = 3*h^2-t^2)
+    (mh : h%3 = 0) (mt : t%3 = 1) (small : t^2 < h^2) :
+    let a : Col := ⟨2*h,0,2*h,0⟩
+    let b : Col := ⟨t-h,1,-t-h,-1⟩
+    let k := 2*h^2
+    0 < k ∧ k < r ∧ Below r k a ∧ Below r k b ∧
+      a.x*b.x+a.z*b.z+r*(a.y*b.y+a.w*b.w) = -2*k ∧
+      alternating a b = 0 ∧ (a.y-b.y)%3 ≠ 0 := by
+  have := Int.sq_nonneg t
+  dsimp only
+  refine ⟨by omega,by omega,⟨?_,?_,?_,?_⟩,⟨?_,?_,?_,?_⟩,?_,?_,?_⟩
+  all_goals try simp only [norm,alternating]
+  all_goals first | omega | grind
+
+/-- At r=23 the plus lift is again 7. Both cases use the same onAnti
+    computation because multiplication by the scalar -1 is independent
+    of the characteristic. -/
+theorem rejected23 :
+    let a : Col := ⟨6,0,6,0⟩
+    let b : Col := ⟨-5,1,-1,-1⟩
+    let m := columns a b
+    (7*7+23)%9 = 0 ∧ 18 < (23 : Int) ∧ Below 23 18 a ∧ Below 23 18 b ∧
+      a.x*b.x+a.z*b.z+23*(a.y*b.y+a.w*b.w) = -36 ∧ alternating a b = 0 ∧
+      integral m ∧ conjugate m = mmAt 23 (sym 0 1) m ∧
+      mmAt 23 (mmAt 23 (star m) (sym 2 (-1))) m = sym (72*18) (-36*18) ∧
+      (∀ i j : Fin 3, let y := onAnti m (i,j); y = anti y.1.2 ↔ i = 0) ∧
+      onAnti m (1,0) = ((true,2,2),(true,2,1)) ∧
+      ¬ (∀ z, ∃ w, onAnti m z = anti w) := by
+  dsimp only
+  have u := omittedIntersection 3 (-2) 23 (by decide) (by decide) (by decide) (by decide)
+  dsimp only at u
+  refine ⟨rfl,by decide,u.2.2.1,u.2.2.2.1,u.2.2.2.2.1,u.2.2.2.2.2.1,rfl,rfl,rfl,by decide +kernel,rfl,?_⟩
+  intro test
+  exact u.2.2.2.2.2.2 (commonResidue _ _ test).2
+
 /-- From actual B-Gram, descent and plane tests to the earlier lower bound. -/
 theorem restrictionBound {m : Mat} {k : Int} (h : Restriction m k)
     (pos : 0 < k) : p+1 ≤ k := by
@@ -91,12 +129,56 @@ theorem restrictionBound {m : Mat} {k : Int} (h : Restriction m k)
     (a:=a) (b:=b) ⟨?_,ax,ay,az⟩ ⟨?_,bx,by',bz⟩ ?_ ?_ (commonResidue a b plane).2
   all_goals omega
 
-/-- The forward restriction on the Prym may be taken after adjunction
-    for a map in the opposite direction. This hypothesis imposes no
-    lower bound and requires no chosen ordinary numerator. -/
-def Restricts {dir : Fin 3} {M L P U : Type} (h : Covers dir M L P U) :=
-  ∀ (k : Int) (f : M), 0 < k → h.pullTarget f = h.scaleP k h.lambda →
-    ∃ m : Mat, Restriction m k
+/-- A forward geometric presentation names the given map and its adjoint.
+    It does not mention a multiplier or any of the four matrix tests. -/
+def Presented {d e : Fin 3} {K H : Triple → Plane → Prop}
+    (s : DeckData d K) (t : DeckData e H)
+    (F : s.geom.Z → t.geom.Z) (G : t.geom.Z → s.geom.Z) : Prop :=
+  ∃ m : Mat, ∃ h : ThetaIntersection.Transport s t m, ∃ g : ThetaIntersection.Geometry h,
+    h.base.map = F ∧ g.dual = G
+
+theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
+    {s : DeckData d K} {t : DeckData e H} {F : s.geom.Z → t.geom.Z}
+    {G : t.geom.Z → s.geom.Z} {k : Int} (hd : d ≠ 0) (hk : 0 < k)
+    (p : Presented s t F G) (scale : ∀ z, G (F z) = k • z) :
+    ∃ m : Mat, Restriction m k := by
+  obtain ⟨m,h,g,rfl,rfl⟩ := p
+  exact ⟨m,ThetaIntersection.matrixLattice h,ThetaIntersection.rowExchange g,
+    ThetaIntersection.weightedGram g hk scale,ThetaIntersection.preserves h hd⟩
+
+/-- Interpret full morphisms on geometric points using the two principal
+    polarizations. Every forward map, including a reverse map's adjoint,
+    has the geometric presentation above. Only positive similitudes
+    are required to be surjective. -/
+structure Restricts {dir : Fin 3} {M L P U : Type} (h : Covers dir M L P U) where
+  point : M → h.leftKer.geom.Z → h.rightKer.geom.Z
+  dual : M → h.rightKer.geom.Z → h.leftKer.geom.Z
+  form : P → h.leftKer.geom.Z → h.leftKer.geom.Z
+  eval : ∀ f z, form (h.pullTarget f) z = dual f (point f z)
+  principal : ∀ k z, form (h.scaleP k h.lambda) z = k • z
+  linear : ∀ f (k : Int) z, point f (k • z) = k • point f z
+  onto : ∀ f k, 0 < k → h.pullTarget f = h.scaleP k h.lambda →
+    ∀ y, ∃ x, point f x = y
+  direct : dir = 1 → ∀ f, Presented h.leftKer h.rightKer (point f) (dual f)
+  reverse : dir = 2 → ∀ f, Presented h.rightKer h.leftKer (dual f) (point f)
+
+/-- Extract the restriction from the very same competing map. In the
+    reverse direction, transport the full equation by surjectivity. -/
+theorem competing {dir : Fin 3} {M L P U : Type} {h : Covers dir M L P U}
+    (r : Restricts h) (hd : dir ≠ 0) (k : Int) (f : M)
+    (pos : 0 < k) (eq : h.pullTarget f = h.scaleP k h.lambda) :
+    ∃ m : Mat, Restriction m k := by
+  have scale : ∀ z, r.dual f (r.point f z) = k • z := by
+    intro z
+    rw [← r.eval,eq,r.principal]
+  have cases3 : dir = 1 ∨ dir = 2 := by omega
+  rcases cases3 with a | b
+  · exact fromPresentation hd pos (r.direct a f) scale
+  · have inv : -dir ≠ 0 := by rw [b]; decide
+    apply fromPresentation inv pos (r.reverse b f)
+    intro z
+    obtain ⟨x,rfl⟩ := r.onto f k pos eq z
+    rw [scale,r.linear]
 
 /-- For either direction, a map at the indicated multiplier and the
     lower bound for every competing positive multiplier. -/
@@ -109,7 +191,7 @@ theorem minimum {dir : Fin 3} {M L P U : Type}
   · obtain ⟨f,eq,_⟩ := polarizedDescent h hd
     exact ⟨f,eq⟩
   · intro k f pos scale
-    obtain ⟨m,hm⟩ := r k f pos scale
+    obtain ⟨m,hm⟩ := competing r hd k f pos scale
     exact restrictionBound hm pos
 
 /-- The restriction assumptions on the lower-bound side hold for the
@@ -129,7 +211,11 @@ theorem matrixMinimum :
 
 #print axioms expandGram
 #print axioms commonResidue
+#print axioms omittedIntersection
+#print axioms rejected23
 #print axioms restrictionBound
+#print axioms fromPresentation
+#print axioms competing
 #print axioms minimum
 #print axioms witnessRestriction
 #print axioms matrixMinimum

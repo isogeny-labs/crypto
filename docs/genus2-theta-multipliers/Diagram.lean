@@ -186,6 +186,85 @@ theorem vertical (desc : h.Invariants) (b c : h.D) (hx : h.theta (0,b,c) = 0) :
   have e := h.trivialPrym desc b hb (by grind)
   exact ⟨e,by rw [hc,e,AddCommGroup.neg_zero]⟩
 
+
+/-- The two deck translates, viewed as one map on the Prym product. -/
+def includeP (v : h.D × h.D) := h.theta (0,v)
+def projectP (z : h.Z) := (h.adjoint z).2
+
+theorem thetaOrigin (a : h.A) : h.theta (a,0,0) = h.i a := by
+  simp only [theta,mapZero h.jAdd,mapZero h.deckAdd,AddCommMonoid.add_zero]
+
+theorem includeInjective (desc : h.Invariants) : Function.Injective h.includeP := by
+  intro x y e
+  have t := h.inFiber (0,x) (0,y) e
+  simp only [difference,AddCommGroup.add_neg_cancel] at t
+  have hz := h.vertical desc _ _ t
+  exact Prod.ext (by grind) (by grind)
+
+theorem prymForm (u : h.D × h.D) :
+    h.projectP (h.includeP u) = (u.1+u.1-u.2,u.2+u.2-u.1) := by
+  obtain ⟨x,y⟩ := u
+  exact congrArg Prod.snd (h.polarization 0 x y)
+
+
+
+theorem thetaAdd (a a' : h.A) (b b' c c' : h.D) :
+    h.theta (a+a',b+b',c+c') = h.theta (a,b,c) + h.theta (a',b',c') := by
+  simp only [theta,h.iAdd,h.jAdd,h.deckAdd]
+  grind
+
+theorem includeAdd (b b' c c' : h.D) :
+    h.includeP (b+b',c+c') = h.includeP (b,c) + h.includeP (b',c') := by
+  have e := h.thetaAdd 0 0 b b' c c'
+  rw [AddCommMonoid.add_zero] at e
+  exact e
+
+theorem thetaSplit (a : h.A) (b c : h.D) :
+    h.theta (a,b,c) = h.i a + h.includeP (b,c) := by
+  have e := h.thetaAdd a 0 0 b 0 c
+  rw [AddCommMonoid.add_zero,AddCommMonoid.zero_add,AddCommMonoid.zero_add,h.thetaOrigin] at e
+  exact e
+
+theorem thetaTriple (a : h.A) (b c : h.D) :
+    h.theta (a+a+a,b+b+b,c+c+c) = h.theta (a,b,c)+h.theta (a,b,c)+h.theta (a,b,c) := by
+  rw [h.thetaAdd,h.thetaAdd]
+
+def Onto (h : Diagram) : Prop := ∀ z, ∃ x, h.theta x = z
+
+/-- Multiplying a lifted point by three removes the ambiguity of the lift.
+    The two zero projections need not themselves have connected kernels. -/
+theorem tripleOrdinary (onto : h.Onto) (z : h.Z) (hz : h.projectP z = (0,0)) :
+    ∃ a, z+z+z = h.i a := by
+  obtain ⟨⟨a,b,c⟩,rfl⟩ := onto z
+  unfold projectP at hz
+  rw [h.polarization] at hz
+  simp only [Prod.mk.injEq] at hz
+  refine ⟨a+a+a,?_⟩
+  rw [← h.thetaTriple,show b+b+b=0 by grind,show c+c+c=0 by grind,h.thetaOrigin]
+
+theorem triplePrym (onto : h.Onto) (z : h.Z) (hz : h.u z = 0) :
+    ∃ v, z+z+z = h.includeP v := by
+  obtain ⟨⟨a,b,c⟩,rfl⟩ := onto z
+  have eq := congrArg Prod.fst (h.polarization a b c)
+  change h.u (h.theta (a,b,c)) = a+a+a at eq
+  refine ⟨(b+b+b,c+c+c),?_⟩
+  rw [← h.thetaTriple,← eq,hz]
+  rfl
+
+theorem projectScale (n : Nat) (z : h.Z) :
+    h.projectP ((n : Int) • z) =
+      ((n : Int) • (h.projectP z).1,(n : Int) • (h.projectP z).2) := by
+  induction n with
+  | zero =>
+    simp only [Int.natCast_zero,IntModule.zero_zsmul,projectP,adjoint,mapZero h.deckAdd,
+      mapZero h.vAdd]
+  | succ n ih =>
+    have add : ∀ x y : h.Z, h.projectP (x+y) =
+        ((h.projectP x).1+(h.projectP y).1,(h.projectP x).2+(h.projectP y).2) := by
+      intro x y
+      simp only [projectP,adjoint,h.deckAdd,h.vAdd]
+    simp only [Int.natCast_add,Int.natCast_one,IntModule.add_zsmul,IntModule.one_zsmul,add,ih]
+
 theorem ordinaryInjective (desc : h.Invariants) :
     Function.Injective (fun x : h.Kernel => x.val.1) := by
   intro x y e
@@ -296,6 +375,16 @@ theorem exactSize (t : h.Torsion) (dual : h.Duality)
 #print axioms killed
 #print axioms trivialPrym
 #print axioms vertical
+#print axioms thetaOrigin
+#print axioms includeInjective
+#print axioms prymForm
+#print axioms thetaAdd
+#print axioms includeAdd
+#print axioms thetaSplit
+#print axioms thetaTriple
+#print axioms tripleOrdinary
+#print axioms triplePrym
+#print axioms projectScale
 #print axioms ordinaryInjective
 #print axioms kernelPairs
 #print axioms exactSize

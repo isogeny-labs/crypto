@@ -66,10 +66,19 @@ abbrev Mat := Q × Q × Q × Q
 def addQ : Q → Q → Q
   | (a,b,c,d),(e,f,g,h) => (a+e,b+f,c+g,d+h)
 
-def mulQ : Q → Q → Q
+def mulAt (p : Int) : Q → Q → Q
   | (a,b,c,d),(e,f,g,h) =>
     (a*e-3*b*f-p*c*g-3*p*d*h, a*f+b*e+p*(c*h-d*g),
      a*g+c*e+3*(d*f-b*h), a*h+d*e+b*g-c*f)
+
+def mulQ := mulAt p
+
+def negQ : Q → Q
+  | (a,b,c,d) => (-a,-b,-c,-d)
+
+theorem negScalar (r : Int) (x : Q) : mulAt r (-1,0,0,0) x = negQ x := by
+  obtain ⟨a,b,c,d⟩ := x
+  simp [mulAt,negQ]
 
 def bar : Q → Q
   | (a,b,c,d) => (a,-b,-c,-d)
@@ -77,10 +86,12 @@ def bar : Q → Q
 def gal : Q → Q
   | (a,b,c,d) => (a,-b,c,-d)
 
-def mm : Mat → Mat → Mat
+def mmAt (p : Int) : Mat → Mat → Mat
   | (a,b,c,d),(e,f,g,h) =>
-    (addQ (mulQ a e) (mulQ b g),addQ (mulQ a f) (mulQ b h),
-     addQ (mulQ c e) (mulQ d g),addQ (mulQ c f) (mulQ d h))
+    (addQ (mulAt p a e) (mulAt p b g),addQ (mulAt p a f) (mulAt p b h),
+     addQ (mulAt p c e) (mulAt p d g),addQ (mulAt p c f) (mulAt p d h))
+
+def mm := mmAt p
 
 def star : Mat → Mat
   | (a,b,c,d) => (bar a,bar c,bar b,bar d)
@@ -133,7 +144,7 @@ def onLift : Q → Plane → Bool × Plane
 
 def onAnti : Mat → Plane → (Bool × Plane) × (Bool × Plane)
   | (a,b,c,d),z =>
-    let neg := mulQ (-1,0,0,0)
+    let neg := negQ
     (onLift (addQ a (neg b)) z, onLift (addQ c (neg d)) z)
 
 theorem prymAction :
@@ -274,6 +285,7 @@ theorem pulledBack :
 #print axioms characteristic
 #print axioms factors
 #print axioms fieldData
+#print axioms negScalar
 #print axioms pryms
 #print axioms weights
 #print axioms prymAction
