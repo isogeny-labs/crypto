@@ -265,27 +265,43 @@ theorem thetaTriple (a : h.A) (b c : h.D) :
     h.theta (a+a+a,b+b+b,c+c+c) = h.theta (a,b,c)+h.theta (a,b,c)+h.theta (a,b,c) := by
   rw [h.thetaAdd,h.thetaAdd]
 
-def Onto (h : Diagram) : Prop := ∀ z, ∃ x, h.theta x = z
+/-- The trace for the degree-two reflection quotient. -/
+def ReflectionTrace (h : Diagram) : Prop := ∀ z, h.j (h.v z) = z + h.refl z
 
-/-- Multiplying a lifted point by three removes the ambiguity of the lift.
-    The two zero projections need not themselves have connected kernels. -/
-theorem tripleOrdinary (onto : h.Onto) (z : h.Z) (hz : h.projectP z = (0,0)) :
+/-- Compose the adjoint with the identity on the ordinary component
+    and the adjugate of the matrix B on the Prym pair. -/
+def back (z : h.Z) : h.Product :=
+  let (a,b,c) := h.adjoint z
+  (a,b+b+c,b+c+c)
+
+theorem backTheta (a : h.A) (b c : h.D) :
+    h.back (h.theta (a,b,c)) = (a+a+a,b+b+b,c+c+c) := by
+  rw [back,h.polarization]
+  exact Prod.ext rfl (Prod.ext (by grind) (by grind))
+
+theorem thetaBack (tr : h.ReflectionTrace) (z : h.Z) :
+    h.theta (h.back z) = z+z+z := by
+  unfold ReflectionTrace at tr
+  have neg := h.traceDeck (h.refl z)
+  rw [h.negU,mapNeg h.iAdd,h.traceDeck] at neg
+  simp only [back,adjoint,theta,h.jAdd,h.traceDeck,tr,h.deckAdd,h.dihedral,h.cycle]
+  grind
+
+theorem liftTriple (tr : h.ReflectionTrace) (z : h.Z) : ∃ x, h.theta x = z+z+z :=
+  ⟨_,h.thetaBack tr z⟩
+
+theorem tripleOrdinary (tr : h.ReflectionTrace) (z : h.Z) (hz : h.projectP z = (0,0)) :
     ∃ a, z+z+z = h.i a := by
-  obtain ⟨⟨a,b,c⟩,rfl⟩ := onto z
-  unfold projectP at hz
-  rw [h.polarization] at hz
-  simp only [Prod.mk.injEq] at hz
-  refine ⟨a+a+a,?_⟩
-  rw [← h.thetaTriple,show b+b+b=0 by grind,show c+c+c=0 by grind,h.thetaOrigin]
+  simp only [projectP,adjoint,Prod.mk.injEq] at hz
+  refine ⟨h.u z,?_⟩
+  rw [← h.thetaBack tr]
+  simp only [back,adjoint,hz.1,hz.2,AddCommMonoid.add_zero,h.thetaOrigin]
 
-theorem triplePrym (onto : h.Onto) (z : h.Z) (hz : h.u z = 0) :
+theorem triplePrym (tr : h.ReflectionTrace) (z : h.Z) (hz : h.u z = 0) :
     ∃ v, z+z+z = h.includeP v := by
-  obtain ⟨⟨a,b,c⟩,rfl⟩ := onto z
-  have eq := congrArg Prod.fst (h.polarization a b c)
-  change h.u (h.theta (a,b,c)) = a+a+a at eq
-  refine ⟨(b+b+b,c+c+c),?_⟩
-  rw [← h.thetaTriple,← eq,hz]
-  rfl
+  refine ⟨(h.back z).2,?_⟩
+  rw [← h.thetaBack tr]
+  simp only [back,adjoint,hz,includeP]
 
 theorem projectScale (n : Nat) (z : h.Z) :
     h.projectP ((n : Int) • z) =
@@ -426,6 +442,9 @@ theorem exactSize (t : h.Torsion) (dual : h.Duality)
 #print axioms includeAdd
 #print axioms thetaSplit
 #print axioms thetaTriple
+#print axioms backTheta
+#print axioms thetaBack
+#print axioms liftTriple
 #print axioms tripleOrdinary
 #print axioms triplePrym
 #print axioms projectScale

@@ -531,11 +531,21 @@ fn cover_diagram() {
     // Input (k,i,j,l,b,c) with b,c plane vectors. The ordinary pullback
     // repeats (k,i) and sends (j,l) to (3j,l). The Prym columns are the
     // two cyclic translates of (0,z,-z).
-    fn theta([k, i, j, l, x, y, u, v]: Point) -> Point {
-        reduce([k - x + u, i - y + v, k - u, i - v, k + x, i + y, 3 * j, l])
+    fn theta_z([k, i, j, l, x, y, u, v]: Point) -> Point {
+        [k - x + u, i - y + v, k - u, i - v, k + x, i + y, 3 * j, l]
     }
-    fn adjoint([a, b, c, d, f, g, h, t]: Point) -> Point {
-        reduce([a + c + f, b + d + g, h, 3 * t, f - a, g - b, a - c, b - d])
+    fn adjoint_z([a, b, c, d, f, g, h, t]: Point) -> Point {
+        [a + c + f, b + d + g, h, 3 * t, f - a, g - b, a - c, b - d]
+    }
+    fn back_z(z: Point) -> Point {
+        let [k, i, j, l, x, y, u, v] = adjoint_z(z);
+        [k, i, j, l, 2 * x + u, 2 * y + v, x + 2 * u, y + 2 * v]
+    }
+    fn theta(p: Point) -> Point {
+        reduce(theta_z(p))
+    }
+    fn adjoint(p: Point) -> Point {
+        reduce(adjoint_z(p))
     }
     fn product_frob([k, i, j, l, x, y, u, v]: Point, e: i64) -> Point {
         let [x, y, u, v] = if e == 1 { [u, v, x, y] } else { [x, y, u, v] };
@@ -560,6 +570,31 @@ fn cover_diagram() {
     fn diff(x: Point, y: Point) -> Point {
         reduce(std::array::from_fn(|i| x[i] - y[i]))
     }
+    // Check both composite matrices on the integral basis, then reduce
+    // intermediate results modulo nine on every two-coordinate input.
+    let red9 = |z: Point| z.map(|x| x.rem_euclid(9));
+    let mut witness = false;
+    for i in 0..8 {
+        let mut p = [0; 8];
+        p[i] = 1;
+        let triple = p.map(|x| 3 * x);
+        assert_eq!(back_z(theta_z(p)), triple);
+        assert_eq!(theta_z(back_z(p)), triple);
+        witness |= theta_z(adjoint_z(p)) != triple;
+        for j in i + 1..8 {
+            for a in 0..9 {
+                for b in 0..9 {
+                    let mut z = [0; 8];
+                    z[i] = a;
+                    z[j] = b;
+                    let t = red9(z.map(|x| 3 * x));
+                    assert_eq!(red9(back_z(red9(theta_z(z)))), t);
+                    assert_eq!(red9(theta_z(red9(back_z(z)))), t);
+                }
+            }
+        }
+    }
+    assert!(witness);
     for e in [-1, 1] {
         let mut image_w = BTreeSet::new();
         let mut drift = BTreeSet::new();
@@ -602,6 +637,7 @@ fn cover_diagram() {
                 anti.insert(theta(p));
             }
             let image = theta(p);
+            assert_eq!(reduce(back_z(jac_frob(p, e))), product_frob(back_z(p), e));
             assert_eq!(theta(product_frob(p, e)), jac_frob(image, e));
             assert_eq!(adjoint(jac_frob(p, e)), product_frob(adjoint(p), e));
             let gram = adjoint(image);

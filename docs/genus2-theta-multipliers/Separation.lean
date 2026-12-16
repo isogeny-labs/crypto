@@ -100,7 +100,7 @@ structure Separated (s : DeckData d K) (t : DeckData e H) where
   rational : ∀ z, t.ar.F (map z) = map (s.ar.F z)
   src : Factors s
   dst : Factors t
-  onto : t.geom.Onto
+  reflection : t.geom.ReflectionTrace
   thirdA : ∀ x : s.geom.A, ∃ a, x = a+a+a
   thirdD : ∀ x : s.geom.D, ∃ b, x = b+b+b
   faOnto : ∀ x, ∃ a, s.ar.FA a = x
@@ -125,12 +125,23 @@ theorem pairOnto (v : s.geom.D × s.geom.D) : ∃ u, s.ar.piPair u = v := by
   obtain ⟨y,hy⟩ := b.piOnto v.2
   exact ⟨(x,y),Prod.ext hx hy⟩
 
+/-- Only the images of product points need lifts. Take a third in each
+    source factor, then use the explicit target trace formula. -/
+theorem productLift (a : s.geom.A) (x y : s.geom.D) :
+    ∃ w, t.geom.theta w = b.map (s.geom.theta (a,x,y)) := by
+  obtain ⟨u,rfl⟩ := b.thirdA a
+  obtain ⟨v,rfl⟩ := b.thirdD x
+  obtain ⟨w,rfl⟩ := b.thirdD y
+  rw [s.geom.thetaTriple,b.add,b.add]
+  exact t.geom.liftTriple b.reflection _
+
 theorem ordinaryImage (x : s.geom.A) : ∃ y, b.map (s.geom.i x) = t.geom.i y := by
   obtain ⟨u,rfl⟩ := b.faOnto x
   obtain ⟨v,rfl⟩ := b.faOnto u
   obtain ⟨a,rfl⟩ := b.thirdA v
   rw [← b.src.ordinary,b.naturalOrd]
-  obtain ⟨⟨w,y,z⟩,eq⟩ := b.onto (b.map (s.geom.i a))
+  obtain ⟨⟨w,y,z⟩,eq⟩ := b.productLift a 0 0
+  rw [s.geom.thetaOrigin] at eq
   rw [← eq,b.dst.onProduct]
   exact ⟨_,rfl⟩
 
@@ -142,7 +153,8 @@ theorem prymImage (v : s.geom.D × s.geom.D) :
   obtain ⟨c,rfl⟩ := b.thirdD y
   simp only [Arithmetic.piPair]
   rw [← b.src.prym,b.naturalPrym]
-  obtain ⟨⟨w,y,z⟩,eq⟩ := b.onto (b.map (s.geom.includeP (a,c)))
+  obtain ⟨⟨w,y,z⟩,eq⟩ := b.productLift 0 a c
+  change t.geom.theta (w,y,z) = b.map (s.geom.includeP (a,c)) at eq
   rw [← eq,b.dst.complement]
   exact ⟨_,rfl⟩
 
@@ -159,6 +171,7 @@ end Separated
 #print axioms Separated.naturalOrd
 #print axioms Separated.naturalPrym
 #print axioms Separated.pairOnto
+#print axioms Separated.productLift
 #print axioms Separated.ordinaryImage
 #print axioms Separated.prymImage
 
