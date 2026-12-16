@@ -1,0 +1,6 @@
+n=4 m=1 samples=51840 misses=51840 sum_X=51840 sum_X2=155520 self=51840 flags=25920 omit_self_fail=17010 eigen_only_fail=0
+n=4 m=2 samples=51840 misses=38880 sum_X=51840 sum_X2=155520 self=0 flags=25920 omit_self_fail=0 eigen_only_fail=8640
+n=6 m=1 samples=512 misses=320 sum_X=27058 sum_X2=32633852 self=22902 flags=1307992 omit_self_fail=192 eigen_only_fail=55
+n=6 m=2 samples=512 misses=128 sum_X=8302 sum_X2=259036 self=0 flags=23734 omit_self_fail=0 eigen_only_fail=8
+n=6 m=3 samples=512 misses=128 sum_X=8222 sum_X2=251996 self=0 flags=23054 omit_self_fail=0 eigen_only_fail=8
+n=6 m=4 samples=512 misses=320 sum_X=27158 sum_X2=32656252 self=23052 flags=1308562 omit_self_fail=192 eigen_only_fail=55
