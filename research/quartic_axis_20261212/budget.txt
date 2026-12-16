@@ -1,0 +1,5 @@
+v=20600/10000 principal slack in ppm: tail 3000, mixing 6000
+v=20618/10000 principal slack in ppm: tail 100, mixing 140
+delta bound 327883509/1000000000 near eight, transition and short margins > 377, 53, 40 ppm
+delta bound 327883510/1000000000 near eight, transition and short margins > 377, 53, 40 ppm
+0.14529294 < b < 0.14529295; both lists and controls pass
