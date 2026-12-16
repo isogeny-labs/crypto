@@ -1,0 +1,43 @@
+\page{06}
+\head{6. Force a fixed dense prefix}
+Use $H,d,U,X,Y$ of §5. Set $m_0=\lfloor pA/2\rfloor$.
+On each side of $s$ the valid two-color interval has at least
+$\lfloor d/2\rfloor$ first-color edges. At depth $m_0$ on
+the independent first tape the expected missing count on each
+side is at least
+\[
+ \lfloor d/2\rfloor (1-1/p)^{m_0}
+    =\Omega(\sqrt L/A)\longrightarrow\infty .
+\]
+The variance is at most the mean by §3. Thus except with probability
+$o(1)$ both sides have a gap. On $pX\le m_0$ these gaps persist
+in the actual observations and confine the component of $s$ to $U$
+even granting the entire second matching. If also $pY\le m_0$,
+§5 applies. Histories with fewer purchases cost $o(1)$ by §3.
+We obtain
+\[
+                    \Pp(\max(pX,pY)>m_0)=1-o(1). \tag{3}
+\]
+In particular some stream reaches $p$ draws with high probability.
+
+\head{Expose a local prefix before its suffix}
+For the compressed rules consider each of the first two tapes
+separately. Fix the three sums, all coins and the other receipt tapes.
+Reserve the remaining draws of the chosen tape as fresh randomness. Up to the cut at draw $p$ of this tape, every
+potential local word is uniform before selection. Some words
+never reach the cut. For a small state test, upper bound the
+number of qualifying words that do reach it and divide by $p^p$.
+Then average and add both bounds. The selected stream need
+never be uniform.
+
+For example, a policy can end a stream at the first hit of a
+designated product. Conditioned on stopping at $p$ that product
+is present with certainty. On a fixed prefix of length $p$
+its probability of absence tends to $e^{-1}$.
+
+\head{Cuts and coins}
+At fixed parameters the finite budget permits only finitely many
+histories of receipt choices. For exact randomized audit rules
+one may fix tapes outside the union of null exceptional sets over
+histories and queries. Every continuation uses the recorded coin
+positions. No conditioning on an eventual peak is needed.

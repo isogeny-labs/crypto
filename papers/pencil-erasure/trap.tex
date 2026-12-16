@@ -1,0 +1,50 @@
+\page{05}
+\head{5. A small component is dangerous}
+Let $H=10A$ and $d=\lfloor L/(1000A)\rfloor$. Let $X,Y$ be the
+first two draw counts divided by $p$, zero for unused blocks.
+Call errors negligible if they are $o(A^{-m})$ for every fixed
+$m>0$. By §3 stopping before three purchases is negligible.
+No fourth purchase is allowed.
+
+Except with probability $O(d/p)$ the first sums differ and the
+path interval $U$ of radius $d$ at $s$ has both sides and excludes
+$t$. Fix such sums. Extend both tapes to $\lceil pH\rceil$.
+Count the third sums $c$ for which $t\notin c-U$ and no edge
+of either extended stream touches $c-U$. Each stream need only
+avoid at most $|U|$ constants. The count $Z$ has
+\[
+ \E Z\ge(p-|U|)(1-|U|/p)^{2\lceil pH\rceil}
+ \ge p q^{-1/4}
+\]
+eventually, since $|U|\le2d+1$ and the negative logarithm of the
+power is at most $(0.04+o(1))L$.
+
+For any one translate only $O(d^2)$ others can share a forbidden
+constant. For $x,y\in U$ the labels $c-x,c'-y$ must agree or
+sum to one of the first two coefficients, determining $c'$.
+Disjoint forbidden sets have nonpositive covariance by
+$1-u-v\le(1-u)(1-v)$ for the forbidden fractions on each tape.
+Thus $\mathrm{Var}(Z)=O(pd^2)$. Except with negligible probability
+at least $p q^{-1/2}$ choices qualify, since
+$d^2\sqrt q/p$ is negligible.
+
+\head{The obstruction at the actual stopping times}
+Let $S_0$ be the component of $s$ immediately before the third
+purchase. Suppose $X,Y\le H$ and $S_0\subseteq U$. For every
+qualifying $c$, even granting the entire third matching leaves
+$S_0\cup(c-S_0)$ closed and excludes $t$. Old edges cannot leave
+$S_0$ and none touches $c-S_0$. The new involution preserves the
+union. Failure is unavoidable.
+
+The count on the extended tapes and the decision to buy a third
+pencil are independent of the unseen $c$. They need not be
+independent of one another. Combining their intersection with the
+failure allowance yields
+\[
+ \Pp(I\ge3,\ X,Y\le H,\ S_0\subseteq U,\ U\text{ valid})
+ \le \eta\sqrt q+\text{negligible error}. \tag{2}
+\]
+Every use of this estimate keeps short and long histories. In
+particular a long second block is paid for separately even if it
+prevents the obstruction. This step is why replacing the two
+random lengths by their means would lose information.

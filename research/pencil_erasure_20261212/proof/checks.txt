@@ -1,0 +1,11 @@
+PASS                     14 thm   0 trusted  research/pencil_erasure_20261212/proof/Erasure.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Erasure.extension' depends on axioms: [propext, Quot.sound]
+'Erasure.test' depends on axioms: [propext, Quot.sound]
+'Erasure.agreement' depends on axioms: [propext, Quot.sound]
+'Erasure.resolve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erasure.splitCount' depends on axioms: [propext, Quot.sound]
+'Erasure.denseCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Erasure with --fresh
+leanchecker --fresh -v Erasure exited 0
+41f4f82d5d8ae28929dd58e2e58e5c01161cbec7f3fe49a24606793e3bfbd94f  Erasure.lean

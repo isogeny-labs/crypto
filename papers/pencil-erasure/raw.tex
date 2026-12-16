@@ -1,0 +1,42 @@
+\page{04}
+\head{4. Lossless replay only on submission}
+Let $D$ denote actual success. Fix all coins and installation
+values. Each ordered sequence of $m$ products has probability
+at most $p^{-m}$ of being the first $m$ draws, since even the
+next adaptive color gives a fresh uniform product. Every frozen
+lossless archive on a successful history of length at least $m$
+fixes this prefix. Give away the three lengths and purchase count
+if needed. They are polynomially bounded by §3. Hence
+\[
+ \Pp(D,\ N\ge m,\ M\le b)\le p^{O(1)} 2^{\lfloor b\rfloor+1}p^{-m}.
+\]
+Indeed all encoded states up to $b$ bits number less than
+$2^{\lfloor b\rfloor+1}$. This argument uses only the archive
+at the end. States on erased histories could all be the same.
+
+\head{A long successful population}
+Take $m=\lfloor pT/2\rfloor$. On the good coefficients of §3
+consider the event that $s$ remains untouched through $m$ draws,
+padding even a stopped history. Its conditional probability is
+$(1-1/p)^m$. A success there requires more than $m$ actual
+draws. Subtracting all failures gives
+\[
+ \Pp(D,\ N>m)\ge (1-O(1/p))(1-1/p)^m-\eta
+                       =\Omega(\sqrt\eta).
+\]
+This dominates the count at $b=m\log_2 p/2$, forcing a
+reachable peak of order at least $pL\log p$. The rare population
+alone would give a weaker mean estimate.
+
+\head{The typical scale}
+By §6, $N\ge\lfloor pA/2\rfloor$ with probability $1-o(1)$.
+Success has the same guarantee. Put this shorter cut in the
+count with the corresponding $b$. With probability $1-o(1)$
+the peak is at least a constant times $pA\log p$.
+
+For attainment write one ordered word per receipt with headers
+per installation. Double capacity when needed, copying and
+clearing at geometric sizes. This costs $O((1+N)\log p)$ bits
+even during moves and $O(1+N)$ work. The sampler and checker
+add $O(p)$ bits. Sections 25--34 give $N=O(pL)$ on every
+history and $\E N=O(pA)$.

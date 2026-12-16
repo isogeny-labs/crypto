@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/ed08cf17f15ae0f844c7a8e558ac46766c7422be/research/pencil_erasure_20261212/#1}{#2}}
+\title{How much must a verifier remember after erasure?}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries How much must a verifier remember after erasure?\par}
+\textit{Anonymous\hfill December 2026}
+
+A synthetic index-calculus collector needs one signed combination
+for a prescribed incidence difference. It may erase everything on
+abort. On submission its verifier judges just one complete list.
+Can this save memory compared with retaining evidence for every row?
+
+\head{1. Storage theorem}
+For odd prime $p$, prices $h,g\ge1$, fixed rationals $\beta>1$ and
+$0<C<6/2^{4/3}$, take natural logs and set
+\[
+ q=h/(gp)\to\infty,\quad q=o(\log p),\quad L=\log q,\quad A=\log L,
+ \quad\eta=q^{-\beta},\quad T=\beta L+\log 2,\quad\delta=\eta^{1/3}.
+\]
+Assume $g\delta/L\to\infty$. Require failure at most $\eta$ and
+work at most $3h+gp(T+C\delta)$ on every path. Under §2, with
+$U_w=1+\log(p/w)$, the optimal orders of combined peak bits are
+
+\begin{center}
+\begin{tabular}{lcc}
+\textbf{Requirement on submission} & \textbf{Expected peak} & \textbf{Reachable cap}\\
+\hline
+Full ordered replay & $pA\log p$ & $pL\log p$\\
+List with exact positions & $p\log p$ & $p\log p$\\
+List with blocks, $1\le w\le p$ & $pU_w$ & $pU_w$\\
+List acceptance alone & $p$ & $p$\\
+\end{tabular}
+\end{center}
+The expected column is also a lower bound with probability
+$1-o(1)$ up to constants. No mean cap is imposed. Universal row
+queries give the same orders as the corresponding list rules.
+
+One construction per rule meets both columns, with unconditional
+mean work at most $3h+gp(2A-1.5\log A+O(1))$. Submitted length
+has mean $O(\sqrt p)$, cap $O(\sqrt{p/(\eta\delta)})$ and
+tail $O(p/r^2)$ above $\sqrt p$.
+
+\head{Proof guide}
+Sections 4 and 7--10 handle erasure. Section 16 separates simple
+paths. We adapt §§3, 5--6, 11--15 and 17--34 from the
+\href{https://github.com/isogeny-labs/crypto/pull/8001}{archive study}
+and its cited collector proofs for a self-contained comparison.
+The new machine proof checks the finite argument in §§7 and 9.
+The whole result awaits independent review.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Erasure.lean}{Lean proof}\quad
+\src{proof/README.md}{Scope}\quad \src{proof/checks.txt}{Replay}
+\input{rules}
+\input{lower}
+\input{raw}
+\input{trap}
+\input{dense}
+\input{cover}
+\input{occupancy}
+\input{continuation}
+\input{universal}
+\input{epochs}
+\input{masks}
+\input{guard}
+\input{fallback}
+\input{scan}
+\input{audit}
+\input{affine}
+\input{thin}
+\input{deduction}
+\input{reference}
+\input{lift}
+\input{local}
+\input{animals}
+\input{region}
+\input{design}
+\input{dict}
+\input{policies}
+\input{exposure}
+\input{span}
+\input{risk}
+\input{truncate}
+\input{means}
+\input{ledger}
+\input{search}
+\end{document}

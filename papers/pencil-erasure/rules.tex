@@ -1,0 +1,46 @@
+\page{02}
+\head{2. Exact verification of one complete list}
+Fix distinct $s,t\in\F$. Pay $h$ per independent uniform installation
+$b$ without preview, selection or return. Pay $g$ per sequential
+$X^2-bX+u$ with fresh independent uniform $u$. Only distinct roots
+$i,j$ give a row $e_i-e_j$ in representative order. Possible pairs
+form the matching $i\mapsto b-i$ without the fixed point. Each of
+its $(p-1)/2$ usable products $ij$ has probability $1/p$ per draw.
+
+Allow arbitrary prefix decisions, private coins and early exits.
+An isolated trusted recorder sees each installation and receipt
+once. It cannot reread inputs or communicate with the sampler.
+Terminal abort counts as failure and permits complete erasure.
+Otherwise freeze the archive before the single irrevocable
+submission. The recorder never sees the list. No prefix audits.
+Invalid submissions fail.
+
+\head{One scan, universal correctness}
+Let $P$ be the public sampler term limit. The independent verifier
+must be correct for \emph{any one} proposed list up to $P+2$
+on that same archive, using just public data and its own coins
+besides the record and list. Accept exactly when every term occurred
+and its signed combination over $\F$ gives $e_s-e_t$. Terms carry a
+row and coefficient. Repeated uses need no fresh receipt. Even
+a cancelling or zero term needs a row. No other query is allowed.
+Charge a single sequential scan after commitment, including
+the complete proposed list. The constructed policy uses $P=P_*$
+of §20. The lower bound allows arbitrary finite public $P$.
+
+Test bare acceptance and acceptance with witnesses. On acceptance
+supply each term's installation and any occupied local block
+of integer width $1\le w\le p$ fixed beforehand. Draw $i$ from
+zero is in block $\lfloor i/w\rfloor$. Compare stronger controls
+on submission only, allowing unrestricted edge questions with
+absence or a witness, or exact ordered replay of all inputs.
+
+\head{Complete price}
+Count peak bits $M$ including sampler, recorder, timing, channels,
+private states, archive, layouts, temporary copies, entire list,
+verifier and output. Allow arbitrary encodings. Charge all operations
+including erasure and failures by §33. Let $I,N,W$ denote purchases,
+draws and unconditional mean work. Let $Z$ count all submitted
+terms including failures, zero before submission. Let $S$ count
+nonzero net support on success, zero otherwise. A path telescopes.
+A component indicator excludes disconnected pairs even using
+just this support, and $S\le Z$.
