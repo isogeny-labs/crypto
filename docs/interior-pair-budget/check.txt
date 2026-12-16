@@ -1,0 +1,3 @@
+24 directed matchings, 21 pairs, 162 ordered independent classes, 345 degree tests
+27592 exact pair boxes passed
+43966 independent Fraction boxes passed
