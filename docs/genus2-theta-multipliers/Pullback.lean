@@ -17,6 +17,8 @@ structure Polarization (b : Ambient l t) where
   undo : Function.LeftInverse back b.ident
   frobenius : ell.law.rel .A .A l.ar.FA (fun x => b.ord.ops.S x - l.ar.FA x)
   generator : ∃ f, ell.law.rel .A .A b.ord.lam f
+  equivA : ∀ x, t.ar.FA (b.ident x) = b.ident (l.ar.FA x)
+  equivD : ∀ x, t.ar.pi (b.rows.align.ident x) = b.rows.align.ident (l.ar.pi x)
   piOnto : ∀ x, ∃ y, l.ar.pi y = x
   reflection : l.geom.ReflectionTrace
   thirds : ∀ x : l.geom.Z, ∃ y, x = y+y+y
@@ -84,13 +86,13 @@ end Polarization
 namespace Ambient
 variable (b : Ambient l t)
 
-abbrev alg := b.rows.align.rot.action b.ord.ops b.rows.third
-def dst (v : Points l) : Points t := (b.rows.align.ident v.1,b.rows.align.ident v.2)
+noncomputable abbrev alg := b.rows.align.rot.action b.ord.ops b.rows.third
+noncomputable def dst (v : Points l) : Points t := (b.rows.align.ident v.1,b.rows.align.ident v.2)
 
 def chart (x : l.geom.A) (v : Points l) :=
   l.geom.theta (b.ord.ops.S x, (6:Int) • v.1, (6:Int) • v.2)
 
-def imageAt (s : Fin 3) (x : l.geom.A) (v : Points l) :=
+noncomputable def imageAt (s : Fin 3) (x : l.geom.A) (v : Points l) :=
   t.geom.theta (b.ident (b.T s x),b.dst (b.alg.act (block d) v))
 
 theorem blockAt (v : Points l) :
@@ -105,12 +107,6 @@ theorem chartSplit (x : l.geom.A) (v : Points l) :
   rw [chart,l.geom.thetaSplit,AddCommMonoid.add_assoc,← l.geom.includeAdd,
     AddCommMonoid.add_zero,AddCommMonoid.zero_add]
 
-include b in
-theorem six (v : l.geom.D) : ∃ w, (6:Int) • w = v := by
-  obtain ⟨y,hy⟩ := b.rows.third v
-  obtain ⟨z,hz⟩ := l.geom.halvesD y
-  exact ⟨z,by rw [hy,hz]; grind⟩
-
 end Ambient
 
 namespace Polarization
@@ -121,8 +117,8 @@ theorem onto (z : l.geom.Z) : ∃ x v, b.chart x v = z := by
   obtain ⟨y,hy⟩ := a.thirds z
   obtain ⟨⟨u,v,w⟩,he⟩ := l.geom.liftTriple a.reflection y
   obtain ⟨x,hx⟩ := b.ord.thirds u
-  obtain ⟨j,hj⟩ := b.six v
-  obtain ⟨k,hk⟩ := b.six w
+  obtain ⟨j,hj⟩ := sixthRoot (s:=l) b.rows.third v
+  obtain ⟨k,hk⟩ := sixthRoot (s:=l) b.rows.third w
   refine ⟨b.ord.ops.S x,(j,k),?_⟩
   rw [Ambient.chart,b.ord.ops.square,hx,hj,hk,he,hy]
 
@@ -241,7 +237,6 @@ end Polarization
 #print axioms Polarization.signed
 #print axioms Ambient.blockAt
 #print axioms Ambient.chartSplit
-#print axioms Ambient.six
 #print axioms Polarization.onto
 #print axioms Along.prym
 #print axioms Along.ordinary

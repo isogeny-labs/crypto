@@ -1109,3 +1109,85 @@ fn adjoint_forms() {
         }
     }
 }
+
+// On the synthetic level-54 Eisenstein module, [6] has 36 preimages
+// per point of level nine. Compute each candidate on every preimage.
+#[test]
+fn sixfold_descent() {
+    type Pt = [i64; 2];
+    let forward = [
+        [[-6, 0, -6, 0], [3, 57247, 3, 1]],
+        [[-6, 0, -6, 0], [3, -57247, 3, -1]],
+    ];
+    let reverse = adj(forward, FIELD);
+    assert_eq!((25 * 25 + FIELD) % 54, 0);
+    let pi = |[a, b]: Pt| [-25 * (a - b), 25 * b];
+    let tau = |[a, b]: Pt| [a - 2 * b, 2 * a - b];
+    let pi9 = |x| pi(x).map(|i| i.rem_euclid(9));
+    let raw = |[a, b, c, d]: Vec4, x: Pt| -> Pt {
+        std::array::from_fn(|i| {
+            (a * x[i] + b * tau(x)[i] + c * pi(x)[i] + d * tau(pi(x))[i]).rem_euclid(54)
+        })
+    };
+    let index = |[a, b]: Pt| (a.rem_euclid(9) + 9 * b.rem_euclid(9)) as usize;
+    let ninth: Vec<_> = (0..81).map(|k| [k % 9, k / 9]).collect();
+    let chart3 = |[i, j]: Pt| [(3 * (i + j)) % 9, (6 * i) % 9];
+    let add9 = |x: Pt, y: Pt| std::array::from_fn(|i| (x[i] + y[i]).rem_euclid(9));
+    for (m, split) in [(forward, true), (reverse, false)] {
+        let entries = m.map(|row| {
+            row.map(|q| {
+                let mut table = [[0, 0]; 81];
+                let mut count = [0; 81];
+                for k in 0..54 * 54 {
+                    let x = [k % 54, k / 54];
+                    let v = raw(q, x).map(|i| {
+                        assert_eq!(i % 6, 0);
+                        i / 6
+                    });
+                    let slot = index(x);
+                    if count[slot] != 0 {
+                        assert_eq!(v, table[slot]);
+                    }
+                    table[slot] = v;
+                    count[slot] += 1;
+                }
+                assert_eq!(count, [36; 81]);
+                // Adding the identity breaks constancy already over zero.
+                assert_ne!(raw(add(q, [1, 0, 0, 0]), [9, 0]), [0, 0]);
+                for i in 0..3 {
+                    for j in 0..3 {
+                        assert_eq!(table[index(chart3([i, j]))], chart3(act(q, [i, j], 7)));
+                    }
+                }
+                for &x in &ninth {
+                    for &y in &ninth {
+                        assert_eq!(
+                            table[index(add9(x, y))],
+                            add9(table[index(x)], table[index(y)])
+                        );
+                    }
+                }
+                table
+            })
+        });
+        let map = |[x, y]: [Pt; 2]| entries.map(|[a, b]| add9(a[index(x)], b[index(y)]));
+        let exchange = |[x, y]: [Pt; 2]| [y, x];
+        let mut rejected = 0;
+        for &x in &ninth {
+            for &y in &ninth {
+                let v = [x, y];
+                let out = map(v).map(pi9);
+                let input = v.map(pi9);
+                if split {
+                    assert_eq!(exchange(out), map(input));
+                } else {
+                    assert_eq!(out, map(exchange(input)));
+                }
+                if out != map(input) {
+                    rejected += 1;
+                }
+            }
+        }
+        assert!(rejected > 0);
+    }
+}

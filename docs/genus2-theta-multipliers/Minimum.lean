@@ -150,7 +150,7 @@ theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
     polarizations. Every forward map, including a reverse map's adjoint,
     has the geometric presentation above. Only positive similitudes
     are required to be surjective. -/
-structure Restricts {dir : Fin 3} {M L P : Type} (h : Covers dir M L P) where
+structure Restricts {dir : Fin 3} {M P : Type} (h : Covers dir M P) where
   onto : ∀ f k, 0 < k → h.pullTarget f = h.scaleP k h.lambda →
     ∀ y, ∃ x, h.point f x = y
   direct : dir = 1 → ∀ f, Presented h.leftKer h.rightKer (h.point f) (h.dual f)
@@ -158,7 +158,7 @@ structure Restricts {dir : Fin 3} {M L P : Type} (h : Covers dir M L P) where
 
 /-- Extract the restriction from the very same competing map. In the
     reverse direction, transport the full equation by surjectivity. -/
-theorem competing {dir : Fin 3} {M L P : Type} {h : Covers dir M L P}
+theorem competing {dir : Fin 3} {M P : Type} {h : Covers dir M P}
     (r : Restricts h) (hd : dir ≠ 0) (k : Int) (f : M)
     (pos : 0 < k) (eq : h.pullTarget f = h.scaleP k h.lambda) :
     ∃ m : Mat, Restriction m k := by
@@ -175,8 +175,8 @@ theorem competing {dir : Fin 3} {M L P : Type} {h : Covers dir M L P}
 
 /-- For either direction, a map at the indicated multiplier and the
     lower bound for every competing positive multiplier. -/
-theorem minimum {dir : Fin 3} {M L P : Type}
-    (h : Covers dir M L P) (hd : dir ≠ 0) (r : Restricts h) :
+theorem minimum {dir : Fin 3} {M P : Type}
+    (h : Covers dir M P) (hd : dir ≠ 0) (r : Restricts h) :
     (∃ f : M, h.pullTarget f = h.scaleP 1638609504 h.lambda) ∧
     ∀ (k : Int) (f : M), 0 < k → h.pullTarget f = h.scaleP k h.lambda →
       1638609504 ≤ k := by

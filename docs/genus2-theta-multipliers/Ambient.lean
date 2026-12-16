@@ -1,4 +1,4 @@
-import Intersection
+import Sixth
 import Ordinary
 
 namespace ThetaWitness
@@ -48,12 +48,31 @@ structure Ambient (l : DeckData d K) (t : DeckData (-d) H) where
   ident : l.geom.A → t.geom.A
   add : ∀ x y, ident (x+y) = ident x + ident y
   basis : ∀ v, ident (l.ar.read v) = t.ar.read (v.2,v.1)
-  rows : PrymBlock l t
+  alignment : Alignment l t
+  third : ∀ x : l.geom.D, ∃ y, x = y+y+y
 
 namespace Ambient
 variable (b : Ambient l t)
 
-def move (s : Fin 3) (x : l.geom.Product) : t.geom.Product :=
+theorem blockEntries (d : Fin 3) :
+    entryOK (block d).1 ∧ entryOK (block d).2.1 ∧
+    entryOK (block d).2.2.1 ∧ entryOK (block d).2.2.2 := by
+  revert d; decide
+
+noncomputable def rows : PrymBlock l t := by
+  have h := blockEntries d
+  have a := b.alignment.divide b.ord.ops b.third h.1
+  have c := b.alignment.divide b.ord.ops b.third h.2.1
+  have e := b.alignment.divide b.ord.ops b.third h.2.2.1
+  have f := b.alignment.divide b.ord.ops b.third h.2.2.2
+  exact ⟨b.alignment,b.third,Classical.choose a,Classical.choose c,
+    Classical.choose e,Classical.choose f,
+    (Classical.choose_spec a).1,(Classical.choose_spec c).1,
+    (Classical.choose_spec e).1,(Classical.choose_spec f).1,
+    (Classical.choose_spec a).2,(Classical.choose_spec c).2,
+    (Classical.choose_spec e).2,(Classical.choose_spec f).2⟩
+
+noncomputable def move (s : Fin 3) (x : l.geom.Product) : t.geom.Product :=
   (b.ident (b.ord.evaluate (numerator d s) x.1),b.rows.apply x.2)
 
 theorem transfer (hd : d ≠ 0) (s : Fin 3) (w : Lift) (z : Plane) :
@@ -76,6 +95,8 @@ end Ambient
 
 
 #print axioms PrymBlock.anti
+#print axioms Ambient.blockEntries
+#print axioms Ambient.rows
 #print axioms Ambient.transfer
 #print axioms Ambient.vanish
 
