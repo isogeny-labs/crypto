@@ -590,6 +590,27 @@ fn cover_diagram() {
         let [k, i, j, l, x, y, u, v] = adjoint_z(z);
         [k, i, j, l, 2 * x + u, 2 * y + v, x + 2 * u, y + 2 * v]
     }
+    // The ordinary coordinate order is (k,i,j,l). S sends i to j
+    // and l to k. Its square is three on the integral lattice.
+    fn chart_z([k, i, j, l, x, y, u, v]: Point) -> Point {
+        theta_z([l, 3 * j, i, 3 * k, 6 * x, 6 * y, 6 * u, 6 * v])
+    }
+    fn return_z(z: Point) -> Point {
+        let [k, i, j, l, x, y, u, v] = back_z(z);
+        [2 * l, 6 * j, 2 * i, 6 * k, x, y, u, v]
+    }
+    let mut exact = false;
+    for i in 0..8 {
+        let axis = std::array::from_fn(|j| i64::from(i == j));
+        let multiple = axis.map(|x| 18 * x);
+        let lift = return_z(axis);
+        assert_eq!(chart_z(lift), multiple);
+        assert_eq!(return_z(chart_z(axis)), multiple);
+        let zero = |z: Point| z.iter().all(|x| x.rem_euclid(18) == 0);
+        assert!(zero(chart_z(lift)));
+        exact |= (1..18).all(|n| !zero(lift.map(|x| n * x)));
+    }
+    assert!(exact);
     fn theta(p: Point) -> Point {
         reduce(theta_z(p))
     }
@@ -1190,4 +1211,47 @@ fn sixfold_descent() {
         }
         assert!(rejected > 0);
     }
+}
+
+// Local section tests over F_5[r]/(r²-2). The two geometric points
+// r and -r of the fiber are interchanged by fifth-power Frobenius.
+#[test]
+fn section_descent() {
+    type K = [i64; 2];
+    let red = |x: K| x.map(|i| i.rem_euclid(5));
+    let add = |[a, b]: K, [c, d]: K| red([a + c, b + d]);
+    let mul = |[a, b]: K, [c, d]: K| red([a * c + 2 * b * d, a * d + b * c]);
+    let frob = |x| {
+        let y = mul(x, x);
+        mul(mul(y, y), x)
+    };
+    let all: Vec<K> = (0..25).map(|x| [x % 5, x / 5]).collect();
+    let r = [0, 1];
+    let roots = [r, frob(r)];
+    assert_ne!(roots[0], roots[1]);
+    assert!(roots.iter().all(|&x| mul(x, x) == [2, 0]));
+    let mut pairs = BTreeSet::new();
+    let mut singular = BTreeSet::new();
+    let (mut constant, mut fixed) = (0, 0);
+    for &a in &all {
+        for &b in &all {
+            let eval = |x| add(a, mul(b, x));
+            let values = roots.map(eval);
+            assert!(pairs.insert(values));
+            assert_eq!(values[0] == values[1], b == [0, 0]);
+            if values[0] == values[1] {
+                assert_eq!(values[0], a);
+                constant += 1;
+            }
+            let descends = roots.iter().all(|&x| frob(eval(x)) == eval(frob(x)));
+            assert_eq!(descends, a[1] == 0 && b[1] == 0);
+            fixed += usize::from(descends);
+            // Over a repeated root, point evaluations lose the linear coefficient.
+            singular.insert([[0, 0], [0, 0]].map(eval));
+        }
+    }
+    assert_eq!(
+        (pairs.len(), constant, fixed, singular.len()),
+        (625, 25, 25, 25)
+    );
 }

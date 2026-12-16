@@ -1,34 +1,80 @@
-import Rationality
+import Clearing
+import Sections
 
 namespace ThetaWitness
-open ThetaIntersection Lean.Grind
+open ThetaIntersection ThetaSections Lean.Grind
 
-/-- M is the set of base-field homomorphisms between the two Jacobians.
-    P is the Hom group to the source dual. Realization asks for geometric
-    descent through the chart and descent of a Frobenius-equivariant map
-    to the base field. No ambient composite morphisms are supplied. -/
-structure Covers (dir : Fin 3) (M P : Type) where
+variable {dir : Fin 3} {K H : Triple → Plane → Prop}
+variable {l : DeckData dir K} {t : DeckData (-dir) H}
+variable {b : Ambient l t} {a : Polarization b}
+
+/-- Geometric inputs on both Jacobians. The finite cover is multiplication
+    by 18 on the source. The adjoint relation describes geometric
+    homomorphisms, with no condition about their fields of definition. -/
+structure Models (a : Polarization b) where
+  k : Type
+  [field : Field k]
+  sigma : Frobenius k
+  source : Space k l.geom.Z
+  target : Space k t.geom.Z
+  src : Model sigma source l.ar.F
+  dst : Model sigma target t.ar.F
+  cover : FiniteCover source (fun z => (18:Int) • z)
+  regular : ∀ {f g}, a.ell.law.rel .Z .W f g → Regular source target f
+  adjoint : ∀ f, (∀ x y, f (x+y) = f x + f y) → Regular source target f →
+    ∃ g, a.ell.law.rel .Z .W f g
+
+attribute [instance] Models.field
+
+/-- An additive map that pulls back geometric regular functions and
+    base sections on the respective opens. -/
+structure Hom (m : Models a) where
+  point : l.geom.Z → t.geom.Z
+  add : ∀ x y, point (x+y) = point x + point y
+  regular : Regular m.source m.target point
+  definedOver : Model.Defined m.src m.dst point
+  equiv : ∀ x, t.ar.F (point x) = point (l.ar.F x)
+
+namespace Hom
+variable {m : Models a} (f : Hom m)
+
+noncomputable def dual : t.geom.Z → l.geom.Z :=
+  Classical.choose (m.adjoint f.point f.add f.regular)
+
+theorem adjoint : a.ell.law.rel .Z .W f.point f.dual :=
+  Classical.choose_spec (m.adjoint f.point f.add f.regular)
+
+theorem ext {g : Hom m} (e : f.point = g.point) : f = g := by
+  cases f; cases g; cases e; rfl
+
+end Hom
+
+theorem Models.descend (m : Models a) (F : l.geom.Z → t.geom.Z)
+    (add : ∀ x y, F (x+y) = F x + F y) (rat : ∀ x, t.ar.F (F x) = F (l.ar.F x))
+    (col : a.Columns F) : ∃ f : Hom m, f.point = F := by
+  obtain ⟨g,hg⟩ := a.multiple add col
+  have reg : Regular m.source m.target F := m.cover.cancel (m.regular hg)
+  exact ⟨⟨F,add,reg,Model.descend m.src m.dst reg rat,rat⟩,rfl⟩
+
+/-- P represents geometric homomorphisms from the source to its dual
+    in principal coordinates. -/
+structure Covers (dir : Fin 3) (P : Type) where
   left : Triple → Plane → Prop
   right : Triple → Plane → Prop
   leftKer : DeckData dir left
   rightKer : DeckData (-dir) right
   ambient : Ambient leftKer rightKer
   polar : Polarization ambient
-  point : M → leftKer.geom.Z → rightKer.geom.Z
-  dual : M → rightKer.geom.Z → leftKer.geom.Z
-  adjoint : ∀ f, polar.ell.law.rel .Z .W (point f) (dual f)
-  realize : ∀ f : leftKer.geom.Z → rightKer.geom.Z, (∀ x y, f (x+y) = f x + f y) →
-    (∀ x, rightKer.ar.F (f x) = f (leftKer.ar.F x)) →
-    polar.Columns f → ∃ u : M, point u = f
+  models : Models polar
   lambda : P
-  pullTarget : M → P
+  pullTarget : Hom models → P
   scaleP : Int → P → P
   form : P → leftKer.geom.Z → leftKer.geom.Z
   faithful : Function.Injective form
-  pull : ∀ f z, form (pullTarget f) z = dual f (point f z)
+  pull : ∀ f z, form (pullTarget f) z = f.dual (f.point z)
   principal : ∀ k z, form (scaleP k lambda) z = k • z
 
-variable {dir : Fin 3} {M P : Type}
+variable {P : Type}
 
 /-- Construct the additive equivariant map before introducing any
     type of rational morphisms or a geometric realization principle. -/
@@ -65,24 +111,36 @@ theorem pointWitness {K H : Triple → Plane → Prop}
   rw [zEq]
   exact (tgt _ _).mpr target
 
-theorem factorThroughCover (h : Covers dir M P) (hd : dir ≠ 0) :
-    ∃ s : Fin 3, s ≠ 0 ∧ ∃ f : M, Along h.ambient s (h.point f) := by
-  obtain ⟨s,hs,F,along,add,rat,cols,_⟩ := pointWitness h.polar hd
-  obtain ⟨f,ef⟩ := h.realize F add rat cols
-  exact ⟨s,hs,f,ef.symm ▸ along⟩
+theorem factorThroughCover (m : Models a) (hd : dir ≠ 0) :
+    ∃ s : Fin 3, s ≠ 0 ∧ ∃ f : Hom m, Along b s f.point ∧
+      ∀ g : Hom m, Along b s g.point → f = g := by
+  obtain ⟨s,hs,F,along,add,rat,cols,unique⟩ := pointWitness a hd
+  obtain ⟨f,ef⟩ := m.descend F add rat cols
+  refine ⟨s,hs,f,ef.symm ▸ along,?_⟩
+  intro g hg
+  exact f.ext (ef.trans (unique _ hg).symm)
 
-/-- Realize the two forms on points and use the computed full multiplier. -/
-theorem polarizedDescent (h : Covers dir M P) (hd : dir ≠ 0) :
-    ∃ f : M, h.pullTarget f = h.scaleP (p+1) h.lambda ∧
-      ∃ s : Fin 3, s ≠ 0 ∧ Along h.ambient s (h.point f) := by
-  obtain ⟨s,hs,f,hf⟩ := factorThroughCover h hd
-  refine ⟨f,h.faithful ?_,s,hs,hf⟩
+theorem multiplierOnPoints (m : Models a) (hd : dir ≠ 0) :
+    ∃ f : Hom m, (∀ z, f.dual (f.point z) = (p+1) • z) ∧
+      ∃ s : Fin 3, s ≠ 0 ∧ Along b s f.point := by
+  obtain ⟨s,hs,f,hf,_⟩ := factorThroughCover m hd
+  exact ⟨f,a.full f.adjoint hf,s,hs,hf⟩
+
+theorem polarizedDescent (h : Covers dir P) (hd : dir ≠ 0) :
+    ∃ f : Hom h.models, h.pullTarget f = h.scaleP (p+1) h.lambda ∧
+      ∃ s : Fin 3, s ≠ 0 ∧ Along h.ambient s f.point := by
+  obtain ⟨f,hf,rest⟩ := multiplierOnPoints h.models hd
+  refine ⟨f,h.faithful ?_,rest⟩
   funext z
-  rw [h.pull,h.principal]
-  exact h.polar.full (h.adjoint f) hf z
+  rw [h.pull,h.principal,hf]
 
+
+#print axioms Hom.adjoint
+#print axioms Hom.ext
+#print axioms Models.descend
 #print axioms pointWitness
 #print axioms factorThroughCover
+#print axioms multiplierOnPoints
 #print axioms polarizedDescent
 
 end ThetaWitness

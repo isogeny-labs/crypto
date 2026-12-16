@@ -150,19 +150,19 @@ theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
     polarizations. Every forward map, including a reverse map's adjoint,
     has the geometric presentation above. Only positive similitudes
     are required to be surjective. -/
-structure Restricts {dir : Fin 3} {M P : Type} (h : Covers dir M P) where
+structure Restricts {dir : Fin 3} {P : Type} (h : Covers dir P) where
   onto : ∀ f k, 0 < k → h.pullTarget f = h.scaleP k h.lambda →
-    ∀ y, ∃ x, h.point f x = y
-  direct : dir = 1 → ∀ f, Presented h.leftKer h.rightKer (h.point f) (h.dual f)
-  reverse : dir = 2 → ∀ f, Presented h.rightKer h.leftKer (h.dual f) (h.point f)
+    ∀ y, ∃ x, f.point x = y
+  direct : dir = 1 → ∀ f : Hom h.models, Presented h.leftKer h.rightKer (f.point) (f.dual)
+  reverse : dir = 2 → ∀ f : Hom h.models, Presented h.rightKer h.leftKer (f.dual) (f.point)
 
 /-- Extract the restriction from the very same competing map. In the
     reverse direction, transport the full equation by surjectivity. -/
-theorem competing {dir : Fin 3} {M P : Type} {h : Covers dir M P}
-    (r : Restricts h) (hd : dir ≠ 0) (k : Int) (f : M)
+theorem competing {dir : Fin 3} {P : Type} {h : Covers dir P}
+    (r : Restricts h) (hd : dir ≠ 0) (k : Int) (f : Hom h.models)
     (pos : 0 < k) (eq : h.pullTarget f = h.scaleP k h.lambda) :
     ∃ m : Mat, Restriction m k := by
-  have scale : ∀ z, h.dual f (h.point f z) = k • z := by
+  have scale : ∀ z, f.dual (f.point z) = k • z := by
     intro z
     rw [← h.pull,eq,h.principal]
   have cases3 : dir = 1 ∨ dir = 2 := by omega
@@ -171,14 +171,14 @@ theorem competing {dir : Fin 3} {M P : Type} {h : Covers dir M P}
   · apply fromPresentation (by rw [b]; decide) b pos (r.reverse b f)
     intro z
     obtain ⟨x,rfl⟩ := r.onto f k pos eq z
-    rw [scale,mapCoeff (h.polar.ell.law.additive (h.adjoint f))]
+    rw [scale,mapCoeff f.add]
 
 /-- For either direction, a map at the indicated multiplier and the
     lower bound for every competing positive multiplier. -/
-theorem minimum {dir : Fin 3} {M P : Type}
-    (h : Covers dir M P) (hd : dir ≠ 0) (r : Restricts h) :
-    (∃ f : M, h.pullTarget f = h.scaleP 1638609504 h.lambda) ∧
-    ∀ (k : Int) (f : M), 0 < k → h.pullTarget f = h.scaleP k h.lambda →
+theorem minimum {dir : Fin 3} {P : Type}
+    (h : Covers dir P) (hd : dir ≠ 0) (r : Restricts h) :
+    (∃ f : Hom h.models, h.pullTarget f = h.scaleP 1638609504 h.lambda) ∧
+    ∀ (k : Int) (f : Hom h.models), 0 < k → h.pullTarget f = h.scaleP k h.lambda →
       1638609504 ≤ k := by
   constructor
   · obtain ⟨f,eq,_⟩ := polarizedDescent h hd
