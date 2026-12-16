@@ -1,0 +1,40 @@
+\page{16}
+\head{16. Which comparison does the quota settle?}
+Set $Z_*=T/3-F/2$. For every fixed bounded allowance in the
+mean, §10 excludes $Z_*-u$ for unbounded positive $u$.
+Section 27a gives $Z_*+O(1)$ with some bounded mean allowance.
+Thus the order-$p$ term in the draw count is unresolved.
+The statement optimizes an asymptotic class. It does not
+say that all bounded allowances are feasible.
+
+\head{Controls at the same prices}
+\begin{itemize}
+\item A ceiling $Q$ would allow at most $1000+1/p$ units
+of $p$ third draws. This violates §10 eventually, even at $r=1$.
+The visibility result of
+\href{https://github.com/isogeny-labs/crypto/pull/8011}{the sparse study}
+only needs a positive probability on fixed prefixes.
+\item A ceiling $pT/3$ is eventually feasible. It leaves
+$p(F/2+O(1))$ unnecessary capacity. For fixed $\epsilon>0$,
+replacing $F/2$ by $(1/2+\epsilon)F$ fails.
+\item Writing $Z_*=T/3-A/2+(\log A)/4$ shows why retaining
+only the $A$ correction also fails. A bounded shift cannot
+cover the missing $(\log A)/4$.
+\item A hard reserve is different from a prepayment. The
+construction uses order $p$ third draws on average, although
+it needs order $pL$ available in the worst case.
+\end{itemize}
+
+\head{What the proof uses}
+Seeing the second sum before leaving the first tape would
+change the count in §§6 and 8. Dropping the mean bound would
+remove the early switch conclusion. Conditioning on a successful
+run could discard the very histories needed in §10.
+The lower bound concerns collection even if verification were
+cheaper. Sections 11--15 charge the actual evidence contract
+for the matching construction.
+
+The result concerns one synthetic incidence target with the
+given access and price rules. There is no comparison to a
+generic discrete-logarithm algorithm or inference of a
+cryptographic speedup.

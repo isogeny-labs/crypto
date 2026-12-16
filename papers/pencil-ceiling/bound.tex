@@ -1,0 +1,42 @@
+\page{10}
+\head{10. A reserve that the mean alone cannot show}
+For each fixed triple of good endpoint sums, the exact probability
+in §3 of at least one untouched endpoint at the full deadline is
+$\eta-C\eta\delta+o(\eta\delta)$.
+Bad triples have probability $O(1/p)=o(\eta\delta)$.
+On $U_0$ a success is impossible since all three installations
+are mandatory on success. Hence
+\[
+    \Pp(\text{failure outside }U_0)\le(C+o(1))\eta\delta .
+\]
+This applies even if the chosen policy spends less than its
+deadline. Extending a stopped tree creates no new actual receipts.
+
+\head{A tail bound for every admissible policy}
+Combine §§8--9. With fixed $c_7>0$, uniformly for $0\le z\le T$,
+\[
+ \boxed{\Pp(N_3>pz)\ge c_7 e^{-2F-4z}-(C+o(1))\eta\delta.} \tag{5}
+\]
+The tapes used to count the obstruction are hypothetical extensions.
+Each contributing history either pays more than $pz$ or fails
+outside $U_0$. The second alternative is paid for only once.
+The constant $c_7$ can depend on the bounded slack in mean work.
+
+Put $Z_*=T/3-F/2$. Since $\eta\delta=2^{4/3}e^{-4T/3}$,
+substitution of $z=Z_*-u$ gives
+\[
+ \Pp(N_3>p(Z_*-u))\ge
+ \eta\delta\big(c_7\,2^{-4/3}e^{4u}-C-o(1)\big)
+\]
+when the threshold is in range. For a sufficiently large
+fixed $u$ this is positive. Therefore every hard cap must
+satisfy $Z\ge Z_*-O(1)$. At $z=0$ the bound has order
+$e^{-2F}=A/L^2$ before the subtraction. For small $z$ it
+need not be sharp, in particular if the successful minimum
+alone forces more draws.
+
+Subtracting the entire $\eta$ would permit a threshold only
+around $T/4-F/2$. The difference comes from accounting for
+the untouched endpoints at the same deadline.
+Section 30 gives the matching upper bound and §32 compares
+the mean third count.

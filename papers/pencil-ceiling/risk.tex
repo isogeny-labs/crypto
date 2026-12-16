@@ -1,0 +1,44 @@
+\page{30}
+\head{30. The risk at the clipped limit}
+Exclude the bad coefficients and short sides of §§3, 21, 27.
+Their total probability $O((R^4+K)/p)$ is $o(\eta\delta/L)$.
+Use §27a's extension without aborts at fixed good sums.
+At every draw exactly one constant touches a given endpoint.
+Use a dummy trial with one named constant on padded levels.
+A closed triangle enclosing a black endpoint requires the
+endpoint to remain untouched. It can occur only on first
+timeout, which uses the full horizon. Thus the two black
+endpoint triangles together cost at most $2e^{-\tau}$ by
+one full tree bound, without a factor for the timeout probability.
+
+All extended allocations leave suffixes at least $m$.
+Indeed $d+f<\tau/4$, both cutoff allocations have order
+$\tau$, and the normal third limit is asymptotic to $\tau/3$.
+By (12) long circuits cost $O(p(6e^{-m/2})^R)=o(\eta\delta/L)$.
+
+\head{Normal first exits}
+For any fixed short circuit around a black endpoint, require
+a normal first exit and closure at the assigned limit. Use
+(12) with (14), even when the second length depends on the
+tapes. The noncritical sum is
+\[
+ O\left(e^{-4\tau/3-4\kappa}
+     \sum_{\ell\ge3}\ell^2(6e^{-m/10})^\ell\right)
+   =o(\eta\delta).
+\]
+Here $\eta\delta=2^{4/3}e^{-4T/3}$ and $\tau=T+O(\delta)$.
+Only profiles $(2,0,4)$ remain. They have length six.
+For either endpoint fix one adjacent face center. The endpoint
+lies in the triangle of its three adjacent face centers.
+In lattice coordinates a dual step changes either coordinate
+by at most one. A surrounding six-step circuit has a bounding
+box containing the endpoint, so its start is within eight
+coordinates of the fixed center in a plane lift. Thus there
+are at most $2\cdot17^2\cdot6^6<10^{10}$ candidates.
+Their combined risk is bounded by
+\[
+             10^{10} e^{-4\tau/3-4\kappa}
+                       \le (C/8)\eta\delta
+\]
+eventually by §27a. The fixed reserve absorbs this finite
+sum. No factor for the number of stopping choices occurs.

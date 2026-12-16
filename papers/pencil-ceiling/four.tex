@@ -1,0 +1,50 @@
+\page{09}
+\head{9. Four labels that the second tape cannot release}
+Use §8's event. Put $v=a-s$ and consider
+\[
+             D_s=\{b-s,\ s,\ v,\ b-v\}.
+\]
+The middle two labels are paired by $a$. The two outer ones
+have their $a$ edges missing. Indeed $b-s=v+\lambda$ lies
+on $E_{-1}$ and $b-v=s+\lambda$ lies on $E_1$.
+The entire $b$ matching preserves this set.
+
+\begin{center}
+\begin{tikzpicture}[scale=.86]
+\fill[sea!8,rounded corners] (-3.45,-.7) rectangle (3.45,.75);
+\foreach \x/\lab in {-5/{s-\lambda},-3/{b-s},-1/s,1/v,3/{b-v},5/{v-\lambda}}{
+\fill[ink] (\x,0) circle (.075);
+\node[below] at (\x,-.1) {$\lab$};}
+\foreach \x in {-5,3}{\draw[thick,densely dashed,rust] (\x,0)--++(2,0) node[midway,above] {$a$};}
+\draw[very thick,sea] (-1,0)--(1,0) node[midway,above] {$a$};
+\foreach \x in {-3,1}{\draw[thick,ink] (\x,0)--++(2,0) node[midway,above] {$b$};}
+\foreach \x in {-3,-1,1,3}{\draw[thick,dashed,rust,->] (\x,.1)--++(0,1.5) node[above] {$c$};}
+\end{tikzpicture}
+
+\small Two missing first edges and up to four forbidden third receipts.
+\end{center}
+
+Grant every second receipt, regardless of actual spending.
+For any third sum $c$, at most four products give edges leaving
+$D_s$, one per label. Even when the policy stops before installing
+$c$, prepare an independent full tape for it. In the first
+$\lfloor pz\rfloor$ third draws the probability of no leaving
+edge is at least
+\[
+ (1-4/p)^{\lfloor pz\rfloor}\ge (1-o(1))e^{-4z}
+ \qquad(0\le z\le T).
+\]
+This holds for every fixed third sum, including collisions
+and internal pairs. The bound uses no observation of the second
+tape. On this event a success must use more than $pz$ third
+draws. Otherwise $s$ cannot reach $t$ since $t$ lies outside
+$D_s$. Even a general linear combination of observed rows
+vanishes against the indicator of $D_s$, unlike the target.
+
+\head{A disjoint obstruction}
+Let $N_3$ count third draws, zero if unused. Let $U_0$ be the
+event of good endpoint sums and an untouched endpoint in §3's
+padded tree at depth $\lfloor p(T+C\delta)\rfloor$.
+Both endpoint hits of §8 occur before this depth since $F=o(T)$.
+They remain touched under any padding, including after voluntary
+abort. The obstruction is therefore outside $U_0$.

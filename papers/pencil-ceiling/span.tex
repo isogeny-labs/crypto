@@ -1,0 +1,54 @@
+\page{29}
+\head{29. A short boundary must travel out and back}
+Consider any short separating circuit on a normal first exit.
+It encloses one of the two black endpoints. In the plane lift
+use doubled horizontal coordinates relative to this black vertex.
+Its first edge is open by construction, so the white neighbor
+is inside too. These vertices have coordinates $0,2$.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+\foreach \x/\lab in {-1/-2,.5/1,2/4}{
+\draw[dashed,black!30] (\x,-1.25)--(\x,1.3);
+\node[above] at (\x,1.32) {$\lab$};}
+\draw[very thick,sea] (0,0)--(1,0);
+\fill[ink] (0,0) circle (.075);
+\draw[fill=white,ink,thick] (1,0) circle (.075);
+\node[below] at (0,-.1) {$0$};
+\node[below] at (1,-.1) {$2$};
+\draw[thick,rust] (-1,0)--(.5,.866)--(2,0)--(.5,-.866)--cycle;
+\foreach \x/\y in {-1/0,.5/.866,2/0,.5/-.866}
+ \fill[rust] (\x,\y) circle (.045);
+\node[align=left,anchor=west] at (2.65,.12)
+ {\small An open first edge lies inside.\\
+  \small Dashed lines mark face columns.\\
+  \small Each sloping side moves three units.};
+\end{tikzpicture}
+\end{center}
+
+By the coordinates of §21, face centers have horizontal coordinates
+$3u-2$ for integers $u$. The left and right extrema of the
+circuit must strictly bracket both endpoints, hence are at most
+$-2$ and at least $4$ respectively. Steps across $a$ are vertical.
+Those across $b,c$ have horizontal change $\pm3$.
+Split the circuit into two arcs between its extrema. Each must
+cover at least six units, giving $j+k'\ge4$ in §28 notation.
+
+At the second cutoff $y\ge3\tau/8-1/p$ since $x\le\tau/4$.
+For an earlier switch the entire chosen walk from the enclosed
+endpoint is open and lies in the disk. The $b$-first option ends
+at $2-3k$, the $a$-first at $3k$, by alternating reflection
+edges from black. The extrema strictly bracket that coordinate
+and zero. In the first case the integral width is at least
+$(3k-2)+2=3k$, and in the second it exceeds $3k$.
+Thus $j+k'\ge2k$, with $k(y-d)\ge\tau$ on this branch.
+
+Set $h'=j+k'$. We have proved
+\[
+ h'\ge4,\qquad y-d\ge .37\tau\quad\text{or}\quad
+ \exists k:\ h'\ge2k,\quad k(y-d)\ge\tau .\tag{13}
+\]
+These estimates adapt the
+\href{https://github.com/isogeny-labs/crypto/pull/7959}{earlier span lemma}.
+The new ceiling can make $z<y$. A lower bound using $y$
+for both colors would overcharge the actual exposure.

@@ -1,0 +1,43 @@
+\page{29a}
+\head{29a. The critical crossing counts}
+Take a short closed dual circuit surrounding an endpoint on a
+normal first exit. Its disk need not exclude the other endpoint.
+Write $i,j,k'$ for crossings of $a,b,c$ and $\ell=i+j+k'$.
+The three counts have equal parity. In the triangular lattice
+the three axes modulo two are $(1,0),(0,1),(1,1)$ and the
+walk closes. A simple circuit cannot use a single axis.
+In particular $j=0$ implies $i\ge2$.
+
+Let $X'=x-d$, $Y'=y-d$, $Z'=z-d$.
+All three are at least $m$, and $X'\ge f\ge m$.
+We have $Z'\ge .33\tau$ eventually and
+$2f+4Z'\ge4\tau/3+4\kappa$ by §27a. We claim that the
+exposure $w=iX'+jY'+k'Z'$ satisfies
+\[
+ w\ge 4\tau/3+4\kappa+
+ \begin{cases}
+ 0 &(i,j,k')=(2,0,4),\\
+ m\ell/10 &\text{otherwise}.
+ \end{cases}\tag{14}
+\]
+
+\head{Five or more nonvertical steps}
+For $h'\ge5$, (13) implies $h'Y'\ge1.65\tau$ on either exit.
+Also $h'Z'\ge1.65\tau$. Price all nonvertical steps at the
+smaller rate. Combining nine tenths of this bound with one
+tenth of $w\ge m\ell$ proves (14).
+
+\head{Exactly four}
+For $h'=4$, an early switch forces $k\le2$. On both exits
+$Y'\ge .37\tau$. Thus when $j\ge1$ the nonvertical cost
+is at least $(.37+3\cdot .33)\tau=1.36\tau$.
+Adding $im$ suffices since $m=o(\tau)$ and $\kappa$ is fixed.
+For $j=0$ the pair $2f+4Z'$ pays the base in (14).
+If $i\ge3$ the extra $(i-2)m$ covers $(i+4)m/10$.
+
+\head{Integer proof}
+\src{proof/Ceiling.lean}{\texttt{Ceiling.classify}} proves
+the alternative for the two exits using integer suffix counts $pX',pY',pZ'$ and
+$pf,pm,p\kappa$, with $100m\le\tau$, $1000\kappa\le\tau$.
+It assumes the count constraints, (13) and the price inequalities
+above. The geometry and probability bridges are written here.
