@@ -1,0 +1,5 @@
+p=5 tested=481 rejected=103 forced=43
+p=7 tested=993 rejected=58 forced=64
+p=11 tested=21719 rejected=218 forced=359
+p=13 tested=44016 rejected=148 forced=421
+p=17 tested=213870 rejected=523 forced=1037

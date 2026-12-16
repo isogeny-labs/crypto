@@ -1,0 +1,3 @@
+p=5 id=100 u=[2, 2, 1] v=[206, -23, -14] norm=557 root=167 originals=[1, 29]
+p=7 id=105 u=[-2, 2, 1] v=[343, 1, -18] norm=397 root=63 originals=[1]
+p=11 id=656 u=[2, -2, 1] v=[216, 137, 20] norm=409 root=152 originals=[1, 29, 41, 97]

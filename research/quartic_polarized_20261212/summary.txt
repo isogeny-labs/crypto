@@ -1,0 +1,10 @@
+p=5 parity=01 total=17 H_sum=30 initial=16 return=9 lower_sum=47 forced=17
+p=5 parity=11 total=27 H_sum=74 initial=27 return=22 lower_sum=101 forced=27
+p=7 parity=01 total=27 H_sum=58 initial=27 return=15 lower_sum=85 forced=27
+p=7 parity=11 total=38 H_sum=183 initial=37 return=20 lower_sum=221 forced=38
+p=11 parity=01 total=177 H_sum=829 initial=176 return=34 lower_sum=1006 forced=177
+p=11 parity=11 total=183 H_sum=1955 initial=183 return=54 lower_sum=2138 forced=183
+p=13 parity=01 total=220 H_sum=1392 initial=220 return=37 lower_sum=1612 forced=220
+p=13 parity=11 total=201 H_sum=3071 initial=201 return=36 lower_sum=3272 forced=201
+p=17 parity=01 total=516 H_sum=4904 initial=516 return=50 lower_sum=5420 forced=516
+p=17 parity=11 total=528 H_sum=11052 initial=521 return=78 lower_sum=11580 forced=528

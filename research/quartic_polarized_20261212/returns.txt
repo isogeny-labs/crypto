@@ -1,0 +1,32 @@
+l=2 q=2 candidates=51
+l=2 q=4 candidates=413
+l=2 q=8 candidates=3205
+l=2 q=16 candidates=25018
+l=2 q=32 candidates=196219
+l=2 q=64 candidates=1546919
+l=2 eligible=977 within_bound=[0, 237] forced=[0, 210]
+l=3 q=3 candidates=230
+l=3 q=9 candidates=6071
+l=3 q=27 candidates=157873
+l=3 eligible=464 within_bound=[62, 15] forced=[60, 14]
+l=5 q=5 candidates=1293
+l=5 q=25 candidates=150744
+l=5 eligible=477 within_bound=[44, 13] forced=[42, 12]
+l=7 q=7 candidates=3728
+l=7 q=49 candidates=1196487
+l=7 eligible=445 within_bound=[39, 25] forced=[39, 22]
+l=11 q=11 candidates=15015
+l=11 eligible=434 within_bound=[22, 9] forced=[21, 8]
+l=13 q=13 candidates=25031
+l=13 eligible=382 within_bound=[18, 12] forced=[18, 10]
+p=5 parity=01 forced=9
+p=5 parity=11 forced=22
+p=7 parity=01 forced=15
+p=7 parity=11 forced=20
+p=11 parity=01 forced=34
+p=11 parity=11 forced=54
+p=13 parity=01 forced=37
+p=13 parity=11 forced=36
+p=17 parity=01 forced=50
+p=17 parity=11 forced=78
+union=355

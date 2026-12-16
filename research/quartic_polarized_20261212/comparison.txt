@@ -1,0 +1,10 @@
+p=5 orbits=123 degree_drops=1 N1_negative=2 N1_zero=6 N1_positive=238
+p=5 prior=22 hyper_orbits=44 both_plane_signs=29 one_plane_sign=15
+p=7 orbits=186 degree_drops=0 N1_negative=2 N1_zero=2 N1_positive=368
+p=7 prior=0 hyper_orbits=65 both_plane_signs=59 one_plane_sign=6
+p=11 orbits=767 degree_drops=4 N1_negative=2 N1_zero=4 N1_positive=1528
+p=11 prior=54 hyper_orbits=360 both_plane_signs=352 one_plane_sign=8
+p=13 orbits=892 degree_drops=2 N1_negative=2 N1_zero=2 N1_positive=1780
+p=13 prior=36 hyper_orbits=421 both_plane_signs=417 one_plane_sign=4
+p=17 orbits=2122 degree_drops=6 N1_negative=1 N1_zero=1 N1_positive=4242
+p=17 prior=78 hyper_orbits=1044 both_plane_signs=1041 one_plane_sign=3
