@@ -1,0 +1,10 @@
+PASS                     11 thm   0 trusted  research/pencil_fraction_20261212/proof/Fraction.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'FractionBound.linearTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FractionBound.third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FractionBound.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FractionBound.squareTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FractionBound.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Fraction with --fresh
+c67ed3ddd8a7b91f70efeca61f1ed39b2c41d9735a9836c0daef996bb817c5b8  Fraction.lean
+leanchecker --fresh -v Fraction exited 0

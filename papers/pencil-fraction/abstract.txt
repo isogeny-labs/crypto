@@ -1,0 +1,11 @@
+Title: A fixed fraction of the total bill
+Author: Anonymous
+Category: math.PR
+Keywords: incidence matrices, relation collection, adaptive sampling, percolation
+
+We price a single checked incidence difference under two purchasing
+rules. At high fixed ratios of installation price to sampling price,
+a policy that observes short paths saves a positive fraction of the
+total expected cost against all independent block schedules with
+early checks. Explicit circuit bounds control retries. A separate
+iterated limit gives an additive constant for precommitted schedules.

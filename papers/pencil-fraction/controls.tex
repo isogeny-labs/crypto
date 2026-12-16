@@ -1,0 +1,57 @@
+\page{10}
+\head{9 continued. Finishing the comparison}
+Multiply both weights by $e^{\epsilon/2}$. Their run bound is still
+summable for large $\lambda$, with total $O_\epsilon(u)$ for
+$j\ge1$. The reserved factor $e^{-\epsilon\ell/2}$ absorbs the
+$O(\ell^2)$ possible starts around either endpoint. It also kills
+$p$ possible starts for the $d$-step sections of §5, where $j=0$
+is allowed. Thus the early check fails with field limiting upper
+probability $O_\epsilon(e^{-m})$. The remaining expected draws
+on the last two tapes cost $O_\epsilon(L e^{-m})=o(1)$ in units
+of $p$.
+
+The geometric multiplier changes normalized work by $o(1)$ as
+$\lambda$ grows. The fourth purchase adds at most
+$2\lambda e^{-4m}+o(1)=1/2+o(1)$. Let $\epsilon$ decrease to zero.
+For fixed $\lambda$ the arrays and checks cost $O_\lambda(p)$
+words in expectation, negligible in the field limit. Thresholds
+can use fixed rational upper approximations, within $1/L$ of
+$m,4L$ for large $\lambda$, with constant-size parameters for
+each fixed ratio. Alternatively use the logarithm series in
+\href{https://github.com/isogeny-labs/crypto/pull/7938}{the deadline paper, §9}.
+There is no instance-specific optimization.
+
+\head{10. Controls and relation to earlier limits}
+The previous \href{https://github.com/isogeny-labs/crypto/pull/7934}{growing-price comparison}
+gave mean corrections asymptotic to $\tfrac12 gp\log q$ and
+$2gp\log\log q$ for $q\to\infty$, $q=o(\log p)$.
+Its adaptive result also gives the iterated-limit correction
+$(2+o(1))\log\log\lambda$ for either field limit of $A_p$.
+Indeed if this failed along $\lambda_i\to\infty$, choose successively
+larger primes witnessing the discrepancy within $1/i$ of the relevant
+field limit, with $|q-\lambda_i|<1/i$, $g>i$ and
+$\log p>i\lambda_i$. The growing-price theorem on this sequence
+contradicts the discrepancy. This consequence of the earlier paper
+does not give the explicit interval in §1.
+
+At fixed confidence $\alpha\in(0,1)$ a hard cap
+$3h+C_\alpha gp$ suffices by using three deterministic equal blocks
+of a large constant times $p$. Section 5 bounds failure by a
+vanishing exceptional term and $\sum_{\ell\ge3}O(\ell^2)
+(6e^{-C})^\ell$ for block multiplier $C$. This also justifies
+independent retries in §2. Conversely two purchases rarely succeed
+under an $O(gp)$ cap by §3. With three, fewer than $\alpha p/2$
+draws touch $s$ with probability at most $\alpha/2$. Hence the
+cap correction has order $gp$. The mean separation does not
+establish a cap ratio.
+
+For rank, at $k$ untouched labels a draw hits at most two with
+expected count at most $k/p$. The expected decrease of
+$\sum_{j=1}^k1/(j+1)$ is therefore at most $1/p$. Summing through
+stopping gives order $p\log p$ required draws even at fixed
+confidence, since on success the whole potential is spent.
+Two blocks of $\lceil2p\log p\rceil$ suffice except with probability
+at most $1/p+(p-1)/p^2$, by matching completion and distinct sums.
+Check a spanning tree, its receipts and the path, retrying pairs for
+the mean. Total order is $gp\log p$. A direct row at rank one
+already gives the requested pair, invalidating transfer to full rank.

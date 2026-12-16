@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,mathptmx,microtype,tikz}
+\definecolor{ink}{HTML}{153148}
+\definecolor{sea}{HTML}{006962}
+\definecolor{rust}{HTML}{AB431D}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\head}[1]{\par\medskip\noindent{\large\bfseries\color{sea}#1}\par\smallskip}
+\newcommand{\tagline}[1]{\noindent{\footnotesize\bfseries\color{sea}RELATION COLLECTION\hfill ANALYTIC DRAFT\quad / \quad #1}\par\medskip}
+\newcommand{\page}[1]{\newpage\tagline{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\F}{\mathbf F_p}
+\newcommand{\src}[2]{\href{https://github.com/isogeny-labs/crypto/blob/660285d0816d35efdfe1fb1096f6688be57853b9/research/pencil_fraction_20261212/#1}{#2}}
+\title{A fixed fraction of the total bill}
+\author{Anonymous}
+\date{}
+\begin{document}
+\color{ink}
+\tagline{01}
+{\LARGE\bfseries A fixed fraction of the total bill\par}
+\textit{Anonymous\hfill December 2026}
+
+Can the decision to buy another pencil depend profitably on the
+relations already collected? For one synthetic index-calculus
+certificate, we give a price interval where the saving remains
+a positive fraction of the total expected work as the field grows.
+The guaranteed fraction is small. The result concerns the value
+of information at a purchase decision.
+
+\head{1. Total cost separation}
+Fix two distinct labels before sampling over an odd prime field
+of size $p$. Each new pencil costs $h$ and each draw costs $g$.
+The goal is a checked signed sum of observed incidence rows
+giving the difference between the two labels. Normalize the whole
+expected bill by $gp$. Let $F_p$ be the infimum over precommitted
+lengths with early success checks, and $A_p$ the adaptive infimum.
+
+For $g\to\infty$ in word units and $h/(gp)\to\lambda$ with
+$50000\le\lambda\le1000000$, we prove
+\[
+\begin{aligned}
+ \liminf F_p &\ge 3\lambda+6.54+10^{-6}\lambda,\\
+ \limsup A_p &\le 3\lambda+6.53+7\cdot10^{-7}\lambda,\\
+ \limsup A_p/F_p &\le 1-10^{-7}.
+\end{aligned}
+\]
+The last line includes every purchase. It guarantees one part in
+ten million. These are high fixed prices. We do not establish a
+saving near $\lambda=1$ or estimate its practical magnitude.
+
+The lower bound charges two ways a third pencil can be useless.
+The upper policy waits for short observed walks through both
+labels, then checks for connection periodically. We count enclosing
+circuits in two grids to bound its retries. Section 9 also sharpens
+the precommitted price as $\lambda$ grows \emph{after} the field
+limit. Neither limiting comparison is a measured speedup.
+
+\small \src{PROTOCOL.md}{Frozen comparison}\quad
+\src{proof/Fraction.lean}{Lean bounds}\quad
+\src{proof/README.md}{Formal scope}\quad
+\src{proof/checks.txt}{Replay record}
+\input{access}
+\input{floor}
+\input{policy}
+\input{lift}
+\input{square}
+\input{third}
+\input{bill}
+\input{limits}
+\input{controls}
+\end{document}

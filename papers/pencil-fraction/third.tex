@@ -1,0 +1,52 @@
+\page{07}
+\head{7. Paying for the third block}
+Consider a short dual circuit surrounding the specified black vertex
+and crossing at least one $c$ edge. It contains the four vertices
+of the open marked path, so its disk contains at least four unit
+triangles in the dual. For triangular lattice coordinates with
+step directions $(1,0),(0,1),(1,-1)$ let $u,v,w$ be the widths
+in the two coordinates and their sum, respectively. Each step
+contributes two units of total absolute variation. Hence
+$u+v+w\le\ell$. If the disk contains a lattice vertex strictly
+inside, all widths are at least two. Otherwise its triangulation
+has only boundary vertices and $\ell-2$ triangles. Either way
+$\ell\ge6$.
+
+Choose the two smallest widths. In their coordinates the unit
+parallelograms contain one black and one white triangle each.
+A triangle inside the polygon belongs to a parallelogram in the
+bounding box, since it spans a unit interval in both coordinates.
+Thus at most $\ell^2/9$ black triangles fit, bounding translations
+per marked vertex. Counting shapes as in §6 gives at most
+$6\cdot5^{\ell-3}\cdot2/(2\ell)$ translation classes. Indeed two
+distinct vertices of the triangular grid have at most two common
+neighbors, by intersection of unit circles. Combining the factors
+for both endpoints gives $(4/375)\ell 5^\ell$ circuits.
+
+\head{Two stages of checking}
+At $1.8p$ draws on the third tape take the common bound $1/6$ per
+edge. The contribution of these circuits is at most
+\[
+ (4/375)\sum_{\ell\ge6}\ell(5/6)^\ell<0.24.
+\]
+Use $\sum_{\ell\ge6}\ell x^\ell=x^6(6-5x)/(1-x)^2$.
+At $zp$ draws for $z\ge1.9$ reserve the extra exponent
+$z-1.9$ from one $c$ edge. The bound becomes
+\[
+ e^{1.9-z}(4/375)\sum_{\ell\ge6}\ell(3/4)^\ell
+ \le 0.069e^{1.9-z}.
+\]
+See \texttt{FractionBound.third} for all finite truncations.
+Section 6 adds $0.00000023$ to each bound, and §5 adds $o(1)$
+uniformly over this fixed list of checks. Thus at $z=24$ the group
+failure probability is at most $0.000000231+o(1)$.
+
+In units of $p$ the expected third draws are at most
+\[
+ 1.8+0.1(0.24)+0.069\frac{0.01}{1-e^{-0.01}}
+       +24(0.00000023)+o(1)<1.895
+\]
+eventually. This uses the chance of reaching each next increment,
+not the cost of the full cap on an early win. There are a bounded
+number of checks per group. The estimates include the cost of
+processing all three tapes even when two happened to suffice.
