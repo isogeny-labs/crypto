@@ -1,0 +1,9 @@
+# Exact static solving degree on a finite chart
+
+This extends the native sparse source-span method in [macaulay_provenance_20261115](../macaulay_provenance_20261115/README.md) to fixed public graph ideals over large prime fields. See also [the static convention](../solving_degree_20261115/PROTOCOL.md). No timing, stochastic trial, point search or discrete logarithm is part of the statement.
+
+Use P-224, P-256, P-384, P-521 and secp256k1. Retain both symbolic input coordinates and their curve equation. Use all five presentations and the inverse guard in [#7917](https://github.com/isogeny-labs/crypto/pull/7917). Variables are the slope m where applicable, inverse w, output v,u and input y,x. Main lex order m > w > v > u > y > x eliminates auxiliary variables first. Also check v > u > m > y > w > x for order sensitivity. Do not specialize the output or impose field equations.
+
+For total degree d use the span of every monomial multiple of every original nonzero generator with product degree at most d. No multiplication of new pivots. Record the least d for which this span contains a Gröbner basis. Require source-span membership, original inclusion and Buchberger completion for the upper bound. For the lower bound exhibit a minimal initial monomial absent from the preceding span's pivots. Check the degree separately from the maximum total degree in the reduced lex basis.
+
+Use sparse forward elimination with increasing product degree. Retain generated rows, columns through d, rank, pivot subtractions and coefficient contributions. These are exact sizes or operations of a specified elimination order. Exclude verifier overhead. Check generator-order sensitivity by reversal. Stop at degree 12 or 100,000 generated rows per system and retain unresolved cases. Report the arms separately. [pcc:unverified]
