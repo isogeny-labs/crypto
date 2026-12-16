@@ -1,0 +1,51 @@
+\page{11}
+\head{11. Controls and limits}
+\textbf{Independent precommitment.} Fix all lengths independently
+of observations, allowing private mixtures, zero, infinite and
+unequal lengths. Stop early on success. The optimal normalized
+excess is $(1/2+o(1))L$ for $g=\Omega(A)$. Indeed restrict to
+$R=O(L)$. Section 2 gives $\E N/p=O(L)$ and
+$\Pp(I\ge4)=O(L/q)$. Savings from fewer purchases are $o(L)$,
+since on $N>M$ they are at most $O(q/\log p)N/p$ and earlier
+wins are rare. If planned first lengths total at most
+$(1-\epsilon)pL/2$, even granting both prefixes leaves
+$\{s,c-s\}$ untouched with probability at least
+$(1-2/p)^{(1-\epsilon)pL/2}$, conditional on the coefficients
+and lengths. Except with probability $O(1/p)$ this pair excludes
+$t$. Thus such short schedules have probability $O(Lq^{-\epsilon})$
+by independence. As $\Pp(I<3)=o(1)$ this proves the lower bound.
+
+For the upper bound take $(1+\epsilon)pL/4$ draws on each of the
+first two tapes and the third block of §8. As in §9, long circuits
+and those involving $c$ give negligible failure at the cap and
+bounded expected checks. For short circuits avoiding $c$ of length
+at least nine, the two-copy bound sums to
+$O(e^{-9(1+\epsilon)L/8})$. Shorter ones use two directions and
+have length at least four. Except with probability $O(1/p)$
+none repeats a coupon. Indeed fix $b-a,c-a$, then two distinct
+black labels on edges of one color in a bounded patch at $s$ or
+$t$ are fixed offsets from the endpoint. Their sum equals the
+color only for one value of $a$. Thus these circuits contribute
+$O(e^{-(1+\epsilon)L})$. Retry on failure and let $\epsilon$
+decrease. Word work $O(pL)$ is $o(gpL)$.
+
+\textbf{Rank.} At $k$ untouched labels a draw hits at most two
+and at most $k/p$ in expectation. The expected decrease of
+$\sum_{i=1}^k1/(i+1)$ is at most $1/p$, so summing to completion
+requires order $p\log p$ draws. Two independent blocks of
+$\lceil2p\log p\rceil$ draws fail to supply distinct complete
+matchings with probability at most $1/p+(p-1)/p^2$.
+Retry pairs and verify a spanning tree and the target path within
+linear work per attempt. The total order is $gp\log p$.
+A single direct row succeeds at rank one for the original output.
+
+\textbf{Iterated prices.} Take $p\to\infty$ with $q\to\lambda$
+fixed and $g\to\infty$, then $\lambda\to\infty$.
+The same adaptive and preview expansions in §1 hold for either
+field limit superior or inferior with $q$ replaced by $\lambda$.
+Otherwise choose ratios tending to infinity with unbounded residual
+and successively larger primes witnessing it within one unit, with
+$|q-\lambda|<1/\lambda$, $\log p>\lambda^2$ and $g>\lambda$.
+This contradicts §1 along that sequence. The sharper fixed-schedule
+comparison in \href{https://github.com/isogeny-labs/crypto/pull/7942}{the preceding paper, §9}
+is separate. No new leading ratio follows from the preview penalty.

@@ -1,0 +1,49 @@
+\page{02}
+\head{2. Access and the price of exceptionally early success}
+Each installation costs $h\ge1$ and reveals a fresh independent
+uniform coefficient in $\F$ for odd prime $p$. Pay even for the
+first or a repeat. No preview, selection or return. At sum $a$,
+draw $X^2-aX+u$ with fresh uniform independent $u$ for $g\ge1$.
+Keep all observed receipts. Distinct roots $i,j$ give one signed
+row $e_i-e_j$ oriented by representative order. Since $i+j=a$
+and $ij=u$, each nonloop edge of the matching $v\mapsto a-v$
+has its own constant and chance $1/p$ per draw. Other attempts
+earn nothing.
+
+Fix distinct $s,t$ before sampling. Return receipt indices and
+signed contributions independently checked to sum to $e_s-e_t$.
+A path telescopes. A component indicator excludes a disconnected
+pair. Forest edges are independent by deleting leaves, so rank
+is $p$ minus component count. We require almost sure completion
+and charge all work, with no sharing across targets.
+
+A policy chooses draws, installations and stopping using the seen
+prefix and private coins. For a separate information control, allow
+the first two purchases together before drawing, revealing both
+sums but still using one block followed by the other without return.
+The third remains hidden until purchase. This is called preview.
+The ordinary policy never has this privilege.
+
+\head{Early wins do not erase the correction}
+Write $I,N$ for total installations and draws, and $X,Y$ for the
+first two draw counts divided by $p$, zero for unused blocks.
+Put $q=h/(gp)$, $L=\log q$, $A=\log L$. Assume $q\to\infty$,
+$q=o(\log p)$. For mean total work $W$ put $R=(W-3h)/(gp)$.
+Use independent installation and constant tapes.
+
+For unequal first coefficients $a,b$, the affine change
+$v\mapsto(v-a/2)/(b-a)$ makes their sums zero and one.
+Both full matchings together form the single path
+$0,1,-1,2,-2,\ldots,(p-1)/2,-(p-1)/2$.
+The affine map is uniform over affine bijections. Thus $s,t$ have
+uniform distinct positions. Except with probability $O(p^{-1/4})$
+including repeats, the segment needs at least $p^{2/3}$ edges
+of either color. Even granting $M=\lfloor p\log p/4\rfloor$
+draws on each tape, the expected missing count on each list is
+at least $p^{2/3}(1-1/p)^M\ge p^{1/3}$ eventually. Its variance
+is at most the mean since $1-2/p\le(1-1/p)^2$.
+Hence $\Pp(I<3,N\le M)=O(p^{-1/4})$ by Chebyshev.
+On $N>M$ the saving $3q$ is eventually below $N/(2p)$.
+Thus $R\ge\E N/(2p)+q\Pp(I\ge4)-o(1)$.
+It suffices for lower bounds to study $R\le4A$.
+Then $\E N/p=O(A)$ and $\Pp(I<3)=O(A/\log p+p^{-1/4})$.

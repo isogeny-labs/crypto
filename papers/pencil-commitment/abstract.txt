@@ -1,0 +1,12 @@
+Title: The price of leaving the first pencil
+Author: Anonymous
+Category: math.PR
+Keywords: incidence matrices, relation collection, optimal stopping, percolation
+
+We study sequential purchases of random matchings with individual
+edge receipts over an odd prime field. For one prescribed label
+difference, we determine the optimal expected cost through a second
+diverging correction to the sampling bill. A count of simultaneous
+gaps controls decisions made before the next matching is known.
+A policy using both directions from each endpoint attains the bound.
+A separate control quantifies the value of earlier information.

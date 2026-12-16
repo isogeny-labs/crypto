@@ -1,0 +1,10 @@
+PASS                     12 thm   0 trusted  research/pencil_commitment_20261212/proof/Commitment.lean
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Commitment.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Commitment.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Commitment.gapSupport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Commitment.partialCost' depends on axioms: [propext, Quot.sound]
+'Commitment.totalCost' depends on axioms: [propext, Quot.sound]
+replaying Commitment with --fresh
+b84cc35800513960c2f3b73fbba288814280eead6a6ad804665b70845c1907f2  Commitment.lean
+leanchecker --fresh -v Commitment exited 0

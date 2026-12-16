@@ -1,0 +1,57 @@
+\page{08}
+\head{8. Preview and the third block}
+In the preview control pay for both sums up front. On valid sums
+select the first option with $k=K$ at each endpoint. Draw for at
+least $pB$ in each block, extending it until its prescribed coupons
+arrive. Each list has at most $2K$ entries, so the extra expected
+wait per block is $O(p)$ by §7. The first sum is abandoned only
+after the required first-color edges are known to be present.
+This is precisely the information unavailable in ordinary access.
+
+In both constructions buy a fresh $c$ on reaching the third block.
+Check for connection after every batch of $p$ draws, up to
+$\lceil16L\rceil$ batches. Return a checked path on success and
+otherwise start a new independent group. Check the whole graph
+of the current group only.
+
+\head{A finite geometric bound}
+For $z=(i,j)$ put $\phi(z)=i(b-a)+j(c-a)$. Place a black vertex
+at $iu+jv$ for $u=(3/2,-\sqrt3/2)$ and $v=(3/2,\sqrt3/2)$
+and a white vertex one unit to its right. Join black at cell $z$
+to white at $z,z-e_1,z-e_2$. The labels $\phi(z)$ on black and
+$a-\phi(z)$ on white give edge sums $a,b,c$ respectively.
+This is the planar honeycomb.
+
+\begin{center}
+\begin{tikzpicture}[scale=.77]
+\foreach \i in {-1,0,1,2}{
+\foreach \j in {0,1}{
+\pgfmathsetmacro{\xx}{1.5*(\i+\j)}
+\pgfmathsetmacro{\yy}{.8660254*(\j-\i)}
+\draw[sea,very thick] (\xx,\yy)--++(1,0);
+\draw[ink,very thick] (\xx,\yy)--++(-.5,.8660254);
+\draw[rust,very thick] (\xx,\yy)--++(-.5,-.8660254);
+\fill[ink] (\xx,\yy) circle (.09);
+\filldraw[fill=white,draw=ink] (\xx+1,\yy) circle (.09);
+}}
+\foreach \y/\col/\name in {1/sea/a,0/ink/b,-1/rust/c}{
+\draw[\col,very thick] (6.2,\y)--(7.35,\y);
+\node[anchor=west] at (7.55,\y) {sum $\name$};}
+\end{tikzpicture}
+
+\small Each of the two alternating walks has horizontal span
+at least $3(k-1)/2+1/2$.
+\end{center}
+
+Let $J=\lceil(\log p)^2\rceil$. Except with probability $O(J^2/p)$
+there is no nonzero period of maximum coordinate at most $100J$,
+by the uniform independent differences. On that event of no short
+periods, the quotient by $\ker\phi$ is a torus with $p$ faces.
+Declare edges open for observed coupons or equal-label stays.
+Open walks project to valid walks by deleting stays. Each nonloop
+coupon opens two lifted edges, one per black endpoint.
+For deterministic prefixes with $pm_i$ draws per color, a fixed
+set of $\ell_i$ edges per color is closed with probability at most
+$\exp(-\sum_i m_i\ell_i/2)$ conditional on the coefficients,
+since avoiding $j$ constants on one draw costs probability
+$1-j/p$. We use only fixed-prefix bounds below.

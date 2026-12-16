@@ -1,0 +1,52 @@
+\page{09}
+\head{9. Pricing failures, including the final retry}
+If the black copies of $s,t$ are disconnected, color the cluster
+of the first vertex. Its boundary crosses each face evenly.
+The corresponding dual edges, crossing only closed primal edges,
+split into simple circuits by tracing unused edges and splitting
+at repeated vertices. Any path between the two black vertices
+crosses some circuit oddly by parity.
+
+A circuit of length $\ell<J$ bounds an injective disk. Each dual
+triangular-lattice step changes cell coordinates by at most one.
+Thus the short lift closes and its polygon and interior fit within
+a box of width $4J$ without identifications. Odd parity puts one
+endpoint inside. Counting start faces within distance $O(\ell)$
+gives at most $C\ell^2 6^\ell$ such short circuits and there are
+at most $p6^\ell$ circuits of any length. This uses the contour
+idea of \href{https://www.ihes.fr/~duminil/publi/2017percolation.pdf}{Duminil-Copin, §1, (1.1)}
+with the two-copy bound in §8.
+
+\head{Short circuits avoiding the third direction}
+The entire chosen walk from the enclosed black endpoint lies
+inside the disk because its edges are open. The $b$-first walk
+travels to the upper left, spanning $3(k-1)/2+1/2$ horizontally.
+The $a$-first walk goes to the lower right, spanning $3k/2$.
+Dual steps across $a$ are vertical and those across $b$ have
+horizontal displacement $\pm3/2$. Spanning the width and returning
+requires at least $2k$ crossings of $b$ edges.
+
+Union over all possible $k$, using deterministic prefixes $B$,
+$\max(B,8L/k)$ in units of $p$ for the first two tapes.
+The preview case has $k=K$. Reserve half of the exponent in §8.
+The $b$ crossings alone pay at least $4L$ from that half,
+and the rest pays $B\ell/4$. Summing gives
+$O(K e^{-4L})$ as $B\to\infty$. There is no conditional
+independence assumption given the chosen direction or length.
+
+\head{All other circuits}
+After $j$ batches of third draws, for $j$ and $B$ above a large
+absolute constant $b_0$, use baseline prefixes $B,B,j$. For
+short circuits involving $c$ reserve $j/4$ from one such edge.
+At least $b_0\ell/4$ remains. Taking $6e^{-b_0/4}<1$ gives total
+$O(e^{-j/4})$. All long circuits cost at most
+$p(6e^{-b_0/2})^J/(1-6e^{-b_0/2})$.
+
+Including invalid walks and short periods, group failure at the cap
+is $O(K e^{-4L}+e^{-4L}+(K+J^2)/p+p(6e^{-b_0/2})^J)=o(1/q)$.
+Summing the bounds for reaching later batches, charging the early
+ones in full, gives $O(1)$ expected checks. Thus third draws have
+mean $O(p)$. Use ordinary access with $x=F$ on every retry, even after
+preview. Each fresh retry costs $O(h)$ in expectation including
+further attempts by geometric summation. Thus all retries
+contribute $o(gp)$ to the initial mean.
