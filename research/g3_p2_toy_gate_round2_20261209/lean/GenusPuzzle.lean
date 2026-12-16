@@ -46,6 +46,22 @@ theorem genus_ge_27_of_degree_four_cover_with_sixty_branch_values
 
 #print axioms genus_ge_27_of_degree_four_cover_with_sixty_branch_values
 
+/-- The DL §6 genus that the construction must realize: `g'nu' : nu T' -> P^1`
+has degree 3 and is ramified over exactly `n = 6` simple branch points (DL §6:
+"2 - 2g(nu T') = 0 = 3(2 - 2g(P^1)) - n"), so Riemann-Hurwitz
+`2g - 2 = 3*(2*0 - 2) + ram` with `ram = 6` gives `g = 1`. This is the genus
+of `nu T'` in the correct construction; the committed `(t,Z)` auxiliary model
+instead has genus >= 27 (the theorem above), which is exactly why it is not
+the DL C' input. -/
+theorem genus_one_of_degree_three_cover_with_six_simple_branch_points
+    (g ram : ℤ)
+    (hur : 2 * g - 2 = 3 * (2 * 0 - 2) + ram)
+    (hram : ram = 6) :
+    g = 1 := by
+  omega
+
+#print axioms genus_one_of_degree_three_cover_with_six_simple_branch_points
+
 /-- Evaluation at `t0 : K`, bundled as a ring homomorphism `K[t] -> K`. This
 is the fibre specialisation of the native check (1): `Polynomial.map
 (specHom t0)` sends `G` over `K[t]` to its fibre `G(t0, Z)` over `K`. -/

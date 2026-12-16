@@ -63,6 +63,7 @@ genus-3 C' — has two feasible Lean pieces, formalized in `GenusPuzzle.lean`:
 | --- | --- | --- |
 | A degree-4 cover of P^1 with at least 60 ramified branch values has geometric genus at least 27. | `G3P2Round2.GenusPuzzle.genus_ge_27_of_degree_four_cover_with_sixty_branch_values` | Numerical Riemann–Hurwitz corollary only: the cover equation `2*g - 2 = 4*(2*0 - 2) + ram` and `60 <= ram` are explicit hypotheses, as in `Bigonal`. PASS: `lake build GenusPuzzle`; axioms `propext`, `Quot.sound` only [pcc:unverified]. |
 | A polynomial over `K[t]`, monic in `Z`, with one irreducible fibre (at `t0`) is irreducible in `K[t][Z]`. | `G3P2Round2.GenusPuzzle.irreducible_of_monic_of_one_irreducible_fibre` (with `specHom`: the evaluation-at-`t0` fibre specialisation `K[t] -> K`) | Instantiates Mathlib's `Monic.irreducible_of_irreducible_map` at `R = Polynomial K`, `S = K`, `φ = specHom t0` — applied as stated, no re-derivation. PASS: `lake build GenusPuzzle` and repository proof gate (16 theorems, 0 trusted); axioms `propext`, `Quot.sound` only [pcc:unverified]. |
+| The DL §6 genus the construction must realize: a degree-3 map to P^1 ramified over exactly 6 simple branch points has genus-1 source (g'nu' : nu T' -> P^1, DL §6 "2 - 2g(nu T') = 0 = 3(2 - 2g(P^1)) - n"). | `G3P2Round2.GenusPuzzle.genus_one_of_degree_three_cover_with_six_simple_branch_points` | Numerical Riemann–Hurwitz corollary only: the cover equation `2*g - 2 = 3*(2*0 - 2) + ram` and `ram = 6` are explicit hypotheses, as in `Bigonal`. This is the genus of nu T' in the correct construction; the committed (t,Z) auxiliary model instead has genus >= 27 (the row above), which is why it is not the C' input. PASS: `lake build GenusPuzzle` and repository proof gate (17 theorems, 0 trusted); axioms `propext`, `Quot.sound` only [pcc:unverified]. |
 
 lean-instance-gate: the skill is not installed in this runtime (as for
 `Bigonal`); the genus corollary is an instance of integer linear arithmetic
@@ -73,9 +74,9 @@ manual structure check recorded here in its place.
 
 Receipt: `lake build GenusPuzzle` PASS under toolchain
 `leanprover/lean4:v4.35.0` with Mathlib `cfc55fc58714a59dc06e6e79edc6d1d95140d3c2`;
-`#print axioms` reports `propext` and `Quot.sound` only for both theorems;
+`#print axioms` reports `propext` and `Quot.sound` only for all three theorems;
 `tools/lean/proof-gate.sh research/g3_p2_toy_gate_round2_20261209/lean` PASS,
-16 theorems, 0 trusted (the gate discovers sources via `git ls-files`, so the
+17 theorems, 0 trusted (the gate discovers sources via `git ls-files`, so the
 module must be tracked for the count to include it) [pcc:unverified].
 
 Not formalized (native exact checks / open, [pcc:unverified]): the
