@@ -55,3 +55,10 @@ Missing piece (canonical_embedding.rs holomorphic_numerators is the OPEN stub):
   (ii) elimination of (t,Z) to the image plane quartic G over F_47^7;
   (iii) the Frobenius matrix h with G^(47) proportional to G(h .);
   (iv) model.rs::descend(t, G, h, 7) then count_quartic_fibre over F_47^k, k=1,2,3.
+
+== 5. L=K alternative discriminator: also blocked ==
+dictionary_shape_diagnostic verifies the 15 pairings -> 15 L0's <-> 15 quotient
+Lagrangians bijection shape, but the bridge iota carrying L0(pi) to K/<alpha> is the
+Recillas trigonal isomorphism Phi : Prym(T~/T)[2] -> Jac(C)[2], still open ("build
+Phi" thread). So the compatible pairing cannot be selected by L=K without the count
+(or without building Phi). Both discriminators are open.
