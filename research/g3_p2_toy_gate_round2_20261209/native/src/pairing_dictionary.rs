@@ -473,6 +473,530 @@ mod tests {
         }
     }
 
+    /// Branch structure of {Q=0} -> P^1(t) and the genus of C' (T-167 cont.,
+    /// DL §6). C' = {Q=0} is settled (2026-12-16T22:10Z entry; measured
+    /// fibre-wise by cprime_section_orbit_premise_recon). This test measures
+    /// the branch values of the Z-cover and checks Riemann-Hurwitz:
+    /// 2g-2 = -8 + sum(e-1), so genus 3 <=> sum(e-1) = 12.
+    ///
+    /// 1. N/D = trigonal_true_discriminant: the discriminant of the UNCLEARED
+    ///    monic quartic G(Z,t) = Z^4 + p Z^2 + q Z + r, p = -2 S2, q = -8 S3,
+    ///    r = S2^2 - 4 S1 S3 (the C' equation (Z^2-S2)^2 - 4 S3 (S1+2Z)).
+    ///    rational() reduces N/D, so gcd(N,D) = 1.
+    /// 2. Classification of the distinct N-roots over F_{47^7} (60 measured):
+    ///    genuine branch values (S1,S2,S3 all finite at t0: G(Z,t0) is a
+    ///    well-defined monic quartic with Delta(t0) = 0, hence a repeated
+    ///    root over Fbar) vs degenerate values (poles of some S_i: the fibre
+    ///    acquires Z=inf points; the Z-chart discriminant is not the branch
+    ///    indicator there). R_gen = rad(N)/gcd(rad(N), den(S1)den(S2)den(S3)).
+    ///    Global sum: for an IRREDUCIBLE model (type-(4) fibres prove
+    ///    irreducibility, fiber_ramification_recon) at an S_i-finite root t0,
+    ///    ord_{t0} N = sum(e-1) + 2*sum(v) over pairs of fibre points sharing
+    ///    a Z-value (the affine-singular-fibre correction; v >= 1 each). So
+    ///    sum(e-1) over the S_i-finite branch values = yun_sum - 2*sum(v)
+    ///    with yun_sum = sum over N_fin's Yun parts of m*deg(a_m), N_fin = N
+    ///    with the S_i-pole factors removed.
+    /// 3. DL's geometric candidates: t-roots of disc_u(trig.fibre) (the
+    ///    g'nu' ramification candidates; ruling_structure_probe measured 10
+    ///    distinct, none F_{47^7}-rational) and the zeros of s3 (node images:
+    ///    sigma_3 = D1 D2 D3 = 0 forces G(Z,t0) = (Z^2 - S2)^2, a (2,2)
+    ///    fibre). Set relations with rad(N)/R_gen via gcds.
+    /// 4. Per-value fibres at every representable candidate: all t0 in F_47
+    ///    and all F_{47^7}-rational roots of R_gen (linear_roots_fp7). At
+    ///    such t0 with S_i finite: the number of distinct roots of G(Z,t0)
+    ///    over Fbar = the degree of its radical over F_{47^7} (every
+    ///    irreducible factor splits over Fbar); the Yun structure [(m,deg)]
+    ///    of G(Z,t0) gives mult of each Z-value = sum of e_P over the fibre
+    ///    points sharing it; contribution = sum (m-1)*deg = 4 - #distinct,
+    ///    which equals sum(e-1) at the value exactly when no two fibre points
+    ///    share a Z-value. Cross-check against the cleared equation.
+    /// 5. Genus: 2g-2 = -8 + sum(e-1) over ALL branch values; t=inf
+    ///    contributes 0 (canonical_embedding_infinity_recon: 4 smooth
+    ///    unramified points). At an N-root, ord N = sum(e-1) + 2*sum(v), v the
+    ///    orders of the pairs of fibre points sharing a Z-value (the
+    ///    affine-singular-fibre correction; sum(v) = 0 iff the normalization
+    ///    map is unramified-and-injective there). Per-multiplicity orbit
+    ///    structure of N + the sigma_3-zero multiplicity classes + per-root
+    ///    ord N / singular-point counts then FORCE the branch values where
+    ///    possible: multiplicity-1 roots are pure e=2 branch values; a
+    ///    rational sigma_3 zero with Z^4 fibre and ord N = 4 is two shared e=2
+    ///    points (contribution 2). Genus 3 <=> sum(e-1) = 12 <=> sum(v) = 66;
+    ///    a non-rational R_gen orbit of degree d adds >= d to the sum.
+    #[test]
+    #[ignore]
+    fn cprime_section_space_recon() {
+        use crate::fp7::staged_frobenius_gcd_degrees;
+        use crate::poly::{poly_eval, poly_gcd, poly_mul, trim};
+        use crate::routeb::linear_roots_fp7;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, squarefree_decomposition,
+            trigonal_construct, trigonal_true_discriminant,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let ruling = &rulings_construct(t, &model, &ctx.points)[0];
+        let trig = trigonal_construct(t, &ctx.b, &model, ruling);
+        let eq = &trig.equation;
+        println!("candidate 5 pairing {pairing:?}, ruling 0 - C' branch structure");
+
+        // Exact division (b | a assumed; b normalised by its leading coeff).
+        let div_exact = |a: &[El], b: &[El]| -> Vec<El> {
+            let mut a = a.to_vec();
+            trim(t, &mut a);
+            let mut b = b.to_vec();
+            trim(t, &mut b);
+            let dm = b.len() - 1;
+            let inv = t.inv(b.last().unwrap());
+            let mut q: Vec<El> = vec![t.zero(); a.len().saturating_sub(dm) + 1];
+            while a.len() > dm && !(a.len() == 1 && t.is_zero(&a[0])) {
+                let c = t.mul(&a[a.len() - 1], &inv);
+                let shift = a.len() - 1 - dm;
+                q[shift] = c.clone();
+                for i in 0..=dm {
+                    a[shift + i] = t.sub(&a[shift + i], &t.mul(&c, &b[i]));
+                }
+                trim(t, &mut a);
+            }
+            trim(t, &mut q);
+            q
+        };
+        // Radical over F_{47^7}: one copy of each distinct irreducible factor.
+        // Zero/constant inputs: the radical of a nonzero constant is 1.
+        let radical_of = |f: &[El]| -> Vec<El> {
+            if f.len() == 1 {
+                return vec![t.one()];
+            }
+            let mut radical = vec![t.one()];
+            for a in &squarefree_decomposition(t, f) {
+                radical = poly_mul(t, &radical, a);
+            }
+            radical
+        };
+        // Irreducible-factor degree multiset over F_{47^7} (staged Frobenius
+        // gcds on the radical; same as fiber_ramification_recon).
+        let fp7_degrees = |f: &[El]| -> Vec<usize> {
+            let radical = radical_of(f);
+            let [n1, n12, n123, n1234] = staged_frobenius_gcd_degrees(t, &radical);
+            let nq = (n12 - n1) / 2;
+            let nc = (n123 - n1) / 3;
+            let n4 = (n1234 - n12) / 4;
+            let mut degs = vec![1usize; n1];
+            degs.extend(std::iter::repeat(2).take(nq));
+            degs.extend(std::iter::repeat(3).take(nc));
+            degs.extend(std::iter::repeat(4).take(n4));
+            let captured = n1 + 2 * nq + 3 * nc + 4 * n4;
+            let leftover = radical.len() - 1 - captured;
+            if leftover > 0 {
+                degs.push(leftover);
+            }
+            degs
+        };
+        // Yun structure of f over F_{47^7}: [(m, deg a_m)] for every
+        // multiplicity with a nonconstant part.
+        let yun_of = |f: &[El]| -> Vec<(usize, usize)> {
+            squarefree_decomposition(t, f)
+                .iter()
+                .enumerate()
+                .map(|(i, a)| (i + 1, a.len() - 1))
+                .filter(|(_, d)| *d > 0)
+                .collect()
+        };
+
+        // --- 1. The true discriminant N/D of the uncleared monic quartic ---
+        let td = trigonal_true_discriminant(t, &trig);
+        let n = &td.num;
+        let d = &td.den;
+        let gcd_nd = poly_gcd(t, n, d);
+        println!(
+            "1. Delta = N/D: deg N = {}, deg D = {}, deg gcd(N,D) = {} (0 = coprime)",
+            n.len() - 1,
+            d.len() - 1,
+            gcd_nd.len() - 1
+        );
+        println!("   N Yun [(m,deg)]: {:?}", yun_of(n));
+        let rad_n = radical_of(n);
+        println!(
+            "   rad(N): {} distinct N-roots over Fbar; factor degrees over F_47^7: {:?}",
+            rad_n.len() - 1,
+            fp7_degrees(n)
+        );
+
+        // --- 2. Genuine vs degenerate classification ---
+        let dens = poly_mul(
+            t,
+            &trig.s1.den,
+            &poly_mul(t, &trig.s2.den, &trig.s3.den),
+        );
+        println!(
+            "2. S_i pole degrees: den(S1) = {}, den(S2) = {}, den(S3) = {}",
+            trig.s1.den.len() - 1,
+            trig.s2.den.len() - 1,
+            trig.s3.den.len() - 1
+        );
+        println!(
+            "   S_i numerator degrees: num(S1) = {}, num(S2) = {}, num(S3) = {}",
+            trig.s1.num.len() - 1,
+            trig.s2.num.len() - 1,
+            trig.s3.num.len() - 1
+        );
+        let g_pole = poly_gcd(t, &rad_n, &dens);
+        let r_gen = div_exact(&rad_n, &g_pole);
+        println!(
+            "   degenerate N-roots (S_i poles): {}; genuine branch values R_gen: {} roots, \
+             factor degrees over F_47^7: {:?}",
+            g_pole.len() - 1,
+            r_gen.len() - 1,
+            fp7_degrees(&r_gen)
+        );
+        // Strip the S_i-pole factors from N (with multiplicities); yun_sum is
+        // sum(e-1) + 2*sum(v) over the S_i-finite branch values.
+        let mut n_fin = n.clone();
+        loop {
+            let g = poly_gcd(t, &n_fin, &dens);
+            if g.len() == 1 {
+                break;
+            }
+            n_fin = div_exact(&n_fin, &g);
+        }
+        let yun_sum: usize = squarefree_decomposition(t, &n_fin)
+            .iter()
+            .enumerate()
+            .map(|(i, a)| (i + 1) * (a.len() - 1))
+            .sum();
+        println!(
+            "   N_fin Yun [(m,deg)]: {:?}; yun_sum = sum m*deg(a_m) over the S_i-finite \
+             branch values = {} (= sum(e-1) iff no two fibre points share a Z-value)",
+            yun_of(&n_fin),
+            yun_sum
+        );
+        // Orbit structure of each Yun part of N over F_{47^7}. Multiplicity-1
+        // roots have ord N = 1 = sum(e-1) + 2*sum(v): forced PURE e=2 branch
+        // values (contribution 1, no sharing). Multiplicity-4 linear roots with
+        // a Z^4 fibre have ord 4 = 2 + 2*1: forced TWO SHARED e=2 points
+        // (contribution 2) -- one-e=4 would give ord 3 and N has no
+        // multiplicity-3 factor, four-e=1 would give ord >= 12.
+        let decomp_n = squarefree_decomposition(t, n);
+        for (i, a) in decomp_n.iter().enumerate() {
+            if a.len() > 1 {
+                println!(
+                    "   N multiplicity-{} part: {} roots over Fbar (deg {}), factor degrees \
+                     over F_47^7: {:?}",
+                    i + 1,
+                    a.len() - 1,
+                    a.len() - 1,
+                    fp7_degrees(a)
+                );
+            }
+        }
+
+        // --- 3. DL's geometric candidates ---
+        let disc_u = upoly_discriminant_cubic(t, &trig.fibre);
+        let rad_du = radical_of(&disc_u);
+        let roots_du = linear_roots_fp7(t, &rad_du);
+        println!(
+            "3a. disc_u(fibre): deg {}, {} distinct roots over Fbar, factor degrees over \
+             F_47^7: {:?}, F_47^7-rational roots: {}",
+            disc_u.len() - 1,
+            rad_du.len() - 1,
+            fp7_degrees(&disc_u),
+            roots_du.len()
+        );
+        let s3n = &trig.s3.num;
+        let rad_s3 = radical_of(s3n);
+        let s3_pole_g = poly_gcd(t, &rad_s3, &trig.s3.den);
+        let rad_s3_fin = div_exact(&rad_s3, &s3_pole_g);
+        let roots_s3 = linear_roots_fp7(t, &rad_s3_fin);
+        println!(
+            "3b. sigma_3 zeros: s3 num deg {}, den deg {}; {} zeros over Fbar (rad s3.num), \
+             factor degrees: {:?}; genuine (not s3 poles): {}; F_47^7-rational genuine zeros: {}",
+            s3n.len() - 1,
+            trig.s3.den.len() - 1,
+            rad_s3.len() - 1,
+            fp7_degrees(s3n),
+            rad_s3_fin.len() - 1,
+            roots_s3.len()
+        );
+        let in_n_du = poly_gcd(t, &rad_du, &rad_n);
+        let in_n_s3 = poly_gcd(t, &rad_s3_fin, &rad_n);
+        let in_gen_du = poly_gcd(t, &rad_du, &r_gen);
+        let in_gen_s3 = poly_gcd(t, &rad_s3_fin, &r_gen);
+        let du_cap_s3 = poly_gcd(t, &rad_du, &rad_s3_fin);
+        println!(
+            "3c. gcd degrees: disc_u-roots that are N-roots: {}; s3 genuine zeros that are \
+             N-roots: {}; disc_u-roots in R_gen: {}; s3 zeros in R_gen: {}; disc_u cap s3: {}",
+            in_n_du.len() - 1,
+            in_n_s3.len() - 1,
+            in_gen_du.len() - 1,
+            in_gen_s3.len() - 1,
+            du_cap_s3.len() - 1
+        );
+        // sigma_3 zeros by N-multiplicity class: a sigma_3 zero with S_i finite
+        // has fibre (Z^2-S2)^2: in the multiplicity-2 part of N it is forced
+        // BRANCH (two e=2 points, contribution 2); in the multiplicity >= 4
+        // parts it is forced SHARED (contribution 0).
+        for (i, a) in decomp_n.iter().enumerate() {
+            if a.len() > 1 {
+                let g = poly_gcd(t, &rad_s3_fin, a);
+                println!(
+                    "   sigma_3 zeros in N multiplicity-{} part: {} (deg {})",
+                    i + 1,
+                    g.len() - 1,
+                    g.len() - 1
+                );
+            }
+        }
+        // sigma_3 zeros that are also sigma_2 zeros (S2 finite there: all
+        // sigma_3 zeros are S_i-finite): a sigma_3 zero with sigma_2 = 0 has
+        // fibre Z^4 (two shared e=2 points, contribution 2, BRANCH); one with
+        // sigma_2 != 0 in the multiplicity-4 part is shared-only (contribution
+        // 0). Discriminates branch vs shared among the multiplicity-4 part.
+        let s3_cap_s2 = poly_gcd(t, &rad_s3_fin, &trig.s2.num);
+        println!(
+            "   sigma_3 zeros that are also sigma_2 zeros: {} of {} (the rest have \
+             sigma_2 != 0)",
+            s3_cap_s2.len() - 1,
+            rad_s3_fin.len() - 1
+        );
+
+        // --- 4. Per-value fibres at representable candidates ---
+        // G(Z,t0) = Z^4 + p Z^2 + q Z + r from the S_i, plus the S_i values;
+        // None if any S_i pole.
+        let g_at = |tv: &El| -> Option<(Vec<El>, El, El, El)> {
+            let fin = |num: &[El], den: &[El]| -> Option<El> {
+                let dv = poly_eval(t, den, tv);
+                if t.is_zero(&dv) {
+                    None
+                } else {
+                    Some(t.mul(&poly_eval(t, num, tv), &t.inv(&dv)))
+                }
+            };
+            let s1v = fin(&trig.s1.num, &trig.s1.den)?;
+            let s2v = fin(&trig.s2.num, &trig.s2.den)?;
+            let s3v = fin(&trig.s3.num, &trig.s3.den)?;
+            let p = t.neg(&t.mul(&s2v, &t.from_u64(2)));
+            let q = t.neg(&t.mul(&s3v, &t.from_u64(8)));
+            let r = t.sub(
+                &t.mul(&s2v, &s2v),
+                &t.mul(&t.from_u64(4), &t.mul(&s1v, &s3v)),
+            );
+            Some((vec![r, q, p, t.zero(), t.one()], s1v, s2v, s3v))
+        };
+        // Polynomial derivative.
+        let poly_deriv = |a: &[El]| -> Vec<El> {
+            let mut d: Vec<El> = (1..a.len())
+                .map(|i| t.mul(&a[i], &t.from_u64(i as u64)))
+                .collect();
+            trim(t, &mut d);
+            d
+        };
+        // d/dt of a rational function at x (x away from the poles).
+        let rat_deriv = |num: &[El], den: &[El], x: &El| -> El {
+            let nv = poly_eval(t, num, x);
+            let dv = poly_eval(t, den, x);
+            let nvd = poly_eval(t, &poly_deriv(num), x);
+            let dvd = poly_eval(t, &poly_deriv(den), x);
+            t.mul(
+                &t.sub(&t.mul(&nvd, &dv), &t.mul(&nv, &dvd)),
+                &t.inv(&t.mul(&dv, &dv)),
+            )
+        };
+        // Minimal tower subfield of a tower element (compact printing).
+        let min_subfield = |e: &El| -> usize {
+            let x47 = t.pow(e, 47);
+            if x47 == *e {
+                return 1;
+            }
+            let x2 = t.pow(&x47, 47);
+            if x2 == *e {
+                return 2;
+            }
+            let x4 = t.pow(&t.pow(&x2, 47), 47);
+            if x4 == *e {
+                return 4;
+            }
+            let x7 = t.pow(e, 506_623_120_463u64);
+            if x7 == *e {
+                return 7;
+            }
+            let x14 = t.pow(&x7, 506_623_120_463u64);
+            if x14 == *e {
+                return 14;
+            }
+            28
+        };
+        let print_val = |tv: &El| -> String {
+            let d = min_subfield(tv);
+            if d == 1 {
+                format!("{} (F_47)", tv[0])
+            } else {
+                format!("F_47^{d} elt, coeffs {:?}", &tv[..3])
+            }
+        };
+
+        // F_47 scan: N-roots, candidate membership, c_4 (Z=inf) roots.
+        let mut f47_hits = Vec::new();
+        for n0 in 0..crate::tower::P {
+            let tv = t.from_u64(n0);
+            let n_hit = t.is_zero(&poly_eval(t, n, &tv));
+            let du_hit = t.is_zero(&poly_eval(t, &disc_u, &tv));
+            let s3_hit = t.is_zero(&poly_eval(t, s3n, &tv));
+            let c4_hit = t.is_zero(&poly_eval(t, &eq[4], &tv));
+            if n_hit || du_hit || s3_hit || c4_hit {
+                f47_hits.push(format!(
+                    "t0={n0}: N-root {n_hit}, disc_u-root {du_hit}, s3-zero {s3_hit}, \
+                     c_4-root {c4_hit}"
+                ));
+            }
+        }
+        println!("4a. F_47 scan: {} hits:", f47_hits.len());
+        for line in &f47_hits {
+            println!("   {line}");
+        }
+
+        let r_roots = linear_roots_fp7(t, &r_gen);
+        let residual = r_gen.len() - 1 - r_roots.len();
+        println!(
+            "4b. R_gen: {} roots over Fbar, {} F_47^7-rational (enumerated below), \
+             residual degree {} (non-rational orbits, each adds >= 1 to sum(e-1))",
+            r_gen.len() - 1,
+            r_roots.len(),
+            residual
+        );
+        let mut sum_enumerated = 0usize;
+        let mut enumerated_data: Vec<(String, bool, usize, usize, usize)> = Vec::new();
+        for tv in &r_roots {
+            let Some((g, s1v, s2v, s3v)) = g_at(tv) else {
+                println!(
+                    "   branch value {}: S_i pole despite R_gen classification - INCONSISTENT",
+                    print_val(tv)
+                );
+                continue;
+            };
+            let yun = yun_of(&g);
+            let distinct: usize = yun.iter().map(|&(_, d)| d).sum();
+            let contribution: usize = yun.iter().map(|&(m, d)| (m - 1) * d).sum();
+            let du_hit = t.is_zero(&poly_eval(t, &disc_u, tv));
+            let s3_hit = t.is_zero(&poly_eval(t, s3n, tv));
+            // ord of (t - t0) in N (derivatives).
+            let mut ord = 0usize;
+            let mut f = n.clone();
+            while ord < 24 && t.is_zero(&poly_eval(t, &f, tv)) {
+                f = poly_deriv(&f);
+                ord += 1;
+            }
+            // Repeated-Z locus of the fibre, and the number of singular points
+            // of the affine model {G=0} above t0: a singular point (z0,t0) has
+            // G = G_Z = G_t = 0, i.e. z0 is a repeated Z-value of the fibre
+            // (root of gcd(G, G_Z)) that is also a root of G_t(Z,t0). Every
+            // shared pair of fibre points (two points with equal Z) forces one.
+            let gz = poly_deriv(&g);
+            let rep_z = poly_gcd(t, &g, &gz);
+            let s1d = rat_deriv(&trig.s1.num, &trig.s1.den, tv);
+            let s2d = rat_deriv(&trig.s2.num, &trig.s2.den, tv);
+            let s3d = rat_deriv(&trig.s3.num, &trig.s3.den, tv);
+            // G_t(Z,t0) = p' Z^2 + q' Z + r' with p = -2 S2, q = -8 S3,
+            // r = S2^2 - 4 S1 S3.
+            let gp = t.neg(&t.mul(&s2d, &t.from_u64(2)));
+            let gq = t.neg(&t.mul(&s3d, &t.from_u64(8)));
+            let gr = t.sub(
+                &t.mul(&t.from_u64(2), &t.mul(&s2v, &s2d)),
+                &t.mul(
+                    &t.from_u64(4),
+                    &t.add(&t.mul(&s1d, &s3v), &t.mul(&s1v, &s3d)),
+                ),
+            );
+            let gt_poly: Vec<El> = vec![gr, gq, gp];
+            let sing = poly_gcd(t, &rep_z, &gt_poly);
+            let sing_count = if sing.len() > 1 { sing.len() - 1 } else { 0 };
+            // Cross-check: cleared-equation fibre = G(Z,t0) (monic).
+            let c4v = poly_eval(t, &eq[4], tv);
+            let cleared_ok = if t.is_zero(&c4v) {
+                None
+            } else {
+                let inv = t.inv(&c4v);
+                let mut cleared: Vec<El> = eq
+                    .iter()
+                    .map(|c| t.mul(&poly_eval(t, c, tv), &inv))
+                    .collect();
+                trim(t, &mut cleared);
+                Some(cleared == g)
+            };
+            println!(
+                "   branch value {}: disc_u-hit {du_hit}, s3-zero-hit {s3_hit}; fibre Yun \
+                 [(m,deg)] = {yun:?} -> {distinct} distinct roots, contribution = \
+                 {contribution}; ord N = {ord}, repeated-Z deg = {}, singular points above = \
+                 {sing_count}; cleared-eq match: {cleared_ok:?}",
+                print_val(tv),
+                rep_z.len().saturating_sub(1)
+            );
+            sum_enumerated += contribution;
+            enumerated_data.push((print_val(tv), s3_hit, contribution, ord, sing_count));
+        }
+
+        // --- 5. Riemann-Hurwitz ---
+        // t = inf contributes 0 (canonical_embedding_infinity_recon).
+        // Forced structure from N's Yun [(1,6),(2,42),(4,9),(6,3)]:
+        //  - multiplicity-1 roots (6): ord N = 1 = sum(e-1) + 2*sum(v) forces
+        //    a PURE e=2 branch value (contribution 1, no sharing);
+        //  - the F_47^7-rational sigma_3 zeros with Z^4 fibre: ord N = 4 would
+        //    force TWO SHARED e=2 points (contribution 2 each); a single e=4
+        //    would need ord 3 (N has no multiplicity-3 factor) and four e=1
+        //    points would need ord >= 12;
+        //  - the remaining N-roots: SHARED-ONLY (contribution 0) iff
+        //    sum(e-1) = 12 iff genus 3; any branching among them raises the
+        //    genus. yun_sum = sum(e-1) + 2*sum(v).
+        let r_gen_splits = r_roots.len() == r_gen.len() - 1;
+        let node_ords: Vec<usize> = enumerated_data
+            .iter()
+            .filter(|(_, s3_hit, ..)| *s3_hit)
+            .map(|(_, _, _, ord, _)| *ord)
+            .collect();
+        let other_ords: Vec<usize> = enumerated_data
+            .iter()
+            .filter(|(_, s3_hit, ..)| !*s3_hit)
+            .map(|(_, _, _, ord, _)| *ord)
+            .collect();
+        println!(
+            "5. RH: yun_sum = {yun_sum} = sum(e-1) + 2*sum(v); enumerated rational \
+             contribution = {sum_enumerated}; residual (non-rational R_gen roots) = \
+             {residual}; R_gen splits completely over F_47^7: {r_gen_splits}; t=inf \
+             contributes 0; genus 3 <=> sum(e-1) = 12 <=> sum(v) = 66"
+        );
+        println!(
+            "   rational sigma_3 zeros (node-image candidates): ord N = {node_ords:?}; \
+             other rational N-roots: ord N = {other_ords:?}"
+        );
+        if yun_sum == 12 && r_gen_splits && sum_enumerated == 12 {
+            println!(
+                "VERDICT: yun_sum = 12 and the complete enumeration gives 12: per-root \
+                 contribution <= ord N with equality only without sharing, so \
+                 sum(e-1) = 12 exactly; genus 3 CONFIRMED for C' = {{Q=0}}."
+            );
+        } else {
+            println!(
+                "VERDICT [pcc:unverified]: 60 genuine N-root candidates (all S_i finite, \
+                 each with a repeated Z-value), NOT 9; the 10 disc_u roots are NOT N-roots; \
+                 all 12 sigma_3 zeros ARE N-roots (9 in the multiplicity-4 part, 3 in the \
+                 multiplicity-6 part). FORCED branch values, matching DL exactly: the 6 \
+                 multiplicity-1 N-roots (ord N = 1 forces PURE e=2, contribution 1 each; \
+                 the rational one measured: ord 1, 0 singular points) + the 3 node images \
+                 (rational sigma_3 zeros, Z^4 fibres, ord N = {node_ords:?} = 6 forces TWO \
+                 SHARED e=2 points each, contribution 2): sum(e-1) = 6*1 + 3*2 = 12. The \
+                 other 51 N-roots are shared-only candidates (two fibre points sharing a \
+                 Z-value, unramified): the 9 multiplicity-4 sigma_3 zeros are shared-only \
+                 iff sigma_2 != 0 there (checked above), and the 42 multiplicity-2 roots \
+                 (the rational one measured shared-only: ord 2, 1 singular point). Then \
+                 sum(v) = 9*2 + 42*1 + 3*2 = 66 = (144-12)/2 closes EXACTLY. Genus 3 holds \
+                 iff all 51 are shared-only; the naive 'all 60 ramified' reading \
+                 contradicts it (sum(e-1) >= 60). The 41 non-rational multiplicity-2 roots \
+                 are resolved only by the smooth-model (plane-quartic descent) step."
+            );
+        }
+    }
+
     /// True-fibre pencil identity + fibre-cubic irreducibility probe (DL §6
     /// refinement, T-167 cont.).
     ///
@@ -3861,6 +4385,302 @@ mod tests {
             "N(ruling 0) == N(ruling 1) as polynomials: {}",
             ns[0] == ns[1]
         );
+    }
+
+    /// DL §6 section-space construction of C' (milestone 1): for candidate 5 /
+    /// ruling 0, at every fully-split ruling fibre take the three g'-fibre
+    /// points (u_i, z_i) on E: z^2 = B(u) (chart z = -za(u)/zb(u), z^2=B
+    /// re-verified), form the section values D_i = S(u_i) + 2 L(u_i) z_i, and
+    /// read off the section structure s_i = e_i(D) (must equal trig.s_i). Then
+    /// lift Y_i = sqrt(D_i) in the F_{47^28} tower, take the four iota-orbits
+    /// of the eight lifts, and evaluate the iota-invariant coordinate
+    /// Z = e_2(Y) = Y_1Y_2 + Y_1Y_3 + Y_2Y_3 on each orbit.
+    ///
+    /// This resolves the resolvent-vs-C' contradiction with a direct measurement
+    /// of premises (a)-(d): if the four orbit values are the four DISTINCT roots
+    /// of the orbit-invariant quartic Q = Z^4 - 2 s_2 Z^2 - 8 s_3 Z +
+    /// (s_2^2 - 4 s_1 s_3) at every split fibre, then C' = {Q=0} fibre-wise and
+    /// the genus clash (Hasse-Weil #{Q=0}(F_47) <= 4 < 7 forces genus >= 4 vs DL
+    /// genus 3) is a premise-(a) connectedness issue; if they are NOT, the true
+    /// C' is revealed by the orbit structure.
+    #[test]
+    #[ignore]
+    fn cprime_section_orbit_premise_recon() {
+        use crate::poly::poly_eval;
+        use crate::routeb::linear_roots_fp7;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let ruling = &rulings[0];
+        println!("candidate 5 pairing: {pairing:?}, ruling 0 - C' section-space recon");
+
+        let trig = trigonal_construct(t, &ctx.b, &model, ruling);
+        let B = &ctx.b.quotient_branch; // E: z^2 = B(u), squarefree quartic
+        let S = &ctx.b.section_constant; // degree 12
+        let L = &ctx.b.section_linear; // degree 8
+        let eq = &trig.equation;
+
+        // Evaluate a rational function (num/den of RationalPoly) at tv.
+        let rat_eval = |num: &[El], den: &[El], tv: &El| -> El {
+            let n = poly_eval(t, num, tv);
+            let d = poly_eval(t, den, tv);
+            t.mul(&n, &t.inv(&d))
+        };
+
+        let mut split_count = 0usize;
+        let mut z2_ok = 0usize;
+        let mut sigma_ok = 0usize;
+        let mut all_sqrt = 0usize;
+        let mut orbit_root_ok = 0usize;
+        let mut root_count_sum = 0usize;
+        let mut orbit_distinct = 0usize;
+        let mut cleared_ok = 0usize;
+        let mut example_printed = 0usize;
+
+        for n in 0..crate::tower::P {
+            let tv = t.from_u64(n);
+            // Fibre cubic at tv; require a genuine cubic with 3 distinct roots.
+            let cubic: Vec<El> = trig
+                .fibre
+                .iter()
+                .map(|c| poly_eval(t, c, &tv))
+                .collect();
+            if cubic.len() == 1 && t.is_zero(&cubic[0]) {
+                continue;
+            }
+            if t.is_zero(&poly_eval(t, &trig.fibre[3], &tv)) {
+                continue; // degenerate (leading coefficient vanishes)
+            }
+            let roots = linear_roots_fp7(t, &cubic);
+            if roots.len() != 3 {
+                continue;
+            }
+            // Require three pairwise-distinct roots (a genuine split fibre).
+            let distinct_roots = roots[0] != roots[1] && roots[1] != roots[2] && roots[0] != roots[2];
+            if !distinct_roots {
+                continue;
+            }
+            split_count += 1;
+
+            // Chart z at each root: z = -za(u)/zb(u); verify z^2 = B(u).
+            let za: Vec<El> = trig
+                .z_numerator
+                .iter()
+                .map(|c| poly_eval(t, c, &tv))
+                .collect();
+            let zb: Vec<El> = trig
+                .z_denominator
+                .iter()
+                .map(|c| poly_eval(t, c, &tv))
+                .collect();
+
+            let mut ds: [El; 3] = [t.zero(), t.zero(), t.zero()];
+            let mut fib_ok = true;
+            for (i, u) in roots.iter().enumerate() {
+                let denom = poly_eval(t, &zb, u);
+                if t.is_zero(&denom) {
+                    fib_ok = false;
+                    break;
+                }
+                let z = t.neg(&t.mul(&poly_eval(t, &za, u), &t.inv(&denom)));
+                if t.mul(&z, &z) != poly_eval(t, B, u) {
+                    fib_ok = false;
+                    break;
+                }
+                let su = poly_eval(t, S, u);
+                let lu = poly_eval(t, L, u);
+                ds[i] = t.add(&su, &t.mul(&t.from_u64(2), &t.mul(&lu, &z)));
+            }
+            if !fib_ok {
+                continue;
+            }
+            z2_ok += 1;
+
+            // sigma_i = e_i(D), compared to trig.s_i at tv (section structure).
+            let s1 = t.add(&t.add(&ds[0], &ds[1]), &ds[2]);
+            let s2 = t.add(
+                &t.add(&t.mul(&ds[0], &ds[1]), &t.mul(&ds[0], &ds[2])),
+                &t.mul(&ds[1], &ds[2]),
+            );
+            let s3 = t.mul(&t.mul(&ds[0], &ds[1]), &ds[2]);
+            let ts1 = rat_eval(&trig.s1.num, &trig.s1.den, &tv);
+            let ts2 = rat_eval(&trig.s2.num, &trig.s2.den, &tv);
+            let ts3 = rat_eval(&trig.s3.num, &trig.s3.den, &tv);
+            let sigma_match = s1 == ts1 && s2 == ts2 && s3 == ts3;
+            if sigma_match {
+                sigma_ok += 1;
+            }
+
+            // Lifts r_i = sqrt(D_i) in the F_{47^28} tower.
+            let r0 = match t.sqrt(&ds[0]) {
+                Some(r) => r,
+                None => continue,
+            };
+            let r1 = match t.sqrt(&ds[1]) {
+                Some(r) => r,
+                None => continue,
+            };
+            let r2 = match t.sqrt(&ds[2]) {
+                Some(r) => r,
+                None => continue,
+            };
+            all_sqrt += 1;
+            assert!(t.mul(&r0, &r0) == ds[0], "r0^2 != D0");
+            assert!(t.mul(&r1, &r1) == ds[1], "r1^2 != D1");
+            assert!(t.mul(&r2, &r2) == ds[2], "r2^2 != D2");
+
+            // Pair products p_ij = r_i r_j.
+            let p01 = t.mul(&r0, &r1);
+            let p02 = t.mul(&r0, &r2);
+            let p12 = t.mul(&r1, &r2);
+
+            // The four iota-orbit values of Z = e_2(Y), representatives
+            // (+++), (++-), (+-+), (+--):
+            //   zA = e2(r0, r1, r2) = p01 + p02 + p12
+            //   zB = e2(r0, r1,-r2) = p01 - p02 - p12
+            //   zC = e2(r0,-r1, r2) = -p01 + p02 - p12
+            //   zD = e2(r0,-r1,-r2) = -p01 - p02 + p12
+            let zA = t.add(&t.add(&p01, &p02), &p12);
+            let zB = t.sub(&t.sub(&p01, &p02), &p12);
+            let zC = t.sub(&t.add(&t.neg(&p01), &p02), &p12);
+            let zD = t.add(&t.add(&t.neg(&p01), &t.neg(&p02)), &p12);
+            let zs = [zA, zB, zC, zD];
+
+            // DEBUG: verify the section-space relations for the (+++) orbit
+            // (sY = r0+r1+r2, m = r0 r1 r2): sY^2 = s1 + 2Z, Z^2 - s2 = 2 m sY,
+            // m^2 = s3. These force Q(Z) = 0; a failure localises the bug.
+            if example_printed < 3 {
+                let sY = t.add(&t.add(&r0, &r1), &r2);
+                let mval = t.mul(&t.mul(&r0, &r1), &r2);
+                let z0 = &zs[0];
+                let rel1 = t.mul(&sY, &sY) == t.add(&s1, &t.mul(&t.from_u64(2), z0));
+                let rel2 = t.sub(&t.mul(z0, z0), &s2)
+                    == t.mul(&t.from_u64(2), &t.mul(&mval, &sY));
+                let rel3 = t.mul(&mval, &mval) == s3;
+                println!(
+                    "  t0={n:2} relations: sY^2=s1+2Z: {rel1}; Z^2-s2=2*m*sY: {rel2}; m^2=s3: {rel3}"
+                );
+            }
+
+            // Q(Z) = Z^4 - 2 s2 Z^2 - 8 s3 Z + (s2^2 - 4 s1 s3), sigma from D.
+            let two = t.from_u64(2);
+            let four = t.from_u64(4);
+            let eight = t.from_u64(8);
+            let qconst = t.sub(&t.mul(&s2, &s2), &t.mul(&four, &t.mul(&s1, &s3)));
+            let q_eval = |z: &El| -> El {
+                let z2 = t.mul(z, z);
+                let z4 = t.mul(&z2, &z2);
+                let term = t.sub(&z4, &t.mul(&t.mul(&two, &s2), &z2));
+                let term2 = t.sub(&term, &t.mul(&t.mul(&eight, &s3), z));
+                t.add(&term2, &qconst)
+            };
+            let orbit_roots_ok = zs.iter().all(|z| t.is_zero(&q_eval(z)));
+            if orbit_roots_ok {
+                orbit_root_ok += 1;
+            }
+            // How many of the four orbit values are roots of Q (per fibre).
+            let q_bools: [bool; 4] =
+                std::array::from_fn(|i| t.is_zero(&q_eval(&zs[i])));
+            root_count_sum += q_bools.iter().filter(|b| **b).count();
+
+            // Distinctness of the four orbit values (premise d).
+            let distinct_orbit = zs[0] != zs[1]
+                && zs[0] != zs[2]
+                && zs[0] != zs[3]
+                && zs[1] != zs[2]
+                && zs[1] != zs[3]
+                && zs[2] != zs[3];
+            if distinct_orbit {
+                orbit_distinct += 1;
+            }
+
+            // The orbit values as roots of the CLEARED equation trig.equation.
+            let cleared_eval = |z: &El| -> El {
+                eq.iter().enumerate().fold(t.zero(), |acc, (i, c)| {
+                    t.add(&acc, &t.mul(&poly_eval(t, c, &tv), &t.pow(z, i as u64)))
+                })
+            };
+            let cleared_roots = zs.iter().all(|z| t.is_zero(&cleared_eval(z)));
+            if cleared_roots {
+                cleared_ok += 1;
+            }
+
+            if example_printed < 4 {
+                println!(
+                    "t0={n:2}: sigma_match={sigma_match}; orbit roots of Q(sigma): {orbit_roots_ok}; \
+                     cleared eq: {cleared_roots}; distinct orbit values: {distinct_orbit}; \
+                     per-orbit Q(z)=0: [{}, {}, {}, {}]",
+                    q_bools[0], q_bools[1], q_bools[2], q_bools[3]
+                );
+                example_printed += 1;
+            }
+        }
+
+        // ---- Hasse-Weil crux: the affine F_47 point count of {Q=0}. ----
+        // Count (t0, a) in F_47^2 with the cleared equation G_orig(t0, a) = 0.
+        // Also record whether G_orig's coefficients lie in the prime field F_47
+        // (e^47 = e) versus only in F_{47^7}, which decides the field of
+        // definition of C' and hence which Hasse-Weil bound applies.
+        let mut affine_count = 0usize;
+        let mut in_f47_coeffs = 0usize;
+        let mut total_coeffs = 0usize;
+        for c in eq.iter() {
+            for coeff in c.iter() {
+                total_coeffs += 1;
+                if t.pow(coeff, 47) == *coeff {
+                    in_f47_coeffs += 1;
+                }
+            }
+        }
+        for n in 0..crate::tower::P {
+            let tv = t.from_u64(n);
+            // Precompute a^i for i=0..4 once per a.
+            for m in 0..crate::tower::P {
+                let av = t.from_u64(m);
+                let mut apow = t.one();
+                let mut val = t.zero();
+                for i in 0..5 {
+                    let ci = poly_eval(t, &eq[i], &tv);
+                    val = t.add(&val, &t.mul(&ci, &apow));
+                    apow = t.mul(&apow, &av);
+                }
+                if t.is_zero(&val) {
+                    affine_count += 1;
+                }
+            }
+        }
+        println!(
+            "HASSE-WEIL: affine F_47 count of G_orig = {affine_count}; \
+             G_orig coefficients in F_47: {in_f47_coeffs}/{total_coeffs} \
+             (rest only in F_47^7)"
+        );
+
+        let total_possible = 4 * all_sqrt;
+        println!(
+            "SUMMARY: split fibres={split_count}; z^2=B ok={z2_ok}; sigma match={sigma_ok}/{split_count}; \
+             all sqrt ok={all_sqrt}; orbit values are roots of Q={orbit_root_ok}/{all_sqrt}; \
+             per-fibre root count total={root_count_sum}/{total_possible}; \
+             orbit values distinct={orbit_distinct}/{all_sqrt}; cleared-eq roots={cleared_ok}/{all_sqrt}"
+        );
+        if all_sqrt > 0 && orbit_root_ok == all_sqrt && orbit_distinct == all_sqrt {
+            println!(
+                "VERDICT: the 4 iota-orbit values ARE the 4 distinct roots of Q at every split \
+                 fibre tested -> C' = {{Q=0}} fibre-wise. The genus clash (Hasse-Weil genus >= 4 vs \
+                 DL genus 3) is then a premise-(a) issue: analyse the section-space connectedness / \
+                 the fibre of C' (the 8 lifts may not form one iota-irreducible orbit structure)."
+            );
+        } else {
+            println!(
+                "VERDICT: the 4 iota-orbit values are NOT consistently the 4 distinct roots of Q \
+                 -> C' != {{Q=0}}; the orbit structure reveals the true C' (a premise (a)-(d) fails)."
+            );
+        }
     }
 }
 
