@@ -1,0 +1,318 @@
+import Std
+
+/-! Arithmetic of the integral Prym columns at the lower endpoint. -/
+namespace ThetaEndpoint
+
+structure Col where
+  x : Int
+  y : Int
+  z : Int
+  w : Int
+  deriving DecidableEq
+
+def norm (p : Int) (a : Col) := a.x^2 + a.z^2 + p * (a.y^2 + a.w^2)
+
+structure Entry (p : Int) (a : Col) : Prop where
+  length : norm p a = 4 * (p+1)
+  twoX : (a.x-a.z)%2 = 0
+  twoY : (a.y-a.w)%2 = 0
+  three : (a.z-a.w)%3 = 0
+
+/-- The polar form is recovered by expanding the length of the third column. -/
+structure Triple (p : Int) (a b c : Col) : Prop where
+  first : Entry p a
+  second : Entry p b
+  third : Entry p c
+  sx : a.x+b.x+c.x = 0
+  sy : a.y+b.y+c.y = 0
+  sz : a.z+b.z+c.z = 0
+  sw : a.w+b.w+c.w = 0
+  shared : (a.y-b.y)%3 = 0
+
+variable {p : Int} {a b c : Col}
+
+theorem rotate (t : Triple p a b c) : Triple p b c a := by
+  obtain ⟨ha,hb,hc,x,y,z,w,r⟩ := t
+  exact ⟨hb,hc,ha,by omega,by omega,by omega,by omega,by omega⟩
+
+theorem small (hp : 11 ≤ p) (h : Entry p a) : a.y^2 + a.w^2 ≤ 4 := by
+  have hn := h.length
+  unfold norm at hn
+  have := Int.sq_nonneg a.x
+  have := Int.sq_nonneg a.z
+  by_cases e : 5 ≤ a.y^2 + a.w^2
+  · have := Int.mul_le_mul_of_nonneg_left e (show 0 ≤ p by omega)
+    omega
+  · omega
+
+private theorem box {x : Int} (h : x^2 ≤ 4) : -2 ≤ x ∧ x ≤ 2 := by
+  have := Int.sq_nonneg (x-2)
+  have := Int.sq_nonneg (x+2)
+  grind
+
+theorem window (hp : 11 ≤ p) (h : Entry p a) :
+    -2 ≤ a.y ∧ a.y ≤ 2 ∧ -2 ≤ a.w ∧ a.w ≤ 2 := by
+  have := small hp h
+  have := Int.sq_nonneg a.y
+  have := Int.sq_nonneg a.w
+  exact ⟨(box (x:=a.y) (by omega)).1,(box (x:=a.y) (by omega)).2,box (by omega)⟩
+
+private theorem threeSquare (x : Int) (h : x^2 % 3 = 0) : x % 3 = 0 := by
+  have hx : x = 3 * (x / 3) + x % 3 := by omega
+  have e : x^2 = 3 * (3*(x/3)^2 + 2*(x/3)*(x%3)) + (x%3)^2 := by grind
+  have : x%3 = 0 ∨ x%3 = 1 ∨ x%3 = 2 := by omega
+  rcases this with h0 | h1 | h2
+  · exact h0
+  · rw [h1] at e; omega
+  · rw [h2] at e; omega
+
+/-- The determinant of a real pair would have square 12 times a square. -/
+theorem detImpossible (d k : Int) (pos : 0 < k) (h : d^2 = 12*k^2) : False := by
+  have hd := threeSquare d (by omega)
+  have hd' : d = 3*(d/3) := by omega
+  have e : 3*(d/3)^2 = 4*k^2 := by grind
+  have hk := threeSquare k (by omega)
+  have hk' : k = 3*(k/3) := by omega
+  exact detImpossible (d/3) (k/3) (by omega) (by grind)
+termination_by k.toNat
+decreasing_by omega
+
+theorem realImpossible (hp : 11 ≤ p) (t : Triple p a b c)
+    (ha : a.y = 0 ∧ a.w = 0) (hb : b.y = 0 ∧ b.w = 0)
+    (hc : c.y = 0 ∧ c.w = 0) : False := by
+  have na := t.first.length
+  have nb := t.second.length
+  have nc := t.third.length
+  have cx : c.x = -(a.x+b.x) := by have := t.sx; omega
+  have cz : c.z = -(a.z+b.z) := by have := t.sz; omega
+  simp [norm, ha.1,ha.2,hb.1,hb.2,hc.1,hc.2,cx,cz] at na nb nc
+  have dot : a.x*b.x+a.z*b.z = -2*(p+1) := by grind
+  apply detImpossible (a.x*b.z-a.z*b.x) (p+1) (by omega)
+  calc
+    _ = (a.x^2+a.z^2)*(b.x^2+b.z^2) - (a.x*b.x+a.z*b.z)^2 := by grind
+    _ = _ := by rw [na,nb,dot]; grind
+
+theorem realBox (h : Entry p a) (e : a.y^2+a.w^2 = 4) :
+    a.x^2+a.z^2 = 4 ∧ (-2 ≤ a.x ∧ a.x ≤ 2) ∧ (-2 ≤ a.z ∧ a.z ≤ 2) := by
+  have n := h.length
+  unfold norm at n
+  rw [e] at n
+  have := Int.sq_nonneg a.x
+  have := Int.sq_nonneg a.z
+  exact ⟨by omega, box (by omega), box (by omega)⟩
+
+private theorem bounded (x : Int) (l : -4 ≤ x) (r : x ≤ 4) : x^2 ≤ 16 := by
+  have := Int.mul_nonneg (show 0 ≤ 4-x by omega) (show 0 ≤ 4+x by omega)
+  grind
+
+theorem twoHeavy (hp : 11 ≤ p) (t : Triple p a b c)
+    (ha : a.y^2+a.w^2 = 4) (hb : b.y^2+b.w^2 = 4)
+    (hc : c.y = 0 ∧ c.w = 0) : False := by
+  have := realBox t.first ha
+  have := realBox t.second hb
+  have := t.sx
+  have := t.sz
+  have := bounded c.x (by omega) (by omega)
+  have := bounded c.z (by omega) (by omega)
+  have n := t.third.length
+  simp [norm,hc.1,hc.2] at n
+  omega
+
+private theorem vertical (hp : 11 ≤ p) (h : Entry p a) (y : a.y = 0) :
+    a.w = 0 ∨ (a.y^2+a.w^2 = 4 ∧ (a.w = -2 ∨ a.w = 2)) := by
+  have := window hp h
+  have := h.twoY
+  have : a.w = 0 ∨ a.w = -2 ∨ a.w = 2 := by omega
+  grind
+
+theorem extreme (hp : 11 ≤ p) (t : Triple p a b c) :
+    (a.y = -2 ∨ a.y = 2) ∨ (b.y = -2 ∨ b.y = 2) ∨ (c.y = -2 ∨ c.y = 2) := by
+  have := window hp t.first
+  have := window hp t.second
+  have := window hp t.third
+  have := t.sy
+  have := t.shared
+  have := (rotate t).shared
+  apply Classical.byContradiction
+  intro h
+  have ay : a.y = 0 := by omega
+  have by0 : b.y = 0 := by omega
+  have cy : c.y = 0 := by omega
+  have := t.sw
+  rcases vertical hp t.first ay with aw | ⟨na,aa⟩ <;>
+    rcases vertical hp t.second by0 with bw | ⟨nb,bb⟩ <;>
+      rcases vertical hp t.third cy with cw | ⟨nc,cc⟩
+  · exact realImpossible hp t ⟨ay,aw⟩ ⟨by0,bw⟩ ⟨cy,cw⟩
+  · omega
+  · omega
+  · exact twoHeavy hp (rotate t) nb nc ⟨ay,aw⟩
+  · omega
+  · exact twoHeavy hp (rotate (rotate t)) nc na ⟨by0,bw⟩
+  · exact twoHeavy hp t na nb ⟨cy,cw⟩
+  · omega
+
+theorem head (hp : 11 ≤ p) (h : Entry p a) (ay : a.y = -2 ∨ a.y = 2) :
+    a.w = 0 ∧ a.z = 0 ∧ (a.x = -2 ∨ a.x = 2) := by
+  have hy : a.y^2 = 4 := by grind
+  have hs := small hp h
+  have hz := Int.sq_nonneg a.w
+  have h0 : a.w^2 = 0 := by omega
+  have hw : a.w * a.w = 0 := by grind
+  have aw : a.w = 0 := (Int.mul_eq_zero.mp hw).elim id id
+  have ⟨n,bx,bz⟩ := realBox h (by omega)
+  have := h.three
+  have az : a.z = 0 := by omega
+  have := h.twoX
+  have ax : a.x = -2 ∨ a.x = 0 ∨ a.x = 2 := by omega
+  grind
+
+private theorem side (hp : 11 ≤ p) (h : Entry p a) (y : a.y = -1 ∨ a.y = 1) :
+    (a.w = -1 ∨ a.w = 1) ∧ a.x^2 + a.z^2 = 2*p+4 := by
+  have := window hp h
+  have := h.twoY
+  have hw : a.w = -1 ∨ a.w = 1 := by omega
+  have e : a.y^2 + a.w^2 = 2 := by grind
+  have n := h.length
+  unfold norm at n
+  rw [e] at n
+  exact ⟨hw,by omega⟩
+
+def Normal (p : Int) (a b c : Col) : Prop :=
+  (b.x = -1 ∨ b.x = 1) ∧ (b.y = -1 ∨ b.y = 1) ∧ (b.w = -1 ∨ b.w = 1) ∧
+  b.z^2 = 2*p+3 ∧ (b.z-b.w)%3 = 0 ∧
+  a = ⟨-2*b.x,-2*b.y,0,0⟩ ∧ c = ⟨b.x,b.y,-b.z,-b.w⟩
+
+theorem normalize (hp : 11 ≤ p) (t : Triple p a b c) (y : a.y = -2 ∨ a.y = 2) :
+    Normal p a b c := by
+  have ⟨aw,az,ax⟩ := head hp t.first y
+  have := t.sy
+  have := t.shared
+  have := window hp t.second
+  have := window hp t.third
+  have by1 : b.y = -1 ∨ b.y = 1 := by omega
+  have cy : c.y = b.y := by omega
+  have ⟨bw,nb⟩ := side hp t.second by1
+  have ⟨_,nc⟩ := side hp t.third (by omega)
+  have cz : c.z = -b.z := by have := t.sz; omega
+  have eq : b.x^2 = c.x^2 := by rw [cz] at nc; grind
+  have prod : (b.x-c.x)*(b.x+c.x) = 0 := by grind
+  have := Int.mul_eq_zero.mp prod
+  have := t.sx
+  have bx : b.x = -1 ∨ b.x = 1 := by omega
+  have z : b.z^2 = 2*p+3 := by
+    have e : b.x^2 = 1 := by grind
+    omega
+  refine ⟨bx,by1,bw,z,t.second.three,?_,?_⟩
+  · have hx : a.x = -2*b.x := by omega
+    have hy : a.y = -2*b.y := by omega
+    cases a
+    simp_all only
+  · have hx : c.x = b.x := by omega
+    have hw : c.w = -b.w := by have := t.sw; omega
+    cases c
+    simp_all only
+
+theorem classify (hp : 11 ≤ p) (t : Triple p a b c) :
+    Normal p a b c ∨ Normal p b c a ∨ Normal p c a b := by
+  rcases extreme hp t with h | h | h
+  · exact .inl (normalize hp t h)
+  · exact .inr (.inl (normalize hp (rotate t) h))
+  · exact .inr (.inr (normalize hp (rotate (rotate t)) h))
+
+/-- Exact equations for the first two columns. The real and imaginary
+    parts here are taken before dividing the B-pairing by two. -/
+structure Pair (p : Int) (a b : Col) : Prop where
+  left : Entry p a
+  right : Entry p b
+  real : a.x*b.x + a.z*b.z + p*(a.y*b.y+a.w*b.w) = -2*(p+1)
+  imag : a.x*b.y-a.y*b.x+a.z*b.w-a.w*b.z = 0
+  planeX : (a.x-b.x)%3 = 0
+  planeY : (a.y-b.y)%3 = 0
+
+def third (a b : Col) : Col := ⟨-a.x-b.x,-a.y-b.y,-a.z-b.z,-a.w-b.w⟩
+
+theorem append (h : Pair p a b) : Triple p a b (third a b) := by
+  obtain ⟨ha,hb,r,_,_,y⟩ := h
+  have na := ha.length
+  have nb := hb.length
+  unfold norm at na nb
+  refine ⟨ha,hb,?_,by simp [third]; omega,by simp [third]; omega,
+    by simp [third]; omega,by simp [third]; omega,y⟩
+  obtain ⟨_,ax,ay,az⟩ := ha
+  obtain ⟨_,bx,by',bz⟩ := hb
+  constructor
+  · simp only [norm,third]
+    grind
+  all_goals simp only [third]; omega
+
+theorem turn (h : Pair p a b) (x : a.x+b.x+c.x = 0) (y : a.y+b.y+c.y = 0)
+    (z : a.z+b.z+c.z = 0) (w : a.w+b.w+c.w = 0) : Pair p b c := by
+  have eq : third a b = c := by
+    cases c
+    simp [third] at x y z w ⊢
+    all_goals omega
+  have hc := (append h).third
+  rw [eq] at hc
+  have n := h.right.length
+  unfold norm at n
+  obtain ⟨_,hb,r,i,x3,y3⟩ := h
+  refine ⟨hb,hc,?_,?_,by omega,by omega⟩
+  · rw [← eq]; simp only [third]; grind
+  · rw [← eq]; simp only [third]; grind
+
+theorem converse (h : Normal p a b c) : Pair p a b := by
+  obtain ⟨x,y,w,z,r,rfl,_⟩ := h
+  have bx : b.x^2 = 1 := by grind
+  have by1 : b.y^2 = 1 := by grind
+  have bw : b.w^2 = 1 := by grind
+  have odd : b.z%2 = 1 := by
+    by_cases even : b.z%2 = 0
+    · have ez : b.z = 2*(b.z/2) := by omega
+      have sq : b.z^2 = 4*(b.z/2)^2 := by grind
+      omega
+    · omega
+  constructor
+  · constructor
+    · simp only [norm]; grind
+    all_goals simp only; omega
+  · constructor
+    · unfold norm; rw [bx,z,by1,bw]; omega
+    all_goals omega
+  · simp only; grind
+  · simp only; grind
+  all_goals simp only; omega
+
+/-- Minus coordinate on the plus eigenline, up to the fixed basis sign. -/
+def onPlus (a b : Col) : Int := (a.z-b.z+a.w-b.w)%3
+
+theorem action (h : Normal p a b c) :
+    onPlus a b ≠ 0 ∧ onPlus b c ≠ 0 ∧ onPlus c a ≠ 0 := by
+  obtain ⟨_,_,w,_,z,rfl,rfl⟩ := h
+  simp only [onPlus]
+  omega
+
+theorem endpoint (hp : 11 ≤ p) (h : Pair p a b) :
+    (∃ z : Int, z^2 = 2*p+3) ∧ onPlus a b ≠ 0 := by
+  rcases classify hp (append h) with e | e | e
+  · exact ⟨⟨b.z,e.2.2.2.1⟩,(action e).1⟩
+  · exact ⟨⟨(third a b).z,e.2.2.2.1⟩,(action e).2.2⟩
+  · exact ⟨⟨a.z,e.2.2.2.1⟩,(action e).2.1⟩
+
+#print axioms rotate
+#print axioms small
+#print axioms window
+#print axioms detImpossible
+#print axioms realImpossible
+#print axioms realBox
+#print axioms twoHeavy
+#print axioms extreme
+#print axioms head
+#print axioms normalize
+#print axioms classify
+#print axioms append
+#print axioms turn
+#print axioms converse
+#print axioms action
+#print axioms endpoint
+
+end ThetaEndpoint
