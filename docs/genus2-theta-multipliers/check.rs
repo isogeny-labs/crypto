@@ -468,3 +468,82 @@ fn actual_orders() {
 fn positive_controls() {
     control();
 }
+
+// Synthetic three-torsion diagram. The first six coordinates of the
+// codomain are three copies of the plane, cycled by the deck group.
+// Reflection negates and exchanges the last two copies. The last two
+// scalars record the complementary ordinary coordinates.
+#[test]
+fn cover_diagram() {
+    type Point = [i64; 8];
+    fn reduce(p: Point) -> Point {
+        p.map(|x| x.rem_euclid(3))
+    }
+    // Input (k,i,j,l,b,c) with b,c plane vectors. The ordinary pullback
+    // repeats (k,i) and sends (j,l) to (3j,l). The Prym columns are the
+    // two cyclic translates of (0,z,-z).
+    fn theta([k, i, j, l, x, y, u, v]: Point) -> Point {
+        reduce([k - x + u, i - y + v, k - u, i - v, k + x, i + y, 3 * j, l])
+    }
+    fn adjoint([a, b, c, d, f, g, h, t]: Point) -> Point {
+        reduce([a + c + f, b + d + g, h, 3 * t, f - a, g - b, a - c, b - d])
+    }
+    fn product_frob([k, i, j, l, x, y, u, v]: Point, e: i64) -> Point {
+        let [x, y, u, v] = if e == 1 { [u, v, x, y] } else { [x, y, u, v] };
+        reduce([-e * k + 2 * l, e * i, e * j + 2 * i, -e * l, x, -y, u, -v])
+    }
+    fn jac_frob([a, b, c, d, f, g, h, t]: Point, e: i64) -> Point {
+        let [c, d, f, g] = if e == 1 { [f, g, c, d] } else { [c, d, f, g] };
+        reduce([
+            -e * a + 2 * t,
+            e * b,
+            -e * c + 2 * t,
+            e * d,
+            -e * f + 2 * t,
+            e * g,
+            e * h + 2 * (b + d + g),
+            -e * t,
+        ])
+    }
+    for e in [-1, 1] {
+        let (mut direct, mut dual, mut composite) = (0, 0, 0);
+        let mut projected = BTreeSet::new();
+        for n in 0..3_i64.pow(8) {
+            let p: Point = std::array::from_fn(|i| (n / 3_i64.pow(i as u32)) % 3);
+            let [k, i, j, l, x, y, u, v] = p;
+            let image = theta(p);
+            assert_eq!(theta(product_frob(p, e)), jac_frob(image, e));
+            assert_eq!(adjoint(jac_frob(p, e)), product_frob(adjoint(p), e));
+            let gram = adjoint(image);
+            assert_eq!(
+                gram,
+                reduce([
+                    3 * k,
+                    3 * i,
+                    3 * j,
+                    3 * l,
+                    2 * x - u,
+                    2 * y - v,
+                    2 * u - x,
+                    2 * v - y
+                ])
+            );
+            if image == [0; 8] {
+                direct += 1;
+                assert_eq!(l, 0);
+                assert_eq!(reduce([x + k, y + i, u - k, v - i, 0, 0, 0, 0]), [0; 8]);
+                assert!(projected.insert((i, j, k)));
+            }
+            if adjoint(p) == [0; 8] {
+                dual += 1;
+            }
+            if gram == [0; 8] {
+                composite += 1;
+            }
+        }
+        assert_eq!(
+            (direct, dual, composite, projected.len()),
+            (27, 27, 729, 27)
+        );
+    }
+}

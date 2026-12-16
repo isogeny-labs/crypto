@@ -94,14 +94,14 @@ theorem restrictionBound {m : Mat} {k : Int} (h : Restriction m k)
 /-- The forward restriction on the Prym may be taken after adjunction
     for a map in the opposite direction. This hypothesis imposes no
     lower bound and requires no chosen ordinary numerator. -/
-def Restricts {dir : Fin 3} {X Y M L P U : Type} (h : Covers dir X Y M L P U) :=
+def Restricts {dir : Fin 3} {M L P U : Type} (h : Covers dir M L P U) :=
   ∀ (k : Int) (f : M), 0 < k → h.pullTarget f = h.scaleP k h.lambda →
     ∃ m : Mat, Restriction m k
 
 /-- For either direction, a map at the indicated multiplier and the
     lower bound for every competing positive multiplier. -/
-theorem minimum {dir : Fin 3} {X Y M L P U : Type}
-    (h : Covers dir X Y M L P U) (hd : dir ≠ 0) (r : Restricts h) :
+theorem minimum {dir : Fin 3} {M L P U : Type}
+    (h : Covers dir M L P U) (hd : dir ≠ 0) (r : Restricts h) :
     (∃ f : M, h.pullTarget f = h.scaleP 1638609504 h.lambda) ∧
     ∀ (k : Int) (f : M), 0 < k → h.pullTarget f = h.scaleP k h.lambda →
       1638609504 ≤ k := by

@@ -1,0 +1,304 @@
+import Init
+
+/-! Pullback and pushforward on geometric points of the cyclic triple cover.
+    Z denotes the group of the full Jacobian. The two quotient Jacobians
+    are A and D, with i and j their pullbacks and u and v their norms. -/
+namespace ThetaCover
+open Lean.Grind
+
+structure Diagram where
+  A : Type
+  D : Type
+  Z : Type
+  [ordGroup : IntModule A]
+  [ellGroup : IntModule D]
+  [jacGroup : IntModule Z]
+  i : A → Z
+  j : D → Z
+  u : Z → A
+  v : Z → D
+  deck : Z → Z
+  refl : Z → Z
+  iAdd : ∀ x y, i (x+y) = i x + i y
+  jAdd : ∀ x y, j (x+y) = j x + j y
+  uAdd : ∀ x y, u (x+y) = u x + u y
+  vAdd : ∀ x y, v (x+y) = v x + v y
+  deckAdd : ∀ x y, deck (x+y) = deck x + deck y
+  cycle : ∀ x, deck (deck (deck x)) = x
+  dihedral : ∀ x, refl (deck x) = deck (deck (refl x))
+  fixedI : ∀ a, deck (i a) = i a
+  fixedU : ∀ z, u (deck z) = u z
+  negI : ∀ a, refl (i a) = -i a
+  negU : ∀ z, u (refl z) = -u z
+  fixedJ : ∀ b, refl (j b) = j b
+  fixedV : ∀ z, v (refl z) = v z
+  triple : ∀ a, u (i a) = a+a+a
+  traceDeck : ∀ z, i (u z) = z+deck z+deck (deck z)
+  double : ∀ b, v (j b) = b+b
+  halvesA : ∀ a : A, ∃ a', a = a'+a'
+  halvesD : ∀ b : D, ∃ b', b = b'+b'
+
+attribute [instance] Diagram.ordGroup Diagram.ellGroup Diagram.jacGroup
+
+namespace Diagram
+variable (h : Diagram)
+
+private theorem mapZero {X Y : Type} [IntModule X] [IntModule Y]
+    {f : X → Y} (add : ∀ x y, f (x+y) = f x + f y) : f 0 = 0 := by
+  have e := add 0 0
+  rw [AddCommMonoid.add_zero] at e
+  grind
+
+private theorem mapNeg {X Y : Type} [IntModule X] [IntModule Y]
+    {f : X → Y} (add : ∀ x y, f (x+y) = f x + f y) (x : X) : f (-x) = -f x := by
+  have e := add x (-x)
+  rw [AddCommGroup.add_neg_cancel,mapZero add] at e
+  grind
+
+theorem crossU (b : h.D) : h.u (h.j b) = 0 := by
+  obtain ⟨x,rfl⟩ := h.halvesD b
+  have e := h.negU (h.j x)
+  rw [h.fixedJ] at e
+  rw [h.jAdd,h.uAdd]
+  grind
+
+theorem crossV (a : h.A) : h.v (h.i a) = 0 := by
+  obtain ⟨x,rfl⟩ := h.halvesA a
+  have e := h.fixedV (h.i x)
+  rw [h.negI,mapNeg h.vAdd] at e
+  rw [h.iAdd,h.vAdd]
+  grind
+
+theorem sumZero (b : h.D) : h.j b + h.deck (h.j b) + h.deck (h.deck (h.j b)) = 0 := by
+  rw [← h.traceDeck,h.crossU,mapZero h.iAdd]
+
+theorem offDiagonal (b : h.D) :
+    h.v (h.deck (h.j b)) = -b ∧ h.v (h.deck (h.deck (h.j b))) = -b := by
+  obtain ⟨x,rfl⟩ := h.halvesD b
+  have e := h.fixedV (h.deck (h.j x))
+  rw [h.dihedral,h.fixedJ] at e
+  have a := congrArg h.v (h.sumZero x)
+  rw [h.vAdd,h.vAdd,h.double,mapZero h.vAdd] at a
+  rw [h.jAdd,h.deckAdd,h.deckAdd,h.vAdd,h.vAdd]
+  grind
+
+abbrev Product (h : Diagram) := h.A × h.D × h.D
+
+def theta (x : h.Product) : h.Z :=
+  h.i x.1 + h.deck (h.j x.2.1) + h.deck (h.deck (h.j x.2.2))
+
+def adjoint (z : h.Z) : h.Product :=
+  (h.u z,h.v (h.deck (h.deck z)),h.v (h.deck z))
+
+def Gram (h : Diagram) : Prop :=
+  ∀ (a : h.A) (b c : h.D), h.adjoint (h.theta (a,b,c)) = (a+a+a,b+b-c,c+c-b)
+
+/-- The product polarization is [3] on A and the integral matrix with
+    diagonal 2 and off-diagonal -1 on D². -/
+theorem polarization : h.Gram := by
+  intro a b c
+  simp only [theta,adjoint,h.uAdd,h.fixedU,h.triple,h.crossU,h.deckAdd,h.fixedI,
+    h.cycle,h.vAdd,h.crossV,h.double,(h.offDiagonal b).2,(h.offDiagonal c).1]
+  exact Prod.ext (by grind) (Prod.ext (by grind) (by grind))
+
+/-- Coefficients of the product form before substituting the covering degrees. -/
+def GramAt (h : Diagram) (n x y : Int) : Prop :=
+  ∀ (a : h.A) (b c : h.D), h.adjoint (h.theta (a,b,c)) =
+    (n • a,x • b + y • c,y • b + x • c)
+
+theorem coefficients : h.GramAt 3 2 (-1) := by
+  intro a b c
+  rw [h.polarization]
+  exact Prod.ext (by grind) (Prod.ext (by grind) (by grind))
+
+def Three {G : Type} [IntModule G] (x : G) : Prop := x+x+x = 0
+
+theorem gramKernel (a : h.A) (b c : h.D) :
+    h.adjoint (h.theta (a,b,c)) = (0,0,0) ↔ Three a ∧ Three b ∧ c = -b := by
+  rw [h.polarization]
+  simp only [Prod.mk.injEq,Three]
+  constructor
+  · rintro ⟨ha,e,f⟩
+    exact ⟨ha,by grind,by grind⟩
+  · rintro ⟨ha,hb,rfl⟩
+    exact ⟨ha,by grind,by grind⟩
+
+theorem support (x : h.Product) (hx : h.theta x = 0) :
+    Three x.1 ∧ Three x.2.1 ∧ x.2.2 = -x.2.1 := by
+  apply (h.gramKernel x.1 x.2.1 x.2.2).mp
+  change h.adjoint (h.theta x) = _
+  rw [hx]
+  simp only [adjoint,mapZero h.uAdd,mapZero h.vAdd,mapZero h.deckAdd]
+
+abbrev Kernel (h : Diagram) := { x : h.Product // h.theta x = 0 }
+abbrev DualKernel (h : Diagram) := { z : h.Z // h.adjoint z = (0,0,0) }
+
+/-- The direction of Cartier duality used here, conditional on a kernel
+    killed by three in characteristic prime to three. -/
+def Duality (h : Diagram) : Prop :=
+  (∀ x : h.Kernel, Three x.val.1 ∧ Three x.val.2.1 ∧ Three x.val.2.2) →
+    ∃ m : h.DualKernel → h.Kernel, Function.Injective m
+
+theorem killed (x : h.Kernel) : Three x.val.1 ∧ Three x.val.2.1 ∧ Three x.val.2.2 := by
+  have ⟨a,b,c⟩ := h.support x.val x.property
+  refine ⟨a,b,?_⟩
+  rw [c]
+  unfold Three at b ⊢
+  grind
+
+private def difference (x y : h.Product) : h.Product :=
+  (x.1 + -y.1,x.2.1 + -y.2.1,x.2.2 + -y.2.2)
+
+private theorem inFiber (x y : h.Product) (e : h.theta x = h.theta y) :
+    h.theta (h.difference x y) = 0 := by
+  unfold theta at e ⊢
+  simp only [difference,h.iAdd,h.jAdd,h.deckAdd,mapNeg h.iAdd,mapNeg h.jAdd,mapNeg h.deckAdd]
+  grind
+
+private theorem diffCancel (x y z : h.Product) (e : h.difference x z = h.difference y z) :
+    x = y := by
+  simp only [difference,Prod.mk.injEq] at e
+  exact Prod.ext (by grind) (Prod.ext (by grind) (by grind))
+
+/-- Line bundle descent and the action of reflection downstairs. -/
+def Invariants (h : Diagram) : Prop := ∀ z, h.deck z = z → h.refl z = -z
+
+theorem trivialPrym (desc : h.Invariants) (b : h.D) (hb : Three b)
+    (eq : h.deck (h.j b) = h.deck (h.deck (h.j b))) : b = 0 := by
+  have fixed := congrArg (fun z => h.deck (h.deck z)) eq
+  change h.deck (h.deck (h.deck (h.j b))) = h.deck (h.deck (h.deck (h.deck (h.j b)))) at fixed
+  simp only [h.cycle] at fixed
+  have e := congrArg h.v (desc (h.j b) fixed.symm)
+  rw [h.fixedJ,mapNeg h.vAdd,h.double] at e
+  unfold Three at hb
+  have four : b+b+(b+b) = 0 := by
+    calc
+      _ = -(b+b)+(b+b) := congrArg (fun x => x + (b+b)) e
+      _ = 0 := AddCommGroup.neg_add_cancel _
+  rw [← AddCommMonoid.add_assoc,hb,AddCommMonoid.zero_add] at four
+  exact four
+
+theorem vertical (desc : h.Invariants) (b c : h.D) (hx : h.theta (0,b,c) = 0) :
+    b = 0 ∧ c = 0 := by
+  have ⟨_,hb,hc⟩ := h.support (0,b,c) hx
+  change c = -b at hc
+  simp only [theta,hc,mapZero h.iAdd,mapNeg h.jAdd,mapNeg h.deckAdd] at hx
+  have e := h.trivialPrym desc b hb (by grind)
+  exact ⟨e,by rw [hc,e,AddCommGroup.neg_zero]⟩
+
+theorem ordinaryInjective (desc : h.Invariants) :
+    Function.Injective (fun x : h.Kernel => x.val.1) := by
+  intro x y e
+  have eq : x.val.1 = y.val.1 := e
+  have same := h.inFiber x.val y.val (x.property.trans y.property.symm)
+  unfold difference at same
+  rw [eq,AddCommGroup.add_neg_cancel] at same
+  have z := h.vertical desc _ _ same
+  exact Subtype.ext (Prod.ext eq (Prod.ext (by grind) (by grind)))
+
+/-- Only lower bounds on the two three-torsion spaces are used. -/
+structure Torsion (h : Diagram) where
+  ord : Fin 81 → h.A
+  ell : Fin 9 → h.D
+  ordInj : Function.Injective ord
+  ellInj : Function.Injective ell
+  ordThree : ∀ i, Three (ord i)
+  ellThree : ∀ i, Three (ell i)
+
+private theorem gramPoints (t : h.Torsion) :
+    ∃ f : Fin 729 → h.Product, Function.Injective f ∧
+      ∀ n, h.adjoint (h.theta (f n)) = (0,0,0) := by
+  let a (n : Fin 729) : Fin 81 := ⟨n.val/9,by omega⟩
+  let b (n : Fin 729) : Fin 9 := ⟨n.val%9,by omega⟩
+  refine ⟨fun n => (t.ord (a n),t.ell (b n),-t.ell (b n)),?_,?_⟩
+  · intro i j e
+    have x : a i = a j := t.ordInj (congrArg Prod.fst e)
+    have y : b i = b j := t.ellInj (congrArg (fun z : h.Product => z.2.1) e)
+    have l := congrArg Fin.val x
+    have m := congrArg Fin.val y
+    simp only [a,b] at l m
+    omega
+  · intro n
+    exact (h.gramKernel _ _ _).mpr ⟨t.ordThree _,t.ellThree _,rfl⟩
+
+/-- Partition the composite kernel by its image in the dual kernel.
+    Choose a base point only in each occupied fiber and subtract it. -/
+theorem kernelPairs (t : h.Torsion) (dual : h.Duality) :
+    ∃ f : Fin 729 → h.Kernel × h.Kernel, Function.Injective f := by
+  obtain ⟨m,hm⟩ := dual h.killed
+  obtain ⟨f,hf,ok⟩ := h.gramPoints t
+  let val (i : Fin 729) : h.DualKernel := ⟨h.theta (f i),ok i⟩
+  let base := fun y : {z : h.Z // ∃ x, h.theta x = z} => Classical.choose y.property
+  have existsLift : ∀ i, ∃ x, h.theta x = (val i).val := fun i => ⟨f i,rfl⟩
+  let lift (i : Fin 729) := base ⟨(val i).val,existsLift i⟩
+  have image : ∀ i, h.theta (lift i) = h.theta (f i) :=
+    fun i => Classical.choose_spec (existsLift i)
+  let fiber (i : Fin 729) : h.Kernel :=
+    ⟨h.difference (f i) (lift i),h.inFiber _ _ (image i).symm⟩
+  refine ⟨fun i => (m (val i),fiber i),?_⟩
+  intro i j e
+  have same : val i = val j := hm (congrArg Prod.fst e)
+  have l : lift i = lift j := congrArg base
+    (Subtype.ext (congrArg (fun u : h.DualKernel => u.val) same) :
+      (⟨(val i).val,existsLift i⟩ : {z : h.Z // ∃ x, h.theta x = z}) =
+        ⟨(val j).val,existsLift j⟩)
+  have d : h.difference (f i) (lift i) = h.difference (f j) (lift j) :=
+    congrArg (fun z : h.Kernel × h.Kernel => z.2.val) e
+  rw [l] at d
+  exact hf (h.diffCancel _ _ _ d)
+
+private def encode (a b : Fin 27) : Fin 729 := ⟨27*a.val+b.val,by omega⟩
+
+private theorem splitCode {a b c d : Fin 27} (e : encode a b = encode c d) :
+    a = c ∧ b = d := by
+  have eq := congrArg Fin.val e
+  simp only [encode] at eq
+  omega
+
+private theorem fills (f : Fin 729 → Fin 729) (inj : Function.Injective f)
+    (z : Fin 729) : ∃ n, f n = z := by
+  let l := (List.finRange 729).map f
+  have nd : l.Nodup := by
+    unfold l List.Nodup
+    rw [List.pairwise_map]
+    exact (List.nodup_finRange 729).imp fun ne e => ne (inj e)
+  have all : z ∈ l := by
+    by_cases ha : z ∈ l
+    · exact ha
+    · have ext : (z :: l).Nodup := List.nodup_cons.mpr ⟨ha,nd⟩
+      have bad := ext.length_le_of_subset (l₂ := List.finRange 729) (by intro i _; simp)
+      simp [l] at bad
+  obtain ⟨i,_,e⟩ := List.mem_map.mp all
+  exact ⟨i,e⟩
+
+/-- If the kernel embeds in 27 slots, then it fills them all. -/
+theorem exactSize (t : h.Torsion) (dual : h.Duality)
+    (code : h.Kernel → Fin 27) (inj : Function.Injective code) :
+    ∀ a : Fin 27, ∃ x, code x = a := by
+  obtain ⟨f,hf⟩ := h.kernelPairs t dual
+  let index := fun i => encode (code (f i).1) (code (f i).2)
+  have hi : Function.Injective index := by
+    intro i j e
+    have ⟨l,r⟩ := splitCode e
+    exact hf (Prod.ext (inj l) (inj r))
+  intro a
+  obtain ⟨n,en⟩ := fills index hi (encode a 0)
+  exact ⟨(f n).1,(splitCode en).1⟩
+
+#print axioms crossU
+#print axioms crossV
+#print axioms sumZero
+#print axioms offDiagonal
+#print axioms polarization
+#print axioms coefficients
+#print axioms gramKernel
+#print axioms support
+#print axioms killed
+#print axioms trivialPrym
+#print axioms vertical
+#print axioms ordinaryInjective
+#print axioms kernelPairs
+#print axioms exactSize
+
+end Diagram
+end ThetaCover

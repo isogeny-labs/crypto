@@ -1,4 +1,5 @@
 import Witness
+import Diagram
 
 namespace ThetaWitness
 
@@ -106,7 +107,7 @@ def projectW (a : Triple) : Plane := (a.2.2,a.1)
 def sectionW (x : Plane) : Triple := (x.2,0,x.1)
 
 structure KernelData (d : Fin 3) (K : Triple → Plane → Prop) : Prop where
-  size : ∃ f : Fin 27 → Triple × Plane, Function.Injective f ∧ ∀ i, K (f i).1 (f i).2
+  total : ∀ a, ∃ z, K a z
   add : ∀ {a b z w}, K a z → K b w → K (addW a b) (sumPlane z w)
   sub : ∀ {a b z w}, K a z → K b w → K (subW a b) (subPlane z w)
   prym : ∀ z, K (0,0,0) z → z = (0,0)
@@ -136,64 +137,73 @@ private theorem codeInjective : Function.Injective codeW := by
   have c : k = z := by omega
   rw [a,b,c]
 
-theorem kernelTotal (h : KernelData d K) (a : Triple) : ∃ z, K a z := by
-  obtain ⟨f,inj,mem⟩ := h.size
-  let c := fun i => codeW (f i).1
-  have hi : Function.Injective c := by
-    intro i j e
-    have eq : (f i).1 = (f j).1 := codeInjective e
-    exact inj (Prod.ext eq (singleValue h (mem i) (eq ▸ mem j)))
-  let l := (List.finRange 27).map c
-  have nd : l.Nodup := by
-    unfold l List.Nodup
-    rw [List.pairwise_map]
-    exact (List.nodup_finRange 27).imp fun ne e => ne (hi e)
-  have all : codeW a ∈ l := by
-    by_cases ha : codeW a ∈ l
-    · exact ha
-    · have ext : (codeW a :: l).Nodup := List.nodup_cons.mpr ⟨ha,nd⟩
-      have bad := ext.length_le_of_subset (l₂ := List.finRange 27) (by intro i _; simp)
-      simp [l] at bad
-  obtain ⟨i,_,e⟩ := List.mem_map.mp all
-  exact ⟨(f i).2,codeInjective e ▸ mem i⟩
-
-
-def neg3 (x : Plane) : Plane := (-x.1,-x.2)
 def scalarW (b : Fin 3) (x : Triple) : Triple := (b*x.1,b*x.2.1,b*x.2.2)
 
-/-- Geometric data on the three-torsion of the cover. Z stands for the
-    Jacobian's geometric three-torsion. The invariant descent law says that
-    deck-fixed classes come from the base, where reflection is inversion. -/
+/-- Charts for W and D[3] and the maps to the ordinary quotient.
+    No size or graph presentation for the kernel is supplied. -/
 structure DeckData (d : Fin 3) (K : Triple → Plane → Prop) where
-  size : ∃ f : Fin 27 → Triple × Plane, Function.Injective f ∧ ∀ i, K (f i).1 (f i).2
+  geom : ThetaCover.Diagram
+  torsion : geom.Torsion
+  dual : geom.Duality
+  descend : geom.Invariants
+  ord : Triple → geom.A
+  ell : Plane → geom.D
+  ordZero : ord (0,0,0) = 0
+  ellZero : ell (0,0) = 0
+  ellInj : Function.Injective ell
+  ellAll : ∀ b : geom.D, ThetaCover.Diagram.Three b → ∃ z, ell z = b
+  Q : Type
+  zeroQ : Q
+  toQ : geom.Z → Q
+  quotient : geom.A → Q
+  zero : toQ 0 = zeroQ
+  compose : ∀ x, toQ (geom.theta x) = quotient x.1
+  kernelU : ∀ a, quotient a = zeroQ ↔ ∃ w, ord w = a
+  coords : ∀ w z, K w z ↔ geom.theta (ord w,ell z,-ell z) = 0
   add : ∀ {a b z w}, K a z → K b w → K (addW a b) (sumPlane z w)
   sub : ∀ {a b z w}, K a z → K b w → K (subW a b) (subPlane z w)
   frob : ∀ {a z}, K a z → K (frobW d a) (onPlane d z)
-  Z : Type
-  j : Plane → Z
-  deck : Z → Z
-  reflect : Z → Z
-  inv : Z → Z
-  push : Z → Plane
-  faithful : Function.Injective deck
-  anti : ∀ z, K (0,0,0) z → deck (j z) = deck (deck (j z))
-  descend : ∀ b, deck b = b → reflect b = inv b
-  fixed : ∀ z, reflect (j z) = j z
-  pull : ∀ z, push (j z) = sumPlane z z
-  negative : ∀ b, push (inv b) = neg3 (push b)
   character : Fin 3 → Triple
   distinct : Function.Injective character
   trivial : character 0 = (0,0,0)
   chars : ∀ a, K a (0,0) ↔ ∃ t, a = character t
   sign : ∀ t, frobW d (character t) = scalarW (-d) (character t)
 
-/-- The two translates agree only at the origin on the anti-diagonal. -/
+/-- Each kernel point projects into W. The projection to the 27 ordinary
+    triples is bijective by vertical injectivity and the lower count. -/
+theorem kernelCoordinates (h : DeckData d K) :
+    ∃ lab : h.geom.Kernel → Triple, (∀ x, h.ord (lab x) = x.val.1) ∧
+      Function.Injective lab ∧ ∀ a, ∃ x, lab x = a := by
+  have has : ∀ x : h.geom.Kernel, ∃ w, h.ord w = x.val.1 := by
+    intro x
+    apply (h.kernelU _).mp
+    rw [← h.compose x.val,x.property,h.zero]
+  let lab := fun x => Classical.choose (has x)
+  have chart : ∀ x, h.ord (lab x) = x.val.1 := fun x => Classical.choose_spec (has x)
+  have inj : Function.Injective lab := by
+    intro x y e
+    apply h.geom.ordinaryInjective h.descend
+    change x.val.1 = y.val.1
+    rw [← chart,← chart,e]
+  refine ⟨lab,chart,inj,?_⟩
+  intro a
+  obtain ⟨x,hx⟩ := h.geom.exactSize h.torsion h.dual (fun x => codeW (lab x))
+    (fun _ _ eq => inj (codeInjective eq)) (codeW a)
+  exact ⟨x,codeInjective hx⟩
+
+theorem kernelTotal (h : DeckData d K) (a : Triple) : ∃ z, K a z := by
+  obtain ⟨lab,chart,_,surj⟩ := kernelCoordinates h
+  obtain ⟨x,rfl⟩ := surj a
+  have ⟨_,hb,hc⟩ := h.geom.support x.val x.property
+  obtain ⟨z,hz⟩ := h.ellAll _ hb
+  refine ⟨z,(h.coords _ _).mpr ?_⟩
+  rw [chart,hz,← hc]
+  exact x.property
+
 theorem prymKernel (h : DeckData d K) (z : Plane) (hz : K (0,0,0) z) : z = (0,0) := by
-  have fixed := (h.faithful (h.anti z hz)).symm
-  have eq := congrArg h.push ((h.fixed z).symm.trans (h.descend _ fixed))
-  rw [h.negative,h.pull] at eq
-  exact (by intro ⟨i,j⟩; revert i j; decide :
-    ∀ u : Plane, sumPlane u u = neg3 (sumPlane u u) → u = (0,0)) z eq
+  have e := (h.coords _ _).mp hz
+  rw [h.ordZero] at e
+  exact h.ellInj ((h.geom.vertical h.descend _ _ e).1.trans h.ellZero.symm)
 
 /-- The characters fill exactly the middle axis of W. -/
 theorem ordinaryKernel (h : DeckData d K) (hd : d ≠ 0) (a : Triple) :
@@ -226,21 +236,21 @@ theorem ordinaryKernel (h : DeckData d K) (hd : d ≠ 0) (a : Triple) :
     · rw [two]; exact h.add gen gen
 
 theorem factorKernels (h : DeckData d K) (hd : d ≠ 0) : KernelData d K :=
-  ⟨h.size,h.add,h.sub,prymKernel h,ordinaryKernel h hd,h.frob⟩
+  ⟨kernelTotal h,h.add,h.sub,prymKernel h,ordinaryKernel h hd,h.frob⟩
 
 
 def graphAt (K : Triple → Plane → Prop) (w : Lift) (z : Plane) : Prop :=
   ∃ i j k : Fin 3, w = ((embed i,embed j),(0,embed k)) ∧ K (i,j,k) z
 
-/-- Recover the whole relation from the two factor kernels and the size.
+/-- Recover the whole relation from the two factor kernels and surjectivity.
     The Frobenius law is only needed to identify the two lines. -/
 theorem kernelGraph (h : KernelData d K) :
     ∃ g : Plane → Plane, Identification d g ∧
       (∀ a z, K a z ↔ z = g (projectW a)) ∧
       (∀ w z, graphAt K w z ↔ inGraph g w z) := by
-  let g := fun x => Classical.choose (kernelTotal h (sectionW x))
+  let g := fun x => Classical.choose (h.total (sectionW x))
   have sec : ∀ x, K (sectionW x) (g x) := fun x =>
-    Classical.choose_spec (kernelTotal h (sectionW x))
+    Classical.choose_spec (h.total (sectionW x))
   have full : ∀ a, K a (g (projectW a)) := by
     intro a
     have axis := (h.ordinary (0,a.2.1,0)).mpr rfl
@@ -292,6 +302,75 @@ theorem mapsKernel {dir : Fin 3} {g g' : Plane → Plane}
   rw [ord]
   exact ⟨j,l,i,rfl,rfl⟩
 
+/-- Ordinary nine-torsion with the two S-components in source order
+    for the corresponding product. -/
+structure Chart (h : DeckData d K) where
+  read : Lift → h.geom.A
+  inj : Function.Injective read
+  matchW : ∀ i j k, read ((embed i,embed j),(0,embed k)) = h.ord (i,j,k)
+  S : h.geom.A → h.geom.A
+  add : ∀ x y, S (x+y) = S x + S y
+  square : ∀ x, S (S x) = x+x+x
+  all : ∀ a, ThetaCover.Diagram.Three (a+a+a) → ∃ w, read w = a
+  action : ∀ w, S (read w) = read (coverS w)
+
+namespace Chart
+variable {h : DeckData d K} (c : Chart h)
+
+def point (w : Lift) (z : Plane) : h.geom.Product := (c.read w,h.ell z,-h.ell z)
+def cover (x : h.geom.Product) : h.geom.Z := h.geom.theta (c.S x.1,x.2)
+
+/-- If S a is three-torsion, then a is nine-torsion. -/
+theorem lift (a : h.geom.A) (e : ThetaCover.Diagram.Three (c.S a)) : ∃ w, c.read w = a := by
+  apply c.all
+  have zero : c.S 0 = 0 := by
+    have t := c.add 0 0
+    rw [Lean.Grind.AddCommMonoid.add_zero] at t
+    grind
+  unfold ThetaCover.Diagram.Three at e ⊢
+  have eq := congrArg c.S e
+  rw [c.add,c.add,c.square,zero] at eq
+  exact eq
+
+theorem membership (w : Lift) (z : Plane) :
+    h.geom.theta (c.point w z) = 0 ↔ graphAt K w z := by
+  constructor
+  · intro e
+    have q := (h.compose (c.point w z)).symm
+    rw [e,h.zero] at q
+    obtain ⟨⟨i,j,k⟩,hw⟩ := (h.kernelU _).mp q
+    have eq : w = ((embed i,embed j),(0,embed k)) := c.inj (hw.symm.trans (c.matchW i j k).symm)
+    refine ⟨i,j,k,eq,(h.coords _ _).mpr ?_⟩
+    change h.ord (i,j,k) = c.read w at hw
+    rw [hw]
+    exact e
+  · rintro ⟨i,j,k,rfl,hz⟩
+    unfold point
+    rw [c.matchW]
+    exact (h.coords _ _).mp hz
+
+theorem coverKernel (x : h.geom.Product) :
+    c.cover x = 0 ↔ ∃ w z, graphAt K (coverS w) z ∧ x = c.point w z := by
+  constructor
+  · intro e
+    obtain ⟨ha,hb,hc⟩ := h.geom.support (c.S x.1,x.2) e
+    obtain ⟨w,hw⟩ := c.lift x.1 ha
+    obtain ⟨z,hz⟩ := h.ellAll _ hb
+    have eq : x = c.point w z := by
+      unfold point
+      rw [hw,hz]
+      exact Prod.ext rfl (Prod.ext rfl hc)
+    refine ⟨w,z,(c.membership _ _).mp ?_,eq⟩
+    rw [eq] at e
+    change h.geom.theta (c.S (c.read w),h.ell z,-h.ell z) = 0 at e
+    rw [c.action] at e
+    exact e
+  · rintro ⟨w,z,hz,rfl⟩
+    change h.geom.theta (c.S (c.read w),h.ell z,-h.ell z) = 0
+    rw [c.action]
+    exact (c.membership _ _).mpr hz
+end Chart
+
 /-! Direct product forms on the cover. The ordinary coordinate is in the
     commutative basis 1,S,J,SJ. On the real part we use the basis 1,S.
     The Prym block is given by six times the actual homomorphism. -/
@@ -301,9 +380,11 @@ abbrev Form := (Int × Int) × Mat
 def ordNorm : Ordinary → Int × Int
   | (a,b,c,d) => (a*a+3*b*b+R*(c*c+3*d*d),2*a*b+2*R*c*d)
 
-def gram36 (u : Ordinary) (m : Mat) : Form :=
-  let n := ordNorm u
-  ((108*n.1,108*n.2),mm (mm (star m) (sym 2 (-1))) m)
+def gramAt36 (n x y : Int) (u : Ordinary) (m : Mat) : Form :=
+  let a := ordNorm u
+  ((36*n*a.1,36*n*a.2),mm (mm (star m) (sym x y)) m)
+
+def gram36 := gramAt36 3 2 (-1)
 
 def sourceGram : Form := gram36 (0,1,0,0) (sym 6 0)
 
@@ -324,32 +405,26 @@ theorem gramIdentity (dir s : Fin 3) (hd : dir ≠ 0) (hs : s ≠ 0) :
 
 /-- Interface to a pair of polarized isogeny presentations. M is the type of
     base-field homomorphisms between the two Jacobians. L is the type from
-    the source product to the target Jacobian. X and Y are geometric points
-    on the respective products, P and U are homomorphisms to the duals of
+    the source product to the target Jacobian. P and U are homomorphisms to the duals of
     the source Jacobian and source product. No map in M is supplied. -/
-structure Covers (dir : Fin 3) (X Y M L P U : Type) where
+structure Covers (dir : Fin 3) (M L P U : Type) where
   left : Triple → Plane → Prop
   right : Triple → Plane → Prop
   leftKer : DeckData dir left
   rightKer : DeckData (-dir) right
-  /- Geometric kernel of d = Θ_source(S,1). -/
-  kerD : X → Prop
-  point : Lift → Plane → X
-  kernel : ∀ x, kerD x → ∃ w z, graphAt left (coverS w) z ∧ x = point w z
-  /- The image in the target product, before applying Θ_target.
-     The false flags in the lift computation are never used. -/
-  move : Fin 3 → X → Y
-  point' : Lift → ((Bool × Plane) × (Bool × Plane)) → Y
-  action : ∀ s w z, s ≠ 0 → move s (point w z) =
-    point' (image s w) (onAnti (block dir) z)
-  kerTheta : Y → Prop
-  target : ∀ w z, graphAt right (w.2,w.1) z → kerTheta (point' w (anti z))
+  source : Chart leftKer
+  target : Chart rightKer
+  /- The ambient block acts on all ordinary nine-torsion and all Prym
+     anti-diagonal points. The target chart uses the opposite order. -/
+  move : Fin 3 → leftKer.geom.Product → rightKer.geom.Product
+  action : ∀ s w z, s ≠ 0 → move s (source.point w z) =
+    target.point ((image s w).2,(image s w).1) (prym dir z)
   /- h_s = Θ_target ∘ move_s. pre f means f ∘ d. -/
   h : Fin 3 → L
   pre : M → L
-  kills : L → X → Prop
-  composite : ∀ s x, s ≠ 0 → kerTheta (move s x) → kills (h s) x
-  quotient : ∀ l, (∀ x, kerD x → kills l x) → ∃ f, pre f = l
+  eval : L → leftKer.geom.Product → rightKer.geom.Z
+  composite : ∀ s x, s ≠ 0 → eval (h s) x = rightKer.geom.theta (move s x)
+  quotient : ∀ l, (∀ x, source.cover x = 0 → eval l x = 0) → ∃ f, pre f = l
   /- Pullback into the dual Hom groups. rep encodes the form multiplied
      by 36 in the coordinates used in gram36. -/
   lambda : P
@@ -363,12 +438,14 @@ structure Covers (dir : Fin 3) (X Y M L P U : Type) where
   cancel : Function.Injective pullD
   linear : ∀ n x, pullD (scaleP n x) = scaleU n (pullD x)
   homogeneous : ∀ n v, rep (timesForm n v) = scaleU n (rep v)
-  inputForm : pullD lambda = rep sourceGram
-  outputForm : ∀ s, s ≠ 0 → pullLift (h s) = rep (targetGram dir s)
+  inputForm : ∀ n x y, leftKer.geom.GramAt n x y →
+    pullD lambda = rep (gramAt36 n x y (0,1,0,0) (sym 6 0))
+  outputForm : ∀ n x y, rightKer.geom.GramAt n x y → ∀ s, s ≠ 0 →
+    pullLift (h s) = rep (gramAt36 n x y (numerator dir s) (block dir))
 
-variable {dir : Fin 3} {X Y M L P U : Type}
+variable {dir : Fin 3} {M L P U : Type}
 
-theorem factorThroughCover (h : Covers dir X Y M L P U) (hd : dir ≠ 0) :
+theorem factorThroughCover (h : Covers dir M L P U) (hd : dir ≠ 0) :
     ∃ s : Fin 3, s ≠ 0 ∧ ∃ f : M, h.pre f = h.h s := by
   obtain ⟨g,hg,_,src⟩ := kernelGraph (factorKernels h.leftKer hd)
   obtain ⟨g',hg',_,tgt⟩ := kernelGraph (factorKernels h.rightKer
@@ -376,15 +453,16 @@ theorem factorThroughCover (h : Covers dir X Y M L P U) (hd : dir ≠ 0) :
   obtain ⟨s,hs,matchAll⟩ := mapsKernel hd hg hg'
   refine ⟨s,hs,h.quotient (h.h s) ?_⟩
   intro x hx
-  obtain ⟨w,z,hz,rfl⟩ := h.kernel x hx
+  obtain ⟨w,z,hz,rfl⟩ := (h.source.coverKernel x).mp hx
   obtain ⟨z',target,eq⟩ := matchAll w z ((src _ _).mp hz)
-  apply h.composite s _ hs
-  rw [h.action s w z hs,eq]
-  exact h.target _ _ ((tgt _ _).mpr target)
+  rw [antiAction dir hd] at eq
+  have zEq : prym dir z = z' := congrArg (fun y : (Bool × Plane) × (Bool × Plane) => y.1.2) eq
+  rw [h.composite s _ hs,h.action s w z hs,zEq]
+  exact (h.target.membership _ _).mpr ((tgt _ _).mpr target)
 
 /-- Existence of a morphism with the polarization equality. The argument
     factors an actual ambient morphism via the quotient law, then cancels d*. -/
-theorem polarizedDescent (h : Covers dir X Y M L P U) (hd : dir ≠ 0) :
+theorem polarizedDescent (h : Covers dir M L P U) (hd : dir ≠ 0) :
     ∃ f : M, h.pullTarget f = h.scaleP (p+1) h.lambda ∧
       ∃ s : Fin 3, s ≠ 0 ∧ h.pre f = h.h s := by
   obtain ⟨s,hs,f,hf⟩ := factorThroughCover h hd
@@ -392,20 +470,24 @@ theorem polarizedDescent (h : Covers dir X Y M L P U) (hd : dir ≠ 0) :
   calc
     h.pullD (h.pullTarget f) = h.pullLift (h.pre f) := h.functorial f
     _ = h.pullLift (h.h s) := congrArg h.pullLift hf
-    _ = h.rep (targetGram dir s) := h.outputForm s hs
+    _ = h.rep (targetGram dir s) := h.outputForm 3 2 (-1) h.rightKer.geom.coefficients s hs
     _ = h.rep (timesForm (p+1) sourceGram) := congrArg h.rep (gramIdentity dir s hd hs)
     _ = h.scaleU (p+1) (h.rep sourceGram) := h.homogeneous _ _
-    _ = h.scaleU (p+1) (h.pullD h.lambda) := congrArg (h.scaleU (p+1)) h.inputForm.symm
+    _ = h.scaleU (p+1) (h.pullD h.lambda) := congrArg (h.scaleU (p+1)) (h.inputForm 3 2 (-1) h.leftKer.geom.coefficients).symm
     _ = h.pullD (h.scaleP (p+1) h.lambda) := (h.linear _ _).symm
 
 #print axioms graphCoordinates
 #print axioms kernelLifts
+#print axioms kernelCoordinates
 #print axioms kernelTotal
 #print axioms prymKernel
 #print axioms ordinaryKernel
 #print axioms factorKernels
 #print axioms kernelGraph
 #print axioms mapsKernel
+#print axioms Chart.lift
+#print axioms Chart.membership
+#print axioms Chart.coverKernel
 #print axioms gramIdentity
 #print axioms factorThroughCover
 #print axioms polarizedDescent
