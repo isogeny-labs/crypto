@@ -1,0 +1,2 @@
+graph charts=3553 tilted=3472 lcm failures=26308
+finite frames, stabilizer and dyadic cusp controls passed

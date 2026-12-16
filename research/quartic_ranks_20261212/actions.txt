@@ -1,0 +1,4 @@
+q=2 twisted Burnside comparisons=64 strict=0
+q=3 twisted Burnside comparisons=676 strict=200
+q=5 twisted Burnside comparisons=484 strict=301
+q=7 twisted Burnside comparisons=529 strict=340
