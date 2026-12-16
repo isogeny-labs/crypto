@@ -1,0 +1,45 @@
+\page{07}
+\head{7. Many visible rows from one patch}
+Fix a triple in $\mathcal G$. Write $\mathcal M$ for the
+$J=(k+1)^2$ marked first-color rows. For each mark at $z$ take
+two rectangles with opposite corners $0,z$ and $z,z_t$.
+The first dimensions lie in $[4k,5k]$, the second in $[3k,5k]$.
+Both ratios satisfy §6. Failure of either directed crossing
+has probability less than $2/1000$ in total by the union bound.
+
+Joining the crossings gives a monotone route. Its black cells
+are all distinct by strict increase of the coordinate sum.
+There is just one white label per departure cell and §4 excludes
+all identifications. The second rectangle has both dimensions
+positive, so the path leaves $z$ and uses its marked site row.
+The endpoint black labels are $s,t$. The $36k$ term bound
+is below $\sqrt p$ and eventually below $P_*$.
+
+\begin{center}
+\begin{tikzpicture}[scale=.53]
+\draw[fill=sea!10] (0,0) rectangle (4,4);
+\draw[fill=rust!10] (4,4) rectangle (9,8);
+\draw[gray!40] (0,0) grid (4,4);
+\draw[gray!40] (4,4) grid (9,8);
+\draw[very thick,sea,->] (0,0)--(1,0)--(1,2)--(3,2)--(3,4)--(4,4);
+\draw[very thick,rust,->] (4,4)--(6,4)--(6,7)--(8,7)--(8,8)--(9,8);
+\fill[ink] (4,4) circle (.14);
+\node[anchor=west,align=left] at (10,5) {Every departure uses\\the site row first.};
+\node[below right] at (4,4) {mark};
+\end{tikzpicture}
+
+\small The rectangles share just the marked corner.
+\end{center}
+
+\head{A simultaneous count without independence}
+Let $V_0$ count marked rows visible within $36k$ steps on the
+fixed tapes. Then $\E[J-V_0\mid a,b,c]\le .002J$.
+Markov's inequality gives $V_0\ge J/2$ with conditional
+probability at least $.996$. Since $J\ge p/10^4$ and
+$\Pp(\mathcal G)$ is bounded below, this proves §1.
+
+Visibility can only grow under extra observations with the
+same cap. Every successful policy has the stated prefixes.
+Presample independent extensions even on failure.
+Intersect the fixed event with success by subtracting at most
+$\eta$. This uses no conditional law at a selected stop.

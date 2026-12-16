@@ -1,0 +1,46 @@
+\page{06}
+\head{6. The price of reverse steps}
+Let $r$ be the length of the dual path and $j$ its number of
+north or west steps, called charged. With start $x$ and end $y$,
+\[
+ r+y_2+x_1=2j+x_2+y_1,\qquad x_1-y_1\le j,\qquad y_2-x_2\le j.
+\]
+For bottom to left or right to top, $r\le2j$.
+For bottom to top, $j\ge n+1$ and $r\le2j+m-n\le3j$.
+The right to left case interchanges dimensions. Thus always
+$r\le3j$. In the first two cases the start is within $r$ sites
+of the respective southwest or northeast corner. For opposite
+sides the whole starting side has at most $2r$ sites.
+There are at most $4r$ possible starts in total.
+\src{proof/Visibility.lean}{\texttt{Visibility.obstruction}}
+proves the trail and both bounds given §5's balance and unit arcs.
+
+\head{Dependent missing events}
+Fix good sums. Suppose any $l$ distinct specified color-product
+pairs used in the square are jointly absent with probability at
+most $e^{-99l}$. Each charged step has a missing site row
+or a missing link row. For fixed trail choose one such explanation
+per charged step, at most $2^j$ choices. A site row serves at
+most two outgoing steps. A link serves one by §4. Thus at least
+$j/2$ distinct pairs are required, even with the same site
+blocking both ways forward.
+
+For each length count the vertex-simple trails by their starts
+and direction sequences. The probability of any obstruction
+is bounded by
+\[
+ \sum_{r\ge1}4r\,4^r 2^r e^{-99r/6}
+   =\frac{4z}{(1-z)^2}<1/1000,\qquad z=8e^{-99/6}.
+\]
+This adapts the contour count in
+\href{https://www.ihes.fr/~duminil/publi/2017percolation.pdf}{Duminil-Copin, (1.1)}.
+Requiring every crossed primal step to be unusable would be
+incorrect for directed reachability.
+
+\head{Two applications}
+The missing estimate holds on independent fixed $100p$ prefixes:
+avoiding $l_i$ products on color $i$ costs
+$(1-l_i/p)^{100p}\le e^{-100l_i}$. It also holds with one
+site guaranteed present and only $99p$ fresh first-color draws
+uniform over the other products, as used in §10. An absence
+test containing the guaranteed site is impossible.

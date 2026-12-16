@@ -1,0 +1,48 @@
+\page{04}
+\head{4. A square with distinct original labels}
+Presample $a,b,c$ in purchase order. On $U=b-a\ne0$ put
+$\lambda=(c-a)/U$, $d=(t-s)/U$. Then $\lambda,a$ are independent
+uniform and $d$ is independent uniform nonzero. Take
+$k=\lfloor\sqrt p/100\rfloor$. For $z=(i,j)$ in the integer
+square $[0,9k]^2$ define black and white labels
+\[
+               B_z=s+U(i+j\lambda),\qquad W_z=a-B_z .
+\]
+Except for at most $(18k+1)^2$ slopes there is no nonzero
+period in $[-9k,9k]^2$. Indeed each possible difference forbids
+at most one slope. Thus black labels are distinct, white labels
+likewise, and the three sums are distinct.
+
+\head{Place the target before excluding collisions between sides}
+On any remaining slope require $d=i+j\lambda$ for a point
+$z_t=(i,j)$ of $[8k,9k]^2$. None of these values is zero.
+The probability is exactly $(k+1)^2/(p-1)$. Conditional on this
+choice, $a$ remains uniform. An equality $B_x=W_y$ fixes $a$
+by the coordinate sum $x+y$. There are at most $(18k+1)^2$
+possible sums. Thus the combined event $\mathcal G$ of all
+requirements has probability bounded below by a positive constant.
+It depends only on the three sums. No policy gets to select them.
+
+\begin{center}
+\begin{tikzpicture}[scale=.49]
+\draw[step=1,gray!35] (0,0) grid (9,9);
+\fill[sea!35] (4,4) rectangle (5,5);
+\fill[rust!35] (8,8) rectangle (9,9);
+\draw[->,very thick,sea] (0,0)--(3,0)--(3,4)--(4,4);
+\draw[->,very thick,rust] (4,4)--(4,7)--(8,7)--(8,8);
+\node[below left] at (0,0) {$s$};
+\node[anchor=west] at (10,8.5) {target square};
+\node[anchor=west] at (10,4.5) {marked origins};
+\node[anchor=west] at (10,1.5) {each step uses two rows};
+\end{tikzpicture}
+
+\small Schematic coordinates in units of $k$.
+\end{center}
+
+\head{Mark the first row at an interior point}
+A step east or north from $z$ takes $B_z$ to $W_z$ by $a$,
+then to the next black label by $b$ or $c$ respectively.
+All site pairs and individual links have distinct row identities
+within their colors. A monotone route from $0$ through a marked
+$z\in[4k,5k]^2$ to $z_t$ is simple on labels, uses the marked
+$a$ row when leaving $z$, and has at most $36k$ terms.

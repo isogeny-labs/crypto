@@ -1,0 +1,15 @@
+Title: Which rows lie on short simple paths?
+Author: Anonymous
+Category: math.PR
+Keywords: finite fields, directed percolation, simple paths, streaming verification
+
+Fix one pair of distinct labels before sampling three independent random
+matchings over an odd prime field. A recorder sees uniform quadratic
+receipts once. A verifier must judge any one short simple path for the
+pair after the record freezes. Under a dense sampling rule we show
+that with probability bounded below, a linear number of first-matching
+rows each occur on such a path. A directed cut argument also applies
+when one specified mark is absent from all future receipts. This yields
+matching orders of expected and worst reachable peak storage for bare
+acceptance and for occupied receipt blocks, even when aborted histories
+can erase. We give the full synthetic sampling and verification costs.
