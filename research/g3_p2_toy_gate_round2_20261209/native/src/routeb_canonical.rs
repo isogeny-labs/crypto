@@ -733,6 +733,90 @@ pub fn ruling_fibre_data_full(
     )
 }
 
+/// The corrected ruling-ratio fibration (canonical-model audit, 2026-12-16).
+///
+/// The audit (commit 3cb5422462) showed the [F_j]-representation ruling-ratio
+/// map is indeterminate at the six conjugates (u_i,-z_i): the six vanishing
+/// constraints force every canonical numerator F_j to vanish there, so both
+/// ruling-plane forms H_k vanish at the conjugates and the ruling-pencil base
+/// locus gcd(c0,c1,c2) (degree 9) carries the six ramification u-coordinates
+/// as ARTIFACT roots plus the genuine X cap L (3 points: node preimages +
+/// transverse). Dividing the resultant c0+c1t+c2t^2 by that gcd also strips
+/// the genuine transverse base u_* and distorts the fibre cubic (9 genuine
+/// repeated-root values vs DL's 6).
+///
+/// This function divides the SAME resultant by the conjugate-artifact factor
+/// R(u) = prod_i (u - u_i) (the six ramification u-coordinates of ctx.points,
+/// the G_j = F_j/R denominator of the du/z trivialization) instead of by the
+/// gcd. R(u) divides each c_i exactly (c_i(u_i) = 0 because H_k(u_i,-z_i) = 0
+/// at the conjugates), and the quotient fibre' = (c0/R) + (c1/R)t + (c2/R)t^2
+/// is degree 6 in u: resultant = R * (u-u_0)(u-u_2)(u-u_*) * F, so
+/// resultant/R = (u-u_0)(u-u_2)(u-u_*) * F keeps the genuine base factors.
+///
+/// Returns (fibre', R, [c0,c1,c2]) where fibre' is [Vec<El>; 7] (degree 6 in
+/// u, each coefficient a polynomial in the ruling coordinate t).
+pub fn gprime_fibre_data(
+    t: &Tower,
+    b: &BigonalData,
+    model: &CanonicalModel,
+    ruling: &RulingData,
+    points: &[CanonicalPoint],
+) -> ([Vec<El>; 7], Vec<El>, [Vec<El>; 3]) {
+    assert_eq!(points.len(), 6);
+    let (a0, b0) = form_on_canonical(t, model, &ruling.plane_forms[0]);
+    let (a1, b1) = form_on_canonical(t, model, &ruling.plane_forms[1]);
+    let u = &b.quotient_branch;
+    let c0 = sub(
+        t,
+        &poly_mul(t, &a0, &a0),
+        &poly_mul(t, &poly_mul(t, &b0, &b0), u),
+    );
+    let c2 = sub(
+        t,
+        &poly_mul(t, &a1, &a1),
+        &poly_mul(t, &poly_mul(t, &b1, &b1), u),
+    );
+    let cross = sub(
+        t,
+        &poly_mul(t, &a0, &a1),
+        &poly_mul(t, &poly_mul(t, &b0, &b1), u),
+    );
+    let c1 = scale(t, &cross, &t.neg(&t.from_u64(2)));
+    // R(u) = prod_i (u - u_i): the conjugate-artifact factor.
+    let mut r_poly = vec![t.one()];
+    for point in points {
+        r_poly = poly_mul(t, &r_poly, &[t.neg(&point.u), t.one()]);
+    }
+    assert_eq!(r_poly.len(), 7, "R(u) is not degree 6");
+    // R(u) must divide each c_i exactly (c_i(u_i) = 0 at the conjugates).
+    let n0 = div_exact(t, &c0, &r_poly);
+    let n1 = div_exact(t, &c1, &r_poly);
+    let n2 = div_exact(t, &c2, &r_poly);
+    // fibre' = (c0/R) + (c1/R)t + (c2/R)t^2: degree 6 in u.
+    let deg = n0.len().max(n1.len()).max(n2.len());
+    assert!(deg <= 7, "fibre' exceeds degree 6 in u");
+    let mut fibre = Vec::new();
+    for i in 0..deg {
+        let mut coeff = vec![
+            n0.get(i).cloned().unwrap_or_else(|| t.zero()),
+            n1.get(i).cloned().unwrap_or_else(|| t.zero()),
+            n2.get(i).cloned().unwrap_or_else(|| t.zero()),
+        ];
+        trim(t, &mut coeff);
+        fibre.push(coeff);
+    }
+    while fibre.len() > 1 && fibre.last().unwrap().len() == 1 && t.is_zero(&fibre.last().unwrap()[0]) {
+        fibre.pop();
+    }
+    let fibre: [Vec<El>; 7] = std::array::from_fn(|i| {
+        fibre
+            .get(i)
+            .cloned()
+            .unwrap_or_else(|| vec![t.zero()])
+    });
+    (fibre, r_poly, [c0, c1, c2])
+}
+
 /// Construct C' from one ruling by exact symmetric-function resultants.
 pub fn trigonal_construct(
     t: &Tower,

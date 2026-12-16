@@ -2424,6 +2424,338 @@ mod tests {
         shared.len() == minpoly.len()
     }
 
+    /// Corrected ruling-ratio fibration gate (step 2 of the fix increment,
+    /// following the canonical-model audit 3cb5422462). For candidate 5,
+    /// BOTH rulings: compute the corrected fibre' via gprime_fibre_data
+    /// (resultant divided by the conjugate-artifact factor R(u) =
+    /// prod(u-u_i) instead of by gcd(c0,c1,c2)) and measure its repeated-root
+    /// locus with the SOUND cross-check Res_u(fibre', fibre'_u) (radical
+    /// degree), NOT the represented discriminant (is_zero/trim outliers).
+    /// GATE: the true g'nu' fibre must have EXACTLY 6 genuine branch values
+    /// (DL §6 RH: 2-2g(nuT') = 0 = 3(2-2g(P^1)) - n, n = 6). At each
+    /// rational Res root: gcd(fibre', fibre'_u) deg 1 (genuine double root)
+    /// and the double root not at a ramification u-coordinate. The code's F
+    /// (resultant/gcd) is reported for comparison (known: Res radical 9).
+    #[test]
+    #[ignore]
+    fn gprime_fibre_fix_recon() {
+        use crate::poly::{poly_eval, poly_mul};
+        use crate::routeb::{linear_roots_fp7, upoly_resultant};
+        use crate::routeb_canonical::{
+            canonical_construct, gprime_fibre_data, pairings6, rulings_construct,
+            ruling_fibre_data_full, squarefree_decomposition,
+        };
+        let alpha = [0usize, 1, 2, 4];
+        let ctx = build_context_with(&alpha);
+        let t = &ctx.t;
+        let pairing = pairings6()[5];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        println!("candidate 5 pairing: {pairing:?}");
+        for (ri, ruling) in rulings.iter().enumerate() {
+            // Corrected fibre' via R(u) division.
+            let (fibre_prime, _r_poly, _cc) =
+                gprime_fibre_data(t, &ctx.b, &model, ruling, &ctx.points);
+            // Plane forms on E: H_k(u,z) = a_k(u) + b_k(u)z, recomputed from
+            // the model for the DECISIVE ramification count.
+            let mut a0 = vec![t.zero()];
+            let mut b0 = vec![t.zero()];
+            let mut a1 = vec![t.zero()];
+            let mut b1 = vec![t.zero()];
+            let scale_add = |acc: &mut Vec<El>, poly: &[El], c: &El| {
+                for (i, x) in poly.iter().enumerate() {
+                    if i >= acc.len() {
+                        acc.push(t.zero());
+                    }
+                    acc[i] = t.add(&acc[i], &t.mul(x, c));
+                }
+                crate::poly::trim(t, acc);
+            };
+            for j in 0..4 {
+                let f = &model.functions[j];
+                scale_add(&mut a0, &f.p, &ruling.plane_forms[0][j]);
+                scale_add(&mut b0, &f.q, &ruling.plane_forms[0][j]);
+                scale_add(&mut a1, &f.p, &ruling.plane_forms[1][j]);
+                scale_add(&mut b1, &f.q, &ruling.plane_forms[1][j]);
+            }
+            let derivative = |a: &[El]| -> Vec<El> {
+                if a.len() <= 1 {
+                    return vec![t.zero()];
+                }
+                let mut out: Vec<El> = a
+                    .iter()
+                    .enumerate()
+                    .skip(1)
+                    .map(|(i, c)| t.mul(c, &t.from_u64(i as u64)))
+                    .collect();
+                crate::poly::trim(t, &mut out);
+                out
+            };
+            let B = &ctx.b.quotient_branch;
+            // fibre'_u: the u-derivative, fibre'_u[j] = (j+1)*fibre'[j+1].
+            let fu: Vec<Vec<El>> = (1..fibre_prime.len())
+                .map(|k| {
+                    let kc = t.from_u64(k as u64);
+                    let mut scaled: Vec<El> =
+                        fibre_prime[k].iter().map(|c| t.mul(c, &kc)).collect();
+                    crate::poly::trim(t, &mut scaled);
+                    scaled
+                })
+                .collect();
+            let res = upoly_resultant(t, &fibre_prime, &fu);
+            let res_decomp = squarefree_decomposition(t, &res);
+            let mut res_radical = vec![t.one()];
+            for comp in &res_decomp {
+                res_radical = poly_mul(t, &res_radical, comp);
+            }
+            let res_roots_fp7 = linear_roots_fp7(t, &res_radical);
+            // The code's F (resultant/gcd) for comparison.
+            let ((fibre, _base, _e, _bt, _at), _ccc) =
+                ruling_fibre_data_full(t, &ctx.b, &model, ruling);
+            let fu_old: Vec<Vec<El>> = (1..4)
+                .map(|k| {
+                    let kc = t.from_u64(k as u64);
+                    let mut scaled: Vec<El> = fibre[k].iter().map(|c| t.mul(c, &kc)).collect();
+                    crate::poly::trim(t, &mut scaled);
+                    scaled
+                })
+                .collect();
+            let res_old = upoly_resultant(t, &fibre, &fu_old);
+            let res_old_decomp = squarefree_decomposition(t, &res_old);
+            let mut res_old_radical = vec![t.one()];
+            for comp in &res_old_decomp {
+                res_old_radical = poly_mul(t, &res_old_radical, comp);
+            }
+            println!(
+                "ruling {ri}: fibre' deg {} in u; Res_u(fibre',fibre'_u) deg {}, \
+                 radical {}, F_47^7 roots {} [code F (resultant/gcd): Res radical {}]",
+                fibre_prime.len() - 1,
+                res.len() - 1,
+                res_radical.len() - 1,
+                res_roots_fp7.len(),
+                res_old_radical.len() - 1
+            );
+            let gate = res_radical.len() - 1;
+            println!(
+                "  GATE: Res radical = {gate} (DL §6 expects 6) -> {}",
+                if gate == 6 { "PASS" } else { "FAIL" }
+            );
+            // Factorisation audit of fibre': evaluate fibre'(u,t) at each
+            // ramification u-coordinate u_i and at the genuine radical root.
+            // fibre'(u_j,t) = 0 identically in t  <=>  (u-u_j) | fibre'.
+            let radical_base_roots = {
+                let decomp = squarefree_decomposition(t, &{
+                    let mut r = vec![t.one()];
+                    for point in &ctx.points {
+                        r = crate::poly::poly_mul(t, &r, &[t.neg(&point.u), t.one()]);
+                    }
+                    r
+                });
+                let _ = decomp;
+                // genuine radical root of the code's base locus (not a u_i)
+                let ((_f, base_old, _e, _bt, _at), _cc) =
+                    ruling_fibre_data_full(t, &ctx.b, &model, ruling);
+                let bd = squarefree_decomposition(t, &base_old);
+                let mut br = vec![t.one()];
+                for comp in &bd {
+                    br = crate::poly::poly_mul(t, &br, comp);
+                }
+                let us: Vec<El> = ctx.points.iter().map(|p| p.u.clone()).collect();
+                linear_roots_fp7(t, &br)
+                    .into_iter()
+                    .filter(|u| !us.contains(u))
+                    .collect::<Vec<El>>()
+            };
+            let eval_at = |u: &El| -> Vec<El> {
+                let mut acc = vec![t.zero()];
+                let mut upow = t.one();
+                for c in &fibre_prime {
+                    let scaled = c.iter().map(|x| t.mul(x, &upow)).collect::<Vec<El>>();
+                    let mut out = vec![t.zero(); acc.len().max(scaled.len())];
+                    for (i, x) in acc.iter().enumerate() {
+                        out[i] = t.add(&out[i], x);
+                    }
+                    for (i, x) in scaled.iter().enumerate() {
+                        out[i] = t.add(&out[i], x);
+                    }
+                    crate::poly::trim(t, &mut out);
+                    acc = out;
+                    upow = t.mul(&upow, u);
+                }
+                acc
+            };
+            for point in &ctx.points {
+                let ev = eval_at(&point.u);
+                let ident_zero = ev.iter().all(|c| t.is_zero(c));
+                println!(
+                    "  fibre'(u_i,t) at ramification u = {u:?}: identically zero in t? {ident_zero}",
+                    u = point.u
+                );
+            }
+            for u in &radical_base_roots {
+                let ev = eval_at(u);
+                let ident_zero = ev.iter().all(|c| t.is_zero(c));
+                println!(
+                    "  fibre'(u,t) at genuine base radical u = {u:?}: identically zero in t? {ident_zero}"
+                );
+            }
+            // Structure of the code's F (resultant/gcd): does F still carry
+            // the genuine base u-coordinates as (fixed or moving) roots?
+            let ((fibre_code, _base_c, _e2, _bt2, _at2), _cc2) =
+                ruling_fibre_data_full(t, &ctx.b, &model, ruling);
+            let eval_code_at = |u: &El| -> Vec<El> {
+                let mut acc = vec![t.zero()];
+                let mut upow = t.one();
+                for c in &fibre_code {
+                    let scaled = c.iter().map(|x| t.mul(x, &upow)).collect::<Vec<El>>();
+                    let mut out = vec![t.zero(); acc.len().max(scaled.len())];
+                    for (i, x) in acc.iter().enumerate() {
+                        out[i] = t.add(&out[i], x);
+                    }
+                    for (i, x) in scaled.iter().enumerate() {
+                        out[i] = t.add(&out[i], x);
+                    }
+                    crate::poly::trim(t, &mut out);
+                    acc = out;
+                    upow = t.mul(&upow, u);
+                }
+                acc
+            };
+            for point in &ctx.points {
+                let ev = eval_code_at(&point.u);
+                let ident_zero = ev.iter().all(|c| t.is_zero(c));
+                println!(
+                    "  code-F(u_i,t) at ramification u = {u:?}: identically zero in t? {ident_zero}",
+                    u = point.u
+                );
+            }
+            for u in &radical_base_roots {
+                let ev = eval_code_at(u);
+                let ident_zero = ev.iter().all(|c| t.is_zero(c));
+                println!(
+                    "  code-F(u,t) at genuine base radical u = {u:?}: identically zero in t? {ident_zero}"
+                );
+            }
+
+            // DECISIVE: genuine ramification points of the ruling-ratio map
+            // f = (a0+b0 z)/(a1+b1 z), counted independently of any fibre
+            // discriminant. The critical points are the zeros of df; up to the
+            // nonzero denominator (a1+b1 z)^2, df's numerator is
+            //   N(z) = (a0'+b0' z)(a1+b1 z) - (a0+b0 z)(a1'+b1' z),
+            // a quadratic in z. Its common zeros with z^2 = B(u) are the
+            // ramification points; Res_z(z^2-B, N) gives their u-coordinates.
+            // A clean degree-3 morphism on genus-1 E has ram = 6 (RH); count
+            // the radical degree of this resultant.
+            let a0d = derivative(&a0);
+            let b0d = derivative(&b0);
+            let a1d = derivative(&a1);
+            let b1d = derivative(&b1);
+            // Local polynomial addition over the tower.
+            let add_poly = |x: &[El], y: &[El]| -> Vec<El> {
+                let mut out = vec![t.zero(); x.len().max(y.len())];
+                for (i, v) in x.iter().enumerate() {
+                    out[i] = t.add(&out[i], v);
+                }
+                for (i, v) in y.iter().enumerate() {
+                    out[i] = t.add(&out[i], v);
+                }
+                crate::poly::trim(t, &mut out);
+                out
+            };
+            // N(z) = (a0' + b0' z)(a1 + b1 z) - (a0 + b0 z)(a1' + b1' z)
+            // Expand as a quadratic in z: coefficients (poly in u):
+            //   z^2: b0' b1 - b0 b1'
+            //   z^1: a0' b1 + b0' a1 - a0 b1' - b0 a1'
+            //   z^0: a0' a1 - a0 a1'
+            let nz2 = t_sub_poly(
+                t,
+                &crate::poly::poly_mul(t, &b0d, &b1),
+                &crate::poly::poly_mul(t, &b0, &b1d),
+            );
+            let nz1 = t_sub_poly(
+                t,
+                &add_poly(
+                    &crate::poly::poly_mul(t, &a0d, &b1),
+                    &crate::poly::poly_mul(t, &b0d, &a1),
+                ),
+                &add_poly(
+                    &crate::poly::poly_mul(t, &a0, &b1d),
+                    &crate::poly::poly_mul(t, &b0, &a1d),
+                ),
+            );
+            let nz0 = t_sub_poly(
+                t,
+                &crate::poly::poly_mul(t, &a0d, &a1),
+                &crate::poly::poly_mul(t, &a0, &a1d),
+            );
+            // N as a polynomial in z: [nz0, nz1, nz2] (z^0, z^1, z^2).
+            let n_poly: Vec<Vec<El>> = vec![nz0, nz1, nz2];
+            // Res_z(z^2 - B, N): eliminate z. Use upoly_resultant with the
+            // z-coefficient vectors: z^2 - B has coefficients [-B, 0, 1].
+            let b_neg: Vec<El> = B.iter().map(|c| t.neg(c)).collect();
+            let zero_poly = vec![t.zero(); b_neg.len().max(1)];
+            let one_poly = vec![t.one()];
+            let zq: Vec<Vec<El>> = vec![b_neg, zero_poly, one_poly];
+            let res_ram = upoly_resultant(t, &zq, &n_poly);
+            let res_ram_decomp = squarefree_decomposition(t, &res_ram);
+            let mut res_ram_radical = vec![t.one()];
+            for comp in &res_ram_decomp {
+                res_ram_radical = crate::poly::poly_mul(t, &res_ram_radical, comp);
+            }
+            println!(
+                "  DECISIVE: ramification critical points (zeros of df on E): \
+                 Res_z(z^2-B, N) deg {}, radical {}, F_47^7 roots {} \
+                 (clean degree-3 morphism predicts ram = 6)",
+                res_ram.len() - 1,
+                res_ram_radical.len() - 1,
+                linear_roots_fp7(t, &res_ram_radical).len()
+            );
+            // At each rational critical u: the z (two square roots of B(u)),
+            // and whether N vanishes there (genuine ramification point).
+            for u in linear_roots_fp7(t, &res_ram_radical) {
+                let Some(z) = t.sqrt(&poly_eval(t, B, &u)) else {
+                    println!("    critical u = {u:?}: B(u) not a square");
+                    continue;
+                };
+                let mut n_zeros = 0usize;
+                for &sign in &[1i32, -1i32] {
+                    let zz = if sign > 0 { z.clone() } else { t.neg(&z) };
+                    let n_val = n_poly
+                        .iter()
+                        .enumerate()
+                        .fold(t.zero(), |acc, (i, c)| {
+                            t.add(&acc, &t.mul(&poly_eval(t, c, &u), &t.pow(&zz, i as u64)))
+                        });
+                    if t.is_zero(&n_val) {
+                        n_zeros += 1;
+                    }
+                }
+                println!("    critical u = {u:?}: N vanishes at {n_zeros}/2 square roots of B(u)");
+            }
+            // At each rational Res root: gcd(fibre', fibre'_u) deg + base check.
+            let us: Vec<El> = ctx.points.iter().map(|p| p.u.clone()).collect();
+            for tv in &res_roots_fp7 {
+                let cubic: Vec<El> = fibre_prime
+                    .iter()
+                    .map(|c| crate::poly::poly_eval(t, c, tv))
+                    .collect();
+                let cu: Vec<El> = (1..cubic.len())
+                    .map(|k| t.mul(&cubic[k], &t.from_u64(k as u64)))
+                    .collect();
+                let mut cu = cu;
+                crate::poly::trim(t, &mut cu);
+                let gcd_ff = crate::poly::poly_gcd(t, &cubic, &cu);
+                let dr = linear_roots_fp7(t, &gcd_ff);
+                let at_ram = dr.iter().any(|u| us.contains(u));
+                println!(
+                    "  Res root t*: gcd(fibre',fibre'_u) deg {}, double roots at \
+                     ramification u? {at_ram}",
+                    gcd_ff.len() - 1
+                );
+            }
+        }
+    }
+
     fn t_sub_poly(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
         let mut out = vec![t.zero(); a.len().max(b.len())];
         for (i, x) in a.iter().enumerate() {
