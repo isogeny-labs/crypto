@@ -90,6 +90,16 @@ discriminant/ramification-divisor machinery for the covers themselves
 remains open (the same geometric gap as `Bigonal`). No `sorry`, custom
 axiom, `native_decide`, or kernel bypass is used.
 
+Deferred Lean target (flagged by the canonical-model audit, commit
+`3cb5422462`, 2026-12-16): "the DL genus-4 nodal T' (geometric genus 1 via
+3 nodes) has canonical image of type (3,3) on its canonical quadric, and the
+ruling projection is degree 3" — needs the geometric interface above (smooth
+curves, canonical maps, quadrics, ruling projections), so it is deferred,
+not dropped. The audit's conjugate-artifact / eliminant facts are executable
+attestations (`canonical_model_audit_recon`), not Lean targets; the genus-1
+consequence of the corrected degree-3 g'nu' is already formalized above
+(`genus_one_of_degree_three_cover_with_six_simple_branch_points`).
+
 ## C' section-invariant quartic (T-167, 2026-12-16) — formalization status
 
 The C' equation confirmed by `262a205edb` (`cprime_section_invariant_recon`:
