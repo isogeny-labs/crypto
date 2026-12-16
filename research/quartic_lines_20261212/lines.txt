@@ -1,0 +1,6 @@
+q=2 lines=63 orbits=3 pair_sizes=[63, 1890, 2016] scalar_orbits=63
+q=3 lines=364 orbits=3 pair_sizes=[364, 43680, 88452] scalar_orbits=364
+joint_lines=22932 orbits=1
+q=3 matrices=44 hits=8 repeated=30 peak=364 fixed_without_hit=22
+q=5 matrices=88 hits=28 repeated=51 peak=3906 fixed_without_hit=33
+deviation=157 square_only=120 unsupported_control=1

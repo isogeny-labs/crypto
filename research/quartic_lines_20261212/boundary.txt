@@ -1,0 +1,13 @@
+denominator=1320000 costs=[2616900, 2029500, 1980000, 2614986, 1780066, 2620000, 2620066] margin_numerator=15578 margin_denominator=88440000 controls_failed=3
+m=16 s=2 total=39711 thin=3166 branches=[1024, 1922, 178, 42] zero_trace=12 reflected=1455 misses=0 narrow=3166
+m=16 s=4 total=39711 thin=1164 branches=[308, 844, 12, 0] zero_trace=4 reflected=506 misses=0 narrow=1164
+m=16 s=8 total=39711 thin=373 branches=[78, 295, 0, 0] zero_trace=1 reflected=144 misses=0 narrow=373
+m=16 s=16 total=39711 thin=115 branches=[14, 101, 0, 0] zero_trace=1 reflected=25 misses=0 narrow=115
+m=32 s=2 total=333375 thin=31964 branches=[9781, 17990, 3344, 849] zero_trace=60 reflected=15437 misses=0 narrow=31964
+m=32 s=4 total=333375 thin=12497 branches=[3218, 8907, 306, 66] zero_trace=19 reflected=5895 misses=0 narrow=12497
+m=32 s=8 total=333375 thin=4667 branches=[958, 3691, 18, 0] zero_trace=7 reflected=2110 misses=0 narrow=4667
+m=32 s=16 total=333375 thin=1660 branches=[246, 1414, 0, 0] zero_trace=2 reflected=687 misses=0 narrow=1660
+m=64 s=2 total=2731135 thin=292660 branches=[85828, 154558, 42546, 9728] zero_trace=292 reflected=144085 misses=0 narrow=292645
+m=64 s=4 total=2731135 thin=119570 branches=[29496, 83376, 5254, 1444] zero_trace=100 reflected=58313 misses=0 narrow=119531
+m=64 s=8 total=2731135 thin=47638 branches=[9482, 37464, 580, 112] zero_trace=34 reflected=22877 misses=0 narrow=47638
+m=64 s=16 total=2731135 thin=18424 branches=[2808, 15584, 32, 0] zero_trace=12 reflected=8601 misses=0 narrow=18424
