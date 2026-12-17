@@ -18,7 +18,7 @@ bash "$D/all_sizes/test-results.sh"
 
 The wrapper compares both schema copies in this repository, checks the tool digest, runs the pinned validator, reconstructs the printed values and rejects changes to metrics, identities and hashes. A sparse checkout also needs tools/aps-export/schemas and research/primefield-companion-followup-20261102/feature-native-resultant-protocol/authority. The repository pins the validator there. No separate authority checkout or network access is needed for the JSON checks.
 
-The single attempt is complete. The dated [resume template](all_sizes/RESUME-template.md) and frozen files retain their original pre-run text. Read the [execution record](all_sizes/RESULTS.md#storage-and-execution) for the manual launcher and verified checkpoint. Use only the checks above when reviewing these results.
+The single attempt is complete. The dated [resume template](all_sizes/RESUME-template.md) and frozen files retain their original pre-run text. Read the [execution record](all_sizes/RESULTS.md#storage-and-execution) for the manual launcher and checkpoint. Use only the checks above when reviewing these results.
 
 **Review status** — Local finite experiment awaiting independent review by Claude. [pcc:unverified]
 

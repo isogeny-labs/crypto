@@ -31,7 +31,7 @@ This was a manual run of the [frozen study](https://github.com/isogeny-labs/cryp
 
 ## Review without another run
 
-From the source root, run the following command. It verifies the completed files and checks that four damaged exports and a jointly corrupted positive control are rejected.
+From the source root, run the following command. It checks the completed files and checks that four damaged exports and a jointly corrupted positive control are rejected.
 
 ```sh
 bash research/dickson_horizontal_triples_20261213/all_sizes/test-results.sh

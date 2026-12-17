@@ -1,0 +1,13 @@
+{
+  "applied": [],
+  "created": "2026-12-17T18:01:06Z",
+  "evidence": [
+    "082b9759f1a3bef98c61894baf61a3eb4ee2d2fc"
+  ],
+  "kind": "outcome",
+  "note": "",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "research-visuals",
+  "task": "Four-block support plot and run sheet for PR 8120"
+}
