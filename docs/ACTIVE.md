@@ -70,7 +70,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 - [x] Verify the archived section counts and cancellation certificate from #8056 (Codex, started 2026-12-17, branch codex/section-evidence-certificate-20261217) PR #8522
 - [x] Audit control matching and prior anchor reuse for #8056 (Codex, started 2026-12-17, branch codex/section-evidence-provenance-20261217) PR #8523
 - [x] Check the combined 2,596-row count from the archived section transcript (Codex, started 2026-12-17, branch codex/section-evidence-pooled-count-20261217) PR #8524
-- [ ] Audit archived P-192 smooth conic support and fixed trace (Codex, started 2026-12-17, branch codex/smooth-conic-evidence-20261217)
+- [x] Audit archived P-192 smooth conic support and fixed trace (Codex, started 2026-12-17, branch codex/smooth-conic-evidence-20261217) PR #8542
 - [x] Bound the flat P-61 counter description from its compiled array reads (Codex, completed 2026-12-15, PR #8414, branch research/p61-literal-layout-20261215).
 - [x] Verify the P-61 transition lower bound on the published counting program (Codex, completed 2026-12-16, PR #8441, branch research/p61-counter-floor-20261216).
 - [x] Bound the number of distinct positive interval targets across all scales (Codex, completed 2026-12-16, PR #8440, branch research/p61-interval-density-20261216).
