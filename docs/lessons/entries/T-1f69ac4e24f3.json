@@ -1,0 +1,11 @@
+{
+  "context": "Fetched main before updating the December 17 log for #8544. The merge preserved prior entries and matched the reviewed branch.",
+  "created": "2026-12-17T18:22:25Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/commit/8fe58978ced1d56d1c12322471576f5c268b49d0"
+  ],
+  "kind": "test",
+  "lesson": "L-1e09e78e395f",
+  "outcome": "confirm",
+  "schema": "crypto.lesson/v1"
+}

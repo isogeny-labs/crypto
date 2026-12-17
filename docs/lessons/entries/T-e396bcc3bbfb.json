@@ -1,0 +1,12 @@
+{
+  "context": "The #8544 PR description passed local prose lint and the final gate.",
+  "created": "2026-12-17T18:22:26Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/8544",
+    "https://github.com/isogeny-labs/crypto/actions/runs/50122804139/job/154549154407"
+  ],
+  "kind": "test",
+  "lesson": "L-77b44d3fe205",
+  "outcome": "confirm",
+  "schema": "crypto.lesson/v1"
+}
