@@ -1,0 +1,4 @@
+msolve: /usr/bin/msolve
+d4ac03756d92fb45b446ae78aad48079a9e46739e6c7a85060398eda8e58d249  /usr/bin/msolve
+dpkg: Version: 0.9.4-2
+msolve --version: 0.11.0

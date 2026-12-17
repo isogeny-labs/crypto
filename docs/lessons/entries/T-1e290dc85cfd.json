@@ -1,0 +1,11 @@
+{
+  "context": "",
+  "created": "2026-12-15T00:19:54Z",
+  "evidence": [
+    "research/prime_field_msolve_crosscheck_20261214/REPORT.md"
+  ],
+  "kind": "test",
+  "lesson": "L-1e09e78e395f",
+  "outcome": "confirm",
+  "schema": "crypto.lesson/v1"
+}

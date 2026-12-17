@@ -1,0 +1,15 @@
+{
+  "action": "Set the variable inside the job: exp compute -- env VAR=value command. exp starts the job with systemd-run --scope and passes only PATH and TMPDIR, so VAR=value exp compute -- command is silently dropped; when the variable selects what to export, the job then writes nothing and the next step fails on a missing input.",
+  "created": "2026-12-15T00:19:53Z",
+  "evidence": [
+    "research/prime_field_msolve_crosscheck_20261214/run-20261214T2216Z/fp_large_export.void-env-not-passed.jsonl",
+    "research/prime_field_msolve_crosscheck_20261214/run-20261214T2216Z/msolve/status.tsv"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "exp"
+  ],
+  "trigger": "Running a command through the exp wrapper (exp build/compute/gpu) that reads an environment variable",
+  "why": "GB_CAS_LARGE=1 GB_CAS_ONLY=<case> set before exp never reached gb_cas_export; five msolve runs then failed with Input file not found (status 1), kept as void attempts"
+}

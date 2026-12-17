@@ -1,0 +1,14 @@
+{
+  "action": "Add your own directory through the helper before or right after its first commit (bash scripts/sparse-checkout.sh add --path <dir>). Each add rewrites the rules, and tracked files of a directory no rule names are removed from the working tree (git ls-files -v shows S for them) while untracked files stay; restore with git show HEAD:<path> > <path> if a build is reading the tree.",
+  "created": "2026-12-15T00:19:54Z",
+  "evidence": [
+    "docs/session-logs/2026-12-14.md"
+  ],
+  "kind": "lesson",
+  "schema": "crypto.lesson/v1",
+  "scope": [
+    "sparse-checkout"
+  ],
+  "trigger": "Running scripts/sparse-checkout.sh add --path for a new path while a directory holding your own tracked files has no rule of its own",
+  "why": "materializing pcc/ removed the committed PROTOCOL.md of research/prime_field_msolve_crosscheck_20261214 from the working tree"
+}
