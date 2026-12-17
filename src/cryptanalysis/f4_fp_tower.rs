@@ -3713,6 +3713,15 @@ impl DiskB {
         // SAFETY: a valid open fd; the mapping is unmapped in
         // `MmapRegion::drop`, which runs before `file` closes.
         use std::os::fd::AsRawFd;
+        // Random-gather probe pattern: the B'/echelon blocks are probed at
+        // random row offsets, so tell the kernel not to read ahead on this fd
+        // (and, below, on the mapping). Speculative read-ahead only drags in
+        // pages that are never touched and competes with dirty-page write-back
+        // during the step-27 B' construction (the global-OOM wall). Best-effort
+        // hint: a failure here is not fatal, the mapping still works.
+        unsafe {
+            libc::posix_fadvise(file.as_raw_fd(), 0, 0, libc::POSIX_FADV_RANDOM);
+        }
         let raw = unsafe {
             libc::mmap(
                 std::ptr::null_mut(),
@@ -3727,6 +3736,15 @@ impl DiskB {
             return Err(std::io::Error::last_os_error());
         }
         let ptr = raw as *mut u8;
+        // MADV_RANDOM: same rationale as POSIX_FADV_RANDOM above, applied to
+        // the mapping so random row probes do not trigger read-ahead faults.
+        unsafe {
+            libc::madvise(
+                ptr as *mut libc::c_void,
+                (total * 4) as usize,
+                libc::MADV_RANDOM,
+            );
+        }
         Ok(DiskB {
             region: MmapRegion {
                 ptr,
