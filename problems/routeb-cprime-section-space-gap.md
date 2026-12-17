@@ -334,3 +334,28 @@ canonical model of C′ first.
   `run_count_pipeline`); X_TERMS (verify_p47.py L43-49) gives an
   optional stronger projective-equivalence oracle for the finalist.
   π* NOT named.
+- 2026-12-17 (sigma-stability carrier refuted for candidate 5; mod-ideal
+  refinement vacuous; sweep launch bug; pivot to permutation h-search):
+  the sigma-stability probe `cprime_sigma_stability_recon` (strict
+  polynomial identity sigma(P_i) = sum_j h_ij P_j over the tower) FAILED
+  for candidate 5 (76.76s; stage 1 numerator dim 3, then sigma(P0) outside
+  the tower span). The mod-ideal refinement was proved VACUOUS before
+  implementation: the numerators have Z-degree <= 2 (P = f^6 b0 + Z f^12
+  b1 + Z^2 f^18 b2) and the trigonal quartic G = Z^4 + pZ^2 + qZ + r is
+  monic in Z of degree 4, so every nonzero multiple of G has Z-degree
+  >= 4 — congruence mod I IS equality for these polynomials, and the
+  strict test was already the correct mod-ideal test. The six-candidate
+  sigma-stability sweep also had a launch bug: `exp compute` DROPS
+  environment variables (verified directly), so all six runs re-ran
+  candidate 5 — the corrected ledger is candidate 5 FAILS, candidates
+  7/9/11/12/13 UNKNOWN (the recon7 identity-ansatz 0-for-6 stands, its
+  test loops internally). Pivot: direct structural h-search on g_poly,
+  cheapest family first — permutation matrices h[s][pi(s)] = 1 have ZERO
+  unknowns to solve (6 frob_proportional checks); test
+  `cprime_h_perm_search_recon` written, built, candidate 5 running
+  (/tmp/opencode/h_perm_c5.log). If 0-for-6: diagonal monomial solve
+  (fractional roots; 47^28-1 exceeds u64, big-exponent square-and-
+  multiply needed), then Track B (Frobenius-orbit label action on the
+  six canonical points, the theta-path pattern). Future sweeps must
+  launch as `exp compute -- env CPRIME_INDEX=<i> <binary> ...`. π* NOT
+  named.

@@ -97,6 +97,93 @@ fn bipoly_reduce_mod_f(t: &Tower, p: &BiPoly, equation: &[Vec<El>; 5]) -> BiPoly
     BTreeMap::new()
 }
 
+/// Coefficient-wise Frobenius (47th power) of a bivariate polynomial over the
+/// tower: sigma sends each tower coefficient c to c^47 and fixes the variables
+/// (t, Z). This is the semilinear Frobenius acting on the numerator space.
+fn sigma_bipoly(t: &Tower, p: &BiPoly) -> BiPoly {
+    p.iter().map(|(m, c)| (*m, t.pow(c, 47))).collect()
+}
+
+/// Express `target` in the k-span of `basis` (each a BiPoly over the tower).
+/// Returns the coefficient vector c (length = basis.len()) with
+/// target = sum_j c_j * basis_j, or None when the system is inconsistent
+/// (target not in the span). Gauss-Jordan over the tower on the monomial
+/// coefficients; free variables are set to zero for the particular solution.
+fn express_in_span(t: &Tower, basis: &[BiPoly], target: &BiPoly) -> Option<Vec<El>> {
+    let ncols = basis.len();
+    // Every monomial appearing in the basis or the target gives one equation.
+    let mut mono_set: std::collections::BTreeSet<(usize, usize)> =
+        std::collections::BTreeSet::new();
+    for b in basis {
+        for &m in b.keys() {
+            mono_set.insert(m);
+        }
+    }
+    for &m in target.keys() {
+        mono_set.insert(m);
+    }
+    let monos: Vec<(usize, usize)> = mono_set.into_iter().collect();
+    // Augmented system: row per monomial, columns = [basis coeffs | target].
+    let mut a: Vec<Vec<El>> = monos
+        .iter()
+        .map(|&m| {
+            let mut row: Vec<El> = Vec::with_capacity(ncols + 1);
+            for b in basis {
+                row.push(b.get(&m).cloned().unwrap_or_else(|| t.zero()));
+            }
+            row.push(target.get(&m).cloned().unwrap_or_else(|| t.zero()));
+            row
+        })
+        .collect();
+    // Gauss-Jordan on the coefficient columns 0..ncols.
+    let mut pivot_cols: Vec<usize> = Vec::new();
+    let mut row_ptr = 0usize;
+    for col in 0..ncols {
+        let mut piv: Option<usize> = None;
+        for r in row_ptr..a.len() {
+            if !t.is_zero(&a[r][col]) {
+                piv = Some(r);
+                break;
+            }
+        }
+        let Some(p) = piv else { continue };
+        a.swap(p, row_ptr);
+        let inv = t.inv(&a[row_ptr][col]);
+        for c in 0..=ncols {
+            a[row_ptr][c] = t.mul(&a[row_ptr][c], &inv);
+        }
+        for r in 0..a.len() {
+            if r != row_ptr && !t.is_zero(&a[r][col]) {
+                let factor = a[r][col].clone();
+                for c in 0..=ncols {
+                    a[r][c] = t.sub(&a[r][c], &t.mul(&factor, &a[row_ptr][c]));
+                }
+            }
+        }
+        pivot_cols.push(col);
+        row_ptr += 1;
+    }
+    // Consistency: a zero coefficient row with nonzero target is a contradiction.
+    for r in row_ptr..a.len() {
+        let mut all_zero = true;
+        for c in 0..ncols {
+            if !t.is_zero(&a[r][c]) {
+                all_zero = false;
+                break;
+            }
+        }
+        if all_zero && !t.is_zero(&a[r][ncols]) {
+            return None;
+        }
+    }
+    // Particular solution: pivot variable = its row's target, free vars = 0.
+    let mut x = vec![t.zero(); ncols];
+    for (i, &pc) in pivot_cols.iter().enumerate() {
+        x[pc] = a[i][ncols].clone();
+    }
+    Some(x)
+}
+
 /// Evaluate a bivariate polynomial at a point (tv, zv).
 pub fn bipoly_eval(t: &Tower, p: &BiPoly, tv: &El, zv: &El) -> El {
     let mut acc = t.zero();
@@ -1906,6 +1993,356 @@ mod tests {
         println!("=== six-candidate verdicts ===");
         for v in &verdicts {
             println!("{v}");
+        }
+    }
+
+    /// Sigma-stability diagnostic (Frobenius-matrix search, T-706): test
+    /// whether the 47th-power Frobenius on the tower acts on the 3-dim
+    /// numerator space by a linear transition matrix h. If the polynomial
+    /// identity sigma(P_i) = sum_j h_ij P_j holds over the tower, h is the
+    /// descent candidate for stage 3 (`frob_proportional`) and stage 4
+    /// (`descend_pub`); the round-trip reconstruction guards the solver.
+    /// The candidate index comes from the CPRIME_INDEX env var (default 5).
+    #[test]
+    #[ignore]
+    fn cprime_sigma_stability_recon() {
+        use crate::count::{count_quartic_fibre, QuarticTerms};
+        use crate::ff::{PrimeField, SmallExt};
+        use crate::instance::{EXPECTED_COUNTS, EXPECTED_J_ORDER};
+        use crate::model::{descend_pub, frob_proportional, Poly, Mat3};
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        use crate::zeta::zeta_from_counts;
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let index: usize = std::env::var("CPRIME_INDEX")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5);
+        let pairing = pairings6()[index];
+        println!("candidate {index}: {pairing:?}");
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // Stage 1: holomorphic numerators (dim-3 checkpoint).
+        let numerators = holomorphic_numerators(t, &trig.equation, &trig);
+        println!("  stage 1: numerator dim = {}", numerators.len());
+        if numerators.len() != 3 {
+            println!(
+                "verdict: candidate {index}: STOP numerator dim {}",
+                numerators.len()
+            );
+            return;
+        }
+        let p: [BiPoly; 3] = [
+            numerators[0].clone(),
+            numerators[1].clone(),
+            numerators[2].clone(),
+        ];
+
+        // Sigma-stability: solve sigma(P_i) = sum_j h_ij P_j over the tower.
+        let mut h: Mat3 = std::array::from_fn(|_| std::array::from_fn(|_| t.zero()));
+        let mut stable = true;
+        for i in 0..3 {
+            let sp = sigma_bipoly(t, &p[i]);
+            let coeffs = match express_in_span(t, &p, &sp) {
+                Some(c) => c,
+                None => {
+                    println!(
+                        "  sigma-stability: sigma(P{i}) NOT in the numerator span over the tower"
+                    );
+                    stable = false;
+                    break;
+                }
+            };
+            for j in 0..3 {
+                h[i][j] = coeffs[j].clone();
+            }
+            // Round-trip: rebuild sum_j h_ij P_j and compare monomial-wise.
+            let mut recon: BiPoly = BTreeMap::new();
+            for j in 0..3 {
+                for (m, c) in &p[j] {
+                    let e = recon.entry(*m).or_insert_with(|| t.zero());
+                    *e = t.add(e, &t.mul(&h[i][j], c));
+                    if t.is_zero(e) {
+                        recon.remove(m);
+                    }
+                }
+            }
+            if recon != sp {
+                println!("  sigma-stability: round-trip mismatch for sigma(P{i}) (solver bug?)");
+                stable = false;
+                break;
+            }
+        }
+        if !stable {
+            println!(
+                "verdict: candidate {index}: sigma-stability FAILS (identity ansatz already 0-for-6)"
+            );
+            println!("next fallback: direct proportionality solve, then monomial-subgroup search");
+            return;
+        }
+        println!("  sigma-stability: all three numerators sigma-stable; h extracted");
+        let mut fp_entries = 0usize;
+        for i in 0..3 {
+            for j in 0..3 {
+                if t.pow(&h[i][j], 47) == h[i][j] {
+                    fp_entries += 1;
+                }
+            }
+        }
+        println!("  h: {fp_entries}/9 entries already F_47-rational");
+
+        // Stage 2: elimination to the image quartic (as run_count_pipeline).
+        let kernel = eliminate_image_quartic(t, &p, &trig);
+        println!("  stage 2: elimination kernel dim = {}", kernel.len());
+        if kernel.is_empty() {
+            println!("verdict: candidate {index}: STOP empty elimination kernel");
+            return;
+        }
+        let monos: Vec<(usize, usize, usize)> = (0..=4)
+            .flat_map(|a| (0..=4 - a).map(move |b| (a, b, 4 - a - b)))
+            .collect();
+        let mut g_poly: Poly = Poly::new();
+        for (m, coef) in kernel[0].iter().enumerate() {
+            if !t.is_zero(coef) {
+                g_poly.insert(monos[m], coef.clone());
+            }
+        }
+        let max_deg = g_poly.keys().map(|e| e.0 + e.1 + e.2).max().unwrap_or(0);
+        println!("  stage 2: image quartic degree = {max_deg}");
+        if max_deg != 4 {
+            println!("verdict: candidate {index}: STOP image degree {max_deg}");
+            return;
+        }
+
+        // Stage 3: proportionality with the sigma-transition h (h transposed
+        // as the cheap convention fallback).
+        let h_t: Mat3 = std::array::from_fn(|i| std::array::from_fn(|j| h[j][i].clone()));
+        let h_use: Mat3 = if frob_proportional(t, &g_poly, &h).is_some() {
+            println!("  stage 3: G'^47 proportional to G' with h = sigma-transition matrix");
+            h
+        } else if frob_proportional(t, &g_poly, &h_t).is_some() {
+            println!("  stage 3: G'^47 proportional to G' with h transposed (convention fallback)");
+            h_t
+        } else {
+            println!("  stage 3: STOP sigma-stable h still not proportional (both conventions)");
+            println!("verdict: candidate {index}: STOP sigma-stability passes, proportionality fails");
+            return;
+        };
+
+        // Stage 4: Hilbert-90 descent (n = 7 first, else 28).
+        let mut descended: Option<std::collections::BTreeMap<(usize, usize, usize), u64>> = None;
+        for n in [7usize, 28] {
+            match descend_pub(t, &g_poly, &h_use, n) {
+                Some((g0, _pm)) => {
+                    println!("  stage 4: descent succeeded with n = {n}");
+                    descended = Some(g0);
+                    break;
+                }
+                None => println!("  stage 4: descent failed with n = {n}"),
+            }
+        }
+        let Some(g0) = descended else {
+            println!("verdict: candidate {index}: STOP descent failed");
+            return;
+        };
+
+        // Stage 5: counts over F_47^k and the Jacobian order.
+        let terms: QuarticTerms = g0
+            .iter()
+            .map(|(e, c)| ((e.0 as u64, e.1 as u64, e.2 as u64), *c))
+            .collect();
+        let pf = PrimeField::new(47);
+        let mut counts = [0u64; 3];
+        for k in 1..=3 {
+            let fld = SmallExt::new(&pf, k);
+            counts[k - 1] = count_quartic_fibre(&fld, &terms);
+        }
+        let z = zeta_from_counts(
+            47,
+            [counts[0] as i128, counts[1] as i128, counts[2] as i128],
+        );
+        let match_counts = counts == EXPECTED_COUNTS;
+        let match_j = z.order == EXPECTED_J_ORDER;
+        println!(
+            "  stage 5: counts = {counts:?}, frozen = {EXPECTED_COUNTS:?}; #Jac = {}, frozen {EXPECTED_J_ORDER}",
+            z.order
+        );
+        if match_counts && match_j {
+            println!("verdict: candidate {index}: MATCH counts and #Jac - pi* candidate (sigma-stable h)");
+        } else {
+            println!(
+                "verdict: candidate {index}: no match (counts {match_counts}, #Jac {match_j})"
+            );
+        }
+    }
+
+    /// Direct structural search for the transition matrix h in the descent
+    /// contract G'^47(h.X) = lambda*G'(X) (T-706): after the identity ansatz
+    /// (recon7) and strict sigma-stability both failed 0-for-6 family-wide,
+    /// search the cheapest family first — permutation matrices
+    /// h[s] = Y^{pi(s)}, which have ZERO unknowns to solve:
+    /// frob_proportional checks the coefficient equations directly for each
+    /// of the 6 permutations pi. On success, run the rest of the descent
+    /// chain: descend_pub for n = 7/28, then the frozen stage-5 counts
+    /// [41, 2267, 103469] and #Jac 90523.
+    ///
+    /// Ignored; run one candidate at a time with CPRIME_INDEX via exp compute
+    /// on the build-out binary (see cprime_sigma_stability_recon for the
+    /// invocation pattern).
+    #[test]
+    #[ignore]
+    fn cprime_h_perm_search_recon() {
+        use crate::count::{count_quartic_fibre, QuarticTerms};
+        use crate::ff::{PrimeField, SmallExt};
+        use crate::instance::{EXPECTED_COUNTS, EXPECTED_J_ORDER};
+        use crate::model::{descend_pub, frob_proportional, Poly, Mat3};
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        use crate::zeta::zeta_from_counts;
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let index: usize = std::env::var("CPRIME_INDEX")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5);
+        let pairing = pairings6()[index];
+        println!("candidate {index}: {pairing:?}");
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // Stage 1: holomorphic numerators (dim-3 checkpoint).
+        let numerators = holomorphic_numerators(t, &trig.equation, &trig);
+        println!("  stage 1: numerator dim = {}", numerators.len());
+        if numerators.len() != 3 {
+            println!(
+                "verdict: candidate {index}: STOP numerator dim {}",
+                numerators.len()
+            );
+            return;
+        }
+        let p: [BiPoly; 3] = [
+            numerators[0].clone(),
+            numerators[1].clone(),
+            numerators[2].clone(),
+        ];
+
+        // Stage 2: elimination to the image plane quartic.
+        let kernel = eliminate_image_quartic(t, &p, &trig);
+        println!("  stage 2: elimination kernel dim = {}", kernel.len());
+        if kernel.is_empty() {
+            println!("verdict: candidate {index}: STOP empty elimination kernel");
+            return;
+        }
+        let monos: Vec<(usize, usize, usize)> = (0..=4)
+            .flat_map(|a| (0..=4 - a).map(move |b| (a, b, 4 - a - b)))
+            .collect();
+        let mut g_poly: Poly = Poly::new();
+        for (m, coef) in kernel[0].iter().enumerate() {
+            if !t.is_zero(coef) {
+                g_poly.insert(monos[m], coef.clone());
+            }
+        }
+        let max_deg = g_poly.keys().map(|e| e.0 + e.1 + e.2).max().unwrap_or(0);
+        println!("  stage 2: image quartic degree = {max_deg}");
+        if max_deg != 4 {
+            println!("verdict: candidate {index}: STOP image degree {max_deg}");
+            return;
+        }
+
+        // Stage 3: permutation-matrix search for h. Convention: subst maps
+        // X_s to the linear form in row s of h, so h[s][pi(s)] = 1 gives
+        // X_s |-> Y_{pi(s)}.
+        let perms: [[usize; 3]; 6] = [
+            [0, 1, 2],
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+        ];
+        let mut h_found: Option<Mat3> = None;
+        for perm in perms {
+            let h: Mat3 = std::array::from_fn(|s| {
+                std::array::from_fn(|j| {
+                    if perm[s] == j {
+                        t.one()
+                    } else {
+                        t.zero()
+                    }
+                })
+            });
+            let label = format!("{perm:?}");
+            match frob_proportional(t, &g_poly, &h) {
+                Some(ratio) if !t.is_zero(&ratio) => {
+                    println!("  stage 3: h = permutation {label} works (ratio nonzero)");
+                    h_found = Some(h);
+                    break;
+                }
+                Some(_) => println!("  stage 3: permutation {label}: ratio is zero (skip)"),
+                None => println!("  stage 3: permutation {label}: not proportional"),
+            }
+        }
+        let Some(h_use) = h_found else {
+            println!(
+                "verdict: candidate {index}: STOP permutation h 0-for-6; next: diagonal monomial solve, then Track B (Frobenius-orbit label action)"
+            );
+            return;
+        };
+
+        // Stage 4: Hilbert-90 descent (n = 7 first, else 28).
+        let mut descended: Option<std::collections::BTreeMap<(usize, usize, usize), u64>> = None;
+        for n in [7usize, 28] {
+            match descend_pub(t, &g_poly, &h_use, n) {
+                Some((g0, _pm)) => {
+                    println!("  stage 4: descent succeeded with n = {n}");
+                    descended = Some(g0);
+                    break;
+                }
+                None => println!("  stage 4: descent failed with n = {n}"),
+            }
+        }
+        let Some(g0) = descended else {
+            println!("verdict: candidate {index}: STOP descent failed");
+            return;
+        };
+
+        // Stage 5: counts over F_47^k and the Jacobian order.
+        let terms: QuarticTerms = g0
+            .iter()
+            .map(|(e, c)| ((e.0 as u64, e.1 as u64, e.2 as u64), *c))
+            .collect();
+        let pf = PrimeField::new(47);
+        let mut counts = [0u64; 3];
+        for k in 1..=3 {
+            let fld = SmallExt::new(&pf, k);
+            counts[k - 1] = count_quartic_fibre(&fld, &terms);
+        }
+        let z = zeta_from_counts(
+            47,
+            [counts[0] as i128, counts[1] as i128, counts[2] as i128],
+        );
+        let match_counts = counts == EXPECTED_COUNTS;
+        let match_j = z.order == EXPECTED_J_ORDER;
+        println!(
+            "  stage 5: counts = {counts:?}, frozen = {EXPECTED_COUNTS:?}; #Jac = {}, frozen {EXPECTED_J_ORDER}",
+            z.order
+        );
+        if match_counts && match_j {
+            println!("verdict: candidate {index}: MATCH counts and #Jac - pi* candidate (permutation h)");
+        } else {
+            println!(
+                "verdict: candidate {index}: no match (counts {match_counts}, #Jac {match_j})"
+            );
         }
     }
 
