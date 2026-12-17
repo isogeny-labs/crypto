@@ -76,12 +76,15 @@ function checkFirst(first) {
   return rows.length;
 }
 
-export function pooled(files, second) {
-  const {components, products, identities} = audit(files);
-  const accepted = files['accepted.json'];
-  const first = files['first.json'];
+export function checkArchivedPasses(accepted, first, second) {
   checkBaseline(accepted, first);
   const firstCount = checkFirst(first);
+  assert.equal(first.reference.length, 4, 'reference section length');
+  for (const id of first.reference) {
+    const column = accepted.images[id].projected_index;
+    assert(Number.isInteger(column) && column >= 0 && column < first.base_size,
+           'reference column outside baseline');
+  }
   const earlier = new Set(first.columns.map(identity));
   assert.equal(earlier.size, first.columns.length, 'duplicate archived identity');
   assert.equal(second.length, 1024);
@@ -99,6 +102,13 @@ export function pooled(files, second) {
     }
   }
   assert.equal(next.size, 1898);
+  const prior = accepted.rows.length + firstCount + second.length;
+  return {prior, earlier, next};
+}
+
+export function pooled(files, second) {
+  const {components, products, identities} = audit(files);
+  const {prior, earlier, next} = checkArchivedPasses(files['accepted.json'], files['first.json'], second);
 
   // Bind every component's private unit to a distinct residual identity.
   const lines = new Map();
@@ -128,7 +138,6 @@ export function pooled(files, second) {
     }
   }
   assert.equal(componentLabels.size, 122);
-  const prior = accepted.rows.length + firstCount + second.length;
   const rank = prior + components;
   assert.equal(prior + products - rank, identities);
   return {prior, products, componentLabels: componentLabels.size, rows: prior + products,

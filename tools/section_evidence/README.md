@@ -103,3 +103,40 @@ Consequently the 40 product identities account for all cancellations among
 trace is 2,556. Seven negative controls cover changes to the baseline,
 a first-pass coefficient, shard order, an anchor and three identity
 collisions. [pcc:unverified]
+
+## Smooth sections in the two archived passes
+
+The smoothness audit uses the same pinned archive as the pooled count.
+Run both commands from the repository root.
+
+```sh
+node tools/section_evidence/smooth.mjs "$archive"
+node tools/section_evidence/test-smooth.mjs "$archive"
+```
+
+The 2,048 saved conics have nonsingular homogeneous quadratic matrices
+and distinct equations up to projective scaling. The check takes a
+determinant over the base field and normalizes the first nonzero
+coefficient of each form. The test exercises projective duplicates,
+singular forms and truncated coefficient lists. [pcc:unverified]
+
+| Recorded support | Count |
+| --- | ---: |
+| First-pass residual identities | 1,915 |
+| Second-pass residual identities | 1,898 |
+| Residual identities shared between those sets | 0 |
+| First-pass residual identities used as second-pass anchors | 1,915 |
+| Occurrences of those anchors | 2,533 |
+| Rows containing the fixed trace in the first and second passes | 1,024 and 715 |
+
+The counts identify signed elliptic columns by their recorded x coordinates.
+The two residual sets are disjoint, so a quartic place cannot appear as a
+residual in both passes in this data. The observed overlap concerns first-pass
+residuals promoted to second-pass anchors. [pcc:unverified]
+
+After discarding the fixed-trace and generator columns, the private-column
+certificate gives rank 2,048 on the smooth rows and rank 2,476 with the
+baseline. Both left nullities are zero. Thus the archive supplies no
+combination retaining the fixed trace after elimination. The result covers
+these conics and their recorded traces. Other smooth families that share
+residuals on both sides are outside the dataset. [pcc:unverified]
