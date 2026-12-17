@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=.78in,right=.78in,top=.67in,bottom=.58in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,xcolor,booktabs,graphicx,hyperref}
+\definecolor{ink}{HTML}{19354C}
+\definecolor{teal}{HTML}{026F70}
+\definecolor{rust}{HTML}{98420D}
+\hypersetup{colorlinks=true,urlcolor=teal,pdftitle={Formal support across all subset sizes}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\sectionline}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{teal}#1}\par\nobreak}
+\newcommand{\record}[2]{\href{https://github.com/isogeny-labs/crypto/blob/d4e4fb1f2d1610287e1397cbcfc458c2b7008bbe/research/dickson_horizontal_triples_20261213/all_sizes/#1}{#2}}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\small\color{teal}DICKSON-ALL-SIZES-20261213\hfill 17 DEC 2026\quad /\quad PR \#8120}\par
+{\sffamily\bfseries\fontsize{23}{26}\selectfont Formal support across all subset sizes}\par
+The formula and both traversal orders agreed on every size for one through four blocks. Each block has six signed labels $\pm a,\pm b,\pm(a+b)$ in its own two coordinates. At each size we count distinct nonzero integer vectors obtained by adding the selected labels.
+\par\vspace{2pt}
+\includegraphics[width=\linewidth]{support.pdf}\par
+{\small\textbf{Four blocks.} Row \texttt{direct-t4} of \record{rows.csv}{the measured counts}. Taking the complement negates the sum, so opposite sizes have equal counts. The three middle sizes share the peak.}\par
+\sectionline{Exact observations}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Blocks $t$ & Sizes $m$ & Count at $m=3t$ & Sum over sizes & Rows complete \\
+\midrule
+1 & 0--6  & 12 & 48 & 3 of 3 \\
+2 & 0--12 & 288 & 1,752 & 3 of 3 \\
+3 & 0--18 & 5,994 & 48,798 & 3 of 3 \\
+4 & 0--24 & 119,952 & 1,225,488 & 3 of 3 \\
+\bottomrule
+\end{tabular*}\par
+Each sum adds the size-specific counts in one row. A vector can contribute at several sizes. The three methods are the formula, direct enumeration and the same enumeration with labels reversed. One deterministic panel per method, no sampling or uncertainty interval.\par
+\sectionline{Checks and limits}
+The \record{analyze.awk}{frozen checks} passed at all $7+13+19+25=64$ positions per method, including zero endpoints and the one-block control. All 12 rows passed the shared schema and file checks. The \record{CROSSCHECK.md}{separate total identity} also matched. These observations address finite formal vectors only. Independent review is pending. {\color{rust}\texttt{[pcc:unverified]}}\par
+\vspace{1pt}\hrule\vspace{3pt}
+{\small\sffamily
+\textbf{Run record}\quad \record{protocol.json}{Protocol} $\cdot$ \record{support.cpp}{Source} $\cdot$ \record{export.json}{Export} $\cdot$ \record{host.txt}{Host} $\cdot$ \record{check-results.sh}{Checks} $\cdot$ \href{https://github.com/isogeny-labs/crypto/pull/8120}{Review}\par
+EXP-DICKSON-TRIPLES-001, manual execution at \texttt{676ee43ce1}. Local Linux x86-64, GCC 14.2, one process, 180 s and 512 MiB limits. No seeds, retries, exclusions, failures, isolation rating or timing result. Owner-selected local and artifact repository checkpoint \texttt{d13580bb} after S3 admission failed.}
+\end{document}
