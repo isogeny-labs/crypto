@@ -311,3 +311,26 @@ canonical model of C′ first.
   accept a general h: Mat3, so only an h search is needed (exploiting
   the Hilbert-90 cocycle Hs[i+1] = h⁻¹·frob(Hs[i]), N = Hs[n] = c·I);
   no invariant machinery exists in the crate yet. π* NOT named.
+- 2026-12-17 (recon7 COMPLETE; identity ansatz 0-for-6, obstruction
+  family-wide): the six-candidate sweep finished (durable job
+  cprime-six-recon7, test `cprime_count_all_six_recon` ok in 2601.41s).
+  Candidates 12 and 13 joined 5, 7, 9, 11 at the same obstruction —
+  every candidate STOPs at stage 3 with
+  `STOP G'^47 not proportional to G' with h = identity`. All six pass
+  stages 1-2 identically (numerator dim 3, 66 rows nullity 3,
+  elimination kernel dim 1, image quartic degree 4), so stage 3 is the
+  single failing stage family-wide. The identity-ansatz obstruction is
+  recorded as family-wide: no candidate pairing admits h = identity in
+  the descent contract, so the missing object is the transition matrix
+  h itself. Next diagnostic (per the 16:38/16:42 session-log design):
+  (1) test sigma-stability of the 3-dim numerator space — compute
+  sigma(P_i) (coefficient-wise 47th power on the tower), solve
+  sigma(P_i) = sum_j h_ij P_j for the transition matrix h over the
+  tower, check `frob_proportional` with that h; (2) if unstable, solve
+  the 15 proportionality equations directly; (3) monomial-subgroup
+  search as last resort. Verification chain is self-contained: stage-3
+  proportionality -> stage-4 Hilbert-90 cocycle descent -> stage-5
+  frozen counts [41, 2267, 103469] + #Jac 90523 (already wired in
+  `run_count_pipeline`); X_TERMS (verify_p47.py L43-49) gives an
+  optional stronger projective-equivalence oracle for the finalist.
+  π* NOT named.
