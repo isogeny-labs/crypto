@@ -210,7 +210,11 @@ pub fn holomorphic_numerators(
     // is needed — one poly_mod plus one 47^7-power step per iteration.
     let e47_7 = 47u64.pow(7);
     let mut remaining = m;
-    let mut factors: Vec<Vec<El>> = Vec::new();
+    // (j, g_j): by the classical DDF invariant every pushed g_j is a product
+    // of distinct k-irreducibles of degree exactly j (at step j, `remaining`
+    // holds no factor of degree < j, so a factor whose degree divides j has
+    // degree j). The push index j is recorded for the equal-degree splitter.
+    let mut factors: Vec<(usize, Vec<El>)> = Vec::new();
     let mut zpow: Vec<El> = Vec::new();
     let mut j = 1usize;
     let dd_t0 = std::time::Instant::now();
@@ -234,7 +238,7 @@ pub fn holomorphic_numerators(
         let mut gm = g;
         trim(t, &mut gm);
         if gm.len() > 1 {
-            factors.push(gm.clone());
+            factors.push((j, gm.clone()));
             remaining = div_poly_exact(t, &remaining, &gm);
         }
         let el = dd_t0.elapsed().as_secs();
@@ -262,27 +266,60 @@ pub fn holomorphic_numerators(
     // Conditions per distinct-degree factor of M over k = F_47^7: the root
     // t0 is the class of y in E_j = k[y]/(g_j); the conditions are the
     // singular-collision divisibilities Dsf_sing(t0,.) | P(t0,.), k-linear.
+    // A pushed g_j is generally a product ring (reducible g_j), where
+    // zero divisors break the E_j helpers. Split g_j into its k-irreducible
+    // components first (each of degree exactly j, by the DDF invariant) and
+    // evaluate the conditions per component over the FIELD ring
+    // k[y]/(component): zero-divisor failures cannot occur there, so any
+    // residual Err is a genuine pole or obstruction at that component's
+    // t-coordinate, which is skipped and reported.
     let mut rows: Vec<Vec<El>> = Vec::new();
-    let mut skipped: Vec<usize> = Vec::new();
+    let mut failures: Vec<(usize, usize, Vec<(usize, &'static str)>)> = Vec::new();
     let cond_t0 = std::time::Instant::now();
-    for (fi, gj) in factors.iter().enumerate() {
+    for (fi, &(j, ref gj)) in factors.iter().enumerate() {
         let f_t0 = std::time::Instant::now();
-        match factor_conditions(t, gj, equation, trig, &f6, &f12, &f18, n0, n1, n2) {
-            Ok(rs) => {
-                eprintln!(
-                    "timing: factor {fi} (deg {}) conditions {:.1}s, {} rows",
-                    gj.len() - 1,
-                    f_t0.elapsed().as_secs_f64(),
-                    rs.len()
-                );
-                rows.extend(rs)
+        let comps = equal_degree_split(t, gj, j);
+        let mut fail_sites: Vec<(usize, &'static str)> = Vec::new();
+        for (ci, comp) in comps.iter().enumerate() {
+            match factor_conditions_inner(
+                t,
+                comp,
+                equation,
+                trig,
+                &f6,
+                &f12,
+                &f18,
+                n0,
+                n1,
+                n2,
+            ) {
+                Ok(rs) => rows.extend(rs),
+                Err(site) => {
+                    if std::env::var_os("EJ_DIAG").is_some() {
+                        eprintln!(
+                            "factor_conditions: factor {fi} (deg {}, j = {j}) component {ci} (deg {}) failed at {site}",
+                            gj.len() - 1,
+                            comp.len() - 1
+                        );
+                    }
+                    fail_sites.push((ci, site));
+                }
             }
-            Err(()) => skipped.push(fi),
+        }
+        eprintln!(
+            "timing: factor {fi} (deg {}, j = {j}) conditions {:.1}s, {} components, {} failures",
+            gj.len() - 1,
+            f_t0.elapsed().as_secs_f64(),
+            comps.len(),
+            fail_sites.len()
+        );
+        if !fail_sites.is_empty() {
+            failures.push((fi, j, fail_sites));
         }
     }
-    if !skipped.is_empty() {
+    if !failures.is_empty() {
         eprintln!(
-            "holomorphic_numerators: skipped factors over F_47^7 (zero-divisor): {skipped:?}"
+            "holomorphic_numerators: component failures over F_47^7 (genuine pole/obstruction): {failures:?}"
         );
     }
     // Nullspace over k = F_47^7 (the elimination stays in the subfield).
@@ -491,6 +528,107 @@ fn split_recursive(t: &Tower, p: &[El]) -> Vec<El> {
         return roots;
     }
     panic!("tower_split_roots: no nontrivial split found in 64 attempts");
+}
+
+/// q^e = (47^7)^e = 47^(7e) as little-endian u64 limbs, for the subfield
+/// Frobenius q = 47^7 of F_{47^28}.
+fn qpow_limbs(e: usize) -> Vec<u64> {
+    let mut q: Vec<u64> = vec![1];
+    for _ in 0..(7 * e) {
+        q = limbs_mul_small(&q, 47);
+    }
+    q
+}
+
+/// (q^e - 1) / 2 as little-endian u64 limbs, q = 47^7: the Euler-criterion
+/// exponent for the quadratic-character equal-degree split over F_{q^e}
+/// (same pattern as `euler_exponent_q28`, parameterised by e).
+fn half_qpow_limbs(e: usize) -> Vec<u64> {
+    let q = qpow_limbs(e);
+    // q - 1 (little-endian borrow): subtract 1 from limb 0, propagating the
+    // borrow while it underflows.
+    let mut q1 = q.clone();
+    let mut borrow = true;
+    for limb in q1.iter_mut() {
+        if !borrow {
+            break;
+        }
+        let (v, b) = limb.overflowing_sub(1);
+        *limb = v;
+        borrow = b;
+    }
+    // divide by 2: shift right one bit across limbs.
+    let mut half = vec![0u64; q1.len()];
+    let mut carry = 0u64;
+    for i in (0..q1.len()).rev() {
+        half[i] = (q1[i] >> 1) | (carry << 63);
+        carry = q1[i] & 1;
+    }
+    while half.len() > 1 && *half.last().unwrap() == 0 {
+        half.pop();
+    }
+    half
+}
+
+/// Split a squarefree k-polynomial that is a product of `e` distinct
+/// k-irreducible factors — each of degree exactly `e` — into those factors.
+/// This is the equal-degree half of distinct-degree factorisation over
+/// k = F_47^7, embedded in the tower: k[y]/(f) ≅ ∏ F_{q^e} with q = 47^7, so
+/// the one-sided quadratic character s = r^{(q^e - 1)/2} mod f separates the
+/// factors whose root makes r a nonzero square (char ≠ 2, so one side suffices).
+/// `r = y - c` with `c` a k-element cycled through F_47 (the prime subfield,
+/// which lies in k); a nontrivial gcd(r, f) is split off first (only possible
+/// for e = 1). Returns the degree-`e` irreducible components.
+fn equal_degree_split(t: &Tower, f: &[El], e: usize) -> Vec<Vec<El>> {
+    let mut f = f.to_vec();
+    trim(t, &mut f);
+    let deg = f.len().saturating_sub(1);
+    if deg == 0 {
+        return Vec::new();
+    }
+    if deg == e {
+        // A single degree-e factor is itself irreducible over k.
+        return vec![f];
+    }
+    assert!(
+        deg % e == 0 && deg >= 2 * e,
+        "equal_degree_split: deg {deg} is not a product of degree-{e} factors"
+    );
+    let half = half_qpow_limbs(e);
+    for attempt in 0u32..200 {
+        // r = y - c, c a k-element cycled through the prime subfield F_47.
+        let c = t.from_u64((attempt % 47) as u64);
+        let r: Vec<El> = vec![t.neg(&c), t.one()];
+        // gcd(r, f) is nontrivial only for e = 1 (a root of a linear factor).
+        let gr = crate::poly::poly_gcd(t, &r, &f);
+        let mut grm = gr;
+        trim(t, &mut grm);
+        let grd = grm.len().saturating_sub(1);
+        if grd > 0 && grd < deg {
+            let cof = div_poly_exact(t, &f, &grm);
+            let mut out = equal_degree_split(t, &grm, e);
+            out.extend(equal_degree_split(t, &cof, e));
+            return out;
+        }
+        // One-sided Legendre split: collect the factors whose root makes r a
+        // nonzero square via gcd(f, s - 1); the rest form the cofactor.
+        let s = powmod_poly_limbs(t, &r, &half, &f);
+        let mut sm = s;
+        sm[0] = t.sub(&sm[0], &t.one());
+        trim(t, &mut sm);
+        let g = crate::poly::poly_gcd(t, &f, &sm);
+        let mut gm = g;
+        trim(t, &mut gm);
+        let gd = gm.len().saturating_sub(1);
+        if gd == 0 || gd == deg {
+            continue; // trivial split: retry with a different c
+        }
+        let cof = div_poly_exact(t, &f, &gm);
+        let mut out = equal_degree_split(t, &gm, e);
+        out.extend(equal_degree_split(t, &cof, e));
+        return out;
+    }
+    panic!("equal_degree_split: no nontrivial split in 200 attempts (e = {e})");
 }
 
 /// Nullspace of a homogeneous matrix over the tower (rows given as T-valued
@@ -782,37 +920,11 @@ fn poly_eval_ej(t: &Tower, g: &[El], p: &[El], tv: &[El]) -> Vec<El> {
 
 /// The holomorphy conditions at the singular collision points over one
 /// distinct-degree factor g_j of M. With t0 = the class of y in E_j =
-/// k[y]/(g_j), the conditions are Dsf_sing(t0,.) | P(t0,.) for the
-/// odd-squarefree part Dsf_sing of gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over
+/// k[y]/(g_j), the conditions are Dsf_sing(t0,.) | P(t0,.), where Dsf_sing
+/// is the odd-squarefree part of gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over
 /// E_j[Z], expanded over the k-basis {1, y, ..., y^{deg gj - 1}}. Rows are
-/// k-linear in the 69 ansatz coefficients. Err(()) on zero-divisor failure.
-#[allow(clippy::too_many_arguments)]
-fn factor_conditions(
-    t: &Tower,
-    gj: &[El],
-    equation: &[Vec<El>; 5],
-    trig: &TrigonalModel,
-    f6: &[El],
-    f12: &[El],
-    f18: &[El],
-    n0: usize,
-    n1: usize,
-    n2: usize,
-) -> Result<Vec<Vec<El>>, ()> {
-    match factor_conditions_inner(t, gj, equation, trig, f6, f12, f18, n0, n1, n2) {
-        Ok(rows) => Ok(rows),
-        Err(site) => {
-            if std::env::var_os("EJ_DIAG").is_some() {
-                eprintln!(
-                    "factor_conditions: factor deg {} failed at {site}",
-                    gj.len() - 1
-                );
-            }
-            Err(())
-        }
-    }
-}
-
+/// k-linear in the 69 ansatz coefficients. Err(site) on failure over E_j;
+/// over a field ring (g_j irreducible) only genuine poles remain.
 #[allow(clippy::too_many_arguments)]
 fn factor_conditions_inner(
     t: &Tower,
@@ -2278,5 +2390,112 @@ mod tests {
                 println!("DIAG: factors[0] does NOT split completely => E_j has field factors => helper bug suspect");
             }
         }
+    }
+
+    /// T-706 root-cause fix: the equal-degree splitter over k = F_47^7,
+    /// embedded in the tower F_47^28 (q = 47^7; k-elements are the q-fixed
+    /// points, [F_47^28 : k] = 4). Three cases:
+    /// (a) e = 1 on a product of four distinct F_47-linear factors;
+    /// (b) the base case: an irreducible quartic over k (the minimal
+    ///     polynomial of the tower generator z over k) is returned as-is;
+    /// (c) e = 2 on a product of two distinct irreducible k-quadratics,
+    ///     built as minimal polynomials of trace elements w + w^{q^2} ∈
+    ///     F_{47^14} \ k for two tower basis elements.
+    #[test]
+    fn equal_degree_split_over_k() {
+        let t = Tower::new();
+        let q = 47u64.pow(7);
+
+        // (a) e = 1: f = y (y-1) (y-2) (y-3) over F_47.
+        let mut f = vec![t.one()];
+        for c in 0..4u64 {
+            let lin = vec![t.neg(&t.from_u64(c)), t.one()];
+            f = crate::poly::poly_mul(&t, &f, &lin);
+        }
+        let comps = equal_degree_split(&t, &f, 1);
+        assert_eq!(comps.len(), 4, "e=1: four linear components expected");
+        let mut prod = vec![t.one()];
+        for c in &comps {
+            assert_eq!(c.len(), 2, "e=1: every component must be linear");
+            assert!(
+                !t.is_zero(c.last().unwrap()),
+                "e=1: component must be monic (nonzero leading coeff)"
+            );
+            prod = crate::poly::poly_mul(&t, &prod, c);
+        }
+        trim(&t, &mut prod);
+        assert_eq!(prod, f, "e=1: component product must reconstruct f");
+
+        // (b) base case: the minimal polynomial of z (tower generator) over
+        //     k is irreducible of degree 4 = [k(z) : k].
+        let z: El = {
+            let mut e = vec![0u64; 28];
+            e[1] = 1;
+            e
+        };
+        let mut orbit = vec![z.clone()];
+        for _ in 1..4 {
+            let nxt = t.pow(orbit.last().unwrap(), q);
+            assert!(
+                !orbit.contains(&nxt),
+                "z orbit must have length 4 over k (generator check)"
+            );
+            orbit.push(nxt);
+        }
+        let mut m = vec![t.one()];
+        for w in &orbit {
+            let lin = vec![t.neg(w), t.one()];
+            m = crate::poly::poly_mul(&t, &m, &lin);
+        }
+        trim(&t, &mut m);
+        assert_eq!(m.len(), 5, "minimal polynomial of z over k has degree 4");
+        let comps = equal_degree_split(&t, &m, 4);
+        assert_eq!(comps.len(), 1, "irreducible quartic: single component");
+        assert_eq!(comps[0], m, "base case returns the factor as-is");
+
+        // (c) e = 2: two distinct irreducible k-quadratics from trace
+        //     elements a = w + w^{q^2} ∈ F_{47^14} \ k (a^{q^2} = w^{q^2} +
+        //     w^{q^4} = w^{q^2} + w = a, since w^{q^4} = w^{47^28} = w for
+        //     every tower element; F_{47^14} is the fixed field of
+        //     Frobenius^{14} = (Frobenius^7)^2).
+        let mut f2 = vec![t.one()];
+        for base in [&z, &{
+            let mut e = vec![0u64; 28];
+            e[2] = 1;
+            e
+        }] {
+            // w^{q^2} = (w^q)^q: q^2 = 47^14 does NOT fit u64, so apply the
+            // q-Frobenius twice instead of one pow with the overflowed exponent.
+            let aq2 = t.pow(&t.pow(base, q), q);
+            let a = t.add(base, &aq2);
+            let aq = t.pow(&a, q);
+            // m_a(y) = (y - a)(y - a^q) = y^2 - (a + a^q) y + a^{q+1}
+            let tr = t.add(&a, &aq);
+            let nm = t.mul(&a, &aq);
+            let quad = vec![nm, t.neg(&tr), t.one()];
+            f2 = crate::poly::poly_mul(&t, &f2, &quad);
+        }
+        trim(&t, &mut f2);
+        assert_eq!(f2.len(), 5, "product of two k-quadratics has degree 4");
+        let comps = equal_degree_split(&t, &f2, 2);
+        assert_eq!(comps.len(), 2, "e=2: two quadratic components expected");
+        let mut prod = vec![t.one()];
+        for c in &comps {
+            assert_eq!(c.len(), 3, "e=2: every component must be quadratic");
+            // Irreducibility certificate: a quadratic over k has a root in k
+            // iff its discriminant is a square in k (char != 2). disc = b^2
+            // - 4ac; check disc^{(q-1)/2} != 1 (disc != 0 by construction).
+            let a0 = c[0].clone();
+            let b = c[1].clone();
+            let disc = t.sub(&t.mul(&b, &b), &t.mul(&t.from_u64(4), &a0));
+            let d2 = t.pow(&disc, (q - 1) / 2);
+            assert!(
+                !t.is_zero(&disc) && d2 != t.one(),
+                "e=2: component must be irreducible over k (nonsquare disc)"
+            );
+            prod = crate::poly::poly_mul(&t, &prod, c);
+        }
+        trim(&t, &mut prod);
+        assert_eq!(prod, f2, "e=2: component product must reconstruct f2");
     }
 }

@@ -148,4 +148,17 @@ Not formalized (native checks / open, [pcc:unverified]):
 - the genus 3 + 12-ramification corollary for C' (native measurement
   `592c6f4a01` confirms 9 branch values, sum(e-1) = 12 = 6x1 + 3x2, genus
   3; the Lean ramification-divisor machinery above remains open).
+- the π* naming via holomorphic-numerator reconstruction over k = F_47^7
+  (native, T-706): the six-candidate sweep stopped at stage 1 for all six
+  candidates (numerator dims 18, 27, 11, 19, 10, 14 vs the dim-3 checkpoint;
+  log /tmp/opencode/cprime_six_recon2.log, committed 8c4c4a4309). Root cause
+  identified at the gcd site `gcd(F, D'_t) in E_j[Z]` (canonical_embedding.rs):
+  E_j = k[y]/(g_j) is a product ring (reducible pushed g_j), and zero
+  divisors break `ej_inv`/`divmod_ej`; the DDF loop itself verified correct
+  (standard distinct-degree; diagnostic test f44bc2b290). Fix: each pushed
+  g_j is split into its k-irreducible components (`equal_degree_split`,
+  unit-tested `equal_degree_split_over_k`) and the conditions evaluated per
+  component over the field ring, with genuine-pole components skipped under
+  site labels. The π* verdict awaits the sweep re-run (native exact checks;
+  no Lean statement for the factorisation itself).
 No `sorry`, custom axiom, `native_decide`, or kernel bypass is used.
