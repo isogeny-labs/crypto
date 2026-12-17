@@ -464,3 +464,16 @@ G''s 15 coefficients over F_47^28 test F_47-rationality, F_47^7-
 rationality (c^(47^7) = c), and the ratio pattern c^47/c, to see whether
 G' lives in a smaller subfield and the search space shrinks accordingly.
 pi* NOT named.
+
+**D1 verdict (2026-12-17 10:15 PST run, 14:4x PST record, T-706).**
+`cprime_d1_coefficient_profile_recon` (#[ignore], CPRIME_INDEX env) ran on
+candidate 5 (443.56s, /tmp/opencode/d1_c5.log): image quartic G' has 15
+nonzero coefficients; ALL 15 are F_47^7-rational (c^(47^7) = c), but only
+1/15 is F_47-rational (the Z^4 monomial), and the per-coefficient Frobenius
+ratios disagree. Verdict: G' does not live in F_47; the F_47^7 subfield is
+the correct coefficient field. h-search space shrinks from
+PGL_3(F_47^28) (27^2 = 729 real unknowns) to F_47^7-linear maps
+(~10 unknowns in F_47^7), consistent with Track B's order-7 label action.
+Next: constructive equivalence solve — decide G' = mu * fbar o phi over
+F_47^28 with phi F_47^7-linear, extract h = phi^-1 from the descent datum.
+Suite green post-D1: 101 passed / 0 failed / 62 ignored. pi* NOT named.

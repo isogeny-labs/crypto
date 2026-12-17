@@ -226,7 +226,7 @@ pub fn aronhold_matrix(
 
 // ---------------------------------------------------------------- polynomial ops
 
-fn padd(p: &Poly, q: &Poly, t: &Tower, s: i64) -> Poly {
+pub(crate) fn padd(p: &Poly, q: &Poly, t: &Tower, s: i64) -> Poly {
     let mut r = p.clone();
     for (e, c) in q {
         let cc = if s == 1 { c.clone() } else { t.neg(c) };
@@ -239,7 +239,7 @@ fn padd(p: &Poly, q: &Poly, t: &Tower, s: i64) -> Poly {
     r
 }
 
-fn pmul(p: &Poly, q: &Poly, t: &Tower) -> Poly {
+pub(crate) fn pmul(p: &Poly, q: &Poly, t: &Tower) -> Poly {
     let mut r: Poly = BTreeMap::new();
     for (e1, c1) in p {
         for (e2, c2) in q {
@@ -255,7 +255,7 @@ fn pmul(p: &Poly, q: &Poly, t: &Tower) -> Poly {
 }
 
 /// lin(v): the linear form sum v[s] x_s.
-fn lin(v: &[El; 3], t: &Tower) -> Poly {
+pub(crate) fn lin(v: &[El; 3], t: &Tower) -> Poly {
     let mut out = Poly::new();
     for s in 0..3 {
         if !t.is_zero(&v[s]) {
@@ -289,7 +289,7 @@ pub fn subst(f: &Poly, p: &Mat3, t: &Tower) -> Poly {
 }
 
 /// proportional(F, G): G = lam * F for some lam, or None.
-fn proportional(f: &Poly, g: &Poly, t: &Tower) -> Option<El> {
+pub(crate) fn proportional(f: &Poly, g: &Poly, t: &Tower) -> Option<El> {
     let fk: Vec<_> = f.keys().collect();
     let gk: Vec<_> = g.keys().collect();
     if fk != gk || fk.is_empty() {
@@ -306,7 +306,7 @@ fn proportional(f: &Poly, g: &Poly, t: &Tower) -> Option<El> {
 }
 
 /// Coefficient-wise Frobenius of a polynomial.
-fn frob_poly(f: &Poly, t: &Tower) -> Poly {
+pub(crate) fn frob_poly(f: &Poly, t: &Tower) -> Poly {
     f.iter().map(|(e, c)| (*e, t.pow(c, 47))).collect()
 }
 
@@ -320,7 +320,7 @@ fn ident3(t: &Tower) -> Mat3 {
     m
 }
 
-fn matmul3(a: &Mat3, b: &Mat3, t: &Tower) -> Mat3 {
+pub(crate) fn matmul3(a: &Mat3, b: &Mat3, t: &Tower) -> Mat3 {
     let mut c = std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
     for i in 0..3 {
         for j in 0..3 {
@@ -335,7 +335,7 @@ fn matmul3(a: &Mat3, b: &Mat3, t: &Tower) -> Mat3 {
 }
 
 /// Solve M X = B (M 3x3, B 3xr): Gaussian elimination; None if singular.
-fn solve3(m: &Mat3, b: &[Vec<El>], t: &Tower) -> Option<Vec<Vec<El>>> {
+pub(crate) fn solve3(m: &Mat3, b: &[Vec<El>], t: &Tower) -> Option<Vec<Vec<El>>> {
     let n = 3;
     let r = b[0].len();
     let mut aug: Vec<Vec<El>> = (0..n)
@@ -360,7 +360,7 @@ fn solve3(m: &Mat3, b: &[Vec<El>], t: &Tower) -> Option<Vec<Vec<El>>> {
     Some(aug.iter().map(|row| row[n..].to_vec()).collect())
 }
 
-fn inv3(m: &Mat3, t: &Tower) -> Option<Mat3> {
+pub(crate) fn inv3(m: &Mat3, t: &Tower) -> Option<Mat3> {
     let ident: Vec<Vec<El>> = (0..3)
         .map(|i| {
             (0..3)
@@ -497,7 +497,7 @@ pub fn riemann_quartic(a: &Mat3, t: &Tower) -> (Poly, bool) {
 
 /// frame(lines, t): (H, normalized A) from 7 covectors (frame,
 /// fpquartic.py:355).
-fn frame(lines: &[[El; 3]], t: &Tower) -> Option<(Mat3, Mat3)> {
+pub(crate) fn frame(lines: &[[El; 3]], t: &Tower) -> Option<(Mat3, Mat3)> {
     let first: Mat3 = [lines[0].clone(), lines[1].clone(), lines[2].clone()];
     let mut first_t: Mat3 =
         std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
