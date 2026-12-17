@@ -1,0 +1,14 @@
+chain_m4_n13_l5	exit	124	wall_s	1801
+chain_m4_n6_l5	exit	0	wall_s	0
+chain_m5_n11_l2	exit	0	wall_s	1
+chain_m5_n6_l2	exit	0	wall_s	0
+root1	exit	0	wall_s	37
+root2	exit	0	wall_s	44
+research/koblitz_msolve_crosscheck_20261214/run.sh: line 61: 3147673 Segmentation fault         env RAYON_NUM_THREADS=1 timeout "$LIMIT" msolve -f "$f" -o "$OUT/msolve/$c.msolve_t1.out" -v 2 -t 1 > "$OUT/msolve/$c.msolve_t1.log" 2>&1
+root3	exit	139	wall_s	105
+root4	exit	0	wall_s	44
+root5	exit	0	wall_s	39
+root6	exit	0	wall_s	42
+root7	exit	0	wall_s	48
+root8	exit	0	wall_s	52
+exit=0

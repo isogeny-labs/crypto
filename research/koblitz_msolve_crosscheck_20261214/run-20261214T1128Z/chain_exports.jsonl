@@ -1,0 +1,4 @@
+{"m":4,"n":6,"ell":5,"seed":20261006,"unsat_index":0,"draw":204,"n_vars":32,"n_eqs":18,"max_eq_degree":3,"v_basis":[21, 1, 7, 22, 10],"x_r":48,"solutions":0,"sat_ok":false}
+{"m":4,"n":13,"ell":5,"seed":20261006,"unsat_index":0,"draw":3,"n_vars":46,"n_eqs":39,"max_eq_degree":3,"v_basis":[3246, 299, 8090, 3535, 5343],"x_r":5169,"solutions":0,"sat_ok":false}
+{"m":5,"n":6,"ell":2,"seed":20261006,"unsat_index":0,"draw":0,"n_vars":28,"n_eqs":24,"max_eq_degree":3,"v_basis":[48, 9],"x_r":31,"solutions":0,"sat_ok":false}
+{"m":5,"n":11,"ell":2,"seed":20261006,"unsat_index":0,"draw":0,"n_vars":43,"n_eqs":44,"max_eq_degree":3,"v_basis":[463, 1280],"x_r":425,"solutions":0,"sat_ok":false}

@@ -1,0 +1,82 @@
+
+--------------- INPUT DATA ---------------
+#variables                      35
+#equations                      69
+#invalid equations               0
+field characteristic             2
+homogeneous input?               0
+signature-based computation      0
+monomial order                 DRL
+basis hash table resetting     OFF
+linear algebra option            2
+initial hash table size     131072 (2^17)
+max pair selection             ALL
+reduce gb                        1
+#threads                         1
+info level                       2
+generate pbm files               0
+------------------------------------------
+
+Legend for f4 information
+--------------------------------------------------------
+deg       current degree of pairs selected in this round
+sel       number of pairs selected in this round
+pairs     total number of pairs in pair list
+mat       matrix dimensions (# rows x # columns)
+density   density of the matrix
+new data  # new elements for basis in this round
+          # zero reductions during linear algebra
+time(rd)  time of the current f4 round in seconds given
+          for real and cpu time
+--------------------------------------------------------
+
+deg     sel   pairs        mat          density            new data         time(rd) in sec (real|cpu)
+------------------------------------------------------------------------------------------------------
+  2      12     149      17 x 126        51.82%       12 new       0 zero         0.00 | 0.00         
+  2       2     209      15 x 91         18.53%        1 new       1 zero         0.00 | 0.00         
+  3     179     224     808 x 2201        0.85%      163 new      16 zero         0.01 | 0.01         
+  3     202     879     788 x 1420        3.16%      196 new       6 zero         0.03 | 0.03         
+  4    3512    3946   15098 x 28360       0.39%     1583 new    1929 zero         4.04 | 4.03         
+  4    4724   24695   45517 x 72594       0.25%     1642 new    3082 zero        14.90 | 14.72        
+  3    3603   13231    7915 x 5780        0.89%       17 new    3641 zero         0.16 | 0.14         
+  4    5163    8987   60135 x 62568       0.33%     1544 new    3961 zero        23.31 | 21.32        
+  2      24   12825     158 x 239         9.52%        1 new      23 zero         0.02 | 0.01         
+  3    3284   12462    8623 x 6222        0.98%      373 new    3063 zero         4.50 | 3.20         
+  3    1732    9613    6774 x 5600        0.86%      265 new    1488 zero         2.66 | 1.96         
+  2     505    4293    1079 x 605         2.75%       15 new     490 zero         0.09 | 0.06         
+  2      17    3254      71 x 61          7.20%        1 new      16 zero         0.01 | 0.01         
+  3     826    3241    6390 x 5564        0.41%        0 new     832 zero         0.02 | 0.02         
+  4    2415    2415   49094 x 46685       0.21%        0 new    2415 zero         1.88 | 1.34         
+------------------------------------------------------------------------------------------------------
+reduce final basis       40 x 46          6.36%       40 new       0 zero         0.01 | 0.00         
+------------------------------------------------------------------------------------------------------
+
+---------------- TIMINGS ----------------
+overall(elapsed)       51.62 sec
+overall(cpu)           46.85 sec
+select                  3.11 sec   6.0%
+symbolic prep.          3.73 sec   7.2%
+update                 32.44 sec  62.8%
+convert                 0.10 sec   0.2%
+linear algebra         12.19 sec  23.6%
+reduce gb               0.00 sec   0.0%
+-----------------------------------------
+
+---------- COMPUTATIONAL DATA -----------
+size of basis                    40
+#terms in basis                 118
+#pairs reduced                26200
+#GM criterion              17269821
+#redundant elements            5842
+#rows reduced                 53592
+#zero reductions              20963
+max. matrix data              60135 x 62568 (0.329%)
+max. symbolic hash table size  2^17
+max. basis hash table size     2^23
+-----------------------------------------
+
+
+
+------------------------------------------------------------------------------------
+msolve overall time          51.63 sec (elapsed) / 46.86 sec (cpu)
+------------------------------------------------------------------------------------
