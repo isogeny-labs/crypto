@@ -1,0 +1,17 @@
+{
+  "applied": [
+    "L-77b44d3fe205",
+    "L-1e09e78e395f"
+  ],
+  "created": "2026-12-17T18:22:03Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/8544",
+    "https://github.com/isogeny-labs/crypto/commit/8fe58978ced1d56d1c12322471576f5c268b49d0"
+  ],
+  "kind": "outcome",
+  "note": "Fetched main before adding the dated log. Checked PR prose locally. Both gate jobs passed and the reviewed tree matches the merge.",
+  "result": "success",
+  "schema": "crypto.lesson/v1",
+  "scope": "codex",
+  "task": "Audit the source provenance of published transfer catalogs (#8544)"
+}

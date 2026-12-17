@@ -1,0 +1,31 @@
+{
+  "ci_green_at_merge": true,
+  "created": "2026-12-17T18:22:03.907582Z",
+  "ended": "2026-12-17T18:18:34Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/8544",
+    "https://github.com/isogeny-labs/crypto/commit/8fe58978ced1d56d1c12322471576f5c268b49d0",
+    "https://github.com/isogeny-labs/crypto/actions/runs/50122555715/job/154548300583",
+    "https://github.com/isogeny-labs/crypto/actions/runs/50122804139/job/154549154407",
+    "https://github.com/isogeny-labs/crypto/actions/runs/50122804354/job/154549154130",
+    "https://github.com/isogeny-labs/crypto/actions/runs/50122804136/job/154549154907",
+    "The first tracking commit marks the start. Local review caught malformed path lists, incomplete receipt checks and an empty revision argument. The final 14 tests include all three. CI status refers to the four required jobs."
+  ],
+  "incidents": [
+    {
+      "kind": "review-caught-input-validation-gaps",
+      "recovery": "SELF"
+    }
+  ],
+  "kind": "episode",
+  "merged": true,
+  "pr": 8544,
+  "result": "success",
+  "schema": "crypto.autonomy/v1",
+  "session": "codex-catalog-audit-20261217",
+  "started": "2026-12-17T17:54:17Z",
+  "task": "Audit the source provenance of published transfer catalogs",
+  "task_class": "docs-tooling",
+  "tokens": null,
+  "usd": null
+}
