@@ -437,6 +437,45 @@ at `2^{128}` operations, or the algorithm stays a complexity-theoretic
 result — which is what the preprint itself says ("Neither time bound
 predicts a practical crossover").
 
+## 10. Prime fields: the lifting layer of Section 7 is void for `p >= 5` (`prime_field_lifting_check.py`)
+
+Section 7 lifts to `R = (Z/p^{e+1})[t_0]/(f~)` because the common weights of
+Lemma 6.1 are rational and `p^e` may divide their common denominator `D_w`;
+Example 7.1 shows this is unavoidable in characteristic 3. The script solves
+Lemma 6.1 exactly at the smallest solvable truncation for the Stage B
+instances (`A <= 10`, `h <= 3`), takes the paper's deterministic choice
+(basic solution on a nonsingular pivot minor, common denominator `|det|`),
+and factors both the lcm of the solution's denominators and the minor's
+determinant:
+
+| `A` | `h` | `B` | `H_min` | lcm of denominators | pivot minor `|det|` |
+|---:|---:|---:|---:|---|---|
+| 2 | 1,2,3 | 5 | 1,2,3 | 1 | 1 |
+| 4 | 1 / 2 / 3 | 17 | 5 / 10 / 31 | 1 / 1 / `48 = 2^4 3` | 1 / 1 / `192 = 2^6 3` |
+| 6 | 1 / 2 | 37 | 13 / 40 | 1 / `4 = 2^2` | 1 |
+| 8, 10 | 1 | 65, 101 | 29, 41 | 1 | 1 |
+
+`H_min` and the bit lengths agree with cryptanalysis Stage B (PRs #2977/#2982:
+`den_bits` 1,1,3,6 at `(6,2)` and `(4,3)`). The only primes that occur are
+2 and 3. Hence for a prime field with `p >= 5`: `e = 0`, `M_0 = p`,
+`R = F_p`, and everything in Section 7 — the shared lifts of the units, the
+positive-exponent shifts' lifted representatives, the division of the low
+coefficients by `p^e`, the `Z/p^{e+1}` arithmetic — collapses to ordinary
+`F_p` arithmetic; the terms `log2 D_w` in Lemmas 10.1–10.3 and the `M_0^{h+W}`
+factor in the reconstruction bound `U_Z` of §8.1 lose their `p`-adic part.
+The weights are still rational (they are multiplied through by `D_w`, which
+is now a unit mod `p`), so Lemma 6.1 itself is unchanged.
+
+**What this is and is not.** It is the one place where `q = p` prime enters
+the algorithm, and it removes an entire section for large `p`; it is
+**exact at toy scale** (`A <= 10`) and conjectural beyond (the structure of
+the Weil representation suggests denominators supported on primes dividing
+`2 N_0 = 8B`-related quantities, which would keep `p` out for every large
+`p`, but this is not proved here). It changes neither `c` nor `kappa`: the
+lattice dimension and the Appendix-A count are untouched; the saving is
+polynomial (record sizes, number of auxiliary primes). For characteristic
+2 and 3 the lifting is essential and the preprint's treatment stands.
+
 ## Files
 
 - `structure_checks.py` — the exact checks of §3, pure Python, deterministic.
@@ -447,3 +486,4 @@ predicts a practical crossover").
 - `false_theta_check.py` — the refutation F1'/F2 of §6a; `false_theta_check_transcript.txt` its output (`ALL OK`).
 - `dstar_ledger.py` — the `D*` ledger of §9 from the preprint's stated counts; `dstar_ledger_transcript.txt` its output (undercounts `ell`; superseded by the next line).
 - `dstar_ledger2.py` — corrected ledger, the `g = 1` ledger-optimised variant and the floor of §9a; `dstar_ledger2_transcript.txt` its output.
+- `prime_field_lifting_check.py` — exact Lemma 6.1 denominators and pivot minors for the Stage B instances (§10); `prime_field_lifting_transcript.txt` its output.

@@ -1,0 +1,13 @@
+instance: A h B | H_min | #rows x #cols | common denominator (lcm of basic solution) and its factorisation | pivot-minor |det| factorisation
+A= 2 h=1 B=  5 | H_min=  1 |    2 x   2 | lcm den = 1 = {} | |det minor| = 1 = {}
+A= 2 h=2 B=  5 | H_min=  2 |    3 x   3 | lcm den = 1 = {} | |det minor| = 1 = {}
+A= 2 h=3 B=  5 | H_min=  3 |    4 x   4 | lcm den = 1 = {} | |det minor| = 1 = {}
+A= 4 h=1 B= 17 | H_min=  5 |    5 x   6 | lcm den = 1 = {} | |det minor| = 1 = {}
+A= 4 h=2 B= 17 | H_min= 10 |   15 x  11 | lcm den = 1 = {} | |det minor| = 1 = {}
+A= 6 h=1 B= 37 | H_min= 13 |    9 x  14 | lcm den = 1 = {} | |det minor| = 1 = {}
+A= 6 h=2 B= 37 | H_min= 40 |   55 x  41 | lcm den = 4 = {2: 2} | |det minor| = 1 = {}
+A= 4 h=3 B= 17 | H_min= 31 |   35 x  32 | lcm den = 48 = {2: 4, 3: 1} | |det minor| = 192 = {2: 6, 3: 1}
+A= 8 h=1 B= 65 | H_min= 29 |   16 x  30 | lcm den = 1 = {} | |det minor| = 1 = {}
+A=10 h=1 B=101 | H_min= 41 |   23 x  42 | lcm den = 1 = {} | |det minor| = 1 = {}
+largest prime dividing any denominator or pivot minor above: 3
+For a prime field F_p with p > that prime, e = 0 in D_w = p^e D', M_0 = p and R = F_p: the Section 7 lifting is void.
