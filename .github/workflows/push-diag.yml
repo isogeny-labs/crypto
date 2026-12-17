@@ -1,0 +1,27 @@
+name: Push diagnostics
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Commit and push a diagnostic branch with the workflow token
+        run: |
+          echo "diag $(date -u +%s)" > pcc-pushtest.txt
+          git add pcc-pushtest.txt
+          git -c user.name=diag -c user.email=diag@lab commit -m "push diag"
+          for attempt in 1 2 3; do
+            if git push -q origin "HEAD:pcc/push-diag-$(date +%s)" 2>&1 | sed 's/^/  /'; then
+              echo "PUSH-OK attempt=$attempt"
+              exit 0
+            fi
+            echo "PUSH-FAIL attempt=$attempt"
+            sleep 5
+          done
+          exit 1
