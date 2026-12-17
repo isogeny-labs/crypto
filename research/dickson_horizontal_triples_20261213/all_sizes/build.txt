@@ -1,0 +1,2 @@
+c++ -std=c++17 -O2 -Wall -Wextra -Werror support.cpp -o support
+d7f727b3700f7a5829db4d607299fc73523f5329cf9f66859dcd88382fc741aa  support
