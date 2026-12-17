@@ -264,9 +264,14 @@ fn ddf_profile(t: &Tower, m: &[El]) -> Vec<(usize, Vec<El>)> {
 /// squarefree input: multiplicity copies re-push at multiples of their
 /// degree and break the deg = j invariant — candidate 5's M = a_2^2 * a_4^4),
 /// factored over k = F_47^7 by distinct-degree; for each factor g_j the root t0 is taken as the class of
-/// y in E_j = k[y]/(g_j) and Dsf_sing(t0,.) = odd-squarefree
-/// gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over E_j[Z] must divide P(t0,.), the
-/// remainder expanded over the k-basis of E_j. Conditions at one root per
+/// y in E_j = k[y]/(g_j) and D_sing(t0,.) = gcd(G(t0,.), G_Z(t0,.),
+/// G_t(t0,.)) over E_j[Z] — the full multiplicity-aware modulus (H4,
+/// T-167; use_h = true since the 2026-12-17 family-wide diagnostic
+/// verdict: the odd-squarefree part h_odd drops one Z-derivative
+/// condition per collision root of Z-multiplicity > 1, and every
+/// candidate carries exactly 3 triple-root fibers, 63 + 3 = 66 rows at
+/// rank 66 = the dim-3 checkpoint) — must divide P(t0,.), the remainder
+/// expanded over the k-basis of E_j. Conditions at one root per
 /// Frobenius orbit equal the conditions at the whole orbit for k-coefficient
 /// P, so no explicit double roots are needed.
 pub fn holomorphic_numerators(
@@ -365,7 +370,16 @@ pub fn holomorphic_numerators(
                 n0,
                 n1,
                 n2,
-                false,
+                // H4 (2026-12-17, cprime_multiplicity_diag): the
+                // multiplicity-correct modulus. The squarefree h_odd
+                // discards one Z-derivative condition per collision root
+                // of Z-multiplicity > 1; every candidate carries exactly
+                // 3 triple-root fibers (3 deg-1 components with e_odd 1
+                // vs e_h 2), so h_odd yields 63 rows (rank 63, nullity 6)
+                // while the full h = gcd(gcd(G, G_Z), G_t) yields 66
+                // rows at rank 66 - the dim-3 checkpoint. Family-wide
+                // verdict, frozen rule 2026-12-17 15:10Z.
+                true,
             ) {
                 Ok((rs, _profile)) => rows.extend(rs),
                 Err(site) => {
@@ -1052,13 +1066,14 @@ fn poly_eval_ej(t: &Tower, g: &[El], p: &[El], tv: &[El]) -> Vec<El> {
 /// distinct-degree factor g_j of M. With t0 = the class of y in E_j =
 /// k[y]/(g_j), the conditions are D(t0,.) | P(t0,.), where D is
 /// gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over E_j[Z] — its odd-squarefree
-/// part for use_h = false (the current family, one condition per collision
-/// root), the full gcd for use_h = true (multiplicity-aware: vanish to full
-/// Z-multiplicity; H4, T-167) — expanded over the k-basis {1, y, ...,
-/// y^{deg gj - 1}}. Rows are k-linear in the 69 ansatz coefficients; the
-/// second component is (e_odd, e_h) = deg of the two moduli. Err(site) on
-/// failure over E_j; over a field ring (g_j irreducible) only genuine poles
-/// remain.
+/// part for use_h = false (one condition per collision root; used only
+/// by the multiplicity diagnostic), the full gcd for use_h = true
+/// (multiplicity-aware: vanish to full Z-multiplicity; H4, T-167; the
+/// main path since the 2026-12-17 family-wide verdict) — expanded over
+/// the k-basis {1, y, ..., y^{deg gj - 1}}. Rows are k-linear in the 69
+/// ansatz coefficients; the second component is (e_odd, e_h) = deg of
+/// the two moduli. Err(site) on failure over E_j; over a field ring
+/// (g_j irreducible) only genuine poles remain.
 #[allow(clippy::too_many_arguments)]
 fn factor_conditions_inner(
     t: &Tower,
