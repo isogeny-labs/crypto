@@ -62,6 +62,24 @@ theorem genus_one_of_degree_three_cover_with_six_simple_branch_points
 
 #print axioms genus_one_of_degree_three_cover_with_six_simple_branch_points
 
+/-- The genus that the DL §6 curve C' = {Q = 0} realizes. The section-invariant
+quartic {Q=0} -> P^1(t) is a degree-4 cover with 9 branch values and tame
+ramification sum_P (e_P - 1) = 12 = 6*1 + 3*2 (native measurement 592c6f4a01,
+evidence/routeb_cprime_branch_structure_p47.log), so Riemann-Hurwitz
+`2g - 2 = 4*(2*0 - 2) + ram` with `ram = 12` gives `g = 3`. This is the genus
+the construction must realize; the committed (t,Z) auxiliary model instead has
+genus >= 27 (theorem above). The ramification value and branch-value count are
+native exact checks; the ramification-divisor machinery that would derive them
+from the cover geometry remains open (PROOF_MAP.md). -/
+theorem genus_three_of_degree_four_cover_with_twelve_ramification
+    (g ram : ℤ)
+    (hur : 2 * g - 2 = 4 * (2 * 0 - 2) + ram)
+    (hram : ram = 12) :
+    g = 3 := by
+  omega
+
+#print axioms genus_three_of_degree_four_cover_with_twelve_ramification
+
 /-- Evaluation at `t0 : K`, bundled as a ring homomorphism `K[t] -> K`. This
 is the fibre specialisation of the native check (1): `Polynomial.map
 (specHom t0)` sends `G` over `K[t]` to its fibre `G(t0, Z)` over `K`. -/
