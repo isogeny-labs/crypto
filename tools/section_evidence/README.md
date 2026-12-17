@@ -69,3 +69,37 @@ trace multiplicities, source labels, reported ranks and signed sums.
 The test first checks the complete control record. It then changes individual
 records in memory after digest validation and checks the rejection reason for
 each of 14 mutations. A digest comparison alone cannot satisfy these tests.
+
+## Pooled count
+
+Two additional checks use the four original files plus the four second-pass
+shards named `verified-0.jsonl`, `verified-256.jsonl`, `verified-512.jsonl`
+and `verified-768.jsonl`. Each shard has a pinned digest. [pcc:unverified]
+
+```sh
+node tools/section_evidence/pooled.mjs "$archive"
+node tools/section_evidence/test-pooled.mjs "$archive"
+```
+
+Numeric column IDs beyond the first pass are local to their transcripts.
+The pooled audit compares the recorded x coordinates, which identify the
+archived finite points up to negation. The audit takes the recorded curve
+points and the second-pass convention of adding each residual once as
+inputs. It checks the following facts in the saved data. [pcc:unverified]
+
+| Batch | Rows | Evidence for the count |
+| --- | ---: | --- |
+| Baseline | 428 | Each row has a signed unit in a private column. |
+| First pass | 1,024 | Each row has a private signed unit outside the baseline, generator and fixed trace. |
+| Second pass | 1,024 | The 1,898 residual identities occur once each and are absent from all previous columns. |
+| Products | 120 | The 80 components have 122 distinct residual identities outside the earlier batches and the component anchors. |
+
+In any cancellation, the last batch's private component labels force each
+component's **total** coefficient to vanish. This removes the entire
+product contribution, including the fixed trace. Then each earlier batch
+in reverse order forces its individual row coefficients to vanish.
+Consequently the 40 product identities account for all cancellations among
+2,596 recorded rows, and the rank after omitting the generator and fixed
+trace is 2,556. Seven negative controls cover changes to the baseline,
+a first-pass coefficient, shard order, an anchor and three identity
+collisions. [pcc:unverified]
