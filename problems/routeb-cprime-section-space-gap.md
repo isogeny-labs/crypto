@@ -408,3 +408,20 @@ canonical model of C′ first.
   (1,1),(1,2), det +1) must return Some and agree with
   `frob_proportional`; a fourth inconsistent monomial must return
   None. π* NOT named.
+**Implementation record (2026-12-17 09:45 PST, T-706).**
+`diagonal_h_from_quartic` landed in canonical_embedding.rs per the design
+above, with the Cramer formula in ROW form (difference vectors are rows of
+A; A^-1 = (1/D)[[dc2,-dc1],[-db2,db1]], so l1 = R1^(dc2/D)R2^(-dc1/D),
+l2 = R1^(-db2/D)R2^(db1/D); an earlier transposed variant was wrong).
+Self-test fixture as implemented: support {(4,0,0),(2,1,1),(1,1,2)}, pivot
+(1,1,2) (BTreeMap-min), differences (0,-1) and (-1,-2), det -1 — NOT the
+(1,1),(1,2), det +1 draft above; the independent derivation is l2 = r1^-1,
+l1 = r1^2/r2 with r1 = u(2,1,1)/u0, r2 = u(4,0,0)/u0. PASSED: positive case
+recovered h exactly (all relations verified, frob_proportional accepts),
+negative case (3,1,0) with c=5 rejected (fixture inconsistency r3 != l2^-2
+asserted first, then solver None + frob_proportional None). Recon test
+`cprime_h_diagonal_search_recon` (#[ignore], CPRIME_INDEX env) mirrors the
+perm-search stages 1-2, then solver -> frob_proportional gate -> descend_pub
+n in [7,28] -> frozen counts [41,2267,103469] / #Jac 90523. Full suite
+101 passed / 0 failed / 60 ignored. π* NOT named yet; candidate-5 probe
+next.

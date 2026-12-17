@@ -23,7 +23,7 @@
 //! piece (see the module tests). All arithmetic is exact in the tower.
 
 use crate::ff::Field;
-use crate::model::Poly;
+use crate::model::{Mat3, Poly};
 use crate::poly::{poly_eval, trim};
 use crate::routeb_canonical::{RationalPoly, TrigonalModel};
 use crate::tower::{El, Tower};
@@ -1539,6 +1539,187 @@ pub fn eliminate_image_quartic(
         })
         .collect()
 }
+
+/// Integer gcd, for the difference-lattice index diagnostic.
+fn int_gcd(mut a: i64, mut b: i64) -> i64 {
+    if a < 0 {
+        a = -a;
+    }
+    if b < 0 {
+        b = -b;
+    }
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    a
+}
+
+/// Integer power of a tower element: nonnegative exponents via `pow`,
+/// negative ones via `inv` of the positive power.
+fn pow_el(t: &Tower, a: &El, e: i64) -> El {
+    if e >= 0 {
+        t.pow(a, e as u64)
+    } else {
+        t.inv(&t.pow(a, (-e) as u64))
+    }
+}
+
+/// Diagonal monomial h-search for the stage-3 proportionality of an image
+/// quartic (T-706). Convention (model.rs): `frob_proportional` returns the
+/// ratio with G'^47(h.X) = ratio*G'(X), where `frob_poly` raises every
+/// coefficient to the 47th power and `subst` maps X_s to the linear form in
+/// row s of h. For h = diag(l0, l1, l2) the condition per monomial e of G'
+/// is
+///
+///     c_e = c * c_e^47 * l0^e0 * l1^e1 * l2^e2      (one global scalar c),
+///
+/// equivalently, with u_e := c_e / c_e^47 and a pivot e0,
+///
+///     u_e / u_e0 = l^(e - e0),                      (c drops out).
+///
+/// Since every monomial of a homogeneous quartic has total degree 4, scaling
+/// h by mu scales both sides uniformly by mu^4, so the solution set is
+/// closed under scaling and l0 = 1 is WLOG for any invertible h (a singular
+/// h dies at the stage-4 inverse anyway); for a non-homogeneous support
+/// l0 = 1 is a restriction, not a normalization (diagnosed, not gated).
+/// The (e1, e2) projection is injective on total-degree-4 monomials
+/// (e0 = 4 - e1 - e2), so every difference e - e0 lives in Z^2 as a nonzero
+/// vector. If two difference vectors form a unimodular basis (|det| = 1),
+/// integer Cramer on the row system
+///
+///     [[db1, dc1], [db2, dc2]] * (log l1, log l2)^T = (log R1, log R2)^T
+///
+/// (D = db1*dc2 - dc1*db2 = +-1) yields
+///
+///     l1 = R1^(dc2/D) * R2^(-dc1/D),   l2 = R1^(-db2/D) * R2^(db1/D),
+///
+/// as integer powers (negative via `inv`) of the two ratios R_e = u_e/u_e0 --
+/// no discrete log and no root extraction, whose exponents would involve
+/// the unknown factorization of 47^28 - 1. Because the basis is unimodular
+/// the two relations determine (l1, l2) uniquely, so verifying every
+/// remaining relation exactly in F_{47^28} is conclusive: pass => a diagonal
+/// solution exists and is found; fail => none exists in this ansatz.
+/// Improper difference lattice (no unimodular pair): diagnostics only,
+/// None -- a proper sublattice admits solution cosets differing by
+/// Hom(Z^2/L, F*) and a two-relation construction would not be decisive.
+pub fn diagonal_h_from_quartic(t: &Tower, g_poly: &Poly) -> Option<Mat3> {
+    let support: Vec<((usize, usize, usize), El)> =
+        g_poly.iter().map(|(e, c)| (*e, c.clone())).collect();
+    if support.len() < 2 {
+        println!(
+            "  diag: support size {} < 2: no relation to solve",
+            support.len()
+        );
+        return None;
+    }
+    let degrees: Vec<usize> = support.iter().map(|(e, _)| e.0 + e.1 + e.2).collect();
+    let homogeneous = degrees.iter().all(|&d| d == degrees[0]);
+    println!(
+        "  diag: support = {:?}, total degrees = {:?}{}",
+        support.iter().map(|(e, _)| *e).collect::<Vec<_>>(),
+        degrees,
+        if homogeneous {
+            String::new()
+        } else {
+            " (NOT homogeneous: l0=1 is a restriction, not WLOG)".to_string()
+        }
+    );
+
+    // u_e = c_e / c_e^47; pivot e0 = support[0] (BTreeMap order, so
+    // deterministic); the global scalar is c = u_e0; R_e = u_e / u_e0.
+    let u = |c: &El| t.mul(c, &t.inv(&t.pow(c, 47)));
+    let e0 = support[0].0;
+    let u0 = u(&support[0].1);
+    let r: Vec<El> = support
+        .iter()
+        .map(|(_, c)| t.mul(&u(c), &t.inv(&u0)))
+        .collect();
+    // Difference vectors in (b, c) = (e1, e2) coordinates; all components
+    // are in [-4, 4] for a total-degree-4 support.
+    let d: Vec<(i64, i64)> = support
+        .iter()
+        .map(|(e, _)| {
+            (
+                e.1 as i64 - e0.1 as i64,
+                e.2 as i64 - e0.2 as i64,
+            )
+        })
+        .collect();
+
+    // First unimodular pair of difference vectors. The pivot has d = 0 and
+    // pairs with det 0, so pairs among indices 1.. are the only candidates.
+    let mut pair: Option<(usize, usize)> = None;
+    for i in 1..support.len() {
+        for j in (i + 1)..support.len() {
+            let det = d[i].0 * d[j].1 - d[j].0 * d[i].1;
+            if det == 1 || det == -1 {
+                pair = Some((i, j));
+                break;
+            }
+        }
+        if pair.is_some() {
+            break;
+        }
+    }
+    let Some((i1, i2)) = pair else {
+        // Improper difference lattice: the gcd of the 2x2 minors is the
+        // index of the lattice generated by the differences in Z^2.
+        let mut g = 0i64;
+        for i in 1..support.len() {
+            for j in (i + 1)..support.len() {
+                g = int_gcd(g, d[i].0 * d[j].1 - d[j].0 * d[i].1);
+            }
+        }
+        println!(
+            "  diag: no unimodular difference pair; differences = {:?}; lattice index (gcd of 2x2 minors) = {g}",
+            &d[1..]
+        );
+        return None;
+    };
+
+    // Integer Cramer on the row system: A = [[db1, dc1], [db2, dc2]],
+    // D = det A = +-1, A^{-1} = (1/D)[[dc2, -dc1], [-db2, db1]].
+    let (db1, dc1) = d[i1];
+    let (db2, dc2) = d[i2];
+    let det = db1 * dc2 - dc1 * db2;
+    let l1 = t.mul(
+        &pow_el(t, &r[i1], dc2 / det),
+        &pow_el(t, &r[i2], -dc1 / det),
+    );
+    let l2 = t.mul(
+        &pow_el(t, &r[i1], -db2 / det),
+        &pow_el(t, &r[i2], db1 / det),
+    );
+    if t.is_zero(&l1) || t.is_zero(&l2) {
+        println!("  diag: solved l is zero - impossible, internal error");
+        return None;
+    }
+
+    // Exact verification of every relation in F_{47^28} (conclusive: the
+    // two unimodular relations determined (l1, l2) uniquely).
+    for k in 0..support.len() {
+        let lhs = t.mul(&pow_el(t, &l1, d[k].0), &pow_el(t, &l2, d[k].1));
+        if lhs != r[k] {
+            println!(
+                "  diag: relation failed at monomial {:?} (difference {:?}); solved l = ({:?}, {:?})",
+                support[k].0, d[k], l1, l2
+            );
+            return None;
+        }
+    }
+
+    println!(
+        "  diag: diagonal solution found (pivot {:?}; l1 = {:?}, l2 = {:?}; all {} relations verified)",
+        e0, l1, l2, support.len()
+    );
+    let mut h: Mat3 = std::array::from_fn(|_| std::array::from_fn(|_| t.zero()));
+    h[0][0] = t.one();
+    h[1][1] = l1;
+    h[2][2] = l2;
+    Some(h)
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2339,6 +2520,230 @@ mod tests {
         );
         if match_counts && match_j {
             println!("verdict: candidate {index}: MATCH counts and #Jac - pi* candidate (permutation h)");
+        } else {
+            println!(
+                "verdict: candidate {index}: no match (counts {match_counts}, #Jac {match_j})"
+            );
+        }
+    }
+
+    /// Known-answer self-test of `diagonal_h_from_quartic`. Positive case:
+    /// support {(4,0,0), (2,1,1), (1,1,2)} with deterministic nonzero
+    /// coefficients. With pivot (1,1,2) (the smallest BTreeMap key) the
+    /// (b,c)-difference vectors are (0,-1) and (-1,-2), det -1, so the
+    /// unimodular-Cramer path must fire; (l1, l2) is derived independently
+    /// by division (l2 = 1/R1, l1 = R1^2/R2 with R1 = u(2,1,1)/u(1,1,2),
+    /// R2 = u(4,0,0)/u(1,1,2)) and the solver must recover exactly that h,
+    /// confirmed by `frob_proportional` (independent code path). Negative
+    /// case: monomial (3,1,0) has difference (0,-2) from the pivot, so
+    /// consistency would require r3 = l2^-2; with a coefficient whose
+    /// relation is inconsistent the solver must return None and
+    /// `frob_proportional` must reject as well.
+    #[test]
+    fn diagonal_h_solver_selftest() {
+        let t = &Tower::new();
+        let ce = |j: u64| -> El {
+            (0..28)
+                .map(|k| ((k as u64 * 13 + 5 * j + 7) % 47) as u64)
+                .collect()
+        };
+        let mut poly: Poly = Poly::new();
+        poly.insert((4, 0, 0), ce(1));
+        poly.insert((2, 1, 1), ce(2));
+        poly.insert((1, 1, 2), ce(3));
+
+        // Independent derivation of (l1, l2) from the two relations.
+        let u = |c: &El| t.mul(c, &t.inv(&t.pow(c, 47)));
+        let u0 = u(&poly[&(1, 1, 2)]);
+        let r1 = t.mul(&u(&poly[&(2, 1, 1)]), &t.inv(&u0)); // = l2^-1
+        let r2 = t.mul(&u(&poly[&(4, 0, 0)]), &t.inv(&u0)); // = l1^-1 l2^-2
+        let l2 = t.inv(&r1);
+        let l1 = t.mul(&t.mul(&r1, &r1), &t.inv(&r2));
+
+        let h = diagonal_h_from_quartic(t, &poly)
+            .unwrap_or_else(|| panic!("solver rejected the known-answer positive case"));
+        assert!(h[0][0] == t.one(), "h00 != 1");
+        assert!(h[1][1] == l1, "l1 mismatch");
+        assert!(h[2][2] == l2, "l2 mismatch");
+        for (s, row) in h.iter().enumerate() {
+            for (j, x) in row.iter().enumerate() {
+                if s != j {
+                    assert!(t.is_zero(x), "off-diagonal ({s},{j}) nonzero");
+                }
+            }
+        }
+        assert!(
+            crate::model::frob_proportional(t, &poly, &h).is_some(),
+            "frob_proportional rejects the recovered h"
+        );
+
+        // Negative case: assert the fixture is inconsistent, then the
+        // solver and frob_proportional must both reject.
+        let c4 = t.from_u64(5);
+        let u4 = t.mul(&c4, &t.inv(&t.pow(&c4, 47)));
+        let r3 = t.mul(&u4, &t.inv(&u0));
+        let l2_inv_sq = t.inv(&t.mul(&l2, &l2));
+        assert!(
+            r3 != l2_inv_sq,
+            "negative-case fixture accidentally consistent (c=5, monomial (3,1,0))"
+        );
+        poly.insert((3, 1, 0), c4);
+        assert!(
+            diagonal_h_from_quartic(t, &poly).is_none(),
+            "solver accepted an inconsistent fourth monomial"
+        );
+        assert!(
+            crate::model::frob_proportional(t, &poly, &h).is_none(),
+            "frob_proportional accepts the inconsistent fourth monomial"
+        );
+    }
+
+    /// Diagonal monomial h-search recon (T-706): candidate CPRIME_INDEX,
+    /// stage-3 proportionality G'^47(h.X) = ratio*G'(X) with h = diag(1,
+    /// l1, l2) solved by integer Cramer on the (b,c)-difference lattice of
+    /// the image quartic (no discrete log, no root extraction; see
+    /// diagonal_h_from_quartic). Identity ansatz was 0-for-6 (recon7) and
+    /// permutation 0-for-6 for candidate 5; the diagonal family is the next
+    /// cheapest. On stage-3 success the run continues through descend_pub
+    /// (n in [7,28]) and the frozen counts [41, 2267, 103469] / #Jac 90523.
+    /// Launch on the build-out binary:
+    ///   exp compute -- env CPRIME_INDEX=<i> <binary> \
+    ///     canonical_embedding::tests::cprime_h_diagonal_search_recon \
+    ///     --exact --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn cprime_h_diagonal_search_recon() {
+        use crate::count::{count_quartic_fibre, QuarticTerms};
+        use crate::ff::{PrimeField, SmallExt};
+        use crate::instance::{EXPECTED_COUNTS, EXPECTED_J_ORDER};
+        use crate::model::{descend_pub, frob_proportional, Poly};
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        use crate::zeta::zeta_from_counts;
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let index: usize = std::env::var("CPRIME_INDEX")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5);
+        let pairing = pairings6()[index];
+        println!("candidate {index}: {pairing:?}");
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // Stage 1: holomorphic numerators (dim-3 checkpoint).
+        let numerators = holomorphic_numerators(t, &trig.equation, &trig);
+        println!("  stage 1: numerator dim = {}", numerators.len());
+        if numerators.len() != 3 {
+            println!(
+                "verdict: candidate {index}: STOP numerator dim {}",
+                numerators.len()
+            );
+            return;
+        }
+        let p: [BiPoly; 3] = [
+            numerators[0].clone(),
+            numerators[1].clone(),
+            numerators[2].clone(),
+        ];
+
+        // Stage 2: elimination to the image plane quartic.
+        let kernel = eliminate_image_quartic(t, &p, &trig);
+        println!("  stage 2: elimination kernel dim = {}", kernel.len());
+        if kernel.is_empty() {
+            println!(
+                "verdict: candidate {index}: STOP empty elimination kernel"
+            );
+            return;
+        }
+        let monos: Vec<(usize, usize, usize)> = (0..=4)
+            .flat_map(|a| (0..=4 - a).map(move |b| (a, b, 4 - a - b)))
+            .collect();
+        let mut g_poly: Poly = Poly::new();
+        for (m, coef) in kernel[0].iter().enumerate() {
+            if !t.is_zero(coef) {
+                g_poly.insert(monos[m], coef.clone());
+            }
+        }
+        let max_deg = g_poly.keys().map(|e| e.0 + e.1 + e.2).max().unwrap_or(0);
+        println!("  stage 2: image quartic degree = {max_deg}");
+        if max_deg != 4 {
+            println!(
+                "verdict: candidate {index}: STOP image degree {max_deg}"
+            );
+            return;
+        }
+
+        // Stage 3: diagonal monomial h-search (l0 = 1 WLOG for a
+        // homogeneous quartic). The solver verifies every relation exactly
+        // and prints support / lattice diagnostics.
+        let h_found = diagonal_h_from_quartic(t, &g_poly);
+        let Some(h_use) = h_found else {
+            println!(
+                "verdict: candidate {index}: STOP diagonal h (l0=1 ansatz) no solution; next: Track B (Frobenius-orbit label action + sigma(I)=I diagnostic)"
+            );
+            return;
+        };
+        // Independent gate: re-run the stage-3 proportionality through
+        // model.rs itself (the solver's verification is per-monomial).
+        match frob_proportional(t, &g_poly, &h_use) {
+            Some(ratio) if !t.is_zero(&ratio) => {
+                println!("  stage 3: diagonal h confirmed by frob_proportional")
+            }
+            _ => {
+                println!(
+                    "verdict: candidate {index}: STOP diagonal h failed independent proportionality gate"
+                );
+                return;
+            }
+        }
+
+        // Stage 4: Hilbert-90 descent (n = 7 first, else 28).
+        let mut descended: Option<std::collections::BTreeMap<(usize, usize, usize), u64>> = None;
+        for n in [7usize, 28] {
+            match descend_pub(t, &g_poly, &h_use, n) {
+                Some((g0, _pm)) => {
+                    println!("  stage 4: descent succeeded with n = {n}");
+                    descended = Some(g0);
+                    break;
+                }
+                None => println!("  stage 4: descent failed with n = {n}"),
+            }
+        }
+        let Some(g0) = descended else {
+            println!("verdict: candidate {index}: STOP descent failed");
+            return;
+        };
+
+        // Stage 5: counts over F_47^k and the Jacobian order.
+        let terms: QuarticTerms = g0
+            .iter()
+            .map(|(e, c)| ((e.0 as u64, e.1 as u64, e.2 as u64), *c))
+            .collect();
+        let pf = PrimeField::new(47);
+        let mut counts = [0u64; 3];
+        for k in 1..=3 {
+            let fld = SmallExt::new(&pf, k);
+            counts[k - 1] = count_quartic_fibre(&fld, &terms);
+        }
+        let z = zeta_from_counts(
+            47,
+            [counts[0] as i128, counts[1] as i128, counts[2] as i128],
+        );
+        let match_counts = counts == EXPECTED_COUNTS;
+        let match_j = z.order == EXPECTED_J_ORDER;
+        println!(
+            "  stage 5: counts = {counts:?}, frozen = {EXPECTED_COUNTS:?}; #Jac = {}, frozen {EXPECTED_J_ORDER}",
+            z.order
+        );
+        if match_counts && match_j {
+            println!(
+                "verdict: candidate {index}: MATCH counts and #Jac - pi* candidate (diagonal h)"
+            );
         } else {
             println!(
                 "verdict: candidate {index}: no match (counts {match_counts}, #Jac {match_j})"
