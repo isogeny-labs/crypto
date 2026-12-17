@@ -30,6 +30,16 @@
 //!   `S_m` without evaluating the polynomial: `S_3 = (x1-x2)^2 (x3-r1)(x3-r2)`
 //!   and `S_4 = Res_y(S_3(x1,x2,y), S_3(x3,x4,y))` factor that way.
 //!
+//! A fifth arm, `recurrence`, measures the Stange-recurrence evaluation route
+//! of #8504 §4: every sign-class net value through Stange's identity
+//! `W_t W_{c_i} = (x(R_v) - x(R_u)) W_u^2 W_v^2` over the `2^m`-subset-sum
+//! lattice, with the sigma-normalization's closed-form seeds (`1` for every
+//! weight-at-most-two indicator) as the `O(1)` pairings. It evaluates every
+//! class, so it is the comparison for `net-product`, not for the early-exit
+//! verdicts; its zero set is still controlled against the group law. The
+//! recurrence route is the one the theta/sphere summation of the `L[1/2]`
+//! preprint would use, so measuring it prices that route too.
+//!
 //! Lifts are excluded from every arm and measured once per abscissa as setup.
 //! Verdicts are required to agree on every tuple before counts are compared;
 //! every witness is re-checked by the group law, and the two early-exit arms
@@ -386,7 +396,13 @@ struct ClassAcc {
     sat: (u64, ArmAcc),
 }
 
-const ARM_NAMES: [&str; 4] = ["sign-sum", "net-verdict", "net-product", "split-match"];
+const ARM_NAMES: [&str; 5] = [
+    "sign-sum",
+    "net-verdict",
+    "net-product",
+    "split-match",
+    "recurrence",
+];
 
 fn ledger_header() {
     println!();
@@ -417,7 +433,7 @@ fn measure_one(
     cc: &Curve<Counted<Fp>>,
     f: &Fixture,
     pts: &[(Counted<Fp>, Counted<Fp>)],
-    cls: &mut [ClassAcc; 4],
+    cls: &mut [ClassAcc; 5],
 ) {
     let m = pts.len();
     let sat: bool;
@@ -513,6 +529,25 @@ fn measure_one(
         );
         let _ = take_ops();
     }
+
+    // Arm E: recurrence net-value evaluation (counted). It evaluates every
+    // class, so it is the comparison for arm C (the determinant product),
+    // not for the early-exit verdicts. Its values are controlled against the
+    // determinants by summation_ledger_recurrence_matches_determinants.
+    reset_ops();
+    let (values_e, adds_e, _fallbacks) = arm_recurrence_values(cc, pts);
+    let slot_e = if sat {
+        &mut cls[4].sat
+    } else {
+        &mut cls[4].unsat
+    };
+    slot_e.0 += 1;
+    slot_e.1.add_ops(&take_ops(), adds_e);
+    assert!(
+        values_e.iter().any(|w| w.is_zero()) == sat,
+        "recurrence zero set disagrees with the group law"
+    );
+
     // Arm A's witness, re-checked independently of the accumulation.
     if let Verdict::Sat(mask) = va {
         let v = sign_classes(m, mask);
@@ -658,4 +693,305 @@ fn summation_ledger_lift_setup() {
         base.len(),
         f.p
     );
+}
+
+/// Empirical verification of Stange's recurrence identity and the small-index
+/// net values, in the mode's normalization, against `net_value` and the group
+/// law. This is the foundation of the recurrence evaluation arm: it checks
+/// which indices are closed-form and that the identity holds as the #8504
+/// note states it.
+#[test]
+fn summation_ledger_recurrence_identities() {
+    let f = &fixtures()[0];
+    let c = &f.c;
+    let base = base_points(f, 3);
+    let (x1, y1) = &base[0];
+    let (x2, y2) = &base[1];
+    let (x3, y3) = &base[2];
+
+    // Small-index values on the rank-2 net (P1, P2).
+    let pts2 = [(x1.clone(), y1.clone()), (x2.clone(), y2.clone())];
+    println!("rank-2 net values (F{}, a={}, b={}):", f.p, f.a, f.b);
+    println!("  W_(1,0)  = {:?}", net_value(c, &pts2, &[1, 0]));
+    println!("  W_(0,1)  = {:?}", net_value(c, &pts2, &[0, 1]));
+    println!("  W_(1,1)  = {:?}", net_value(c, &pts2, &[1, 1]));
+    println!("  W_(1,-1) = {:?}", net_value(c, &pts2, &[1, -1]));
+    println!("  x1 - x2  = {:?}", x1.sub(x2));
+    println!("  x2 - x1  = {:?}", x2.sub(x1));
+
+    // Rank-3 sign classes and weight-indicators.
+    let pts3 = [
+        (x1.clone(), y1.clone()),
+        (x2.clone(), y2.clone()),
+        (x3.clone(), y3.clone()),
+    ];
+    let w = |v: &[i64]| net_value(c, &pts3, v).expect("net value");
+    println!("rank-3 net values:");
+    for v in [
+        [1i64, 1, 1],
+        [1, 1, -1],
+        [1, -1, 1],
+        [1, -1, -1],
+        [1, 1, 0],
+        [1, 0, 1],
+        [0, 1, 1],
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+    ] {
+        println!("  W_{:?} = {:?}", v, w(&v));
+    }
+
+    // Stange's identity: W_{u+v} W_{u-v} = (x(R_v) - x(R_u)) W_u^2 W_v^2,
+    // with R_u = sum u_i P_i by the group law. Three pairings of the
+    // all-ones transversal with the sign classes, as in the #8504 note.
+    let r = |u: &[i64]| -> (Fp, Fp) {
+        let mut acc: Point<Fp> = None;
+        for (i, &k) in u.iter().enumerate() {
+            if k != 0 {
+                let p = c.mul(k, &Some(base[i].clone()));
+                acc = c.add(&acc, &p);
+            }
+        }
+        acc.expect("affine for these indices")
+    };
+    let check = |name: &str, u: [i64; 3], v: [i64; 3]| {
+        let uv: Vec<i64> = u.iter().zip(v).map(|(a, b)| a + b).collect();
+        let umv: Vec<i64> = u.iter().zip(v).map(|(a, b)| a - b).collect();
+        let lhs = w(&uv).mul(&w(&umv));
+        let ru = r(&u);
+        let rv = r(&v);
+        let rhs = rv.0.sub(&ru.0).mul(&w(&u).square()).mul(&w(&v).square());
+        println!("  {name}: W_{uv:?}*W_{umv:?} = {lhs:?}   (x(R_v)-x(R_u))*W_u^2*W_v^2 = {rhs:?}");
+        assert_eq!(lhs, rhs, "Stange identity {name}");
+    };
+    println!("Stange identities:");
+    check("u=(1,1,0) v=(0,0,1)", [1, 1, 0], [0, 0, 1]);
+    check("u=(1,0,0) v=(0,1,1)", [1, 0, 0], [0, 1, 1]);
+    check("u=(1,0,1) v=(0,1,0)", [1, 0, 1], [0, 1, 0]);
+}
+
+/// Arm E: recurrence net-value evaluation, the route of #8504 §4 ("nets
+/// evaluate `S_m` at given points in `O(m)` field operations through the
+/// recurrence"). For every sign class it computes the net value through
+/// Stange's identity, given the subset-sum lattice:
+///
+/// ```text
+/// W_t * W_{c_i} = (x(R_v) - x(R_u)) * W_u^2 * W_v^2
+/// ```
+///
+/// where `t` is the all-plus transversal, `u_i`/`v_i` are the plus/minus
+/// position indicators of class `c_i` (so `u_i + v_i = t` and `u_i - v_i = c_i`),
+/// `R_u`/`R_v` are the subset sums of the base points (a dynamic program over
+/// all `2^m` subsets, one group addition each), and `W_u`/`W_v` are the
+/// small-index net values via [`net_value`] — closed-form `1` for weight at
+/// most two in this normalization, a small determinant otherwise. A degenerate
+/// pairing (`R_u = O` or `R_v = O`, where `x(R)` is a pole) falls back to
+/// `net_value` for that class. Returns the per-class values in the mode's
+/// class order (`mask = 0` is the transversal), the group additions, and the
+/// fallback count.
+fn arm_recurrence_values(
+    c: &Curve<Counted<Fp>>,
+    pts: &[(Counted<Fp>, Counted<Fp>)],
+) -> (Vec<Counted<Fp>>, u64, u64) {
+    let m = pts.len();
+    // 1. Subset-sum lattice: sums[a] is the sum of the base points in the
+    //    subset a, built by adding the lowest set bit. None is the identity.
+    let mut sums: Vec<Point<Counted<Fp>>> = vec![None; 1usize << m];
+    let mut adds = 0u64;
+    for a in 1..(1usize << m) {
+        let bit = a.trailing_zeros();
+        let prev = sums[a & !(1usize << bit)].clone();
+        sums[a] = c.add(&prev, &Some(pts[bit as usize].clone()));
+        adds += 1;
+    }
+    // 2. The transversal: one m x m determinant.
+    let all_plus: Vec<i64> = vec![1; m];
+    let w_t = net_value(c, pts, &all_plus).expect("transversal net value");
+    if w_t.is_zero() {
+        // The all-plus class sums to O: the identity is indeterminate (it
+        // reads 0 = K_i for every i, since x(R_v) = x(R_u) throughout). Fall
+        // back to the direct determinants for every class.
+        let values: Vec<Counted<Fp>> = (0..(1u64 << (m - 1)))
+            .map(|mask| net_value(c, pts, &sign_classes(m, mask)).expect("net value"))
+            .collect();
+        let fallbacks = 1u64 << (m - 1);
+        return (values, adds, fallbacks);
+    }
+    // 3. Every class through the identity.
+    let mut values: Vec<Counted<Fp>> = Vec::with_capacity(1usize << (m - 1));
+    let mut fallbacks = 0u64;
+    for mask in 0..(1u64 << (m - 1)) {
+        if mask == 0 {
+            values.push(w_t.clone());
+            continue;
+        }
+        let cls = sign_classes(m, mask);
+        let u: usize = cls
+            .iter()
+            .enumerate()
+            .filter(|&(_, &s)| s == 1)
+            .map(|(i, _)| 1usize << i)
+            .sum();
+        let v = ((1usize << m) - 1) & !u;
+        let indicator =
+            |bits: usize| -> Vec<i64> { (0..m).map(|i| ((bits >> i) & 1) as i64).collect() };
+        // The sigma-normalization makes every weight-at-most-two indicator
+        // closed-form 1 (checked across the fixtures by
+        // summation_ledger_closed_form_seeds); only weight >= 3 needs a
+        // determinant. That closed form is the O(1) the recurrence route is
+        // credited with in #8504 §4.
+        let wu = if u.count_ones() <= 2 {
+            c.a1.one()
+        } else {
+            net_value(c, pts, &indicator(u)).expect("net value")
+        };
+        let wv = if v.count_ones() <= 2 {
+            c.a1.one()
+        } else {
+            net_value(c, pts, &indicator(v)).expect("net value")
+        };
+        match (&sums[u], &sums[v]) {
+            (Some((xru, _)), Some((xrv, _))) => {
+                let k = xrv.sub(xru).mul(&wu.square()).mul(&wv.square());
+                values.push(k.div(&w_t));
+            }
+            _ => {
+                fallbacks += 1;
+                values.push(net_value(c, pts, &cls).expect("fallback net value"));
+            }
+        }
+    }
+    (values, adds, fallbacks)
+}
+
+/// The recurrence evaluation must return exactly the determinant values: the
+/// control for arm E, and the decision it implies must match the group law.
+#[test]
+fn summation_ledger_recurrence_matches_determinants() {
+    let mut checked = 0u64;
+    let mut fallbacks_total = 0u64;
+    for f in fixtures().iter().take(4) {
+        let cc = counted_curve(&f.c);
+        let base = base_points(f, 5);
+        let base_c: Vec<(Counted<Fp>, Counted<Fp>)> = base.iter().map(counted).collect();
+        for m in 2..=5usize {
+            let mut idx = vec![0usize; m];
+            loop {
+                let distinct = idx.iter().enumerate().all(|(k, &i)| !idx[..k].contains(&i));
+                if distinct {
+                    let pts: Vec<(Counted<Fp>, Counted<Fp>)> =
+                        idx.iter().map(|&i| base_c[i].clone()).collect();
+                    let (values, _adds, fallbacks) = arm_recurrence_values(&cc, &pts);
+                    fallbacks_total += fallbacks;
+                    // The values must equal the direct determinants, class by
+                    // class, and the zero set must equal the group law.
+                    let mut any_zero = false;
+                    for mask in 0..(1u64 << (m - 1)) {
+                        let cls = sign_classes(m, mask);
+                        let direct = net_value(&cc, &pts, &cls).expect("net value");
+                        assert_eq!(
+                            values[mask as usize], direct,
+                            "recurrence value disagrees with the determinant: p={} m={} mask={}",
+                            f.p, m, mask
+                        );
+                        if direct.is_zero() {
+                            any_zero = true;
+                        }
+                        // The group law is the oracle for the zero set.
+                        let pts_fp: Vec<(Fp, Fp)> = pts
+                            .iter()
+                            .map(|p| (p.0 .0.clone(), p.1 .0.clone()))
+                            .collect();
+                        let gs = signed_sum(&f.c, &pts_fp, &cls);
+                        assert_eq!(
+                            direct.is_zero(),
+                            gs.is_none(),
+                            "determinant zero set disagrees with the group law: p={} m={}",
+                            f.p,
+                            m
+                        );
+                    }
+                    let _ = any_zero;
+                    checked += 1;
+                }
+                let mut k = 0;
+                loop {
+                    if k == m {
+                        break;
+                    }
+                    idx[k] += 1;
+                    if idx[k] < base_c.len() {
+                        break;
+                    }
+                    idx[k] = 0;
+                    k += 1;
+                }
+                if k == m {
+                    break;
+                }
+            }
+        }
+    }
+    println!(
+        "recurrence evaluation checked against the determinants on {checked} tuples ({fallbacks_total} degenerate fallbacks)"
+    );
+    assert!(checked > 100);
+}
+
+/// The sigma-normalization's closed-form seeds: every non-negative indicator
+/// of weight at most two is exactly 1, on every fixture curve. This is what
+/// the recurrence route's O(1) pairings rely on; checked here so the shortcut
+/// in `arm_recurrence_values` cannot silently go wrong.
+#[test]
+fn summation_ledger_closed_form_seeds() {
+    let mut checked = 0u64;
+    for f in fixtures() {
+        let base = base_points(&f, 3);
+        if base.len() < 3 {
+            continue;
+        }
+        // Rank 2 on the first two points.
+        let pts2 = [
+            (base[0].0.clone(), base[0].1.clone()),
+            (base[1].0.clone(), base[1].1.clone()),
+        ];
+        for v in [[1i64, 0], [0, 1], [1, 1]] {
+            let w = net_value(&f.c, &pts2, &v).expect("net value");
+            assert_eq!(
+                w,
+                f.c.a1.one(),
+                "closed-form seed failed: p={} v={:?}",
+                f.p,
+                v
+            );
+            checked += 1;
+        }
+        // Rank 3 on the first three points.
+        let pts3 = [
+            (base[0].0.clone(), base[0].1.clone()),
+            (base[1].0.clone(), base[1].1.clone()),
+            (base[2].0.clone(), base[2].1.clone()),
+        ];
+        for v in [
+            [1i64, 0, 0],
+            [0, 1, 0],
+            [0, 0, 1],
+            [1, 1, 0],
+            [1, 0, 1],
+            [0, 1, 1],
+        ] {
+            let w = net_value(&f.c, &pts3, &v).expect("net value");
+            assert_eq!(
+                w,
+                f.c.a1.one(),
+                "closed-form seed failed: p={} v={:?}",
+                f.p,
+                v
+            );
+            checked += 1;
+        }
+    }
+    println!("closed-form seeds (weight <= 2 indicators = 1) checked {checked} times");
+    assert!(checked >= 16 * 9);
 }

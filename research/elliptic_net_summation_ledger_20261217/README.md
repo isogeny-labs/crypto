@@ -104,6 +104,64 @@ reproducible with `rustc --edition 2021 --test
 src/cryptanalysis/elliptic_net_lhalf.rs` and
 `--ignored summation_ledger_full --nocapture`.
 
+## The recurrence route (arm E)
+
+The named next step after the first ledger was the Stange-recurrence
+evaluation route of #8504 §4, which claims nets evaluate `S_m` at given
+points in `O(m)` field operations through the recurrence rather than by
+expanding a polynomial of degree `2^{m-2}` per variable. Arm E measures it:
+every sign-class net value through Stange's identity
+
+```text
+W_t * W_{c_i} = (x(R_v) - x(R_u)) * W_u^2 * W_v^2,
+```
+
+with `t` the all-plus transversal, `u_i`/`v_i` the plus/minus position
+indicators of the class (`u_i + v_i = t`, `u_i - v_i = c_i`), `R_u`/`R_v` the
+subset sums of the base points (a dynamic program over all `2^m` subsets, one
+group addition each), and `W_u`/`W_v` the small-index net values. The
+sigma-normalization makes every weight-at-most-two indicator closed-form `1`
+(checked on all 16 fixtures by `summation_ledger_closed_form_seeds`, and by
+`summation_ledger_recurrence_identities`, which also verifies the identity
+itself); only weight `>= 3` needs a determinant. A degenerate pairing (a
+subset sum is `O`, where `x(R)` is a pole) or a vanishing transversal falls
+back to `net_value` for that class. The control
+`summation_ledger_recurrence_matches_determinants` checks the recurrence
+values equal the direct determinants class by class (1,280 tuples over four
+curves) and that the zero set equals the group law.
+
+Weighted `mul + 20 inv` per tuple, all 16 curves:
+
+| m | class | recurrence | net-product (determinants) | ratio | split-match (decision) | ratio |
+|--:|:--|--:|--:|--:|--:|
+| 2 | unsat | 140.0 | 161.0 | 0.87x | 0.0 | — |
+| 3 | unsat | 355.0 | 596.0 | 0.60x | 51.0 | 7.0x |
+| 4 | unsat | 1509.9 | 1947.6 | 0.78x | 102.0 | 14.8x |
+| 5 | unsat | 5085.9 | 5820.7 | 0.87x | 254.3 | 20.0x |
+
+(For satisfiable tuples the same ordering holds: recurrence 453.6 / 1661.5 /
+5038.0 vs net-product 574.6 / 1926.1 / 5799.8 at `m = 3 / 4 / 5`.)
+
+Two things follow. First, **for net-value evaluation the recurrence is
+cheaper than the determinants, but only by 1.1–1.7x, and the win shrinks with
+`m`** (1.68x at `m = 3` down to 1.14x at `m = 5`). The win comes entirely
+from the closed-form seeds: at `m = 3` every pairing has both indicators of
+weight `<= 2`, so every `W_u`, `W_v` is `1`; from `m = 4` on most pairings
+need a weight-`>= 3` determinant, and the subset-sum lattice (`2^m`
+additions) plus the transversal determinant are charged in full. So #8504's
+`O(m)`-per-value claim is confirmed in direction — the recurrence does
+evaluate values more cheaply than determinants — but the cold per-tuple cost
+is `O(2^m)` (the lattice), not `O(m)`, and the advantage is modest at the
+sizes index calculus actually uses.
+
+Second, **for the relation predicate the recurrence is far worse than
+split-match** (7x at `m = 3`, 20x at `m = 5`): the decision needs only the
+partial sums of one fixed split, while the recurrence builds the whole
+`2^m`-subset lattice and evaluates every class. The recurrence's value is for
+the use case that wants the individual net values — the theta/sphere
+summation of the `L[1/2]` preprint, the Zhang line's mechanism — not for the
+relation generator this ledger is about.
+
 ## Verdict
 
 **The net mode has no cost advantage as a relation predicate.** Measured:
@@ -116,6 +174,13 @@ src/cryptanalysis/elliptic_net_lhalf.rs` and
    tuple, with the ordering invariant in the inversion price.
 3. The mode's `S_m`-as-a-value route (`summation_value`) is the most
    expensive arm: the full `2^(m-1)`-determinant product with no early exit.
+4. The Stange-recurrence route (arm E) evaluates net values **1.1–1.7x more
+   cheaply than the determinants** — the closed-form seeds help only while
+   both pairing indicators stay of weight `<= 2`, which is all pairings at
+   `m = 3` and rarely from `m = 4` on — and is **7–20x more expensive than
+   split-match for the decision**, because it builds the whole `2^m`-subset
+   lattice to evaluate every class. #8504's `O(m)`-per-value claim holds in
+   direction but the cold per-tuple cost is `O(2^m)`, not `O(m)`.
 
 So the evaluation route of "nets as a Semaev relation generator" closes with
 measured numbers, in agreement with the two prior assessments: PR #8504 §4
