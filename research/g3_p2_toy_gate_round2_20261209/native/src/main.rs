@@ -36,6 +36,7 @@ mod routeb;
 mod routeb_canonical;
 mod tables;
 mod theta;
+mod torsion;
 mod tower;
 mod zeta;
 
