@@ -2751,6 +2751,140 @@ mod tests {
         }
     }
 
+    /// D1 coefficient-profile diagnostic (first step of the constructive
+    /// route): for the image plane quartic G' (stage 2), whose coefficients
+    /// live in F_{47^28}, test per nonzero coefficient (a) F_47-rationality
+    /// (c^47 = c), (b) F_{47^7}-rationality (c^(47^7) = c) and (c) the
+    /// Frobenius ratio c^47 / c. If G' lives in a smaller subfield, the
+    /// h-search space shrinks accordingly; if the ratios are pairwise
+    /// distinct (expected, since the identity ansatz failed) the
+    /// non-rationality is genuinely coordinate-mixing and the constructive
+    /// projective-equivalence solve must run over the full F_{47^28}.
+    /// Informational only - no stage verdict.
+    #[test]
+    #[ignore]
+    fn cprime_d1_coefficient_profile_recon() {
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let index: usize = std::env::var("CPRIME_INDEX")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5);
+        let pairing = pairings6()[index];
+        println!("D1 coefficient profile, candidate {index}: {pairing:?}");
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // Stage 1: holomorphic numerators (dim-3 checkpoint).
+        let numerators = holomorphic_numerators(t, &trig.equation, &trig);
+        println!("  stage 1: numerator dim = {}", numerators.len());
+        if numerators.len() != 3 {
+            println!(
+                "verdict: candidate {index}: D1 not applicable - numerator dim {}",
+                numerators.len()
+            );
+            return;
+        }
+        let p: [BiPoly; 3] = [
+            numerators[0].clone(),
+            numerators[1].clone(),
+            numerators[2].clone(),
+        ];
+
+        // Stage 2: elimination to the image plane quartic.
+        let kernel = eliminate_image_quartic(t, &p, &trig);
+        println!("  stage 2: elimination kernel dim = {}", kernel.len());
+        if kernel.is_empty() {
+            println!(
+                "verdict: candidate {index}: D1 not applicable - empty elimination kernel"
+            );
+            return;
+        }
+        let monos: Vec<(usize, usize, usize)> = (0..=4)
+            .flat_map(|a| (0..=4 - a).map(move |b| (a, b, 4 - a - b)))
+            .collect();
+        let mut g_poly: Poly = Poly::new();
+        for (m, coef) in kernel[0].iter().enumerate() {
+            if !t.is_zero(coef) {
+                g_poly.insert(monos[m], coef.clone());
+            }
+        }
+        let max_deg = g_poly.keys().map(|e| e.0 + e.1 + e.2).max().unwrap_or(0);
+        println!(
+            "  stage 2: image quartic degree = {max_deg}, nonzero coefficients = {}",
+            g_poly.len()
+        );
+        if max_deg != 4 {
+            println!(
+                "verdict: candidate {index}: D1 not applicable - image degree {max_deg}"
+            );
+            return;
+        }
+
+        // D1: per-coefficient subfield profile.
+        let e47 = 47u64;
+        let e47_7 = 47u64.pow(7); // 506623120463
+        let mut n_f47 = 0usize;
+        let mut n_f47_7 = 0usize;
+        let mut n_ratio_one = 0usize;
+        let mut ratio_pattern: Option<El> = None;
+        let mut ratios_agree = true;
+        for (mono, c) in g_poly.iter() {
+            let c47 = t.pow(c, e47);
+            let f47 = t.is_zero(&t.sub(&c47, c));
+            let c47_7 = t.pow(c, e47_7);
+            let f47_7 = t.is_zero(&t.sub(&c47_7, c));
+            let r = t.mul(&c47, &t.inv(c));
+            let r_one = t.is_zero(&t.sub(&r, &t.one()));
+            match &ratio_pattern {
+                None => ratio_pattern = Some(r.clone()),
+                Some(r0) => {
+                    if !t.is_zero(&t.sub(&r, r0)) {
+                        ratios_agree = false;
+                    }
+                }
+            }
+            if f47 {
+                n_f47 += 1;
+            }
+            if f47_7 {
+                n_f47_7 += 1;
+            }
+            if r_one {
+                n_ratio_one += 1;
+            }
+            println!(
+                "  coef {:?}: c[0..4] = {:?} | F47: {f47} | F47^7: {f47_7} | ratio==1: {r_one} | r[0..4] = {:?}",
+                mono,
+                &c[..4],
+                &r[..4],
+            );
+        }
+        let n = g_poly.len();
+        println!(
+            "  D1 summary: F47-rational {n_f47}/{n}; F47^7-rational {n_f47_7}/{n}; ratio==1 {n_ratio_one}/{n}; all ratios equal: {ratios_agree}"
+        );
+        if n_f47 == n {
+            println!(
+                "verdict: candidate {index}: G' is F47-rational - h-search reduces to PGL_3(F47)"
+            );
+        } else if n_f47_7 == n {
+            println!(
+                "verdict: candidate {index}: G' lives in F47^7 - h-search space shrinks to F47^7-linear maps"
+            );
+        } else {
+            println!(
+                "verdict: candidate {index}: no subfield shrink - constructive G' ~ f-bar solve over full F47^28"
+            );
+        }
+    }
+
     /// Track B diagnostics (T-706): two structural probes for when the
     /// h-ansatz families (identity, permutation, diagonal monomial) are
     /// exhausted. Informational only - no stage verdict is produced.
