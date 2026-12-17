@@ -647,9 +647,13 @@ fn ej_inv(t: &Tower, g: &[El], a: &[El]) -> Option<Vec<El>> {
     if old_r.len() != 1 || t.is_zero(&old_r[0]) {
         return None;
     }
-    // u*a ≡ old_r (mod g): inverse = u / old_r[0] (scalar multiplication).
+    // At exit r == 0, so u*a ≡ 0 (u is the annihilator) and the Bézout
+    // coefficient of a is old_u: old_u*a ≡ old_r = c (mod g). Hence the
+    // inverse is old_u / old_r[0]. Returning u here (an earlier version did)
+    // yields the zero divisor of a, making divmod_ej's quotient term vanish
+    // and its remainder loop never shrink rem.
     let c = t.inv(&old_r[0]);
-    Some(u.iter().map(|ui| t.mul(ui, &c)).collect())
+    Some(old_u.iter().map(|ui| t.mul(ui, &c)).collect())
 }
 
 /// Division in Z over E_j: a, b are lists of Z-coefficients (each an E_j
@@ -667,7 +671,11 @@ fn divmod_ej(
         while rem.len() > 1 && ej_is_zero(t, &rem[rem.len() - 1]) {
             rem.pop();
         }
-        if rem.len() < b.len() {
+        // Stop on a degree drop below the divisor OR on the zero remainder.
+        // The zero case matters: a constant divisor [c] (the gcd chain's last
+        // step when the gcd is a unit) makes rem shrink to [0], which has the
+        // same length as b, so the length test alone would loop forever.
+        if rem.len() < b.len() || (rem.len() == 1 && ej_is_zero(t, &rem[0])) {
             break;
         }
         let bl = b.last().unwrap().clone();
@@ -1978,5 +1986,81 @@ mod tests {
         for n in 0..6usize {
             assert_eq!(poly_eval(&t, &t_pow_x(&t, n), &x0), t.pow(&x0, n as u64));
         }
+    }
+
+    /// Regression for the divmod_ej infinite loop that froze the
+    /// six-candidate sweep: with a constant divisor [c] (the gcd chain's
+    /// last step when the gcd is a unit) the remainder shrinks to [0],
+    /// which has the same length as the divisor, so the old length-only
+    /// break never fired and the division re-inverted c forever. The tower
+    /// version poly_divmod has the zero-remainder guard; divmod_ej lacked
+    /// it. Each division runs in a thread with a timeout so a reintroduced
+    /// hang fails the suite instead of freezing it.
+    #[test]
+    fn divmod_ej_constant_divisor_terminates() {
+        let t = Tower::new();
+        // g = y - 1 (monic, degree 1): E_j = k[y]/(g) = k.
+        let g = vec![t.from_u64(46), t.one()];
+        // Direct inverse check pinning the ej_inv old_u/u bug: the returned
+        // inverse must satisfy a * inv == 1 mod g. The buggy version returned
+        // u (the annihilator, u*a == 0 mod g), which for unit a is zero.
+        let inv_two = ej_inv(&t, &g, &[t.from_u64(2)]).expect("2 is invertible");
+        let prod = ej_mul(&t, &g, &[t.from_u64(2)], &inv_two);
+        assert!(
+            prod.len() == 1 && t.is_zero(&t.sub(&prod[0], &t.one())),
+            "2 * inv(2) must be 1 mod (y-1), got {:?}",
+            prod
+        );
+        let inv_y = ej_inv(&t, &g, &[t.zero(), t.one()]).expect("y is invertible");
+        let prod_y = ej_mul(&t, &g, &[t.zero(), t.one()], &inv_y);
+        assert!(
+            prod_y.len() == 1 && t.is_zero(&t.sub(&prod_y[0], &t.one())),
+            "y * inv(y) must be 1 mod (y-1), got {:?}",
+            prod_y
+        );
+        // a = 5 + 2Z + 3Z^2 divided by the constant b = 2.
+        let a: Vec<Vec<El>> = vec![
+            vec![t.from_u64(5)],
+            vec![t.from_u64(2)],
+            vec![t.from_u64(3)],
+        ];
+        let b: Vec<Vec<El>> = vec![vec![t.from_u64(2)]];
+        let want_q: Vec<Vec<El>> = vec![
+            vec![t.from_u64(26)],
+            vec![t.one()],
+            vec![t.from_u64(25)],
+        ];
+        let (tx, rx) = std::sync::mpsc::channel();
+        let (g1, a1, b1) = (g.clone(), a.clone(), b.clone());
+        std::thread::spawn(move || {
+            let t = Tower::new();
+            tx.send(divmod_ej(&t, &g1, &a1, &b1)).unwrap();
+        });
+        let res = rx
+            .recv_timeout(std::time::Duration::from_secs(30))
+            .expect("divmod_ej with a constant divisor must terminate");
+        let (q, r) = res.expect("2 is invertible mod 47");
+        assert!(
+            r.len() == 1 && ej_is_zero(&t, &r[0]),
+            "remainder must be zero"
+        );
+        // a / 2 = 26 + Z + 25Z^2: 26*2 = 52 = 5, 25*2 = 50 = 3 (mod 47).
+        assert_eq!(q, want_q);
+
+        // The actual hang site in factor_conditions: a unit-gcd Euclidean
+        // chain must terminate. gcd(Z, 1) over E_j is a unit.
+        let z: Vec<Vec<El>> = vec![vec![t.zero()], vec![t.one()]];
+        let one_c: Vec<Vec<El>> = vec![vec![t.one()]];
+        let (g2, z2, one2) = (g.clone(), z.clone(), one_c.clone());
+        let (tx2, rx2) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let t = Tower::new();
+            tx2.send(gcd_ej(&t, &g2, &z2, &one2)).unwrap();
+        });
+        let h = rx2
+            .recv_timeout(std::time::Duration::from_secs(30))
+            .expect("gcd_ej with a unit gcd must terminate")
+            .expect("gcd of coprime polys");
+        assert_eq!(h, one_c);
     }
 }
