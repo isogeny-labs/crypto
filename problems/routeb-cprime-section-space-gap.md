@@ -298,3 +298,16 @@ canonical model of C′ first.
   stand). Sweep relaunched as durable cprime-six-recon7 on the fixed
   binary (log /tmp/opencode/cprime_six_recon7.log); π* verdict owed
   from it.
+- 2026-12-17 (recon7 stage-3 obstruction; identity ansatz 0-for-4):
+  with the fixed binary, candidates 5, 7, 9 and 11 all passed stages 1-2
+  (66 rows rank 66, nullity 3; numerator dim 3; elimination kernel dim 1;
+  image quartic degree 4) and STOPped at stage 3 with the same
+  obstruction — `STOP G'^47 not proportional to G' with h = identity`
+  (kernel dim 1 each, so no kernel-basis recombination room). The
+  identity ansatz for the Frobenius matrix h is now 0-for-4; candidates
+  12, 13 still running. If they also STOP, the obstruction is recorded
+  as identity-ansatz family-wide and the next diagnostic is the
+  Frobenius-matrix search: `frob_proportional` / `descend_pub` already
+  accept a general h: Mat3, so only an h search is needed (exploiting
+  the Hilbert-90 cocycle Hs[i+1] = h⁻¹·frob(Hs[i]), N = Hs[n] = c·I);
+  no invariant machinery exists in the crate yet. π* NOT named.
