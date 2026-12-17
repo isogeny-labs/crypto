@@ -114,17 +114,16 @@ fn t_pow_x(t: &Tower, n: usize) -> Vec<El> {
     v
 }
 
-/// Stage-1 M and its distinct-degree profile over k = F_47^7:
-/// M = gcd(true-discriminant numerator, Res_Z(G, G_t)) — the t-coordinates
-/// of the singular affine collision points — and the classical DDF profile
-/// g_j = gcd(remaining, y^{q^j} - y), j = 1, 2, ... (every pushed g_j is a
-/// product of distinct k-irreducibles of degree exactly j). Shared by
-/// `holomorphic_numerators` and the g_2 equal-degree-split diagnostic.
-fn stage1_m_ddf(
+/// Stage-1 M over k = F_47^7: M = gcd(true-discriminant numerator,
+/// Res_Z(G, G_t)) — the t-coordinates of the singular affine collision
+/// points. The distinct-degree profile is computed separately by
+/// `ddf_profile`: `holomorphic_numerators` runs it on rad(M) (where the
+/// deg = j invariant holds), the g_2 / squarefree diagnostics on M itself.
+fn stage1_m(
     t: &Tower,
     equation: &[Vec<El>; 5],
     trig: &TrigonalModel,
-) -> (Vec<El>, Vec<(usize, Vec<El>)>) {
+) -> Vec<El> {
     use crate::routeb_canonical::trigonal_true_discriminant;
     // True discriminant numerator N and its roots in the tower.
     // M(t) = gcd(N, Res_Z(G, G_t)): the t-coordinates of the singular affine
@@ -170,20 +169,30 @@ fn stage1_m_ddf(
     trim(t, &mut m);
     eprintln!("timing: M deg {}", m.len() - 1);
 
-    // Distinct-degree factor profile of M over k = F_47^7: the factors g_j
-    // (products of the degree-j irreducible factors of M). The Frobenius is
-    // x -> x^{47^7}. The carried zpow is Z^{(47^7)^{j-1}} mod the previous
-    // `remaining`; when a factor is removed, Z^{(47^7)^{j-1}} mod the new
-    // `remaining` is just the carried zpow reduced mod the new `remaining`
-    // (remaining_old = gm * remaining_new), so no from-scratch recomputation
-    // is needed — one poly_mod plus one 47^7-power step per iteration.
+    m
+}
+
+/// Classical distinct-degree factor profile of a k-polynomial over
+/// k = F_47^7: g_j = gcd(remaining, y^{q^j} - y), j = 1, 2, ..., every
+/// nontrivial g_j pushed as (j, g_j). The Frobenius is x -> x^{47^7}. The
+/// carried zpow is Z^{(47^7)^{j-1}} mod the previous `remaining`; when a
+/// factor is removed, Z^{(47^7)^{j-1}} mod the new `remaining` is just the
+/// carried zpow reduced mod the new `remaining` (remaining_old = gm *
+/// remaining_new), so no from-scratch recomputation is needed — one
+/// poly_mod plus one 47^7-power step per iteration.
+///
+/// INVARIANT: on SQUAREFREE input every pushed g_j is a product of distinct
+/// k-irreducibles of degree exactly j (at step j, `remaining` holds no
+/// factor of degree < j, so a factor whose degree divides j has degree j).
+/// On non-squarefree input a multiplicity-e copy of a degree-d factor is
+/// re-pushed at every multiple of d (steps d, 2d, 3d, ...), so pushed
+/// factors can have degree != j: cprime_m_squarefree_diagnostic found
+/// candidate 5's M = a_2^2 * a_4^4 (no simple factors), rad(M) deg 54 vs
+/// deg M 132, and 8/13 raw pushes violating deg = j. Callers that need the
+/// invariant must pass a squarefree polynomial (rad(M) = M / gcd(M, M')).
+fn ddf_profile(t: &Tower, m: &[El]) -> Vec<(usize, Vec<El>)> {
     let e47_7 = 47u64.pow(7);
-    let m_out = m.clone();
-    let mut remaining = m;
-    // (j, g_j): by the classical DDF invariant every pushed g_j is a product
-    // of distinct k-irreducibles of degree exactly j (at step j, `remaining`
-    // holds no factor of degree < j, so a factor whose degree divides j has
-    // degree j). The push index j is recorded for the equal-degree splitter.
+    let mut remaining = m.to_vec();
     let mut factors: Vec<(usize, Vec<El>)> = Vec::new();
     let mut zpow: Vec<El> = Vec::new();
     let mut j = 1usize;
@@ -202,6 +211,12 @@ fn stage1_m_ddf(
         };
         zpow = powmod_poly_limbs(t, &z, &[e47_7], &remaining);
         let mut zm = zpow.clone();
+        // A linear `remaining` makes zpow constant; guard the index so the
+        // loop degrades to a clean gcd instead of panicking (unreachable on
+        // squarefree input, where linear factors are removed at step 1).
+        if zm.len() < 2 {
+            zm.resize(2, t.zero());
+        }
         zm[1] = t.sub(&zm[1], &t.one());
         trim(t, &mut zm);
         let g = crate::poly::poly_gcd(t, &remaining, &zm);
@@ -223,7 +238,7 @@ fn stage1_m_ddf(
         factors.len(),
         dd_t0.elapsed().as_secs_f64()
     );
-    (m_out, factors)
+    factors
 }
 
 /// The holomorphic-differential numerators for one candidate cover. Returns
@@ -244,8 +259,11 @@ fn stage1_m_ddf(
 ///   - at UNRAMIFIED collisions — singular points of the affine curve,
 ///     V(G, G_Z, G_t) — the condition is P(t0, alpha) = 0.
 /// Imposed at every singular collision point: their t-coordinates are the
-/// roots of M(t) = gcd(N, Res_Z(G, G_t)), factored over k = F_47^7 by
-/// distinct-degree; for each factor g_j the root t0 is taken as the class of
+/// roots of M(t) = gcd(N, Res_Z(G, G_t)) as a set, so the conditions are
+/// imposed per k-irreducible factor of rad(M) = M / gcd(M, M') (DDF requires
+/// squarefree input: multiplicity copies re-push at multiples of their
+/// degree and break the deg = j invariant — candidate 5's M = a_2^2 * a_4^4),
+/// factored over k = F_47^7 by distinct-degree; for each factor g_j the root t0 is taken as the class of
 /// y in E_j = k[y]/(g_j) and Dsf_sing(t0,.) = odd-squarefree
 /// gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over E_j[Z] must divide P(t0,.), the
 /// remainder expanded over the k-basis of E_j. Conditions at one root per
@@ -269,7 +287,32 @@ pub fn holomorphic_numerators(
     let f12 = crate::poly::poly_mul(t, &f6, &f6);
     let f18 = crate::poly::poly_mul(t, &f12, &f6);
 
-    let (_m, factors) = stage1_m_ddf(t, equation, trig);
+    let m = stage1_m(t, equation, trig);
+    // The DDF deg = j invariant requires squarefree input (see ddf_profile):
+    // a multiplicity-e copy of a degree-d factor is re-pushed at every
+    // multiple of d, so raw-M pushes violate deg = j (candidate 5: M =
+    // a_2^2 * a_4^4, rad(M) deg 54 vs deg M 132, 8/13 raw pushes violating
+    // deg = j — cprime_m_squarefree_diagnostic). The singular collision
+    // locus is V(M) as a set, so conditions are imposed per k-irreducible
+    // factor of rad(M) = M / gcd(M, M').
+    let rad = if m.len() > 1 {
+        let deriv_m = poly_derivative(t, &m);
+        let g = crate::poly::poly_gcd(t, &m, &deriv_m);
+        let mut gm = g;
+        trim(t, &mut gm);
+        if gm.len() >= m.len() {
+            // degenerate M' = 0 (M a 47th power): no radical available; DDF
+            // on M pushes at multiples of 47 (j <= 64 cap) and stops cleanly.
+            eprintln!("holomorphic_numerators: M' = 0; DDF on M as-is");
+            m
+        } else {
+            div_poly_exact(t, &m, &gm)
+        }
+    } else {
+        m
+    };
+    eprintln!("timing: rad(M) deg {}", rad.len() - 1);
+    let factors = ddf_profile(t, &rad);
 
     // Degree bounds from the t=inf analysis.
     let d0 = 34usize;
@@ -280,22 +323,35 @@ pub fn holomorphic_numerators(
     let n2 = d2 + 1;
     let ncols = n0 + n1 + n2;
 
-    // Conditions per distinct-degree factor of M over k = F_47^7: the root
-    // t0 is the class of y in E_j = k[y]/(g_j); the conditions are the
+    // Conditions per distinct-degree factor of rad(M) over k = F_47^7: the
+    // root t0 is the class of y in E_j = k[y]/(g_j); the conditions are the
     // singular-collision divisibilities Dsf_sing(t0,.) | P(t0,.), k-linear.
     // A pushed g_j is generally a product ring (reducible g_j), where
     // zero divisors break the E_j helpers. Split g_j into its k-irreducible
-    // components first (each of degree exactly j, by the DDF invariant) and
-    // evaluate the conditions per component over the FIELD ring
-    // k[y]/(component): zero-divisor failures cannot occur there, so any
-    // residual Err is a genuine pole or obstruction at that component's
-    // t-coordinate, which is skipped and reported.
+    // components first (each of degree exactly j, by the DDF invariant on
+    // the squarefree radical — cprime_m_squarefree_diagnostic) and evaluate
+    // the conditions per component over the FIELD ring k[y]/(component):
+    // zero-divisor failures cannot occur there, so any residual Err is a
+    // genuine pole or obstruction at that component's t-coordinate, which is
+    // skipped and reported.
     let mut rows: Vec<Vec<El>> = Vec::new();
     let mut failures: Vec<(usize, usize, Vec<(usize, &'static str)>)> = Vec::new();
     let cond_t0 = std::time::Instant::now();
     for (fi, &(j, ref gj)) in factors.iter().enumerate() {
         let f_t0 = std::time::Instant::now();
-        let comps = equal_degree_split(t, gj, j);
+        let comps = match equal_degree_split(t, gj, j) {
+            Ok(c) => c,
+            Err(msg) => {
+                eprintln!(
+                    "timing: factor {fi} (deg {}, j = {j}) equal_degree_split failed: {msg}",
+                    gj.len() - 1
+                );
+                // Sentinel component index usize::MAX: the failure is for the
+                // whole pushed factor, not a single component.
+                failures.push((fi, j, vec![(usize::MAX, msg)]));
+                continue;
+            }
+        };
         let mut fail_sites: Vec<(usize, &'static str)> = Vec::new();
         for (ci, comp) in comps.iter().enumerate() {
             match factor_conditions_inner(
@@ -501,6 +557,22 @@ fn div_poly_exact(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
     quotient
 }
 
+/// Formal derivative of a k-polynomial over k = F_47^7 (little-endian, tower
+/// coefficients; coefficient index i is reduced mod 47 automatically).
+fn poly_derivative(t: &Tower, a: &[El]) -> Vec<El> {
+    if a.len() <= 1 {
+        return vec![t.zero()];
+    }
+    let mut out: Vec<El> = a
+        .iter()
+        .enumerate()
+        .skip(1)
+        .map(|(i, c)| t.mul(c, &t.from_u64(i as u64)))
+        .collect();
+    trim(t, &mut out);
+    out
+}
+
 /// Split a squarefree polynomial that splits completely over the tower into
 /// linear factors and return its roots: equal-degree (Cantor-Zassenhaus)
 /// splitting over F_{47^28} with deterministic `r` candidates. The gcd
@@ -597,22 +669,29 @@ fn half_qpow_limbs(e: usize) -> Vec<u64> {
 /// cycle), then through deterministic trace-projected samples of all of k
 /// (phase 1 can fail systematically — see the retry comment below). A
 /// nontrivial gcd(r, f) is split off first (only possible for e = 1).
-/// Returns the degree-`e` irreducible components.
-fn equal_degree_split(t: &Tower, f: &[El], e: usize) -> Vec<Vec<El>> {
+/// Returns the degree-`e` irreducible components, or Err when the input
+/// violates the type precondition (degree not a product of >= 2 degree-e
+/// factors) or no nontrivial split was found in 47 F_47 + 200 k-samples.
+/// Callers record the Err as a per-factor failure instead of panicking, so
+/// one pathological factor cannot kill the whole sweep (recon4 fail-loop).
+fn equal_degree_split(
+    t: &Tower,
+    f: &[El],
+    e: usize,
+) -> Result<Vec<Vec<El>>, &'static str> {
     let mut f = f.to_vec();
     trim(t, &mut f);
     let deg = f.len().saturating_sub(1);
     if deg == 0 {
-        return Vec::new();
+        return Ok(Vec::new());
     }
     if deg == e {
         // A single degree-e factor is itself irreducible over k.
-        return vec![f];
+        return Ok(vec![f]);
     }
-    assert!(
-        deg % e == 0 && deg >= 2 * e,
-        "equal_degree_split: deg {deg} is not a product of degree-{e} factors"
-    );
+    if deg % e != 0 || deg < 2 * e {
+        return Err("input degree is not a product of at least two degree-e factors");
+    }
     let half = half_qpow_limbs(e);
     // Two-phase retry. Phase 1: c cycled through the prime subfield F_47
     // (one full cycle; the exponent and character depend only on c). Phase 2:
@@ -656,9 +735,9 @@ fn equal_degree_split(t: &Tower, f: &[El], e: usize) -> Vec<Vec<El>> {
         let grd = grm.len().saturating_sub(1);
         if grd > 0 && grd < deg {
             let cof = div_poly_exact(t, &f, &grm);
-            let mut out = equal_degree_split(t, &grm, e);
-            out.extend(equal_degree_split(t, &cof, e));
-            return out;
+            let mut out = equal_degree_split(t, &grm, e)?;
+            out.extend(equal_degree_split(t, &cof, e)?);
+            return Ok(out);
         }
         // One-sided Legendre split: collect the factors whose root makes r a
         // nonzero square via gcd(f, s - 1); the rest form the cofactor.
@@ -674,13 +753,11 @@ fn equal_degree_split(t: &Tower, f: &[El], e: usize) -> Vec<Vec<El>> {
             continue; // trivial split: retry with a different c
         }
         let cof = div_poly_exact(t, &f, &gm);
-        let mut out = equal_degree_split(t, &gm, e);
-        out.extend(equal_degree_split(t, &cof, e));
-        return out;
+        let mut out = equal_degree_split(t, &gm, e)?;
+        out.extend(equal_degree_split(t, &cof, e)?);
+        return Ok(out);
     }
-    panic!(
-        "equal_degree_split: no nontrivial split in 47 F_47 + 200 k-sample attempts (e = {e})"
-    );
+    Err("no nontrivial split in 47 F_47 + 200 k-sample attempts")
 }
 
 /// Nullspace of a homogeneous matrix over the tower (rows given as T-valued
@@ -2473,7 +2550,8 @@ mod tests {
         let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
         let rulings = rulings_construct(t, &model, &ctx.points);
         let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
-        let (m, factors) = stage1_m_ddf(t, &trig.equation, &trig);
+        let m = stage1_m(t, &trig.equation, &trig);
+        let factors = ddf_profile(t, &m);
         println!("M deg {}", m.len() - 1);
         let &(_, ref g2) = factors
             .iter()
@@ -2561,8 +2639,434 @@ mod tests {
                 println!("k-sampling: NO nontrivial split in 200 samples => deeper obstruction")
             }
         }
+
+        // --- Recursion reproduction: what the pipeline actually does. ---
+        // Phase 1 on g_2 with c cycled through F_47 in order; the FIRST
+        // nontrivial gd is the split equal_degree_split takes.
+        let mut p1_c: Option<(u64, usize)> = None;
+        for c47 in 0..47u64 {
+            let c = t.from_u64(c47);
+            let r: Vec<El> = vec![t.neg(&c), t.one()];
+            let s = powmod_poly_limbs(t, &r, &half, &g2);
+            let mut sm = s;
+            sm[0] = t.sub(&sm[0], &t.one());
+            trim(t, &mut sm);
+            let g = crate::poly::poly_gcd(t, &g2, &sm);
+            let mut gmm = g;
+            trim(t, &mut gmm);
+            let gd = gmm.len().saturating_sub(1);
+            if gd > 0 && gd < deg2 {
+                p1_c = Some((c47, gd));
+                break;
+            }
+        }
+        let (c47, gd) = match p1_c {
+            Some(x) => x,
+            None => {
+                println!("recursion repro: phase 1 found NO split of g_2 at all");
+                return;
+            }
+        };
+        println!("phase 1 first split of g_2: c = {c47}, gd = {gd}");
+        let c = t.from_u64(c47);
+        let r: Vec<El> = vec![t.neg(&c), t.one()];
+        let s = powmod_poly_limbs(t, &r, &half, &g2);
+        let mut sm = s;
+        sm[0] = t.sub(&sm[0], &t.one());
+        trim(t, &mut sm);
+        let gm = {
+            let g = crate::poly::poly_gcd(t, &g2, &sm);
+            let mut gmm = g;
+            trim(t, &mut gmm);
+            gmm
+        };
+        let cof = div_poly_exact(t, &g2, &gm);
+        let (p4, p4_src) = if gm.len() - 1 == 4 {
+            (gm, "gcd side")
+        } else {
+            (cof, "cofactor side")
+        };
+        let deg4 = p4.len() - 1;
+        println!("degree-4 part ({p4_src}) deg {deg4}");
+        assert_eq!(deg4, 4, "expected a degree-4 subproduct");
+        // Squarefree check on the subproduct.
+        let d4: Vec<El> = p4
+            .iter()
+            .enumerate()
+            .skip(1)
+            .map(|(i, cv)| t.mul(cv, &t.from_u64(i as u64)))
+            .collect();
+        let mut d4m = d4;
+        trim(t, &mut d4m);
+        let g4p = crate::poly::poly_gcd(t, &p4, &d4m);
+        let mut g4pm = g4p;
+        trim(t, &mut g4pm);
+        println!("gcd(P4, P4') deg {}", g4pm.len().saturating_sub(1));
+
+        // Phase 1 on P4: gd per c.
+        let mut hist4: [usize; 5] = [0; 5];
+        for c47 in 0..47u64 {
+            let c = t.from_u64(c47);
+            let r: Vec<El> = vec![t.neg(&c), t.one()];
+            let s = powmod_poly_limbs(t, &r, &half, &p4);
+            let mut sm = s;
+            sm[0] = t.sub(&sm[0], &t.one());
+            trim(t, &mut sm);
+            let g = crate::poly::poly_gcd(t, &p4, &sm);
+            let mut gmm = g;
+            trim(t, &mut gmm);
+            hist4[gmm.len().saturating_sub(1)] += 1;
+        }
+        println!("phase 1 on P4: gd histogram {hist4:?}");
+
+        // Phase 2 on P4: verify c in k, distinctness, gd per sample.
+        let mut hist2: [usize; 5] = [0; 5];
+        let mut not_in_k = 0usize;
+        let mut cs: Vec<El> = Vec::new();
+        for i in 0..200u64 {
+            let x: El = (0..28)
+                .map(|l| {
+                    let h = i
+                        .wrapping_mul(2654435761)
+                        .wrapping_add((l as u64).wrapping_mul(0x9E3779B1));
+                    (h >> 17) % 47
+                })
+                .collect();
+            let x1 = t.pow(&x, q);
+            let x2 = t.pow(&x1, q);
+            let x3 = t.pow(&x2, q);
+            let c = t.add(&t.add(&x, &x1), &t.add(&x2, &x3));
+            if t.pow(&c, q) != c {
+                not_in_k += 1;
+                continue;
+            }
+            cs.push(c.clone());
+            let r: Vec<El> = vec![t.neg(&c), t.one()];
+            let s = powmod_poly_limbs(t, &r, &half, &p4);
+            let mut sm = s;
+            sm[0] = t.sub(&sm[0], &t.one());
+            trim(t, &mut sm);
+            let g = crate::poly::poly_gcd(t, &p4, &sm);
+            let mut gmm = g;
+            trim(t, &mut gmm);
+            hist2[gmm.len().saturating_sub(1)] += 1;
+        }
+        let distinct = {
+            let mut sorted = cs.clone();
+            sorted.sort();
+            let mut d = 0usize;
+            for i in 1..sorted.len() {
+                if sorted[i] != sorted[i - 1] {
+                    d += 1;
+                }
+            }
+            d + 1
+        };
+        println!(
+            "phase 2 on P4: gd histogram {hist2:?}, not-in-k {not_in_k}, distinct c {distinct}/{}",
+            cs.len()
+        );
+
+        // Field-of-definition checks: are the coefficients q-fixed (in k)?
+        let qfix = |poly: &Vec<El>| -> (usize, usize) {
+            let mut qf = 0usize;
+            let mut tot = 0usize;
+            for c in poly.iter().skip(1) {
+                tot += 1;
+                if t.pow(c, q) == *c {
+                    qf += 1;
+                }
+            }
+            (qf, tot)
+        };
+        let (a, b) = qfix(&m);
+        println!("M coefficients q-fixed: {a}/{b}");
+        let (a, b) = qfix(&g2);
+        println!("g_2 coefficients q-fixed: {a}/{b}");
+        let (a, b) = qfix(&p4);
+        println!("P4 coefficients q-fixed: {a}/{b}");
+
+        // Direct legendre_q(P4(c)) for the first few samples (the gd=4
+        // claim says it must be +1 each time). (q-1)/2 fits u64: q = 47^7.
+        let half_q1 = (47u64.pow(7) - 1) / 2;
+        for i in 0..3u64 {
+            let x: El = (0..28)
+                .map(|l| {
+                    let h = i
+                        .wrapping_mul(2654435761)
+                        .wrapping_add((l as u64).wrapping_mul(0x9E3779B1));
+                    (h >> 17) % 47
+                })
+                .collect();
+            let x1 = t.pow(&x, q);
+            let x2 = t.pow(&x1, q);
+            let x3 = t.pow(&x2, q);
+            let c = t.add(&t.add(&x, &x1), &t.add(&x2, &x3));
+            // Evaluate P4 at c (Horner).
+            let mut v = t.zero();
+            for j in (1..p4.len()).rev() {
+                v = t.add(&t.mul(&v, &c), &p4[j]);
+            }
+            // legendre_q(v) = v^{(q-1)/2} (v should be a k-element).
+            let lv = t.pow(&v, half_q1);
+            println!(
+                "sample {i}: legendre_q(P4(c)) = {}",
+                if t.is_zero(&lv) {
+                    "0 (c is a root of P4)"
+                } else if lv == t.one() {
+                    "+1"
+                } else {
+                    "-1"
+                }
+            );
+        }
+
+        // --- Exponent and powmod verification (the gd=4 vs legendre=-1
+        // contradiction points here). ---
+        // (1) half_qpow_limbs(2) must equal (47^14 - 1)/2 exactly.
+        let exp14 = 47u128.pow(14);
+        let want = (exp14 - 1) / 2;
+        let want_l0 = (want & 0xFFFF_FFFF_FFFF_FFFF) as u64;
+        let want_l1 = (want >> 64) as u64;
+        let got = &half;
+        let got_l0 = *got.get(0).unwrap_or(&0);
+        let got_l1 = *got.get(1).unwrap_or(&0);
+        println!(
+            "half_qpow_limbs(2): want [{want_l0}, {want_l1}], got [{got_l0}, {got_l1}] (len {})",
+            got.len()
+        );
+
+        // (2) For sample 2 (legendre_q(P4(c)) = -1): compute s two ways.
+        //     Way A: the machinery, powmod_poly_limbs(t, &r, &half, &p4).
+        //     Way B: (47^14-1)/2 = 47^7 * (47^7-1)/2 + (47^7-1)/2, so
+        //            s = (r^{47^7})^{(47^7-1)/2} * r^{(47^7-1)/2} mod p4,
+        //            with both u64 exponents (< 47^7) via tower pow.
+        {
+            let i = 2u64;
+            let x: El = (0..28)
+                .map(|l| {
+                    let h = i
+                        .wrapping_mul(2654435761)
+                        .wrapping_add((l as u64).wrapping_mul(0x9E3779B1));
+                    (h >> 17) % 47
+                })
+                .collect();
+            let x1 = t.pow(&x, q);
+            let x2 = t.pow(&x1, q);
+            let x3 = t.pow(&x2, q);
+            let c = t.add(&t.add(&x, &x1), &t.add(&x2, &x3));
+            let r: Vec<El> = vec![t.neg(&c), t.one()];
+            // Way A.
+            let sA = powmod_poly_limbs(t, &r, &half, &p4);
+            // Way B. r is a polynomial and t.pow acts on El, so verify the
+            // exponent identity on tower elements instead:
+            // w^{(47^14-1)/2} vs (w^{47^7})^{(47^7-1)/2} * w^{(47^7-1)/2}.
+            let q7 = 47u64.pow(7);
+            let h7 = (q7 - 1) / 2;
+            let z: El = vec![0u64; 28]
+                .into_iter()
+                .enumerate()
+                .map(|(l, _)| if l == 1 { 1 } else { 0 })
+                .collect();
+            // z = tower generator (limb 1 = 1)? Confirm via the modulus...
+            // Simpler: use any nonzero tower element w and check the identity
+            // w^{(47^14-1)/2} == (w^{47^7})^{(47^7-1)/2} * w^{(47^7-1)/2}.
+            // Local left-to-right square-and-multiply over tower El, exp as
+            // little-endian u64 limbs (replaces the undefined helper).
+            let powmod_elem_limbs = |a: &El, exp: &[u64]| -> El {
+                let mut res = t.one();
+                let mut started = false;
+                for &limb in exp.iter().rev() {
+                    for bit in (0..64).rev() {
+                        if started {
+                            res = t.mul(&res, &res);
+                        }
+                        if (limb >> bit) & 1 == 1 {
+                            if started {
+                                res = t.mul(&res, a);
+                            } else {
+                                res = a.clone();
+                                started = true;
+                            }
+                        }
+                    }
+                }
+                res
+            };
+            let w: El = t.from_u64(3);
+            let e14 = &half; // (47^14-1)/2 as limbs
+            let lhs = powmod_elem_limbs(&w, e14);
+            let wq = t.pow(&w, q7);
+            let r1 = powmod_elem_limbs(&wq, &[h7]);
+            let r2 = powmod_elem_limbs(&w, &[h7]);
+            let rhs = t.mul(&r1, &r2);
+            println!(
+                "exponent identity on w=3: lhs == rhs ? {}",
+                lhs == rhs
+            );
+            // And the machinery's s for sample 2: is s^2 == 1 mod p4?
+            // s^2 == 1 mod P4 holds iff every irreducible factor of P4 has
+            // degree <= 2 over k (a degree-4 irreducible factor has roots
+            // outside F_{q^2}, so s^2 != 1 there).
+            let mut s2 = crate::poly::poly_mod(
+                t,
+                &crate::poly::poly_mul(t, &sA, &sA),
+                &p4,
+            );
+            trim(t, &mut s2);
+            println!(
+                "sample 2: s^2 mod p4 == 1 ? {} (s == 1 everywhere ? {})",
+                s2 == vec![t.one()],
+                sA == {
+                    let mut o = p4.clone();
+                    trim(t, &mut o);
+                    o
+                }
+            );
+        }
     }
 
+    /// T-706 H3 discrimination: is M squarefree over k? If not, the DDF
+    /// profile's degree violations are explained by residual multiplicity
+    /// copies re-pushed at multiples of their true degree, and equal_degree_split's
+    /// "product of degree-e factors" premise is false on the j = 2 factor.
+    /// VERDICT (2026-12-17, cprime-sqfree-diag2, 164s): H3 CONFIRMED —
+    /// M = a_2^2 * a_4^4 (no simple factors), rad(M) deg 54 vs deg M 132,
+    /// 8/13 raw pushes violate deg = j; rad(M) DDF profile is clean
+    /// [(1,4),(2,2),(3,3),(4,4),(8,8),(13,13),(20,20)], total 54; g_2 has
+    /// a degree-4 k-linear part. Fix v2: DDF on rad(M) in
+    /// holomorphic_numerators. This test is #[ignore]d (one-shot, 165s);
+    /// re-run explicitly with the full test path.
+    /// Verdict rules:
+    ///   - deg rad(M) < deg M: multiplicity copies exist => H3 confirmed;
+    ///   - any push (j, g) with deg g % j != 0: DDF invariant violated on the
+    ///     raw (non-squarefree) input;
+    ///   - deg gcd(g_2, Z^q - Z) > 0: residual k-linear copies in g_2 (linear
+    ///     factors never split under the e = 2 character: for x in F_q^*,
+    ///     x^{(q^2-1)/2} = +1 always).
+    #[test]
+    #[ignore]
+    fn cprime_m_squarefree_diagnostic() {
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, squarefree_decomposition,
+            trigonal_construct,
+        };
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let index = 5usize;
+        let pairing = pairings6()[index];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+        let m = stage1_m(t, &trig.equation, &trig);
+        let factors = ddf_profile(t, &m);
+        let deg_m = m.len() - 1;
+        println!("M deg {deg_m}; DDF pushes recorded: {}", factors.len());
+
+        // (a) Multiplicity structure (Yun): a_i = product of the irreducible
+        // factors of M of multiplicity exactly i+1.
+        let yun = squarefree_decomposition(t, &m);
+        let mut rad: Vec<El> = vec![t.one()];
+        let mut rad_deg = 0usize;
+        for (i, a) in yun.iter().enumerate() {
+            let mut am = a.to_vec();
+            trim(t, &mut am);
+            let d = am.len().saturating_sub(1);
+            if d > 0 {
+                println!("multiplicity exactly {}: deg {d}", i + 1);
+                rad = crate::poly::poly_mul(t, &rad, &am);
+                rad_deg += d;
+            }
+        }
+        println!("rad(M) deg {rad_deg} vs M deg {deg_m}");
+
+        // (b) Audit of the recorded pushes: the DDF invariant forces
+        // deg(g_j) % j == 0 on a squarefree input.
+        let mut violations = 0usize;
+        for &(j, ref g) in factors.iter() {
+            let d = g.len() - 1;
+            if d % j != 0 {
+                violations += 1;
+                println!("VIOLATION: push j = {j}, deg {d}");
+            }
+        }
+        println!("push audit: {violations}/{} violations", factors.len());
+
+        // (c) DDF on rad(M): the true distinct-degree profile (same carried-
+        // zpow loop as ddf_profile, starting from the radical).
+        let mut remaining = rad;
+        trim(t, &mut remaining);
+        let e47_7 = 47u64.pow(7);
+        let mut zpow: Vec<El> = Vec::new();
+        let mut j = 1usize;
+        let mut rad_factors: Vec<(usize, usize)> = Vec::new();
+        while {
+            let mut r = remaining.clone();
+            trim(t, &mut r);
+            r.len() > 1
+        } && j <= 64 {
+            let z: Vec<El> = if zpow.is_empty() {
+                vec![t.zero(), t.one()]
+            } else {
+                crate::poly::poly_mod(t, &zpow, &remaining)
+            };
+            zpow = powmod_poly_limbs(t, &z, &[e47_7], &remaining);
+            while zpow.len() < 2 {
+                zpow.push(t.zero());
+            }
+            let mut zm = zpow.clone();
+            zm[1] = t.sub(&zm[1], &t.one());
+            trim(t, &mut zm);
+            let g = crate::poly::poly_gcd(t, &remaining, &zm);
+            let mut gm = g;
+            trim(t, &mut gm);
+            if gm.len() > 1 {
+                rad_factors.push((j, gm.len() - 1));
+                remaining = div_poly_exact(t, &remaining, &gm);
+            }
+            j += 1;
+        }
+        let total: usize = rad_factors.iter().map(|&(_, d)| d).sum();
+        println!("rad(M) DDF profile (j, deg): {rad_factors:?}");
+        println!(
+            "rad(M) DDF total degree {total} vs deg rad {rad_deg}{}{}",
+            if total != rad_deg { " (TRUNCATED or incomplete)" } else { "" },
+            if j > 64 { " (hit j <= 64 bound)" } else { "" }
+        );
+        for &(jj, d) in rad_factors.iter() {
+            assert_eq!(d % jj, 0, "radical DDF invariant broken at j = {jj}");
+        }
+
+        // (d) k-linearity deciders on g_2: the degree of gcd(g_2, Z^{q^j} - Z)
+        // is the degree of the part of g_2 whose factors have degree dividing j.
+        let &(_, ref g2) = factors
+            .iter()
+            .find(|&&(j, _)| j == 2)
+            .expect("no j = 2 push");
+        let zpoly: Vec<El> = vec![t.zero(), t.one()];
+        for e in [1usize, 2] {
+            let zg = powmod_poly_limbs(t, &zpoly, &qpow_limbs(e), g2);
+            let mut zgm = zg;
+            while zgm.len() < 2 {
+                zgm.push(t.zero());
+            }
+            let mut zm = zgm;
+            zm[1] = t.sub(&zm[1], &t.one());
+            trim(t, &mut zm);
+            let g = crate::poly::poly_gcd(t, g2, &zm);
+            let mut gm = g;
+            trim(t, &mut gm);
+            let d = gm.len().saturating_sub(1);
+            if e == 1 {
+                println!(
+                    "deg gcd(g_2, Z^q - Z) = {d} (k-linear part; > 0 => residual copies)"
+                );
+            } else {
+                println!("deg gcd(g_2, Z^q^2 - Z) = {d} (degree-<=2 part of g_2)");
+            }
+        }
+    }
 
     /// T-706 root-cause fix: the equal-degree splitter over k = F_47^7,
     /// embedded in the tower F_47^28 (q = 47^7; k-elements are the q-fixed
@@ -2584,7 +3088,7 @@ mod tests {
             let lin = vec![t.neg(&t.from_u64(c)), t.one()];
             f = crate::poly::poly_mul(&t, &f, &lin);
         }
-        let comps = equal_degree_split(&t, &f, 1);
+        let comps = equal_degree_split(&t, &f, 1).expect("e=1 split of four linear factors");
         assert_eq!(comps.len(), 4, "e=1: four linear components expected");
         let mut prod = vec![t.one()];
         for c in &comps {
@@ -2621,7 +3125,7 @@ mod tests {
         }
         trim(&t, &mut m);
         assert_eq!(m.len(), 5, "minimal polynomial of z over k has degree 4");
-        let comps = equal_degree_split(&t, &m, 4);
+        let comps = equal_degree_split(&t, &m, 4).expect("e=4 split");
         assert_eq!(comps.len(), 1, "irreducible quartic: single component");
         assert_eq!(comps[0], m, "base case returns the factor as-is");
 
@@ -2649,7 +3153,7 @@ mod tests {
         }
         trim(&t, &mut f2);
         assert_eq!(f2.len(), 5, "product of two k-quadratics has degree 4");
-        let comps = equal_degree_split(&t, &f2, 2);
+        let comps = equal_degree_split(&t, &f2, 2).expect("e=2 split of two quadratics");
         assert_eq!(comps.len(), 2, "e=2: two quadratic components expected");
         let mut prod = vec![t.one()];
         for c in &comps {
