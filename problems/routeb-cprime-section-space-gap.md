@@ -384,3 +384,27 @@ canonical model of C′ first.
   six canonical points (`frobenius_label_action`, theta.rs L464;
   stable-Aronhold-set pattern model.rs build_x L712-825), plus the
   sigma(I)=I diagnostic on trig.equation coefficients. π* NOT named.
+- 2026-12-17 (diagonal monomial h-search design FINALIZED, pre-code):
+  conventions verified from source (`frob_proportional` =
+  proportional(f, subst(frob_poly(f), h)); `frob_poly` = coefficient^47;
+  `subst` row s = linear form; `descend` cocycle Hs[i+1] =
+  hinv·frob(Hs[i]), N = Hs[n] = c·I with c ∈ F_p, mu-cascade
+  Norm(mu)=c, R-candidates until Pm invertible; `Field` has no `div`).
+  Design: condition c_e = c·c_e^47·λ^e per monomial; total degree 4
+  makes the solution set closed under λ ↦ μλ, so λ₀ = 1 WLOG (singular
+  h dies at stage-4 inv3 anyway); the (b,c) projection is injective on
+  total-degree-4 monomials (a = 4−b−c), so differences live in Z²;
+  pivot + ratio equations λ₁^(Δb) λ₂^(Δc) = R_e; a unimodular pair
+  (|det| = 1) of difference vectors gives λ₁, λ₂ by integer Cramer —
+  the UNIQUE solution consistent with those relations, so full
+  verification is decisive; exponents are tiny (≤ 8) so `tower.pow`
+  suffices and NO discrete log / root extraction / big-exponent
+  machinery is needed (the 47^28−1 limb helpers were only for a dlog
+  fallback, which is rejected: F_{47^28}* factorization unknown).
+  Improper difference lattice (no unimodular pair) ⇒ print lattice
+  diagnostics (gcd of 2×2 minors = index) and fall through to Track B
+  rather than grow an HNF+kernel-enumeration solve. Known-answer
+  self-tests planned: support {(4,0,0),(2,1,1),(1,1,2)} (differences
+  (1,1),(1,2), det +1) must return Some and agree with
+  `frob_proportional`; a fourth inconsistent monomial must return
+  None. π* NOT named.
