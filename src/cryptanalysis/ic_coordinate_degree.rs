@@ -1729,6 +1729,11 @@ pub fn run_degree_study(
     })
 }
 
+/// Three-term (`S_4`) versions of this module's coordinate systems
+/// (`research/prime_field_msolve_model_sweep_m3_20261215/`).
+#[path = "ic_coordinate_degree_three_term.rs"]
+pub mod three_term;
+
 #[cfg(test)]
 mod tests {
     use super::*;
