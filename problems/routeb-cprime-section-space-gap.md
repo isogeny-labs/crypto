@@ -6,25 +6,29 @@
   count INFEASIBLE on the constructed model (cleared (t,Z) coefficients
   live in F_47^7 — 2/197 in F_47 for every pairing; cleared model
   degenerate over the 24 roots of Q; commits `1c4d4da7d2`, `b57b1e6a80`);
-  remaining gap is the plane-quartic canonical model (holomorphic-
-  differential local analysis + elimination + Frobenius matrix) →
-  descend n=7 → count → name π*.
+  route to the plane-quartic model IN FLIGHT: `holomorphic_numerators`
+  (stage-1 numerator space) implemented — the odd-squarefree condition
+  system gave 63 rows / dim 6 for all six candidates (recon5 sweep,
+  2026-12-17); the multiplicity hypothesis H4 is CONFIRMED family-wide
+  (`cprime_multiplicity_diag`: 3 triple-root fibers per candidate, 63 + 3
+  = 66 rows at rank 66 = the dim-3 checkpoint) and the main path now uses
+  the multiplicity-correct h-modulus (`use_h = true`); six-candidate
+  sweep relaunch pending. Remaining gap: stages 2-4 of the sweep verdict
+  (elimination → Frobenius → frozen-count discriminator) → name π*.
 - **Kind:** measurement gap (the construction is identified; genus 3 and
   the branch structure ARE verified on the instance; the count is blocked
-  on the missing plane-quartic model)
+  on the plane-quartic model, whose stage-1 numerator space is now built)
 - **Affected work:** Route B Donagi–Livne §6 construction (T-167, branch
   `g3-p2-round2-native-20261209`, PR #7731): C′ construction → plane-quartic
   model → descend n=7 → count vs frozen [41,2267,103469]/#Jac=90523 → name
   the compatible pairing π*; then correspondence Z, 4b.2 eval Ψ=Φ, 4b.4
   divisor reconstruction, gate runner on the frozen instance, validator/replay.
-- **Next action owner:** parent OpenCode session — branch measurement
-  finished (`592c6f4a01`); count-feasibility subagent
-  `ses_d7f90ace0ffeQUVEoeWxpQ0JMr` handed back its verdict (commits
-  `1c4d4da7d2`, `b57b1e6a80`); alpha-convention subagent
-  `ses_d7f4d2646ffe1MU4JUfPmLOvOb` resolved the alpha slip (commit
-  `4bdbb2fafa`: corrected alpha [0,1,2,4] in K restores candidate set
-  {5,7,9,11,12,13}); the plane-quartic model work is now owned by count
-  subagent `ses_d7f44ccd9ffe9W6NYWWsvgfXWb` (in flight).
+- **Next action owner:** parent OpenCode session — alpha-convention fix
+  `4bdbb2fafa` (corrected alpha [0,1,2,4] restores candidate set
+  {5,7,9,11,12,13}); `holomorphic_numerators` + diagnostics
+  (`cprime_m_squarefree_diagnostic`, `cprime_multiplicity_diag`) landed
+  (commits `56f8f4b8de`, `b1de2e15f6`, `2280f08e37`); the h-modulus flip
+  + sweep relaunch is in flight.
 - **Last updated:** 2026-12-17
 
 ## Problem
@@ -139,64 +143,66 @@ canonical model of C′ first.
   (σ₃ zeros, two shared e=2 points each) — Σ(e−1) = 6×1+3×2 = 12,
   genus 3 consistent (2g−2 = −8+12); the other 51 N-roots are shared-only
   (unramified), reconciling the 60-root radical.
-- [ ] Plane-quartic canonical model of C′ (THE missing piece;
-  `canonical_embedding.rs::holomorphic_numerators` is the OPEN stub):
-  (i) local valuation analysis at the special points — the 12
-  t-ramification points, the 4 points over t=inf, the degenerate fibres
-  over the 24 roots of Q (c_4 = Q², deg Q = 24, S_i = n_i/Q simple poles,
-  dominant balance Z ~ (t−t₀)^(−1/2), two e=2 Z=inf places, no affine
-  points), and the zeros of F_Z on C′ (zero-divisor degree 240, only 12
-  of which are the t-ramification points) — giving the 3-dim space of
-  numerators P with P·dt/F_Z holomorphic; (ii) elimination of (t,Z) to
-  the image plane quartic G over F_47^7; (iii) the Frobenius matrix h
-  with G^(47) proportional to G(h·); (iv) `model.rs::descend(t,G,h,7)` +
-  `count.rs::count_quartic_fibre` over F_47^k, k=1,2,3 vs frozen
-  [41,2267,103469]/#Jac=90523 → name π* (C′ ~ X by Torelli). The counter
-  machinery itself is VALIDATED (verify-p47 PASS: count_quartic_fibre on
-  x_terms() reproduces the frozen counts, #J(F_47)=90523 prime); the
-  blocker is the C′-side model, not the counter. Alternative discriminator
-  L=K is ALSO blocked: the bridge iota carrying L0(π) to K/<α> is the
-  Recillas trigonal isomorphism Φ : Prym(T~/T)[2] → Jac(C)[2] ("build Φ"
-  thread), so neither discriminator can name π* until one of the two is
-  built.
-- [ ] Candidate-set re-derivation before counting: the live F_47^7-rational
-  pairing set is {1,4,5,7,8,9,10,11,12,14} (10), NOT the brief's
-  {5,7,9,11,12,13} — 13 is no longer F_47^7-rational and 1,4,8,10,14 are
-  newly so (the ruling-construction fix c6da405760 changed the
-  construction; the stale assertion in compatible_pairing_cover_recon_diagnostic
-  no longer matches). Re-derive the candidate list from the live profile
-  (or the L=K filter) before counting.
+- [x] Stage-1 numerator space `canonical_embedding.rs::holomorphic_numerators`
+  (NO LONGER an OPEN stub; implemented 2026-12-17, commits `56f8f4b8de`,
+  `b1de2e15f6`, `2280f08e37`): the holomorphic-differential conditions
+  P·dt/F_Z = 0 at the singular collision roots of M(t) = gcd(N,
+  Res_Z(G, G_t)), imposed per k-irreducible component of rad(M) over
+  k = F_47^7. The odd-squarefree condition system (one row per collision
+  root) gave 63 rows / nullity 6 for all six candidates (recon5 sweep);
+  the multiplicity hypothesis H4 (three triple-root fibers per candidate,
+  T-167 fiber classification) was CONFIRMED family-wide by
+  `cprime_multiplicity_diag` (63 + 3 = 66 rows at rank 66, nullity 3 =
+  the checkpoint) and the main path now imposes the multiplicity-correct
+  conditions (vanish to full Z-multiplicity, modulus
+  h = gcd(gcd(G, G_Z), G_t); `use_h = true`).
+- [ ] Stages 2-4 of the sweep verdict (THE remaining piece): (ii)
+  elimination of (t,Z) to the image plane quartic G over F_47^7;
+  (iii) the Frobenius matrix h with G^(47) proportional to G(h·);
+  (iv) `model.rs::descend(t,G,h,7)` + `count.rs::count_quartic_fibre`
+  over F_47^k, k=1,2,3 vs frozen [41,2267,103469]/#Jac=90523 → name π*
+  (C′ ~ X by Torelli). The counter machinery itself is VALIDATED
+  (verify-p47 PASS: count_quartic_fibre on x_terms() reproduces the
+  frozen counts, #J(F_47)=90523 prime); the blocker is the C′-side model,
+  not the counter. Alternative discriminator L=K is ALSO blocked: the
+  bridge iota carrying L0(π) to K/<α> is the Recillas trigonal
+  isomorphism Φ : Prym(T~/T)[2] → Jac(C)[2] ("build Φ" thread), so
+  neither discriminator can name π* until one of the two is built.
+- [x] Candidate-set re-derivation (SUPERSEDED by the alpha fix
+  `4bdbb2fafa`): the live F_47^7-rational candidate set is
+  {5,7,9,11,12,13} with the corrected alpha [0,1,2,4]; the drift to
+  {1,4,5,7,8,9,10,11,12,14} was an alpha-convention slip, not a
+  construction change. The sweep runs on the frozen six.
 
 ## Next discriminating step
 
-- **Action or proof obligation:** build the plane-quartic canonical model
-  of C′: implement the holomorphic-differential numerators
-  (`canonical_embedding.rs::holomorphic_numerators`, currently an OPEN
-  stub) via local valuation analysis at the special points listed above,
-  eliminate (t,Z) to the image plane quartic G over F_47^7, compute the
-  Frobenius matrix h, then `model.rs::descend(t,G,h,7)` +
-  `count.rs::count_quartic_fibre` over F_47^k and compare against the
-  frozen [41,2267,103469]/#Jac=90523. Context: the count-feasibility
-  verdict and the exact missing piece are in the subagent's entry in
-  docs/session-logs/2026-12-15.md and
-  evidence/routeb_cprime_count_feasibility_p47.log.
+- **Action or proof obligation:** the six-candidate sweep with the
+  multiplicity-correct condition system (`use_h = true`, 66 rows at rank
+  66 → nullity 3): stage 1 names the 3-dim numerator space, stages 2-4
+  eliminate (t,Z) to the image plane quartic G, compute the Frobenius
+  matrix h, then `model.rs::descend(t,G,h,7)` + `count.rs::count_
+  quartic_fibre` over F_47^k and compare against the frozen
+  [41,2267,103469]/#Jac=90523. A candidate passing all stages names π*
+  (C′ ~ X by Torelli). Context: recon5 (odd-squarefree modulus) stopped
+  all six at dim 6; H4 + the diagnostic (log
+  /tmp/opencode/cprime_multiplicity_diag.log) close the 3-row gap.
 - **Inputs and controls:** the verified counter (verify-p47 PASS on
   x_terms()); the section-space construction C′ = {Q=0} with
   F(C′) = k(t)(Z); the Lean-verified relations
   (`section_space_lift_relations`, `cprime_quartic_discriminant`;
-  proof gate 23 thm / 0 trusted). Controls: the descent must reproduce
-  #X(F_47^k) on the x_terms() model before any C′ count is trusted;
-  re-derive the candidate set from the live F_47^7 profile
-  ({1,4,5,7,8,9,10,11,12,14}) before counting.
-- **Execution limits and stop condition:** exp compute / exp build; if
-  the local valuation analysis cannot be made to produce the holomorphic
-  space, report the exact obstruction and stop (do not invent a campaign).
-- **Outcomes and next actions:** success → counts matching the frozen
-  values name π*, then correspondence Z, 4b.2 eval Ψ=Φ, 4b.4 divisor
-  reconstruction, gate runner, validator/replay; bounded negative → the
-  obstruction narrows to the named missing piece, recorded here.
-- **Recheck trigger:** the plane-quartic model subagent's report, or an
-  owner decision to build the Recillas Φ bridge instead (the L=K route).
+  proof gate 24 thm / 0 trusted). Controls: the descent must reproduce
+  #X(F_47^k) on the x_terms() model before any C′ count is trusted; the
+  frozen-count discriminator ([41,2267,103469], #J = 90523) decides
+  π*.
+- **Execution limits and stop condition:** durable `exp compute` sweep
+  on the rebuilt binary; if a candidate stops before the count, record
+  the exact stage and obstruction (do not invent a campaign).
+- **Outcomes and next actions:** success → π* named, then correspondence
+  Z, 4b.2 eval Ψ=Φ, 4b.4 divisor reconstruction, gate runner,
+  validator/replay; bounded negative → the obstruction narrows to the
+  named stage, recorded here.
+- **Recheck trigger:** the h-modulus sweep's verdict, or an owner
+  decision to build the Recillas Φ bridge instead (the L=K route).
 
 ## Resolution and history
 
@@ -244,3 +250,34 @@ canonical model of C′ first.
   descent wall); handed back rather than half-built. Evidence:
   `evidence/routeb_cprime_count_feasibility_p47.log` (commits 1c4d4da7d2,
   b57b1e6a80). Unresolved pending the plane-quartic model / π*.
+- 2026-12-17 (alpha fix): the candidate-set drift was an alpha-convention
+  slip — corrected alpha [0,1,2,4] in K restores the frozen candidate set
+  {5,7,9,11,12,13} (commit `4bdbb2fafa`). The sweep runs on the frozen
+  six; the re-derivation checklist item above is superseded.
+- 2026-12-17 (stage-1 numerator space implemented; recon5 STOP):
+  `holomorphic_numerators` landed (commits `56f8f4b8de`, `9fc43545f3`)
+  with the condition system over rad(M) components; splitter fix +
+  hardening (`ce5fcdce58`, `726d3a9c8b`, `b1de2e15f6`: equal_degree_split
+  into degree-exactly-j components; DDF on rad(M) = M/gcd(M, M') after
+  H3 confirmed M = A²·B⁴, deg A = 42, deg B = 12, no multiplicity-1 part,
+  `cprime_m_squarefree_diagnostic` PASS). The six-candidate sweep recon5
+  (durable cprime-six-recon5, 486.13s, log /tmp/opencode/cprime_six_recon5.log)
+  STOPped ALL SIX at numerator dim 6: every candidate rad(M) deg 54,
+  exactly 63 condition rows, nullspace dim 6 over the 69-column space,
+  zero splitter failures; π* NOT named. Uniformity identity: rows =
+  Σ_c e_c·deg_c with e = deg_Z(odd-squarefree modulus), Σ_c deg_c = 54
+  always, so 63 rows ⟺ Σ_c (e_c−1)·deg_c = 9 — rearrangement-invariant.
+  Checkpoint is rank 66 (nullity 3): exactly 3 rows missing.
+- 2026-12-17 (H4 CONFIRMED; main path flipped): the multiplicity
+  hypothesis — the odd-squarefree modulus drops one Z-derivative
+  condition per collision root of Z-multiplicity > 1, and each candidate
+  carries exactly 3 triple-root fibers (T-167 fiber classification) —
+  was CONFIRMED family-wide by `cprime_multiplicity_diag` (commit
+  `2280f08e37`; log /tmp/opencode/cprime_multiplicity_diag.log, 487.12s):
+  all six candidates rows_odd 63 → rows_h 66, rank_odd 63, rank_h 66,
+  nullity_h 3; per candidate exactly three deg-1 components with e_odd 1
+  vs e_h 2. Frozen rule (session log 2026-12-17 15:10Z) fired: main path
+  now uses the multiplicity-correct h-modulus (`use_h = true`); suite
+  re-green before the flip (97/0/57). Six-candidate sweep relaunch with
+  the rebuilt binary pending; stages 2-4 run for the first time.
+  Unresolved pending the sweep verdict / π*.
