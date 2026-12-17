@@ -425,3 +425,42 @@ perm-search stages 1-2, then solver -> frob_proportional gate -> descend_pub
 n in [7,28] -> frozen counts [41,2267,103469] / #Jac 90523. Full suite
 101 passed / 0 failed / 60 ignored. π* NOT named yet; candidate-5 probe
 next.
+**Verdicts + next route (2026-12-17 09:58 PST, T-706).**
+Diagonal h-search candidate 5: STOP stage 3 (existence NEGATIVE, not a
+search miss) — stages 1-2 reproduced the expected pattern (numerator dim 3,
+elimination kernel dim 1, image quartic degree 4, resultant 54.6s, M deg
+132 / rad(M) deg 54, 7 DDF factors, 66 rows nullspace dim 3), but the image
+quartic has the FULL degree-4 support (all 15 monomials), so the (beta,gamma)
+difference lattice is unimodular and lambda_1,lambda_2 are uniquely pinned
+by the pivot pair; exact verification failed at monomial (0,2,2)
+(difference (2,-2)). With l0=1 WLOG (mu-scaling symmetry) and a unique
+solution, NO diagonal monomial h descends candidate 5's image quartic.
+h-search ansatz ledger: identity 0-for-6 family-wide (recon7); permutation
+0-for-6 candidate 5 (family dead); diagonal 0-for-1 candidate 5
+(existence negative). Do not rerun any of these unchanged.
+
+Track B diagnostics `cprime_trackb_diagnostics_recon` (#[ignore],
+CPRIME_INDEX env) implemented and swept family-wide (~8.2s/candidate):
+the profile is IDENTICAL for all six candidates — (A) sigma(I)=I FAILS
+(eq4 Frobenius ratios disagree, A != 1: no tower constant A with
+sigma(Q)=A*Q; generator-independent since a different generator c*Q would
+need A' = A*sigma(c)/c); (B1) label action on the 36 even characteristics
+has cycle structure [1,7,7,7,7,7] (order 7, one fixed char), unique stable
+Aronhold set, induced pi a single 7-cycle; (B2) Frobenius u -> u^47 sends
+ALL SIX canonical u-coordinates OUTSIDE the six-point set, 0/6 F_47-fixed.
+Suite green post-addition: 101 passed / 0 failed / 61 ignored.
+
+Interpretation: the obstruction is family-wide, a property of the
+coordinates/construction, not of any pairing. sigma(I)!=I does not decide
+non-descendability by itself (h is a coordinate change on the plane-quartic
+coordinates; the trigonal ideal can be non-sigma-stable while a semilinear
+h still descends G'). The ansatz failures are consistent with "h exists but
+is a general PGL_3 element". DECISION: stop searching h ansatz families;
+the decisive experiment is the constructive route — decide projective
+equivalence of G' and the theta-built X (f-bar, F_47-rational, count-
+verified) and extract h = phi^{-1} up to scalar (G'^47 = f-bar^47 forces
+the descent datum). First step: D1 coefficient-profile diagnostic — for
+G''s 15 coefficients over F_47^28 test F_47-rationality, F_47^7-
+rationality (c^(47^7) = c), and the ratio pattern c^47/c, to see whether
+G' lives in a smaller subfield and the search space shrinks accordingly.
+pi* NOT named.

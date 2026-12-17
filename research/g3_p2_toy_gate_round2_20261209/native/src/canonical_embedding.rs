@@ -2751,6 +2751,205 @@ mod tests {
         }
     }
 
+    /// Track B diagnostics (T-706): two structural probes for when the
+    /// h-ansatz families (identity, permutation, diagonal monomial) are
+    /// exhausted. Informational only - no stage verdict is produced.
+    ///
+    /// Part A - the sigma(I) = I check. The trigonal equation
+    /// `Q(t, Z) = sum_i equation[i](t) * Z^i` (each `equation[i]` a
+    /// polynomial in t with tower coefficients) generates the ideal I.
+    /// sigma raises every tower coefficient to the 47th power and fixes
+    /// (t, Z). sigma(I) = I iff sigma(Q) = A*Q for a unit A. Q is monic
+    /// in Z (degree 4), so deg_Z(sigma(Q)) = 4 = deg_Z(A) + 4 forces
+    /// deg_Z(A) = 0; sigma preserves t-degrees, so deg_t(A) = 0 too: A
+    /// is a tower constant. It is pinned by any nonzero coefficient of
+    /// `equation[4]` and verified coefficient-wise (sigma preserves
+    /// equality, so congruence mod I is equality). Failure means the
+    /// obstruction is structural: no transition matrix h can descend
+    /// the model in the current coordinates.
+    ///
+    /// Part B - Frobenius-orbit structure: (1) the label action on the
+    /// 36 even characteristics recovered from the theta tables (cycle
+    /// structure of the index permutation, and the permutation induced
+    /// on the unique stable Aronhold set - the pattern `build_x` uses);
+    /// (2) Frobenius u -> u^47 on the six canonical points'
+    /// u-coordinates: orbits inside the six-element set and
+    /// F_47-rationality.
+    #[test]
+    #[ignore]
+    fn cprime_trackb_diagnostics_recon() {
+        use crate::model::all_aronhold_sets;
+        use crate::pairing_dictionary::build_context_with;
+        use crate::roots::es_values;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        use crate::tables::{formulas_dir, load};
+        use crate::theta::{frobenius_label_action, theta_squares, Char};
+        use std::sync::OnceLock;
+
+        fn cycle_lengths(perm: &[usize]) -> Vec<usize> {
+            let n = perm.len();
+            let mut seen = vec![false; n];
+            let mut out = Vec::new();
+            for s in 0..n {
+                if seen[s] {
+                    continue;
+                }
+                let mut len = 0;
+                let mut x = s;
+                while !seen[x] {
+                    seen[x] = true;
+                    x = perm[x];
+                    len += 1;
+                }
+                out.push(len);
+            }
+            out.sort_unstable();
+            out
+        }
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let index: usize = std::env::var("CPRIME_INDEX")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5);
+        let pairing = pairings6()[index];
+        println!("trackb diagnostics, candidate {index}: {pairing:?}");
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // ---- Part A: sigma(I) = I on trig.equation ----
+        let frob = |el: &El| t.pow(el, 47);
+        let mut a_pin: Option<El> = None;
+        let mut ratios_agree = true;
+        for coef in &trig.equation[4] {
+            if t.is_zero(coef) {
+                continue;
+            }
+            let ratio = t.mul(&frob(coef), &t.inv(coef));
+            match &a_pin {
+                None => a_pin = Some(ratio),
+                Some(a) => {
+                    if !t.is_zero(&t.sub(&ratio, a)) {
+                        ratios_agree = false;
+                    }
+                }
+            }
+        }
+        match a_pin {
+            None => println!(
+                "  part A: equation[4] vanishes - Q not monic in Z, criterion not applicable"
+            ),
+            Some(a) => {
+                let a_is_one = t.is_zero(&t.sub(&a, &t.one()));
+                let mut first_fail: Option<(usize, usize)> = None;
+                for (i, eq) in trig.equation.iter().enumerate() {
+                    for (j, coef) in eq.iter().enumerate() {
+                        if !t.is_zero(&t.sub(&frob(coef), &t.mul(&a, coef))) {
+                            if first_fail.is_none() {
+                                first_fail = Some((i, j));
+                            }
+                        }
+                    }
+                }
+                println!(
+                    "  part A: sigma(eq4)/eq4 ratios agree = {ratios_agree}; A = 1: {a_is_one}"
+                );
+                match first_fail {
+                    None => println!("  part A: sigma(I) = I PASSES coefficient-wise"),
+                    Some((i, j)) => println!(
+                        "  part A: sigma(I) = I FAILS at (Z^degree {i}, t^degree {j})"
+                    ),
+                }
+            }
+        }
+
+        // ---- Part B1: Frobenius label action on theta characteristics ----
+        static TB: OnceLock<(crate::tables::ThetaTables, Vec<El>)> = OnceLock::new();
+        let (tables, es) = TB.get_or_init(|| {
+            let tb = load(&formulas_dir()).expect("load theta tables");
+            let es = es_values(t, 4);
+            (tb, es)
+        });
+        let sq = theta_squares(t, tables, es);
+        let act = frobenius_label_action(t, &sq).expect("label action not unique");
+        println!(
+            "  part B1: label-action g cycle lengths on 36 even characteristics: {:?}",
+            cycle_lengths(&act.g)
+        );
+        let stable: Vec<[Char; 7]> = all_aronhold_sets()
+            .iter()
+            .filter(|m| {
+                let img: std::collections::BTreeSet<Char> =
+                    m.iter().map(|c| act.apply(c)).collect();
+                let orig: std::collections::BTreeSet<Char> = m.iter().copied().collect();
+                img == orig
+            })
+            .cloned()
+            .collect();
+        if stable.len() == 1 {
+            let m = stable[0];
+            let pi: Vec<usize> = m
+                .iter()
+                .map(|x| {
+                    let gx = act.apply(x);
+                    m.iter().position(|y| *y == gx).expect("g maps m to m")
+                })
+                .collect();
+            println!(
+                "  part B1: stable Aronhold set unique; induced pi cycle lengths: {:?}",
+                cycle_lengths(&pi)
+            );
+        } else {
+            println!(
+                "  part B1: stable Aronhold sets = {} (build_x expects 1)",
+                stable.len()
+            );
+        }
+
+        // ---- Part B2: Frobenius on the six canonical u-coordinates ----
+        let mut image: Vec<Option<usize>> = Vec::new();
+        for pt in &ctx.points {
+            let u47 = t.pow(&pt.u, 47);
+            image.push(
+                ctx.points
+                    .iter()
+                    .position(|q| t.is_zero(&t.sub(&u47, &q.u))),
+            );
+        }
+        println!("  part B2: u -> u^47 lands at index {image:?} (None = outside the six)");
+        let mut seen = vec![false; ctx.points.len()];
+        let mut orbits: Vec<usize> = Vec::new();
+        for s in 0..ctx.points.len() {
+            if seen[s] {
+                continue;
+            }
+            let mut len = 0;
+            let mut x = s;
+            while !seen[x] {
+                seen[x] = true;
+                len += 1;
+                match image[x] {
+                    Some(y) => x = y,
+                    None => break,
+                }
+            }
+            orbits.push(len);
+        }
+        orbits.sort_unstable();
+        let fixed = image
+            .iter()
+            .zip(0..ctx.points.len())
+            .filter(|(img, i)| img.as_ref() == Some(&i))
+            .count();
+        println!(
+            "  part B2: Frobenius orbit lengths on the six points: {orbits:?}; F_47-fixed u's: {fixed}/6"
+        );
+    }
+
     /// Numerators recon (T-167): the dimension of the holomorphic-numerator
     /// space imposed at the tower-root singular collisions for candidate 5,
     /// plus the F_47^7-rationality profile of the returned basis.
