@@ -25,7 +25,7 @@
 use crate::ff::Field;
 use crate::model::Poly;
 use crate::poly::{poly_eval, trim};
-use crate::routeb_canonical::TrigonalModel;
+use crate::routeb_canonical::{RationalPoly, TrigonalModel};
 use crate::tower::{El, Tower};
 use std::collections::BTreeMap;
 
@@ -130,18 +130,21 @@ fn t_pow_x(t: &Tower, n: usize) -> Vec<El> {
 ///   - at ramified collision points (e >= 2) the condition is automatic
 ///     (v(dt) = e-1 cancels v(F_Z) = 1);
 ///   - at UNRAMIFIED collisions — singular points of the affine curve,
-///     V(G, G_Z, G_t) — the condition is P(t0, alpha) = 0, encoded as
-///     gcd(Dsf(Z), F_t(t0,Z)) | P(t0,·) with Dsf the odd squarefree part of
-///     gcd_Z(G(t0,·), G_Z(t0,·)).
-/// Imposed at every tower root of the true discriminant numerator N.
+///     V(G, G_Z, G_t) — the condition is P(t0, alpha) = 0.
+/// Imposed at every singular collision point: their t-coordinates are the
+/// roots of M(t) = gcd(N, Res_Z(G, G_t)), factored over k = F_47^7 by
+/// distinct-degree; for each factor g_j the root t0 is taken as the class of
+/// y in E_j = k[y]/(g_j) and Dsf_sing(t0,.) = odd-squarefree
+/// gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over E_j[Z] must divide P(t0,.), the
+/// remainder expanded over the k-basis of E_j. Conditions at one root per
+/// Frobenius orbit equal the conditions at the whole orbit for k-coefficient
+/// P, so no explicit double roots are needed.
 pub fn holomorphic_numerators(
     t: &Tower,
     equation: &[Vec<El>; 5],
     trig: &TrigonalModel,
 ) -> Vec<BiPoly> {
-    use crate::routeb_canonical::{
-        odd_squarefree_part, squarefree_decomposition, trigonal_true_discriminant, RationalPoly,
-    };
+    use crate::routeb_canonical::{squarefree_decomposition, trigonal_true_discriminant};
 
     // f: the mult-12 factor of Q = s2.den (deg 2).
     let q = &trig.s2.den;
@@ -155,17 +158,97 @@ pub fn holomorphic_numerators(
     let f18 = crate::poly::poly_mul(t, &f12, &f6);
 
     // True discriminant numerator N and its roots in the tower.
-    let td = trigonal_true_discriminant(t, trig);
-    let n = &td.num;
-    let mut xpn = vec![t.zero(), t.one()];
-    for _ in 0..28 {
-        xpn = powmod_poly_limbs(t, &xpn, &[47], n);
+    // M(t) = gcd(N, Res_Z(G, G_t)): the t-coordinates of the singular affine
+    // collision points V(G, G_Z, G_t). With F = D'·G, D' = equation[4]:
+    // G = F/D', G_t = (F_t D' - F D'_t)/D'^2, so Res_Z(G, G_t) is
+    // proportional to Res_Z(F D', F_t D' - F D'_t) up to D'^16, whose roots
+    // (the Q-roots) carry no affine collisions.
+    let dprime = &equation[4];
+    let deriv_of = |c: &Vec<El>| -> Vec<El> {
+        if c.len() <= 1 {
+            return vec![t.zero()];
+        }
+        let mut out: Vec<El> = c
+            .iter()
+            .enumerate()
+            .skip(1)
+            .map(|(i, cv)| t.mul(cv, &t.from_u64(i as u64)))
+            .collect();
+        trim(t, &mut out);
+        out
+    };
+    let deriv: Vec<Vec<El>> = equation.iter().map(|c| deriv_of(c)).collect();
+    let dprime_t = deriv_of(dprime);
+    let fd: Vec<Vec<El>> = equation
+        .iter()
+        .map(|c| crate::poly::poly_mul(t, c, dprime))
+        .collect();
+    let hd: Vec<Vec<El>> = (0..5)
+        .map(|k| {
+            let a = crate::poly::poly_mul(t, &deriv[k], dprime);
+            let b = crate::poly::poly_mul(t, &equation[k], &dprime_t);
+            poly_sub(t, &a, &b)
+        })
+        .collect();
+    let res_num = {
+        let t0 = std::time::Instant::now();
+        let r = crate::routeb::upoly_resultant(t, &fd, &hd);
+        eprintln!("timing: resultant {:.1}s", t0.elapsed().as_secs_f64());
+        r
+    };
+    let td = trigonal_true_discriminant(t, &trig);
+    let mut m = crate::poly::poly_gcd(t, &td.num, &res_num);
+    trim(t, &mut m);
+    eprintln!("timing: M deg {}", m.len() - 1);
+
+    // Distinct-degree factor profile of M over k = F_47^7: the factors g_j
+    // (products of the degree-j irreducible factors of M). The Frobenius is
+    // x -> x^{47^7}. The carried zpow is Z^{(47^7)^{j-1}} mod the previous
+    // `remaining`; when a factor is removed, Z^{(47^7)^{j-1}} mod the new
+    // `remaining` is just the carried zpow reduced mod the new `remaining`
+    // (remaining_old = gm * remaining_new), so no from-scratch recomputation
+    // is needed — one poly_mod plus one 47^7-power step per iteration.
+    let e47_7 = 47u64.pow(7);
+    let mut remaining = m;
+    let mut factors: Vec<Vec<El>> = Vec::new();
+    let mut zpow: Vec<El> = Vec::new();
+    let mut j = 1usize;
+    let dd_t0 = std::time::Instant::now();
+    let mut last_report = 0u64;
+    while {
+        let mut r = remaining.clone();
+        trim(t, &mut r);
+        r.len() > 1
+    } && j <= 64
+    {
+        let z: Vec<El> = if zpow.is_empty() {
+            vec![t.zero(), t.one()]
+        } else {
+            crate::poly::poly_mod(t, &zpow, &remaining)
+        };
+        zpow = powmod_poly_limbs(t, &z, &[e47_7], &remaining);
+        let mut zm = zpow.clone();
+        zm[1] = t.sub(&zm[1], &t.one());
+        trim(t, &mut zm);
+        let g = crate::poly::poly_gcd(t, &remaining, &zm);
+        let mut gm = g;
+        trim(t, &mut gm);
+        if gm.len() > 1 {
+            factors.push(gm.clone());
+            remaining = div_poly_exact(t, &remaining, &gm);
+        }
+        let el = dd_t0.elapsed().as_secs();
+        if el - last_report >= 60 {
+            last_report = el;
+            eprintln!("timing: distinct-degree j={j} elapsed {el}s");
+        }
+        j += 1;
     }
-    let mut xm1 = xpn.clone();
-    xm1[1] = t.sub(&xm1[1], &t.one());
-    trim(t, &mut xm1);
-    let n_low = crate::poly::poly_gcd(t, n, &xm1);
-    let roots = tower_split_roots(t, &n_low);
+    eprintln!(
+        "timing: distinct-degree done, {} factors, {:.1}s",
+        factors.len(),
+        dd_t0.elapsed().as_secs_f64()
+    );
 
     // Degree bounds from the t=inf analysis.
     let d0 = 34usize;
@@ -176,150 +259,40 @@ pub fn holomorphic_numerators(
     let n2 = d2 + 1;
     let ncols = n0 + n1 + n2;
 
-    // Condition rows over T: one block of deg(Dsf_sing) rows per tower root.
+    // Conditions per distinct-degree factor of M over k = F_47^7: the root
+    // t0 is the class of y in E_j = k[y]/(g_j); the conditions are the
+    // singular-collision divisibilities Dsf_sing(t0,.) | P(t0,.), k-linear.
     let mut rows: Vec<Vec<El>> = Vec::new();
-    let two = t.from_u64(2);
-    let four = t.from_u64(4);
-    let eight = t.from_u64(8);
-    let rat = |rp: &RationalPoly, tv: &El| -> El {
-        let n0v = crate::poly::poly_eval(t, &rp.num, tv);
-        let d0v = crate::poly::poly_eval(t, &rp.den, tv);
-        t.mul(&n0v, &t.inv(&d0v))
-    };
-    // Derivatives of the cleared equation's Z-coefficients (for F_t).
-    let deriv_eq: Vec<Vec<El>> = (0..5)
-        .map(|k| {
-            let c = &equation[k];
-            if c.len() <= 1 {
-                return vec![t.zero()];
+    let mut skipped: Vec<usize> = Vec::new();
+    let cond_t0 = std::time::Instant::now();
+    for (fi, gj) in factors.iter().enumerate() {
+        let f_t0 = std::time::Instant::now();
+        match factor_conditions(t, gj, equation, trig, &f6, &f12, &f18, n0, n1, n2) {
+            Ok(rs) => {
+                eprintln!(
+                    "timing: factor {fi} (deg {}) conditions {:.1}s, {} rows",
+                    gj.len() - 1,
+                    f_t0.elapsed().as_secs_f64(),
+                    rs.len()
+                );
+                rows.extend(rs)
             }
-            let mut out: Vec<El> = c
-                .iter()
-                .enumerate()
-                .skip(1)
-                .map(|(i, cv)| t.mul(cv, &t.from_u64(i as u64)))
-                .collect();
-            trim(t, &mut out);
-            out
-        })
-        .collect();
-
-    for tv in &roots {
-        if t.is_zero(&crate::poly::poly_eval(t, q, tv)) {
-            continue; // Q-root: degenerate fibre, no affine collisions.
-        }
-        // Fibre G(t0,.) = [r, q, p, 0, 1] and G_Z = [q, 2p, 0, 4].
-        let s1v = rat(&trig.s1, tv);
-        let s2v = rat(&trig.s2, tv);
-        let s3v = rat(&trig.s3, tv);
-        let pv = t.neg(&t.mul(&s2v, &two));
-        let qv = t.neg(&t.mul(&s3v, &eight));
-        let rv = t.sub(&t.mul(&s2v, &s2v), &t.mul(&t.mul(&s1v, &s3v), &four));
-        let gz: Vec<El> = vec![qv.clone(), t.mul(&pv, &two), t.zero(), four.clone()];
-        let g: Vec<El> = vec![rv, qv, pv, t.zero(), t.one()];
-        let mut gm = g.clone();
-        trim(t, &mut gm);
-        let mut gzm = gz.clone();
-        trim(t, &mut gzm);
-        let d = crate::poly::poly_gcd(t, &gm, &gzm);
-        let dsf = odd_squarefree_part(t, &d);
-        let mut dsfm = dsf.clone();
-        trim(t, &mut dsfm);
-        let e = dsfm.len().saturating_sub(1);
-        if e == 0 {
-            continue; // no repeated fibre roots.
-        }
-        // F_t(t0, Z): the t-derivative of the cleared equation at t0.
-        let ft: Vec<El> = (0..5)
-            .map(|k| crate::poly::poly_eval(t, &deriv_eq[k], tv))
-            .collect();
-        let mut ftm = ft.clone();
-        trim(t, &mut ftm);
-        let dsf_sing = crate::poly::poly_gcd(t, &dsfm, &ftm);
-        let mut dsm = dsf_sing.clone();
-        trim(t, &mut dsm);
-        let es = dsm.len().saturating_sub(1);
-        if es == 0 {
-            continue; // no singular repeated roots (all ramified: automatic).
-        }
-        // Rows: reduce each ansatz monomial at (t0, .) mod Dsf_sing.
-        // Evaluate f-powers and t-powers at t0.
-        let f6v = crate::poly::poly_eval(t, &f6, tv);
-        let f12v = crate::poly::poly_eval(t, &f12, tv);
-        let f18v = crate::poly::poly_eval(t, &f18, tv);
-        let mut tv_powers: Vec<El> = Vec::with_capacity(n0 + n1 + n2);
-        let mut curp = t.one();
-        for _ in 0..n0 {
-            tv_powers.push(curp.clone());
-            curp = t.mul(&curp, tv);
-        }
-        let mut curp = t.one();
-        for _ in 0..n1 {
-            tv_powers.push(curp.clone());
-            curp = t.mul(&curp, tv);
-        }
-        let mut curp = t.one();
-        for _ in 0..n2 {
-            tv_powers.push(curp.clone());
-            curp = t.mul(&curp, tv);
-        }
-        // For each monomial, the remainder coefficients of Z^k * const mod
-        // Dsf_sing: rows [ri][col] for ri < es.
-        let mut block: Vec<Vec<El>> = vec![vec![t.zero(); ncols]; es];
-        let mut col = 0usize;
-        for k in 0..3usize {
-            let (fpow, nb) = match k {
-                0 => (&f6v, n0),
-                1 => (&f12v, n1),
-                _ => (&f18v, n2),
-            };
-            // Z^k mod Dsf_sing.
-            let mut zk = vec![t.zero(); k];
-            zk.push(t.one());
-            let zkm = crate::poly::poly_mod(t, &zk, &dsfm);
-            for i in 0..nb {
-                let c = t.mul(fpow, &tv_powers[col]);
-                for ri in 0..es {
-                    let zc = zkm.get(ri).cloned().unwrap_or_else(|| t.zero());
-                    block[ri][col] = t.mul(&c, &zc);
-                }
-                col += 1;
-            }
-        }
-        rows.extend(block);
-    }
-
-    // The true holomorphic space has F_{47^7}-rational numerators (C' is
-    // defined over F_{47^7}), so restrict the unknowns to F_{47^7}: a
-    // T-valued condition r.c = 0 with F_{47^7}-coefficients c is equivalent
-    // to the F_{47^7}-linear system sum_j c_j Tr_{T/F_{47^7}}(r_j s) = 0 for
-    // s in an F_{47^7}-basis of T (the trace pairing is nondegenerate).
-    // {1, x, x^2, x^3} is such a basis (x generates T over F_{47^7}).
-    let e47_7 = 47u64.pow(7);
-    let trace = |a: &El| -> El {
-        let mut b = a.clone();
-        let mut acc = a.clone();
-        for _ in 0..3 {
-            b = t.pow(&b, e47_7);
-            acc = t.add(&acc, &b);
-        }
-        acc
-    };
-    let mut s_basis: Vec<El> = Vec::new();
-    for k in 0..4 {
-        let mut s = vec![0u64; 28];
-        s[k] = 1;
-        s_basis.push(s);
-    }
-    let mut rows_f7: Vec<Vec<El>> = Vec::new();
-    for r in &rows {
-        for s in &s_basis {
-            let row: Vec<El> = r.iter().map(|rj| trace(&t.mul(rj, s))).collect();
-            rows_f7.push(row);
+            Err(()) => skipped.push(fi),
         }
     }
-    // Nullspace over F_{47^7} (the elimination stays in the subfield).
-    let basis = nullspace_t(t, &rows_f7, ncols);
+    if !skipped.is_empty() {
+        eprintln!(
+            "holomorphic_numerators: skipped factors over F_47^7 (zero-divisor): {skipped:?}"
+        );
+    }
+    // Nullspace over k = F_47^7 (the elimination stays in the subfield).
+    let basis = nullspace_t(t, &rows, ncols);
+    eprintln!(
+        "timing: conditions {:.1}s, {} rows, nullspace dim {}",
+        cond_t0.elapsed().as_secs_f64(),
+        rows.len(),
+        basis.len()
+    );
     // Assemble the BiPoly numerators.
     basis
         .into_iter()
@@ -570,6 +543,604 @@ fn nullspace_t(t: &Tower, rows: &[Vec<El>], ncols: usize) -> Vec<Vec<El>> {
     basis
 }
 
+// ---------------------------------------------------------------- E_j helpers
+
+/// Quotient and remainder of a / b over the tower (b with invertible leading
+/// coefficient), little-endian.
+fn poly_divmod(t: &Tower, a: &[El], b: &[El]) -> (Vec<El>, Vec<El>) {
+    let mut rem = a.to_vec();
+    let mut quotient = vec![t.zero(); a.len().saturating_sub(b.len().saturating_sub(1))];
+    let inv = t.inv(b.last().unwrap());
+    while rem.len() >= b.len() && !(rem.len() == 1 && t.is_zero(&rem[0])) {
+        let shift = rem.len() - b.len();
+        let c = t.mul(rem.last().unwrap(), &inv);
+        quotient[shift] = c.clone();
+        for j in 0..b.len() {
+            rem[shift + j] = t.sub(&rem[shift + j], &t.mul(&c, &b[j]));
+        }
+        trim(t, &mut rem);
+    }
+    trim(t, &mut quotient);
+    (quotient, rem)
+}
+
+/// a - b for univariate polynomials over the tower.
+fn poly_sub(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
+    let mut s = a.to_vec();
+    for (i, bv) in b.iter().enumerate() {
+        if i < s.len() {
+            s[i] = t.sub(&s[i], bv);
+        } else {
+            s.push(t.neg(bv));
+        }
+    }
+    trim(t, &mut s);
+    s
+}
+
+// E_j = k[y]/(g_j): an element is a polynomial mod g_j over the base field
+// (coefficients in k ⊂ T), represented little-endian as Vec<El>. Elements of
+// E_j[Z] are Vec<Vec<El>> (Z-polynomials with E_j coefficients). All helper
+// arithmetic stays in the base field.
+
+fn ej_is_zero(t: &Tower, a: &[El]) -> bool {
+    let mut am = a.to_vec();
+    trim(t, &mut am);
+    am.len() == 1 && t.is_zero(&am[0])
+}
+
+fn ej_mul(t: &Tower, g: &[El], a: &[El], b: &[El]) -> Vec<El> {
+    crate::poly::poly_mod(t, &crate::poly::poly_mul(t, a, b), g)
+}
+
+fn ej_add(t: &Tower, g: &[El], a: &[El], b: &[El]) -> Vec<El> {
+    let mut s = a.to_vec();
+    for (i, bv) in b.iter().enumerate() {
+        if i < s.len() {
+            s[i] = t.add(&s[i], bv);
+        } else {
+            s.push(bv.clone());
+        }
+    }
+    trim(t, &mut s);
+    crate::poly::poly_mod(t, &s, g)
+}
+
+fn ej_sub(t: &Tower, g: &[El], a: &[El], b: &[El]) -> Vec<El> {
+    let mut s = a.to_vec();
+    for (i, bv) in b.iter().enumerate() {
+        if i < s.len() {
+            s[i] = t.sub(&s[i], bv);
+        } else {
+            s.push(t.neg(bv));
+        }
+    }
+    trim(t, &mut s);
+    crate::poly::poly_mod(t, &s, g)
+}
+
+/// Inverse of a mod g in k[y]/(g) via extended Euclid. None when a is a zero
+/// divisor (gcd(a, g) nonconstant).
+fn ej_inv(t: &Tower, g: &[El], a: &[El]) -> Option<Vec<El>> {
+    let mut old_r = a.to_vec();
+    trim(t, &mut old_r);
+    let mut r = g.to_vec();
+    trim(t, &mut r);
+    let mut old_u = vec![t.one()];
+    let mut u = vec![t.zero()];
+    while !(r.len() == 1 && t.is_zero(&r[0])) {
+        let (q, rest) = poly_divmod(t, &old_r, &r);
+        old_r = r;
+        r = rest;
+        let qu = crate::poly::poly_mod(t, &crate::poly::poly_mul(t, &q, &u), g);
+        let mut un = vec![t.zero(); old_u.len().max(qu.len())];
+        for i in 0..old_u.len() {
+            un[i] = old_u[i].clone();
+        }
+        for i in 0..qu.len() {
+            un[i] = t.sub(&un[i], &qu[i]);
+        }
+        trim(t, &mut un);
+        old_u = u;
+        u = un;
+    }
+    if old_r.len() != 1 || t.is_zero(&old_r[0]) {
+        return None;
+    }
+    // u*a ≡ old_r (mod g): inverse = u / old_r[0] (scalar multiplication).
+    let c = t.inv(&old_r[0]);
+    Some(u.iter().map(|ui| t.mul(ui, &c)).collect())
+}
+
+/// Division in Z over E_j: a, b are lists of Z-coefficients (each an E_j
+/// element). None on zero-divisor inversion failure.
+fn divmod_ej(
+    t: &Tower,
+    g: &[El],
+    a: &[Vec<El>],
+    b: &[Vec<El>],
+) -> Option<(Vec<Vec<El>>, Vec<Vec<El>>)> {
+    let mut rem: Vec<Vec<El>> = a.to_vec();
+    let mut quotient: Vec<Vec<El>> =
+        vec![vec![t.zero()]; a.len().saturating_sub(b.len().saturating_sub(1))];
+    loop {
+        while rem.len() > 1 && ej_is_zero(t, &rem[rem.len() - 1]) {
+            rem.pop();
+        }
+        if rem.len() < b.len() {
+            break;
+        }
+        let bl = b.last().unwrap().clone();
+        let inv_bl = ej_inv(t, g, &bl)?;
+        let shift = rem.len() - b.len();
+        let c = ej_mul(t, g, rem.last().unwrap(), &inv_bl);
+        quotient[shift] = c.clone();
+        for j in 0..b.len() {
+            let prod = ej_mul(t, g, &c, &b[j]);
+            rem[shift + j] = ej_sub(t, g, &rem[shift + j], &prod);
+        }
+    }
+    Some((quotient, rem))
+}
+
+/// gcd of two Z-polynomials over E_j (Euclidean). None on inversion failure.
+fn gcd_ej(t: &Tower, g: &[El], a: &[Vec<El>], b: &[Vec<El>]) -> Option<Vec<Vec<El>>> {
+    let mut x = a.to_vec();
+    let mut y = b.to_vec();
+    while y.len() > 1 && ej_is_zero(t, &y[y.len() - 1]) {
+        y.pop();
+    }
+    while !(y.is_empty() || (y.len() == 1 && ej_is_zero(t, &y[0]))) {
+        let (_q, rest) = divmod_ej(t, g, &x, &y)?;
+        x = y;
+        y = rest;
+        while y.len() > 1 && ej_is_zero(t, &y[y.len() - 1]) {
+            y.pop();
+        }
+    }
+    Some(x)
+}
+
+/// Odd squarefree part of h in Z over E_j: h / gcd(h, h'). None on failure.
+fn odd_squarefree_ej(t: &Tower, g: &[El], h: &[Vec<El>]) -> Option<Vec<Vec<El>>> {
+    let mut hp: Vec<Vec<El>> = h
+        .iter()
+        .enumerate()
+        .skip(1)
+        .map(|(i, c)| ej_mul(t, g, c, &vec![t.from_u64(i as u64)]))
+        .collect();
+    while hp.len() > 1 && ej_is_zero(t, &hp[hp.len() - 1]) {
+        hp.pop();
+    }
+    let g2 = gcd_ej(t, g, h, &hp)?;
+    let (quot, rest) = divmod_ej(t, g, h, &g2)?;
+    let mut rm = rest.clone();
+    while rm.len() > 1 && ej_is_zero(t, &rm[rm.len() - 1]) {
+        rm.pop();
+    }
+    if !(rm.len() <= 1 && (rm.is_empty() || ej_is_zero(t, &rm[0]))) {
+        return None;
+    }
+    Some(quot)
+}
+
+/// (n/d)' as a rational function.
+fn rat_deriv(t: &Tower, rp: &RationalPoly) -> RationalPoly {
+    let deriv_of = |c: &Vec<El>| -> Vec<El> {
+        if c.len() <= 1 {
+            return vec![t.zero()];
+        }
+        let mut out: Vec<El> = c
+            .iter()
+            .enumerate()
+            .skip(1)
+            .map(|(i, cv)| t.mul(cv, &t.from_u64(i as u64)))
+            .collect();
+        trim(t, &mut out);
+        out
+    };
+    let nd = deriv_of(&rp.num);
+    let dd = deriv_of(&rp.den);
+    let a = crate::poly::poly_mul(t, &nd, &rp.den);
+    let b = crate::poly::poly_mul(t, &rp.num, &dd);
+    let num = poly_sub(t, &a, &b);
+    let den = crate::poly::poly_mul(t, &rp.den, &rp.den);
+    RationalPoly { num, den }
+}
+
+/// Evaluate a rational function at tv ∈ E_j (None on inversion failure).
+fn rat_eval_ej(t: &Tower, g: &[El], rp: &RationalPoly, tv: &[El]) -> Option<Vec<El>> {
+    let horner = |p: &[El]| -> Vec<El> {
+        let mut acc: Vec<El> = vec![t.zero()];
+        for c in p.iter().rev() {
+            acc = ej_add(t, g, &ej_mul(t, g, &acc, tv), &vec![c.clone()]);
+        }
+        acc
+    };
+    let num_v = horner(&rp.num);
+    let den_v = horner(&rp.den);
+    let inv = ej_inv(t, g, &den_v)?;
+    Some(ej_mul(t, g, &num_v, &inv))
+}
+
+/// Evaluate a polynomial over the base field at tv ∈ E_j.
+fn poly_eval_ej(t: &Tower, g: &[El], p: &[El], tv: &[El]) -> Vec<El> {
+    let mut acc: Vec<El> = vec![t.zero()];
+    for c in p.iter().rev() {
+        acc = ej_add(t, g, &ej_mul(t, g, &acc, tv), &vec![c.clone()]);
+    }
+    acc
+}
+
+/// The holomorphy conditions at the singular collision points over one
+/// distinct-degree factor g_j of M. With t0 = the class of y in E_j =
+/// k[y]/(g_j), the conditions are Dsf_sing(t0,.) | P(t0,.) for the
+/// odd-squarefree part Dsf_sing of gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over
+/// E_j[Z], expanded over the k-basis {1, y, ..., y^{deg gj - 1}}. Rows are
+/// k-linear in the 69 ansatz coefficients. Err(()) on zero-divisor failure.
+#[allow(clippy::too_many_arguments)]
+fn factor_conditions(
+    t: &Tower,
+    gj: &[El],
+    equation: &[Vec<El>; 5],
+    trig: &TrigonalModel,
+    f6: &[El],
+    f12: &[El],
+    f18: &[El],
+    n0: usize,
+    n1: usize,
+    n2: usize,
+) -> Result<Vec<Vec<El>>, ()> {
+    let _ = equation;
+    let ncols = n0 + n1 + n2;
+    let two = t.from_u64(2);
+    let four = t.from_u64(4);
+    let eight = t.from_u64(8);
+    let two_c = vec![two.clone()];
+    let four_c = vec![four.clone()];
+    let neg_two_c = vec![t.neg(&two)];
+    let neg_eight_c = vec![t.neg(&eight)];
+
+    // t0 = the class of y in E_j.
+    let tv = crate::poly::poly_mod(t, &[t.zero(), t.one()], gj);
+
+    // p = -2 S2, q = -8 S3, r = S2^2 - 4 S1 S3 and t-derivatives at t0.
+    let s1d = rat_deriv(t, &trig.s1);
+    let s2d = rat_deriv(t, &trig.s2);
+    let s3d = rat_deriv(t, &trig.s3);
+    let s1v = rat_eval_ej(t, gj, &trig.s1, &tv).ok_or(())?;
+    let s2v = rat_eval_ej(t, gj, &trig.s2, &tv).ok_or(())?;
+    let s3v = rat_eval_ej(t, gj, &trig.s3, &tv).ok_or(())?;
+    let s1dv = rat_eval_ej(t, gj, &s1d, &tv).ok_or(())?;
+    let s2dv = rat_eval_ej(t, gj, &s2d, &tv).ok_or(())?;
+    let s3dv = rat_eval_ej(t, gj, &s3d, &tv).ok_or(())?;
+    let pv = ej_mul(t, gj, &s2v, &neg_two_c);
+    let qv = ej_mul(t, gj, &s3v, &neg_eight_c);
+    let rv = ej_sub(
+        t, gj,
+        &ej_mul(t, gj, &s2v, &s2v),
+        &ej_mul(t, gj, &ej_mul(t, gj, &s1v, &s3v), &four_c),
+    );
+    let pdv = ej_mul(t, gj, &s2dv, &neg_two_c);
+    let qdv = ej_mul(t, gj, &s3dv, &neg_eight_c);
+    let rdv = ej_sub(
+        t, gj,
+        &ej_mul(t, gj, &ej_mul(t, gj, &s2v, &s2dv), &two_c),
+        &ej_mul(
+            t, gj,
+            &ej_add(
+                t, gj,
+                &ej_mul(t, gj, &s1dv, &s3v),
+                &ej_mul(t, gj, &s1v, &s3dv),
+            ),
+            &four_c,
+        ),
+    );
+
+    // G(t0,.), G_Z(t0,.), G_t(t0,.) as Z-polynomials over E_j.
+    let gf: Vec<Vec<El>> = vec![
+        rv,
+        qv.clone(),
+        pv.clone(),
+        vec![t.zero()],
+        vec![t.one()],
+    ];
+    let gzp: Vec<Vec<El>> = vec![
+        qv,
+        ej_mul(t, gj, &pv, &two_c),
+        vec![t.zero()],
+        vec![four],
+    ];
+    let gtp: Vec<Vec<El>> = vec![rdv, qdv, pdv, vec![t.zero()]];
+    let h1 = gcd_ej(t, gj, &gf, &gzp).ok_or(())?;
+    let h = gcd_ej(t, gj, &h1, &gtp).ok_or(())?;
+    let h_odd = odd_squarefree_ej(t, gj, &h).ok_or(())?;
+    let e = h_odd.len().saturating_sub(1);
+    if e == 0 {
+        return Ok(Vec::new()); // no singular repeated roots over this factor.
+    }
+
+    // Z^k mod h_odd over E_j[Z] for k = 0, 1, 2.
+    let mut zpow: Vec<Vec<Vec<El>>> = Vec::new();
+    for k in 0..3usize {
+        let mut r: Vec<Vec<El>> = vec![vec![t.zero()]; k];
+        r.push(vec![t.one()]);
+        while r.len() - 1 >= e {
+            let shift = r.len() - 1 - e;
+            let lead = r.last().unwrap().clone();
+            let inv_hl = ej_inv(t, gj, h_odd.last().unwrap()).ok_or(())?;
+            let c = ej_mul(t, gj, &lead, &inv_hl);
+            for j in 0..=e {
+                let idx = shift + j;
+                if idx < r.len() {
+                    let contrib = ej_mul(t, gj, &c, &h_odd[j]);
+                    r[idx] = ej_sub(t, gj, &r[idx], &contrib);
+                }
+            }
+            while r.len() > 1 && ej_is_zero(t, &r[r.len() - 1]) {
+                r.pop();
+            }
+        }
+        zpow.push(r);
+    }
+
+    // Per monomial: the remainder of the monomial at (t0, .) mod h_odd.
+    let mut monomial_remainders: Vec<Vec<Vec<El>>> = Vec::with_capacity(ncols);
+    for k in 0..3usize {
+        let (fpow, nb) = match k {
+            0 => (f6, n0),
+            1 => (f12, n1),
+            _ => (f18, n2),
+        };
+        let mut tv_i: Vec<El> = vec![t.one()];
+        for _i in 0..nb {
+            let fv = poly_eval_ej(t, gj, fpow, &tv);
+            let c = ej_mul(t, gj, &fv, &tv_i);
+            // remainder of c*Z^k mod h_odd = c * (Z^k mod h_odd).
+            let rem_k: Vec<Vec<El>> = zpow[k]
+                .iter()
+                .map(|zk| ej_mul(t, gj, &c, zk))
+                .collect();
+            monomial_remainders.push(rem_k);
+            tv_i = ej_mul(t, gj, &tv_i, &tv);
+        }
+    }
+
+    // Rows: one per (remainder coefficient j, y-basis power l).
+    let deg_gj = gj.len() - 1;
+    let mut rows: Vec<Vec<El>> = Vec::new();
+    for j in 0..e {
+        for l in 0..deg_gj {
+            let mut row = Vec::with_capacity(ncols);
+            for m in 0..ncols {
+                let cj = monomial_remainders[m]
+                    .get(j)
+                    .cloned()
+                    .unwrap_or_else(|| vec![t.zero()]);
+                row.push(cj.get(l).cloned().unwrap_or_else(|| t.zero()));
+            }
+            rows.push(row);
+        }
+    }
+    Ok(rows)
+}
+// ---------------------------------------------------------------- elimination
+
+/// Rational function of t: num/den (den nonzero), little-endian.
+struct Rat {
+    num: Vec<El>,
+    den: Vec<El>,
+}
+
+fn poly_add(t: &Tower, a: &[El], b: &[El]) -> Vec<El> {
+    let mut s = a.to_vec();
+    for (i, bv) in b.iter().enumerate() {
+        if i < s.len() {
+            s[i] = t.add(&s[i], bv);
+        } else {
+            s.push(bv.clone());
+        }
+    }
+    trim(t, &mut s);
+    s
+}
+
+fn rat_scale_c(t: &Tower, a: &Rat, c: &El) -> Rat {
+    let mut num = a.num.clone();
+    for x in num.iter_mut() {
+        *x = t.mul(x, c);
+    }
+    trim(t, &mut num);
+    Rat {
+        num,
+        den: a.den.clone(),
+    }
+}
+
+fn rat_neg(t: &Tower, a: &Rat) -> Rat {
+    rat_scale_c(t, a, &t.neg(&t.one()))
+}
+
+fn rat_mul(t: &Tower, a: &Rat, b: &Rat) -> Rat {
+    let mut num = crate::poly::poly_mul(t, &a.num, &b.num);
+    let mut den = crate::poly::poly_mul(t, &a.den, &b.den);
+    trim(t, &mut num);
+    trim(t, &mut den);
+    Rat { num, den }
+}
+
+fn rat_add(t: &Tower, a: &Rat, b: &Rat) -> Rat {
+    let an = crate::poly::poly_mul(t, &a.num, &b.den);
+    let bn = crate::poly::poly_mul(t, &b.num, &a.den);
+    let mut den = crate::poly::poly_mul(t, &a.den, &b.den);
+    let num = poly_add(t, &an, &bn);
+    trim(t, &mut den);
+    Rat { num, den }
+}
+
+fn rat_is_zero(t: &Tower, a: &Rat) -> bool {
+    let mut nm = a.num.clone();
+    trim(t, &mut nm);
+    nm.len() == 1 && t.is_zero(&nm[0])
+}
+
+/// Reduce a Z-polynomial over k(t) modulo the monic-in-Z true quartic
+/// G = Z^4 + p Z^2 + q Z + r (Z^4 = -p Z^2 - q Z - r); returns the remainder
+/// (Z-degree <= 3) with rational-function coefficients.
+fn reduce_mod_true_quartic(t: &Tower, w: &[Vec<El>], p: &Rat, q: &Rat, r: &Rat) -> Vec<Rat> {
+    let mut zc: Vec<Rat> = w
+        .iter()
+        .map(|c| Rat {
+            num: c.clone(),
+            den: vec![t.one()],
+        })
+        .collect();
+    while zc.len() > 1 && rat_is_zero(t, zc.last().unwrap()) {
+        zc.pop();
+    }
+    while zc.len() >= 5 {
+        let d = zc.len() - 1; // degree of the popped leading term
+        let lead = zc.pop().unwrap();
+        let lq = rat_mul(t, &lead, q);
+        let lp = rat_mul(t, &lead, p);
+        let lr = rat_mul(t, &lead, r);
+        zc[d - 1] = rat_add(t, &zc[d - 1], &rat_neg(t, &lq));
+        zc[d - 2] = rat_add(t, &zc[d - 2], &rat_neg(t, &lp));
+        zc[d - 4] = rat_add(t, &zc[d - 4], &rat_neg(t, &lr));
+        while zc.len() > 1 && rat_is_zero(t, zc.last().unwrap()) {
+            zc.pop();
+        }
+    }
+    zc
+}
+
+/// Elimination of (t,Z) to the image plane quartic: given the basis
+/// numerators P_0, P_1, P_2 of the holomorphic space, find the quartic
+/// G'(X0,X1,X2) with G'(P_0,P_1,P_2) ≡ 0 mod G over k(t)[Z] — the image of
+/// the canonical map [P_0:P_1:P_2]. Returns a basis of the kernel of the
+/// 15-coefficient linear map (expected dim 1: the quartic G' itself).
+pub fn eliminate_image_quartic(
+    t: &Tower,
+    p: &[BiPoly; 3],
+    trig: &TrigonalModel,
+) -> Vec<[El; 15]> {
+    // G = Z^4 + p Z^2 + q Z + r: p = -2 S2, q = -8 S3, r = S2^2 - 4 S1 S3.
+    let two = t.from_u64(2);
+    let four = t.from_u64(4);
+    let eight = t.from_u64(8);
+    let neg_two = t.neg(&two);
+    let neg_eight = t.neg(&eight);
+    let scale = |poly: &Vec<El>, c: &El| -> Vec<El> {
+        let mut v = poly.clone();
+        for x in v.iter_mut() {
+            *x = t.mul(x, c);
+        }
+        trim(t, &mut v);
+        v
+    };
+    let p_rat = Rat {
+        num: scale(&trig.s2.num, &neg_two),
+        den: trig.s2.den.clone(),
+    };
+    let q_rat = Rat {
+        num: scale(&trig.s3.num, &neg_eight),
+        den: trig.s3.den.clone(),
+    };
+    let s2sq = Rat {
+        num: crate::poly::poly_mul(t, &trig.s2.num, &trig.s2.num),
+        den: crate::poly::poly_mul(t, &trig.s2.den, &trig.s2.den),
+    };
+    let s1s3 = Rat {
+        num: crate::poly::poly_mul(t, &trig.s1.num, &trig.s3.num),
+        den: crate::poly::poly_mul(t, &trig.s1.den, &trig.s3.den),
+    };
+    let r_rat = rat_add(t, &s2sq, &rat_neg(t, &rat_scale_c(t, &s1s3, &four)));
+
+    // The 15 quartic monomials X0^a X1^b X2^c, a+b+c=4.
+    let monos: Vec<(usize, usize, usize)> = (0..=4)
+        .flat_map(|a| (0..=4 - a).map(move |b| (a, b, 4 - a - b)))
+        .collect();
+    assert_eq!(monos.len(), 15);
+
+    // For each monomial: Q_m = P_0^a P_1^b P_2^c, reduced mod G.
+    let mut remainders: Vec<Vec<Rat>> = Vec::with_capacity(15);
+    for &(a, b, c) in &monos {
+        let mut q: BiPoly = BTreeMap::new();
+        q.insert((0, 0), t.one());
+        for _ in 0..a {
+            q = bipoly_mul(t, &q, &p[0]);
+        }
+        for _ in 0..b {
+            q = bipoly_mul(t, &q, &p[1]);
+        }
+        for _ in 0..c {
+            q = bipoly_mul(t, &q, &p[2]);
+        }
+        // As a Z-polynomial (Z-coefficients = polynomials in t).
+        let max_z = q.keys().map(|k| k.1).max().unwrap_or(0);
+        let max_t = q.keys().map(|k| k.0).max().unwrap_or(0);
+        let mut zpoly: Vec<Vec<El>> = Vec::new();
+        for j in 0..=max_z {
+            let mut v = vec![t.zero(); max_t + 1];
+            for (&(i, jj), cv) in &q {
+                if jj == j {
+                    v[i] = t.add(&v[i], cv);
+                }
+            }
+            trim(t, &mut v);
+            zpoly.push(v);
+        }
+        let rem = reduce_mod_true_quartic(t, &zpoly, &p_rat, &q_rat, &r_rat);
+        remainders.push(rem);
+    }
+
+    // Rows: for each Z-degree j < 4 and t-power l, the cleared equation
+    // sum_m a_m * num_m * (D_j / den_m) has zero t^l coefficient.
+    let mut rows: Vec<Vec<El>> = Vec::new();
+    for j in 0..4 {
+        let mut dden: Vec<El> = vec![t.one()];
+        for m in 0..15 {
+            let d = remainders[m]
+                .get(j)
+                .map(|r| r.den.clone())
+                .unwrap_or_else(|| vec![t.one()]);
+            dden = crate::poly::poly_mul(t, &dden, &d);
+        }
+        let mut terms: Vec<Vec<El>> = Vec::with_capacity(15);
+        for m in 0..15 {
+            let (num_v, den_v) = match remainders[m].get(j) {
+                Some(r) => (r.num.clone(), r.den.clone()),
+                None => (vec![t.zero()], vec![t.one()]),
+            };
+            let dfrac = div_poly_exact(t, &dden, &den_v);
+            let term = crate::poly::poly_mul(t, &num_v, &dfrac);
+            terms.push(term);
+        }
+        let maxdeg = terms
+            .iter()
+            .map(|v| v.len().saturating_sub(1))
+            .max()
+            .unwrap_or(0);
+        for l in 0..=maxdeg {
+            let row: Vec<El> = terms
+                .iter()
+                .map(|v| v.get(l).cloned().unwrap_or_else(|| t.zero()))
+                .collect();
+            rows.push(row);
+        }
+    }
+    let basis = nullspace_t(t, &rows, 15);
+    basis
+        .iter()
+        .map(|x| {
+            let mut arr: [El; 15] = std::array::from_fn(|_| t.zero());
+            for i in 0..15 {
+                arr[i] = x[i].clone();
+            }
+            arr
+        })
+        .collect()
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -865,6 +1436,168 @@ mod tests {
         println!("tower_split_roots_selftest: PASS");
     }
 
+    /// Full Route-B pipeline for one candidate (T-167): numerators with the
+    /// dim-3 checkpoint, elimination to the image plane quartic, the
+    /// Frobenius-proportionality check (h = identity when G'^47 ∝ G'), the
+    /// Hilbert-90 descent (n = 7 first, else 28), and the frozen-count
+    /// comparison [41, 2267, 103469] / #Jac = 90523. Prints every stage and
+    /// returns a one-line verdict.
+    fn run_count_pipeline(
+        t: &Tower,
+        ctx: &crate::pairing_dictionary::Ctx,
+        index: usize,
+    ) -> String {
+        use crate::count::{count_quartic_fibre, QuarticTerms};
+        use crate::ff::{PrimeField, SmallExt};
+        use crate::instance::{EXPECTED_COUNTS, EXPECTED_J_ORDER};
+        use crate::model::{descend_pub, frob_proportional, Poly, Mat3};
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        use crate::zeta::zeta_from_counts;
+
+        let pairing = pairings6()[index];
+        println!("candidate {index}: {pairing:?}");
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // Stage 1: holomorphic numerators (dim-3 checkpoint).
+        let numerators = holomorphic_numerators(t, &trig.equation, &trig);
+        println!("  stage 1: numerator dim = {}", numerators.len());
+        if numerators.len() != 3 {
+            return format!("candidate {index}: STOP numerator dim {}", numerators.len());
+        }
+        let p: [BiPoly; 3] = [
+            numerators[0].clone(),
+            numerators[1].clone(),
+            numerators[2].clone(),
+        ];
+
+        // Stage 2: elimination to the image plane quartic.
+        let kernel = eliminate_image_quartic(t, &p, &trig);
+        println!("  stage 2: elimination kernel dim = {}", kernel.len());
+        if kernel.is_empty() {
+            return format!("candidate {index}: STOP empty elimination kernel");
+        }
+        let monos: Vec<(usize, usize, usize)> = (0..=4)
+            .flat_map(|a| (0..=4 - a).map(move |b| (a, b, 4 - a - b)))
+            .collect();
+        let mut g_poly: Poly = Poly::new();
+        for (m, coef) in kernel[0].iter().enumerate() {
+            if !t.is_zero(coef) {
+                g_poly.insert(monos[m], coef.clone());
+            }
+        }
+        let max_deg = g_poly.keys().map(|e| e.0 + e.1 + e.2).max().unwrap_or(0);
+        println!("  stage 2: image quartic degree = {max_deg}");
+        if max_deg != 4 {
+            return format!("candidate {index}: STOP image degree {max_deg}");
+        }
+
+        // Stage 3: Frobenius proportionality with h = identity.
+        let h_ident: Mat3 = std::array::from_fn(|i| {
+            std::array::from_fn(|j| {
+                if i == j {
+                    t.one()
+                } else {
+                    t.zero()
+                }
+            })
+        });
+        match frob_proportional(t, &g_poly, &h_ident) {
+            Some(ratio) if !t.is_zero(&ratio) => {
+                println!("  stage 3: G'^47 proportional to G' (h = identity works)");
+            }
+            _ => {
+                return format!(
+                    "candidate {index}: STOP G'^47 not proportional to G' with h = identity"
+                );
+            }
+        }
+
+        // Stage 4: Hilbert-90 descent (n = 7 first, else 28).
+        let mut descended: Option<std::collections::BTreeMap<(usize, usize, usize), u64>> = None;
+        for n in [7usize, 28] {
+            match descend_pub(t, &g_poly, &h_ident, n) {
+                Some((g0, _pm)) => {
+                    println!("  stage 4: descent succeeded with n = {n}");
+                    descended = Some(g0);
+                    break;
+                }
+                None => println!("  stage 4: descent failed with n = {n}"),
+            }
+        }
+        let Some(g0) = descended else {
+            return format!("candidate {index}: STOP descent failed");
+        };
+
+        // Stage 5: counts over F_47^k and the Jacobian order.
+        let terms: QuarticTerms = g0
+            .iter()
+            .map(|(e, c)| ((e.0 as u64, e.1 as u64, e.2 as u64), *c))
+            .collect();
+        let pf = PrimeField::new(47);
+        let mut counts = [0u64; 3];
+        for k in 1..=3 {
+            let fld = SmallExt::new(&pf, k);
+            counts[k - 1] = count_quartic_fibre(&fld, &terms);
+        }
+        let z = zeta_from_counts(
+            47,
+            [counts[0] as i128, counts[1] as i128, counts[2] as i128],
+        );
+        let match_counts = counts == EXPECTED_COUNTS;
+        let match_j = z.order == EXPECTED_J_ORDER;
+        println!(
+            "  stage 5: counts = {counts:?}, frozen = {EXPECTED_COUNTS:?}; #Jac = {}, frozen {EXPECTED_J_ORDER}",
+            z.order
+        );
+        if match_counts && match_j {
+            format!("candidate {index}: MATCH counts and #Jac — pi* candidate")
+        } else {
+            format!(
+                "candidate {index}: no match (counts {} , #Jac {})",
+                match_counts, match_j
+            )
+        }
+    }
+
+    /// Single-candidate pipeline (stage-by-stage output). The candidate index
+    /// comes from the CPRIME_INDEX env var (default 5), so six candidates can
+    /// run as parallel processes.
+    #[test]
+    #[ignore]
+    fn cprime_count_pipeline_recon() {
+        use crate::pairing_dictionary::build_context_with;
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let index: usize = std::env::var("CPRIME_INDEX")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5);
+        let verdict = run_count_pipeline(&ctx.t, &ctx, index);
+        println!("{verdict}");
+    }
+
+    /// The six corrected-alpha candidates {5,7,9,11,12,13}: name pi* by the
+    /// frozen-count discriminator.
+    #[test]
+    #[ignore]
+    fn cprime_count_all_six_recon() {
+        use crate::pairing_dictionary::build_context_with;
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let mut verdicts = Vec::new();
+        for &index in &[5usize, 7, 9, 11, 12, 13] {
+            let v = run_count_pipeline(&ctx.t, &ctx, index);
+            println!("{v}");
+            verdicts.push(v);
+        }
+        println!("=== six-candidate verdicts ===");
+        for v in &verdicts {
+            println!("{v}");
+        }
+    }
+
     /// Numerators recon (T-167): the dimension of the holomorphic-numerator
     /// space imposed at the tower-root singular collisions for candidate 5,
     /// plus the F_47^7-rationality profile of the returned basis.
@@ -905,6 +1638,145 @@ mod tests {
             }
             println!("  P[{i}] coefficients in F_47^7: {f7_rational}");
         }
+    }
+
+    /// Singular-locus recon (T-167): M(t) = gcd(N, Res_Z(G, G_t)) carries the
+    /// t-coordinates of the singular affine collision points (G = G_Z = G_t =
+    /// 0). Report deg M, its distinct-degree factor profile over k = F_47^7
+    /// (the degrees of its irreducible factors), and whether any M-root is a
+    /// Q-root (degenerate fibre, skipped later).
+    #[test]
+    #[ignore]
+    fn cprime_singular_locus_recon() {
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+            trigonal_true_discriminant,
+        };
+        use crate::routeb::upoly_resultant;
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let index = 5usize;
+        let pairing = pairings6()[index];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // F = D'*G with D' = equation[4]. G_t = (F_t D' - F D'_t)/D'^2, so
+        // Res_Z(G, G_t) is proportional to Res_Z(F D', F_t D' - F D'_t).
+        let dprime = &trig.equation[4];
+        let deriv: Vec<Vec<El>> = trig
+            .equation
+            .iter()
+            .map(|c| {
+                if c.len() <= 1 {
+                    return vec![t.zero()];
+                }
+                let mut out: Vec<El> = c
+                    .iter()
+                    .enumerate()
+                    .skip(1)
+                    .map(|(i, cv)| t.mul(cv, &t.from_u64(i as u64)))
+                    .collect();
+                crate::poly::trim(t, &mut out);
+                out
+            })
+            .collect();
+        let dprime_t: Vec<El> = {
+            let c = dprime;
+            if c.len() <= 1 {
+                vec![t.zero()]
+            } else {
+                let mut out: Vec<El> = c
+                    .iter()
+                    .enumerate()
+                    .skip(1)
+                    .map(|(i, cv)| t.mul(cv, &t.from_u64(i as u64)))
+                    .collect();
+                crate::poly::trim(t, &mut out);
+                out
+            }
+        };
+        // FD' and HD' = F_t D' - F D'_t, componentwise (Z-coefficients are
+        // polynomials in t).
+        let fd: Vec<Vec<El>> = trig
+            .equation
+            .iter()
+            .map(|c| crate::poly::poly_mul(t, c, dprime))
+            .collect();
+        let hd: Vec<Vec<El>> = (0..5)
+            .map(|k| {
+                let a = crate::poly::poly_mul(t, &deriv[k], dprime);
+                let b = crate::poly::poly_mul(t, &trig.equation[k], &dprime_t);
+                let mut s = a;
+                for (i, bv) in b.iter().enumerate() {
+                    if i < s.len() {
+                        s[i] = t.sub(&s[i], bv);
+                    } else {
+                        s.push(t.neg(bv));
+                    }
+                }
+                crate::poly::trim(t, &mut s);
+                s
+            })
+            .collect();
+        let res_num = upoly_resultant(t, &fd, &hd);
+        println!("deg Res_Z(F D', F_t D' - F D'_t) = {}", res_num.len() - 1);
+
+        let td = trigonal_true_discriminant(t, &trig);
+        let n = &td.num;
+        let m = crate::poly::poly_gcd(t, n, &res_num);
+        let mut mm = m.clone();
+        crate::poly::trim(t, &mut mm);
+        println!("deg M = gcd(N, Res) = {}", mm.len() - 1);
+
+        // Q-roots in M?
+        let q = &trig.s2.den;
+        let gq = crate::poly::poly_gcd(t, &mm, q);
+        let mut gqm = gq.clone();
+        crate::poly::trim(t, &mut gqm);
+        println!("deg gcd(M, Q) = {}", gqm.len() - 1);
+
+        // Distinct-degree factor profile over k = F_47^7: the roots of M in
+        // F_{47^{7j}} are the roots of gcd(M, Z^{(47^7)^j} - Z). Iterate j,
+        // removing found factors.
+        let e47_7 = 47u64.pow(7);
+        let mut remaining = mm.clone();
+        let mut profile: Vec<usize> = Vec::new();
+        let mut j = 1usize;
+        while {
+            let mut r = remaining.clone();
+            crate::poly::trim(t, &mut r);
+            r.len() > 1
+        } && j <= 64 {
+            // Z^{(47^7)^j} mod remaining, by j nested 47^7-power steps.
+            let mut zpow = vec![t.zero(), t.one()];
+            for _ in 0..j {
+                zpow = powmod_poly_local(t, &zpow, e47_7, &remaining);
+            }
+            let mut zm = zpow;
+            zm[1] = t.sub(&zm[1], &t.one());
+            crate::poly::trim(t, &mut zm);
+            let g = crate::poly::poly_gcd(t, &remaining, &zm);
+            let mut gm = g.clone();
+            crate::poly::trim(t, &mut gm);
+            let gd = gm.len().saturating_sub(1);
+            if gd > 0 {
+                profile.push(gd);
+                // remaining /= g (exact).
+                let cof = div_poly_exact(t, &remaining, &gm);
+                remaining = cof;
+            } else {
+                // no factor of degree j: still must advance; the remaining
+                // part has all degrees > j.
+                println!("  j = {j}: no factor of degree {j}");
+            }
+            j += 1;
+        }
+        println!("distinct-degree profile over F_47^7 (degrees found, in j order): {profile:?}");
+        let mut r = remaining.clone();
+        crate::poly::trim(t, &mut r);
+        println!("remaining after profile: deg {}", r.len().saturating_sub(1));
     }
 
     fn derivative_local(t: &Tower, a: &[El]) -> Vec<El> {

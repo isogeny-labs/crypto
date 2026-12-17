@@ -674,6 +674,25 @@ fn descend(
     Some((out, pm))
 }
 
+/// Public descent entry point for Route B: Hilbert-90 descent of the plane
+/// quartic f along h in the tower (same contract as the private `descend`).
+pub fn descend_pub(
+    t: &Tower,
+    f: &Poly,
+    h: &Mat3,
+    n: usize,
+) -> Option<(BTreeMap<(usize, usize, usize), u64>, Mat3)> {
+    descend(t, f, h, n)
+}
+
+/// The descent-datum check used by build_x: is f proportional to f^47
+/// composed with h (the relation f ∝ f^47(h.))? Returns the ratio when so.
+pub fn frob_proportional(t: &Tower, f: &Poly, h: &Mat3) -> Option<El> {
+    let f_p = frob_poly(f, t);
+    let composed = subst(&f_p, h, t);
+    proportional(&f, &composed, t)
+}
+
 // ---------------------------------------------------------------- the full chain
 
 /// What build_x produces: the descended quartic over F_p plus diagnostics.
