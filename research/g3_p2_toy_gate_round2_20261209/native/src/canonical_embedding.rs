@@ -799,6 +799,33 @@ fn factor_conditions(
     n1: usize,
     n2: usize,
 ) -> Result<Vec<Vec<El>>, ()> {
+    match factor_conditions_inner(t, gj, equation, trig, f6, f12, f18, n0, n1, n2) {
+        Ok(rows) => Ok(rows),
+        Err(site) => {
+            if std::env::var_os("EJ_DIAG").is_some() {
+                eprintln!(
+                    "factor_conditions: factor deg {} failed at {site}",
+                    gj.len() - 1
+                );
+            }
+            Err(())
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn factor_conditions_inner(
+    t: &Tower,
+    gj: &[El],
+    equation: &[Vec<El>; 5],
+    trig: &TrigonalModel,
+    f6: &[El],
+    f12: &[El],
+    f18: &[El],
+    n0: usize,
+    n1: usize,
+    n2: usize,
+) -> Result<Vec<Vec<El>>, &'static str> {
     let _ = equation;
     let ncols = n0 + n1 + n2;
     let two = t.from_u64(2);
@@ -816,12 +843,12 @@ fn factor_conditions(
     let s1d = rat_deriv(t, &trig.s1);
     let s2d = rat_deriv(t, &trig.s2);
     let s3d = rat_deriv(t, &trig.s3);
-    let s1v = rat_eval_ej(t, gj, &trig.s1, &tv).ok_or(())?;
-    let s2v = rat_eval_ej(t, gj, &trig.s2, &tv).ok_or(())?;
-    let s3v = rat_eval_ej(t, gj, &trig.s3, &tv).ok_or(())?;
-    let s1dv = rat_eval_ej(t, gj, &s1d, &tv).ok_or(())?;
-    let s2dv = rat_eval_ej(t, gj, &s2d, &tv).ok_or(())?;
-    let s3dv = rat_eval_ej(t, gj, &s3d, &tv).ok_or(())?;
+    let s1v = rat_eval_ej(t, gj, &trig.s1, &tv).ok_or("S1 eval (pole at t0)")?;
+    let s2v = rat_eval_ej(t, gj, &trig.s2, &tv).ok_or("S2 eval (pole at t0)")?;
+    let s3v = rat_eval_ej(t, gj, &trig.s3, &tv).ok_or("S3 eval (pole at t0)")?;
+    let s1dv = rat_eval_ej(t, gj, &s1d, &tv).ok_or("S1' eval (pole at t0)")?;
+    let s2dv = rat_eval_ej(t, gj, &s2d, &tv).ok_or("S2' eval (pole at t0)")?;
+    let s3dv = rat_eval_ej(t, gj, &s3d, &tv).ok_or("S3' eval (pole at t0)")?;
     let pv = ej_mul(t, gj, &s2v, &neg_two_c);
     let qv = ej_mul(t, gj, &s3v, &neg_eight_c);
     let rv = ej_sub(
@@ -860,9 +887,9 @@ fn factor_conditions(
         vec![four],
     ];
     let gtp: Vec<Vec<El>> = vec![rdv, qdv, pdv, vec![t.zero()]];
-    let h1 = gcd_ej(t, gj, &gf, &gzp).ok_or(())?;
-    let h = gcd_ej(t, gj, &h1, &gtp).ok_or(())?;
-    let h_odd = odd_squarefree_ej(t, gj, &h).ok_or(())?;
+    let h1 = gcd_ej(t, gj, &gf, &gzp).ok_or("gcd(F, D'_t) in E_j[Z]")?;
+    let h = gcd_ej(t, gj, &h1, &gtp).ok_or("gcd(F_t, G'_t) in E_j[Z]")?;
+    let h_odd = odd_squarefree_ej(t, gj, &h).ok_or("odd_squarefree in E_j[Z]")?;
     let e = h_odd.len().saturating_sub(1);
     if e == 0 {
         return Ok(Vec::new()); // no singular repeated roots over this factor.
@@ -876,7 +903,8 @@ fn factor_conditions(
         while r.len() - 1 >= e {
             let shift = r.len() - 1 - e;
             let lead = r.last().unwrap().clone();
-            let inv_hl = ej_inv(t, gj, h_odd.last().unwrap()).ok_or(())?;
+            let inv_hl = ej_inv(t, gj, h_odd.last().unwrap())
+                .ok_or("h_odd leading coefficient non-invertible in E_j")?;
             let c = ej_mul(t, gj, &lead, &inv_hl);
             for j in 0..=e {
                 let idx = shift + j;
