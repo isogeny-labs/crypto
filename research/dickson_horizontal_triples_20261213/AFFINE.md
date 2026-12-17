@@ -1,0 +1,3 @@
+# Additional follow-up, registered after observing horizontal triples
+
+The earlier multi-radix report uses affine parameters. Repeat the d=12,24 panel for the same p,b,c with x=u+1 and x=2u, leaving the curve fixed. The three roots of u³−3u=w have equal (a u+h)³−3(a u+h) iff h=0 and a²=1 for a nonzero, by reduction modulo the cubic. This excludes the original partition into triples for either change, though other triples may occur. Census any surviving complete horizontal triples. Compare actual coverage to 24 new signed-pair controls matched on the new cardinality, seeds 20261215 and 20261216 respectively. Report all cells. A small mean difference does not imply a universal null. Preserve all outputs. Do not treat this as a test of the earlier P-256 timing.

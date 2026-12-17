@@ -1,0 +1,39 @@
+PROTOCOL.md: OK
+FOLLOWUP.md: OK
+AFFINE.md: OK
+fields,35,curves,1375,rows,83711
+fields,35,curves,1375,rows,83711
+fields,19,curves,661,rows,26438
+fields,19,curves,661,rows,26438
+bounds.cpp: OK
+coverage.cpp: OK
+fibres.cpp: OK
+affine.sh: OK
+reproduce.sh: OK
+affine.sed: OK
+audit.awk: OK
+check.awk: OK
+summary.awk: OK
+AFFINE.md: OK
+FOLLOWUP.md: OK
+PROTOCOL.md: OK
+sources/NOTE.md: OK
+sources/SUMMARY.md: OK
+data/archive.txt: OK
+data/bounds.csv: OK
+data/coverage-check.txt: OK
+data/coverage.csv: OK
+data/fibres.csv: OK
+data/fields.csv: OK
+data/scale-summary.csv: OK
+data/scale-triples.txt: OK
+data/scale.csv: OK
+data/second-check.txt: OK
+data/second.csv: OK
+data/shift-summary.csv: OK
+data/shift-triples.txt: OK
+data/shift.csv: OK
+data/summary.csv: OK
+data/summary2.csv: OK
+Clean-directory bash reproduce.sh run, 2026-12-13 UTC. All 30 core hashes and 3 protocol hashes matched.
+bash details.sh repeated both per-field summaries byte for byte.

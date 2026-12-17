@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.88in,top=0.85in,bottom=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,xcolor,tikz,hyperref,fancyhdr,microtype}
+\definecolor{ink}{HTML}{192D43}\definecolor{teal}{HTML}{026F70}\definecolor{orange}{HTML}{AA4915}
+\hypersetup{colorlinks=true,urlcolor=teal,pdftitle={When Dickson traces lift in triples}}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{teal} PRIME FIELDS\quad /\quad DICKSON TRACES}
+\fancyhead[R]{\sffamily\footnotesize 13 DEC 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{teal}Finite arithmetic study \quad /\quad Local replay}
+\fancyfoot[R]{\sffamily\thepage\ / 3}
+\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\hero}[1]{{\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont #1\par}}
+\newcommand{\sub}[1]{\vspace{3pt}{\color{teal}\large\sffamily\bfseries #1\par}\vspace{-3pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\chooseb}[2]{\tbinom{#1}{#2}}
+\begin{document}\color{ink}
+\hero{When Dickson traces lift in triples}
+For $E_b:y^2=x^3-3x+b$, the cubic is itself $D_3(x,1)$. When $3$ divides the degree of a norm-one torus fibre in the original trace coordinate away from the branch values, the candidate coordinates come in groups of three. All three have the same right-hand side. When they lift, each horizontal line through them gives a zero sum on the curve.
+
+\sub{What changed in the coverage experiment}
+We counted distinct nonzero group elements reached by unordered subsets of $m$ distinct signed points. Both signs may occur. Each row averages the percentage of the $N-1$ nonzero elements reached, giving each curve and fibre combination equal weight. Each control uses 24 draws per combination at the observed size.
+\begin{center}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}rrr rrr r@{}}\toprule
+$d$ & $m$ & Cases & Dickson & Random pairs & Random triples & Gap (pp)\\\midrule
+12&2&17,714&10.527&10.463&10.526&$+0.064$\\
+12&3&17,714&26.621&30.028&26.623&$-3.407$\\
+12&4&17,714&39.464&43.165&39.459&$-3.701$\\\addlinespace
+24&2&8,724&33.081&32.936&33.092&$+0.146$\\
+24&3&8,724&74.392&77.117&74.382&$-2.725$\\
+24&4&8,724&85.871&87.977&85.868&$-2.106$\\\bottomrule
+\end{tabular}
+\end{center}
+{\small Gap is Dickson minus random signed pairs, in percentage points. Triple controls draw complete horizontal triples with both signs on the same curve. Calculations use unrounded values.}
+
+\textbf{The choice of control matters.} For three summands, Dickson coverage fell below the random-pair mean in all 19 eligible fields for both degrees, with both seeds. For the first seed, the per-field gaps ranged from $-4.54$ to $-3.04$ percentage points at degree 12 and from $-3.29$ to $-0.53$ at degree 24.
+
+The largest absolute overall gap from the triple control across the six rows and both seeds was 0.030 percentage points. This supports a geometric explanation. Individual cells are dependent and the comparisons are descriptive.
+
+\textbf{Degree 8 control.} In 56,346 degree-8 cases away from $c=\pm1$, three-point coverage averaged 8.415\% against 8.420\% for random pairs. At the 927 exceptional cases it averaged 12.379\% against 12.428\%. The degree-8 observations do not show a comparable deficit.
+
+\sub{Which NIST primes allow this particular mechanism?}
+A torus fibre of degree divisible by three requires $3\mid p+1$. Of the five NIST P-primes, P-192 and P-384 meet that condition. P-224, P-256 and P-521 do not. None of the named curves was used for the small-field coverage measurements. The finding gives no ECDLP speedup or lower bound.
+
+\sub{Why revisit the earlier census?}
+The \href{https://github.com/isogeny-labs/crypto/blob/main/research/pplus1_smoothness_fp_ic_20261206/records/SUMMARY.md}{archived summary} has 353 comparisons. Recounting its rounded rows confirmed a single threshold failure, an interval control. Across 101 informative torus or union rows, $\max |z|=2.63$. The \href{https://github.com/isogeny-labs/crypto/blob/main/research/pplus1_smoothness_fp_ic_20261206/NOTE.md}{eight equations} used other coefficients in those coordinates. The present result addresses that gap.
+\newpage
+\hero{Why the cubic matters}
+Let $p>3$ be prime, $T=\{z\in\F_{p^2}^*:z^{p+1}=1\}$, and $\tr(z)=z+z^{-1}$. Write $D_j$ for $D_j(\cdot,1)$. The recurrence $D_0=2$, $D_1=x$, $D_{j+1}=xD_j-D_{j-1}$ gives $D_j(\tr z)=\tr(z^j)$ and $D_a\circ D_b=D_{ab}$.
+
+\sub{A fibre can have exactly $d$ distinct traces}
+Take $d\mid p+1$, a coset $A=w\mu_d\subset T$ and $X=\tr A$. The only trace identifications are inversion pairs, since $z$ solves $Z^2-xZ+1=0$. If $c=\tr(w^d)\ne\pm2$, then $A$ and $A^{-1}$ are disjoint. Hence $|X|=d$. At $c=\pm2$, $A=A^{-1}$ and $|X|=(d+|A\cap\{1,-1\}|)/2$. This qualifies the blanket $d/2+1$ description in the earlier note.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\lab in {0/z,1/{\omega z},2/{\omega^2 z}} {
+\node[text=ink] at (0,-.58*\i) {$\lab$};
+\draw[->,teal] (.67,-.58*\i) -- (1.78,-.58*\i);
+\node at (2.44,-.58*\i) {$x_{\i}$};
+\draw[->,teal] (2.98,-.58*\i) -- (4.54,-.58);
+}
+\node[rounded corners,fill=teal!9,inner sep=6pt] at (5.61,-.58) {$\tr(z^3)$};
+\draw[->,teal] (6.69,-.58)--(7.94,-.58);
+\node[rounded corners,fill=orange!9,inner sep=6pt] at (10.08,-.58) {$y^2=\tr(z^3)+b$};
+\node[teal] at (1.2,.36) {\scriptsize trace};
+\node[teal] at (3.84,.36) {\scriptsize $D_3$};
+\node[teal] at (7.31,-.21) {\scriptsize add $b$};
+\end{tikzpicture}
+\end{center}
+
+For $3\mid d$ choose $\omega$ of order three. Each orbit above has distinct traces for $c\ne\pm2$. A cubic has at most three distinct roots, so these orbits give exactly $d/3$ different values. Each nonzero square yields two horizontal lines. On each, the chord law gives $P_0+P_1+P_2=O$. Prime order greater than two rules out a point with $y=0$.
+
+For $3\nmid d$, cubing is injective on $A$. A trace collision then requires $A^3=(A^3)^{-1}$, i.e. $D_3(c)=\pm2$. Factoring $D_3(c)\mp2=(c\mp2)(c\pm1)^2$ leaves $c=\pm1$ away from the branch values. Such fibres can have pairs of equal cubic values.
+
+\sub{An exact moment check including the branch cases}
+Let $n=|X|$, $m_v=|\{x\in X:D_3(x)=v\}|$, $C=\sum_v m_v^2$. The number of affine points above $X$ equals $n+Z_b$, where $Z_b=\sum_v m_v\chi(v+b)$ with $\chi(0)=0$. Then
+\[
+\sum_{b\in\F_p} Z_b=0,\qquad \sum_{b\in\F_p} Z_b^2=pC-n^2 .
+\]
+Equal shifts contribute $p-1$. Unequal shifts contribute $-1$, since $(b+v)/(b+w)$ takes each value except 1 once off its pole. Remove the two singular terms $b=\pm2$ for the smooth family. For the triple case $C=3n$, versus $C=n$ for distinct values. This identity averages over $b$ without conditioning on prime order.
+
+The native checks covered 7,495 fibres and 1,251,359 fibre and $b$ combinations over 53 primes. There were 1,306 fibres with $3\mid d$ and 132 further fibres with collisions at $c=\pm1$. All 786,774 composition evaluations agreed. Equality of the polynomials implies no equality of solver costs.
+\newpage
+\hero{A bound from the horizontal lines}
+Let $t$ be the number of complete triples of abscissae with both signs. Model each block by $\{\pm a,\pm b,\pm(a+b)\}$ in its own copy of $\mathbb Z^2$. Mapping the free generators to the curve points respects every horizontal equation. Additional coincidences can only reduce the count of distinct nonzero sums.
+
+\sub{Counting formal sums}
+In one block, write $A$ for the six signed labels, $B$ for the six remaining nonzero two-point sums, and $C$ for the six doubles of $A$. Direct enumeration of distinct subsets gives the following nonzero supports.
+\[
+ 1\mapsto A,\quad 2\mapsto A\cup B,\quad 3\mapsto A\cup C,\quad 4\mapsto A\cup B.
+\]
+Zero occurs for sizes $0,2,3,4$. For three summands in two nonzero blocks, the possible types are $AA,AB,BA$. For four, they are $AA,AB,BA,AC,CA,BB$. Across three blocks, four summands give $AAA$ or one $B$ and two $A$'s. Counting each output once yields
+\begin{align*}
+H_2&=12t+36\chooseb t2,\\
+H_3&=12t+108\chooseb t2+216\chooseb t3,\\
+H_4&=12t+216\chooseb t2+864\chooseb t3+1296\chooseb t4.
+\end{align*}
+The nonzero coverage is bounded by $\min(H_m,N-1)$. With sign symmetry alone, $3t$ independent pairs give $S_3=6t+8\chooseb{3t}3$ for $t\ge1$. Thus $S_3-H_3=18t^2-16t$ before the group-size cap. This compares ceilings. It does not order every pair of actual sets.
+
+\textbf{Tight example.} At $p=479$, $b=233$, $N=491$, $d=12$, $c=289$, two lifted blocks give 60, 132 and 240 nonzero sums at sizes 2, 3 and 4. All three meet the formal ceiling. For $d=12,m=3$, the capped bound tightened in 14,730 cases, with equality in 6,642 of those cases.
+
+\sub{What changing the coordinates does}
+On three distinct roots of $u^3-3u=v$, reduce $D_3(au+h)$ modulo the cubic. Its quadratic and linear coefficients are $3a^2h$ and $3a(a^2+h^2-1)$. With $a\ne0$, constancy requires and suffices that $h=0$ and $a^2=1$. The \href{https://github.com/isogeny-labs/crypto/pull/8076}{earlier multi-radix study} uses affine parameters, so alignment matters.
+
+In 26,438 cases, shifting by one left six cases with any complete triple. Scaling by two left none. Across both changes, both degrees and all three subset sizes, the largest absolute mean gap to fresh signed-pair controls was 0.066 percentage points or less. Other triples remain possible.
+
+\sub{Reproduction and scope}
+{\small Run \texttt{bash reproduce.sh} in the supplied folder. The coverage panel uses all prime-order non-anomalous examples with $149\le p\le1000$, $p\equiv7,23\pmod{24}$ and $b\ne\pm2$. It includes 1,375 curves, 35 primes and 83,711 cases including degree 8. The triple comparison uses 661 curves over 19 primes. This is a local mathematical check with no deployed-curve benchmark or independent certification.}
+\end{document}

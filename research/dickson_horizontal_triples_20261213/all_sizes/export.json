@@ -1,0 +1,827 @@
+{
+  "schema": "experiment.export/v1",
+  "export_id": "DICKSON-ALL-SIZES-20261213-export",
+  "created": "2026-12-17T17:56:16Z",
+  "protocol": {
+    "path": "protocol.json",
+    "sha256": "c0a7cd43fde33b4651ebd7349805c12c51041666c8c0c130966cc89baa3e9eff",
+    "protocol_id": "DICKSON-ALL-SIZES-20261213",
+    "version": 1
+  },
+  "producer": {
+    "runtime": "codex_cli",
+    "model": null,
+    "session": null,
+    "role": "executor"
+  },
+  "source": {
+    "repo": "crypto",
+    "commit": "676ee43ce1f0cd1787abc4e92f1433db9b9d1548",
+    "dirty": null
+  },
+  "backend": "manual",
+  "host": {
+    "path": null,
+    "sha256": null,
+    "class_id": null,
+    "summary": {
+      "cpu_model": null,
+      "logical_cpus": null,
+      "memory_bytes": null,
+      "kernel": null,
+      "hypervisor": null,
+      "isolation_tier_max": null
+    }
+  },
+  "arms": [
+    {
+      "id": "formula",
+      "role": "candidate",
+      "binary_sha256": null,
+      "commit": "796181d8594c8c7a53f0d6f4e1f904079a5edd56"
+    },
+    {
+      "id": "direct",
+      "role": "reference",
+      "binary_sha256": null,
+      "commit": "796181d8594c8c7a53f0d6f4e1f904079a5edd56"
+    },
+    {
+      "id": "reverse",
+      "role": "control_aa",
+      "binary_sha256": null,
+      "commit": "796181d8594c8c7a53f0d6f4e1f904079a5edd56"
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "formula-t1",
+      "arm": "formula",
+      "instance_id": "t1",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 48,
+          "h0": 0,
+          "h1": 6,
+          "h2": 12,
+          "h3": 12,
+          "h4": 12,
+          "h5": 6,
+          "h6": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "direct-t1",
+      "arm": "direct",
+      "instance_id": "t1",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 48,
+          "h0": 0,
+          "h1": 6,
+          "h2": 12,
+          "h3": 12,
+          "h4": 12,
+          "h5": 6,
+          "h6": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "reverse-t1",
+      "arm": "reverse",
+      "instance_id": "t1",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 48,
+          "h0": 0,
+          "h1": 6,
+          "h2": 12,
+          "h3": 12,
+          "h4": 12,
+          "h5": 6,
+          "h6": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "formula-t2",
+      "arm": "formula",
+      "instance_id": "t2",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 1752,
+          "h0": 0,
+          "h1": 12,
+          "h2": 60,
+          "h3": 132,
+          "h4": 240,
+          "h5": 288,
+          "h6": 288,
+          "h7": 288,
+          "h8": 240,
+          "h9": 132,
+          "h10": 60,
+          "h11": 12,
+          "h12": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "direct-t2",
+      "arm": "direct",
+      "instance_id": "t2",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 1752,
+          "h0": 0,
+          "h1": 12,
+          "h2": 60,
+          "h3": 132,
+          "h4": 240,
+          "h5": 288,
+          "h6": 288,
+          "h7": 288,
+          "h8": 240,
+          "h9": 132,
+          "h10": 60,
+          "h11": 12,
+          "h12": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "reverse-t2",
+      "arm": "reverse",
+      "instance_id": "t2",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 1752,
+          "h0": 0,
+          "h1": 12,
+          "h2": 60,
+          "h3": 132,
+          "h4": 240,
+          "h5": 288,
+          "h6": 288,
+          "h7": 288,
+          "h8": 240,
+          "h9": 132,
+          "h10": 60,
+          "h11": 12,
+          "h12": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "formula-t3",
+      "arm": "formula",
+      "instance_id": "t3",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 48798,
+          "h0": 0,
+          "h1": 18,
+          "h2": 144,
+          "h3": 576,
+          "h4": 1548,
+          "h5": 2970,
+          "h6": 4482,
+          "h7": 5670,
+          "h8": 5994,
+          "h9": 5994,
+          "h10": 5994,
+          "h11": 5670,
+          "h12": 4482,
+          "h13": 2970,
+          "h14": 1548,
+          "h15": 576,
+          "h16": 144,
+          "h17": 18,
+          "h18": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "direct-t3",
+      "arm": "direct",
+      "instance_id": "t3",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 48798,
+          "h0": 0,
+          "h1": 18,
+          "h2": 144,
+          "h3": 576,
+          "h4": 1548,
+          "h5": 2970,
+          "h6": 4482,
+          "h7": 5670,
+          "h8": 5994,
+          "h9": 5994,
+          "h10": 5994,
+          "h11": 5670,
+          "h12": 4482,
+          "h13": 2970,
+          "h14": 1548,
+          "h15": 576,
+          "h16": 144,
+          "h17": 18,
+          "h18": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "reverse-t3",
+      "arm": "reverse",
+      "instance_id": "t3",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 48798,
+          "h0": 0,
+          "h1": 18,
+          "h2": 144,
+          "h3": 576,
+          "h4": 1548,
+          "h5": 2970,
+          "h6": 4482,
+          "h7": 5670,
+          "h8": 5994,
+          "h9": 5994,
+          "h10": 5994,
+          "h11": 5670,
+          "h12": 4482,
+          "h13": 2970,
+          "h14": 1548,
+          "h15": 576,
+          "h16": 144,
+          "h17": 18,
+          "h18": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "formula-t4",
+      "arm": "formula",
+      "instance_id": "t4",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 1225488,
+          "h0": 0,
+          "h1": 24,
+          "h2": 264,
+          "h3": 1560,
+          "h4": 6096,
+          "h5": 16704,
+          "h6": 35712,
+          "h7": 60984,
+          "h8": 86688,
+          "h9": 106992,
+          "h10": 117792,
+          "h11": 119952,
+          "h12": 119952,
+          "h13": 119952,
+          "h14": 117792,
+          "h15": 106992,
+          "h16": 86688,
+          "h17": 60984,
+          "h18": 35712,
+          "h19": 16704,
+          "h20": 6096,
+          "h21": 1560,
+          "h22": 264,
+          "h23": 24,
+          "h24": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "direct-t4",
+      "arm": "direct",
+      "instance_id": "t4",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 1225488,
+          "h0": 0,
+          "h1": 24,
+          "h2": 264,
+          "h3": 1560,
+          "h4": 6096,
+          "h5": 16704,
+          "h6": 35712,
+          "h7": 60984,
+          "h8": 86688,
+          "h9": 106992,
+          "h10": 117792,
+          "h11": 119952,
+          "h12": 119952,
+          "h13": 119952,
+          "h14": 117792,
+          "h15": 106992,
+          "h16": 86688,
+          "h17": 60984,
+          "h18": 35712,
+          "h19": 16704,
+          "h20": 6096,
+          "h21": 1560,
+          "h22": 264,
+          "h23": 24,
+          "h24": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    },
+    {
+      "run_id": "reverse-t4",
+      "arm": "reverse",
+      "instance_id": "t4",
+      "replicate": 0,
+      "seed": null,
+      "warmup": false,
+      "status": "succeeded",
+      "outcome_class": "completed",
+      "attempts": 1,
+      "resumed": 0,
+      "checkpoint": null,
+      "measurements": {
+        "counted": {
+          "total": 1225488,
+          "h0": 0,
+          "h1": 24,
+          "h2": 264,
+          "h3": 1560,
+          "h4": 6096,
+          "h5": 16704,
+          "h6": 35712,
+          "h7": 60984,
+          "h8": 86688,
+          "h9": 106992,
+          "h10": 117792,
+          "h11": 119952,
+          "h12": 119952,
+          "h13": 119952,
+          "h14": 117792,
+          "h15": 106992,
+          "h16": 86688,
+          "h17": 60984,
+          "h18": 35712,
+          "h19": 16704,
+          "h20": 6096,
+          "h21": 1560,
+          "h22": 264,
+          "h23": 24,
+          "h24": 0
+        },
+        "wall_seconds": null,
+        "wall_valid": false,
+        "cpu_user_seconds": null,
+        "cpu_sys_seconds": null,
+        "max_rss_bytes": null,
+        "counters": {}
+      },
+      "isolation": {
+        "tier": null,
+        "contended": null,
+        "blockers": []
+      },
+      "verification": {
+        "status": "not_run",
+        "verifier": null
+      },
+      "exclusion": {
+        "excluded": false,
+        "rule": null
+      },
+      "artifacts": [],
+      "started_at": null,
+      "finished_at": null,
+      "worker": null,
+      "backend_ref": null
+    }
+  ],
+  "flow": {
+    "planned": 12,
+    "attempted": 12,
+    "completed": 12,
+    "not_completed": 0,
+    "interrupted": 0,
+    "resumed": 0,
+    "excluded": []
+  },
+  "files": [
+    {
+      "path": "rows.csv",
+      "kind": "raw",
+      "sha256": "da591db1db822567a69cc0d4fd77163f1d0f78eae4ec1920abb56db3650f539d",
+      "bytes": 1414
+    },
+    {
+      "path": "protocol.json",
+      "kind": "protocol",
+      "sha256": "e972e2cf94081390fd42508c6ab2a7006a8feba30066be6734c55f2f1a2ade22",
+      "bytes": 15821
+    },
+    {
+      "path": "support.cpp",
+      "kind": "other",
+      "sha256": "951994ab606046c157c4f2c31f8a0751f5cc8dbe150446189eddaf8fb306e2e7",
+      "bytes": 1928
+    },
+    {
+      "path": "PROTOCOL.md",
+      "kind": "other",
+      "sha256": "85c28d5a3b83f84e3d09704fdc3847a35323bbf413a4d66f70d2ee542c4b5349",
+      "bytes": 2785
+    },
+    {
+      "path": "seed-manifest.json",
+      "kind": "other",
+      "sha256": "9d0e10985b949e630db5508085e4dd454fc763370fc409678c52749df4f546fc",
+      "bytes": 591
+    },
+    {
+      "path": "host.txt",
+      "kind": "other",
+      "sha256": "817d23e59754e10e55a795446c1dc4254766e14132355b888568ce6cda272fc9",
+      "bytes": 315
+    },
+    {
+      "path": "verdict.txt",
+      "kind": "other",
+      "sha256": "91703ad281f2381f4a4b7c01e7e0e63eb139de4d81b823ae834ca0452823c53a",
+      "bytes": 6
+    },
+    {
+      "path": "build.txt",
+      "kind": "other",
+      "sha256": "c63c8ebb39b3ef76b5d61f07d254d710a1e67577c8d2587a489adbcf9e38ab13",
+      "bytes": 138
+    }
+  ],
+  "analysis": {
+    "script": {
+      "path": "analyze.awk",
+      "kind": "analysis",
+      "sha256": "f25af798f3ff8f4b4a21a50e74f2701db61ffadb25a5c0604a5c400f3f56b7a5",
+      "bytes": 522
+    },
+    "blinded": false,
+    "blinding_key_sha256": null,
+    "outputs": [],
+    "unmasked_at": null
+  },
+  "notes": [],
+  "reviews_dir": "reviews"
+}

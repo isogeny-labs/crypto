@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="346" viewBox="0 0 960 346" role="img" aria-labelledby="title desc">
+<title id="title">DICKSON-ALL-SIZES-20261213 · Four blocks, 24 labels</title>
+<desc id="desc">Exact counts by size for direct-t4. Formula and reverse agree at every size. One complete enumeration per traversal, no sampling interval.</desc>
+<rect width="960" height="346" fill="#f3f7f8"/><g font-family="DejaVu Sans, sans-serif" font-size="17" fill="#19354c">
+<text x="22" y="30" font-weight="bold">Distinct nonzero vectors</text>
+<text x="935" y="30" text-anchor="end" fill="#9d440e" font-weight="bold">119,952 at sizes 11–13</text>
+<path d="M105 270 H940" stroke="#bdcfd3"/><text x="93" y="276" text-anchor="end">0</text>
+<path d="M105 219 H940" stroke="#bdcfd3"/><text x="93" y="225" text-anchor="end">30,000</text>
+<path d="M105 168 H940" stroke="#bdcfd3"/><text x="93" y="174" text-anchor="end">60,000</text>
+<path d="M105 117 H940" stroke="#bdcfd3"/><text x="93" y="123" text-anchor="end">90,000</text>
+<path d="M105 66 H940" stroke="#bdcfd3"/><text x="93" y="72" text-anchor="end">120,000</text>
+<rect x="103" y="270.000" width="24" height="0.000" fill="#08777a"><title>Size 0, 0 vectors</title></rect>
+<text x="115" y="295" text-anchor="middle">0</text>
+<rect x="137" y="269.959" width="24" height="0.041" fill="#08777a"><title>Size 1, 24 vectors</title></rect>
+<rect x="171" y="269.551" width="24" height="0.449" fill="#08777a"><title>Size 2, 264 vectors</title></rect>
+<text x="183" y="295" text-anchor="middle">2</text>
+<rect x="205" y="267.348" width="24" height="2.652" fill="#08777a"><title>Size 3, 1560 vectors</title></rect>
+<rect x="239" y="259.637" width="24" height="10.363" fill="#08777a"><title>Size 4, 6096 vectors</title></rect>
+<text x="251" y="295" text-anchor="middle">4</text>
+<rect x="273" y="241.603" width="24" height="28.397" fill="#08777a"><title>Size 5, 16704 vectors</title></rect>
+<rect x="307" y="209.290" width="24" height="60.710" fill="#08777a"><title>Size 6, 35712 vectors</title></rect>
+<text x="319" y="295" text-anchor="middle">6</text>
+<rect x="341" y="166.327" width="24" height="103.673" fill="#08777a"><title>Size 7, 60984 vectors</title></rect>
+<rect x="375" y="122.630" width="24" height="147.370" fill="#08777a"><title>Size 8, 86688 vectors</title></rect>
+<text x="387" y="295" text-anchor="middle">8</text>
+<rect x="409" y="88.114" width="24" height="181.886" fill="#08777a"><title>Size 9, 106992 vectors</title></rect>
+<rect x="443" y="69.754" width="24" height="200.246" fill="#08777a"><title>Size 10, 117792 vectors</title></rect>
+<text x="455" y="295" text-anchor="middle">10</text>
+<rect x="477" y="66.082" width="24" height="203.918" fill="#ae5019"><title>Size 11, 119952 vectors</title></rect>
+<rect x="511" y="66.082" width="24" height="203.918" fill="#ae5019"><title>Size 12, 119952 vectors</title></rect>
+<text x="523" y="295" text-anchor="middle">12</text>
+<rect x="545" y="66.082" width="24" height="203.918" fill="#ae5019"><title>Size 13, 119952 vectors</title></rect>
+<rect x="579" y="69.754" width="24" height="200.246" fill="#08777a"><title>Size 14, 117792 vectors</title></rect>
+<text x="591" y="295" text-anchor="middle">14</text>
+<rect x="613" y="88.114" width="24" height="181.886" fill="#08777a"><title>Size 15, 106992 vectors</title></rect>
+<rect x="647" y="122.630" width="24" height="147.370" fill="#08777a"><title>Size 16, 86688 vectors</title></rect>
+<text x="659" y="295" text-anchor="middle">16</text>
+<rect x="681" y="166.327" width="24" height="103.673" fill="#08777a"><title>Size 17, 60984 vectors</title></rect>
+<rect x="715" y="209.290" width="24" height="60.710" fill="#08777a"><title>Size 18, 35712 vectors</title></rect>
+<text x="727" y="295" text-anchor="middle">18</text>
+<rect x="749" y="241.603" width="24" height="28.397" fill="#08777a"><title>Size 19, 16704 vectors</title></rect>
+<rect x="783" y="259.637" width="24" height="10.363" fill="#08777a"><title>Size 20, 6096 vectors</title></rect>
+<text x="795" y="295" text-anchor="middle">20</text>
+<rect x="817" y="267.348" width="24" height="2.652" fill="#08777a"><title>Size 21, 1560 vectors</title></rect>
+<rect x="851" y="269.551" width="24" height="0.449" fill="#08777a"><title>Size 22, 264 vectors</title></rect>
+<text x="863" y="295" text-anchor="middle">22</text>
+<rect x="885" y="269.959" width="24" height="0.041" fill="#08777a"><title>Size 23, 24 vectors</title></rect>
+<rect x="919" y="270.000" width="24" height="0.000" fill="#08777a"><title>Size 24, 0 vectors</title></rect>
+<text x="931" y="295" text-anchor="middle">24</text>
+<text x="523" y="329" text-anchor="middle">Subset size (labels selected)</text></g></svg>

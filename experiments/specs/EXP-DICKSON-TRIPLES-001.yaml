@@ -1,0 +1,66 @@
+schema: crypto.experiment/v1
+id: EXP-DICKSON-TRIPLES-001
+version: 1
+title: Exact support of signed horizontal triples at all subset sizes
+status: draft
+owner: codex
+created: 2026-12-13
+tags: [formal, dickson, deterministic]
+question:
+  summary: Does the four-class count agree with exact enumeration?
+  questions:
+    - {id: Q1, text: "Are the support vectors equal at all sizes for one through four blocks?"}
+source:
+  repo: isogeny-labs/crypto
+  ref: research/dickson-horizontal-triples-20261213
+  frozen:
+    - {path: research/dickson_horizontal_triples_20261213/all_sizes/protocol.json, sha256: e972e2cf94081390fd42508c6ab2a7006a8feba30066be6734c55f2f1a2ade22}
+    - {path: research/dickson_horizontal_triples_20261213/all_sizes/PROTOCOL.md, sha256: 85c28d5a3b83f84e3d09704fdc3847a35323bbf413a4d66f70d2ee542c4b5349}
+    - {path: research/dickson_horizontal_triples_20261213/all_sizes/seed-manifest.json, sha256: 9d0e10985b949e630db5508085e4dd454fc763370fc409678c52749df4f546fc}
+    - {path: research/dickson_horizontal_triples_20261213/all_sizes/plan.sha256, sha256: 8bbf826dec445d7f277cb8b318d13e62e1f123af61709b6d82cfa0474b7e064f}
+    - {path: research/dickson_horizontal_triples_20261213/all_sizes/analyze.awk, sha256: f25af798f3ff8f4b4a21a50e74f2701db61ffadb25a5c0604a5c400f3f56b7a5}
+    - {path: research/dickson_horizontal_triples_20261213/all_sizes/support.cpp, sha256: 951994ab606046c157c4f2c31f8a0751f5cc8dbe150446189eddaf8fb306e2e7}
+    - {path: research/dickson_horizontal_triples_20261213/all_sizes/run.sh, sha256: ebdb1486cbffa7338de6f6baaf99c3f801543f2919841722577f4d7fb2db3c48}
+    - {path: research/dickson_horizontal_triples_20261213/validate.sh, sha256: cf5df09c38ce80c098a659da56ffd494af3bac9083fc519a9888b0b69003308b}
+    - {path: research/dickson_horizontal_triples_20261213/package.sh, sha256: d9fead754e1f966cddeba2b158fa94c8485febd14a4b52f7a4c45e4e8b144f72}
+paths:
+  root: research/dickson_horizontal_triples_20261213/all_sizes
+  out: research/dickson_horizontal_triples_20261213/all_sizes
+steps:
+  - id: exact
+    scope: once
+    runs_on: controller
+    argv: [bash, "{{paths.root}}/run.sh"]
+    timeout_s: 300
+    outputs: ["{{paths.out}}/export.json", "{{paths.out}}/rows.csv", "{{paths.out}}/verdict.txt"]
+    evidence: true
+    on_failure: stop
+hosts:
+  selection: ordered
+  candidates:
+    - id: local
+      backend: local
+      paid: false
+      provides: {vcpus: 1, memory_gb: 1, arch: any}
+      timing_valid: false
+      preemptible: false
+budget: {max_cost_usd: 0, max_wall_hours: 0.25}
+metrics:
+  - {id: total, kind: counted, description: Total of counts by size for each row, source: {file: "{{paths.out}}/export.json", path: runs}, primary: true}
+outcome:
+  decision_rules:
+    - id: R1
+      about: [Q1]
+      when: All twelve vectors and controls agree and the export passes the frozen validator.
+      verdict: Finite agreement only.
+      checks: [{kind: json, json: {file: "{{paths.out}}/export.json", path: flow.completed}, op: eq, value: 12}]
+  censoring: [Stop on failed admission or incomplete cells. Never count missing rows as zeros.]
+reporting:
+  results_file: research/dickson_horizontal_triples_20261213/all_sizes/RESULTS.md
+  required_artifacts: ["{{paths.out}}/export.json", "{{paths.out}}/rows.csv", "{{paths.out}}/verdict.txt"]
+  visuals: false
+agent:
+  executor_model: claude-haiku-5-5
+  director_model: claude-sonnet-5-5
+  autonomy: {launch_paid_host: never, terminate_own_hosts: never, git_commit: never, git_push: never, open_pr: never}
+  escalate_on: [gate_failed, step_failed, spec_drift, any_error]
