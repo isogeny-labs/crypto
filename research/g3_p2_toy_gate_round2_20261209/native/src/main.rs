@@ -20,6 +20,7 @@ mod correspondence;
 mod count;
 mod ff;
 mod fp7;
+mod gate_p47;
 mod instance;
 mod isogeny;
 mod jacx;
@@ -48,8 +49,14 @@ fn main() {
     let cmd = args.get(1).map(|s| s.as_str()).unwrap_or("verify-p47");
     match cmd {
         "verify-p47" => verify_p47(),
+        "gate-p47" => {
+            let mode = args.get(2).map(|s| s.as_str()).unwrap_or("none");
+            if !gate_p47::run_command(mode) {
+                std::process::exit(2);
+            }
+        }
         _ => {
-            eprintln!("usage: g3p2round2 <verify-p47>");
+            eprintln!("usage: g3p2round2 <verify-p47|gate-p47 <none|mock>>");
             std::process::exit(2);
         }
     }

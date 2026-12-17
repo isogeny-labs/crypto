@@ -76,29 +76,73 @@ fn extgcd(a: i64, b: i64) -> (i64, i64) {
     (os, ot)
 }
 
-/// Smith normal form: returns (D, U, V) with `U * a * V = D`, D diagonal
-/// (nonneg, divisibility chain), U (m x m) and V (n x n) unimodular.
-/// Membership only needs U: im(a) maps to im(U a) = im(D V^-1) = im(D)
-/// because V^-1 is a bijection on Z^n.
+/// What the elimination tracks besides the exact diagonal.
 ///
-/// Classical minimum-entry algorithm: at each step the smallest nonzero
-/// entry of the remaining submatrix is moved to the pivot and the column
-/// and row below/right are cleared by division with remainder; a nonzero
-/// remainder is smaller than the pivot and restarts the step, so the pivot
-/// absolute value strictly decreases and the algorithm terminates.
-pub fn snf_left(a: &[Vec<i64>]) -> (IMat, IMat, IMat) {
+/// On the 45x40 instance the transform entries grow past i128
+/// mid-elimination (diagnosed 2026-12-16: the i64 run wrapped silently
+/// and corrupted the membership criterion; a checked i128 rewrite then
+/// overflowed with max|u| = 8927958816397908641 and still growing). The
+/// diagonal itself stayed inside i64 in the original run, so the fix is
+/// two-pass (`snf_mod`): `DiagOnly` first for the exact diagonal, then
+/// the identical elimination with transforms tracked modulo M = product
+/// of the invariant factors -- all the membership criterion needs, since
+/// every invariant factor divides M.
+#[derive(Clone, Copy)]
+enum Track {
+    /// No transform tracking: exact diagonal only (pass 1 of `snf_mod`).
+    DiagOnly,
+    /// Exact transforms, checked i128 arithmetic, final cast to i64
+    /// panics on overflow (small matrices and tests only).
+    Exact,
+    /// Transforms modulo `m`, reduced to [0, m) after every update.
+    Mod(i128),
+}
+
+/// Smith normal form: classical minimum-entry elimination returning
+/// (D, U, V) with `U * a * V = D`, D diagonal (nonneg, divisibility
+/// chain), U (m x m) and V (n x n) unimodular.
+///
+/// At each step the smallest nonzero entry of the remaining submatrix is
+/// moved to the pivot and the column and row below/right are cleared by
+/// division with remainder; a nonzero remainder is smaller than the pivot
+/// and restarts the step, so the pivot absolute value strictly decreases
+/// and the algorithm terminates.
+///
+/// `track` selects what is kept besides the exact diagonal (see
+/// `Track`). The pivot sequence and every d update depend only on d,
+/// which is exact (i128, checked) in all modes, so a `Mod(m)` run
+/// reproduces the `DiagOnly` run's operations exactly.
+fn snf_core(a: &[Vec<i64>], track: Track) -> (IMat, Option<IMat>, Option<IMat>) {
     let m = a.len();
     let n = if m == 0 { 0 } else { a[0].len() };
-    let mut d = a.to_vec();
-    let mut u = identity(m);
-    let mut v = identity(n);
+    let mut d: Vec<Vec<i128>> = a
+        .iter()
+        .map(|r| r.iter().map(|&x| x as i128).collect())
+        .collect();
+    let track_x = !matches!(track, Track::DiagOnly);
+    let mut u: Vec<Vec<i128>> = (0..m)
+        .map(|i| (0..m).map(|j| if i == j { 1 } else { 0 }).collect())
+        .collect();
+    let mut v: Vec<Vec<i128>> = (0..n)
+        .map(|i| (0..n).map(|j| if i == j { 1 } else { 0 }).collect())
+        .collect();
+
+    // Checked arithmetic helpers (panic with context instead of wrapping).
+    let csub = |x: i128, y: i128| x.checked_sub(y).expect("snf: i128 overflow");
+    let cmul = |x: i128, y: i128| x.checked_mul(y).expect("snf: i128 overflow");
+    // Tracking representative: Mod reduces into [0, m); other modes are
+    // the identity (DiagOnly never calls this -- its updates are skipped).
+    let red = |x: i128| match track {
+        Track::Mod(mm) => x.rem_euclid(mm),
+        _ => x,
+    };
 
     // Row/col helpers.
-    let swap_rows = |d: &mut IMat, x: &mut IMat, i: usize, j: usize| {
+    let swap_rows = |d: &mut Vec<Vec<i128>>, x: &mut Vec<Vec<i128>>, i: usize, j: usize| {
         d.swap(i, j);
         x.swap(i, j);
     };
-    let swap_cols = |d: &mut IMat, x: &mut IMat, i: usize, j: usize| {
+    let swap_cols = |d: &mut Vec<Vec<i128>>, x: &mut Vec<Vec<i128>>, i: usize, j: usize| {
         for r in d.iter_mut() {
             r.swap(i, j);
         }
@@ -111,7 +155,7 @@ pub fn snf_left(a: &[Vec<i64>]) -> (IMat, IMat, IMat) {
     while k < m && k < n {
         'restart: loop {
             // Find the smallest nonzero entry in d[k..][k..].
-            let mut best: Option<(usize, usize, i64)> = None;
+            let mut best: Option<(usize, usize, i128)> = None;
             for ii in k..m {
                 for jj in k..n {
                     let e = d[ii][jj].abs();
@@ -135,16 +179,19 @@ pub fn snf_left(a: &[Vec<i64>]) -> (IMat, IMat, IMat) {
             for ii in (k + 1)..m {
                 if d[ii][k] != 0 {
                     let q = d[ii][k].div_euclid(p);
-                    let r = d[ii][k] - q * p;
                     let rk = d[k].clone();
                     for t in 0..n {
-                        d[ii][t] -= q * rk[t];
+                        d[ii][t] = csub(d[ii][t], cmul(q, rk[t]));
                     }
-                    let uk = u[k].clone();
-                    for t in 0..m {
-                        u[ii][t] -= q * uk[t];
+                    if track_x {
+                        // Row op on U (skipped in DiagOnly: exact entries
+                        // would overflow i128 on the 45x40 instance).
+                        let uk = u[k].clone();
+                        for t in 0..m {
+                            u[ii][t] = red(csub(u[ii][t], cmul(q, uk[t])));
+                        }
                     }
-                    if r != 0 {
+                    if d[ii][k] != 0 {
                         continue 'restart;
                     }
                 }
@@ -153,14 +200,16 @@ pub fn snf_left(a: &[Vec<i64>]) -> (IMat, IMat, IMat) {
             for jj in (k + 1)..n {
                 if d[k][jj] != 0 {
                     let q = d[k][jj].div_euclid(p);
-                    let r = d[k][jj] - q * p;
                     for ii in 0..m {
-                        d[ii][jj] -= q * d[ii][k];
+                        d[ii][jj] = csub(d[ii][jj], cmul(q, d[ii][k]));
                     }
-                    for ii in 0..n {
-                        v[ii][jj] -= q * v[ii][k];
+                    if track_x {
+                        // Column op on V (skipped in DiagOnly).
+                        for ii in 0..n {
+                            v[ii][jj] = red(csub(v[ii][jj], cmul(q, v[ii][k])));
+                        }
                     }
-                    if r != 0 {
+                    if d[k][jj] != 0 {
                         continue 'restart;
                     }
                 }
@@ -172,11 +221,93 @@ pub fn snf_left(a: &[Vec<i64>]) -> (IMat, IMat, IMat) {
             for t in 0..n {
                 d[k][t] = -d[k][t];
             }
-            for t in 0..m {
-                u[k][t] = -u[k][t];
+            if track_x {
+                for t in 0..m {
+                    u[k][t] = red(-u[k][t]);
+                }
             }
         }
         k += 1;
+    }
+    let to_i64 = |mat: &Vec<Vec<i128>>, name: &str| -> IMat {
+        mat.iter()
+            .enumerate()
+            .map(|(i, r)| {
+                r.iter()
+                    .enumerate()
+                    .map(|(j, &x)| {
+                        i64::try_from(x).unwrap_or_else(|_| {
+                            panic!("snf: {name} entry ({i},{j}) = {x} does not fit in i64")
+                        })
+                    })
+                    .collect()
+            })
+            .collect()
+    };
+    (
+        to_i64(&d, "D"),
+        track_x.then(|| to_i64(&u, "U")),
+        track_x.then(|| to_i64(&v, "V")),
+    )
+}
+
+/// Smith normal form with EXACT transforms: returns (D, U, V) with
+/// `U * a * V = D` and U, V unimodular over Z. Checked i128 arithmetic;
+/// panics if a final U or V entry does not fit i64. Small matrices and
+/// tests only: on the 45x40 instance the transform entries overflow
+/// (see `Track`), so production models use `snf_mod`.
+pub fn snf_left(a: &[Vec<i64>]) -> (IMat, IMat, IMat) {
+    let (d, u, v) = snf_core(a, Track::Exact);
+    (d, u.expect("Exact mode tracks U"), v.expect("Exact mode tracks V"))
+}
+
+/// Smith normal form with transforms tracked modulo M = product of the
+/// invariant factors, in two passes: (1) exact `DiagOnly` elimination
+/// -> D; (2) the identical elimination with U, V reduced mod M after
+/// every update (the pivot sequence and every d update depend only on
+/// d, so pass 2 reproduces pass 1's operations; the diagonal is
+/// re-checked below). Returns (D, U mod M, V mod M), all entries in
+/// [0, M).
+///
+/// Why mod M suffices: every invariant factor d_j divides M, and both
+/// membership criteria are divisibility conditions mod d_j, so they are
+/// determined by the transforms mod M:
+///   - row space (JModel): w is in the row space of G iff (w*V)_j == 0
+///     mod d_j for every j;
+///   - image/column space (JXModel): v is in the column space of A iff
+///     (U*v)_k == 0 mod d_k for every k.
+/// The exact transforms are NOT reconstructible from them (their entries
+/// grow past i128 on the 45x40 instance); the tracking itself is pinned
+/// against the exact SNF on small matrices by
+/// `snf_mod_agrees_with_exact_mod_m`.
+pub fn snf_mod(a: &[Vec<i64>]) -> (IMat, IMat, IMat) {
+    let (d, _, _) = snf_core(a, Track::DiagOnly);
+    let ndiag = d.len().min(d.first().map_or(0, Vec::len));
+    let mut mm: i128 = 1;
+    for k in 0..ndiag {
+        mm *= d[k][k] as i128;
+    }
+    assert!(
+        mm > 0,
+        "snf_mod: rank-deficient lattice (zero invariant factor); \
+         transforms cannot be tracked mod 0"
+    );
+    let mm_i64 =
+        i64::try_from(mm).unwrap_or_else(|_| panic!("snf_mod: quotient order {mm} exceeds i64"));
+    let (d2, u2, v2) = snf_core(a, Track::Mod(mm));
+    // Pass 2 must reproduce pass 1's diagonal exactly.
+    assert_eq!(d2, d, "snf_mod: pass 2 diagonal differs from pass 1");
+    let u = u2.expect("Mod mode tracks U");
+    let v = v2.expect("Mod mode tracks V");
+    for mat in [&u, &v] {
+        for row in mat {
+            for &x in row {
+                assert!(
+                    (0..mm_i64).contains(&x),
+                    "snf_mod: transform entry {x} outside [0, {mm_i64})"
+                );
+            }
+        }
     }
     (d, u, v)
 }
@@ -199,8 +330,17 @@ pub struct JModel {
     idx: std::collections::HashMap<(u64, u64), usize>,
     /// Generator matrix (40 x G) in the Div^0 basis.
     gens: IMat,
-    /// SNF left transform U (40 x 40) of the generator matrix.
-    u_mat: IMat,
+    /// SNF right transform V (40 x 40) of the generator matrix, tracked
+    /// modulo M = product of the invariant factors (`snf_mod`; exact V is
+    /// not representable -- its entries grow past i128 on this instance).
+    /// Membership in the ROW space of G is the two-sided criterion
+    /// `v*V == 0 mod diag` (see `contains`); since every diag entry
+    /// divides M, the criterion is determined by V mod M. The left
+    /// transform U alone is the column/image criterion and is the WRONG
+    /// test when the generators are rows (the bug fixed 2026-12-16: it
+    /// rejected 23 of the 45 generator rows that are members by
+    /// construction).
+    v_mat: IMat,
     /// SNF diagonal (40 entries; zero entries => infinite quotient, which the
     /// order test excludes).
     diag: Vec<i64>,
@@ -209,26 +349,36 @@ pub struct JModel {
 }
 
 impl JModel {
-    /// Coset membership: is `v` (Div^0 coordinates) in the generator lattice?
-    /// Accumulates in i128: the SNF transform entries grow large (products of
-    /// gcd quotients across 40 pivots) and i64 overflows on this instance.
+    /// Membership in the generator lattice (the ROW space of `gens`): is `v`
+    /// (Div^0 coordinates) an integer combination of the generator rows?
+    ///
+    /// Criterion (row space, not image): with U*G*V = D, `v` is in the row
+    /// space of G iff `v*V` is in the row space of D, i.e. iff
+    /// `(v*V)_j == 0 mod diag[j]` for every column j (a zero diagonal entry
+    /// forces zero there). The LEFT transform U instead tests the
+    /// column/image criterion, which is the wrong test when the generators
+    /// are rows: on this instance it rejected 23 of the 45 generator rows
+    /// that are members by construction (diagnostic 2026-12-16; the existing
+    /// lattice tests never caught it because they only exercise SCALED
+    /// vectors, where the index correction hides the left/right difference).
+    /// The stored V is tracked mod M = product of the invariant factors
+    /// (`snf_mod`), so each product below is bounded by max|v| * M and
+    /// the accumulation stays exact in i128; the criterion is exact
+    /// because every diag entry divides M. The zero-diag branch is
+    /// defensive only: `snf_mod` rejects rank-deficient lattices, so
+    /// every model built here has a nonzero diagonal.
     pub fn contains(&self, v: &[i64]) -> bool {
-        // U * v must lie in im(diag): divisible by diag[k] for k < 40 and 0
-        // beyond the rank.
-        let mut uv = vec![0i128; self.u_mat.len()];
-        for (r, row) in self.u_mat.iter().enumerate() {
+        // w = v * V must satisfy w_j == 0 mod diag[j] for every column j.
+        for (j, &dj) in self.diag.iter().enumerate() {
             let mut acc = 0i128;
             for (k, &vk) in v.iter().enumerate() {
-                acc += row[k] as i128 * vk as i128;
+                acc += vk as i128 * self.v_mat[k][j] as i128;
             }
-            uv[r] = acc;
-        }
-        for (k, &dk) in self.diag.iter().enumerate() {
-            if dk == 0 {
-                if uv[k] != 0 {
+            if dj == 0 {
+                if acc != 0 {
                     return false;
                 }
-            } else if uv[k] % dk as i128 != 0 {
+            } else if acc % dj as i128 != 0 {
                 return false;
             }
         }
@@ -258,6 +408,59 @@ impl JModel {
     pub fn is_zero(&self, v: &[i64]) -> bool {
         let scaled = self.scalar(v, self.index);
         self.contains(&scaled)
+    }
+
+    /// The Z/J_ORDER class coordinate of `v`: a group isomorphism
+    /// J(F_47) -> Z/90523 computed from the SNF right transform.
+    ///
+    /// With U*G*V = D and the quotient verified cyclic (exactly one
+    /// non-unit invariant factor, at position `k`), the map
+    /// phi(v) = (v*V)[k] is a homomorphism Z^n -> Z/diag[k] whose kernel
+    /// is exactly the row space of G (`contains` with every other
+    /// diagonal entry 1), so Q = Div^0/Lambda_gen = Z/diag[k]. Its
+    /// `index`-torsion K = Lambda'/Lambda_gen is then the unique
+    /// order-`index` subgroup, and reducing phi modulo
+    /// diag[k]/index = J_ORDER gives
+    ///
+    ///   c(v) = (v*V)[k] mod J_ORDER,
+    ///
+    /// with c(v) = 0 iff index*v is in Lambda_gen iff the class of `v`
+    /// is zero in J(F_47) (the `is_zero` oracle). #J(F_47) = J_ORDER is
+    /// prime, so the induced map is an isomorphism. This is the dlog
+    /// coordinate the gate's DL checks (and the mock Psi) use; exact-
+    /// vector BSGS is WRONG under the K-coset equality of J(F_47):
+    /// d = m*g + k with k in K never equals m*g as a vector (gcd of the
+    /// 30-torsion with the prime order is 1), so a strict-key table
+    /// misses every coset with k != 0.
+    pub fn class_coord(&self, v: &[i64]) -> i64 {
+        let nonunits: Vec<usize> = self
+            .diag
+            .iter()
+            .enumerate()
+            .filter(|(_, &d)| d > 1)
+            .map(|(k, _)| k)
+            .collect();
+        assert_eq!(
+            nonunits.len(),
+            1,
+            "class_coord requires a cyclic quotient (one non-unit invariant factor)"
+        );
+        let k = nonunits[0];
+        // Same accumulation convention as `contains`. The stored V is
+        // tracked mod M (`snf_mod`); J_ORDER divides diag[k], and diag[k]
+        // divides M, so reducing the accumulated value modulo J_ORDER
+        // recovers (v*V)[k] mod J_ORDER exactly.
+        let mut acc = 0i128;
+        for (i, &vi) in v.iter().enumerate() {
+            acc += vi as i128 * self.v_mat[i][k] as i128;
+        }
+        let modulus = self.diag[k] / self.index;
+        assert_eq!(
+            modulus as i128,
+            J_ORDER as i128,
+            "SNF coordinate modulus must equal #J(F_47)"
+        );
+        acc.rem_euclid(modulus as i128) as i64
     }
 
     /// Quotient order = product of the SNF diagonal (given full rank).
@@ -444,8 +647,14 @@ pub fn build(f: &[u64]) -> JModel {
     let n = points.len();
     let mut gens: Vec<Vec<i64>> = Vec::new();
     build_gens_into(f, n, &idx, &mut gens);
-    // 4. SNF.
-    let (d, u, _v) = snf_left(&gens);
+    // 4. SNF. The right transform V is kept modulo M = product of the
+    // invariant factors (snf_mod): membership in the ROW space of the
+    // generator matrix is the two-sided criterion v*V == 0 mod diag (see
+    // JModel::contains), and every invariant factor divides M, so V mod M
+    // carries it. Exact V is not representable here (entries grow past
+    // i128). build previously discarded V and tested the wrong (image)
+    // criterion.
+    let (d, _u, v) = snf_mod(&gens);
     let mut diag = vec![0i64; n];
     for i in 0..n.min(d.len()) {
         if i < d[i].len() {
@@ -464,7 +673,7 @@ pub fn build(f: &[u64]) -> JModel {
         points,
         idx,
         gens,
-        u_mat: u,
+        v_mat: v,
         diag,
         index,
     }
@@ -583,6 +792,172 @@ mod tests {
                     .collect()
             })
             .collect()
+    }
+
+    #[test]
+    fn generator_rows_are_lattice_members() {
+        // Regression pin for the 2026-12-16 contains() fix: every generator
+        // row is in the row space of `gens` by construction (coefficient 1
+        // on itself). The old left-transform (image) criterion rejected 23
+        // of the 45 rows on this instance; this test fails on that code.
+        let m = model();
+        let gens = build_gens(&C_F);
+        assert_eq!(gens.len(), 45);
+        for (i, g) in gens.iter().enumerate() {
+            assert!(m.contains(g), "generator row {i} rejected by contains");
+        }
+    }
+
+    #[test]
+    fn snf_mod_agrees_with_exact_mod_m() {
+        // Pins the two-pass tracking of `snf_mod` against the exact SNF on
+        // small matrices (where the exact transforms fit i64): same
+        // diagonal, and U, V equal to the exact transforms reduced mod M.
+        // This is what licenses the instance-level mod-M criterion: the
+        // Mod pass reproduces the DiagOnly pivot sequence (d-only) and
+        // every column/row op is linear, so reduction commutes with the
+        // elimination.
+        let cases: Vec<Vec<Vec<i64>>> = vec![
+            vec![vec![2, 4], vec![6, 3]],
+            vec![vec![7, 5, 3], vec![11, 13, 17], vec![19, 23, 29]],
+            // A 5x4 of varied entries (rank 4: the mod pass needs full rank).
+            vec![
+                vec![31, 2, 7, 5],
+                vec![3, 37, 11, 13],
+                vec![17, 19, 23, 29],
+                vec![7, 11, 13, 37],
+                vec![41, 3, 5, 7],
+            ],
+        ];
+        for a in cases {
+            let (d, u, v) = snf_left(&a);
+            let (d2, u2, v2) = snf_mod(&a);
+            assert_eq!(d, d2, "snf_mod diagonal differs from exact SNF");
+            // M = product of the invariant factors: same range snf_mod uses
+            // (min(rows, cols) diagonal entries; rectangular cases have a
+            // zero trailing diagonal).
+            let ndiag = d.len().min(d[0].len());
+            let mm: i64 = (0..ndiag)
+                .map(|k| d[k][k])
+                .product::<i64>()
+                .try_into()
+                .expect("test modulus fits i64");
+            assert!(mm > 0, "test lattice must be full rank");
+            for (exact, tracked, name) in [(&u, &u2, "U"), (&v, &v2, "V")] {
+                for (i, row) in exact.iter().enumerate() {
+                    for (j, &x) in row.iter().enumerate() {
+                        assert_eq!(
+                            tracked[i][j],
+                            x.rem_euclid(mm),
+                            "snf_mod {name} differs from exact mod M"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn instance_snf_matches_frozen_facts() {
+        // The exact U*G*V = D identity is checked on small matrices
+        // (`snf_correctness_small`, `snf_mod_agrees_with_exact_mod_m`); on
+        // the 45x40 instance only the mod-M transforms are representable
+        // (exact entries grow past i128). Pin the instance-level
+        // consequences instead: the fresh two-pass SNF reproduces the
+        // stored diagonal and V mod M, every transform entry lies in
+        // [0, M), and the frozen quotient facts hold.
+        let gens = build_gens(&C_F);
+        let (d, _u, v) = snf_mod(&gens);
+        let m = model();
+        assert_eq!(m.gens, gens, "model gens differ from build_gens");
+        // D is 45x40: diagonal entries run to min(rows, cols) = 40.
+        let ndiag = d.len().min(d[0].len());
+        for i in 0..ndiag {
+            assert_eq!(m.diag[i], d[i][i], "stored diag[{i}] differs");
+        }
+        assert_eq!(m.v_mat, v, "stored v_mat differs from fresh V mod M");
+        let mm: i64 = m.diag.iter().map(|&x| x as i64).product();
+        for row in m.v_mat.iter() {
+            for &x in row {
+                assert!(
+                    (0..mm).contains(&x),
+                    "v_mat entry {x} outside [0, {mm})"
+                );
+            }
+        }
+        assert_eq!(mm as i128, 2715690, "quotient order changed");
+        assert_eq!(m.index, 30, "index changed");
+    }
+
+    #[test]
+    fn every_basis_class_is_nonzero_of_order_90523() {
+        // Diagnostic 2026-12-16: the pole-order semigroup at infinity is
+        // <2,7>, so no function has pole order 1 at infinity and no basis
+        // class e_i = [P_i - inf] is principal; every basis class has order
+        // #J = 90523 (prime). Pins the corrected membership verdicts on the
+        // unscaled basis vectors (the earlier zero-class reports were a
+        // contains() bug artifact).
+        let m = model();
+        for i in 0..m.points.len() {
+            let e = m.basis(i);
+            assert!(!m.is_zero(&e), "basis({i}) is zero in J");
+            assert!(
+                m.is_zero(&m.scalar(&e, J_ORDER)),
+                "basis({i}) does not have order J_ORDER"
+            );
+        }
+    }
+
+    #[test]
+    fn class_coord_is_the_z90523_isomorphism() {
+        // Pins the SNF class coordinate c(v) = (v*V)[k] mod 90523 against
+        // the index-corrected membership oracle: c kills the generator
+        // lattice, c(v) = 0 agrees with is_zero on every basis class, c
+        // is additive and homogeneous mod J_ORDER, and c(d) = x*c(g)
+        // pins the unique dlog x with [x]g = d in J (prime order). This
+        // is the coordinate the gate's DL machinery uses instead of
+        // exact-vector BSGS (wrong under K-coset equality).
+        let m = model();
+        let n = m.points.len();
+        let zero = vec![0i64; n];
+        assert_eq!(m.class_coord(&zero), 0);
+        for g in build_gens(&C_F) {
+            assert_eq!(m.class_coord(&g), 0, "generator must map to 0");
+        }
+        for i in 0..n {
+            let e = m.basis(i);
+            assert_eq!(
+                m.class_coord(&e) != 0,
+                !m.is_zero(&e),
+                "basis({i}): c(v) = 0 must agree with is_zero"
+            );
+            assert_eq!(m.class_coord(&m.scalar(&e, J_ORDER)), 0);
+        }
+        // Additivity and homogeneity mod J_ORDER.
+        let a = m.basis(1);
+        let b = m.basis(2);
+        let sum = m.add(&a, &b);
+        let ca = m.class_coord(&a);
+        let cb = m.class_coord(&b);
+        assert_eq!(m.class_coord(&sum), (ca + cb) % J_ORDER);
+        for k in [1i64, 7, -3, J_ORDER, J_ORDER + 5] {
+            let kv = m.scalar(&sum, k);
+            assert_eq!(
+                m.class_coord(&kv),
+                (k as i128 * (ca + cb) as i128).rem_euclid(J_ORDER as i128) as i64
+            );
+        }
+        // dlog round-trip: the unique x in 0..J_ORDER with [x]g = d in J.
+        let gi = find_d1(m);
+        let g = m.basis(gi);
+        let d = m.basis((gi + 7) % n);
+        let cg = m.class_coord(&g);
+        let cd = m.class_coord(&d);
+        let x = (0..J_ORDER)
+            .find(|&x| (x as i128 * cg as i128) % J_ORDER as i128 == cd as i128)
+            .expect("cg is a unit mod prime J_ORDER");
+        assert!(m.eq(&d, &m.scalar(&g, x)), "[{x}]g must equal d in J");
+        assert!(!m.eq(&d, &m.scalar(&g, (x + 1) % J_ORDER)));
     }
 
     #[test]

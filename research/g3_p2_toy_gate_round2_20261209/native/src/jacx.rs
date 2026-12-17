@@ -29,7 +29,7 @@
 
 use crate::ff::PrimeField;
 use crate::instance::P;
-use crate::lattice::{snf_left, IMat};
+use crate::lattice::{snf_mod, IMat};
 use crate::quartic::{QuarticData, XPoint};
 
 /// Frozen `#Jac(X)(F_47)` (increment 1 zeta; P_X = P_J).
@@ -98,6 +98,12 @@ pub struct JXModel {
     /// Generator matrix (40 x G): rows are Div^0 basis coordinates, columns
     /// are div(L_i) - div(L_ref) in the Div^0 basis (e_i - e_40, i < 40).
     gens: IMat,
+    /// SNF left transform U (40 x 40) of the generator matrix, tracked
+    /// modulo M = product of the invariant factors (`snf_mod`; exact U is
+    /// not representable -- its entries grow past i128 during elimination
+    /// on this instance). Membership in the column space of `gens` is the
+    /// image criterion `(U*v)_k == 0 mod diag[k]`; since every diag entry
+    /// divides M, the criterion is determined by U mod M.
     u_mat: IMat,
     diag: Vec<i64>,
     pub index: i64,
@@ -153,7 +159,10 @@ impl JXModel {
                 }
             }
         }
-        let (d, u, _v) = snf_left(&gens);
+        // Two-pass SNF: U is kept modulo M = product of the invariant
+        // factors (see `u_mat` field doc); the image criterion below is a
+        // divisibility mod diag[k] | M, so U mod M carries it exactly.
+        let (d, u, _v) = snf_mod(&gens);
         let mut diag = vec![0i64; nb];
         for i in 0..nb.min(d.len()) {
             if i < d[i].len() {
@@ -179,7 +188,13 @@ impl JXModel {
         }
     }
 
-    /// Coset membership (i128 accumulation; SNF transform entries grow).
+    /// Coset membership (i128 accumulation). The stored U is tracked mod
+    /// M = product of the invariant factors (`snf_mod`), so each product
+    /// below is bounded by max|u| * M and stays exact in i128; the
+    /// criterion is exact because every diag entry divides M. The
+    /// zero-diag branch is defensive only: `snf_mod` rejects
+    /// rank-deficient lattices, so every model built here has a nonzero
+    /// diagonal.
     pub fn contains(&self, v: &[i64]) -> bool {
         let mut uv = vec![0i128; self.u_mat.len()];
         for (r, row) in self.u_mat.iter().enumerate() {
