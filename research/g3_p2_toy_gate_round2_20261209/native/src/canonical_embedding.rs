@@ -365,8 +365,9 @@ pub fn holomorphic_numerators(
                 n0,
                 n1,
                 n2,
+                false,
             ) {
-                Ok(rs) => rows.extend(rs),
+                Ok((rs, _profile)) => rows.extend(rs),
                 Err(site) => {
                     if std::env::var_os("EJ_DIAG").is_some() {
                         eprintln!(
@@ -1049,11 +1050,15 @@ fn poly_eval_ej(t: &Tower, g: &[El], p: &[El], tv: &[El]) -> Vec<El> {
 
 /// The holomorphy conditions at the singular collision points over one
 /// distinct-degree factor g_j of M. With t0 = the class of y in E_j =
-/// k[y]/(g_j), the conditions are Dsf_sing(t0,.) | P(t0,.), where Dsf_sing
-/// is the odd-squarefree part of gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over
-/// E_j[Z], expanded over the k-basis {1, y, ..., y^{deg gj - 1}}. Rows are
-/// k-linear in the 69 ansatz coefficients. Err(site) on failure over E_j;
-/// over a field ring (g_j irreducible) only genuine poles remain.
+/// k[y]/(g_j), the conditions are D(t0,.) | P(t0,.), where D is
+/// gcd(G(t0,.), G_Z(t0,.), G_t(t0,.)) over E_j[Z] — its odd-squarefree
+/// part for use_h = false (the current family, one condition per collision
+/// root), the full gcd for use_h = true (multiplicity-aware: vanish to full
+/// Z-multiplicity; H4, T-167) — expanded over the k-basis {1, y, ...,
+/// y^{deg gj - 1}}. Rows are k-linear in the 69 ansatz coefficients; the
+/// second component is (e_odd, e_h) = deg of the two moduli. Err(site) on
+/// failure over E_j; over a field ring (g_j irreducible) only genuine poles
+/// remain.
 #[allow(clippy::too_many_arguments)]
 fn factor_conditions_inner(
     t: &Tower,
@@ -1066,7 +1071,8 @@ fn factor_conditions_inner(
     n0: usize,
     n1: usize,
     n2: usize,
-) -> Result<Vec<Vec<El>>, &'static str> {
+    use_h: bool,
+) -> Result<(Vec<Vec<El>>, (usize, usize)), &'static str> {
     let _ = equation;
     let ncols = n0 + n1 + n2;
     let two = t.from_u64(2);
@@ -1131,12 +1137,24 @@ fn factor_conditions_inner(
     let h1 = gcd_ej(t, gj, &gf, &gzp).ok_or("gcd(F, D'_t) in E_j[Z]")?;
     let h = gcd_ej(t, gj, &h1, &gtp).ok_or("gcd(F_t, G'_t) in E_j[Z]")?;
     let h_odd = odd_squarefree_ej(t, gj, &h).ok_or("odd_squarefree in E_j[Z]")?;
-    let e = h_odd.len().saturating_sub(1);
+    let e_odd = h_odd.len().saturating_sub(1);
+    let e_h = h.len().saturating_sub(1);
+    // use_h (H4, T-167): multiplicity-aware modulus. The squarefree radical
+    // h_odd discards one Z-derivative condition per collision root of
+    // multiplicity > 1 (candidate 5: 3 triple-root fibers => 3 missing
+    // rows, 63 + 3 = 66 = checkpoint). h_odd | h, so remainder mod h
+    // ("vanish to full Z-multiplicity") implies remainder mod h_odd: the
+    // h-system rows contain the h_odd rows, rank_h >= rank_odd.
+    let (modulus, e) = if use_h {
+        (h, e_h)
+    } else {
+        (h_odd, e_odd)
+    };
     if e == 0 {
-        return Ok(Vec::new()); // no singular repeated roots over this factor.
+        return Ok((Vec::new(), (e_odd, e_h))); // no singular repeated roots over this factor.
     }
 
-    // Z^k mod h_odd over E_j[Z] for k = 0, 1, 2.
+    // Z^k mod modulus over E_j[Z] for k = 0, 1, 2.
     let mut zpow: Vec<Vec<Vec<El>>> = Vec::new();
     for k in 0..3usize {
         let mut r: Vec<Vec<El>> = vec![vec![t.zero()]; k];
@@ -1144,13 +1162,13 @@ fn factor_conditions_inner(
         while r.len() - 1 >= e {
             let shift = r.len() - 1 - e;
             let lead = r.last().unwrap().clone();
-            let inv_hl = ej_inv(t, gj, h_odd.last().unwrap())
-                .ok_or("h_odd leading coefficient non-invertible in E_j")?;
+            let inv_hl = ej_inv(t, gj, modulus.last().unwrap())
+                .ok_or("modulus leading coefficient non-invertible in E_j")?;
             let c = ej_mul(t, gj, &lead, &inv_hl);
             for j in 0..=e {
                 let idx = shift + j;
                 if idx < r.len() {
-                    let contrib = ej_mul(t, gj, &c, &h_odd[j]);
+                    let contrib = ej_mul(t, gj, &c, &modulus[j]);
                     r[idx] = ej_sub(t, gj, &r[idx], &contrib);
                 }
             }
@@ -1161,7 +1179,7 @@ fn factor_conditions_inner(
         zpow.push(r);
     }
 
-    // Per monomial: the remainder of the monomial at (t0, .) mod h_odd.
+    // Per monomial: the remainder of the monomial at (t0, .) mod modulus.
     let mut monomial_remainders: Vec<Vec<Vec<El>>> = Vec::with_capacity(ncols);
     for k in 0..3usize {
         let (fpow, nb) = match k {
@@ -1173,7 +1191,7 @@ fn factor_conditions_inner(
         for _i in 0..nb {
             let fv = poly_eval_ej(t, gj, fpow, &tv);
             let c = ej_mul(t, gj, &fv, &tv_i);
-            // remainder of c*Z^k mod h_odd = c * (Z^k mod h_odd).
+            // remainder of c*Z^k mod modulus = c * (Z^k mod modulus).
             let rem_k: Vec<Vec<El>> = zpow[k]
                 .iter()
                 .map(|zk| ej_mul(t, gj, &c, zk))
@@ -1199,7 +1217,7 @@ fn factor_conditions_inner(
             rows.push(row);
         }
     }
-    Ok(rows)
+    Ok((rows, (e_odd, e_h)))
 }
 // ---------------------------------------------------------------- elimination
 
@@ -1914,6 +1932,144 @@ mod tests {
                 }
             }
             println!("  P[{i}] coefficients in F_47^7: {f7_rational}");
+        }
+    }
+
+    /// H4 multiplicity diagnostic (T-167): per rad(M) component of each of
+    /// the six corrected-alpha candidates, the squarefree collision-modulus
+    /// degree e_odd versus the full Z-multiplicity degree e_h of
+    /// h = gcd(gcd(G, G_Z), G_t), and the ranks of the 69-column condition
+    /// system with modulus h_odd (current family) versus h
+    /// (multiplicity-aware). Frozen decision rule (session log
+    /// 2026-12-17 15:10Z): nullity_h == 3 => H4 confirmed, switch the main
+    /// path to the h-modulus; rank_h == rank_odd => H4 dead, dim 6 is a
+    /// genuine obstruction => problems/ record. h_odd | h, so
+    /// rank_h >= rank_odd always.
+    #[test]
+    #[ignore]
+    fn cprime_multiplicity_diag() {
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, squarefree_decomposition,
+            trigonal_construct,
+        };
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        // Degree bounds from the t=inf analysis (as in holomorphic_numerators).
+        let n0 = 34usize + 1;
+        let n1 = 22usize + 1;
+        let n2 = 10usize + 1;
+        let ncols = n0 + n1 + n2; // 69
+        for &index in &[5usize, 7, 9, 11, 12, 13] {
+            let pairing = pairings6()[index];
+            let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+            let rulings = rulings_construct(t, &model, &ctx.points);
+            let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+            // f: the mult-12 factor of Q = s2.den (deg 2); f6/f12/f18 powers.
+            let q = &trig.s2.den;
+            let yun = squarefree_decomposition(t, q);
+            let f = &yun[11];
+            assert_eq!(f.len() - 1, 2, "mult-12 factor of Q is not deg 2");
+            let f2 = crate::poly::poly_mul(t, f, f);
+            let f4 = crate::poly::poly_mul(t, &f2, &f2);
+            let f6 = crate::poly::poly_mul(t, &f4, &f2);
+            let f12 = crate::poly::poly_mul(t, &f6, &f6);
+            let f18 = crate::poly::poly_mul(t, &f12, &f6);
+
+            // M and its squarefree radical, DDF over k = F_47^7.
+            let m = stage1_m(t, &trig.equation, &trig);
+            let m_deg = m.len() - 1;
+            let rad = if m.len() > 1 {
+                let deriv_m = poly_derivative(t, &m);
+                let g = crate::poly::poly_gcd(t, &m, &deriv_m);
+                let mut gm = g;
+                trim(t, &mut gm);
+                if gm.len() >= m.len() {
+                    m
+                } else {
+                    div_poly_exact(t, &m, &gm)
+                }
+            } else {
+                m
+            };
+            let factors = ddf_profile(t, &rad);
+            eprintln!(
+                "candidate {index}: M deg {m_deg}, rad(M) deg {}, {} DDF factors",
+                rad.len() - 1,
+                factors.len()
+            );
+
+            let mut rows_odd: Vec<Vec<El>> = Vec::new();
+            let mut rows_h: Vec<Vec<El>> = Vec::new();
+            let mut sum_extra = 0i64;
+            let mut ncomp = 0usize;
+            for &(j, ref gj) in factors.iter() {
+                let comps = equal_degree_split(t, gj, j)
+                    .unwrap_or_else(|e| panic!("candidate {index}: equal_degree_split failed: {e}"));
+                for comp in comps.iter() {
+                    ncomp += 1;
+                    let deg_c = comp.len() - 1;
+                    let r_odd = factor_conditions_inner(
+                        t,
+                        comp,
+                        &trig.equation,
+                        &trig,
+                        &f6,
+                        &f12,
+                        &f18,
+                        n0,
+                        n1,
+                        n2,
+                        false,
+                    );
+                    let r_h = factor_conditions_inner(
+                        t,
+                        comp,
+                        &trig.equation,
+                        &trig,
+                        &f6,
+                        &f12,
+                        &f18,
+                        n0,
+                        n1,
+                        n2,
+                        true,
+                    );
+                    match (r_odd, r_h) {
+                        (Ok((ro, (eo, eh))), Ok((rh, _))) => {
+                            rows_odd.extend(ro);
+                            rows_h.extend(rh);
+                            let extra = ((eh - eo) * deg_c) as i64;
+                            sum_extra += extra;
+                            eprintln!(
+                                "  comp deg {deg_c} (j = {j}): e_odd {eo}, e_h {eh}, extra rows {extra}"
+                            );
+                        }
+                        (Err(a), _) => {
+                            eprintln!("  comp deg {deg_c} (j = {j}): odd-system failure {a}")
+                        }
+                        (_, Err(b)) => {
+                            eprintln!("  comp deg {deg_c} (j = {j}): h-system failure {b}")
+                        }
+                    }
+                }
+            }
+            let rank_odd = ncols - nullspace_t(t, &rows_odd, ncols).len();
+            let rank_h = ncols - nullspace_t(t, &rows_h, ncols).len();
+            let nullity_h = ncols - rank_h;
+            let verdict = if nullity_h == 3 {
+                "H4 CONFIRMED: nullity_h == 3 -> switch main path to h-modulus"
+            } else if rank_h == rank_odd {
+                "H4 DEAD: rank_h == rank_odd -> dim 6 genuine obstruction"
+            } else {
+                "MIXED: rank changed but not to checkpoint -> diagnose"
+            };
+            eprintln!(
+                "candidate {index}: {ncomp} components, rows_odd {}, rows_h {}, rank_odd {rank_odd}, rank_h {rank_h}, nullity_h {nullity_h}, sum (e_h - e_odd) deg_c {sum_extra} => {verdict}",
+                rows_odd.len(),
+                rows_h.len(),
+            );
         }
     }
 
