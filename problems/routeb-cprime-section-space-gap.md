@@ -281,3 +281,20 @@ canonical model of C′ first.
   re-green before the flip (97/0/57). Six-candidate sweep relaunch with
   the rebuilt binary pending; stages 2-4 run for the first time.
   Unresolved pending the sweep verdict / π*.
+- 2026-12-17 (recon6 stage-2 VOID; reduction index bug fixed): the
+  relaunched sweep cprime-six-recon6 reached stage 2 for the first time
+  (candidate 5 passed the dim-3 checkpoint: 66 rows, nullspace dim 3,
+  ~24 min of stage-2 elimination) and STOPped at "elimination kernel
+  dim = 0" — theory predicts ≥ 5 (the 15 monomials P_0^aP_1^bP_2^c live
+  in h⁰(4K), dim 10). Root cause: `reduce_mod_true_quartic` wrote the
+  q-term of Z^d ≡ −pZ^{d−2} − qZ^{d−3} − rZ^{d−4} at index d−1 instead
+  of d−3 (invisible at d = 4, wrong for every d ≥ 5; every monomial
+  product reaches Z-degree ≥ 5, so all six candidates share the defect).
+  The function was added in `a7faa03675` and never executed before
+  recon6. Fix + regression test `reduce_mod_true_quartic_d5_plus`
+  (exact remainders for Z⁵ and Z⁶ over the real Tower + divisibility
+  certificate Z⁶ − rem = (Z²−2)·G), commit `8ab7c20a87`; suite GREEN
+  98/0/57. All recon6 stage-2+ verdicts are VOID (stage-1 results
+  stand). Sweep relaunched as durable cprime-six-recon7 on the fixed
+  binary (log /tmp/opencode/cprime_six_recon7.log); π* verdict owed
+  from it.
