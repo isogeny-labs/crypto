@@ -359,3 +359,28 @@ canonical model of C′ first.
   six canonical points, the theta-path pattern). Future sweeps must
   launch as `exp compute -- env CPRIME_INDEX=<i> <binary> ...`. π* NOT
   named.
+- 2026-12-17 (permutation h-search verdict: candidate 5 is 0-for-6;
+  permutation family dead; next is diagonal monomial solve, then
+  Track B): `cprime_h_perm_search_recon` ran for candidate 5
+  (log /tmp/opencode/h_perm_c5.log, 439.94s, exit 0). Stages 1-2 PASSED
+  (numerator dim 3, elimination kernel dim 1, image quartic degree 4) —
+  identical to the six-candidate pattern. Stage 3: all six permutations
+  of S_3 tested via `frob_proportional` (the check is a single
+  proportionality test per candidate h, INDEPENDENT of the descent n),
+  and ALL SIX report "not proportional". Final verdict line: "candidate
+  5: STOP permutation h 0-for-6; next: diagonal monomial solve, then
+  Track B (Frobenius-orbit label action)". Consequence: the permutation
+  h family is dead for candidate 5 — the earlier cocycle-closure
+  prediction (only transpositions close at n=28) is moot since none even
+  passes stage-3 proportionality. Test wiring verified correct end-to-end
+  (stage 1/2 mirror `run_count_pipeline`; h[s][j]=1 iff j=perm[s] encodes
+  X_s |-> Y_{perm[s]}; all 6 permutations cover S_3 exhaustively).
+  Existence of h is still guaranteed by descent theory; what is missing
+  is the explicit transition matrix, and the permutation ansatz (0
+  unknowns) was too rigid. Next per the settled pivot: (b) diagonal
+  monomial solve — unequal monomial diagonals with fractional powers
+  (47^28 - 1 exceeds u64, so big-exponent square-and-multiply is
+  required); then (c) Track B — the Frobenius-orbit label action on the
+  six canonical points (`frobenius_label_action`, theta.rs L464;
+  stable-Aronhold-set pattern model.rs build_x L712-825), plus the
+  sigma(I)=I diagnostic on trig.equation coefficients. π* NOT named.
