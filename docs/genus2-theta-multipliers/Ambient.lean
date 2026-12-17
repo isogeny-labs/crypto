@@ -1,5 +1,6 @@
 import Sixth
 import Ordinary
+import Surface
 
 namespace ThetaWitness
 open ThetaIntersection Lean.Grind
@@ -44,7 +45,7 @@ theorem PrymBlock.anti (b : PrymBlock l t) (a : Factors l) (hd : d ≠ 0) (z : P
 /-- On the common ordinary surface only the three-torsion labels need
     identification. The target lists the two summands in reverse order. -/
 structure Ambient (l : DeckData d K) (t : DeckData (-d) H) where
-  ord : OrdinaryData l
+  surface : Surface l
   ident : l.geom.A → t.geom.A
   add : ∀ x y, ident (x+y) = ident x + ident y
   basis : ∀ v, ident (l.ar.read v) = t.ar.read (v.2,v.1)
@@ -53,6 +54,8 @@ structure Ambient (l : DeckData d K) (t : DeckData (-d) H) where
 
 namespace Ambient
 variable (b : Ambient l t)
+
+abbrev ord : OrdinaryData l := b.surface.ordinary
 
 theorem blockEntries (d : Fin 3) :
     entryOK (block d).1 ∧ entryOK (block d).2.1 ∧

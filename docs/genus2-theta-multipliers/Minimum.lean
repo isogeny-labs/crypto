@@ -151,11 +151,16 @@ theorem fromPresentation {d e : Fin 3} {K H : Triple → Plane → Prop}
     order the two adjunction relations agree after relabelling. -/
 structure Restricts {dir : Fin 3} {P : Type} (h : Covers dir P) where
   characteristic : Lean.Grind.IsCharP h.models.k p.toNat
-  direct : dir = 1 → ThetaIntersection.Comparison h.polar.ell
+  identified : ∀ y, ∃ x, h.ambient.ident x = y
+  direct : dir = 1 →
+    (∀ z, h.ambient.rows.align.ident (h.polar.ell.back z) = z) ∧
+    ThetaIntersection.EllipticLaws h.polar.ell ∧ h.rightKer.geom.ReflectionTrace
   reverse : dir = 2 →
     ThetaIntersection.Levels h.leftKer.geom.Z h.rightKer.geom.Z ∧
     ∃ c : ThetaIntersection.Alignment h.rightKer h.leftKer, ∃ a : ThetaIntersection.Polar c,
-      Nonempty (ThetaIntersection.Comparison a) ∧
+      (∀ z, c.ident (a.back z) = z) ∧
+      (∀ z, h.leftKer.ar.pi (c.ident z) = c.ident (h.rightKer.ar.pi z)) ∧
+      ThetaIntersection.EllipticLaws a ∧
       ∀ {F G}, h.polar.ell.law.rel .W .Z F G → a.law.rel .Z .W F G
 
 theorem reverseMap {dir : Fin 3} {P : Type} {h : Covers dir P}
@@ -188,9 +193,12 @@ theorem competing {dir : Fin 3} {P : Type} {h : Covers dir P}
   letI := r.characteristic
   have cases3 : dir = 1 ∨ dir = 2 := by omega
   rcases cases3 with a | b
-  · exact fromPresentation a (by rw [a]; decide) pos
-      ((r.direct a).present h.models.k f.adjoint f.equiv) scale
-  · obtain ⟨counts,c,pol,⟨data⟩,agree⟩ := r.reverse b
+  · obtain ⟨redo,law,tr⟩ := r.direct a
+    let data := h.polar.forwardComparison r.identified redo law tr
+    exact fromPresentation a (by rw [a]; decide) pos
+      (data.present h.models.k f.adjoint f.equiv) scale
+  · obtain ⟨counts,c,pol,redo,equiv,law,agree⟩ := r.reverse b
+    let data := h.polar.reverseComparison r.identified (pol:=pol) redo equiv law
     obtain ⟨dualScale,rat⟩ := reverseMap (h:=h) counts pos f scale
     have adj := agree (h.polar.ell.law.swap f.adjoint)
     exact fromPresentation (by rw [b]; decide) b pos (data.present h.models.k adj rat) dualScale

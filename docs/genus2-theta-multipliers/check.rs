@@ -558,6 +558,89 @@ fn main() {
     check();
     control();
 }
+// Independent regular representations of the conjugate factors, with
+// F(x,y)=(πy,x) and V(x,y)=(py,π̄x/p). Test both ordinary projectors.
+#[test]
+fn conjugate_axes() {
+    type Point = [i128; 4];
+    let p = i128::from(FIELD);
+    let d = 401292123;
+    let norm = 100323033;
+    for n in [2i128, 3, 7, 9, 49, 343] {
+        let inv = (1..n).find(|i| (i * p) % n == 1).unwrap();
+        let red = |x: Point| x.map(|v| v.rem_euclid(n));
+        let add = |x: Point, y: Point| red(std::array::from_fn(|i| x[i] + y[i]));
+        let mul = |a: i128, x: Point| red(x.map(|v| v * a));
+        let sub = |x, y| add(x, mul(-1, y));
+        let lam = |[x, y, z, w]: Point| red([-norm * y, x + 3 * y, -norm * w, z + 3 * w]);
+        let bar = |x| sub(mul(3, x), lam(x));
+        let pi = |x| sub(mul(7, lam(x)), mul(p + 9, x));
+        let f = |x: Point| [pi(x)[2], pi(x)[3], x[0], x[1]];
+        let v = |x: Point| {
+            let y = mul(inv, sub(mul(3 - 2 * p, x), pi(x)));
+            red([p * x[2], p * x[3], y[0], y[1]])
+        };
+        let s = |x| add(f(x), v(x));
+        let h = |x| add(mul(2, x), s(x));
+        let delta = |x| sub(f(f(x)), v(v(x)));
+        let pairing = |x: Point, y: Point| {
+            (x[0] * y[1] - x[1] * y[0] + p * (x[2] * y[3] - x[3] * y[2])).rem_euclid(n)
+        };
+        let theta = |x, y| pairing(x, h(y));
+        let basis: [Point; 4] =
+            std::array::from_fn(|i| std::array::from_fn(|j| i128::from(i == j)));
+        for axis in [0, 1] {
+            let proj = |x: Point| std::array::from_fn(|i| if i / 2 == axis { x[i] } else { 0 });
+            let mut wrong = false;
+            for x in basis {
+                assert_eq!(f(f(x)), pi(x));
+                assert_eq!(v(f(x)), mul(p, x));
+                assert_eq!(f(v(x)), mul(p, x));
+                assert_eq!(s(s(x)), mul(3, x));
+                assert_eq!(sub(mul(2, h(x)), s(h(x))), x);
+                assert_eq!(proj(f(x)), sub(f(x), f(proj(x))));
+                for y in basis {
+                    assert_eq!(pairing(proj(x), y), pairing(x, proj(y)));
+                    wrong |= theta(proj(x), y) != theta(x, proj(y));
+                    assert_eq!(theta(f(x), y), theta(x, v(y)));
+                    assert_eq!(theta(lam(x), y), theta(x, bar(y)));
+                }
+            }
+            assert!(wrong);
+            for b in -7..=7 {
+                let a = 5;
+                let u = |x| proj(add(mul(a, x), mul(b, lam(x))));
+                let w = |x| proj(add(mul(a, x), mul(b, bar(x))));
+                let t = 2 * a + 3 * b;
+                let trace = 7 * (3 * a + (9 - 2 * norm) * b) - (p + 9) * t;
+                let residue = (3 - 2 * p) * t - 2 * trace;
+                assert_eq!(residue, 7 * d * b);
+                let coeff = (0..49).find(|j| (j * residue - 7) % 49 == 0);
+                assert_eq!(coeff.is_some(), b % 7 != 0);
+                for x in basis {
+                    assert_eq!(add(u(x), w(x)), mul(t, proj(x)));
+                    assert_eq!(add(u(f(f(x))), w(v(v(x)))), mul(trace, proj(x)));
+                    for y in basis {
+                        assert_eq!(pairing(u(x), y), pairing(x, w(y)));
+                    }
+                    let Some(j) = coeff else { continue };
+                    let k = (7 - j * residue) / 49;
+                    let g = |y| add(mul(j * d, sub(u(y), w(y))), mul(k, proj(delta(y))));
+                    assert_eq!(mul(7, g(x)), proj(delta(x)));
+                    let root = add(
+                        sub(g(x), f(g(v(x)))),
+                        mul((p + 1) / 7, sub(delta(x), proj(delta(x)))),
+                    );
+                    // Compare the actual value even when seven is not invertible.
+                    assert_eq!(root, sub(mul(2, lam(x)), mul(3, x)));
+                    let out = sub(add(mul(4, root), mul(12, x)), add(f(f(x)), mul(p + 9, x)));
+                    assert_eq!(out, lam(x));
+                }
+            }
+        }
+    }
+}
+
 // Reduce a+bλ modulo d and test integrality directly by trace and norm.
 // On the representative square the only possible integral traces are 0..4.
 #[test]

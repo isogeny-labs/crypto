@@ -1,6 +1,6 @@
 # The lower polarization multiplier occurs at p = 1,638,609,503
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Ordinary conductor](Conductor.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Elliptic centralizer](Central.lean) · [Torsion counts](Torsion.lean) · [Constructing the restriction](Restriction.lean) · [Competing maps](Intersection.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Division by six](Sixth.lean) · [Ambient map](Ambient.lean) · [Rationality](Rationality.lean) · [Pullback](Pullback.lean) · [Return map](Clearing.lean) · [Sections](Sections.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Ordinary conductor](Conductor.lean) · [Prym equations](Endpoint.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Elliptic centralizer](Central.lean) · [Torsion counts](Torsion.lean) · [Constructing the restriction](Restriction.lean) · [Competing maps](Intersection.lean) · [Ordinary surface](Surface.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Division by six](Sixth.lean) · [Ambient map](Ambient.lean) · [Rationality](Rationality.lean) · [Pullback](Pullback.lean) · [Return map](Clearing.lean) · [Sections](Sections.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. For the two full diagonal genus-four Jacobians the least positive integer $c$ in
 ```math
@@ -40,7 +40,7 @@ For a rational element $(a+b\lambda)/d$ with $a,b,d$ integral and $d>0$, **maxim
 
 **The two choices.** In the trace coordinates, **Between** requires an additive lattice of integral elements containing $1$ and $\pi_E$. It contains $7\lambda$. If any coefficient $b$ is nonzero modulo seven, **inverseSeven** supplies $ub+7w=1$ and **Between.full** puts $\lambda$ in the lattice. Otherwise every coefficient is divisible by seven. **classify** and **distinct** give precisely the lattices $\mathbb Z+f\lambda\mathbb Z$ for $f=1,7$. **realizes** checks both sets of lattice hypotheses, and **product** checks multiplication closure. **excludeSeven** applies the necessary numerator bound from [Order.lean](Order.lean) at $R\cdot7^2=4p-3$.
 
-This calculation takes place in the quadratic algebra. The existence of an elliptic curve realizing the selected order still uses the cited result of Waterhouse. The action of the generator on the ordinary surface remains a geometric input to the combined Lean theorem.
+This calculation takes place in the quadratic algebra. The existence of an elliptic curve realizing the selected order still uses the cited result of Waterhouse. [Surface.lean](Surface.lean) constructs the action on the ordinary surface from the two traces of an endomorphism on one summand.
 
 ## The maps on the two covers
 
@@ -261,7 +261,20 @@ Conversely **fixedDifference** and **antiPreimage** use the deck trace and invar
 
 #### From three-torsion to nine-torsion
 
-In [Basis.lean](Basis.lean) the ordinary order input is an additive endomorphism $\lambda$ with $7\lambda=F^2+p+9$. In the maximal order this is $(3+\sqrt{-3R})/2$ with the root chosen by Frobenius. The point calculation uses
+**The two elliptic factors.** In [Surface.lean](Surface.lean), $P$ projects onto one summand over the algebraic closure. Write $F$ for Frobenius, $V$ for Verschiebung, $T=3-2p$ and $D=401292123$ as in the [conductor calculation](#which-ordinary-orders-occur-in-the-quadratic-calculation). The input laws include $FV=VF=p$, $PF=F-FP$ and $P(F^2+V^2)=TP$. Apply the last identity at $Fx$ and add $F$ times the identity at $x$. Surjectivity gives $F^2+V^2=T$ on both summands. Hence $S=F+V$ has square three and $SF=F^2+p$.
+
+Take an elliptic endomorphism $U$ and its conjugate $W$ on the first summand, extended by zero. The trace inputs are $U+W=tP$ and $UF^2+WV^2=sP$. Set $v=Tt-2s$. **traceCriterion** proves that the existence of a pair of trace coordinates with $49\nmid v$ distinguishes the full order from the conductor-seven order under **Between**. The endomorphisms realizing the two trace identities on the actual variety remain geometric inputs. The proof works for any such pair with $49\nmid v$.
+
+Put $\Delta=F^2-V^2$, $G=U-W$. Then $\Delta^2=-49D$, $G\Delta=-vP$ and $49DG=vP\Delta$. The inverse table in **coeffEq** gives $av+49b=7$. For $B=aDG+bP\Delta$ we have $49B=7P\Delta$. Evaluating at a seventh of each input proves $7B=P\Delta$. Since $FP\Delta V=p(1-P)\Delta$, the formulas
+```math
+Y=B-FBV+234087072(1-P)\Delta,\qquad
+\lambda=4Y+12-(F^2+p+9)
+```
+give $7Y=\Delta$ and $7\lambda=F^2+p+9$. Here $7\cdot234087072=p+1$. These identities hold on the full point group including points killed by seven.
+
+**Changing the polarization.** The [smooth theta construction](../genus2-theta-fixed/README.md) has $H=2+S$ relative to the product polarization. The projection $P$ is self-adjoint on the product, where $U^\dagger=W$. **Conjugates.dual** assembles an adjoint for $\lambda$ there. Taking the adjoint of the sevenfold identity and using $F^2+V^2=T$ gives $\lambda^\dagger=3-\lambda$ by taking sevenths of inputs. **changeInverse** checks $H^{-1}=2-S$ in both orders. The change of adjunction law requires $vH=Hw$ to transport a product adjoint $v$ to a smooth adjoint $w$. **vH** and **barH** establish this with $w=v$ for $V$ and $3-\lambda$. No self-adjoint projection on the smooth surface is assumed.
+
+**Lifting the ordinary chart.** [Basis.lean](Basis.lean) uses the generator constructed above. The point calculation uses
 ```math
 J=2F+5S-4S\lambda,\qquad 7J=2F-S,\qquad (2F-S)^2=3-4p=-49R.
 ```
@@ -298,7 +311,7 @@ For the intended varieties, [Milne, Theorem 8.2](https://www.jmilne.org/math/xno
 
 [Adjoint.lean](Adjoint.lean) records adjunction as a relation between point maps of the polarized objects. It requires uniqueness, additivity, symmetry under taking the dual twice, compatibility with sums and scalar multiples, and reversal of composition. The inputs for each cover are the dualities of pullback with norm and of a deck transformation with its inverse. The identifications of the two ordinary surfaces and of the two elliptic factors preserve the principal polarizations. All these laws concern morphisms realized on geometric points.
 
-On the elliptic factor, $\alpha^\dagger=\alpha^2$ implies $\tau^\dagger=-\tau$. From $\pi^\dagger\pi=[p]$, $\pi^2=[-p]$ and surjectivity, $\pi^\dagger=-\pi$. Thus $(\tau\pi)^\dagger=\pi\tau=-\tau\pi$. Taking the dual of each column gives the conjugate transpose. On the ordinary factor write $\Phi$ for Frobenius. In [Pullback.lean](Pullback.lean), **real** uses $\Phi^\dagger=S-\Phi$ to obtain $S^\dagger=S$. The maximal order generator is required to have an adjoint. This gives one for $J$ by its integral expression. Now $7J=2\Phi-S$ has adjoint $-7J$. Taking a seventh of the input gives $J^\dagger=-J$. For $T=sT_e$, **Ambient.norm** evaluates $T^\dagger T=[3(p+1)]$.
+On the elliptic factor, $\alpha^\dagger=\alpha^2$ implies $\tau^\dagger=-\tau$. From $\pi^\dagger\pi=[p]$, $\pi^2=[-p]$ and surjectivity, $\pi^\dagger=-\pi$. Thus $(\tau\pi)^\dagger=\pi\tau=-\tau\pi$. Taking the dual of each column gives the conjugate transpose. On the ordinary factor write $\Phi$ for Frobenius. In [Pullback.lean](Pullback.lean), **real** uses $\Phi^\dagger=S-\Phi$ to obtain $S^\dagger=S$. **ThetaChange.generator** supplies the adjoint of the maximal order generator. This gives one for $J$ by its integral expression. Now $7J=2\Phi-S$ has adjoint $-7J$. Taking a seventh of the input gives $J^\dagger=-J$. For $T=sT_e$, **Ambient.norm** evaluates $T^\dagger T=[3(p+1)]$.
 
 Write $I$ and $L$ for the ordinary and Prym inclusions, and use primes on the target. Set $m=6C_e$ and $B=\left(\begin{smallmatrix}2&-1\\-1&2\end{smallmatrix}\right)$. The equality $f d_e=h_e$ gives
 ```math
@@ -317,7 +330,7 @@ In [Descent.lean](Descent.lean), **Models.descend** applies the two section argu
 
 ### Interpreting the restriction law
 
-[Intersection.lean](Intersection.lean) and [Minimum.lean](Minimum.lean) derive the four tests in **Restriction**. The input **Restricts** describes the fixed pair of objects, including their elliptic trace and conjugation laws. [Restriction.lean](Restriction.lean) constructs a presentation for each competing map. It uses the actual morphism in the forward direction and its adjoint in the reverse direction.
+[Intersection.lean](Intersection.lean) and [Minimum.lean](Minimum.lean) derive the four tests in **Restriction**. The input **Restricts** describes the fixed pair of objects, including their elliptic trace and conjugation laws. [Restriction.lean](Restriction.lean) constructs a presentation for each competing map. It uses the actual morphism in the forward direction and its adjoint in the reverse direction. **targetFactors** transports the ordinary operator along the identification with the other ordinary surface. **forwardComparison** and **reverseComparison** recover the factor equations, thirds and Frobenius preimages from the same data as the witness.
 
 **Reversing a similitude.** Suppose $GF=[k]$ with $k>0$ on the source $X$. Then $\ker F\subset X[k]$. In [Torsion.lean](Torsion.lean) the target $Y$ is divisible and torsion, and $X[N],Y[N]$ have equal finite cardinalities at every positive level, including levels divisible by the characteristic. These are assumptions on the two groups of geometric points. There is no formula $N^8$ imposed at the characteristic.
 
@@ -395,7 +408,7 @@ At $h=3$, $t=-2$ the characteristic is 23 and the multiplier is 18. **rejected23
 
 ### Remaining geometric inputs
 
-The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The integral generator of the maximal order on the ordinary surface and its relation to Frobenius remain inputs. The point-group laws used here include push-pull, naturality of deck translations and pullbacks, torsion and quotient charts, the two quotient traces, the Frobenius identities and divisibility on geometric points. The divisor presentation requires the cyclic action on functions, algebraically closed constants of characteristic different from three, degree and principal divisor rules, and compatibility of the two Picard groups with pullback. The minimum no longer assumes invariant-class descent, the dual kernel count or vanishing of the mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, the field characteristic, elliptic trace and twist laws, the two generator actions and the identification of the elliptic factors, equal finite torsion counts at all levels, torsion and division on the target, agreement of adjunction after reversing the objects, and the geometric and base section models. The latter require local frames for multiplication by 18, independence on fibers, the spanning and Frobenius laws on sections, and agreement between regular additive maps and the adjoint relation. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
+The existence of the elliptic class and construction of the smooth varieties remain outside Lean. The ordinary inputs include the projection exchange law, the one-factor trace equations with a trace difference outside $49\mathbb Z$, product adjunction, its change under $H$, and an onto identification of the two ordinary surfaces. The point-group laws used here include push-pull, naturality of deck translations and pullbacks, torsion and quotient charts, the two quotient traces, the Frobenius identities and divisibility on geometric points. The divisor presentation requires the cyclic action on functions, algebraically closed constants of characteristic different from three, degree and principal divisor rules, and compatibility of the two Picard groups with pullback. The minimum no longer assumes invariant-class descent, the dual kernel count or vanishing of the mixed projections. The geometric presentations still require the realization of the morphisms and their adjoints, Frobenius on the ordinary and elliptic charts, the field characteristic, elliptic trace and twist laws, the two generator actions and the identification of the elliptic factors, equal finite torsion counts at all levels, torsion and division on the target, agreement of adjunction after reversing the objects, and the geometric and base section models. The latter require local frames for multiplication by 18, independence on fibers, the spanning and Frobenius laws on sections, and agreement between regular additive maps and the adjoint relation. Neither a descended witness nor the restriction tests on competitors are supplied as hypotheses.
 
 ## Proof map and scope
 
@@ -426,6 +439,9 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Deck and Prym actions | ThetaWitness.imageW, Arithmetic.ordinaryAction, deckSplit, deckExchange, splitF, exchangedF, onKernel | Fin 3 arithmetic, Diagram.mapZero and mapNeg. Uses the two torsion actions and naturality. |
 | Factor kernels | ThetaCover.Diagram.fixedDifference, antiPreimage and ThetaWitness.middleAxis, DeckData.ontoPlane, prymKernel, ordinaryKernel, factorKernels | The deck trace, invariant descent and secondDifference give the two inclusions. Uses DeckData. |
 | Projection and graph | ThetaWitness.kernelCoordinates, kernelTotal, kernelGraph | Function.Injective and Classical.choose_spec. Uses the map to the ordinary quotient, both charts and planeInjective. |
+| Ordinary surface | ThetaWitness.traceCriterion, Conjugates.both, realSquare, deltaSquare, gapDelta, gapScaled, coeffEq, axisSeven, transport, rootSeven, order | ThetaConductor.classify, scalar composition on integer modules, exchange of the two factors, the two trace identities and seventh preimages. |
+| Smooth polarization | ThetaWitness.Conjugates.changeInverse, dual, conjugate, vH, barH, ThetaChange.frobenius, generator | Adjoints.comp, scale, sum and transfer on the product. The change of adjunction uses the stated law for H. |
+| Shared ordinary operators | ThetaWitness.Polarization.targetFactors, forwardComparison, reverseComparison | Polarization.undo and equivA, mapShift, the elliptic identification and source division. |
 | Ordinary generator and lifts | ThetaWitness.OrdinaryData.seven, commute, square, onGenerator, eigen, generatorLift | IntModule identities, the order equation and divisibility by seven and three. |
 | Ordinary nine-torsion chart | ThetaWitness.Roots.incRead, readTriple, faithful, complete, chart, imageRead | Fin 9 reductions, additivity and the given three-torsion chart. |
 | Division on geometric points | ThetaIntersection.multiples, Alignment.killTwo, killThree, killSix, factorPoints, divide and ThetaWitness.Ambient.rows | entryOK, lifted three-torsion, halves and thirds. Classical.choose supplies preimages. |
@@ -433,7 +449,7 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Vanishing on the product and the S-cover | ThetaWitness.Chart.lift, membership, coverKernel | Additivity, the square of S, the action on the ordinary chart and the support theorem. |
 | Identifications and lifts | ThetaWitness.graphCoordinates, kernelLifts, mapsKernel | Finite-plane additivity, injectivity and equivariance. No input graph signs. |
 | Adjoint of each column | ThetaIntersection.Adjoints.transfer, Polar.tau, pi, mixed, value, columns | Uniqueness, composition, scalar and sum rules, the rotation and Frobenius adjoints, deck and norm. |
-| Ordinary block adjoint | ThetaWitness.Polarization.real, imaginary, signed and Ambient.norm | Uses the Frobenius adjoint, existence of a dual for the generator, the order equation and sevenths. |
+| Ordinary block adjoint | ThetaWitness.Polarization.real, imaginary, signed and Ambient.norm | Uses the transported Frobenius and generator adjoints, the derived order equation and sevenths. |
 | Polarization on points | ThetaWitness.Polarization.onto, ordinaryAdj, ordinaryGram, targetProjection, prymGram, full | Reflection trace, divisibility, Polar.columns, Diagram.polarization and adjunction in both directions. |
 | Frobenius and chart descent | ThetaWitness.Ambient.jComm, tComm, chartF, Polarization.prymF, rational, chooseMap, additive, columns | Directional quaternion exchange, chart surjectivity, differences, full Frobenius action and geometric adjunction. |
 | Point witness | ThetaWitness.pointWitness | Kernel matching, equivariance and the three columns, before geometric realization. |
@@ -458,7 +474,7 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Matrix problem | ThetaMinimum.expandGram, commonResidue, restrictionBound, witnessRestriction, matrixMinimum | Integer quaternion products, Fin residues and the general column bound. The exact minimum at the displayed characteristic is unconditional. |
 | Full minimum | ThetaMinimum.fromPresentation, reverseMap, competing, minimum | Applies polarizedDescent and restrictionBound to the two geometric inputs detailed above. Uses surjectivity to reverse the full identity. |
 
-The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 878 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
+The [axiom log](lean-check.txt) lists only standard foundations. The proof gate audited 948 declarations across the project. The independent program **lean4checker** was unavailable on the lab host.
 
 ## Finite checks
 
@@ -469,6 +485,8 @@ The **cover_diagram** test in [check.rs](check.rs) is an independent synthetic c
 The **cyclic_descent** test works in $\mathbb F_7[T]/(T^3-2)$ for both Galois generators. It compares the trace construction with exhaustive enumeration of $u=f\sigma(u)$ for all 342 nonzero $f$. Each generator gives 57 norm-one inputs with six nonzero solutions apiece. The other 285 inputs have none. In eight of the 57 cases the trace at 1 vanishes. This checks the function equation, independently of the divisor model.
 
 The **frobenius_images** test uses the finite quotient above. It checks both polynomial actions on all 6,561 inputs of each factor separately and on 6,561 paired inputs. The two polynomial images have sizes 27 and 81 with nine common classes. It also checks the finite counterexample for all four sign pairs.
+
+The **conjugate_axes** test starts from the quadratic basis $1,\lambda$ at levels 2, 3, 7, 9, 49 and 343. It uses $F(x,y)=(\pi_E y,x)$ and $V(x,y)=(py,\bar\pi_E x/p)$. Both projections and all $U=5+b\lambda$ with $-7\le b\le7$ are checked on the four basis vectors. A bounded search for Bézout coefficients fails exactly when $7\mid b$. For all other inputs the reconstructed generator agrees with direct multiplication even at the three powers of seven. The alternating product form is the sum of determinants weighted by $1,p$. With $H$ applied on the right, the test verifies the Frobenius and generator adjoints on every basis pair. Assuming the projection remains self-adjoint fails for both projections at every level.
 
 The **ordinary_conductor** test checks all numerator pairs modulo each denominator from 1 through 49 and the two remaining discriminant primes 1,873 and 4,201. It uses $0\le a,b<d$, so the integral trace $(2a+3b)/d$ can only be $0,1,2,3,4$. Of the pairs passing that filter, only $(0,0)$ has integral norm. A separate enumeration of the subsets containing zero in the quotient modulo the Frobenius order finds exactly two additive subgroups.
 

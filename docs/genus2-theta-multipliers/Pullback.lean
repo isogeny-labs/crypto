@@ -6,8 +6,8 @@ open ThetaCover.Diagram (mapZero mapNeg)
 variable {d : Fin 3} {K H : Triple → Plane → Prop}
 variable {l : DeckData d K} {t : DeckData (-d) H}
 
-/-- Principal adjunction on the two covers and their factors. The
-    endomorphism of the maximal order need only have some adjoint. -/
+/-- Principal adjunction on the two covers and their factors. Use the
+    ordinary projection and a conjugate pair on that summand. -/
 structure Polarization (b : Ambient l t) where
   ell : Polar b.rows.align
   ordinary : ell.law.rel .A .Z l.geom.i l.geom.u
@@ -15,8 +15,7 @@ structure Polarization (b : Ambient l t) where
   back : t.geom.A → l.geom.A
   identify : ell.law.rel .A .B b.ident back
   undo : Function.LeftInverse back b.ident
-  frobenius : ell.law.rel .A .A l.ar.FA (fun x => b.ord.ops.S x - l.ar.FA x)
-  generator : ∃ f, ell.law.rel .A .A b.ord.lam f
+  thetaChange : ThetaChange (l:=l) b.surface.pair ell.law
   equivA : ∀ x, t.ar.FA (b.ident x) = b.ident (l.ar.FA x)
   equivD : ∀ x, t.ar.pi (b.rows.align.ident x) = b.rows.align.ident (l.ar.pi x)
   piOnto : ∀ x, ∃ y, l.ar.pi y = x
@@ -28,6 +27,15 @@ variable {b : Ambient l t}
 namespace Polarization
 variable (a : Polarization b)
 include a
+
+theorem frobenius : a.ell.law.rel .A .A l.ar.FA (fun x => b.ord.ops.S x - l.ar.FA x) := by
+  apply a.ell.law.changeMaps a.thetaChange.frobenius (fun _ => rfl)
+  intro x
+  change b.surface.pair.V x = l.ar.FA x + b.surface.pair.V x - l.ar.FA x
+  grind
+
+theorem generator : ∃ f, a.ell.law.rel .A .A b.ord.lam f :=
+  ⟨_,a.thetaChange.generator⟩
 
 theorem real : a.ell.law.rel .A .A b.ord.ops.S b.ord.ops.S := by
   apply a.ell.law.changeMaps (a.ell.law.sum a.frobenius (a.ell.law.swap a.frobenius))
@@ -230,6 +238,8 @@ theorem full (adj : a.ell.law.rel .Z .W F G) (eq : Along b s F) (z : l.geom.Z) :
 
 end Polarization
 
+#print axioms Polarization.frobenius
+#print axioms Polarization.generator
 #print axioms Polarization.real
 #print axioms Polarization.imaginary
 #print axioms Ambient.expand

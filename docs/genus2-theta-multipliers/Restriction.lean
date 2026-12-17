@@ -151,3 +151,90 @@ theorem Comparison.present (k : Type) [Field k] [IsCharP k p.toNat] (h : Compari
 #print axioms Comparison.present
 
 end ThetaIntersection
+
+namespace ThetaWitness.Polarization
+open Lean.Grind ThetaIntersection
+open ThetaCover.Diagram (mapNeg)
+variable {d : Fin 3} {K H : Triple → Plane → Prop}
+variable {l : DeckData d K} {t : DeckData (-d) H}
+variable {b : Ambient l t} (a : Polarization b)
+
+/-- Carry the same real multiplication to the other ordinary surface. -/
+def targetFactors (a : Polarization b) (onto : ∀ y, ∃ x, b.ident x = y)
+    (square : ∀ y, t.ar.pi (t.ar.pi y) = -(p • y)) : Factors t where
+  hd := (show ∀ i : Fin 3, i ≠ 0 → -i ≠ 0 by decide) d b.surface.hd
+  S y := b.ident (b.ord.ops.S (a.back y))
+  add := by
+    intro x y
+    rw [a.ell.law.additive (a.ell.law.swap a.identify),b.ord.ops.add,b.add]
+  square := by
+    intro y
+    obtain ⟨x,rfl⟩ := onto y
+    rw [a.undo,a.undo,b.ord.ops.square,b.add,b.add]
+  trace := by
+    intro y
+    obtain ⟨x,rfl⟩ := onto y
+    rw [← mapShift b.add a.equivA,b.ord.ops.trace,a.equivA,a.undo]
+  commute := by
+    intro y
+    obtain ⟨x,rfl⟩ := onto y
+    rw [a.undo,a.equivA,a.equivA,a.undo,b.ord.ops.commute]
+  elliptic := square
+
+def forwardComparison (onto : ∀ y, ∃ x, b.ident x = y)
+    (redo : ∀ z, b.rows.align.ident (a.ell.back z) = z)
+    (law : EllipticLaws a.ell) (tr : t.geom.ReflectionTrace) : Comparison a.ell where
+  redo := redo
+  equivariant := a.equivD
+  elliptic := law
+  src := b.ord.ops
+  dst := a.targetFactors onto (by
+    intro y
+    rw [← redo y,a.equivD,a.equivD,b.surface.elliptic,mapNeg b.rows.align.add,
+      mapCoeff b.rows.align.add])
+  reflection := tr
+  thirdA := by
+    intro x
+    obtain ⟨y,hy⟩ := b.surface.thirds x
+    exact ⟨y,hy.symm⟩
+  thirdD := b.third
+  faOnto := b.surface.pair.onto
+  piOnto := a.piOnto
+
+def reverseComparison (a : Polarization b) (onto : ∀ y, ∃ x, b.ident x = y)
+    {c : Alignment t l} {pol : Polar c}
+    (redo : ∀ z, c.ident (pol.back z) = z)
+    (equiv : ∀ z, l.ar.pi (c.ident z) = c.ident (t.ar.pi z))
+    (law : EllipticLaws pol) : Comparison pol where
+  redo := redo
+  equivariant := equiv
+  elliptic := law
+  src := a.targetFactors onto (by
+    intro y
+    apply c.inj
+    rw [← equiv,← equiv,b.surface.elliptic,mapNeg c.add,mapCoeff c.add])
+  dst := b.ord.ops
+  reflection := a.reflection
+  thirdA := by
+    intro x
+    obtain ⟨u,rfl⟩ := onto x
+    obtain ⟨y,hy⟩ := b.surface.thirds u
+    exact ⟨b.ident y,by rw [← b.add,← b.add,hy]⟩
+  thirdD := by
+    intro x
+    obtain ⟨y,hy⟩ := b.third (c.ident x)
+    exact ⟨pol.back y,c.inj (by rw [c.add,c.add,redo,← hy])⟩
+  faOnto := by
+    intro x
+    obtain ⟨u,rfl⟩ := onto x
+    obtain ⟨y,hy⟩ := b.surface.pair.onto u
+    exact ⟨b.ident y,by rw [a.equivA,hy]⟩
+  piOnto := by
+    intro x
+    obtain ⟨y,hy⟩ := a.piOnto (c.ident x)
+    exact ⟨pol.back y,c.inj (by rw [← equiv,redo,hy])⟩
+
+#print axioms targetFactors
+#print axioms forwardComparison
+#print axioms reverseComparison
+end ThetaWitness.Polarization
