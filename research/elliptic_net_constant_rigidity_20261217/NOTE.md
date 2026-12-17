@@ -372,6 +372,71 @@ quadratic phases from unit exponents, for which a structured routine is the
 natural question. Neither moves `c`; both are where a drastic change in the
 *practical* constant could come from, and neither is started here.
 
+## 9a. Second pass on `D*`: corrected count, a ledger-optimised variant, and the floor (`dstar_ledger2.py`)
+
+**Correction.** §9 took Lemma 9.1's step count as `ell = ceil(log2 log2 n) = 4`.
+The lemma's `ell` is the first integer with `(3/5)^ell ceil(log2(2 B_0)) <= 1`
+where `B_0` bounds the short boxes `-J <= j_i < J` of (9.6), `J = D R`,
+`D = 8R`, `R = P + b + 20d + 32`, and the node precision (9.4) is
+`P = 16 l_0 = 16 * 1024 * Lambda_0` — a few million bits. That gives
+`log2 B_0 ~ 52` and `ell = 8` at every size, so the faithful `s` is 1059 at
+256 bits (not 755) and the per-tuple exponent 11832 bits (`kappa = 735`).
+§9's numbers were an undercount; the conclusion only sharpens.
+
+**Ledger-optimised variant (valid wherever `g = 1`, i.e. every size up to
+1024 bits under rule (4.1)).** Three of the preprint's constructions exist
+for the asymptotic statement and are pure overhead at `g = 1`:
+(i) the redundant-digit expansion of a theta index of range `~2B` —
+`2^{O(sqrt n)}` already — can be one variable, since (7.3) needs only a
+bound `C <= 2^{O(sqrt n)}` (the shift `J_0` grows from `~B^2` to `~4B^2`,
+i.e. `4B^2` more nodes, counted); (ii) `nu` and `k` need one digit level
+plus a top variable, not `2g` levels; (iii) the `2d` frequency/reciprocal
+boxes of (9.6)–(9.7) have polynomial endpoints and can be *enumerated*
+(`(2B_0)^{2d} = 2^{2021}` at 256 bits) instead of fed through `ell = 8`
+rounds of Lemma 9.1, each of which adds `4d` lattice variables at
+`2^{11.17 * 4d}` apiece. With `s = a + (4d-1) + 7d + 2d`:
+
+| bits | `s` faithful | bits/tuple faithful | `kappa` | `s` optimised | enumeration bits | bits/tuple optimised | `kappa` | `s_min` | `c_0` needed | rho |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 128 | 834 | 9319 | 814 | 206 | 1544 | 3874 | 338 | 116 | 0.55 | 64 |
+| 256 | 1059 | 11832 | 735 | 263 | 2021 | 4996 | 310 | 149 | 0.86 | 128 |
+| 512 | 1395 | 15585 | 687 | 347 | 2750 | 6679 | 294 | 197 | 1.30 | 256 |
+| 1024 | 1900 | 21226 | 662 | 474 | 3869 | 9232 | 288 | 270 | 1.90 | 512 |
+
+So the exponent of `D*` can be cut by a factor 2.4 at 256 bits (6836 bits
+per tuple) by re-accounting alone — a "drastic" reduction of the preprint's
+own bound in the literal sense, and of no practical consequence: `2^{4996}`
+per tuple against `2^{128}` for rho. **Derived**, each step from the
+preprint's stated requirements; not implemented, not measured.
+
+**The floor.** Any variant of this architecture has at least
+`s_min = a + (4d - 1) + 3d` lattice variables (sphere digits and one index
+per net and per quotient coordinate). A lattice-Gaussian routine costing
+`2^{c_0 s}` is rho-competitive only if `c_0 < (n/2)/s_min`: `0.86` at 256
+bits, `1.30` at 512, `1.90` at 1024. The preprint's routine has
+`c_0 = 11.17`; its Gram-entry enumeration alone (`2 J_0 * J_0 = 2^{2s+1}`
+linear-phase calls per level) has `c_0 >= 2`, above the floor at every size
+up to 512 bits; and Theorem A.1 is the *best* general-dimension bound the
+preprint cites (`2^{O(s)}` against Elkies–Kieffer's `2^{O(s log^2 s)}`). A
+structured routine exploiting the digit lattices (the real part is diagonal
+plus a rank-`d` perturbation; the phase is the dense rational quadratic from
+the unit exponents) would have to beat `2^{0.86 s}` — essentially
+polynomial in `s` — to matter at 256 bits. No known technique does this;
+the dense quadratic phase is a genuine Riemann-theta-type object in
+dimension `s`. **Derived.**
+
+**Net for the objective.** The constant that can be reduced drastically in
+this algorithm is `kappa`, by a factor ~2.4 from re-accounting (this
+section) and by whatever a better lattice-sum routine gives; the constant
+that would have to fall for the algorithm to matter is `c_0`, by a factor
+~13 at 256 bits, below the cost of enumerating the children of one
+recursion level. This note therefore records the practical constant as
+closed too, with the floor as the falsifiable statement: exhibit a lattice
+Gaussian-sum routine in dimension 149 with rational dense quadratic phase
+at `2^{128}` operations, or the algorithm stays a complexity-theoretic
+result — which is what the preprint itself says ("Neither time bound
+predicts a practical crossover").
+
 ## Files
 
 - `structure_checks.py` — the exact checks of §3, pure Python, deterministic.
@@ -380,4 +445,5 @@ natural question. Neither moves `c`; both are where a drastic change in the
 - `theta_level_fit.py` — greedy exact decomposition of `phi^2 c_r` into full unary thetas; `theta_level_fit_transcript_b2_3_5.txt` its output for `b = 2, 3, 5` (`K = 160`).
 - `lattice_theta_checks.py` — checks L1–L3 of §6; `lattice_theta_checks_transcript.txt` its output (`ALL OK`, `K = 160`). L1's growth bound is correct as a computation but, per §6a, does not imply a definite theta.
 - `false_theta_check.py` — the refutation F1'/F2 of §6a; `false_theta_check_transcript.txt` its output (`ALL OK`).
-- `dstar_ledger.py` — the `D*` ledger of §9 from the preprint's stated counts; `dstar_ledger_transcript.txt` its output.
+- `dstar_ledger.py` — the `D*` ledger of §9 from the preprint's stated counts; `dstar_ledger_transcript.txt` its output (undercounts `ell`; superseded by the next line).
+- `dstar_ledger2.py` — corrected ledger, the `g = 1` ledger-optimised variant and the floor of §9a; `dstar_ledger2_transcript.txt` its output.

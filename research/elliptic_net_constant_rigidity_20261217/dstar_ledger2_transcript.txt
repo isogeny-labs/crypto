@@ -1,0 +1,11 @@
+per-tuple exponent (bits) of the preprint's own Appendix-A count, faithful vs ledger-optimised (g = 1), and the floor
+ bits   d log2B ell log2P log2B0 | s_faith  bits_f kappa_f | s_opt   enum  bits_o kappa_o | s_min c0 needed    rho
+   64  11     8   8  22.9   48.8 |     611    6828     834 |   151   1096    2804     343 |    85      0.37     32
+  128  15    12   8  23.7   50.5 |     834    9319     814 |   206   1544    3874     338 |   116      0.55     64
+  256  19    16   8  24.6   52.2 |    1059   11832     735 |   263   2021    4996     310 |   149      0.86    128
+  512  25    24   8  25.5   54.0 |    1395   15585     687 |   347   2750    6679     294 |   197      1.30    256
+ 1024  34    32   8  26.4   55.9 |    1900   21226     662 |   474   3869    9232     288 |   270      1.90    512
+
+bits_f / bits_o: log2 of the Appendix-A operations per frequency tuple per recursion level (faithful) and of
+(Appendix-A on the reduced lattice) x (box enumeration) x (extra nodes) (optimised). kappa = bits/sqrt(n).
+c0 needed: exponent constant per lattice dimension a Gaussian-sum routine would need for 2^(c0 s_min) <= matched rho.
