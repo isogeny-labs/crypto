@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const ledger = JSON.parse(readFileSync(new URL('ledger.json', import.meta.url)));
-const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+export const transcriptHash = '06cb4a7b6b85382e1d8f92226db39e9249f336a320b2d6a16d0eded64894d87f';
 
 const hexagon = [[0,1], [1,2], [2,3], [3,4], [4,5], [5,0]];
 const triangles = [[0,1], [1,2], [2,0], [3,4], [4,5], [5,3]];
@@ -111,7 +112,7 @@ export function verify({panels, components}) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   if (process.argv[2]) {
     const bytes = readFileSync(process.argv[2]);
-    assert.equal(digest(bytes), '06cb4a7b6b85382e1d8f92226db39e9249f336a320b2d6a16d0eded64894d87f');
+    assert.equal(digest(bytes), transcriptHash);
     assert.deepEqual(extract(JSON.parse(bytes)), ledger);
   }
   console.log(JSON.stringify(verify(ledger)));

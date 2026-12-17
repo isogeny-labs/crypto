@@ -39,3 +39,33 @@ proves independence in odd characteristic. Every component has a private
 unit column, so the same argument applies after replacing the vertices by
 their archived signed rows. Thus all 40 dependencies among 120 products
 cancel every column, including the fixed trace. [pcc:unverified]
+
+## Which inputs were held out?
+
+The ten panels used 60 distinct census fibers, six per panel. The nine
+follow-up panels introduced 54 fibers beyond the first six. In each panel,
+the mixed design shares four secants with the original design. Both the
+cycle and the control use the same six components twice each.
+These are paired comparisons. [pcc:unverified]
+
+The rational points have a different history. The earlier spread schedule
+used pool indices 500–511. They appear again as 12 of the 20 tangent
+anchors, including 10 of the 18 in follow-up panels (indices 502–511).
+Describe the holdout at the level of the census fibers. Treating all tangent
+anchors as fresh would overstate how much data was held out. [pcc:unverified]
+
+Run these checks from the repository root, passing the directory containing
+the four archived files `rows.out`, `accepted.json`, `census.json` and
+`first.json` from the replay in #8056.
+
+```sh
+node tools/section_evidence/controls.mjs "$archive"
+node tools/section_evidence/test-controls.mjs "$archive"
+```
+
+The audit pins all four files by SHA-256. It independently reads the first
+occurrence of each census fiber and checks the recorded assignments, contact
+trace multiplicities, source labels, reported ranks and signed sums.
+The test first checks the complete control record. It then changes individual
+records in memory after digest validation and checks the rejection reason for
+each of 14 mutations. A digest comparison alone cannot satisfy these tests.
