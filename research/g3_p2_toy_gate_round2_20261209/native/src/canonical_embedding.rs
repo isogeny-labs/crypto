@@ -2091,4 +2091,192 @@ mod tests {
             .expect("gcd of coprime polys");
         assert_eq!(h, one_c);
     }
+
+    /// T-706 diagnostic: resolve the DDF-loop contradiction (at-most-3 pushes
+    /// predicted vs 13 observed) and the gcd-site zero-divisor question for
+    /// candidate 5. All output is "DIAG:"-prefixed for grepping.
+    #[test]
+    #[ignore]
+    fn cprime_ddf_subfield_diagnostic() {
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+            trigonal_true_discriminant,
+        };
+
+        fn in_k(t: &Tower, c: &El) -> bool {
+            let fc = t.pow(c, 47u64.pow(7));
+            t.is_zero(&t.sub(&fc, c))
+        }
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let e47_7 = 47u64.pow(7);
+
+        // (d) Tower sanity: F_47^28 is a field.
+        let a = t.pow(&t.from_u64(3), 7);
+        let ainv = t.inv(&a);
+        assert!(
+            t.is_zero(&t.sub(&t.mul(&a, &ainv), &t.one())),
+            "a * a^-1 == 1"
+        );
+        let b = t.pow(&t.from_u64(5), 11);
+        let lhs = t.pow(&t.add(&a, &b), 47);
+        let rhs = t.add(&t.pow(&a, 47), &t.pow(&b, 47));
+        assert!(t.is_zero(&t.sub(&lhs, &rhs)), "(a+b)^47 == a^47 + b^47");
+        // a^{47^28} == a: four Tower::pow with exponent 47^7.
+        let mut x = a.clone();
+        for _ in 0..4 {
+            x = t.pow(&x, e47_7);
+        }
+        assert!(t.is_zero(&t.sub(&x, &a)), "a^(47^28) == a");
+        let y7 = t.pow(&a, e47_7);
+        println!(
+            "DIAG: a^(47^7) == a? {} (expected false: F_47^7 is a proper subfield)",
+            t.is_zero(&t.sub(&y7, &a))
+        );
+
+        // Build candidate 5's model and trigonal.
+        let index = 5usize;
+        let pairing = pairings6()[index];
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // (a) Control: subfield membership of trig coefficients.
+        let eq_count: usize = trig
+            .equation
+            .iter()
+            .flat_map(|c| c.iter())
+            .filter(|c| in_k(t, c))
+            .count();
+        let eq_total: usize = trig.equation.iter().map(|c| c.len()).sum();
+        println!("DIAG: trig.equation coeffs in F_47^7: {eq_count} of {eq_total}");
+        for (name, rp) in [("s1", &trig.s1), ("s2", &trig.s2), ("s3", &trig.s3)] {
+            let cnt = rp.num.iter().chain(rp.den.iter()).filter(|c| in_k(t, c)).count();
+            let tot = rp.num.len() + rp.den.len();
+            println!("DIAG: trig.{name} coeffs in F_47^7: {cnt} of {tot}");
+        }
+
+        // Build M (mirror holomorphic_numerators L160-202).
+        let equation = &trig.equation;
+        let dprime = &equation[4];
+        let deriv_of = |c: &Vec<El>| -> Vec<El> {
+            if c.len() <= 1 {
+                return vec![t.zero()];
+            }
+            let mut out: Vec<El> = c
+                .iter()
+                .enumerate()
+                .skip(1)
+                .map(|(i, cv)| t.mul(cv, &t.from_u64(i as u64)))
+                .collect();
+            trim(t, &mut out);
+            out
+        };
+        let deriv: Vec<Vec<El>> = equation.iter().map(|c| deriv_of(c)).collect();
+        let dprime_t = deriv_of(dprime);
+        let fd: Vec<Vec<El>> = equation
+            .iter()
+            .map(|c| crate::poly::poly_mul(t, c, dprime))
+            .collect();
+        let hd: Vec<Vec<El>> = (0..5)
+            .map(|k| {
+                let a = crate::poly::poly_mul(t, &deriv[k], dprime);
+                let b = crate::poly::poly_mul(t, &equation[k], &dprime_t);
+                poly_sub(t, &a, &b)
+            })
+            .collect();
+        let res_num = crate::routeb::upoly_resultant(t, &fd, &hd);
+        let td = trigonal_true_discriminant(t, &trig);
+        let mut m = crate::poly::poly_gcd(t, &td.num, &res_num);
+        trim(t, &mut m);
+        println!("DIAG: M degree = {}", m.len() - 1);
+
+        // (a) Subfield membership of M's coefficients.
+        let m_in_k = m.iter().filter(|c| in_k(t, c)).count();
+        println!("DIAG: M coeffs in F_47^7: {m_in_k} of {}", m.len());
+        if m_in_k < m.len() {
+            let idx = m.iter().position(|c| !in_k(t, c)).unwrap();
+            println!("DIAG: first M coeff outside F_47^7 at index {idx}");
+        }
+
+        // (b) DDF loop mirror with push recording.
+        let mut remaining = m.clone();
+        let mut factors: Vec<Vec<El>> = Vec::new();
+        let mut zpow: Vec<El> = Vec::new();
+        let mut j = 1usize;
+        let dd_t0 = std::time::Instant::now();
+        while {
+            let mut r = remaining.clone();
+            trim(t, &mut r);
+            r.len() > 1
+        } && j <= 64
+        {
+            let z: Vec<El> = if zpow.is_empty() {
+                vec![t.zero(), t.one()]
+            } else {
+                crate::poly::poly_mod(t, &zpow, &remaining)
+            };
+            zpow = powmod_poly_limbs(t, &z, &[e47_7], &remaining);
+            let mut zm = zpow.clone();
+            zm[1] = t.sub(&zm[1], &t.one());
+            trim(t, &mut zm);
+            let g = crate::poly::poly_gcd(t, &remaining, &zm);
+            let mut gm = g;
+            trim(t, &mut gm);
+            if gm.len() > 1 {
+                println!("DIAG: push j={j} deg={}", gm.len() - 1);
+                factors.push(gm.clone());
+                remaining = div_poly_exact(t, &remaining, &gm);
+            }
+            j += 1;
+        }
+        println!(
+            "DIAG: DDF loop done: {} factors, {:.1}s",
+            factors.len(),
+            dd_t0.elapsed().as_secs_f64()
+        );
+        let degs: Vec<usize> = factors.iter().map(|f| f.len() - 1).collect();
+        println!("DIAG: factor degrees: {degs:?}");
+
+        // Per pushed factor: F_47^7-root count via gcd(g, Z^{47^7} - Z).
+        for (i, f) in factors.iter().enumerate() {
+            let z7 = powmod_poly_limbs(t, &[t.zero(), t.one()], &[e47_7], f);
+            let mut zm7 = z7.clone();
+            zm7[1] = t.sub(&zm7[1], &t.one());
+            trim(t, &mut zm7);
+            let g7 = crate::poly::poly_gcd(t, f, &zm7);
+            let mut g7m = g7;
+            trim(t, &mut g7m);
+            let rc = if g7m.len() > 1 { g7m.len() - 1 } else { 0 };
+            println!("DIAG: factor {i} (deg {}): F_47^7-roots = {rc}", f.len() - 1);
+        }
+
+        // (c) Discriminator on factors[0]: does it split over F_47^28?
+        if let Some(gj) = factors.first() {
+            println!("DIAG: discriminator on factors[0] (deg {})", gj.len() - 1);
+            // Z^{47^28} mod gj: four powmods with exponent 47^7.
+            let mut z28 = vec![t.zero(), t.one()];
+            for _ in 0..4 {
+                z28 = powmod_poly_limbs(t, &z28, &[e47_7], gj);
+            }
+            let mut zm28 = z28.clone();
+            zm28[1] = t.sub(&zm28[1], &t.one());
+            trim(t, &mut zm28);
+            let g28 = crate::poly::poly_gcd(t, gj, &zm28);
+            let mut g28m = g28;
+            trim(t, &mut g28m);
+            let sc = if g28m.len() > 1 { g28m.len() - 1 } else { 0 };
+            println!(
+                "DIAG: factors[0] F_47^28-roots = {sc} of {}",
+                gj.len() - 1
+            );
+            if sc == gj.len() - 1 {
+                println!("DIAG: factors[0] splits completely over F_47^28 => E_j is a product ring => zero divisors => data-level gcd_ej failure");
+            } else {
+                println!("DIAG: factors[0] does NOT split completely => E_j has field factors => helper bug suspect");
+            }
+        }
+    }
 }
