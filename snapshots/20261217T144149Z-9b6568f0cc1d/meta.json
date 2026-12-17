@@ -1,0 +1,23 @@
+{
+  "repo": "crypto",
+  "origin": "https://github.com/isogeny-labs/crypto.git",
+  "branch": "opencode/aps-scale-56-64-20261217",
+  "branch_key": "opencode__aps-scale-56-64-20261217",
+  "head": "9b6568f0cc1d76003f399b90fa6fdf30f56c6695",
+  "upstream": "origin/opencode/aps-scale-56-64-20261217",
+  "unpushed_commits": 0,
+  "worktree": "/home/adamburan/work/wt-goal3-scale-20261217",
+  "host": "wrx90",
+  "user": "adamburan",
+  "created_utc": "20261217T144149Z",
+  "stamp": "20261217T144149Z-9b6568f0cc1d",
+  "session": "",
+  "transport": "git",
+  "checkpoint_uri": "git+https://github.com/isogeny-labs/crypto.git#refs/heads/checkpoints/crypto/opencode__aps-scale-56-64-20261217:snapshots/20261217T144149Z-9b6568f0cc1d/",
+  "restore": "CHECKPOINT_TRANSPORT=git CHECKPOINT_GIT_REMOTE=origin scripts/checkpoint.sh restore git:crypto/opencode__aps-scale-56-64-20261217/20261217T144149Z-9b6568f0cc1d",
+  "share": "git+https://github.com/isogeny-labs/crypto.git#refs/heads/checkpoints/crypto/opencode__aps-scale-56-64-20261217:snapshots/20261217T144149Z-9b6568f0cc1d/",
+  "git": {
+    "remote": "https://github.com/isogeny-labs/crypto.git",
+    "ref": "refs/heads/checkpoints/crypto/opencode__aps-scale-56-64-20261217"
+  }
+}
