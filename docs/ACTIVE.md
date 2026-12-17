@@ -67,6 +67,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [x] Genus-3 quartic codomain check on the full census (user: "Resume", 2026-12-16): extend `validation/quartic-codomain/` from the 600 sampled kernels to all 1973 non-degenerate kernels at p = 53..97 (frozen design note committed before the run; codomain order only, no isogeny on points; the 27 degenerate kernels reported separately). Toy size, no speed or breakthrough claim (Claude Code, started and completed 2026-12-16, PR #8430; done: explicit quartic codomain counts match the label on 1973/1973 non-degenerate census kernels, 0 mismatches, 600 earlier kernels replicate byte for byte; 27 degenerate kernels give a hyperelliptic-codomain builder status, ungraded; see ERRATA E6; open: kappa_p derivation, intended-kernel identification, P2). [pcc:unverified]
+- [x] Verify the archived section counts and cancellation certificate from #8056 (Codex, started 2026-12-17, branch codex/section-evidence-certificate-20261217) PR #8522
 - [x] Bound the flat P-61 counter description from its compiled array reads (Codex, completed 2026-12-15, PR #8414, branch research/p61-literal-layout-20261215).
 - [x] Verify the P-61 transition lower bound on the published counting program (Codex, completed 2026-12-16, PR #8441, branch research/p61-counter-floor-20261216).
 - [x] Bound the number of distinct positive interval targets across all scales (Codex, completed 2026-12-16, PR #8440, branch research/p61-interval-density-20261216).
