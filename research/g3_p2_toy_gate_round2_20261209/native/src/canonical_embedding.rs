@@ -1314,8 +1314,9 @@ fn reduce_mod_true_quartic(t: &Tower, w: &[Vec<El>], p: &Rat, q: &Rat, r: &Rat) 
         let lq = rat_mul(t, &lead, q);
         let lp = rat_mul(t, &lead, p);
         let lr = rat_mul(t, &lead, r);
-        zc[d - 1] = rat_add(t, &zc[d - 1], &rat_neg(t, &lq));
+        // Z^d = Z^{d-4} * Z^4 = -p Z^{d-2} - q Z^{d-3} - r Z^{d-4}.
         zc[d - 2] = rat_add(t, &zc[d - 2], &rat_neg(t, &lp));
+        zc[d - 3] = rat_add(t, &zc[d - 3], &rat_neg(t, &lq));
         zc[d - 4] = rat_add(t, &zc[d - 4], &rat_neg(t, &lr));
         while zc.len() > 1 && rat_is_zero(t, zc.last().unwrap()) {
             zc.pop();
@@ -3344,5 +3345,93 @@ mod tests {
         }
         trim(&t, &mut prod);
         assert_eq!(prod, f2, "e=2: component product must reconstruct f2");
+    }
+
+    /// Regression for the reduction index in `reduce_mod_true_quartic`: from
+    /// G = Z^4 + p Z^2 + q Z + r, Z^d = -p Z^{d-2} - q Z^{d-3} - r Z^{d-4},
+    /// so the q-term lands at d-3. The pre-fix code wrote it at d-1, which
+    /// is invisible at d = 4 but wrong for every d >= 5; found as kernel dim
+    /// 0 in recon6 (candidate 5) on the first stage-2 exercise, although the
+    /// 15 monomials span h^0(4K) of dim 10 and >= 5 relations are expected.
+    #[test]
+    fn reduce_mod_true_quartic_d5_plus() {
+        let t = Tower::new();
+        let p = t.from_u64(2);
+        let q = t.from_u64(3);
+        let r = t.from_u64(5);
+        // G = Z^4 + 2 Z^2 + 3 Z + 5, all coefficients F_47-constant.
+        let cst = |e: &El| Rat {
+            num: vec![e.clone()],
+            den: vec![t.one()],
+        };
+        let p_rat = cst(&p);
+        let q_rat = cst(&q);
+        let r_rat = cst(&r);
+
+        // w = Z^5: remainder must be -p Z^3 - q Z^2 - r Z.
+        let w5: Vec<Vec<El>> = vec![
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.one()],
+        ];
+        let rem5 = reduce_mod_true_quartic(&t, &w5, &p_rat, &q_rat, &r_rat);
+        let want5: Vec<Rat> = vec![
+            cst(&t.zero()),
+            cst(&t.neg(&r)),
+            cst(&t.neg(&q)),
+            cst(&t.neg(&p)),
+        ];
+        assert_eq!(rem5.len(), want5.len(), "Z^5 remainder degree");
+        for (got, want) in rem5.iter().zip(&want5) {
+            assert_eq!(got.num, want.num);
+            assert_eq!(got.den, want.den);
+        }
+
+        // w = Z^6: Z^6 = Z^2 * Z^4 = Z^2(-p Z^2 - q Z - r)
+        //   = -p Z^4 - q Z^3 - r Z^2 = -p(-p Z^2 - q Z - r) - q Z^3 - r Z^2
+        //   = -q Z^3 + (p^2 - r) Z^2 + pq Z + pr
+        //   = -3 Z^3 - Z^2 + 6 Z + 10  (mod 47, p=2, q=3, r=5).
+        let w6: Vec<Vec<El>> = vec![
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.zero()],
+            vec![t.one()],
+        ];
+        let rem6 = reduce_mod_true_quartic(&t, &w6, &p_rat, &q_rat, &r_rat);
+        let want6: Vec<Rat> = vec![
+            cst(&t.from_u64(10)),
+            cst(&t.from_u64(6)),
+            cst(&t.neg(&t.one())),
+            cst(&t.neg(&t.from_u64(3))),
+        ];
+        assert_eq!(rem6.len(), want6.len(), "Z^6 remainder degree");
+        for (got, want) in rem6.iter().zip(&want6) {
+            assert_eq!(got.num, want.num);
+            assert_eq!(got.den, want.den);
+        }
+
+        // Divisibility certificate: w6 - rem6 = (Z^2 - 2) * G exactly.
+        let g: Vec<El> = vec![r.clone(), q.clone(), p.clone(), t.zero(), t.one()];
+        let quotient: Vec<El> = vec![t.neg(&t.from_u64(2)), t.zero(), t.one()];
+        let rhs = crate::poly::poly_mul(&t, &g, &quotient);
+        let mut lhs: Vec<El> = Vec::new();
+        for j in 0..w6.len() {
+            let base = w6[j][0].clone();
+            let sub = rem6
+                .get(j)
+                .map(|r| r.num[0].clone())
+                .unwrap_or_else(|| t.zero());
+            lhs.push(t.sub(&base, &sub));
+        }
+        assert_eq!(lhs.len(), rhs.len(), "certificate polynomial degree");
+        for (a, b) in lhs.iter().zip(&rhs) {
+            assert_eq!(a, b, "Z^6 certificate: w6 - rem must equal (Z^2-2)*G");
+        }
     }
 }
