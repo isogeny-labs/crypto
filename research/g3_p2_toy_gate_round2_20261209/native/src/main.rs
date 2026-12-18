@@ -35,6 +35,7 @@ mod quartic;
 mod roots;
 mod routeb;
 mod routeb_canonical;
+mod routeb_xside;
 mod routeb_z;
 mod tables;
 mod theta;
