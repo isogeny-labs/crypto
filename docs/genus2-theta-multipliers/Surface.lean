@@ -69,6 +69,64 @@ theorem realCommute (x : X) : F (r.real x) = r.real (F x) := by
 theorem realTrace (x : X) : shift F x = r.real (F x) := by
   rw [shift,real,r.vf]
 
+/-- On the three-torsion F² − 1 equals FS, since p acts by −1. -/
+theorem nReal {x : X} (h : Three x) : Jordan.N F x = F (r.real x) := by
+  rw [Jordan.N,real,r.fAdd,r.fv]
+  unfold p
+  unfold Three at h
+  grind
+
+include r in
+theorem nNil {x : X} (h : Three x) : Jordan.N F (Jordan.N F x) = 0 := by
+  rw [r.nReal (Jordan.threeImage (Jordan.nAdd r.fAdd) h),r.nReal h,← r.realCommute,
+    r.realSquare]
+  unfold Three at h
+  rw [h,mapZero r.fAdd,mapZero r.fAdd]
+
+include r in
+theorem fNonzero {x : X} (h : Three x) (ne : x ≠ 0) : F x ≠ 0 := by
+  intro e
+  have eq := r.nReal h
+  rw [Jordan.N, r.realCommute, e, mapZero r.fAdd, mapZero r.realAdd] at eq
+  grind
+
+include r in
+/-- A third preimage of a nonzero three-torsion point rules out S = 0
+    on all of A[3], since S² = 3. -/
+theorem moved (thirds : ∀ x : X, ∃ y, y+y+y = x) {z : X} (hz : Three z)
+    (nz : z ≠ 0) : ∃ x, Three x ∧ Jordan.N F x ≠ 0 := by
+  have aux : ∃ x, Three x ∧ r.real x ≠ 0 := by
+    by_cases e : r.real z = 0
+    · obtain ⟨y,hy⟩ := thirds z
+      refine ⟨r.real y,?_,?_⟩
+      · unfold Three
+        rw [← r.realAdd,← r.realAdd,hy,e]
+      · rw [r.realSquare,hy]
+        exact nz
+    exact ⟨z,hz,e⟩
+  obtain ⟨x,hx,ne⟩ := aux
+  exact ⟨x,hx,by rw [r.nReal hx]; exact r.fNonzero (Jordan.threeImage r.realAdd hx) ne⟩
+
+/-- Project either x or Fx to the first factor. They cannot both lose
+    the nonzero N-image, as F exchanges the two axes. -/
+theorem seedExists (proj : ∀ x, r.P (r.P x) = r.P x)
+    (thirds : ∀ x : X, ∃ y, y+y+y = x) {z : X} (hz : Three z) (nz : z ≠ 0) :
+    ∃ a : Jordan.Seed F, a.P = r.P := by
+  obtain ⟨x,hx,ne⟩ := r.moved thirds hz nz
+  have chooseAxis : ∃ y, Three y ∧ Jordan.N F (r.P y) ≠ 0 := by
+    by_cases e : Jordan.N F (r.P x) = 0
+    · refine ⟨F x,Jordan.threeImage r.fAdd hx,?_⟩
+      have comm (v : X) : Jordan.N F (F v) = F (Jordan.N F v) := by
+        simp only [Jordan.N,AddCommGroup.sub_eq_add_neg,r.fAdd,mapNeg r.fAdd]
+      rw [r.exchange,AddCommGroup.sub_eq_add_neg,Jordan.nAdd r.fAdd,
+        mapNeg (Jordan.nAdd r.fAdd),comm,comm,e,mapZero r.fAdd]
+      have non := r.fNonzero (Jordan.threeImage (Jordan.nAdd r.fAdd) hx) ne
+      grind
+    exact ⟨x,hx,e⟩
+  obtain ⟨y,hy,move⟩ := chooseAxis
+  have hp := Jordan.threeImage r.pAdd hy
+  exact ⟨⟨r.fAdd,r.P,r.pAdd,r.exchange,r.P y,hp,proj y,move,r.nNil hp⟩,rfl⟩
+
 def delta (x : X) := F (F x) - r.V (r.V x)
 def gap (x : X) := r.U x - r.W x
 
@@ -229,20 +287,19 @@ variable {d : Fin 3} {K : Triple → Plane → Prop} {l : DeckData d K}
 /-- Geometric data before forming S or the integral generator on A. -/
 structure Surface (l : DeckData d K) where
   pair : Conjugates l.ar.FA
-  hd : d ≠ 0
   elliptic : ∀ x, l.ar.pi (l.ar.pi x) = -(p • x)
   thirds : ∀ x : l.geom.A, ∃ y, y+y+y = x
-  allThree : ∀ x : l.geom.A, Three x → ∃ v, l.ar.read v = x
+  bound : ∃ label : {x : l.geom.A // Three x} → Fin 81, Function.Injective label
 
 namespace Surface
 variable (s : Surface l)
 
 def factors : Factors l :=
-  ⟨s.hd,s.pair.real,s.pair.realAdd,s.pair.realSquare,s.pair.realTrace,
+  ⟨l.ar.hd,s.pair.real,s.pair.realAdd,s.pair.realSquare,s.pair.realTrace,
     s.pair.realCommute,s.elliptic⟩
 
 def ordinary : OrdinaryData l :=
-  ⟨s.factors,s.pair.lam,s.pair.lamAdd,s.pair.order,s.pair.sevenths,s.thirds,s.allThree⟩
+  ⟨s.factors,s.pair.lam,s.pair.lamAdd,s.pair.order,s.pair.sevenths,s.thirds,l.ar.allThree s.bound⟩
 
 end Surface
 
@@ -352,6 +409,11 @@ end ThetaChange
 #print axioms Conjugates.realSquare
 #print axioms Conjugates.realCommute
 #print axioms Conjugates.realTrace
+#print axioms Conjugates.nReal
+#print axioms Conjugates.nNil
+#print axioms Conjugates.fNonzero
+#print axioms Conjugates.moved
+#print axioms Conjugates.seedExists
 #print axioms Conjugates.deltaAdd
 #print axioms Conjugates.gapAdd
 #print axioms Conjugates.deltaSquare

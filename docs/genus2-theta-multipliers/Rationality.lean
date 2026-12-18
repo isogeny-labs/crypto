@@ -58,7 +58,7 @@ theorem prymF (hd : d ≠ 0) (v : Points l) :
 theorem imageF (hd : d ≠ 0) (s : Fin 3) (x : l.geom.A) (v : Points l) :
     t.ar.F (b.imageAt s x v) = b.imageAt s (l.ar.FA x) (Ambient.twist (l:=l) d v) := by
   rw [Ambient.imageAt,Ambient.imageAt,t.geom.thetaSplit,t.geom.thetaSplit,t.ar.fAdd,
-    t.ar.pullI,a.equivA,b.tComm,a.prymF hd]
+    t.ar.pullI,b.equivA,b.tComm,a.prymF hd]
 
 theorem rational (hd : d ≠ 0) (eq : Along b s F) (z : l.geom.Z) :
     t.ar.F (F z) = F (l.ar.F z) := by

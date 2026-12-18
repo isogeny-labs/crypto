@@ -162,7 +162,7 @@ variable {b : Ambient l t} (a : Polarization b)
 /-- Carry the same real multiplication to the other ordinary surface. -/
 def targetFactors (a : Polarization b) (onto : ∀ y, ∃ x, b.ident x = y)
     (square : ∀ y, t.ar.pi (t.ar.pi y) = -(p • y)) : Factors t where
-  hd := (show ∀ i : Fin 3, i ≠ 0 → -i ≠ 0 by decide) d b.surface.hd
+  hd := t.ar.hd
   S y := b.ident (b.ord.ops.S (a.back y))
   add := by
     intro x y
@@ -174,11 +174,11 @@ def targetFactors (a : Polarization b) (onto : ∀ y, ∃ x, b.ident x = y)
   trace := by
     intro y
     obtain ⟨x,rfl⟩ := onto y
-    rw [← mapShift b.add a.equivA,b.ord.ops.trace,a.equivA,a.undo]
+    rw [← mapShift b.add b.equivA,b.ord.ops.trace,b.equivA,a.undo]
   commute := by
     intro y
     obtain ⟨x,rfl⟩ := onto y
-    rw [a.undo,a.equivA,a.equivA,a.undo,b.ord.ops.commute]
+    rw [a.undo,b.equivA,b.equivA,a.undo,b.ord.ops.commute]
   elliptic := square
 
 def forwardComparison (onto : ∀ y, ∃ x, b.ident x = y)
@@ -228,7 +228,7 @@ def reverseComparison (a : Polarization b) (onto : ∀ y, ∃ x, b.ident x = y)
     intro x
     obtain ⟨u,rfl⟩ := onto x
     obtain ⟨y,hy⟩ := b.surface.pair.onto u
-    exact ⟨b.ident y,by rw [a.equivA,hy]⟩
+    exact ⟨b.ident y,by rw [b.equivA,hy]⟩
   piOnto := by
     intro x
     obtain ⟨y,hy⟩ := a.piOnto (c.ident x)

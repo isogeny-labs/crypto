@@ -1,36 +1,7 @@
-import Witness
-import Diagram
+import Jordan
 
-/-! Work on geometric points. The direction d is the negative of
-the source Frobenius sign e. V has coordinates ((i,j),(l,k)). -/
 namespace ThetaWitness
 open Lean.Grind
-
-def sumPlane (x y : Plane) : Plane := (x.1+y.1,x.2+y.2)
-def timesPlane (n : Fin 3) (x : Plane) : Plane := (n*x.1,n*x.2)
-def onPlane (d : Fin 3) (x : Plane) : Plane := (d*x.1,-d*x.2)
-/-! Kernels on W_e × Δ. The coordinates of W_e are i,j,k and H_e is
-    the middle axis. On W_e, F acts by e + S/2 on the first component
-    and by -e on the last axis. Here d = -e in F₃. -/
-abbrev Triple := Fin 3 × Fin 3 × Fin 3
-def addW (a b : Triple) : Triple := (a.1+b.1,a.2.1+b.2.1,a.2.2+b.2.2)
-def subW (a b : Triple) : Triple := (a.1-b.1,a.2.1-b.2.1,a.2.2-b.2.2)
-def subPlane (a b : Plane) : Plane := (a.1-b.1,a.2-b.2)
-def frobW (d : Fin 3) (a : Triple) : Triple := (-d*a.1,-d*a.2.1+2*a.1,d*a.2.2)
-def projectW (a : Triple) : Plane := (a.2.2,a.1)
-
-abbrev V3 := Plane × Plane
-def addV (x y : V3) : V3 := (sumPlane x.1 y.1,sumPlane x.2 y.2)
-def subV (x y : V3) : V3 := (subPlane x.1 y.1,subPlane x.2 y.2)
-def inW (w : Triple) : V3 := ((w.1,w.2.1),(0,w.2.2))
-def generator : V3 := ((0,0),(1,0))
-
-/-- On three-torsion, S(i,j)=(0,i) and 7J acts by d and -d. -/
-def twiceF (d : Fin 3) (x : V3) : V3 :=
-  addV ((0,x.1.1),(0,x.2.1)) (timesPlane d x.1,timesPlane (-d) x.2)
-
-def onV (d : Fin 3) (x : V3) : V3 :=
-  ((-d*x.1.1,-d*x.1.2+2*x.1.1),(d*x.2.1,d*x.2.2+2*x.2.1))
 
 def differenceV (d : Fin 3) (x : V3) : V3 :=
   subV (onV d x) (timesPlane d x.1,timesPlane d x.2)
@@ -61,35 +32,43 @@ theorem secondDifference (d : Fin 3) (hd : d ≠ 0) (j : Fin 3) :
     subW (frobW d (frobW d w)) w = (0,j,0) := by
   revert d j; decide
 
-/-- Geometric inputs from the two quotient maps, the coordinates on
-    three-torsion, and translation by V on the cyclic cover. -/
+/-- Geometric inputs from the two quotient maps, one ordinary point,
+    elliptic coordinates, and translation by V on the cyclic cover. -/
 structure Arithmetic (d : Fin 3) (g : ThetaCover.Diagram) where
-  read : V3 → g.A
   ell : Plane → g.D
-  readInj : Function.Injective read
   ellInj : Function.Injective ell
-  readAdd : ∀ x y, read (addV x y) = read x + read y
   ellAdd : ∀ x y, ell (sumPlane x y) = ell x + ell y
   FA : g.A → g.A
   pi : g.D → g.D
   F : g.Z → g.Z
-  faAdd : ∀ x y, FA (x+y) = FA x + FA y
+  hd : d ≠ 0
+  seed : Jordan.Seed FA
   piAdd : ∀ x y, pi (x+y) = pi x + pi y
   fAdd : ∀ x y, F (x+y) = F x + F y
   pullI : ∀ x, F (g.i x) = g.i (FA x)
   pullJ : ∀ x, F (g.j x) = g.j (pi x)
-  twice : ∀ x, FA (read x) + FA (read x) = read (twiceF d x)
   eigen : ∀ z, pi (ell z) = ell (onPlane 1 z)
   shift : V3 → g.Z → g.Z
   generate : ∀ z, shift generator z = g.deck z
   compose : ∀ x y z, shift (addV x y) z = shift x (shift y z)
   trivial : ∀ x z, shift (differenceV d x) z = z
-  natural : ∀ x y z, FA (read x) = read y → F (shift x z) = shift y (F z)
+  natural : ∀ x y z, FA (seed.read d x) = seed.read d y → F (shift x z) = shift y (F z)
 
 variable {d : Fin 3} {g : ThetaCover.Diagram}
 namespace Arithmetic
 variable (h : Arithmetic d g)
 
+def read : V3 → g.A := h.seed.read d
+
+theorem faAdd : ∀ x y, h.FA (x+y) = h.FA x + h.FA y := h.seed.add
+
+theorem readInj : Function.Injective h.read := h.seed.injective h.hd
+
+theorem readAdd (x y : V3) : h.read (addV x y) = h.read x + h.read y :=
+  h.seed.plus d x y
+
+theorem twice (x : V3) : h.FA (h.read x) + h.FA (h.read x) = h.read (twiceF d x) :=
+  h.seed.twice h.hd x
 
 def ord (w : Triple) : g.A := h.read (inW w)
 
@@ -227,6 +206,19 @@ private theorem inj81 : Function.Injective pair81 := by
   simp only at l r
   omega
 
+/-- The dimension bound alone suffices for surjectivity of the constructed chart. -/
+theorem Arithmetic.allThree (h : Arithmetic d g)
+    (bound : ∃ label : {x : g.A // ThetaCover.Diagram.Three x} → Fin 81,
+      Function.Injective label) (x : g.A) (hx : ThetaCover.Diagram.Three x) :
+    ∃ v, h.read v = x := by
+  obtain ⟨label,inj⟩ := bound
+  let index := fun i => label ⟨h.read (pair81 i),h.readThree _⟩
+  have hi : Function.Injective index := by
+    intro i j e
+    exact inj81 (h.readInj (congrArg Subtype.val (inj e)))
+  obtain ⟨i,e⟩ := ThetaCover.Diagram.fills index hi (label ⟨x,hx⟩)
+  exact ⟨pair81 i,congrArg Subtype.val (inj e)⟩
+
 /-- The two torsion charts also give the independent point counts used
     in the lower bound for the size of the kernel. -/
 def Arithmetic.torsion (h : Arithmetic d g) : g.Torsion where
@@ -267,6 +259,11 @@ theorem planeInjective (f : Plane → Plane) (onto : ∀ z, ∃ v, f v = z) :
 #print axioms quotientLabel
 #print axioms imageW
 #print axioms secondDifference
+#print axioms Arithmetic.faAdd
+#print axioms Arithmetic.readInj
+#print axioms Arithmetic.readAdd
+#print axioms Arithmetic.twice
+#print axioms Arithmetic.allThree
 #print axioms Arithmetic.readZero
 #print axioms Arithmetic.ellZero
 #print axioms Arithmetic.readThree

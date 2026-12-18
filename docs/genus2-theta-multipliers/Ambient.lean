@@ -42,18 +42,22 @@ theorem PrymBlock.anti (b : PrymBlock l t) (a : Factors l) (hd : d ≠ 0) (z : P
     ← AddCommGroup.sub_eq_add_neg,top,bot]
   exact Prod.ext rfl (negChart (b.align.target (r.frame a)) _).symm
 
-/-- On the common ordinary surface only the three-torsion labels need
-    identification. The target lists the two summands in reverse order. -/
+/-- Identify one ordinary point and commute with Frobenius. This will
+    force the exchange of both coordinate blocks on all of A[3]. -/
 structure Ambient (l : DeckData d K) (t : DeckData (-d) H) where
   surface : Surface l
   ident : l.geom.A → t.geom.A
   add : ∀ x y, ident (x+y) = ident x + ident y
-  basis : ∀ v, ident (l.ar.read v) = t.ar.read (v.2,v.1)
+  equivA : ∀ x, t.ar.FA (ident x) = ident (l.ar.FA x)
+  seed : ident l.ar.seed.x = t.ar.seed.x
   alignment : Alignment l t
   third : ∀ x : l.geom.D, ∃ y, x = y+y+y
 
 namespace Ambient
 variable (b : Ambient l t)
+
+theorem basis (v : V3) : b.ident (l.ar.read v) = t.ar.read (v.2,v.1) :=
+  l.ar.seed.swap t.ar.seed b.add b.equivA b.seed d v
 
 abbrev ord : OrdinaryData l := b.surface.ordinary
 
@@ -98,6 +102,7 @@ end Ambient
 
 
 #print axioms PrymBlock.anti
+#print axioms Ambient.basis
 #print axioms Ambient.blockEntries
 #print axioms Ambient.rows
 #print axioms Ambient.transfer

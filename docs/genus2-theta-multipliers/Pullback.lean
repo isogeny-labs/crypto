@@ -16,7 +16,6 @@ structure Polarization (b : Ambient l t) where
   identify : ell.law.rel .A .B b.ident back
   undo : Function.LeftInverse back b.ident
   thetaChange : ThetaChange (l:=l) b.surface.pair ell.law
-  equivA : ∀ x, t.ar.FA (b.ident x) = b.ident (l.ar.FA x)
   equivD : ∀ x, t.ar.pi (b.rows.align.ident x) = b.rows.align.ident (l.ar.pi x)
   piOnto : ∀ x, ∃ y, l.ar.pi y = x
   reflection : l.geom.ReflectionTrace

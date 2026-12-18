@@ -558,6 +558,66 @@ fn main() {
     check();
     control();
 }
+
+// On F_3[lambda]/lambda², pi = 1 + lambda. Compute the two
+// generalized eigenspaces directly from F³, independently of mix.
+#[test]
+fn ordinary_orbits() {
+    fn red(x: Vec4) -> Vec4 {
+        x.map(|v| v.rem_euclid(3))
+    }
+    fn f([a, b, c, d]: Vec4) -> Vec4 {
+        red([c, c + d, a, b])
+    }
+    fn s([a, _, c, _]: Vec4) -> Vec4 {
+        [0, c, 0, a]
+    }
+    fn point(n: i64) -> Vec4 {
+        [n % 3, n / 3 % 3, n / 9 % 3, n / 27]
+    }
+    for axis in [0, 1] {
+        let proj = |v: Vec4| std::array::from_fn(|i| if i / 2 == axis { v[i] } else { 0 });
+        let moved = |x| f(f(x)) != x;
+        for q in (0..81).map(point).filter(|&x| moved(x)) {
+            assert!(moved(proj(q)) || moved(proj(f(q))));
+        }
+        let mut valid = 0;
+        let mut fixed = 0;
+        for x in (0..81).map(point).filter(|&x| proj(x) == x) {
+            let gen = |d: i64| red(add(x, times4(-d, f(f(f(x))))));
+            let chart = |d: i64, [i, j, l, k]: Vec4| {
+                let u = gen(d);
+                let v = gen(-d);
+                red(add(
+                    add(times4(i, u), times4(j, s(u))),
+                    add(times4(l, v), times4(k, s(v))),
+                ))
+            };
+            for d in [-1, 1] {
+                let mut seen = BTreeSet::new();
+                let mut no_swap = 0;
+                for z @ [i, j, l, k] in (0..81).map(point) {
+                    let y = chart(d, z);
+                    seen.insert(y);
+                    let next = red([-d * i, -d * j + 2 * i, d * l, d * k + 2 * l]);
+                    assert_eq!(f(y), chart(d, next));
+                    assert_eq!(y, chart(-d, [l, k, i, j]));
+                    no_swap += usize::from(y == chart(-d, z));
+                }
+                if moved(x) {
+                    assert_eq!(seen.len(), 81);
+                    assert_eq!(no_swap, 9);
+                    valid += 1;
+                } else {
+                    assert_eq!(seen.len(), if x == [0; 4] { 1 } else { 9 });
+                    fixed += 1;
+                }
+            }
+        }
+        assert_eq!((valid, fixed), (12, 6));
+    }
+}
+
 // Independent regular representations of the conjugate factors, with
 // F(x,y)=(πy,x) and V(x,y)=(py,π̄x/p). Test both ordinary projectors.
 #[test]
