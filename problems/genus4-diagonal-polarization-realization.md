@@ -3,7 +3,7 @@
 - **Status** — `investigating`
 - **Kind** — Geometric proof gap
 - **Affected work** — [PR #8499](https://github.com/isogeny-labs/crypto/pull/8499), [proof map](../docs/genus2-theta-multipliers/README.md#proof-map-and-scope) and [combined theorem](../docs/genus2-theta-multipliers/Minimum.lean)
-- **Next action owner** — T-716 for the ordinary point-group construction. The end-to-end geometric realization is unassigned.
+- **Next action owner** — T-716 for the induced space and product adjunction. The end-to-end geometric realization is unassigned.
 - **Last updated** — 2026-12-18
 
 ## Problem
@@ -17,7 +17,8 @@ The distinction is visible in the [two theorem statements](../docs/genus2-theta-
 | Step | Current evidence | Obligation on the same geometric objects |
 | --- | --- | --- |
 | Candidate and orders | [twentyFour](../docs/genus2-theta-multipliers/Endpoint.lean) enumerates ordered Prym pairs under the square and residue conditions. [classify and excludeSeven](../docs/genus2-theta-multipliers/Conductor.lean) concern the quadratic lattice at this example. | Realize the original elliptic factor with the projected trace law, and identify the image below with an ordinary geometric factor. |
-| Integral operator | [SevenImage](../docs/genus2-theta-multipliers/SevenImage.lean) constructs the additive image of $([7],B)$ with $B=F^2+[p+9]$. [SevenFactor](../docs/genus2-theta-multipliers/SevenFactor.lean) derives the two trace equations and residue seven modulo 49. | Supply the product adjunction, the geometric maps, and the regularity and local frame laws for multiplication by seven on this image. |
+| Integral operator | [SevenImage](../docs/genus2-theta-multipliers/SevenImage.lean) constructs the additive image of $([7],B)$ with $B=F^2+[p+9]$. [SevenFactor](../docs/genus2-theta-multipliers/SevenFactor.lean) derives the two trace equations and residue seven modulo 49. | Identify this image as a polarized geometric object with the indicated projection and axes. |
+| Product duals | [ImageSpace](../docs/genus2-theta-multipliers/ImageSpace.lean) proves regularity in the induced space and equality of both kernel counts. [ImageDual](../docs/genus2-theta-multipliers/ImageDual.lean) derives the product adjoints using fiber sums. | Verify the ambient product and source maps, existence of adjoints, and elliptic Abel pullback with multiplicity one on each axis. |
 | Ordinary points | [seedExists](../docs/genus2-theta-multipliers/Surface.lean) constructs a point from an idempotent projection, third preimages, a nonzero three-torsion point and the conjugate-factor laws. | Supply the original 81-point bound and an actual Frobenius-compatible identification. Image.boundThree and Image.seeds then transport the bound and point choices. |
 | Intersection | [LocalRings](../docs/genus2-theta-multipliers/LocalRings.lean) treats orders of functions. [Bridge](../docs/genus2-theta-multipliers/Bridge.lean) relates the kernel to its graph. | Construct the two cyclic covers, the signed point actions, local parameters and regularity maps. Verify rotation on classes and pullback in [Divisors](../docs/genus2-theta-multipliers/Divisors.lean). Reconcile the resulting graph with the maps on these covers. |
 | Polarization | [Models and Covers](../docs/genus2-theta-multipliers/Descent.lean) describe descent and evaluation of forms. [Restricts](../docs/genus2-theta-multipliers/Minimum.lean) supplies the comparison laws. | Identify regular maps, the field of definition, the two actual adjunctions and evaluation of the principal polarizations. Verify coverage of all competing homomorphisms for the lower bound. |
@@ -38,7 +39,7 @@ An attaining pair suffices for the existence question. Failure of this example w
 
 ## Next discriminating step
 
-Construct the ordinary elliptic factor with the stated trace over the quadratic field and the two exchanged geometric summands. Identify the image of $([7],B)$ with its group of geometric points and identify the image of the first projection. Check the geometric product adjunction and regularity assumptions of [ProductModel](../docs/genus2-theta-multipliers/SevenFactor.lean) there. Require that the same maps induce the companion and its adjoint in the two trace formulas.
+Construct the ordinary elliptic factor with the stated trace over the quadratic field and the two exchanged geometric summands. Identify the image of $([7],B)$ with its group of geometric points and identify the image of the first projection. Prove that the first coordinate is a separable map on each elliptic axis. Check the pullback of point divisors under the elliptic Abel identification with the actual product polarization. Instantiate [Geometry.product](../docs/genus2-theta-multipliers/ImageDual.lean) for those maps. The image route no longer needs the local frame for multiplication by seven.
 
 Use the project proof gate under the shared build cap. Compare both orders and both conjugate actions in the native control. The smaller input lattice has seven fourth-power fixed points on seven-torsion before passage to the image. The maximal one has 49. A failure of the geometric identification keeps the endpoint open even if the group calculations pass.
 
@@ -47,3 +48,5 @@ Use the project proof gate under the shared build cap. Compare both orders and b
 Unresolved. On 17 December the [local verification](../docs/session-logs/2026-12-17.md) cleared the compiler delay and established the alternative count argument. Geometric realization remains open.
 
 On 18 December the [ordinary point-group audit](../docs/session-logs/2026-12-18.md) passed with 1,195 declarations and [599 printed reports](../docs/genus2-theta-multipliers/lean-check.txt). The [independent control](../docs/genus2-theta-multipliers/check.rs) checks levels 7, 21, 49 and 63. This proves the algebraic implication under the stated inputs. The construction of the varieties remains unresolved.
+
+The [projection proof](../docs/genus2-theta-multipliers/ImageDual.lean) subsequently passed with 1,260 declarations and [628 matching reports](../docs/genus2-theta-multipliers/lean-check.txt). All 24 Rust tests passed, including enumeration of the projection fibers at level $7m$ and rejection of an incorrect polarization weight. The proof is conditional on the geometric inputs above.

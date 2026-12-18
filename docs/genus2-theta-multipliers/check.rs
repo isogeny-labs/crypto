@@ -1902,6 +1902,143 @@ fn section_descent() {
     );
 }
 
+// A two-axis pairing check. Use the first Frobenius arrow to identify
+// the axes, so the second has matrix pi and the pairing weight is p.
+// Each test vector lives on one axis. Bilinearity reduces the other
+// argument to the four basis vectors of the full product.
+#[test]
+fn projected_duals() {
+    type V = [i128; 2];
+    let p = i128::from(FIELD);
+    let det = |x: V, y: V| x[0] * y[1] - x[1] * y[0];
+    for m in [7i128, 21, 49, 63] {
+        let red = |x: V| x.map(|c| c.rem_euclid(m));
+        let scale = |n: i128, x: V| red(x.map(|c| n * c));
+        let sub = |x: V, y: V| red([x[0] - y[0], x[1] - y[1]]);
+        let inv = (1..m).find(|a| (a * p) % m == 1).unwrap();
+        for f in [1i128, 7] {
+            let a = |x: V| red([f * x[0], x[1]]);
+            let at = |x: V| red([x[0], f * x[1]]);
+            let q = |x: V| red([7 / f * x[0], 7 * x[1]]);
+            let qt = |x: V| red([7 * x[0], 7 / f * x[1]]);
+            // Enumerate every preimage of every m-torsion point at
+            // level 7m. Accumulate divisor sums independently of at.
+            let mut sums = vec![(0i128, [0i128; 2]); (m * m) as usize];
+            for i in 0..7 * m {
+                for j in 0..7 * m {
+                    let u = (f * i) % (7 * m);
+                    if u % 7 == 0 && j % 7 == 0 {
+                        let (count, sum) = &mut sums[(u / 7 * m + j / 7) as usize];
+                        *count += 1;
+                        sum[0] += i;
+                        sum[1] += j;
+                    }
+                }
+            }
+            for conjugate in [false, true] {
+                let lambda = |x: V| {
+                    let y = red([-100323033 * x[1], x[0] + 3 * x[1]]);
+                    if conjugate {
+                        sub(scale(3, x), y)
+                    } else {
+                        y
+                    }
+                };
+                let pi = |x| sub(scale(7, lambda(x)), scale(p + 9, x));
+                let original = |x: V| {
+                    let y = red([-7 * f * 100323033 * x[1], 7 / f * x[0] + 21 * x[1]]);
+                    let b = if conjugate { sub(scale(21, x), y) } else { y };
+                    sub(b, scale(p + 9, x))
+                };
+                for axis in [0, 1] {
+                    let forward = |x| if axis == 0 { x } else { pi(x) };
+                    let backward = |x| {
+                        if axis == 0 {
+                            scale(p, x)
+                        } else {
+                            scale(inv, sub(scale(3 - 2 * p, x), pi(x)))
+                        }
+                    };
+                    let weight = [1, p];
+                    let pairing = |i: usize, j: usize, x, y| {
+                        if i == j {
+                            (weight[i] * det(x, y)).rem_euclid(m)
+                        } else {
+                            0
+                        }
+                    };
+                    let (mut bad_weight, mut bad_sign, mut missing) = (0, 0, 0);
+                    let mut image = BTreeSet::new();
+                    let mut kernel = BTreeSet::new();
+                    for i in 0..m {
+                        for j in 0..m {
+                            let x = [i, j];
+                            let y = forward(x);
+                            assert_eq!(a(pi(x)), original(a(x)));
+                            assert_eq!(q(original(x)), pi(q(x)));
+                            assert_eq!(backward(y), scale(p, x));
+                            assert_eq!(forward(backward(x)), scale(p, x));
+                            assert_eq!(at(a(x)), scale(f, x));
+                            assert_eq!(q(a(x)), scale(7, x));
+                            assert_eq!(at(qt(x)), scale(7, x));
+                            image.insert(at(a(x)));
+                            if a(x) == [0, 0] {
+                                kernel.insert(y);
+                                assert_eq!(a(y), [0, 0]);
+                                assert_eq!(scale(-1, backward(y)), x);
+                                bad_sign += usize::from(backward(y) != x);
+                            }
+                            let (count, sum) = sums[(i * m + j) as usize];
+                            assert_eq!(count, f);
+                            let diff: V =
+                                std::array::from_fn(|k| (sum[k] - sums[0].1[k]).rem_euclid(7 * m));
+                            assert_eq!(diff, at(x).map(|c| 7 * c));
+                            let lift = [7 / f * i, 7 / f * j];
+                            let returned = [(f * lift[0]) % (7 * m), (f * lift[1]) % (7 * m)];
+                            assert_eq!(returned, [7 * i, 7 * j]);
+                            let mut changed = false;
+                            for side in [0, 1] {
+                                for b in [[1, 0], [0, 1]] {
+                                    let lhs = pairing(1 - axis, side, y, b);
+                                    let v = if side == 1 - axis {
+                                        backward(b)
+                                    } else {
+                                        [0, 0]
+                                    };
+                                    assert_eq!(lhs, pairing(axis, axis, x, v));
+                                    let cross = |u, w| pairing(axis, side, u, w);
+                                    assert_eq!(cross(a(x), b), cross(x, at(b)));
+                                    assert_eq!(cross(q(x), b), cross(x, qt(b)));
+                                    assert_eq!(
+                                        cross(lambda(x), b),
+                                        cross(x, sub(scale(3, b), lambda(b)))
+                                    );
+                                    // Double the image pairing on the second
+                                    // axis only and keep the claimed adjoint.
+                                    changed |= ((2 - axis as i128) * lhs
+                                        - (axis as i128 + 1) * pairing(axis, axis, x, v))
+                                    .rem_euclid(m)
+                                        != 0;
+                                }
+                            }
+                            bad_weight += usize::from(changed);
+                        }
+                    }
+                    for i in 0..m {
+                        for j in 0..m {
+                            missing += usize::from(!image.contains(&[i, j]));
+                        }
+                    }
+                    assert_eq!(kernel.len(), f as usize);
+                    assert_eq!(bad_sign, f as usize - 1);
+                    assert_eq!(bad_weight, (m * m - 1) as usize);
+                    assert_eq!(missing, (m * m - (m / f) * (m / f)) as usize);
+                }
+            }
+        }
+    }
+}
+
 // Compare the image of (7,N) to the maximal lattice in coordinates
 // (1,λ). Input uses (1,fλ). Both embeddings of the quadratic order are
 // tested. A preimage of an m-torsion point may live at level 7m.
