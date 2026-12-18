@@ -197,6 +197,23 @@ for `D` above the crossover. If that survived adversarial `f`, the lead's
 **nothing**, and every algebraic-test route — nets included — would sit at the
 rho barrier regardless of the degree it is willing to pay for.
 
+**No family stands out, and the index-calculus one least of all.** Splitting
+the `D >= 4` cells (where the Weil cap has released, so any excess would be
+visible) by family, against each size's own null 95th percentile:
+
+| family | 20 bits: mean `Z`, above `p95` | 22 bits: mean `Z`, above `p95` |
+| --- | --- | --- |
+| R, random `f` (n=80) | 4.888, 4/80 = 5% | 5.177, 3/80 = 4% |
+| C, `x^D - 1` (n=5) | 4.963, 1/5 | 5.024, 0/5 |
+| B, factor base (n=20) | 4.890, 0/20 = 0% | 5.144, 2/20 = 10% |
+
+Chance alone puts 5% above `p95`. Family R lands on 5% and 4%. Family C's
+`1/5` at 20 bits is one cell of five and is `0/5` at 22. Family B — the test
+`"x lies in this factor base"` that an index-calculus relation search actually
+performs — sits at the random level at both sizes. **Within the families a
+real attacker can build, degree-`D` coordinate tests leak nothing beyond the
+random level.**
+
 **It is not yet known to survive adversarial `f`, and section 3 shows
 adversarial structure exists**: at `t = 2` the test
 `f = v psi_c(u)^2 - phi_c(u)` of degree `c^2 + 1` passes identically. The
