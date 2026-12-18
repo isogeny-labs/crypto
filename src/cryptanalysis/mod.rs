@@ -188,6 +188,7 @@ pub mod ecdsa_audit;
 pub mod ecm;
 pub mod eds_mov;
 pub mod eds_net;
+pub mod elliptic_net_ic_closure;
 pub mod elliptic_net_lhalf;
 pub mod eds_residue;
 pub mod eds_tate;
