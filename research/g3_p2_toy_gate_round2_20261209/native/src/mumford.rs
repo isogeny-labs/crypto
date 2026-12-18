@@ -26,7 +26,8 @@
 //! this module's successor stages. g6 curve.rs fully read (porting source).
 
 use crate::ff::{ExtField, Field, PrimeField};
-use crate::instance::{C_F, P};
+use crate::instance::{C_F, EXPECTED_L, P};
+use crate::torsion;
 use crate::poly::{
     poly_add, poly_div_rem, poly_eval, poly_mod, poly_mul, poly_neg, poly_sub, poly_scale,
     poly_xgcd, trim,
@@ -589,6 +590,114 @@ fn frobh<F: Field>(f: &F, h: &WeilFn<F>, p: u64) -> WeilFn<F> {
         b: fr(&h.b),
     }
 }
+
+// ---------------------------------------------------------------------------
+// Stage 4(i): torsion generation over F_{47^4}. The frozen usable-pair scan
+// (torsion.rs `t4_usable_pairs_matches_frozen_result`) admits {(3,8),(7,6),
+// (13,4),(13,8),(17,4),(17,8),(23,8)}; both k=4 targets sit inside the ff.rs
+// degree-4 cap (El4). Recipe (session log 2026-12-18 07:38 entry): N4 =
+// det(I - Phi^4) = #J(F_{47^4}); [N4]D0 = 0 always (Lagrange), so
+// D1 = [N4/ell]D0 satisfies ell*D1 = 0; retry D0 until D1 != 0 => exact
+// order ell.
+// ---------------------------------------------------------------------------
+
+/// #J(F_{47^4}) = det(I - Phi^4), exact in i128. The Phi^4 entries are small
+/// on the frozen instance (|eigenvalue| = sqrt(47), so |entry| <= ~2.5e6),
+/// making torsion.rs's i64 matrix path exact; both intermediate (Phi^2) and
+/// final (Phi^4) entry bounds are asserted. The determinant goes through the
+/// i128 Bareiss path because the value (~1.16e20) overflows i64. The test
+/// `stage4_jacobian_order_ext4_cross_check` cross-checks this against the
+/// root-of-unity identity below (two independent derivations).
+pub fn jacobian_order_ext4_i128() -> i128 {
+    let phi = torsion::frobenius_companion();
+    let phi2 = torsion::mat_mul_exact(&phi, &phi);
+    let phi4 = torsion::mat_mul_exact(&phi2, &phi2);
+    let max_entry = |m: &[[i64; 6]; 6]| -> i128 {
+        m.iter()
+            .flat_map(|r| r.iter())
+            .map(|&v| v.unsigned_abs() as i128)
+            .max()
+            .unwrap_or(0)
+    };
+    // i64 exactness guards: Phi^2 entries < 2^30 keep every product sum in
+    // Phi^4 = Phi^2 * Phi^2 below 6 * 2^60 < 2^63.
+    assert!(
+        max_entry(&phi2) < 1i128 << 30,
+        "Phi^2 entries left the i64-exact range"
+    );
+    assert!(
+        max_entry(&phi4) < 1i128 << 40,
+        "Phi^4 entries left the i64-exact range"
+    );
+    torsion::det_bareiss(&torsion::mat_sub_id(&phi4))
+}
+
+/// Root-of-unity cross-check for `jacobian_order_ext4_i128`, independent of
+/// the matrix path: with f = the charpoly of Phi (degree 6, integer
+/// coefficients), det(I - Phi^4) = prod over mu^4 = 1 of prod_i (1 - lambda_i
+/// mu) = prod_mu mu^6 f(1/mu); mu^6 = 1 for mu^4 = 1, and the product
+/// collapses to the real integer f(1) * f(-1) * |f(i)|^2. `l` is
+/// `instance::EXPECTED_L` high-to-low (l[j] = coefficient of T^(6-j)), so
+/// f(i) = (l6 - l4 + l2 - l0) + i*(l1 - l3 + l5).
+pub fn jacobian_order_ext4_roots_of_unity() -> i128 {
+    let f_at = |t: i128| -> i128 {
+        let mut acc = 0i128;
+        for j in 0..7 {
+            acc = acc * t + EXPECTED_L[j];
+        }
+        acc
+    };
+    let re = EXPECTED_L[6] - EXPECTED_L[4] + EXPECTED_L[2] - EXPECTED_L[0];
+    let im = EXPECTED_L[1] - EXPECTED_L[3] + EXPECTED_L[5];
+    f_at(1) * f_at(-1) * (re * re + im * im)
+}
+
+/// An exact-order-`ell` point of J(F_{47^4}) from a start divisor D0:
+/// D1 = [N4/ell] * D0. Since `ell | N4` and [N4]D = 0 for every D (Lagrange
+/// in a group of order N4), `ell * D1 = 0` automatically; D1 != 0 gives
+/// exact order `ell`. Returns None when D1 is zero (D0 landed in the proper
+/// subgroup ker([N4/ell])) so the caller retries with a fresh D0.
+pub fn ell_torsion_point(
+    c: &MumfordCurve<ExtField>,
+    ell: u64,
+    d0: &MumfordDiv<ExtField>,
+) -> Option<MumfordDiv<ExtField>> {
+    assert!(ell >= 2, "ell must be at least 2");
+    let n4 = jacobian_order_ext4_i128();
+    assert!(n4 > 0, "#J(F_{47^4}) must be positive");
+    let ell128 = ell as i128;
+    assert_eq!(n4 % ell128, 0, "ell must divide #J(F_{47^4})");
+    let m = n4 / ell128;
+    assert!(
+        m <= u64::MAX as i128,
+        "N4/ell exceeds u64; scalar_mul would need an i128 path"
+    );
+    let d1 = c.scalar_mul(m as u64, d0);
+    if c.is_zero(&d1) {
+        return None;
+    }
+    Some(d1)
+}
+
+/// Deterministic retry family over D0 = [m]*P0, m = 1..=max_tries: returns
+/// the first [N4/ell]([m]*P0) that is nonzero. Capped; on the frozen
+/// instance the kernel of [N4/ell] is a proper subgroup, so a P0 of large
+/// enough order succeeds within a few tries.
+pub fn ell_torsion_point_from_point(
+    c: &MumfordCurve<ExtField>,
+    ell: u64,
+    p0: &MumfordDiv<ExtField>,
+    max_tries: u64,
+) -> Option<MumfordDiv<ExtField>> {
+    for m in 1..=max_tries {
+        let d0 = c.scalar_mul(m, p0);
+        if let Some(d1) = ell_torsion_point(c, ell, &d0) {
+            return Some(d1);
+        }
+    }
+    None
+}
+
 mod tests {
     use super::*;
     use crate::poly::poly_eval;
@@ -1094,6 +1203,59 @@ mod tests {
             None if r == 0 => {}
             Some(h) => assert!(valid_h(&curve, &p, &h)),
             None => {}
+        }
+    }
+
+    // ---- Stage 4(i): torsion generation over F_{47^4} ----
+
+    /// Two independent computations of #J(F_{47^4}) must agree: the matrix
+    /// det(I - Phi^4) through the torsion.rs i64/i128 path, and the
+    /// root-of-unity identity f(1) f(-1) |f(i)|^2 over the frozen charpoly.
+    /// Frozen anchors: f(1) = #J(F_47) = EXPECTED_J_ORDER, and the usable
+    /// pairs (13,4), (17,4) require ell | N4.
+    #[test]
+    fn stage4_jacobian_order_ext4_cross_check() {
+        let n4 = jacobian_order_ext4_i128();
+        let alt = jacobian_order_ext4_roots_of_unity();
+        assert_eq!(
+            n4,
+            alt,
+            "matrix det and root-of-unity identity must agree"
+        );
+        // f(1) = sum of charpoly coefficients = #J(F_47).
+        let f1: i128 = EXPECTED_L.iter().sum();
+        assert_eq!(f1, crate::instance::EXPECTED_J_ORDER);
+        assert_eq!(n4 % 13, 0, "usable pair (13,4) needs 13 | N4");
+        assert_eq!(n4 % 17, 0, "usable pair (17,4) needs 17 | N4");
+    }
+
+    /// Exact-order-ell torsion generation for both frozen k=4 targets. D0 is
+    /// an F_47 affine point of the frozen curve embedded coefficient-wise
+    /// into F_{47^4} (the embedding is a ring hom, so y^2 = f(x) is
+    /// preserved). Asserts ell*D1 = 0, D1 != 0, and exact order ell (all
+    /// lower multiples nonzero — direct check of the scalar_mul path).
+    #[test]
+    fn stage4_ell_torsion_points_ext4() {
+        let curve = MumfordCurve::round2_ext4();
+        let ext = &curve.field;
+        let pts = f47_points();
+        let (xv, yv) = pts[0];
+        let p0 = curve.from_point(&ext.from_u64(xv), &ext.from_u64(yv));
+        assert!(curve.is_valid_divisor(&p0));
+        for &ell in &[13u64, 17u64] {
+            let d1 = ell_torsion_point_from_point(&curve, ell, &p0, 16)
+                .unwrap_or_else(|| panic!("no exact-order-{ell} point within 16 retries"));
+            assert!(!curve.is_zero(&d1), "D1 must be nonzero");
+            assert!(
+                curve.is_zero(&curve.scalar_mul(ell, &d1)),
+                "ell*D1 must be zero"
+            );
+            for m in 1..ell {
+                assert!(
+                    !curve.is_zero(&curve.scalar_mul(m, &d1)),
+                    "order must be exactly {ell}"
+                );
+            }
         }
     }
 }
