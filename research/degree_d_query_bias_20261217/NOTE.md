@@ -58,6 +58,41 @@ smaller than the conjectured ceiling `D/sqrt(N)` by a factor `sqrt(N)/2`.
 `(b_1..b_t)`, `b_1` invertible, has the same spectrum multiset as one with
 `(1, b_2/b_1, ..., b_t/b_1)`. Same substitution. ∎
 
+**Corollary 4 (a degree-`c^2` test with advantage `2/sqrt(N)`).** Take the
+attacker-computable test "`x(cR) = r`", written as a polynomial in `x(R)`:
+
+    f(u) = phi_c(u) - r * psi_c(u)^2,     deg f = c^2.
+
+Since `x(cR) = phi_c(u)/psi_c(u)^2`, we have
+`f(u) = psi_c(u)^2 * (x(cR) - r)`, so
+`chi(f(x(R))) = chi(psi_c)^2 * chi(x(cR) - r) = chi(x(cR) - r)` wherever
+`psi_c != 0` — and `psi_c` vanishes only at `c`-torsion abscissae, which do
+not lie in a subgroup of odd prime order `N` other than at `O`. By Lemma 1
+this has the *same spectrum* as the degree-1 test `chi(x(R) - r)`, so
+
+    Z = 2   exactly,  for a test of degree c^2.
+
+At `c = 64` that is a degree-4096 test whose conjectured ceiling is `2c^2 =
+8192` and whose true value is `2`: the ceiling is loose by a factor `c^2 =
+4096`. This is the cleanest statement in the note that **degree does not
+determine bias**. The one natural family that lets an attacker build a
+high-degree coordinate test without knowing any discrete log — iterating the
+group law inside the test — is exactly the family Lemma 1 annihilates.
+
+Measured at 20 bits (`N = 1047173`), `r` a random orbit abscissa:
+
+| `c` | degree `c^2` | measured `Z` | random `f` of that degree |
+| ---: | ---: | ---: | ---: |
+| 1 | 1 | 2.0021 | 2.002 |
+| 2 | 4 | 2.0017 | 4.795 |
+| 3 | 9 | 2.0017 | 4.610 |
+| 8 | 64 | 2.0017 | 4.812 |
+| 64 | 4096 | 2.0021 | not swept |
+
+A degree-4096 test and a degree-1 test give the same number to four figures,
+while a *random* degree-64 test sits at the random level. Degree is not the
+variable that controls the bias.
+
 So the conjecture says nothing at `t = 1`, and at `t = 2` it has exactly one
 essential parameter, `c = b_2/b_1`.
 
