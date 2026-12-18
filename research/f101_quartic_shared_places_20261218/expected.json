@@ -1,0 +1,173 @@
+{
+  "pairs": 496,
+  "nonunique": 0,
+  "singular": 4,
+  "chart": 25,
+  "repeated": 26,
+  "duplicate": 83,
+  "admitted": 358,
+  "fixedTrace": [
+    30,
+    34
+  ],
+  "retainedReference": [
+    0,
+    1
+  ],
+  "groupOrder": 99,
+  "residualIdentities": 412,
+  "sharedResidualIdentities": 70,
+  "sharedResidualIdentitiesByDegree": [
+    70,
+    0,
+    0
+  ],
+  "rowsWithSharedResiduals": 195,
+  "sharingPairs": 348,
+  "sharedExample": {
+    "place": [
+      "x",
+      [
+        25,
+        1
+      ],
+      [
+        64
+      ]
+    ],
+    "conics": [
+      {
+        "id": "0-5",
+        "conic": [
+          1,
+          70,
+          96,
+          18,
+          80,
+          26
+        ]
+      },
+      {
+        "id": "4-29",
+        "conic": [
+          1,
+          58,
+          24,
+          37,
+          30,
+          47
+        ]
+      }
+    ]
+  },
+  "sharingComponents": [
+    47,
+    25,
+    21,
+    21,
+    9,
+    7,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ],
+  "componentsWithWitness": 1,
+  "connectedWitness": {
+    "componentSize": 47,
+    "targetCoefficient": 1,
+    "referenceCoefficient": 89,
+    "rows": [
+      [
+        "4-29",
+        95
+      ],
+      [
+        "11-16",
+        35
+      ],
+      [
+        "19-20",
+        68
+      ],
+      [
+        "12-24",
+        24
+      ],
+      [
+        "2-14",
+        95
+      ],
+      [
+        "4-30",
+        35
+      ],
+      [
+        "8-28",
+        47
+      ],
+      [
+        "9-17",
+        20
+      ],
+      [
+        "19-26",
+        30
+      ],
+      [
+        "4-13",
+        2
+      ],
+      [
+        "15-18",
+        17
+      ],
+      [
+        "22-29",
+        91
+      ],
+      [
+        "4-21",
+        72
+      ],
+      [
+        "5-6",
+        3
+      ],
+      [
+        "9-27",
+        6
+      ],
+      [
+        "10-12",
+        56
+      ],
+      [
+        "2-21",
+        4
+      ]
+    ]
+  },
+  "familiesWithWitness": 0,
+  "witness": null,
+  "residualPlacesSharedWithinWitness": 7,
+  "targetOnly": null
+}
