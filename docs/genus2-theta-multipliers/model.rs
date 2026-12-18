@@ -260,3 +260,131 @@ fn sections_and_associativity() {
         }
     }
 }
+
+// A second model for the field calculation, over K[r] with r² = 2 + S i.
+// It computes the power map by exponentiation, independently of the sign
+// description. Affine inversion uses the relative norm to K.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+struct L<const S: i128>(K, K);
+
+impl<const S: i128> Add for L<S> {
+    type Output = Self;
+    fn add(self, v: Self) -> Self {
+        Self(self.0 + v.0, self.1 + v.1)
+    }
+}
+impl<const S: i128> Sub for L<S> {
+    type Output = Self;
+    fn sub(self, v: Self) -> Self {
+        Self(self.0 - v.0, self.1 - v.1)
+    }
+}
+impl<const S: i128> Mul for L<S> {
+    type Output = Self;
+    fn mul(self, v: Self) -> Self {
+        Self(
+            self.0 * v.0 + K::new(2, S) * self.1 * v.1,
+            self.1 * v.0 + self.0 * v.1,
+        )
+    }
+}
+const Q: i128 = P * P;
+impl<const S: i128> L<S> {
+    fn inv(self) -> Self {
+        let norm = self.0.sq() - K::new(2, S) * self.1.sq();
+        assert_ne!(norm, ZERO);
+        let t = norm.pow(Q - 2);
+        let out = Self(self.0 * t, ZERO - self.1 * t);
+        assert_eq!(self * out, Self(ONE, ZERO));
+        out
+    }
+    fn power(self) -> Self {
+        let mut out = Self(ONE, ZERO);
+        for j in (0..62).rev() {
+            out = out * out;
+            if (Q >> j) & 1 == 1 {
+                out = out * self;
+            }
+        }
+        out
+    }
+}
+
+type Aff<const S: i128> = Option<(L<S>, L<S>)>;
+
+fn over_extension<const S: i128>() {
+    let (a, b, d, rows) = fixture();
+    let twist = |v: K| if S == 1 { v } else { v.bar() };
+    assert_eq!(twist(d), K::new(2, S));
+    assert_eq!(twist(d).pow((Q - 1) / 2), ZERO - ONE);
+    let base = |v| L::<S>(twist(v), ZERO);
+    let (a, b, zero) = (base(a), base(b), base(ZERO));
+    let on_curve = |x: L<S>, y: L<S>| {
+        assert_eq!(y * y, x * x * x + a * x + b);
+        Some((x, y))
+    };
+    let add = |left: Aff<S>, right: Aff<S>| {
+        let Some((x, y)) = left else { return right };
+        let Some((u, v)) = right else { return left };
+        let m = if x != u {
+            (v - y) * (u - x).inv()
+        } else if y + v == zero {
+            return None;
+        } else {
+            (x * x + x * x + x * x + a) * (y + y).inv()
+        };
+        let z = m * m - x - u;
+        on_curve(z, m * (x - z) - y)
+    };
+    let neg = |p: Aff<S>| p.map(|(x, y)| (x, zero - y));
+    let scale = |mut pt: Aff<S>, n: i128| {
+        let mut k = n.abs();
+        let mut out = None;
+        while k != 0 {
+            if k & 1 == 1 {
+                out = add(out, pt);
+            }
+            pt = add(pt, pt);
+            k /= 2;
+        }
+        if n < 0 {
+            neg(out)
+        } else {
+            out
+        }
+    };
+    let phi = |p: Aff<S>| p.and_then(|(x, y)| on_curve(x.power(), y.power()));
+    // Over this quartic field phi is its own inverse.
+    let dual = |p| scale(phi(p), Q);
+    let fixed = on_curve(base(rows[4].1), base(rows[4].2));
+    assert_eq!(phi(fixed), fixed);
+    assert_ne!(neg(fixed), fixed);
+    for &(order, x, y) in &rows[..4] {
+        let signed = on_curve(base(x), L(ZERO, twist(y)));
+        assert_eq!(scale(signed, order), None);
+        assert_eq!(phi(signed), neg(signed));
+        for t in [signed, neg(signed)] {
+            let mixed = add(t, fixed);
+            assert_ne!(phi(mixed), mixed);
+            assert_ne!(phi(mixed), neg(mixed));
+            assert_eq!(phi(mixed), add(neg(t), fixed));
+            assert_eq!(phi(phi(mixed)), mixed);
+            assert_eq!(phi(dual(mixed)), scale(mixed, Q));
+            assert_eq!(dual(phi(mixed)), scale(mixed, Q));
+            for n in [P, 1 - P] {
+                let degree = Q + n * n + n * (3 - 2 * P);
+                let shift = add(phi(mixed), scale(mixed, n));
+                let out = add(dual(shift), scale(shift, n));
+                assert_eq!(out, scale(mixed, degree));
+                assert_ne!(out, scale(mixed, degree + 1));
+                let wrong = scale(mixed, (1 + n) * (Q + n));
+                assert_ne!(out, wrong);
+            }
+        }
+    }
+}
+#[test]
+fn quartic_frobenius() {
+    over_extension::<1>();
+    over_extension::<-1>();
+}

@@ -164,23 +164,28 @@ structure Degrees (pi : E → E) where
     dual (pi x + n • x) + n • (pi x + n • x) = d • x
   sevenths : ∀ x : E, ∃ y, (7:Int) • y = x
 
-namespace Degrees
-variable {pi : E → E} (h : Degrees pi)
-include h
-
-theorem faithful {z : E} (nz : z ≠ 0) (k : (7:Int) • z = 0)
+theorem faithfulByDivision (sevenths : ∀ x : E, ∃ y, (7:Int) • y = x)
+    {z : E} (nz : z ≠ 0) (k : (7:Int) • z = 0)
     (n : Int) (e : ∀ x : E, n • x = 0) : n = 0 := by
   by_cases eq : n = 0
   · exact eq
   have d : 7 ∣ n := annihilator nz primes.1 k (e z)
   have recStep : ∀ x : E, (n/7) • x = 0 := by
     intro x
-    obtain ⟨y,rfl⟩ := h.sevenths x
+    obtain ⟨y,rfl⟩ := sevenths x
     rw [← IntModule.mul_zsmul,show n/7*7=n by omega,e]
-  have t := faithful nz k (n/7) recStep
+  have t := faithfulByDivision sevenths nz k (n/7) recStep
   omega
 termination_by n.natAbs
 decreasing_by omega
+
+namespace Degrees
+variable {pi : E → E} (h : Degrees pi)
+include h
+
+theorem faithful {z : E} (nz : z ≠ 0) (k : (7:Int) • z = 0)
+    (n : Int) (e : ∀ x : E, n • x = 0) : n = 0 :=
+  faithfulByDivision h.sevenths nz k n e
 
 theorem trace : ∃ T : Int, ∀ x, pi x + h.dual x = T • x := by
   obtain ⟨d,_,hd⟩ := h.shift 1
@@ -221,6 +226,7 @@ theorem law {z : E} (nz : z ≠ 0) (k : (7:Int) • z = 0) :
 
 end Degrees
 
+#print axioms faithfulByDivision
 #print axioms Degrees.faithful
 #print axioms Degrees.trace
 #print axioms Degrees.positive
