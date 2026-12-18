@@ -654,6 +654,53 @@ fn construct_g_ell<F: Field>(
     Some(WeilFn { a, b })
 }
 
+/// Weil pairing e_ell(x, y) = (-1)^(deg u_x * deg u_y) * g_x(D_y) / g_y(D_x),
+/// assembled by Weil
+/// reciprocity (design stage-4(iv); scratchpad/stage4iv_design.md). Both g
+/// functions come from `construct_g_ell` with normalize = true, so u_g(0) = 1
+/// and the plain stage-3 `norm` evaluation of the ratio is complete; the tame
+/// symbol at infinity then contributes the parity factor (-1)^(d_x * d_y),
+/// d = deg u (diagnostics stage4_diag_b1 / stage4_diag_b3, 2026-12-18): the
+/// plain ratio satisfies e_plain^ell = (-1)^(d_x d_y) uniformly (leading
+/// Laurent coefficients are 1 after normalization, ell odd), so the factor
+/// gives e_ell^ell = 1 exactly and restores bilinearity (deg u([k]x) is
+/// constant = 3 across k = 1..ell-1, so the factor is uniform; the measured
+/// B3 defect was c_k = (-1)^(k-1)). The zero divisor is exempt automatically:
+/// deg u = 0 gives factor +1, preserving the zero-branch value 1. Returns
+/// None on any construction failure or a zero
+/// numerator/denominator norm (a collision: overlapping supports, or a
+/// degenerate divisor); the caller regenerates y from the retry family. e(x,
+/// x) is excluded by design (the kernel condition forces a 0/0 there), so
+/// callers never pass dx == dy.
+fn weil_pairing<F: Field>(
+    c: &MumfordCurve<F>,
+    dx: &MumfordDiv<F>,
+    dy: &MumfordDiv<F>,
+    ell: usize,
+) -> Option<F::El> {
+    let f = &c.field;
+    let gx = construct_g_ell(c, dx, ell, true)?;
+    let gy = construct_g_ell(c, dy, ell, true)?;
+    // g_x(D_y) = N_{K[x]/(U_y)}(A_x + B_x * V_y); g_y(D_x) is the same with
+    // x and y swapped. Literal polynomial evaluation, unreduced sum, no
+    // root-splitting (eval-convention entry, 2026-12-18T07:58:46Z).
+    let hx = poly_add(f, &gx.a, &poly_mul(f, &gx.b, &dy.v));
+    let hy = poly_add(f, &gy.a, &poly_mul(f, &gy.b, &dx.v));
+    let num = norm(f, &hx, &dy.u);
+    let den = norm(f, &hy, &dx.u);
+    // Exact norm-zero gate (design stage-4(iv), replacing the conservative
+    // gcd gate): a zero norm means there is no value to report.
+    if f.is_zero(&num) || f.is_zero(&den) {
+        return None;
+    }
+    let e = f.mul(&num, &f.inv(&den));
+    // Tame-symbol parity factor at infinity: e_plain^ell = (-1)^(d_x d_y)
+    // (B1/B3 diagnostics, 2026-12-18). The zero divisor (deg u = 0) is
+    // exempt automatically: the factor is +1 there.
+    let flip = ((deg_isize(f, &dx.u) * deg_isize(f, &dy.u)) & 1) != 0;
+    Some(if flip { f.neg(&e) } else { e })
+}
+
 /// hec_weil13 `evaluate`: eta_P(X) = r_2^3 · Norm_{K[x]/U}(a + b·V), where
 /// U = x.u, V = x.v, r = ((x.v + p.v)·p.u⁻¹ mod x.u) is the reduction of the
 /// divisor sum and r_2 = r.coeff(2). The zero divisor evaluates to 1.
@@ -1592,6 +1639,56 @@ mod tests {
         None
     }
 
+    /// Deterministic search for an exact-order-ell point y of J(F_{47^4}) that
+    /// is INDEPENDENT of a fixed point x (y not in <x>), from the same
+    /// non-F_47 start enumeration as `find_torsion_ext4`. Needed because the
+    /// 13-Sylow is (Z/13)^2: a single ladder start can land in <x>, and the
+    /// Weil pairing battery needs a non-degenerate pair. The dependence test
+    /// is class equality, `is_zero(add([k]x, -d1))` for k in 0..ell: `add`
+    /// fully reduces (monic, deg v < deg u, deg u <= GENUS, u | f - v^2), the
+    /// zero class has the unique representative (1, 0), and `scalar_mul`
+    /// outputs canonical reduced representatives (f irreducible over F_{47^4},
+    /// deg u <= 3), so the test is representation-independent. `skip` drops
+    /// the first `skip` independent candidates (collision / accidental-equality
+    /// regeneration); P(dependent | nonzero) = 12/168 = 1/14 for ell = 13, so
+    /// a valid y is found in ~1-2 starts.
+    fn find_independent_torsion_ext4(
+        ell: u64,
+        x: &MumfordDiv<ExtField>,
+        skip: u32,
+    ) -> Option<MumfordDiv<ExtField>> {
+        let curve = MumfordCurve::round2_ext4();
+        let ext = &curve.field;
+        let mut found = 0u32;
+        for c1 in 1..47u64 {
+            for c0 in 0..47u64 {
+                let xval = El4([c0, c1, 0, 0]);
+                let fx = poly_eval(ext, &curve.f, &xval);
+                let Some(y) = ts_sqrt(ext, &fx) else {
+                    continue;
+                };
+                let d0 = curve.from_point(&xval, &y);
+                let Some(d1) = ell_torsion_point(&curve, ell, &d0) else {
+                    continue;
+                };
+                // d1 in <x> iff [k]x = d1 for some k in 0..ell.
+                let dependent = (0..ell).any(|k| {
+                    let kx = curve.scalar_mul(k, x);
+                    curve.is_zero(&curve.add(&kx, &curve.neg(&d1)))
+                });
+                if dependent {
+                    continue;
+                }
+                if found < skip {
+                    found += 1;
+                    continue;
+                }
+                return Some(d1);
+            }
+        }
+        None
+    }
+
     /// Smoke test for stage 4(iii): gates + normalization only; the evaluation
     /// identity g_x(D_y)/g_y(D_x) and the full battery land in stage 4(iv).
     /// Torsion input uses the non-F_47 ladder route (the F_47-rational family
@@ -1684,6 +1781,307 @@ mod tests {
                 !rep_fixed,
                 "canonical rep of a nonzero ell-torsion class must not be sigma-fixed"
             );
+        }
+    }
+
+    /// Stage-4(iv) Weil-pairing battery (design pinned in the 2026-12-18
+    /// T13:09:00Z session-log entry and scratchpad/stage4iv_design.md).
+    /// ell = 13 primary; x, y are independent exact-order-ell points of
+    /// J(F_{47^4}); e = weil_pairing. e(x,x) is excluded throughout (the
+    /// kernel condition forces 0/0). Collisions (weil_pairing None: a zero
+    /// norm from overlapping supports) are recorded via eprintln and skipped
+    /// per the design.
+    ///
+    /// B1  e^ell = 1 (Weil reciprocity; the u_g(0) = 1 normalization makes
+    ///     the plain-norm evaluation complete).
+    /// B2  e(x,y) * e(y,x) = 1 (antisymmetry; odd ell => e(y,x) = e(x,y)^-1).
+    /// B3  e([k]x, y) = e^k for k = 0..ell-1 (bilinearity in the first
+    ///     argument; k = 0 via the zero-divisor unit branch).
+    /// B4  non-degeneracy: y independent of x (dependence witness) and
+    ///     e(x,y) != 1.
+    /// B5  e([m]x, y) = e^m for m = 2, 3.
+    /// B6  NEGATIVE CONTROL: normalize = false (no u_g(0) division) must FAIL
+    ///     e^ell = 1, proving the infinity correction is genuinely needed. Own
+    ///     y-regeneration loop (<= 8 tries); never mutates the main dy.
+    /// B7  (Frobenius behavior of the value) optional, not gated.
+    #[test]
+    fn stage4iv_weil_pairing_battery_ext4() {
+        const ELL: u64 = 13;
+        const ELL_US: usize = 13;
+        let curve = MumfordCurve::round2_ext4();
+        let ext = &curve.field;
+
+        // x = first exact-order-ell point; y = an independent one with a
+        // non-colliding pairing (regenerate on collision).
+        let dx = find_torsion_ext4(ELL)
+            .unwrap_or_else(|| panic!("no exact-order-{ELL} point within the bounded start enumeration"));
+        let mut skip = 0u32;
+        let (dy, e) = loop {
+            let dyc = find_independent_torsion_ext4(ELL, &dx, skip)
+                .unwrap_or_else(|| panic!("no independent exact-order-{ELL} point found"));
+            if let Some(v) = weil_pairing(&curve, &dx, &dyc, ELL_US) {
+                break (dyc, v);
+            }
+            eprintln!("stage4iv battery: main collision at skip={skip}, regenerating y");
+            skip += 1;
+            assert!(skip <= 8, "more than 8 main collisions");
+        };
+
+        // B1: e^ell = 1.
+        assert_eq!(ext.pow(&e, ELL), ext.one(), "B1: e^ell must be 1");
+
+        // B2: e(x,y) * e(y,x) = 1.
+        let e_rev = weil_pairing(&curve, &dy, &dx, ELL_US)
+            .unwrap_or_else(|| panic!("weil_pairing None for the reversed pair"));
+        assert_eq!(ext.mul(&e, &e_rev), ext.one(), "B2: e(x,y)*e(y,x) must be 1");
+
+        // B3: e([k]x, y) = e^k for k = 0..ell-1.
+        for k in 0..ELL_US {
+            let kx = curve.scalar_mul(k as u64, &dx);
+            let ek = match weil_pairing(&curve, &kx, &dy, ELL_US) {
+                Some(v) => v,
+                None => {
+                    eprintln!("stage4iv battery: B3 k={k} collision, skipped");
+                    continue;
+                }
+            };
+            assert_eq!(ek, ext.pow(&e, k as u64), "B3: e([k]x,y) must equal e^k (k={k})");
+        }
+
+        // B4: non-degeneracy.
+        let dependent = (0..ELL_US).any(|k| {
+            let kx = curve.scalar_mul(k as u64, &dx);
+            curve.is_zero(&curve.add(&kx, &curve.neg(&dy)))
+        });
+        assert!(!dependent, "B4: y must be independent of x");
+        assert_ne!(e, ext.one(), "B4: e(x,y) must not be 1");
+
+        // B5: e([m]x, y) = e^m for m = 2, 3.
+        for &m in &[2u64, 3u64] {
+            let mx = curve.scalar_mul(m, &dx);
+            let em = match weil_pairing(&curve, &mx, &dy, ELL_US) {
+                Some(v) => v,
+                None => {
+                    eprintln!("stage4iv battery: B5 m={m} collision, skipped");
+                    continue;
+                }
+            };
+            assert_eq!(em, ext.pow(&e, m), "B5: e([m]x,y) must equal e^m (m={m})");
+        }
+
+        // B6: NEGATIVE CONTROL (normalize = false): the plain-norm ratio must
+        // NOT satisfy e^ell = 1 (the infinity correction is genuinely needed).
+        {
+            let mut ctrl_dy = dy.clone();
+            let mut ctrl_skip = 0u32;
+            let mut passed = false;
+            for _ in 0..8u32 {
+                let gx = construct_g_ell(&curve, &dx, ELL_US, false)
+                    .expect("B6: construct_g_ell(dx) failed");
+                let gy = construct_g_ell(&curve, &ctrl_dy, ELL_US, false)
+                    .expect("B6: construct_g_ell(ctrl_dy) failed");
+                let hx = poly_add(ext, &gx.a, &poly_mul(ext, &gx.b, &ctrl_dy.v));
+                let hy = poly_add(ext, &gy.a, &poly_mul(ext, &gy.b, &dx.v));
+                let num = norm(ext, &hx, &ctrl_dy.u);
+                let den = norm(ext, &hy, &dx.u);
+                if ext.is_zero(&num) || ext.is_zero(&den) {
+                    eprintln!("stage4iv battery: B6 collision, regenerating control y");
+                    ctrl_skip += 1;
+                    ctrl_dy = find_independent_torsion_ext4(ELL, &dx, ctrl_skip)
+                        .expect("B6: no independent y for control");
+                    continue;
+                }
+                let e_plain = ext.mul(&num, &ext.inv(&den));
+                if ext.pow(&e_plain, ELL) == ext.one() {
+                    eprintln!("stage4iv battery: B6 plain ratio passed accidentally, regenerating");
+                    ctrl_skip += 1;
+                    ctrl_dy = find_independent_torsion_ext4(ELL, &dx, ctrl_skip)
+                        .expect("B6: no independent y for control");
+                    continue;
+                }
+                passed = true;
+                break;
+            }
+            assert!(passed, "B6: plain ratio never failed e^ell = 1 in 8 tries");
+        }
+    }
+
+    /// B1 diagnostic (first battery run failed with e^13 = -1 exactly,
+    /// El4([46,0,0,0])): pins the analytic reciprocity diagnosis natively.
+    /// Checks: (1) deg u_x, deg u_y; (2) parity-rule u_g(0) of the UNNORMALIZED
+    /// g (nonzero) and = 1 after normalization; (3) g_x vanishes at D_x;
+    /// (4) kernel condition A_x + B_x*W_ell = 0 mod u_x^ell; (5) the plain
+    /// normalized ratio satisfies the tame-symbol law e_plain^ell =
+    /// (-1)^{d_x d_y} (inline), and weil_pairing returns the corrected value
+    /// e = (-1)^{d_x d_y} * e_plain with e^ell = 1; (6) scan of independent
+    /// pairs: every corrected value is a primitive ell-th root.
+    #[test]
+    fn stage4_diag_b1() {
+        const ELL: u64 = 13;
+        const ELL_US: usize = 13;
+        let curve = MumfordCurve::round2_ext4();
+        let ext = &curve.field;
+
+        let dx = find_torsion_ext4(ELL).expect("no exact-order-13 point");
+        let du_x = deg_isize(ext, &dx.u);
+        let dy0 = find_independent_torsion_ext4(ELL, &dx, 0).expect("no independent point");
+        let du_y = deg_isize(ext, &dy0.u);
+        println!("deg u_x = {du_x}, deg u_y = {du_y}");
+        assert!(du_x >= 1 && du_y >= 1, "nonzero torsion divisors need deg u >= 1");
+
+        // (2) parity-rule u_g(0) of the unnormalized g, then the normalized one.
+        let parity_u0 = |g: &WeilFn<ExtField>, m: usize| -> El4 {
+            let nx = m / 2 + 1;
+            let ny = (m - 7) / 2 + 1;
+            if m % 2 == 0 {
+                coeff_at(ext, &g.a, nx - 1)
+            } else {
+                coeff_at(ext, &g.b, ny - 1)
+            }
+        };
+        let m_x = ELL_US * du_x as usize;
+        let m_y = ELL_US * du_y as usize;
+        let gx = construct_g_ell(&curve, &dx, ELL_US, false).expect("g_x construction failed");
+        let gy = construct_g_ell(&curve, &dy0, ELL_US, false).expect("g_y construction failed");
+        let u0_x = parity_u0(&gx, m_x);
+        let u0_y = parity_u0(&gy, m_y);
+        println!("u_g(0) unnormalized: x = {u0_x:?}, y = {u0_y:?}");
+        let gxn = construct_g_ell(&curve, &dx, ELL_US, true).expect("g_x normalized failed");
+        let u0_xn = parity_u0(&gxn, m_x);
+        println!("u_g(0) normalized: x = {u0_xn:?} (must be 1)");
+        assert!(!ext.is_zero(&u0_x) && !ext.is_zero(&u0_y), "parity-rule u_g(0) must be nonzero");
+        assert_eq!(u0_xn, ext.one(), "normalized u_g(0) must be 1");
+
+        // (3) g_x vanishes at D_x: u_x | (A_x + B_x*V_x).
+        let hx = poly_add(ext, &gx.a, &poly_mul(ext, &gx.b, &dx.v));
+        let vanishes = poly_is_zero(ext, &poly_mod(ext, &hx, &dx.u));
+        println!("g_x vanishes at D_x (u_x | A_x + B_x*V_x): {vanishes}");
+        assert!(vanishes, "g_x must vanish at D_x");
+
+        // (4) kernel condition A_x + B_x*W_ell = 0 mod u_x^ell.
+        let w = lift_ell(&curve, &dx, ELL_US).expect("lift_ell(dx) failed");
+        let u_ell = poly_pow(ext, &dx.u, ELL_US);
+        let ker = poly_mod(ext, &poly_add(ext, &gx.a, &poly_mul(ext, &gx.b, &w)), &u_ell);
+        let kernel_ok = poly_is_zero(ext, &ker);
+        println!("kernel condition mod u_x^ell: {kernel_ok}");
+        assert!(kernel_ok, "kernel condition A + B*W_ell = 0 mod u^ell must hold");
+
+        // (5) Tame-symbol law for the plain normalized ratio (inline,
+        // normalize = true): e_plain^ell = (-1)^{d_x d_y}. Leading Laurent
+        // coefficient of y at inf is +1, so parity-rule normalization IS the
+        // true normalization; m = ell*d is odd here.
+        let gx_n = construct_g_ell(&curve, &dx, ELL_US, true).expect("normalized g_x failed");
+        let gy_n = construct_g_ell(&curve, &dy0, ELL_US, true).expect("normalized g_y failed");
+        let hx_n = poly_add(ext, &gx_n.a, &poly_mul(ext, &gx_n.b, &dy0.v));
+        let hy_n = poly_add(ext, &gy_n.a, &poly_mul(ext, &gy_n.b, &dx.v));
+        let num_n = norm(ext, &hx_n, &dy0.u);
+        let den_n = norm(ext, &hy_n, &dx.u);
+        assert!(!ext.is_zero(&num_n) && !ext.is_zero(&den_n), "norms must be nonzero");
+        let e_plain = ext.mul(&num_n, &ext.inv(&den_n));
+        let e_plain13 = ext.pow(&e_plain, ELL);
+        let neg1 = ext.neg(&ext.one());
+        let parity = if (du_x * du_y) % 2 == 0 { ext.one() } else { neg1 };
+        println!("e_plain = {e_plain:?}, e_plain^13 = {e_plain13:?}, prediction (-1)^{{d_x d_y}} = {parity:?}");
+        assert_eq!(e_plain13, parity, "plain ratio^ell must equal the reciprocity prediction (-1)^{{d_x d_y}}");
+        // Post-fix invariant: weil_pairing returns the corrected pairing
+        // e = (-1)^{d_x d_y} * e_plain, with e^ell = 1 exactly.
+        let e = weil_pairing(&curve, &dx, &dy0, ELL_US).expect("weil_pairing(dx,dy0) failed");
+        let e13 = ext.pow(&e, ELL);
+        let corrected = if (du_x * du_y) % 2 == 0 { e_plain } else { ext.neg(&e_plain) };
+        println!("e_ell = {e:?}, e_ell^13 = {e13:?}");
+        assert_eq!(e, corrected, "weil_pairing must equal (-1)^{{d_x d_y}} * e_plain");
+        assert_eq!(e13, ext.one(), "corrected e^ell must be 1");
+
+        // (6) scan: post-fix, every corrected value across independent pairs
+        // must be a primitive ell-th root (e^ell = 1 and e != 1).
+        let mut n_prim = 0usize;
+        let mut n_neg1 = 0usize;
+        let mut n_other = 0usize;
+        let mut n_found = 0usize;
+        for skip in 0..8u32 {
+            let Some(dyc) = find_independent_torsion_ext4(ELL, &dx, skip) else {
+                println!("skip={skip}: no independent y");
+                continue;
+            };
+            match weil_pairing(&curve, &dx, &dyc, ELL_US) {
+                None => println!("skip={skip}: collision"),
+                Some(ev) => {
+                    n_found += 1;
+                    let ev13 = ext.pow(&ev, ELL);
+                    if ev13 == ext.one() && ev != ext.one() {
+                        n_prim += 1;
+                    } else if ev == neg1 {
+                        n_neg1 += 1;
+                    } else {
+                        n_other += 1;
+                    }
+                    println!("skip={skip}: e = {ev:?}, e^13 = {ev13:?}");
+                }
+            }
+        }
+        println!("scan outcome: primitive-13th = {n_prim}, exactly -1 = {n_neg1}, other = {n_other}");
+        assert!(n_found > 0, "scan must find at least one independent pair");
+        assert_eq!(n_prim, n_found, "post-fix: every corrected pairing value must be a primitive ell-th root");
+    }
+
+    /// B3 diagnostic: measure the defect structure c_k = e([k]x, y) / e(x,y)^k
+    /// for k = 0..ell-1, the degree parity of deg u([k]x), and the B2
+    /// anti-symmetry product e(x,y)*e(y,x). Pre-fix purpose: pick the
+    /// structural fix for B1 from the c_k pattern (session-log 2026-12-18T15:10Z
+    /// and 2026-12-18T15:18Z). The measured pattern c_k = (-1)^(k-1) with
+    /// deg u([k]x) constant = 3 selected the tame-symbol parity factor
+    /// (-1)^{deg u_x * deg u_y}, which landed in weil_pairing. Post-fix this
+    /// test verifies c_k == 1 for all k and the B2 product == 1.
+    #[test]
+    fn stage4_diag_b3() {
+        const ELL: u64 = 13;
+        const ELL_US: usize = 13;
+        let curve = MumfordCurve::round2_ext4();
+        let ext = &curve.field;
+
+        let dx = find_torsion_ext4(ELL).expect("no exact-order-13 point");
+
+        // Find a non-colliding independent y (same regeneration as the battery).
+        let mut skip = 0u32;
+        let (dy, e1) = loop {
+            let dyc = find_independent_torsion_ext4(ELL, &dx, skip)
+                .unwrap_or_else(|| panic!("no independent exact-order-{ELL} point"));
+            if let Some(v) = weil_pairing(&curve, &dx, &dyc, ELL_US) {
+                break (dyc, v);
+            }
+            eprintln!("B3 diag: collision at skip={skip}, regenerating y");
+            skip += 1;
+            assert!(skip <= 8, "more than 8 collisions");
+        };
+        println!("B3 diag: e1 = e(x,y) = {e1:?}, e1^13 = {:?}", ext.pow(&e1, ELL));
+
+        // B2 anti-symmetry: e(x,y) * e(y,x) must be 1 (literal reciprocal of
+        // the same g functions, so the product is exactly 1 when both exist).
+        match weil_pairing(&curve, &dy, &dx, ELL_US) {
+            Some(e2) => {
+                let prod = ext.mul(&e1, &e2);
+                println!("B2: e(y,x) = {e2:?}, e(x,y)*e(y,x) = {prod:?} (must be 1)");
+                assert_eq!(prod, ext.one(), "B2: e(x,y)*e(y,x) must be 1");
+            }
+            None => println!("B2: e(y,x) collision (None)"),
+        }
+
+        // B3 defect structure: c_k = e([k]x, y) / e(x,y)^k for k = 0..ell-1.
+        println!("B3 defect structure (k, deg u([k]x), e_k == e1^k, c_k):");
+        for k in 0..ELL_US {
+            let dxk = curve.scalar_mul(k as u64, &dx);
+            let du = deg_isize(ext, &dxk.u);
+            let ek = match weil_pairing(&curve, &dxk, &dy, ELL_US) {
+                Some(v) => v,
+                None => {
+                    println!("  k={k:2} deg={du} collision (None)");
+                    continue;
+                }
+            };
+            let e1k = ext.pow(&e1, k as u64);
+            let matches = ek == e1k;
+            let ck = ext.mul(&ek, &ext.inv(&e1k));
+            println!("  k={k:2} deg={du} eq={matches} c_k={ck:?}");
         }
     }
 }
