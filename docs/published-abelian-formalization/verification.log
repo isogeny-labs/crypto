@@ -1,0 +1,24 @@
+'AbelianTextbook.Cubic.smoothDiscriminant' depends on axioms: [propext]
+'AbelianTextbook.Cubic.fieldInverse' depends on axioms: [propext]
+'AbelianTextbook.Cubic.pointEnumeration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Cubic.twoTorsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Cubic.threeTorsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Cubic.psi2Kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Cubic.psi3Kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Cubic.doublingFormula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Cubic.triplingFormula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Cubic.torsionCounts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Cubic.rationalFrobenius' depends on axioms: [propext]
+'AbelianTextbook.Cubic.rationalExchange' depends on axioms: [propext]
+'AbelianTextbook.Frobenius.reverseFactorization' does not depend on any axioms
+'AbelianTextbook.Frobenius.uniqueFactor' does not depend on any axioms
+'AbelianTextbook.Theta.mulAssoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Theta.inverses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Theta.commutatorFormula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Theta.scaleMultiplicative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Theta.pullbackWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Theta.commutatorCompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AbelianTextbook.Polarization.pullbackTranslationDifference' does not depend on any axioms
+Point count 6, 2-torsion 2, 3-torsion 3
+Detected mutations: division sign 2, dropped denominator multiplicity 4, Verschiebung sign 4, theta sign 20, polarization weight 20
+Detected translation equivariance mutation in 20 cases
