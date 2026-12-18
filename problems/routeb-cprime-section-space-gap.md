@@ -1,34 +1,33 @@
-# Route B: DL §6 C′ — section-space resolution found (C′ = {Q=0}); genus 3 + 9 branch values confirmed; count blocked on the plane-quartic model
+# Route B: DL §6 C′ — section-space resolution found (C′ = {Q=0}); genus 3 + 9 branch values confirmed; constructive equivalence in flight (candidate 5 eliminated, five-candidate sweep running)
 
 - **Status:** `investigating` — construction RESOLVED (C′ = {Q=0} via
   F(C′) = F(X̃)^ι = k(t)(Z), subagent 2026-12-16 21:30Z); branch
   structure/genus 3 CONFIRMED on the instance (commit `592c6f4a01`);
-  count INFEASIBLE on the constructed model (cleared (t,Z) coefficients
-  live in F_47^7 — 2/197 in F_47 for every pairing; cleared model
-  degenerate over the 24 roots of Q; commits `1c4d4da7d2`, `b57b1e6a80`);
-  route to the plane-quartic model IN FLIGHT: `holomorphic_numerators`
-  (stage-1 numerator space) implemented — the odd-squarefree condition
-  system gave 63 rows / dim 6 for all six candidates (recon5 sweep,
-  2026-12-17); the multiplicity hypothesis H4 is CONFIRMED family-wide
-  (`cprime_multiplicity_diag`: 3 triple-root fibers per candidate, 63 + 3
-  = 66 rows at rank 66 = the dim-3 checkpoint) and the main path now uses
-  the multiplicity-correct h-modulus (`use_h = true`); six-candidate
-  sweep relaunch pending. Remaining gap: stages 2-4 of the sweep verdict
-  (elimination → Frobenius → frozen-count discriminator) → name π*.
+  h-ansatz searches exhausted (identity 0-for-6, permutation 0-for-6,
+  diagonal existence-negative — do NOT rerun unchanged); the constructive
+  route is IN FLIGHT: bitangent-pairing solver (H^T maps the 7 stored
+  Aronhold covectors of the theta-built X (fbar) into the enumerated 28
+  bitangents of G′, then G′ = μ·fbar(H·)) with three verified fixes
+  (bt_restrict coefficient-baking, bt_biv_strip_y, bt_roots powmod seed;
+  commits 7105010a8d, 666a6b37aa). fbar A/A control PASSES (28 enumerated,
+  0 missing); solver A/A self-test PASSES (recovers a verified non-identity
+  automorphism pairing) ⇒ candidate 5's STOP (1,965,600 candidates, no H)
+  is a REAL negative: G′(5) ≇ fbar over F_47^28. Five-candidate sweep
+  {7,9,11,12,13} launched 2026-12-17 17:56 PST. Remaining gap: the sweep
+  verdict → name π* (or record all-six-eliminated and pivot).
 - **Kind:** measurement gap (the construction is identified; genus 3 and
   the branch structure ARE verified on the instance; the count is blocked
-  on the plane-quartic model, whose stage-1 numerator space is now built)
+  on naming the pairing π*, now via constructive projective equivalence)
 - **Affected work:** Route B Donagi–Livne §6 construction (T-167, branch
   `g3-p2-round2-native-20261209`, PR #7731): C′ construction → plane-quartic
-  model → descend n=7 → count vs frozen [41,2267,103469]/#Jac=90523 → name
-  the compatible pairing π*; then correspondence Z, 4b.2 eval Ψ=Φ, 4b.4
-  divisor reconstruction, gate runner on the frozen instance, validator/replay.
-- **Next action owner:** parent OpenCode session — alpha-convention fix
-  `4bdbb2fafa` (corrected alpha [0,1,2,4] restores candidate set
-  {5,7,9,11,12,13}); `holomorphic_numerators` + diagnostics
-  (`cprime_m_squarefree_diagnostic`, `cprime_multiplicity_diag`) landed
-  (commits `56f8f4b8de`, `b1de2e15f6`, `2280f08e37`); the h-modulus flip
-  + sweep relaunch is in flight.
+  model → constructive equivalence vs fbar (bitangent pairing) → descend
+  n=7 → count vs frozen [41,2267,103469]/#Jac=90523 → name the compatible
+  pairing π*; then correspondence Z, 4b.2 eval Ψ=Φ, 4b.4 divisor
+  reconstruction, gate runner on the frozen instance, validator/replay.
+- **Next action owner:** parent OpenCode session — bitangent solver rewrite
+  + fbar control + self-test landed (commit `666a6b37aa`, pushed);
+  five-candidate sweep running in background shell
+  sh_286dd75e20017f6Q4Z3OHy7gD1 (logs /tmp/opencode/cprime_cand<i>.log).
 - **Last updated:** 2026-12-17
 
 ## Problem
@@ -156,18 +155,20 @@ canonical model of C′ first.
   the checkpoint) and the main path now imposes the multiplicity-correct
   conditions (vanish to full Z-multiplicity, modulus
   h = gcd(gcd(G, G_Z), G_t); `use_h = true`).
-- [ ] Stages 2-4 of the sweep verdict (THE remaining piece): (ii)
-  elimination of (t,Z) to the image plane quartic G over F_47^7;
-  (iii) the Frobenius matrix h with G^(47) proportional to G(h·);
-  (iv) `model.rs::descend(t,G,h,7)` + `count.rs::count_quartic_fibre`
-  over F_47^k, k=1,2,3 vs frozen [41,2267,103469]/#Jac=90523 → name π*
-  (C′ ~ X by Torelli). The counter machinery itself is VALIDATED
-  (verify-p47 PASS: count_quartic_fibre on x_terms() reproduces the
-  frozen counts, #J(F_47)=90523 prime); the blocker is the C′-side model,
-  not the counter. Alternative discriminator L=K is ALSO blocked: the
-  bridge iota carrying L0(π) to K/<α> is the Recillas trigonal
-  isomorphism Φ : Prym(T~/T)[2] → Jac(C)[2] ("build Φ" thread), so
-  neither discriminator can name π* until one of the two is built.
+- [ ] Constructive equivalence verdict (THE remaining piece, in flight):
+  for each candidate, the bitangent-pairing solver decides G′ ≅ fbar over
+  F_47^28 by extracting H with H^T w_j = σ_j·v_π(j) (7 stored Aronhold
+  covectors → 28 enumerated bitangents, gauge σ₃ = 1) and verifying
+  G′ = μ·fbar(H·) exactly. Candidate 5 ELIMINATED (real negative,
+  17:56 PST); sweep {7,9,11,12,13} running. A MATCH proceeds to stages
+  3-5 of `cprime_constructive_equivalence_recon`: frob_proportional
+  ratio == μ^46, descent n ∈ {7,28}, counts vs frozen
+  [41,2267,103469] / #Jac = 90523 → name π* (C′ ~ X by Torelli). The
+  counter machinery itself is VALIDATED (verify-p47 PASS:
+  count_quartic_fibre on x_terms() reproduces the frozen counts,
+  #J(F_47)=90523 prime); the blocker is naming the pairing, not the
+  counter. The superseded discriminators (stages 2-4 of the h-ansatz
+  sweep, L=K bridge) are recorded as exhausted in the history below.
 - [x] Candidate-set re-derivation (SUPERSEDED by the alpha fix
   `4bdbb2fafa`): the live F_47^7-rational candidate set is
   {5,7,9,11,12,13} with the corrected alpha [0,1,2,4]; the drift to
@@ -176,33 +177,37 @@ canonical model of C′ first.
 
 ## Next discriminating step
 
-- **Action or proof obligation:** the six-candidate sweep with the
-  multiplicity-correct condition system (`use_h = true`, 66 rows at rank
-  66 → nullity 3): stage 1 names the 3-dim numerator space, stages 2-4
-  eliminate (t,Z) to the image plane quartic G, compute the Frobenius
-  matrix h, then `model.rs::descend(t,G,h,7)` + `count.rs::count_
-  quartic_fibre` over F_47^k and compare against the frozen
-  [41,2267,103469]/#Jac=90523. A candidate passing all stages names π*
-  (C′ ~ X by Torelli). Context: recon5 (odd-squarefree modulus) stopped
-  all six at dim 6; H4 + the diagnostic (log
-  /tmp/opencode/cprime_multiplicity_diag.log) close the 3-row gap.
-- **Inputs and controls:** the verified counter (verify-p47 PASS on
-  x_terms()); the section-space construction C′ = {Q=0} with
-  F(C′) = k(t)(Z); the Lean-verified relations
-  (`section_space_lift_relations`, `cprime_quartic_discriminant`;
-  proof gate 24 thm / 0 trusted). Controls: the descent must reproduce
-  #X(F_47^k) on the x_terms() model before any C′ count is trusted; the
-  frozen-count discriminator ([41,2267,103469], #J = 90523) decides
-  π*.
-- **Execution limits and stop condition:** durable `exp compute` sweep
-  on the rebuilt binary; if a candidate stops before the count, record
-  the exact stage and obstruction (do not invent a campaign).
-- **Outcomes and next actions:** success → π* named, then correspondence
+- **Action or proof obligation:** five-candidate constructive-equivalence
+  sweep (launched 2026-12-17 17:56 PST, background shell
+  sh_286dd75e20017f6Q4Z3OHy7gD1): `exp compute -- env CPRIME_INDEX=<i>
+  <binary> canonical_embedding::tests::cprime_constructive_equivalence_recon
+  --exact --ignored --nocapture` for i ∈ {7,9,11,12,13}, logs
+  /tmp/opencode/cprime_cand<i>.log. Each run: stages 1-2 (66 rows rank 66,
+  numerator dim 3, elimination kernel dim 1, image quartic deg 4), fbar
+  A/A control (28 enumerated, 0 missing), G′ enumeration, then the
+  bitangent-pairing solver. A MATCH continues to stage 3 (frob ratio ==
+  μ^46), stage 4 (descent n ∈ {7,28}), stage 5 (frozen counts).
+  Candidate 5's verdict is already in: STOP, real negative (1,965,600
+  candidates exhausted in 276.9s, solver self-tested PASS on the A/A case).
+- **Inputs and controls:** the verified solver chain — bt_roots powmod fix
+  (control: fbar 28/28 recovered, 0 missing), membership-table pruning,
+  full W→V verification + quartic relation inside the solver, A/A
+  self-test `bt_pairing_solve_selftest_fbar` (PASS, 771,513 candidates,
+  121.1s, verified non-identity automorphism). Controls: the descent must
+  reproduce #X(F_47^k) on the x_terms() model before any C′ count is
+  trusted; the frozen-count discriminator ([41,2267,103469], #J = 90523)
+  decides π*.
+- **Execution limits and stop condition:** sequential `exp compute` runs,
+  ~14 min each (~70 min total); if a candidate stops before the count,
+  record the exact stage and obstruction (do not invent a campaign).
+- **Outcomes and next actions:** a MATCH → π* named, then correspondence
   Z, 4b.2 eval Ψ=Φ, 4b.4 divisor reconstruction, gate runner,
-  validator/replay; bounded negative → the obstruction narrows to the
-  named stage, recorded here.
-- **Recheck trigger:** the h-modulus sweep's verdict, or an owner
-  decision to build the Recillas Φ bridge instead (the L=K route).
+  validator/replay; all five STOP → all six candidates eliminated by
+  exhaustive verified search over F_47^28, the obstruction is named here,
+  and the next route is Route A (theta-function heavy alternative) or a
+  larger tower, recorded as the open obligation.
+- **Recheck trigger:** the five sweep logs, or an owner decision to pivot
+  to Route A / the L=K bridge now.
 
 ## Resolution and history
 
@@ -477,3 +482,33 @@ PGL_3(F_47^28) (27^2 = 729 real unknowns) to F_47^7-linear maps
 Next: constructive equivalence solve — decide G' = mu * fbar o phi over
 F_47^28 with phi F_47^7-linear, extract h = phi^-1 from the descent datum.
 Suite green post-D1: 101 passed / 0 failed / 62 ignored. pi* NOT named.
+- 2026-12-17 (constructive equivalence route; solver fixed 3x, control
+  PASS; candidate 5 eliminated; five-candidate sweep launched): the
+  h-ansatz era ended at the 09:58 PST decision; the bitangent-pairing
+  solver (design recorded in the 17:19 PST session-log entry) was
+  implemented in canonical_embedding.rs. Three pipeline bugs found and
+  fixed, each verified on the fbar A/A control: (1) bt_restrict
+  coefficient-baking (c^5 weighting), commit 7105010a8d; (2) bt_biv_strip_y
+  before cols/upoly_resultant (true y-degs 6/4, resultant deg 84); (3)
+  bt_roots hand-rolled square-and-multiply seeded the accumulator at x
+  instead of 1 (computed x^(q+2^192), missed every F_q root) — replaced
+  with the shared powmod_poly_limbs. The "7 == 7" control assertion was
+  also wrong: a smooth plane quartic has 28 bitangents over the splitting
+  field (all 28 F_47^28-rational here); built.bitangents is a
+  Frobenius-stable Aronhold subset of 7. Control contract changed to
+  missing == 0 && total == 28. bt_pairing_solve rewritten for the subset
+  case |V| >= |W| (first independent W-triple frame, ordered V-triple x
+  extra x image-candidate search, HashSet membership pruning, full W→V
+  verification + quartic relation, gauge sigma_3 = 1); bt_pairing_triples
+  (64-triple cap) deleted. Commit 666a6b37aa (pushed). VERDICTS: fbar
+  control PASS (28 enumerated, 0 missing, /tmp/opencode/bt_fbar_control4.log,
+  24.6s); candidate 5 probe STOP — stages 1-2 green, A/A control green,
+  G′ enumerated 28, 1,965,600 pairing candidates exhausted in 276.9s with
+  no H (/tmp/opencode/cprime_constructive2.log, 820.1s); solver A/A
+  self-test bt_pairing_solve_selftest_fbar PASS (recovers a verified
+  NON-identity automorphism pairing, mu != 1, 771,513 candidates, 121.1s,
+  /tmp/opencode/bt_selftest.log) ⇒ candidate 5's STOP is a REAL negative:
+  G′(5) ≇ fbar over F_47^28. Five-candidate sweep {7,9,11,12,13} launched
+  17:56 PST (background shell sh_286dd75e20017f6Q4Z3OHy7gD1, logs
+  /tmp/opencode/cprime_cand<i>.log). pi* NOT named; verdict owed from the
+  sweep.
