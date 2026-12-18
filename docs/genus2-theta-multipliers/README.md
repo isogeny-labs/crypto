@@ -193,7 +193,7 @@ $$
 
 ### Line bundles on the ordinary product
 
-[ordinaryGraph](LineResult.lean) gives the actual ordinary graph, the regular inverse of its first projection and the two regular endomorphisms. This statement uses the displayed equations over closed constants and the [proved cover](ScalarProduct.lean). [bothMatches](LineReverse.lean) also proves the forward and reverse pullback identities for the generator and component. Neither theorem takes an abstract adjunction system. The change of polarization and identification with both genus-four Jacobians remain open.
+[ordinaryGraph](LineResult.lean) gives the actual ordinary graph, the regular inverse of its first projection and the two regular endomorphisms. This statement uses the displayed equations over closed constants and the [proved cover](ScalarProduct.lean). [bothMatches](LineReverse.lean) also proves the forward and reverse pullback identities for the generator and component. Neither theorem takes an abstract adjunction system. [The new line](#a-line-inducing-the-change-of-polarization) realizes the operator $2+F+V$ on this product. Ampleness and identification with both genus-four Jacobians remain open.
 
 **Local generators.** [LineFrames](LineFrames.lean) chooses coordinates in individual one-dimensional fibers. A generator at $x$ has a nonzero coordinate $F_x(y)$ near $x$. Away from this neighborhood its values are arbitrary nonzeros. Near each $x$, the ratio $F_x/F_y$ must be a regular unit at $y$. On overlaps [transition](LineCancel.lean) gives the regular ratio for any two valid generators. A change of fiber coordinates $b$ relates $F$ and $G$ when $bG_x/F_x$ is a regular unit at every center. [LineClass](LineClass.lean) passes tensor products and inverse images to isomorphism classes. A constant map always pulls back to the trivial class, including when its value belongs to the support of a chosen divisor.
 
@@ -233,6 +233,26 @@ The [local multiplier](LineJoint.lean) includes the product of the two input fra
 [addSlices](LineReduction.lean) combines the two identities. [addition and bothMatches](LineReverse.lean) take the specified field data and closure at the model characteristic. No additional hypothesis on translation, adjunction or pullback under addition is required.
 
 **Independent checks.** [classes.rs](classes.rs) works in split-line relation lattices on seven synthetic conjugate pairs. It moves both divisor representatives away from the origins before restricting, swaps the restrictions as a negative control, and tests 6,382 changes by a line. Omitting the relative multiplicity changes 636 of 686 nonzero classes. The remaining 50 are exactly the classes killed by six. On the actual equations [model.rs](model.rs) checks both generator numerators at every lift in sampled sevenfold fibers on each conjugate and detects replacing three by two. The line-relation quotients also supply addition tables independently of chord arithmetic. Across the 14 equations the normalized line quotients satisfy the cocycle on 1,208,856 triples where all four quotients are defined and nonzero. Dropping the ordinate normalization fails on 1,155,968 triples. Inverting the last factor fails on 1,106,911. The divisor comparison checks 34,846 ordered support pairs, including coincident points. For each eligible first center it finds at least one valid second center. Among 1,697,752 comparisons, reversing the divisor sign fails 1,630,752 times and discarding multiplicities fails 122,208 times. These checks are independent of the Lean proof.
+
+### A line inducing the change of polarization
+
+Let $L_0$ be the product of the two origin lines. Write $F$ for exchange, $V$ for its partner, $S=F+V$ and $H=2+S$. For a line $L$, [Induces](LineAction.lean) means that the translate by each point $z$ has class $\mathcal P(Hz)\otimes L$ when the operator is $H$. The [difference construction](LineDifference.lean) inverts the local generators. Thus we can form the actual class
+$$
+L=(1+F)^*L_0\otimes L_0^{\otimes(1-p)}.
+$$
+[changeLine](LineChange.lean) proves that $L$ induces $H$. Indeed the first factor has operator $(1+V)(1+F)=1+p+S$. The second subtracts $p-1$ copies of the identity. Only the forward map $1+F$ needs to be regular here. The inverse $2-S$ of $H$ on points follows from $S^2=3$.
+
+[LineTransport](LineTransport.lean) compares pullbacks of translates of this line. If $u$ has product partner $v$, then its partner for $L$ is uniquely $H^{-1}vH$. [changed](LineChanged.lean) treats all operators on the same product with the same $L$. The translate map is injective and its differences with $L$ range over the external degree-zero family. The partners for $F$ and for the generator stay unchanged. The component identities use the conjugated partners in both directions.
+
+**An independent comparison of powers.** [LineNorm](LineNorm.lean) uses $G=F(1+S)=F+F^2+p$ to obtain a regular map. Its product partner is $V(1+S)$, so the composite is $p(1+S)^2=2pH$. [LineHalves](LineHalves.lean) proves surjectivity of doubling on the cubic and bounds its kernel by four points. [LineFiber](LineFiber.lean) proves $G$ is onto using $(1+S)(S-1)=2$. A kernel point satisfies $Sz=-z$, hence $2z=0$. Its first coordinate determines its second. The bound of four counts geometric points only.
+
+[powerLaw](LinePower.lean) constructs a translation-invariant class $N$ with
+$$
+G^*L_0=N\otimes L^{\otimes 2p}.
+$$
+There is no assertion that $N$ is trivial. Identifying the invariant class, proving ampleness and realizing the smooth theta curve and both covers are still open. The proof does not infer degree or flatness from the point count.
+
+[Independent quartic checks](model.rs) use the two actual equations, both signs of points of orders 23,539 and 51,673 mixed with a fixed point of order three, and three input pairs for each choice. The expanded changed projection has diagonal entries $4,-3$ and off-diagonal entries $2s^\dagger,-2s$ for $s$ the lower entry of $S$. Tests compare both component directions and both composite orders for $G$. They reject an unchanged component, a wrong tensor exponent, the wrong sign of $S$ and omission of the factor two.
 
 ### Which ordinary orders occur in the quadratic calculation?
 
@@ -777,7 +797,7 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Product adjunction on the image | Image.degreeFromPull, ProjectionData.norm, ontoDegree, Adjoints.reflect, Geometry.product | Source adjoints, existence of adjoints for regular additive maps and AbelPull on both axes. |
 | Local multiplicities | LocalPull.simple, Parameter.slope, simpleSeven, Composite.one, WeightedPull.unramified, abel | Local pullbacks preserving positive order, the parameter and composition laws, and the weighted divisor formula. |
 | Ordinary surface | ThetaWitness.traceCriterion, Conjugates.both, realSquare, deltaSquare, gapDelta, gapScaled, coeffEq, axisSeven, transport, rootSeven, order | ThetaConductor.classify, scalar composition on integer modules, exchange of the two factors, the two trace identities and seventh preimages. |
-| Smooth polarization | ThetaWitness.Conjugates.changeInverse, dual, conjugate, vH, barH, ThetaChange.frobenius, generator | Adjoints.comp, scale, sum and transfer on the product. The change of adjunction uses the stated law for H. |
+| Changed line | [changed](LineChanged.lean), [powerLaw](LinePower.lean), Conjugates.changeInverse, vH, barH | Direct comparison by translating the new line. The separate ThetaChange interface still assumes transport to the geometric diagram. |
 | Shared ordinary operators | ThetaWitness.Polarization.targetFactors, forwardComparison, reverseComparison | Polarization.undo and Ambient.equivA, mapShift, the elliptic identification and source division. |
 | Ordinary generator and lifts | ThetaWitness.OrdinaryData.seven, commute, square, onGenerator, eigen, generatorLift | IntModule identities, the order equation and divisibility by seven and three. |
 | Ordinary nine-torsion chart | ThetaWitness.Roots.incRead, readTriple, faithful, complete, chart, imageRead | Fin 9 reductions, additivity and the constructed three-torsion chart. |

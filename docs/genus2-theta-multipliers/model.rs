@@ -623,6 +623,67 @@ fn over_extension<const S: i128>() {
                 assert_eq!(adjoint_num(z), adj);
             }
 
+            // In transported coordinates F(x,y)=(phi(y),x). Compute V using
+            // inverse relative Frobenius and the two actual pullbacks.
+            if order > 7 {
+                let plus = |[x, y]: [Aff<S>; 2], [u, v]: [Aff<S>; 2]| [add(x, u), add(y, v)];
+                let times = |[x, y]: [Aff<S>; 2], n| [scale(x, n), scale(y, n)];
+                let f = |[x, y]: [Aff<S>; 2]| [backward(forward(y)), x];
+                let v = |[x, y]: [Aff<S>; 2]| {
+                    [pull(forward(y)), backward(forward(backward(pull_other(x))))]
+                };
+                let change = |z, sign| plus(times(z, 2), times(plus(f(z), v(z)), sign));
+                let h = |z| change(z, 1);
+                let hi = |z| change(z, -1);
+                let first = |[x, _]: [Aff<S>; 2]| [x, None];
+                let full = |[x, y]: [Aff<S>; 2]| [generator_num(x), generator_num(y)];
+                let bar = |[x, y]: [Aff<S>; 2]| [adjoint_num(x), adjoint_num(y)];
+                let u = |z| first(full(z));
+                let w = |z| bar(first(z));
+                // Expanding (2-S)proj(2+S) gives diagonal 4,-3
+                // and off-diagonal 2s*, -2s.
+                let tilted = |[x, y]: [Aff<S>; 2]| {
+                    let upper = add(phi(y), scale(y, P));
+                    let lower = add(x, scale(phi(x), P));
+                    [
+                        add(scale(x, 4), scale(upper, 2)),
+                        add(scale(y, -3), scale(lower, -2)),
+                    ]
+                };
+                for z in [[mixed, fixed], [fixed, mixed], [mixed, neg(mixed)]] {
+                    let zf = plus(z, f(z));
+                    let pulled = plus(zf, v(zf));
+                    assert_eq!(pulled, plus(h(z), times(z, P - 1)));
+                    assert_ne!(pulled, plus(h(z), times(z, P)));
+                    assert_eq!(hi(h(z)), z);
+                    assert_eq!(h(hi(z)), z);
+                    assert_ne!(h(h(z)), z);
+                    assert_eq!(h(v(z)), v(h(z)));
+
+                    // Work in both orders. Form the two polynomials directly,
+                    // without using the product F(1+S) on the left.
+                    let clear = |x| plus(plus(f(x), f(f(x))), times(x, P));
+                    let return_map = |x| plus(plus(v(x), v(v(x))), times(x, P));
+                    let target = times(h(z), 2 * P);
+                    assert_eq!(return_map(clear(z)), target);
+                    assert_eq!(clear(return_map(z)), target);
+                    assert_ne!(times(hi(z), 2 * P), target);
+                    assert_ne!(times(h(z), P), target);
+                    let s = plus(f(z), v(z));
+                    assert_eq!(clear(z), f(plus(z, s)));
+                    assert_eq!(return_map(z), v(plus(z, s)));
+                    // Test on [7]z using z as a lift, and H(z)
+                    // as the corresponding lift after changing the line.
+                    assert_eq!(times(h(z), 7), h(times(z, 7)));
+                    assert_eq!(bar(h(z)), h(bar(z)));
+                    assert_eq!(full(h(z)), h(full(z)));
+                    assert_eq!(h(bar(tilted(z))), w(h(z)));
+                    assert_eq!(h(tilted(full(z))), u(h(z)));
+                    assert_ne!(h(w(z)), w(h(z)));
+                    assert_ne!(h(u(z)), u(h(z)));
+                }
+            }
+
             for n in [P, 1 - P] {
                 let degree = Q + n * n + n * (3 - 2 * P);
                 let shift = add(phi(mixed), scale(mixed, n));
