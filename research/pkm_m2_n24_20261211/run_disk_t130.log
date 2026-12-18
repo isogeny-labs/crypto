@@ -1,0 +1,2 @@
+kummer   m=2 tower  t=12 N=24 g= 1 random  Dmax=  6 reached=  6 cols_to_sol= 103785 cols= 103785 8699165.2 ms
+{"budget_seconds":28800,"p":3221225473,"planted_per_cell":0,"planted_violations":0,"random_per_cell":1,"rows":1,"seed":1347112276,"wall_seconds":8699.264070778}

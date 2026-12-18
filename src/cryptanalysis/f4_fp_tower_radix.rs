@@ -1867,7 +1867,7 @@ fn f4_radix_cached(
                 Elem::new(
                     q_monos.clone(),
                     l,
-                    std::mem::take(&mut ech_rows[l as usize]),
+                    ech_rows.take_lead(l as usize),
                 )
             })
             .collect();

@@ -75,6 +75,21 @@ pilot (§10, 2026-09-24).
   - Each target took 28 steps, six of them at degree 7. The address space
     peaked at 96% of the host's 14 GB cap, so `N = 21` needs a bigger machine,
     by an extrapolation from one ratio.
+- **Round 9 (§18, 2026-12-11) redirects the target to `F_p` and attacks the
+  memory.**
+  - Owner: the cube-root target is the prime field `F_p` (generic curves),
+    not the weak cover PR #7790 measured; the PKM-tower `m >= 4` exponent
+    route is the one exponent-changing route on record (no working index
+    calculus over `F_p` exists).
+  - The bounded-`D` line extends to a third size: `D = 6` at `m = 2`,
+    `N = 24` (Kummer, `p = 3*2^30+1`), no rise since `N = 20`.
+    [pcc:unverified]
+  - `B'` is now disk-backed (`--disk-b`: a mapped sparse file per
+    elimination, identity-verified at scale — the `N = 24` muladds reproduce
+    exactly), with a per-reducer gather-reuse histogram (`--reuse-out`) and a
+    `--per-task` block lever. Heavy-step demand at `N = 28` measures ~9000×
+    `B'` per step; the backing decision at the `m >= 3` sizes rides on the
+    cold-fraction measurements. [pcc:unverified]
 
 **Thread:** the prime regime of the index-calculus framework (`docs/ic/FRAMEWORK.md`).
 **Siblings:** `RESEARCH_IC_BOUNDARY_LEDGER.md` (the table family and its law),
@@ -3342,6 +3357,149 @@ the solver width. The rank of collected coefficient rows must be measured
 separately from the number of hits. At present the two-sided split supplies
 neither a `p^{o(1)}` per-attempt bound nor the required total-relation-rank
 result.
+
+## 18. Round 9, 2026-12-11: the owner redirect to `F_p`, the disk-backed `B'`, and the bounded-`D` line at `N = 24`
+
+### 18.1 The redirect and the route
+
+Owner (2026-12-11): the cube-root target must be on the prime field `F_p`
+(generic prime-field curves) — the weak-cover `E(F_{p^6})` verdict of PR
+#7790 is excluded, and so are the special classes (j=1728/0). The literature
+review at the redirect (KB rev d47bbc48 plus the web; session log
+2026-12-11T08:03Z): for ECDLP over `F_p` there is no working index calculus
+(summation polynomials and Weil descent need extension fields; xedni lifting
+fails per Miller / Silverman–Suzuki); the only known "cube-root on `F_p`" is
+the Hellman/Bernstein–Lange preprocessing tradeoff (online `N^(1/3)` + advice
++ precompute, optimal in the generic group model per Corrigan-Gibbs–Kogan) —
+a tradeoff with advice, not a standalone index calculus. The PKM-tower
+exponent formula `r^(2/(m+1))` (§3.7) is the one exponent-changing route on
+record: m=4 → `r^(2/5)`, m=5 → `r^(1/3)` (the cube root), resting on F4's
+solving degree being bounded or `o(N/log N)`. This round is tracked in draft
+PR #7809.
+
+### 18.2 The bounded-`D` line at `N = 24`
+
+The `m = 2` Kummer cell at `p = 3*2^30+1` (`v₂ = 30 ≥ 12`), `t = 12`,
+`N = 24`, default seed `1347112276`, 64 threads, completed in 2303 s wall:
+**`D = 6`**, refutation (`inconsistent = true`), 30 steps,
+`steps_to_solution = 30`, `last_productive_degree = 3`,
+`max_dense_entries = 1,357,804,954` (the `B'` peak, 5.4 GB), muladds
+`42,213,401,164,349`. [pcc:unverified] Evidence:
+`research/pkm_m2_n24_20261211/rows.jsonl`.
+
+It joins the recorded line: `D = 5` through `N = 18`, `D = 6` at `N = 20`,
+staying 6 at `N = 22` (round 2, §11.7). No rise over three sizes (20, 22,
+24) — consistent with the A1(a) bounded reading (one rise per >10 in `N`).
+A second rise at `N = 28` would have sharpened the growth rate, and its
+absence would have extended the line to 8 in `N`; the cell never produced a
+degree — it died three times (two OOMs under three-cell memory contention,
+a third at the step-30 memory wall with a 56.7 GB `B'` and nq 129K) and is
+recorded INCOMPLETE (§18.6). The bounded-`D` line therefore rests on
+`N = 20/22/24`.
+
+### 18.3 The disk-backed `B'` (phases 1+2)
+
+The decisive cells (§17) are memory-bound: m=3 `N = 21` projects ~130–150 GB
+and m=4 `N = 20` ~240–380 GB, with `B'` ~93% of peak (§16.8). The engine now
+carries `TowerF4Options::disk_b` (pilot `--disk-b DIR`): each elimination
+maps its `B'` block into a sparse `MAP_SHARED` file on the nvme — row `k` at
+the prefix-sum offset of `lens[k] = nq − q_start[piv_leads[k]]`; pruned rows
+are never written nor read (the reachable closure covers every gather) — and
+unlinks it on drop. A failed mapping falls back to the resident block with an
+eprintln. The `BStore` enum keeps the resident path byte-identical.
+
+Identity is verified twice: by unit test on a small Kummer system (the same
+muladds, verdict and degree under both backings, no fallback on stderr), and
+at scale — the `N = 24` disk rerun at the default block size reproduces the
+RAM run's muladds `42,213,401,164,349` **exactly**, and a rerun at
+`--per-task 130` matches the `D = 6` / inconsistent verdict (its muladds are
+identical too; the skip granularity did not diverge at this size).
+[pcc:unverified] Evidence:
+`research/pkm_m2_n24_20261211/rows_disk.jsonl`, `rows_disk_t130.jsonl`.
+
+### 18.4 The reuse histogram and the demand model
+
+`TowerF4Options::record_reuse` (pilot `--reuse-out`) appends, per
+elimination, the per-reducer gather counts and their tail lengths (JSONL).
+It is measurement-only: the flag changes no key, row or count (unit-tested).
+At `N = 28` (block size 4) step 27 carries `n_piv = 86,633`, `nq = 27,214`,
+`E = 8.62 GB`, 839.5M gathers and a 78.4 TB demand = 9089×`E`; the reuse is
+near-uniform (the top 1% of rows carry 3.9% of the gathers), so pinning a
+hot set is not a lever. [pcc:unverified] Evidence:
+`research/pkm_m2_n28_20261211/reuse.jsonl` (27 dumps).
+
+Two model corrections came from the data:
+
+- **The demand is `T`-invariant.** The A/B on identical systems (the two
+  `N = 24` reruns, `T = 4` vs `T = 130`) shows per-step demand ratios of
+  1.0 on steps 15–22: the histogram counts total `B'`-bytes consumed
+  (= muladds × 4), which blocking does not change. `per_task` moves the cold
+  (device) fraction — the block re-reads — which the page cache absorbs when
+  the between-block traffic is small.
+- **Dirty-page pinning.** A freshly written `B'` stays resident as dirty
+  pages (writeback-throttled): the `N = 28` cell's 24 GB step ran its gathers
+  at a 2 MB/s device-read rate while dirty. Under three-cell memory
+  contention the cache was evicted and the same step thrashed at a sustained
+  3.6 GB/s (5.3 TB cumulative); that run was killed rather than ground to
+  its deadline, and relaunched at `T = 130`. [pcc:unverified]
+
+At `T = 130` the `N = 28` cell shows zero device reads at step 27 (8.6 GB
+block) but ~4–5× the per-step wall of the `T = 4` run (which itself ran under
+three-cell contention; the per-task working set now spans the whole block,
+with 26 cores active, so the cost is gather-side). The cold-read question at
+the decisive sizes is settled empirically by the m=3 `N = 21` run's
+`/proc/io` profile, with the escalation ladder: raise `T` toward the
+accumulator RAM bound (`threads × T × nq × 8` bytes), then the
+loop-interchange restructure if still device-bound.
+
+### 18.5 What this round does not show
+
+No degree at `N = 28` (the cell died three times; INCOMPLETE, §18.6). No
+degree at `m >= 3` yet: the `N = 21` cell is in flight (§18.6). The
+`T = 130` slowness at `N = 28` is measured at one step; the `N = 21` sweet
+spot is being measured by the in-flight run. The GAG presentation-planning
+protocol (graph lane) is frozen and merged (PR #7822); its run waits on the
+vault KEY and a compute window.
+
+### 18.6 The `N = 28` outcome and the `N = 21` deep-step run
+
+The `m = 2`, `N = 28` cell (48 h budget, `T = 4`) never reached a degree.
+It died three times: an OOM under three-cell memory contention (killed and
+relaunched at `T = 130`), a manual kill at the `T = 130`/`T = 4` switch, and
+a step-30 memory-wall death with a 56.7 GB `B'` and nq 129K. Its reuse
+histograms are kept (`research/pkm_m2_n28_20261211/`: `reuse.jsonl`,
+`reuse_t4.jsonl`, `reuse_t130.jsonl`); the cell is recorded INCOMPLETE.
+[pcc:unverified]
+
+The `m = 3`, `N = 21` cell (`t = 7`, `p = 3*2^30+1`, default seed
+`1347112276`, `--per-task` overridable) is the first `m >= 3` deep-step run
+and the `r^(1/2)` stepping stone to the cube root (§18.1). Two attempts:
+
+- `T = 4` (default block size): reached step 27 with the 295.5 GB `B'`
+  block I/O-bound at ~200 MB/s device reads (30–80 h projected for the
+  remaining steps); nq plateaued at 147–151K by steps 25–26. Killed for the
+  `T = 32` restart; the 26-dump histogram is preserved
+  (`research/pkm_m3_n21_20261211/reuse_t4_partial.jsonl`). [pcc:unverified]
+- `T = 32` (`--per-task 32`, relaunched 2026-12-12T11:35:55Z): the demand
+  is `T`-invariant (§18.4), so the larger blocks cut the cold `B'` re-reads
+  8× on the I/O-bound steps; the cost is the sequential echelon finalization
+  scaling with the chunk size, making the compute-bound middle steps ~8–12×
+  slower than `T = 4` (step 21 ~30 min, 22 ~28 min, 23 ~60 min, 24 ~3 h,
+  each ~12 min at `T = 4`). The nq progression reproduces the `T = 4` run
+  exactly (same seed): 20: 18,352, 21: 54,388, 22: 58,903, 23: 80,294,
+  24: 129,388, 25: ~151K. As of 2026-12-12T19:00Z the run is in step 25
+  (steps 1–24 dumped, `research/pkm_m3_n21_20261211/reuse.jsonl`); the
+  solving degree lands in `rows.jsonl` at completion. [pcc:unverified]
+
+The structural OOM wall the `T = 32` run threads is the resident echelon
+(~`nq^2/2` u32 entries, anonymous, `T`-independent, ~30–45 GB at nq ~150K):
+disk-backed `B'` does not touch it, and the decisive `m = 4`, `N = 20` cell
+projects ~100+ GB of it against a ~44 GB host. The fix is implemented this
+session (commit `0f7361dea51`, not yet compiled): `--disk-echelon DIR` maps
+the triangular pivot matrix into a sparse file through the same
+`DiskB`/`MmapRegion` machinery (row `l` = `nq - l` entries at the
+prefix-sum offset), with the resident fallback and an identity unit test
+that asserts the mapping was taken. It gates the `T = 64` `N = 20` launch.
 
 ## References
 
