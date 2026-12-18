@@ -114,6 +114,60 @@ That reframes the lead's theorem program:
 Stating that split is the contribution of this note; neither half is proved
 here.
 
+## 4a. The measured law: `Z = min(2D, random level)`
+
+The sweep's central number is not a p-value. Pooling 21 cells per degree per
+size (families R, C and B together):
+
+| `D` | mean `Z`, 20 bits | mean `Z`, 22 bits | sd | Weil cap `2D` | random level |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 2.0019 | 2.0010 | 0.0003 | 2 | 4.88 / 5.14 |
+| 2 | 3.7527 | 3.8342 | 0.04 | 4 | 4.88 / 5.14 |
+| 4 | 4.802 | 5.115 | 0.22 | 8 | 4.88 / 5.14 |
+| 8 | 4.846 | 5.125 | 0.22 | 16 | 4.88 / 5.14 |
+| 16 | 4.899 | 5.255 | 0.21 | 32 | 4.88 / 5.14 |
+| 32 | 4.916 | 5.197 | 0.20 | 64 | 4.88 / 5.14 |
+| 64 | 4.995 | 5.127 | 0.23 | 128 | 4.88 / 5.14 |
+
+**Why `2D`.** `chi(f(x(R)))` is the quadratic character along the double
+cover `w^2 = f(x(R))` of `E`. `f(x(R))` has `2D` simple zeros and a pole of
+even order `2D` at `O`, so the cover is branched at exactly the `2D` zeros
+and Riemann-Hurwitz gives genus `g = 2*1 - 1 + 2D/2 = D + 1`. Weil then caps
+the twisted sum at `(2g - 2) sqrt(p) = 2D sqrt(p)`.
+
+**The cap is attained, to four figures.** `Z` normalises by `sqrt(N)`, not
+`sqrt(p)`. Correcting for that, the `D = 1` cells give
+
+    |S| / sqrt(p)  =  2.000601   (20 bits, 21 cells, spread +-0.0003)
+                   =  2.000304   (22 bits, 21 cells, spread +-0.0001)
+
+against the cap of exactly `2`, converging as `N` grows and **identical for
+every linear `f`**. The instrument is reading the Weil constant, not a
+statistic. `D = 2` gives `3.750` and `3.833` against a cap of `4`, rising
+with `N`.
+
+**Where it stops binding.** From `D = 4` on, `2D` exceeds the random level
+`sqrt(2 ln(N/2))` and the measured `Z` is pinned at that random level,
+flat to within its own scatter across a 16-fold range of `D`. The crossover
+is at `2D ~ sqrt(2 ln N)`, i.e. `D ~ 2.5` at these sizes.
+
+So for these families the conjectured ceiling is **true, attained where it
+binds, and loose by a factor `~ 2D/sqrt(2 ln N)` everywhere else** — a factor
+26 already at `D = 64`, 22 bits. The sharper empirical statement is
+
+    advantage  =  O( sqrt(log N) / sqrt(N) ),   independent of D,
+
+for `D` above the crossover. If that survived adversarial `f`, the lead's
+`T >= sqrt(N)/D` would improve to `T >= sqrt(N / log N)`: degree would buy
+**nothing**, and every algebraic-test route — nets included — would sit at the
+rho barrier regardless of the degree it is willing to pay for.
+
+**It is not yet known to survive adversarial `f`, and section 3 shows
+adversarial structure exists**: at `t = 2` the test
+`f = v psi_c(u)^2 - phi_c(u)` of degree `c^2 + 1` passes identically. The
+families measured here are random, cyclotomic-like and factor-base — the ones
+an index-calculus search actually uses — not the worst case.
+
 ## 5. What it would mean for the net line, if the conjecture held
 
 **Conditional, not a closure.** If a degree-`D` algebraic test has advantage
@@ -134,6 +188,38 @@ This is the one route by which the elliptic-net line could still be settled
 in one statement rather than one mechanism at a time, and it is why the lead
 is worth more rounds than another constant-front experiment.
 
+## 5a. Two things the knowledge base changed about this note
+
+**The null design is the whole experiment, and the lab has already been burnt
+by it.** `LEAD-EXO-dl-character-sum-pseudorandom`
+(`source:d0a797a26898aa7a758d8fba9f81b948`) records a character-sum constant
+measured at **exactly this size range**, `2^20-2^26` (`EV-ECDLP-f83a17`),
+coming out "flat at about 1.28-1.34" — an apparent 30% excess over random.
+The 2026-11-04 re-read against a negation-matched null (protocol
+`HPSEUDO-SYMNULL-20261104`) marked it **EXPLAINED**: the run keyed its set by
+`(x, y)` so the set was negation-closed and its character sums real, while
+the recorded null was an asymmetric uniform subset. Against negation-closed
+nulls the ratio is `1.040 [0.999, 1.092]` and `0.993 [0.972, 1.017]`. *The
+recorded `R ~ 1.3` was a null mismatch, not a bias.*
+
+This protocol cannot repeat that error: the null is a **permutation of the
+observed half-sequence**, so negation-closure, the `+1/-1` counts and the
+zero count are matched by construction rather than by argument. It is worth
+saying plainly that had the null been drawn freely, this sweep would have
+reported a spurious excess of the same shape.
+
+**The conjecture's first term is already machine-verified here.**
+`Ecdlp.GenericGroup.generic_dlog_query_bound`
+(`lean:3eae205e76256aa6405e37f0fb9a19a1`, `keyai-lean-verification`,
+`Ecdlp/Proved/GenericGroupBound.lean`, **machine-verified**, axioms
+`Classical.choice`, `Quot.sound`, `propext`) proves `p <= q*q` for an
+injective family of **affine** functions solving every `x` — the Shoup-style
+`q >= sqrt(p)`. That is exactly the `T^2/N` term of the lead's conjecture,
+for degree-1 tests. So the conjecture is a degree-`D` generalisation of a
+statement the lab has already checked at degree 1, and the open content is
+precisely the `T*D/sqrt(N)` term. A Lean statement of the degree-`D` case
+would extend an existing proved file rather than start a new one.
+
 ## 6. Sources checked
 
 Lead atlas (`crypto-autoresearcher`, decrypted read-only from the vault):
@@ -148,3 +234,19 @@ representation rather than oracle access), `knowledge/leads/ecdlp/README.md`,
 `research/elliptic_net_lhalf_ideas2_20261217/IDEAS.md`,
 `research/elliptic_net_lhalf_i1i2_20261217/toy/sphere_checkpoint.json`. PRs
 #8504, #8558, #8561, #8564.
+
+`research-kb` (catalog revision `60cbb2d67f504d5689d28ad66770ed53`, refreshed
+2026-12-15, 252,733 documents): `kb_status`, then `search_knowledge` on
+"Kohel Shparlinski character sum multiples elliptic curve equidistribution
+degree" (1 hit: the lead itself), the negative form "no bias found abscissa
+predicate Fourier flatness matched null elliptic curve discrete log" (6 hits;
+the decisive one is `source:d0a797a26898aa7a758d8fba9f81b948`,
+`LEAD-EXO-dl-character-sum-pseudorandom`, and
+`paper:323b58256e59c4db4cbd4f95f6b7a7692becac3f65c6af0a22b81fefed600429`,
+EXP7's RESULT), and "Weil bound tight degree D polynomial test advantage
+square root barrier algebraic group model" (2 hits, neither on point);
+`search_theorems` on "generic group discrete log lower bound square root
+query" (`lean:3eae205e76256aa6405e37f0fb9a19a1`, machine-verified).
+
+No hit anywhere parameterises a coordinate statistic **by degree**, which is
+what this sweep adds.

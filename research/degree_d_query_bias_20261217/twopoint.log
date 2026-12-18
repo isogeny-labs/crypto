@@ -70,3 +70,13 @@ curve p=1048573 N=1047173  multipliers=[1, 2, 3, 11, 1021, 32768, 1023, 523586]
 [ 161.6s] D=16  c=3          R zeros mean=0.50 max=4  bezout=144
 [ 172.1s] D=16  c=3          L zeros mean=8.59 max=15  bezout=144
 [ 183.7s] D=16  c=11         R zeros mean=0.34 max=3  bezout=1936
+[ 195.9s] D=16  c=11         L zeros mean=8.59 max=13  bezout=1936
+[ 207.5s] D=16  c=1021       R zeros mean=0.38 max=2  bezout=16679056
+[ 217.8s] D=16  c=1021       L zeros mean=7.59 max=12  bezout=16679056
+[ 230.3s] D=16  c=32768      R zeros mean=0.66 max=2  bezout=17179869184
+[ 243.2s] D=16  c=32768      L zeros mean=8.59 max=16  bezout=17179869184
+[ 255.6s] D=16  c=1023       R zeros mean=0.56 max=4  bezout=16744464
+[ 267.2s] D=16  c=1023       L zeros mean=8.34 max=14  bezout=16744464
+[ 278.4s] D=16  c=523586     R zeros mean=0.53 max=2  bezout=4386276790336
+[ 289.9s] D=16  c=523586     L zeros mean=8.53 max=13  bezout=4386276790336
+TWOPOINT SWEEP COMPLETE in 289.9s
