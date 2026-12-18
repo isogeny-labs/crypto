@@ -1,10 +1,10 @@
 # Realizing the diagonal genus-four polarization on Jacobians
 
 - **Status** — `investigating`
-- **Kind** — Geometric proof gap and a separate local verification delay
+- **Kind** — Geometric proof gap
 - **Affected work** — [PR #8499](https://github.com/isogeny-labs/crypto/pull/8499), [proof map](../docs/genus2-theta-multipliers/README.md#proof-map-and-scope) and [combined theorem](../docs/genus2-theta-multipliers/Minimum.lean)
-- **Next action owner** — T-714 for the local-order audit. The end-to-end geometric realization is unassigned.
-- **Last updated** — 2026-12-17
+- **Next action owner** — T-716 for the ordinary point-group construction. The end-to-end geometric realization is unassigned.
+- **Last updated** — 2026-12-18
 
 ## Problem
 
@@ -16,8 +16,9 @@ The distinction is visible in the [two theorem statements](../docs/genus2-theta-
 
 | Step | Current evidence | Obligation on the same geometric objects |
 | --- | --- | --- |
-| Candidate and orders | [twentyFour](../docs/genus2-theta-multipliers/Endpoint.lean) enumerates ordered Prym pairs under the square and residue conditions. [classify and excludeSeven](../docs/genus2-theta-multipliers/Conductor.lean) concern the quadratic lattice at this example. | Realize the elliptic factor and its endomorphisms. Supply the two trace identities and the nonzero residue modulo 49 in [Conjugates](../docs/genus2-theta-multipliers/Surface.lean). |
-| Ordinary points | [seedExists](../docs/genus2-theta-multipliers/Surface.lean) constructs a point from an idempotent projection, third preimages, a nonzero three-torsion point and the conjugate-factor laws. | Match the choices across the two covers using the identification in [Ambient](../docs/genus2-theta-multipliers/Ambient.lean). Prove the three-torsion bound used in [Frobenius](../docs/genus2-theta-multipliers/Frobenius.lean). |
+| Candidate and orders | [twentyFour](../docs/genus2-theta-multipliers/Endpoint.lean) enumerates ordered Prym pairs under the square and residue conditions. [classify and excludeSeven](../docs/genus2-theta-multipliers/Conductor.lean) concern the quadratic lattice at this example. | Realize the original elliptic factor with the projected trace law, and identify the image below with an ordinary geometric factor. |
+| Integral operator | [SevenImage](../docs/genus2-theta-multipliers/SevenImage.lean) constructs the additive image of $([7],B)$ with $B=F^2+[p+9]$. [SevenFactor](../docs/genus2-theta-multipliers/SevenFactor.lean) derives the two trace equations and residue seven modulo 49. | Supply the product adjunction, the geometric maps, and the regularity and local frame laws for multiplication by seven on this image. |
+| Ordinary points | [seedExists](../docs/genus2-theta-multipliers/Surface.lean) constructs a point from an idempotent projection, third preimages, a nonzero three-torsion point and the conjugate-factor laws. | Supply the original 81-point bound and an actual Frobenius-compatible identification. Image.boundThree and Image.seeds then transport the bound and point choices. |
 | Intersection | [LocalRings](../docs/genus2-theta-multipliers/LocalRings.lean) treats orders of functions. [Bridge](../docs/genus2-theta-multipliers/Bridge.lean) relates the kernel to its graph. | Construct the two cyclic covers, the signed point actions, local parameters and regularity maps. Verify rotation on classes and pullback in [Divisors](../docs/genus2-theta-multipliers/Divisors.lean). Reconcile the resulting graph with the maps on these covers. |
 | Polarization | [Models and Covers](../docs/genus2-theta-multipliers/Descent.lean) describe descent and evaluation of forms. [Restricts](../docs/genus2-theta-multipliers/Minimum.lean) supplies the comparison laws. | Identify regular maps, the field of definition, the two actual adjunctions and evaluation of the principal polarizations. Verify coverage of all competing homomorphisms for the lower bound. |
 
@@ -25,7 +26,7 @@ The distinction is visible in the [two theorem statements](../docs/genus2-theta-
 
 **Derived under hypotheses.** The [return through the three factors](../docs/genus2-theta-multipliers/Transit.lean) reduces surjectivity to an endomorphism of the target. Its ordinary inverse uses the onto identification and the left inverse. The elliptic inverse uses the reverse alignment and `Polar.undo`. This branch requires the target reflection trace, torsion of every target point, divisibility and finite torsion at each level. The original [two-group count argument](../docs/genus2-theta-multipliers/Torsion.lean) remains an alternative. Neither route constructs the two curves.
 
-**Resolved verification delay.** On 17 December the shared build slice reported sustained memory pressure while the local build and isolated Lean check remained live. After the pressure cleared, the integrated project audit passed with 1,123 declarations, zero trusted entries and [552 printed reports](../docs/genus2-theta-multipliers/lean-check.txt). The geometric construction is still open.
+**Resolved verification delay.** On 17 December the shared build slice reported sustained memory pressure while the local build and isolated Lean check remained live. After the pressure cleared, the integrated project audit passed with 1,123 declarations, zero trusted entries and 552 printed reports at revision 01cb6966c2. The geometric construction is still open.
 
 ## What would unblock it
 
@@ -37,10 +38,12 @@ An attaining pair suffices for the existence question. Failure of this example w
 
 ## Next discriminating step
 
-Instantiate [Conjugates](../docs/genus2-theta-multipliers/Surface.lean) on the proposed elliptic factor and its conjugate. Verify both trace identities for the same endomorphism and its adjoint, and check the residue modulo 49. Use the conductor-seven lattice as a negative control for the trace criterion. A valid instance supplies the ordinary action. A failed residue rules out that choice of endomorphism. It leaves other choices open.
+Construct the ordinary elliptic factor with the stated trace over the quadratic field and the two exchanged geometric summands. Identify the image of $([7],B)$ with its group of geometric points and identify the image of the first projection. Check the geometric product adjunction and regularity assumptions of [ProductModel](../docs/genus2-theta-multipliers/SevenFactor.lean) there. Require that the same maps induce the companion and its adjoint in the two trace formulas.
 
-Recheck when a Lean model of the ordinary factor is available. Use the project gate under the shared build cap and stop at a reproducible failing hypothesis. Realizing this factor would still leave the cover and adjunction obligations above.
+Use the project proof gate under the shared build cap. Compare both orders and both conjugate actions in the native control. The smaller input lattice has seven fourth-power fixed points on seven-torsion before passage to the image. The maximal one has 49. A failure of the geometric identification keeps the endpoint open even if the group calculations pass.
 
 ## Resolution and history
 
 Unresolved. On 17 December the [local verification](../docs/session-logs/2026-12-17.md) cleared the compiler delay and established the alternative count argument. Geometric realization remains open.
+
+On 18 December the [ordinary point-group audit](../docs/session-logs/2026-12-18.md) passed with 1,195 declarations and [599 printed reports](../docs/genus2-theta-multipliers/lean-check.txt). The [independent control](../docs/genus2-theta-multipliers/check.rs) checks levels 7, 21, 49 and 63. This proves the algebraic implication under the stated inputs. The construction of the varieties remains unresolved.

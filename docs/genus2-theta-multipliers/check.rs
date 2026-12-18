@@ -1901,3 +1901,112 @@ fn section_descent() {
         (625, 25, 25, 25)
     );
 }
+
+// Compare the image of (7,N) to the maximal lattice in coordinates
+// (1,λ). Input uses (1,fλ). Both embeddings of the quadratic order are
+// tested. A preimage of an m-torsion point may live at level 7m.
+#[test]
+fn seven_image() {
+    type V = [i128; 2];
+    let p = i128::from(FIELD);
+    let n = 100323033i128;
+    let scale = |k: i128, x: V| [k * x[0], k * x[1]];
+    let minus = |x: V, y: V| [x[0] - y[0], x[1] - y[1]];
+    let det = |x: V, y: V| x[0] * y[1] - x[1] * y[0];
+    let trace = |g: &dyn Fn(V) -> V| g([1, 0])[0] + g([0, 1])[1];
+    for f in [1i128, 7] {
+        for conjugate in [false, true] {
+            // Multiplication by fλ in the input basis.
+            let u = |[a, b]: V| {
+                let w = [-n * f * f * b, a + 3 * f * b];
+                if conjugate {
+                    minus([3 * f * a, 3 * f * b], w)
+                } else {
+                    w
+                }
+            };
+            let num = |x: V| scale(7 / f, u(x));
+            let pi = |x: V| minus(num(x), scale(p + 9, x));
+            let l = |[a, b]: V| {
+                if conjugate {
+                    [3 * a + n * b, -a]
+                } else {
+                    [-n * b, a + 3 * b]
+                }
+            };
+            let bar = |z| minus(scale(3, z), l(z));
+            let q = |[a, b]: V| if f == 1 { [7 * a, 7 * b] } else { [a, 7 * b] };
+            let down = |[a, b]: V| [f * a, b];
+            let embed = |z: V| (down(z), down(l(z)));
+            let companion = |(a, b): (V, V)| (b, minus(scale(3, b), scale(n, a)));
+            let t = trace(&u);
+            let s = trace(&|x| u(pi(x)));
+            assert_eq!((t, s), (3 * f, -6320350935 * f));
+            assert_eq!(
+                ((3 - 2 * p) * t - 2 * s).rem_euclid(49),
+                if f == 1 { 7 } else { 0 }
+            );
+            for x in [[1, 0], [0, 1]] {
+                for y in [[1, 0], [0, 1]] {
+                    assert_eq!(det(l(x), y), det(x, bar(y)));
+                }
+            }
+            for m in [7i128, 21, 49, 63] {
+                let red = |z: V| z.map(|a| a.rem_euclid(m));
+                let pair = |(a, b): (V, V)| (red(a), red(b));
+                let mut image = BTreeSet::new();
+                let mut labels = BTreeSet::new();
+                let (mut kernel, mut seven, mut rational, mut lost, mut wrong) = (0, 0, 0, 0, 0);
+                for a in 0..m {
+                    for b in 0..m {
+                        let x = [a, b];
+                        let y = q(x);
+                        let w = (scale(7, x), num(x));
+                        assert_eq!(w, embed(y));
+                        assert_eq!(companion(w), embed(l(y)));
+                        assert_eq!(q(pi(x)), minus(scale(7, l(y)), scale(p + 9, y)));
+                        let key = pair(w);
+                        image.insert(key);
+                        assert!(labels.insert(pair(embed(x))));
+                        assert_eq!(key == ([0, 0], [0, 0]), red(y) == [0, 0]);
+                        kernel += i128::from(red(y) == [0, 0]);
+                        if red(scale(7, x)) == [0, 0] {
+                            seven += 1;
+                            let fixed = red(pi(pi(x))) == x;
+                            assert_eq!(fixed, red(num(x)) == [0, 0]);
+                            rational += i128::from(fixed);
+                            assert_eq!(
+                                red(minus(scale(7, l(x)), scale(p + 9, x))),
+                                red(scale(-1, x))
+                            );
+                        }
+                        // Lift x at level m to x at level 7m. Applying N
+                        // before the image map gives the companion on w.
+                        let nx = num(x);
+                        let (c, d) = companion(w);
+                        assert_eq!(scale(7, nx), scale(7, c));
+                        assert_eq!(num(nx), scale(7, d));
+                        if red(scale(3, x)) == [0, 0] {
+                            assert_eq!(red(scale(7, x)), x);
+                            assert_eq!(red(y), x);
+                        }
+                        wrong += i128::from(red(l(x)) != red(bar(x)));
+                    }
+                }
+                for &key in &image {
+                    lost += i128::from(!image.contains(&pair(companion(key))));
+                }
+                assert_eq!(seven, 49);
+                assert_eq!(rational, 49 / f);
+                assert_eq!(kernel, 49 / f);
+                assert_eq!(image.len() as i128 * kernel, m * m);
+                assert_eq!(labels.len() as i128, m * m);
+                // At f=7, membership in q at this level requires the second
+                // coordinate to vanish modulo seven. The wrong adjoint
+                // differs by a primitive matrix of determinant 401292123.
+                assert_eq!(lost, if f == 7 { 6 * m * m / 49 } else { 0 });
+                assert_eq!(wrong, m * m - if m % 3 == 0 { 3 } else { 1 });
+            }
+        }
+    }
+}

@@ -1,6 +1,6 @@
 # A polarization multiplier at p = 1,638,609,503 under explicit geometric hypotheses
 
-16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Ordinary conductor](Conductor.lean) · [Prym equations](Endpoint.lean) · [Ordinary coordinates](Jordan.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Point divisors](PointAction.lean) · [Local orders](LocalRings.lean) · [Frobenius on functions](SheetAction.lean) · [Pullback character](Character.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Elliptic centralizer](Central.lean) · [Torsion counts](Torsion.lean) · [Return through factors](Transit.lean) · [Target counts](TargetCounts.lean) · [Constructing the restriction](Restriction.lean) · [Competing maps](Intersection.lean) · [Ordinary surface](Surface.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Division by six](Sixth.lean) · [Ambient map](Ambient.lean) · [Rationality](Rationality.lean) · [Pullback](Pullback.lean) · [Return map](Clearing.lean) · [Sections](Sections.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
+16 December 2026 · [Underlying surface](../genus2-theta-fixed/README.md) · [Theta cosets](../genus2-theta-cosets/README.md) · [Witness](Witness.lean) · [Ordinary conductor](Conductor.lean) · [Prym equations](Endpoint.lean) · [Ordinary coordinates](Jordan.lean) · [Frobenius](Frobenius.lean) · [Twist](Twist.lean) · [Orbits](Orbit.lean) · [Divisors](Divisors.lean) · [Point divisors](PointAction.lean) · [Local orders](LocalRings.lean) · [Frobenius on functions](SheetAction.lean) · [Pullback character](Character.lean) · [Separation](Separation.lean) · [Elliptic bases](Elliptic.lean) · [Quaternion action](Quaternion.lean) · [Elliptic centralizer](Central.lean) · [Torsion counts](Torsion.lean) · [Return through factors](Transit.lean) · [Target counts](TargetCounts.lean) · [Constructing the restriction](Restriction.lean) · [Competing maps](Intersection.lean) · [Ordinary surface](Surface.lean) · [Trace pair](SevenFactor.lean) · [Image group](SevenImage.lean) · [Basis](Basis.lean) · [Ordinary action](Ordinary.lean) · [Adjoints](Adjoint.lean) · [Division by six](Sixth.lean) · [Ambient map](Ambient.lean) · [Rationality](Rationality.lean) · [Pullback](Pullback.lean) · [Return map](Clearing.lean) · [Sections](Sections.lean) · [Descent](Descent.lean) · [Order restriction](Order.lean) · [Axiom output](lean-check.txt) · [Native check](check.rs)
 
 **The matrix bound $c\ge p+1$ is sharp.** Take $p=q=1638609503$ and the maximal ordinary elliptic order of discriminant $-401292123$ over $\mathbb F_{q^2}$ with trace $3-2q$. Under the [geometric hypotheses](#remaining-geometric-inputs) for the two full diagonal genus-four Jacobians, the least positive integer $c$ in
 ```math
@@ -312,6 +312,35 @@ F((i,j),(\ell,k))=((-di,-dj+2i),(d\ell,dk+2\ell)).
 
 Conversely **fixedDifference** and **antiPreimage** use the deck trace and invariant bundle descent to put every anti-diagonal point in the intersection. **ontoPlane** applies **DeckData.kernelU** to the resulting point. The induced map from $(k,i)$ to $z$ is onto, hence injective on nine points by **planeInjective**. Thus **kernelGraph** identifies $K((i,j,k),z)$ with $z=g(k,i)$ and **ordinaryKernel** recovers the exact middle axis. No deck characters or character signs are inputs. Additivity and Frobenius compatibility give the two nonzero diagonal coefficients.
 
+#### Constructing the ordinary operator on an image
+
+[SevenFactor.lean](SevenFactor.lean) begins with an additive group $X$ with maps $F,V,P$. The inputs are surjectivity of $F$ and multiplication by seven, $FV=VF=[p]$, exchange of the two axes by $F$, and the projected trace
+```math
+P F^2+P V^2=[3-2p]P.
+```
+Use $B=F^2+[p+9]$ here to distinguish the numerator from the nilpotent operator on three-torsion below. **torsionTest** proves that $PF^4x=Px$ for $7x=0$ is equivalent to $PF^2x=-Px$ there. **criterion** makes this equivalent to the existence of an additive $U$ with $U[7]=PB$. Its proof factors through the surjection $[7]$ by testing the kernel. **iffPair** proves the converse for the existing **Conjugates** interface as well, using the integral generator in [Surface.lean](Surface.lean).
+
+**How to obtain the test on a different group.** [SevenImage.lean](SevenImage.lean) constructs the group
+```math
+Y=\{(7x,Bx):x\in X\}\subset X^2.
+```
+The kernel of $X\to Y$ is $X[7]\cap\ker B$. The group carries the coordinatewise maps $F,V,P$. The projected trace and the exchange law give the full trace on $X$, hence **quadratic** gives $B^2=21B-49[100323033]$. For $x=7t$, the companion map
+```math
+L(a,b)=(b,3b-100323033a)
+```
+sends $(7x,Bx)$ to $(7Bt,B^2t)$. This proves membership using a seventh preimage in $X$. **genSeven** and **genPolynomial** show $L[7]=B_Y$ and $L^2=3L-[100323033]$. Thus **rational** obtains the torsion test on $Y$ with no such test assumed on $X$. **chosen** identifies the divided map with $PL$, and **actual** identifies the generator in the existing witness calculation with $L$ on both axes.
+
+**Both traces and the adjoint.** Write $W=3P-U$. Evaluating on $7x$ gives $W[7]=PV^2+[p+9]P$. With $T=3-2p$, **summed** and **second** give
+```math
+U+W=3P,\qquad UF^2+WV^2=sP,\qquad
+7s=T^2-2p^2+(p+9)T,\qquad s=-6320350935.
+```
+Consequently $3T-2s=7D\equiv7\bmod49$. Cancellation here uses surjectivity of multiplication by seven on the argument. For the product polarization, **numeratorDual** uses that $F$ and $V$ are adjoints and that $P$ is self-adjoint. **component** uses local frames for $[7]$ and regularity of additive maps with adjoints in both directions of the correspondence. [FiniteCover.cancel](Sections.lean) gives regularity of $U$ and **dualUnique** identifies its adjoint with $W$. The constructors **surface** and **change** feed these data into the existing interfaces.
+
+**Compatibility.** Multiplication by seven acts as the identity on three-torsion. **liftThree** multiplies a preimage by seven to lift a three-torsion point of $Y$ to one of $X$. **injectThree** and **boundThree** preserve a nonzero point and the 81-point bound. With an idempotent projector, third preimages, a nonzero three-torsion point and an additive Frobenius-compatible isomorphism to the second group, **seeds** constructs the two choices of Jordan point together and verifies the exchange of blocks.
+
+These are results on additive groups with specified actions. Constructing the elliptic factor, realizing $Y$ as a geometric image, providing its product polarization and regularity model, and relating it to the two actual covers remain open.
+
 #### From three-torsion to nine-torsion
 
 **The two elliptic factors.** In [Surface.lean](Surface.lean), $P$ projects onto one summand over the algebraic closure. Write $F$ for Frobenius, $V$ for Verschiebung, $T=3-2p$ and $D=401292123$ as in the [conductor calculation](#which-ordinary-orders-occur-in-the-quadratic-calculation). The input laws include $FV=VF=p$, $PF=F-FP$ and $P(F^2+V^2)=TP$. Apply the last identity at $Fx$ and add $F$ times the identity at $x$. Surjectivity gives $F^2+V^2=T$ on both summands. Hence $S=F+V$ has square three and $SF=F^2+p$.
@@ -505,6 +534,8 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Factor kernels | ThetaCover.Diagram.fixedDifference, antiPreimage and ThetaWitness.middleAxis, DeckData.ontoPlane, prymKernel, ordinaryKernel, factorKernels | The deck trace, invariant descent and secondDifference give the two inclusions. Uses DeckData. |
 | Pullback character | ThetaWitness.BaseAction.ratio, functionOfKernel, power, sign | Divisors.equal and fixed, the BaseAction laws and the residue of the witness prime modulo three. |
 | Projection and graph | ThetaWitness.Arithmetic.squareKernel, signedDelta, projection, DeckData.kernelU, kernelCoordinates, kernelImage, kernelTotal, kernelGraph | The character calculation, both torsion charts, coversLabels, imageW and planeInjective. |
+| Trace identities and product adjoint | ThetaWitness.SevenFactor.torsionTest, criterion, first, second, residue, iffPair, component | Projected Frobenius trace, exchange, division by seven, the seven-torsion test and product regularity model. |
+| Image and compatible points | ThetaWitness.SevenFactor.quadratic, Image.factor, genSeven, rational, actual, boundThree, seeds | The original seven-factor laws without the torsion test. Seed construction also uses the idempotent projection, thirds, a nonzero three-torsion point and the identification. |
 | Ordinary surface | ThetaWitness.traceCriterion, Conjugates.both, realSquare, deltaSquare, gapDelta, gapScaled, coeffEq, axisSeven, transport, rootSeven, order | ThetaConductor.classify, scalar composition on integer modules, exchange of the two factors, the two trace identities and seventh preimages. |
 | Smooth polarization | ThetaWitness.Conjugates.changeInverse, dual, conjugate, vH, barH, ThetaChange.frobenius, generator | Adjoints.comp, scale, sum and transfer on the product. The change of adjunction uses the stated law for H. |
 | Shared ordinary operators | ThetaWitness.Polarization.targetFactors, forwardComparison, reverseComparison | Polarization.undo and Ambient.equivA, mapShift, the elliptic identification and source division. |
@@ -563,6 +594,8 @@ The **frobenius_images** test uses the finite quotient above. It checks both pol
 The **pullback_characters** test uses the three geometric sheets with values in $\mathbb F_{11}[i]/(i^2+1)$. It checks all 14,640 nonzero polynomials of degree at most one over these constants. The 122 classes modulo scaling stay distinct after coefficient Frobenius, and the scalar is recovered in each case. For each deck action it checks all three characters and 120 nonzero initial values. Switching the product exponent fails in all 240 nontrivial cases. The **ordinary_projection** test enumerates all 81 vectors for each direction. The sign condition on $(F^2-1)x$ selects exactly the 27 elements of $(F-d)A[3]$. The opposite sign selects another set of 27 with nine in common.
 
 The **ordinary_orbits** test computes $F$ using $\pi_E=1+\lambda$ over $\mathbb F_3[\lambda]/(\lambda^2)$. It constructs the blocks directly from $x\mp F^3x$ and their $S$-images, independently of **mix**. On each axis six points give 81 distinct images for each direction. The other three give one or nine images. Omitting the swap preserves only nine inputs for each valid chart. The test also checks the projection choice on all points moved by $F^2$.
+
+The **seven_image** test uses bases $1,f\lambda$ for $f=1,7$ and both conjugate embeddings at levels $m=7,21,49,63$. The fourth power fixes 49 and 7 of the 49 seven-torsion points respectively. The image agrees with the direct coordinate map to the maximal lattice. The companion at level $m$ is checked by a lift at level $7m$. For $f=7$, restricting to the image of inputs already killed by $m$ loses $6m^2/49$ companion images. The wrong adjoint disagrees at $m^2-\gcd(m,D)$ inputs. These tests use lattice coordinates.
 
 The **conjugate_axes** test starts from the quadratic basis $1,\lambda$ at levels 2, 3, 7, 9, 49 and 343. It uses $F(x,y)=(\pi_E y,x)$ and $V(x,y)=(py,\bar\pi_E x/p)$. Both projections and all $U=5+b\lambda$ with $-7\le b\le7$ are checked on the four basis vectors. A bounded search for Bézout coefficients fails exactly when $7\mid b$. For all other inputs the reconstructed generator agrees with direct multiplication even at the three powers of seven. The alternating product form is the sum of determinants weighted by $1,p$. With $H$ applied on the right, the test verifies the Frobenius and generator adjoints on every basis pair. Assuming the projection remains self-adjoint fails for both projections at every level.
 
