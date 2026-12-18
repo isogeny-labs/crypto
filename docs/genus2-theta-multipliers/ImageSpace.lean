@@ -47,8 +47,10 @@ structure Square (A : Space k X) [IntModule X] where
   space : Space k (X × X)
   first : Regular space A Prod.fst
   second : Regular space A Prod.snd
-  pair : ∀ {Y : Type} {B : Space k Y} {f g : Y → X}, Regular B A f →
-    Regular B A g → Regular B space (fun y => (f y,g y))
+  pair : ∀ {f g : X → X}, Regular A A f → Regular A A g →
+    Regular A space (fun x => (f x,g x))
+  pairSquare : ∀ {f g : X × X → X}, Regular space A f → Regular space A g →
+    Regular space space (fun z => (f z,g z))
   sum : Regular space A (fun z => z.1 + z.2)
   scale : ∀ n : Int, Regular A A (fun x => n • x)
 
@@ -78,7 +80,7 @@ theorem firstOnto (x : X) : ∃ z : Image r, z.a = x := by
 
 theorem coordinate {g : X → X} {add comm} (h : Regular A A g) :
     Regular (space r S) (space r S) (lift r g add comm) :=
-  into.mpr (S.pair (h.after (first r S)) (h.after (second r S)))
+  into.mpr ((S.pairSquare (h.after S.first) (h.after S.second)).after (inclusion S.space (embed r)))
 
 theorem companion : Regular (space r S) (space r S) (generator r) := by
   apply into.mpr
@@ -88,9 +90,9 @@ theorem companion : Regular (space r S) (space r S) (generator r) := by
     change (z.b,(3:Int) • z.b - (100323033:Int) • z.a) = _
     rw [AddCommGroup.sub_eq_add_neg,IntModule.neg_zsmul]
   rw [e]
-  exact S.pair (second r S)
-    (S.sum.after (S.pair ((S.scale 3).after (second r S))
-      ((S.scale (-100323033)).after (first r S))))
+  exact (S.pairSquare S.second (S.sum.after (S.pairSquare
+    ((S.scale 3).after S.second) ((S.scale (-100323033)).after S.first)))).after
+      (inclusion S.space (embed r))
 
 theorem componentReg (h : Regular A A r.P) :
     Regular (space r S) (space r S) ((factor r).U (rational r)) := by

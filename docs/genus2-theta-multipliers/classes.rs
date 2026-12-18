@@ -72,6 +72,29 @@ fn reduce(rows: &[Row], mut v: Row) -> Row {
     }
     v
 }
+// Membership in each cylinder is constant along one set of fibers.
+// Evaluate addition in the line-relation quotient, without a chord formula.
+fn cylinders(basis: &[Row], classes: &BTreeSet<Row>) {
+    let zero = vec![0; basis.len()];
+    let test = |pred: &dyn Fn(&Row, &Row) -> bool| {
+        let first = classes
+            .iter()
+            .all(|x| classes.iter().all(|y| pred(x, y) == pred(x, &zero)));
+        let second = classes
+            .iter()
+            .all(|y| classes.iter().all(|x| pred(x, y) == pred(&zero, y)));
+        (first, second)
+    };
+    assert_eq!(test(&|x, _| *x != zero), (true, false));
+    assert_eq!(test(&|_, y| *y != zero), (false, true));
+    assert_eq!(test(&|_, _| true), (true, true));
+    let sum =
+        |x: &Row, y: &Row| reduce(basis, x.iter().zip(y).map(|(u, v)| u + v).collect()) != zero;
+    assert_eq!(test(&sum), (false, false));
+    for x in classes {
+        assert_eq!(classes.iter().filter(|y| !sum(x, y)).count(), 1);
+    }
+}
 fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
     assert_ne!(K(4, 0) * a * a * a + K(27, 0) * b * b, O);
     let field: Vec<K> = (0..7).flat_map(|x| (0..7).map(move |y| K(x, y))).collect();
@@ -137,6 +160,7 @@ fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
         v[j] = 1;
         assert!(classes.insert(reduce(&basis, v)));
     }
+    cylinders(&basis, &classes);
     let mut bad = 0;
     let mut sign = 0;
     let mut flex = 0;

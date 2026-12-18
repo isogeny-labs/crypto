@@ -362,6 +362,19 @@ fn over_extension<const S: i128>() {
     let scale = |x, n| multiple(x, n, a, b);
     let (ac, bc) = (a.pow(P), b.pow(P));
     assert_eq!((ac, bc), (L(a.0.bar(), ZERO), L(b.0.bar(), ZERO)));
+    // Read both charts from homogeneous representatives with a nontrivial
+    // scale. Invalid charts are distinct from the valid (0,0) at infinity.
+    let charts = |pt: Aff<S>| {
+        let s = L(ONE, ONE);
+        let (x, y, z) = match pt {
+            None => (zero, s, zero),
+            Some((x, y)) => (x * s, y * s, s),
+        };
+        let on = |u: L<S>, v: L<S>, t: L<S>| (t != zero).then(|| (u * t.inv(), v * t.inv()));
+        [on(x, y, z), on(x, z, y)]
+    };
+    assert_eq!(charts(None), [None, Some((zero, zero))]);
+    let raised = |pt| charts(pt).map(|e| e.map(|(x, y)| (x.pow(P), y.pow(P))));
     let forward = |pt: Aff<S>| pt.and_then(|(x, y)| check(x.pow(P), y.pow(P), ac, bc));
     let backward = |pt: Aff<S>| pt.and_then(|(x, y)| check(x.pow(P), y.pow(P), a, b));
     // Raising to p^3 inverts the p-power map on the quartic field.
@@ -384,6 +397,23 @@ fn over_extension<const S: i128>() {
             assert_eq!(phi(mixed), add(neg(t), fixed));
             assert_eq!(phi(phi(mixed)), mixed);
             let conjugate = forward(mixed);
+            // Compare exchange in the transported chart coordinates with
+            // the two relative power maps on the actual equations.
+            for x in [None, t, mixed] {
+                for y in [None, fixed, mixed] {
+                    let pair = (charts(x), charts(forward(y)));
+                    let swap = (charts(phi(y)), charts(forward(x)));
+                    assert_eq!(swap, (raised(forward(y)), raised(x)));
+                    assert_eq!(charts(backward(forward(y))), swap.0);
+                    let proj = (charts(x), charts(forward(None)));
+                    assert_eq!(proj, (pair.0, [None, Some((zero, zero))]));
+                    if y == mixed {
+                        assert_ne!(swap.0, pair.1);
+                        assert_ne!(swap.0, charts(y));
+                        assert_ne!(proj, pair);
+                    }
+                }
+            }
             assert_eq!(backward(conjugate), phi(mixed));
             assert_eq!(pull(conjugate), scale(mixed, P));
             assert_eq!(forward(pull(conjugate)), multiple(conjugate, P, ac, bc));

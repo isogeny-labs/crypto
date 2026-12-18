@@ -233,12 +233,18 @@
 'ThetaOrder.minimalOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaOrder.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaOrder.splitThirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaSections.Atlas.Sub.poly' does not depend on any axioms
+'ThetaSections.Atlas.regular' does not depend on any axioms
 'ThetaSections.FiniteCover.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaSections.FiniteCover.descend' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaSections.Frobenius.expand' depends on axioms: [propext]
 'ThetaSections.Model.combination' depends on axioms: [propext]
 'ThetaSections.Model.descend' depends on axioms: [propext, Quot.sound]
 'ThetaSections.Model.fixed' depends on axioms: [propext, Quot.sound]
+'ThetaSections.PairTest.collapse' does not depend on any axioms
+'ThetaSections.PairTest.reg' does not depend on any axioms
+'ThetaSections.PairTest.square' does not depend on any axioms
+'ThetaSections.PairTest.strict' does not depend on any axioms
 'ThetaSections.into' does not depend on any axioms
 'ThetaSections.linZero' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaTwist.Fiber.action' depends on axioms: [propext, Quot.sound]
@@ -681,6 +687,7 @@
 'ThetaWitness.OrdinaryModel.Cubic.comm' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.common' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.compareTriple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.OrdinaryModel.Cubic.covers' does not depend on any axioms
 'ThetaWitness.OrdinaryModel.Cubic.cubicTop' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.diffMul' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -690,6 +697,7 @@
 'ThetaWitness.OrdinaryModel.Cubic.divided' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.doubleAt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.doubleOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.OrdinaryModel.Cubic.entryPower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.existsSlice' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.factorDiff' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.factorNorm' depends on axioms: [propext, choice, Quot.sound]
@@ -730,6 +738,7 @@
 'ThetaWitness.OrdinaryModel.Cubic.paramLive' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.paramOrder' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.parameterPower' depends on axioms: [propext, choice, Quot.sound]
+'ThetaWitness.OrdinaryModel.Cubic.patchPower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.picPullAdd' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.picked' depends on axioms: [propext, choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Cubic.point_eq' depends on axioms: [propext, choice, Quot.sound]
@@ -819,6 +828,7 @@
 'ThetaWitness.OrdinaryModel.Degrees.law' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Degrees.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Degrees.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.OrdinaryModel.Example.Geometric.affineOpen' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.axesBound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.backA' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.backB' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -838,6 +848,7 @@
 'ThetaWitness.OrdinaryModel.Example.Geometric.imageBound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.OrdinaryModel.Example.Geometric.noUniversal' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.onSeven' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.onlyAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.pairedAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -845,6 +856,7 @@
 'ThetaWitness.OrdinaryModel.Example.Geometric.pairedOnto' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.product' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.projAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.OrdinaryModel.Example.Geometric.projReg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.projUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.pullAbel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.pullAll' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -858,6 +870,7 @@
 'ThetaWitness.OrdinaryModel.Example.Geometric.squared' depends on axioms: [propext]
 'ThetaWitness.OrdinaryModel.Example.Geometric.swapAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.swapNorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaWitness.OrdinaryModel.Example.Geometric.swapReg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.swapUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.thirds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ThetaWitness.OrdinaryModel.Example.Geometric.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
