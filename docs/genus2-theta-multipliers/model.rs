@@ -711,3 +711,110 @@ fn degree_products_by_counting() {
         println!("q={q} smooth={smooth} nonzero_trace={nonzero}");
     }
 }
+
+// Expand the actual projective chart w=X/Y, z=Z/Y directly, independently
+// of the reciprocal substitution used in PicardInfinity.
+mod local_poles {
+    use super::*;
+
+    const LENGTH: usize = 20;
+    type Series = [K; LENGTH];
+
+    fn monomial(n: usize) -> Series {
+        let mut p = [ZERO; LENGTH];
+        p[n] = ONE;
+        p
+    }
+    fn add_scaled(mut x: Series, c: K, y: Series) -> Series {
+        for (i, t) in y.into_iter().enumerate() {
+            x[i] = x[i] + c * t;
+        }
+        x
+    }
+    fn mul(x: Series, y: Series) -> Series {
+        let mut p = [ZERO; LENGTH];
+        for (i, s) in x.into_iter().enumerate() {
+            for (j, t) in y.iter().take(LENGTH - i).enumerate() {
+                p[i + j] = p[i + j] + s * *t;
+            }
+        }
+        p
+    }
+    fn order(x: Series) -> usize {
+        x.iter().position(|&c| c != ZERO).unwrap_or(LENGTH)
+    }
+    fn chart(a: K, b: K) -> Series {
+        let step = |z| {
+            let square = mul(z, z);
+            add_scaled(
+                add_scaled(monomial(3), a, mul(monomial(1), square)),
+                b,
+                mul(z, square),
+            )
+        };
+        let mut z = [ZERO; LENGTH];
+        for _ in 0..LENGTH {
+            z = step(z);
+        }
+        assert_eq!(step(z), z);
+        assert_eq!(order(z), 3);
+        assert_eq!(z[7], a);
+        assert_eq!(z[9], b);
+        // Clear z^4 from A(w/z) + B(w/z)/z, deg A <= 4 and deg B <= 3.
+        let mut basis = Vec::new();
+        for j in 0..=1 {
+            for i in 0..=4 - j {
+                let mut value = monomial(i);
+                for _ in 0..(4 - i - j) {
+                    value = mul(value, z);
+                }
+                basis.push((2 * i + 3 * j, value));
+            }
+        }
+        let den_order = order(mul(mul(z, z), mul(z, z)));
+        assert_eq!(den_order, 12);
+        for mask in 0..(1 << basis.len()) {
+            let mut value = [ZERO; LENGTH];
+            let mut weight = 0;
+            for (index, &(pole, term)) in basis.iter().enumerate() {
+                if mask & (1 << index) != 0 {
+                    value = add_scaled(value, K((index + 1) as i128, 0), term);
+                    weight = weight.max(pole);
+                }
+            }
+            if mask != 0 {
+                assert_eq!(order(value) + weight, den_order);
+            }
+            let regular = order(mul(monomial(1), value)) >= den_order;
+            assert_eq!(regular, mask <= 1);
+        }
+        // Incorrectly allowing a double pole would accept x.
+        assert!(order(mul(monomial(2), basis[1].1)) >= den_order);
+        z
+    }
+    #[test]
+    fn simple_at_infinity() {
+        let (a, b, _, _) = fixture();
+        let direct = chart(a, b);
+        let reverse = chart(a.bar(), b.bar());
+        assert_eq!(reverse, direct.map(K::bar));
+        assert_ne!(reverse, direct);
+        assert_ne!(chart(a, ZERO - b), direct);
+    }
+    #[test]
+    fn ramified_denominator() {
+        // At (0,0) of y²=x³+x, use y itself as parameter. The numerator
+        // of y/x vanishes at the point but the quotient still has a pole.
+        let y = monomial(1);
+        let square = mul(y, y);
+        let mut x = [ZERO; LENGTH];
+        for _ in 0..LENGTH {
+            x = add_scaled(square, ZERO - ONE, mul(x, mul(x, x)));
+        }
+        assert_eq!(add_scaled(x, ONE, mul(x, mul(x, x))), square);
+        assert_eq!((order(y), order(x)), (1, 2));
+        assert!(order(y) < order(x));
+        assert_eq!(order(square), order(x));
+        assert_eq!(mul(x, add_scaled(monomial(0), ONE, mul(x, x))), square);
+    }
+}
