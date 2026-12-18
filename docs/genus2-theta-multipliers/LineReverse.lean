@@ -1,4 +1,6 @@
 import LineResult
+import LineReduction
+import LineRegular
 
 /-! The opposite identity follows by tensor cancellation on the same
     surface, since each pair adds to a self-adjoint map. -/
@@ -10,8 +12,7 @@ variable {k : Type} [Field k] [IsCharP k FrobField.primeSize] (h : FieldData k) 
 
 variable (a : AdditionLaw h H)
   {u v t : Axes (Points h) → Axes (Points h)}
-include a
-
+include a in
 theorem reverseMatch (p : Matches h H u v) (q : Matches h H t t)
     (e : ∀ x, t x = v x + u x) : Matches h H v u := by
   have m := p.choose
@@ -34,6 +35,9 @@ theorem reverseMatch (p : Matches h H u v) (q : Matches h H t t)
   rw [b,e,polarAdd,Line.flip (polarized h H (v z))] at w
   exact Line.cancel _ _ _ w.symm
 
+theorem addition : AdditionLaw h H :=
+  addSlices h H (Line.allSlices H (data h)) (Line.allSlices H (relativeData rfl rfl H (data h)))
+
 theorem bothMatches :
     ∃ r : SevenFactor (exchange (phi h)), ∃ yes : r.RationalSeven,
       r.P = Axes.proj ∧ r.V = backExchange h H ∧
@@ -43,6 +47,7 @@ theorem bothMatches :
       Function.Injective (SevenFactor.Image.a : SevenFactor.Image r → Axes (Points h)) ∧
       Regular (productSpace h) (SevenFactor.Image.space r (actualSquare h H))
         (SevenFactor.Image.sectionMap r yes) := by
+  have a := addition h H
   obtain ⟨s,w,hp,hv,p,q,i,j⟩ := polarizedGraph h H a
   refine ⟨s,w,hp,hv,p,?_,q,?_,i,j⟩
   · apply reverseMatch h H a p (matchNatural h H a (projMatch h H) 3)
@@ -56,6 +61,7 @@ theorem bothMatches :
   grind
 
 #print axioms reverseMatch
+#print axioms addition
 #print axioms bothMatches
 end
 end ThetaWitness.OrdinaryModel.Example.Geometric

@@ -140,7 +140,7 @@ fn overlaps(a: K, b: K, pts: &Points, field: &[K]) {
 // Recover the addition table from the line relations alone. Include
 // infinity at index n. For A-B use the two lines (A,B-P) and (B,A-P).
 // The raw determinants omit the factors making the y coefficients one.
-fn translations(basis: &[Row], pts: &Points, field: &[K]) {
+fn translations(basis: &[Row], pts: &Points, field: &[K], ca: K) {
     let n = pts.len();
     let mut index = std::collections::BTreeMap::new();
     for i in 0..=n {
@@ -158,6 +158,7 @@ fn translations(basis: &[Row], pts: &Points, field: &[K]) {
         }
     }
     let inv = |a: K| *field.iter().find(|&&b| a * b == I).unwrap();
+    divisor_orders(&sum, pts, field, ca);
     let (a, b) = (0, n / 2);
     let mut table = vec![vec![None; n + 1]; n + 1];
     for p in 0..=n {
@@ -210,6 +211,90 @@ fn translations(basis: &[Row], pts: &Points, field: &[K]) {
     }
     assert!(checked > bad && bad > 0 && reversed > 0);
     println!("cocycle={checked} raw={bad} reversed={reversed}");
+}
+
+// Compare the quotient divisor with D minus its pullback under translation.
+// Use every pair of finite representatives, including equal points.
+fn divisor_orders(sum: &[Vec<usize>], pts: &Points, field: &[K], ca: K) {
+    let n = pts.len();
+    let inv = |a: K| *field.iter().find(|&&b| a * b == I).unwrap();
+    let mut seen = BTreeSet::new();
+    let mut pairs = 0usize;
+    let mut split = 0usize;
+    let mut wrong = 0usize;
+    let mut tang = 0usize;
+    let mut drop_root = 0usize;
+    let mut minimum = n;
+    let neg = |x: usize| sum[x].iter().position(|&r| r == n).unwrap();
+    // Collect multiplicities by evaluating the equation and its derivatives.
+    let mut line = vec![vec![None; n]; n];
+    for i in 0..n {
+        for j in 0..n {
+            let (x, y) = pts[i];
+            let (u, v) = pts[j];
+            if x == u {
+                continue;
+            }
+            let m = (v - y) * inv(u - x);
+            let c = y - m * x;
+            let mut roots = vec![0i32; n];
+            for (k, &(r, s)) in pts.iter().enumerate() {
+                if s == m * r + c {
+                    roots[k] = 1;
+                    if K(2, 0) * s * m == K(3, 0) * r * r + ca {
+                        roots[k] += 1;
+                        if K(3, 0) * r == m * m {
+                            roots[k] += 1;
+                        }
+                    }
+                }
+            }
+            assert_eq!(roots.iter().sum::<i32>(), 3);
+            line[i][j] = Some(roots);
+        }
+    }
+    for a in 0..n {
+        for b in 0..n {
+            let mut good = 0;
+            for p in 0..=n {
+                let x = sum[a][neg(p)];
+                let y = sum[b][neg(p)];
+                if x == n || y == n {
+                    continue;
+                }
+                let (Some(l), Some(r)) = (&line[a][y], &line[b][x]) else {
+                    continue;
+                };
+                let mut centers = 0;
+                let mut flipped = false;
+                let mut drop = false;
+                for k in 0..n {
+                    let d = i32::from(k == a) - i32::from(k == b);
+                    let tr = i32::from(sum[p][k] == a) - i32::from(sum[p][k] == b);
+                    assert_eq!(l[k] - r[k], d - tr);
+                    if d == 0 && tr == 0 && r[k] == 0 {
+                        assert_eq!(l[k], 0);
+                        centers += 1;
+                    }
+                    flipped |= l[k] - r[k] != tr - d;
+                    drop |= l[k].min(1) - r[k].min(1) != d - tr;
+                }
+                assert!(centers > 0);
+                wrong += usize::from(flipped);
+                drop_root += usize::from(drop);
+                tang += usize::from(l.contains(&2) || r.contains(&2));
+                split += 1;
+                good += 1;
+            }
+            assert!(good > 0);
+            minimum = minimum.min(good);
+            pairs += 1;
+            seen.insert(sum[a][neg(b)]);
+        }
+    }
+    assert_eq!(seen.len(), n + 1);
+    assert!(wrong > 0 && drop_root > 0);
+    println!("pairs={pairs} lines={split} classes={} sign={wrong} tangent={tang} drop={drop_root} min={minimum}",seen.len());
 }
 
 fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
@@ -279,7 +364,7 @@ fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
         assert!(classes.insert(reduce(&basis, v)));
     }
     cylinders(&basis, &classes);
-    translations(&basis, &pts, &field);
+    translations(&basis, &pts, &field, a);
     let mut bad = 0;
     let mut sign = 0;
     let mut flex = 0;
