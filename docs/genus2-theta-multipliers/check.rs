@@ -1902,6 +1902,88 @@ fn section_descent() {
     );
 }
 
+// A formal Weierstrass chart, independent of the integer lattice tests.
+// In z=-x/y, w=-1/y the cubic reads w=z³+Azw²+Bw³. Work modulo z^11.
+// Chords and tangents use the same polynomial divided difference.
+#[test]
+fn local_seven() {
+    const N: usize = 11;
+    type Jet = [i128; N];
+    let mut one = [0; N];
+    one[0] = 1;
+    let mut t = [0; N];
+    t[1] = 1;
+    for p in [i128::from(FIELD), 7] {
+        let add = |x: Jet, y: Jet| -> Jet { std::array::from_fn(|i| (x[i] + y[i]).rem_euclid(p)) };
+        let mul = |x: Jet, y: Jet| -> Jet {
+            std::array::from_fn(|i| (0..=i).map(|j| x[j] * y[i - j]).sum::<i128>().rem_euclid(p))
+        };
+        let scale = |c: i128, x: Jet| x.map(|a| (a * c).rem_euclid(p));
+        let compose = |x: Jet, y: Jet| {
+            x.into_iter()
+                .rev()
+                .fold([0; N], |w, c| add(mul(w, y), scale(c, one)))
+        };
+        let order = |x: Jet| x.iter().position(|&c| c != 0).unwrap_or(N);
+        for (a, b) in [(1, 1), (2, -1)] {
+            let equation = |z: Jet, w: Jet| {
+                add(
+                    mul(mul(z, z), z),
+                    mul(mul(w, w), add(scale(a, z), scale(b, w))),
+                )
+            };
+            let w = (0..N).fold([0; N], |w, _| equation(t, w));
+            assert_eq!(w, equation(t, w));
+            let sum = |x: Jet, y: Jet| {
+                let mut line = [0; N];
+                let mut divided = [0; N];
+                let mut power = one;
+                for &c in &w[1..] {
+                    divided = add(mul(x, divided), power);
+                    line = add(line, scale(c, divided));
+                    power = mul(power, y);
+                }
+                let intercept = add(compose(w, x), scale(-1, mul(x, line)));
+                assert_eq!(add(mul(y, line), intercept), compose(w, y));
+                // The third intersection follows from the sum of the
+                // three roots of the cubic after substituting w=Lz+C.
+                let lead = add(
+                    one,
+                    mul(mul(line, line), add(scale(a, one), scale(b, line))),
+                );
+                let coeff = mul(
+                    mul(line, intercept),
+                    add(scale(2 * a, one), scale(3 * b, line)),
+                );
+                let tail = add(one, scale(-1, lead));
+                let inv = (0..N).fold(one, |acc, _| add(one, mul(tail, acc)));
+                assert_eq!(mul(inv, lead), one);
+                let third = scale(-1, add(add(x, y), mul(coeff, inv)));
+                let last = add(mul(third, line), intercept);
+                assert_eq!(last, equation(third, last));
+                scale(-1, third)
+            };
+            let mut points = [[0; N]; 8];
+            for n in 1..=7 {
+                points[n] = sum(points[n - 1], t);
+            }
+            for n in 0..=7 {
+                assert_eq!(sum(points[n], points[7 - n]), points[7]);
+                assert_eq!(points[n][1], n as i128 % p);
+            }
+            let seven = points[7];
+            assert_eq!(order(seven), if p == 7 { 7 } else { 1 });
+            for (projection, chart) in [(seven, t), (t, seven)] {
+                assert_eq!(compose(projection, chart), seven);
+                assert_eq!(compose(chart, projection), seven);
+                let broken = mul(projection, projection);
+                assert_ne!(compose(broken, chart), seven);
+                assert_ne!(compose(chart, broken), seven);
+            }
+        }
+    }
+}
+
 // A two-axis pairing check. Use the first Frobenius arrow to identify
 // the axes, so the second has matrix pi and the pairing weight is p.
 // Each test vector lives on one axis. Bilinearity reduces the other
