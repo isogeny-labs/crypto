@@ -134,7 +134,7 @@ Example 3.4) and the frozen I2 fixture `F_47`, `y^2 = x^3 + x + 8`,
   `F_geo` (not yet run for `F_geo`, since the toy box does not contain its
   base-`B` structure at these sizes).
 
-## 6. What is still missing to run H-IC1/H-IC2 properly
+## 6. What was still missing to run H-IC1/H-IC2 properly (done in §7)
 
 * The same toy on `F_geo` at matched `(m, r)` (needs `B^m >= r`, e.g.
   `r = 49`, `m = 2`, `B = 7`), to get the ratio of H-IC1.
@@ -143,3 +143,64 @@ Example 3.4) and the frozen I2 fixture `F_47`, `y^2 = x^3 + x + 8`,
   digit chain).
 * Nothing else: the oracle, the lattice, the metric and the kill criteria
   above are complete.
+
+## 7. H-IC1 / H-IC2 run (`icderive_run.py`, transcript `icderive_run_transcript.txt`)
+
+Everything in §6 was done: the chain is any odd-difference chain
+`0 < 1 < 4 < ... < k^2 < r` with `k` even (so `r` can be prime), the
+instances are the smallest curve/point with prime order `r in {11, 23, 47, 97}`
+(`p = 7, 17, 41, 79`; Prop. 3.2 support checked on `0..3r-1` each), and both
+bases are searched by the same layer: candidates `|v_i| <= (B-1)/2` with `B`
+the least odd integer with `B^m > 2r`, one query per sphere `|v|^2 = J` in
+increasing `J`. `F_geo = (1, B, ..., B^{m-1})` is compared with 20 random
+bases per `(r, m)`. The gain includes all accounting:
+`Gain = (F_geo queries to its first relation) / (generic queries until the
+certified relations have rank m-1 mod r)`.
+
+| `r` | `m` | `B` | queries in box | `F_geo` queries to first | generic solved (rank `m-1` reached) / 20 | mean Gain (min, max) | isolation failures / relation-bearing spheres |
+|---:|---:|---:|---:|---:|---:|---|---:|
+| 11 | 2 | 5 | 5 | 4 | 14/20 | 1.43 | 0 / 20 |
+| 11 | 3 | 3 | 3 | 3 | 4/20 | 1.25 | 0 / 13 |
+| 23 | 2 | 7 | 9 | 8 | 16/20 | 1.46 | 0 / 16 |
+| 23 | 3 | 5 | 9 | 5 | 15/20 | 0.84 | 0 / 41 |
+| 47 | 2 | 11 | 19 | 13 | 18/20 | 1.26 (0.72, 3.25) | 0 / 19 |
+| 47 | 3 | 5 | 9 | 8 | **1/20** | 1.00 | 0 / 18 |
+| 97 | 2 | 15 | 33 | 32 | 14/20 | 1.82 (1.03, 4.57) | 0 / 16 |
+| 97 | 3 | 7 | 18 | 5 | **7/20** | 0.41 (0.29, 1.00) | 0 / 31 |
+
+False positives: 0 in every run (the certificate is sound).
+
+**H-IC1 is killed.** No `(r, m)` cell has mean Gain above 2, let alone
+above `m`, and the mean is computed on the *solved* draws only: at `m = 3`
+a random base frequently fails to produce `m - 1` independent relations
+inside the same candidate box at all (1/20 at `r = 47`, 7/20 at `r = 97`),
+where `F_geo` always has its relation there by construction. The gains near
+1 at `m = 2` are the order statistic of a few random relation radii against
+one fixed radius, not a structural advantage, and they shrink to a loss as
+`m` grows. Combined with §3.1 (query cost does not depend on the base), a
+generic base is a reformulation of the preprint's search with the same
+per-query cost and no fewer queries: **not a better index calculus**.
+
+**H-IC2 survives.** With prime `r`, 0 isolation failures in 174
+relation-bearing spheres across all sizes and bases (the 41 failures of §5
+were at the composite order `r = 9`). So Mode B *works* on generic bases —
+which is exactly why it brings nothing: it is the same oracle.
+
+**H-IC3 closed by derivation.** The preprint's sums are over indices
+because the unit exponents `prod_j U_j^{l v_j(x)}` are quadratic in the
+index and the lattice-Gaussian routine needs a quadratic phase. A sum over
+*points* in a box makes each point an independent unit `U_j(S)` with no
+polynomial relation among the exponents of different points; the summand is
+a product of independent theta functions with no quadratic coupling to
+batch over, so the degeneration gives no bulk evaluation of Semaev-type
+decompositions. The lab's #8527 net mode (one `S_m` verdict per point tuple)
+is the correct and only net-side form of Mode A.
+
+**Verdict for EXP-ENET-ICDERIVE.** With the definition of §1–§4, the
+elliptic-net lead does not yield a better index calculus: the index-wise
+oracle is base-agnostic in cost and no better in query count on a generic
+base (H-IC1 killed, exact, four prime sizes), it is sound and well isolated
+on generic bases (H-IC2), and it cannot be turned into a point-wise batch
+oracle (H-IC3). The protocol can be closed on this record; what would
+reopen it is a base family whose relation lattice has provably denser short
+vectors than Minkowski's bound allows generically — none is known.
