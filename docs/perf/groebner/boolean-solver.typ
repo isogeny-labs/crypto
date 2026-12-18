@@ -1778,7 +1778,12 @@ text("2026-12-18 / c0f8f0a4"),
 text("1,527,841,979"),
 text("1,554,150,089"),
 text("146.562"),
-text("149.359"))]
+text("149.359"),
+text("2026-12-18 / 6652508e"),
+text("1,527,584,154"),
+text("1,553,910,557"),
+text("148.409"),
+text("149.788"))]
 
 #text("Historical Python-orchestrated perf.history/v1 snapshots; no new performance run or speedup claim.")
 
@@ -1790,5 +1795,5 @@ text("149.359"))]
 
 #text("X positions are measured revision order, labelled with UTC commit date and revision; spacing is not elapsed time.")
 
-#text("Evidence: 354 imported perf.history/v1 snapshots; historical_sources in plot-data.json retains raw filenames, SHA-256 hashes, hosts, harnesses and sample counts.")
+#text("Evidence: 355 imported perf.history/v1 snapshots; historical_sources in plot-data.json retains raw filenames, SHA-256 hashes, hosts, harnesses and sample counts.")
 #text("Source data and provenance: plot-data.json and REPORT.md. These plots do not establish an end-to-end ECDLP gain.")
