@@ -1,5 +1,5 @@
 import Restriction
-import Torsion
+import TargetCounts
 import Endpoint
 
 /-! From an arbitrary integral Prym matrix to minimality of the witness. -/
@@ -156,7 +156,7 @@ structure Restricts {dir : Fin 3} {P : Type} (h : Covers dir P) where
     (∀ z, h.ambient.rows.align.ident (h.polar.ell.back z) = z) ∧
     ThetaIntersection.EllipticLaws h.polar.ell ∧ h.rightKer.geom.ReflectionTrace
   reverse : dir = 2 →
-    ThetaIntersection.Levels h.leftKer.geom.Z h.rightKer.geom.Z ∧
+    ThetaIntersection.CountInput h.leftKer.geom h.rightKer.geom ∧
     ∃ c : ThetaIntersection.Alignment h.rightKer h.leftKer, ∃ a : ThetaIntersection.Polar c,
       (∀ z, c.ident (a.back z) = z) ∧
       (∀ z, h.leftKer.ar.pi (c.ident z) = c.ident (h.rightKer.ar.pi z)) ∧
@@ -164,7 +164,9 @@ structure Restricts {dir : Fin 3} {P : Type} (h : Covers dir P) where
       ∀ {F G}, h.polar.ell.law.rel .W .Z F G → a.law.rel .Z .W F G
 
 theorem reverseMap {dir : Fin 3} {P : Type} {h : Covers dir P}
-    (counts : ThetaIntersection.Levels h.leftKer.geom.Z h.rightKer.geom.Z)
+    (identified : ∀ y, ∃ x, h.ambient.ident x = y)
+    {c : ThetaIntersection.Alignment h.rightKer h.leftKer} (pol : ThetaIntersection.Polar c)
+    (counts : ThetaIntersection.CountInput h.leftKer.geom h.rightKer.geom)
     {k : Int} (pos : 0 < k) (f : Hom h.models)
     (scale : ∀ z, f.dual (f.point z) = k • z) :
     (∀ z, f.point (f.dual z) = k • z) ∧
@@ -172,7 +174,13 @@ theorem reverseMap {dir : Fin 3} {P : Type} {h : Covers dir P}
   have ker (x) (zero : f.point x = 0) : k • x = 0 := by
     rw [← scale,zero,ThetaCover.Diagram.mapZero
       (h.polar.ell.law.additive (h.polar.ell.law.swap f.adjoint))]
-  have onto := counts.onto f.add pos ker
+  have undo (y) : h.ambient.ident (h.polar.back y) = y := by
+    obtain ⟨x,rfl⟩ := identified y
+    rw [h.polar.undo x]
+  have onto := counts.onto (a:=h.polar.back) (b:=c.ident) (c:=h.ambient.ident) (d:=pol.back)
+    (h.polar.ell.law.additive (h.polar.ell.law.swap h.polar.identify))
+    c.add h.ambient.add (pol.law.additive (pol.law.swap pol.identify))
+    undo pol.undo f.add pos ker
   constructor
   · intro z
     obtain ⟨x,rfl⟩ := onto z
@@ -199,7 +207,7 @@ theorem competing {dir : Fin 3} {P : Type} {h : Covers dir P}
       (data.present h.models.k f.adjoint f.equiv) scale
   · obtain ⟨counts,c,pol,redo,equiv,law,agree⟩ := r.reverse b
     let data := h.polar.reverseComparison r.identified (pol:=pol) redo equiv law
-    obtain ⟨dualScale,rat⟩ := reverseMap (h:=h) counts pos f scale
+    obtain ⟨dualScale,rat⟩ := reverseMap (h:=h) r.identified pol counts pos f scale
     have adj := agree (h.polar.ell.law.swap f.adjoint)
     exact fromPresentation (by rw [b]; decide) b pos (data.present h.models.k adj rat) dualScale
 
