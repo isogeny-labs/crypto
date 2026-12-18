@@ -318,7 +318,7 @@ type Aff<const S: i128> = Option<(L<S>, L<S>)>;
 
 // Recover a polynomial independently by Lagrange interpolation. Form the
 // common monic product, divide out each node, and weight by its derivative.
-fn check_recovery<const S: i128>(raw: &[(L<S>, L<S>)], moved: &[(L<S>, L<S>)]) {
+fn interpolate<const S: i128>(raw: &[(L<S>, L<S>)]) -> impl Fn(L<S>) -> L<S> {
     let zero = L::<S>(ZERO, ZERO);
     let mut prod = vec![L::<S>(ONE, ZERO)];
     for &(x, _) in raw {
@@ -345,7 +345,11 @@ fn check_recovery<const S: i128>(raw: &[(L<S>, L<S>)], moved: &[(L<S>, L<S>)]) {
             c[j] = c[j] + t * q[j];
         }
     }
-    let eval = |x| c.iter().rev().fold(zero, |s, &t| s * x + t);
+    move |x| c.iter().rev().fold(zero, |s, &t| s * x + t)
+}
+
+fn check_recovery<const S: i128>(raw: &[(L<S>, L<S>)], moved: &[(L<S>, L<S>)]) {
+    let eval = interpolate(raw);
     for &(x, y) in moved {
         assert_eq!(eval(x), y);
     }
@@ -444,6 +448,63 @@ fn over_extension<const S: i128>() {
         }
         all
     };
+    // Compare the ordinate identity using two independent computations of [6].
+    let origin = generator(2);
+    let target = scale(origin, 7);
+    let (big_x, big_y) = target.unwrap();
+    assert_ne!(big_y, zero);
+    assert!(scale(target, 6).is_some());
+    assert!(scale(fixed, 6).is_none());
+    assert_eq!(quotient::sixth(fixed.unwrap().0 .0, a.0, b.0).1, ZERO);
+    let mut unique = std::collections::BTreeSet::new();
+    let mut numerators = Vec::new();
+    let mut denominators = Vec::new();
+    let omit = add(origin, kernel[1]).unwrap().0;
+    for &delta in &kernel {
+        let q = add(origin, delta);
+        assert_eq!(scale(q, 7), target);
+        let (x, y) = q.unwrap();
+        assert_eq!(x.1, ZERO);
+        assert_ne!(x, big_x);
+        assert!(unique.insert((x.0 .0, x.0 .1)));
+        let (num, den) = quotient::sixth(x.0, a.0, b.0);
+        assert_ne!(den, ZERO);
+        let sixth = scale(q, 6).unwrap().0;
+        let den = L::<S>(den, ZERO);
+        let num = L::<S>(num, ZERO);
+        assert_eq!(sixth * den, num);
+        let diff = big_x - x;
+        let left = (big_y + big_y) * y;
+        let sum = big_y * big_y + y * y;
+        let expected = (num + (big_x + x) * den) * diff * diff;
+        assert_eq!((left + sum) * den, expected);
+        assert_ne!((sum - left) * den, expected);
+        assert_ne!((left + sum) * den, (num + (big_x + x) * den) * diff);
+        // The same cutoff kills both entries on one sheet. On all the
+        // others their quotient is the target ordinate.
+        let cutoff = x - omit;
+        numerators.push((x, (expected - sum * den) * cutoff));
+        denominators.push((x, (y + y) * den * cutoff));
+    }
+    assert_eq!(unique.len(), 49);
+    let marked = origin.unwrap().0;
+    let den = interpolate(&denominators);
+    assert_eq!(den(omit), zero);
+    assert_ne!(den(marked), zero);
+    {
+        let num = interpolate(&numerators);
+        for at in [marked, omit, big_x] {
+            assert_eq!(num(at), big_y * den(at));
+        }
+    }
+    // A single bad sheet is invisible at the marked lift, but changes
+    // every off-grid evaluation of the interpolant.
+    numerators[2].1 = numerators[2].1 + base(ONE);
+    let bad = interpolate(&numerators);
+    assert_eq!(bad(marked), big_y * den(marked));
+    assert_ne!(bad(big_x), big_y * den(big_x));
+    println!("sign={S}, ordinate=49, negated=49, missing_factor=49, excluded=1, bad_sheet=1");
+
     let lifts = fiber(fixed);
     let moved = fiber(add(fixed, kernel[13]));
     let moved_second = fiber(add(fixed, kernel[29]));
@@ -581,6 +642,10 @@ mod quotient {
             K(2, 0) * (x * u + a * z * w) * (x * w + u * z) + K(4, 0) * b * (z * w).sq() - t * d,
             d,
         )
+    }
+    pub(super) fn sixth(x: K, a: K, b: K) -> Pair {
+        let t = (x, ONE);
+        double(join(double(t, a, b), t, x, a, b), a, b)
     }
     fn agrees((x, z): Pair, q: Point) -> bool {
         (x != ZERO || z != ZERO) && x * q.2.sq() == q.0 * z

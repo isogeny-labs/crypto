@@ -1,8 +1,7 @@
-import FrameProduct
+import ScalarProduct
 
-/-! A comparison interface for the source product. Scalar descent at one
-    target point and the comparison with product duality
-    remain geometric obligations. Neither an adjoint value nor a norm
+/-! A comparison interface for the source product. The comparison with
+    product duality remains a geometric obligation. Neither an adjoint value nor a norm
     is prescribed by the interface. -/
 namespace ThetaWitness.OrdinaryModel.Example.Geometric
 open Lean.Grind Realized Cubic
@@ -43,8 +42,7 @@ theorem compareProj : L.rel () () Axes.proj Axes.proj := by
   rw [eq] at g
   exact g
 
-theorem factorProduct (p : Axes (Points h)) (x : p.x ≠ -p.x) (y : p.y ≠ -p.y)
-    (s : ThetaSections.ScalarAt (productSpace h) (fun z => (7:Int) • z) p) :
+theorem factorProduct :
     ∃ r : SevenFactor (exchange (phi h)), ∃ yes : r.RationalSeven,
       r.P = Axes.proj ∧ r.V = backExchange h H ∧ L.rel () () (r.U yes) (r.W yes) ∧
       L.rel () () (r.pair yes).lam (fun x => (3:Int) • x - (r.pair yes).lam x) ∧
@@ -52,7 +50,7 @@ theorem factorProduct (p : Axes (Points h)) (x : p.x ≠ -p.x) (y : p.y ≠ -p.y
       ThetaSections.Regular (productSpace h) (SevenFactor.Image.space r (actualSquare h H))
         (SevenFactor.Image.sectionMap r yes) := by
   have model : SevenFactor.ProductModel (productSpace h) L :=
-    ⟨(scalarIff h H p x y).mpr s,m.regular,m.adjoint⟩
+    ⟨actualCover h H,m.regular,m.adjoint⟩
   exact curveProduct h H (actualSquare h H) L model (compareSwap h H L m c) (backNorm h H)
     (compareProj h H L m c)
 
