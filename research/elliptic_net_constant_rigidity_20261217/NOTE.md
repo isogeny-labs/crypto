@@ -487,3 +487,4 @@ polynomial (record sizes, number of auxiliary primes). For characteristic
 - `dstar_ledger.py` — the `D*` ledger of §9 from the preprint's stated counts; `dstar_ledger_transcript.txt` its output (undercounts `ell`; superseded by the next line).
 - `dstar_ledger2.py` — corrected ledger, the `g = 1` ledger-optimised variant and the floor of §9a; `dstar_ledger2_transcript.txt` its output.
 - `prime_field_lifting_check.py` — exact Lemma 6.1 denominators and pivot minors for the Stage B instances (§10); `prime_field_lifting_transcript.txt` its output.
+- `ICDERIVE_DEFINITION.md` — the concrete definition of EXP-ENET-ICDERIVE (objects, three relation modes, cost unit, hypotheses H-IC1–3 with kill criteria); `icderive_toy.py` / `icderive_toy_transcript.txt` the exact toy of its §5 on F_13 and the F_47 fixture.
