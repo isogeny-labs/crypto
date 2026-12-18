@@ -1,0 +1,289 @@
+// Synthetic line-divisor presentation over F_7[i], i^2 = -1.
+// Keep only lines split over this field. No group-law routines are used.
+use std::collections::BTreeSet;
+use std::ops::{Add, Mul, Sub};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct K(i32, i32);
+const O: K = K(0, 0);
+const I: K = K(1, 0);
+impl K {
+    fn new(x: i32, y: i32) -> Self {
+        K(x.rem_euclid(7), y.rem_euclid(7))
+    }
+    fn bar(self) -> Self {
+        Self::new(self.0, -self.1)
+    }
+}
+impl Add for K {
+    type Output = Self;
+    fn add(self, u: Self) -> Self {
+        Self::new(self.0 + u.0, self.1 + u.1)
+    }
+}
+impl Sub for K {
+    type Output = Self;
+    fn sub(self, u: Self) -> Self {
+        Self::new(self.0 - u.0, self.1 - u.1)
+    }
+}
+impl Mul for K {
+    type Output = Self;
+    fn mul(self, u: Self) -> Self {
+        Self::new(self.0 * u.0 - self.1 * u.1, self.0 * u.1 + self.1 * u.0)
+    }
+}
+type Row = Vec<i128>;
+type Points = Vec<(K, K)>;
+
+// Incremental integer elimination by unimodular operations. Rows are
+// expressed relative to the point at infinity, so its column is omitted.
+fn insert(rows: &mut [Row], mut v: Row) {
+    for (i, b) in rows.iter_mut().enumerate() {
+        while v[i] != 0 {
+            if b[i] == 0 {
+                if v[i] < 0 {
+                    for a in &mut v {
+                        *a = -*a;
+                    }
+                }
+                *b = v;
+                return;
+            }
+            let q = v[i].div_euclid(b[i]);
+            for j in i..v.len() {
+                v[j] -= q * b[j];
+            }
+            if v[i] != 0 {
+                std::mem::swap(&mut v, b);
+            }
+        }
+    }
+}
+fn norm(rows: &[Row]) -> i128 {
+    rows.iter().enumerate().map(|(i, r)| r[i]).product()
+}
+fn reduce(rows: &[Row], mut v: Row) -> Row {
+    for (i, b) in rows.iter().enumerate() {
+        let q = v[i].div_euclid(b[i]);
+        for j in i..v.len() {
+            v[j] -= q * b[j];
+        }
+    }
+    v
+}
+fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
+    assert_ne!(K(4, 0) * a * a * a + K(27, 0) * b * b, O);
+    let field: Vec<K> = (0..7).flat_map(|x| (0..7).map(move |y| K(x, y))).collect();
+    let mut pts: Points = Vec::new();
+    for &x in &field {
+        for &y in &field {
+            if y * y == x * x * x + a * x + b {
+                pts.push((x, y));
+            }
+        }
+    }
+    jets(a, b, &pts, &field);
+    let n = pts.len();
+    let mut lines = BTreeSet::new();
+    for &x in &field {
+        let v: Row = pts
+            .iter()
+            .map(|&(u, y)| {
+                if u != x {
+                    0
+                } else if y == O {
+                    2
+                } else {
+                    1
+                }
+            })
+            .collect();
+        if v.iter().sum::<i128>() == 2 {
+            lines.insert(v);
+        }
+    }
+    for &m in &field {
+        for &c in &field {
+            let v: Row = pts
+                .iter()
+                .map(|&(x, y)| {
+                    if y != m * x + c {
+                        0
+                    } else if K(3, 0) * x * x + a != K(2, 0) * m * y {
+                        1
+                    } else if K(3, 0) * x != m * m {
+                        2
+                    } else {
+                        3
+                    }
+                })
+                .collect();
+            if v.iter().sum::<i128>() == 3 {
+                lines.insert(v);
+            }
+        }
+    }
+    let mut basis = vec![vec![0; n]; n];
+    for row in &lines {
+        insert(&mut basis, row.clone());
+    }
+    let size = norm(&basis);
+    assert_eq!(size, n as i128 + 1);
+    let mut classes = BTreeSet::new();
+    classes.insert(vec![0; n]);
+    for j in 0..n {
+        let mut v = vec![0; n];
+        v[j] = 1;
+        assert!(classes.insert(reduce(&basis, v)));
+    }
+    let mut bad = 0;
+    let mut sign = 0;
+    let mut flex = 0;
+    let mut ram = 0;
+    for row in &lines {
+        assert_eq!(reduce(&basis, row.clone()), vec![0; n]);
+        if let Some(j) = row.iter().position(|&x| x >= 2) {
+            let mut v = row.clone();
+            v[j] -= 1;
+            let mut broken = basis.clone();
+            insert(&mut broken, v);
+            assert!(norm(&broken) < size);
+            bad += 1;
+            if row[j] == 3 {
+                flex += 1;
+            }
+            if pts[j].1 == O {
+                ram += 1;
+            }
+        }
+        if let Some(j) = (0..n).find(|&j| row[j] > 0 && pts[j].1 != O) {
+            let mut v = row.clone();
+            v[j] -= 2;
+            let mut broken = basis.clone();
+            insert(&mut broken, v);
+            assert!(norm(&broken) < size);
+            sign += 1;
+        }
+    }
+    println!("a={a:?} b={b:?} points={size} distinct_classes={} lines={} flex={flex} ramification={ram} lost_multiplicity={bad} wrong_sign={sign}",classes.len(),lines.len());
+    assert!(bad > ram && ram > 0 && sign > 0);
+    (pts, lines)
+}
+fn check(a: K) -> usize {
+    let b = O - I - a;
+    let (p, l) = model(a, b);
+    let (q, r) = model(a.bar(), b.bar());
+    let perm: Vec<usize> = p
+        .iter()
+        .map(|&(x, y)| q.iter().position(|&t| t == (x.bar(), y.bar())).unwrap())
+        .collect();
+    assert_ne!(perm, (0..p.len()).collect::<Vec<_>>());
+    let image: BTreeSet<Row> = l
+        .iter()
+        .map(|v| {
+            let mut w = vec![0; p.len()];
+            for i in 0..p.len() {
+                w[perm[i]] = v[i];
+            }
+            w
+        })
+        .collect();
+    assert_eq!(image, r);
+    assert_ne!(l, r);
+    l.iter().filter(|row| row.contains(&3)).count()
+}
+#[test]
+fn divisor_classes() {
+    let flex: usize = (0..7).map(|r| check(K(r, 1))).sum();
+    assert!(flex > 0);
+}
+
+// Lift the local equations through t^7, solving one coefficient at a
+// time. Use x-x0 or y as parameter, and w=X/Y at infinity.
+type Jet = [K; 8];
+
+fn mul(x: Jet, y: Jet) -> Jet {
+    std::array::from_fn(|d| (0..=d).fold(O, |s, i| s + x[i] * y[d - i]))
+}
+fn order(x: Jet) -> usize {
+    x.iter().position(|&c| c != O).unwrap_or(x.len())
+}
+fn seventh(x: Jet) -> Jet {
+    let s = mul(x, x);
+    mul(mul(s, s), mul(s, x))
+}
+fn lift(mut x: Jet, field: &[K], eval: impl Fn(Jet) -> Jet) -> Jet {
+    assert_eq!(eval(x)[0], O);
+    for i in 1..8 {
+        let mut choices = field.iter().copied().filter(|&c| {
+            let mut v = x;
+            v[i] = c;
+            eval(v)[i] == O
+        });
+        let found = choices.next().unwrap();
+        assert!(choices.next().is_none());
+        x[i] = found;
+    }
+    assert_eq!(eval(x), [O; 8]);
+    x
+}
+fn pulled(mut t: Jet) {
+    let c = t[0];
+    t[0] = O;
+    assert_eq!(order(t), 1);
+    t[0] = c;
+    let mut q = seventh(t);
+    assert_eq!(q[0], c.bar());
+    q[0] = O;
+    assert_eq!(order(q), 7);
+    assert_eq!(q[7], I);
+}
+fn jets(a: K, b: K, pts: &Points, field: &[K]) {
+    let mut t = [O; 8];
+    t[1] = I;
+    let err = |x: Jet, y: Jet| {
+        let yy = mul(y, y);
+        let xxx = mul(mul(x, x), x);
+        std::array::from_fn(|i| yy[i] - xxx[i] - a * x[i] - if i == 0 { b } else { O })
+    };
+    for &(u, v) in pts {
+        let mut x = [O; 8];
+        x[0] = u;
+        let mut y = [O; 8];
+        y[0] = v;
+        if v == O {
+            y = t;
+            x = lift(x, field, |s| err(s, y));
+            pulled(y);
+        } else {
+            x[1] = I;
+            y = lift(y, field, |s| err(x, s));
+            pulled(x);
+        }
+        x[0] = O;
+        y[0] = O;
+        assert_eq!(order(x), if v == O { 2 } else { 1 });
+        for &m in field {
+            let line = std::array::from_fn(|i| y[i] - m * x[i]);
+            let expect = if K(3, 0) * u * u + a != K(2, 0) * m * v {
+                1
+            } else if K(3, 0) * u != m * m {
+                2
+            } else {
+                3
+            };
+            assert_eq!(order(line), expect);
+        }
+    }
+    let z = lift([O; 8], field, |z| {
+        let cube = mul(mul(t, t), t);
+        let wz2 = mul(t, mul(z, z));
+        let z3 = mul(z, mul(z, z));
+        std::array::from_fn(|i| z[i] - cube[i] - a * wz2[i] - b * z3[i])
+    });
+    pulled(t);
+    assert_eq!(order(z), 3);
+    assert_eq!(order(t) + 2, order(z));
+    assert_eq!(order(seventh(z)), 8); // all coefficients through degree seven vanish
+}

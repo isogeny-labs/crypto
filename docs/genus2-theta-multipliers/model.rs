@@ -299,10 +299,14 @@ impl<const S: i128> L<S> {
         out
     }
     fn power(self) -> Self {
+        self.pow(Q)
+    }
+    fn pow(self, n: i128) -> Self {
+        assert!((0..(1i128 << 62)).contains(&n));
         let mut out = Self(ONE, ZERO);
         for j in (0..62).rev() {
             out = out * out;
-            if (Q >> j) & 1 == 1 {
+            if (n >> j) & 1 == 1 {
                 out = out * self;
             }
         }
@@ -319,11 +323,12 @@ fn over_extension<const S: i128>() {
     assert_eq!(twist(d).pow((Q - 1) / 2), ZERO - ONE);
     let base = |v| L::<S>(twist(v), ZERO);
     let (a, b, zero) = (base(a), base(b), base(ZERO));
-    let on_curve = |x: L<S>, y: L<S>| {
+    let check = |x: L<S>, y: L<S>, a: L<S>, b: L<S>| {
         assert_eq!(y * y, x * x * x + a * x + b);
         Some((x, y))
     };
-    let add = |left: Aff<S>, right: Aff<S>| {
+    let on_curve = |x, y| check(x, y, a, b);
+    let sum = |left: Aff<S>, right: Aff<S>, a: L<S>, b: L<S>| {
         let Some((x, y)) = left else { return right };
         let Some((u, v)) = right else { return left };
         let m = if x != u {
@@ -334,17 +339,18 @@ fn over_extension<const S: i128>() {
             (x * x + x * x + x * x + a) * (y + y).inv()
         };
         let z = m * m - x - u;
-        on_curve(z, m * (x - z) - y)
+        check(z, m * (x - z) - y, a, b)
     };
     let neg = |p: Aff<S>| p.map(|(x, y)| (x, zero - y));
-    let scale = |mut pt: Aff<S>, n: i128| {
+    let add = |x, y| sum(x, y, a, b);
+    let multiple = |mut pt: Aff<S>, n: i128, a: L<S>, b: L<S>| {
         let mut k = n.abs();
         let mut out = None;
         while k != 0 {
             if k & 1 == 1 {
-                out = add(out, pt);
+                out = sum(out, pt, a, b);
             }
-            pt = add(pt, pt);
+            pt = sum(pt, pt, a, b);
             k /= 2;
         }
         if n < 0 {
@@ -353,6 +359,14 @@ fn over_extension<const S: i128>() {
             out
         }
     };
+    let scale = |x, n| multiple(x, n, a, b);
+    let (ac, bc) = (a.pow(P), b.pow(P));
+    assert_eq!((ac, bc), (L(a.0.bar(), ZERO), L(b.0.bar(), ZERO)));
+    let forward = |pt: Aff<S>| pt.and_then(|(x, y)| check(x.pow(P), y.pow(P), ac, bc));
+    let backward = |pt: Aff<S>| pt.and_then(|(x, y)| check(x.pow(P), y.pow(P), a, b));
+    // Raising to p^3 inverts the p-power map on the quartic field.
+    let pull = |pt| scale(backward(forward(backward(pt))), P);
+    let pull_other = |pt| multiple(forward(backward(forward(pt))), P, ac, bc);
     let phi = |p: Aff<S>| p.and_then(|(x, y)| on_curve(x.power(), y.power()));
     // Over this quartic field phi is its own inverse.
     let dual = |p| scale(phi(p), Q);
@@ -369,6 +383,19 @@ fn over_extension<const S: i128>() {
             assert_ne!(phi(mixed), neg(mixed));
             assert_eq!(phi(mixed), add(neg(t), fixed));
             assert_eq!(phi(phi(mixed)), mixed);
+            let conjugate = forward(mixed);
+            assert_eq!(backward(conjugate), phi(mixed));
+            assert_eq!(pull(conjugate), scale(mixed, P));
+            assert_eq!(forward(pull(conjugate)), multiple(conjugate, P, ac, bc));
+            assert_eq!(
+                pull_other(backward(conjugate)),
+                multiple(conjugate, P, ac, bc)
+            );
+            assert_eq!(backward(pull_other(mixed)), scale(mixed, P));
+            assert_eq!(pull(pull_other(mixed)), dual(mixed));
+            assert_ne!(pull(conjugate), scale(backward(conjugate), P));
+            assert_ne!(pull_other(mixed), multiple(forward(mixed), P, ac, bc));
+            assert_ne!(pull(conjugate), scale(mixed, P + 1));
             assert_eq!(phi(dual(mixed)), scale(mixed, Q));
             assert_eq!(dual(phi(mixed)), scale(mixed, Q));
             for n in [P, 1 - P] {

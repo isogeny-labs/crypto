@@ -1,5 +1,7 @@
 //! Finite checks for the endpoint c=p+1. Pure integer arithmetic.
 #[cfg(test)]
+mod classes;
+#[cfg(test)]
 mod model;
 
 use std::collections::BTreeSet;
