@@ -564,6 +564,572 @@ pub fn to_poly(g: BTreeMap<(usize, usize, usize), El>) -> Poly {
     g
 }
 
+// ---------------------------------------------------------------- bitangent
+// enumeration (constructive G' ~ fbar route): bitangent covectors of a plane
+// quartic over the tower, via three charts, the K1/K2 squareness invariants
+// of the restricted binary quartic, and a y-elimination resultant.
+
+/// Projective normalization of a covector: divide by the first nonzero
+/// coordinate. Two covectors are the same projectively iff normalizations
+/// are equal.
+fn bt_norm(t: &Tower, w: &[El; 3]) -> [El; 3] {
+    let pos = (0..3).find(|&s| !t.is_zero(&w[s])).unwrap_or(0);
+    let inv = t.inv(&w[pos]);
+    std::array::from_fn(|s| t.mul(&w[s], &inv))
+}
+
+/// True when covectors u, v are proportional (same projective covector).
+fn bt_prop(t: &Tower, u: &[El; 3], v: &[El; 3]) -> bool {
+    let Some(pos) = (0..3).find(|&s| !t.is_zero(&v[s])) else {
+        return false;
+    };
+    let lam = t.mul(&u[pos], &t.inv(&v[pos]));
+    !t.is_zero(&lam) && (0..3).all(|s| t.mul(&lam, &v[s]) == u[s])
+}
+
+/// Kernel basis (r, s) of a nonzero covector w: two independent vectors with
+/// w.r = w.s = 0. Squareness of the restriction is basis-independent, so any
+/// kernel basis serves for the bitangent test.
+fn bt_kernel(t: &Tower, w: &[El; 3]) -> ([El; 3], [El; 3]) {
+    let p = (0..3).find(|&s| !t.is_zero(&w[s])).unwrap();
+    let wp = t.inv(&w[p]);
+    let basis = |q: usize| -> [El; 3] {
+        let coef = t.mul(&w[q], &wp);
+        std::array::from_fn(|s| {
+            let mut c = t.zero();
+            if s == q {
+                c = t.one();
+            }
+            if s == p {
+                c = t.sub(&c, &coef);
+            }
+            c
+        })
+    };
+    let others: Vec<usize> = (0..3).filter(|&s| s != p).collect();
+    (basis(others[0]), basis(others[1]))
+}
+
+/// Restrict a plane quartic to the line spanned by (r, s): q[M] is the
+/// coefficient of alpha^M * beta^(4-M) in f(alpha*r + beta*s).
+fn bt_restrict(t: &Tower, f: &Poly, r: &[El; 3], s: &[El; 3]) -> [El; 5] {
+    let mut acc: BTreeMap<(usize, usize), El> = BTreeMap::new();
+    acc.insert((0, 0), t.one());
+    for (e, c) in f {
+        let mut term: BTreeMap<(usize, usize), El> = BTreeMap::new();
+        term.insert((0, 0), c.clone());
+        let exps = [e.0, e.1, e.2];
+        for slot in 0..3 {
+            // The monomial coefficient c is carried once by the initial
+            // term; the slot factors are the bare basis components. (Baking
+            // c into a/b here weighted every monomial by c^5 and broke the
+            // square test on every line -- the 0-of-7 fbar control bug.)
+            let a = r[slot].clone();
+            let b = s[slot].clone();
+            for _ in 0..exps[slot] {
+                let mut next: BTreeMap<(usize, usize), El> = BTreeMap::new();
+                for ((i, j), coef) in &term {
+                    let ca = t.mul(coef, &a);
+                    next.entry((*i + 1, *j))
+                        .and_modify(|e2| *e2 = t.add(e2, &ca))
+                        .or_insert(ca);
+                    let cb = t.mul(coef, &b);
+                    next.entry((*i, *j + 1))
+                        .and_modify(|e2| *e2 = t.add(e2, &cb))
+                        .or_insert(cb);
+                }
+                term = next;
+            }
+        }
+        for ((i, j), coef) in term {
+            acc.entry((i, j))
+                .and_modify(|e2| *e2 = t.add(e2, &coef))
+                .or_insert(coef);
+        }
+    }
+    let mut q = std::array::from_fn(|_| t.zero());
+    for m in 0..5 {
+        q[m] = acc
+            .get(&(m, 4 - m))
+            .cloned()
+            .unwrap_or_else(|| t.zero());
+    }
+    q
+}
+
+/// Constructive square test for a binary quartic q (q[M] = coeff of
+/// alpha^M beta^(4-M)): q = (a*alpha^2 + b*alpha*beta + c*beta^2)^2 with
+/// b^2 - 4ac != 0 (an honest bitangent: two distinct contact points).
+fn bt_is_square(t: &Tower, q: &[El; 5]) -> bool {
+    let two = t.from_u64(2);
+    let four = t.from_u64(4);
+    let sq = |v: &El| -> Option<El> {
+        if !t.is_square(v) {
+            return None;
+        }
+        t.sqrt(v)
+    };
+    if !t.is_zero(&q[0]) {
+        let Some(a) = sq(&q[0]) else { return false };
+        if t.is_zero(&a) {
+            return false;
+        }
+        let twoa = t.mul(&two, &a);
+        let b = t.mul(&q[1], &t.inv(&twoa));
+        let bb = t.mul(&b, &b);
+        let c = t.mul(&t.sub(&q[2], &bb), &t.inv(&twoa));
+        let q3 = t.mul(&t.mul(&two, &b), &c);
+        if q3 != q[3] || t.mul(&c, &c) != q[4] {
+            return false;
+        }
+        let disc = t.sub(&bb, &t.mul(&t.mul(&four, &a), &c));
+        return !t.is_zero(&disc);
+    }
+    if !t.is_zero(&q[4]) {
+        let Some(c) = sq(&q[4]) else { return false };
+        if t.is_zero(&c) {
+            return false;
+        }
+        let twoc = t.mul(&two, &c);
+        let b = t.mul(&q[3], &t.inv(&twoc));
+        let bb = t.mul(&b, &b);
+        let a = t.mul(&t.sub(&q[2], &bb), &t.inv(&twoc));
+        let q1 = t.mul(&t.mul(&two, &a), &b);
+        if q1 != q[1] || t.mul(&a, &a) != q[0] {
+            return false;
+        }
+        let disc = t.sub(&bb, &t.mul(&t.mul(&four, &a), &c));
+        return !t.is_zero(&disc);
+    }
+    // q0 = q4 = 0: q = q2 * alpha^2 * beta^2, square iff q1 = q3 = 0 and
+    // q2 is a square.
+    if !t.is_zero(&q[1]) || !t.is_zero(&q[3]) {
+        return false;
+    }
+    t.is_square(&q[2])
+}
+
+/// Split a univariate polynomial over the tower into its roots that live in
+/// F_{47^28}: squarefree-ify (repeated roots need no splitting), keep only
+/// the part that splits over F_q via gcd(., x^q - x), then `tower_split_roots`
+/// under `catch_unwind` (it panics after 64 deterministic attempts when a
+/// degree >= 2 factor has no tower root; the pre-filter makes that rare, and
+/// a skipped chunk is a conservative miss, never a wrong answer).
+fn bt_roots(t: &Tower, poly: &[El]) -> Vec<El> {
+    let mut p = poly.to_vec();
+    crate::poly::trim(t, &mut p);
+    if p.len() < 2 {
+        return Vec::new();
+    }
+    // Squarefree-ify: g = p / gcd(p, p').
+    let d = poly_derivative(t, &p);
+    let g = crate::poly::poly_gcd(t, &p, &d);
+    let mut squarefree = p.clone();
+    if g.len() > 1 {
+        let mut gg = g.clone();
+        crate::poly::trim(t, &mut gg);
+        if gg.len() > 1 {
+            squarefree = div_poly_exact(t, &p, &gg);
+        }
+    }
+    crate::poly::trim(t, &mut squarefree);
+    // Keep the roots that live in F_q = F_{47^28}: gcd(p, x^q - x).
+    let qpow = qpow_limbs(4); // 47^28
+    // x^q mod p via square-and-multiply on the exponent limbs (x = [0, 1]).
+    let base = vec![t.zero(), t.one()];
+    let mut acc = base.clone();
+    let mut b = base.clone();
+    for &limb in qpow.iter().rev() {
+        for bit in (0..64).rev() {
+            acc = crate::poly::poly_mod(t, &crate::poly::poly_mul(t, &acc, &acc), &p);
+            if (limb >> bit) & 1 != 0 {
+                acc = crate::poly::poly_mod(t, &crate::poly::poly_mul(t, &acc, &b), &p);
+            }
+        }
+    }
+    // acc = x^q mod p; x^q - x mod p (pad acc to length >= 2 first: the
+    // remainder can be a constant).
+    while acc.len() < 2 {
+        acc.push(t.zero());
+    }
+    acc[0] = t.sub(&acc[0], &base[0]);
+    acc[1] = t.sub(&acc[1], &base[1]);
+    let mut rooted = crate::poly::poly_gcd(t, &squarefree, &acc);
+    crate::poly::trim(t, &mut rooted);
+    if rooted.len() < 2 {
+        return Vec::new();
+    }
+    let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        tower_split_roots(t, &rooted)
+    }));
+    res.unwrap_or_default()
+}
+
+/// Binomial C(n, k) for n <= 8 (Pascal's triangle, in-place rows).
+fn bt_binom_u64(n: usize, k: usize) -> u64 {
+    let mut c = vec![1u64];
+    for i in 1..=n {
+        c.resize(i + 1, 0);
+        for j in (1..=i).rev() {
+            c[j] += c[j - 1];
+        }
+    }
+    c[k]
+}
+
+/// Chart Q_m grid: gamma[A][B] is the coefficient of x^A * y^B in the
+/// restricted binary quartic's alpha^M beta^(4-M) coefficient Q_M, M = A + e_j
+/// (e_j = the quartic's exponent in coordinate j), via
+/// gamma[A][B] = C(A+B, B) * (-1)^(A+B) * f[(e_j = m-A, e_i = A+B, e_k = 4-m-B)]
+/// with out-of-range exponents contributing zero. Chart i has w_i = 1,
+/// x = w_j, y = w_k; the line is (alpha, beta) |-> alpha*(e_j - x*e_i) +
+/// beta*(e_k - y*e_i), so coordinate i carries -x*alpha - y*beta.
+fn bt_chart_q(t: &Tower, f: &Poly, i: usize, j: usize, k: usize, m: usize) -> Vec<Vec<El>> {
+    let mut gamma: Vec<Vec<El>> = Vec::new();
+    for _ in 0..=4 {
+        gamma.push(vec![t.zero(); 5]);
+    }
+    for (e, c) in f {
+        let ev = [e.0, e.1, e.2];
+        for a in 0..=m {
+            for b in 0..=(4 - m) {
+                if ev[j] != m - a || ev[i] != a + b || ev[k] != 4 - m - b {
+                    continue;
+                }
+                let mut v = t.mul(c, &t.from_u64(bt_binom_u64(a + b, b)));
+                if (a + b) % 2 == 1 {
+                    v = t.neg(&v);
+                }
+                gamma[a][b] = t.add(&gamma[a][b], &v);
+            }
+        }
+    }
+    gamma
+}
+
+/// Schoolbook product of two bivariate polynomials, grids indexed
+/// [x-degree][y-degree].
+fn bt_biv_mul(a: &[Vec<El>], b: &[Vec<El>], t: &Tower) -> Vec<Vec<El>> {
+    let (na, da) = (a.len(), a[0].len());
+    let (nb, db) = (b.len(), b[0].len());
+    let mut out: Vec<Vec<El>> = Vec::new();
+    for _ in 0..(na + nb - 1) {
+        out.push(vec![t.zero(); da + db - 1]);
+    }
+    for (ia, row) in a.iter().enumerate() {
+        for (ib, x) in row.iter().enumerate() {
+            if t.is_zero(x) {
+                continue;
+            }
+            for (ja, srow) in b.iter().enumerate() {
+                for (jb, y) in srow.iter().enumerate() {
+                    let prod = t.mul(x, y);
+                    out[ia + ja][ib + jb] = t.add(&out[ia + ja][ib + jb], &prod);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Element-wise scalar multiple of a bivariate grid.
+fn bt_biv_scale(a: &[Vec<El>], s: &El, t: &Tower) -> Vec<Vec<El>> {
+    a.iter()
+        .map(|row| row.iter().map(|c| t.mul(c, s)).collect())
+        .collect()
+}
+
+/// Element-wise difference of two bivariate grids (same dimensions).
+fn bt_biv_sub(a: &[Vec<El>], b: &[Vec<El>], t: &Tower) -> Vec<Vec<El>> {
+    a.iter()
+        .zip(b.iter())
+        .map(|(ra, rb)| {
+            ra.iter()
+                .zip(rb.iter())
+                .map(|(ca, cb)| t.sub(ca, cb))
+                .collect()
+        })
+        .collect()
+}
+
+/// True when every coefficient of a bivariate grid is zero.
+fn bt_biv_is_zero(a: &[Vec<El>], t: &Tower) -> bool {
+    a.iter().flatten().all(|c| t.is_zero(c))
+}
+
+/// Specialize a bivariate grid at x = x0: returns the univariate polynomial in
+/// y, little-endian, coeff[dy] = sum_dx grid[dx][dy] * x0^dx.
+fn bt_biv_specialize_x(a: &[Vec<El>], x0: &El, t: &Tower) -> Vec<El> {
+    let mut out = vec![t.zero(); a[0].len()];
+    let mut pw = t.one();
+    for row in a.iter() {
+        for (dy, c) in row.iter().enumerate() {
+            out[dy] = t.add(&out[dy], &t.mul(c, &pw));
+        }
+        pw = t.mul(&pw, x0);
+    }
+    out
+}
+
+/// Enumerate the projective bitangent covectors of a plane quartic over the
+/// tower. Three charts (w_i = 1, i = 0,1,2; x = w_j, y = w_k); per chart the
+/// K1/K2 squareness invariants of the restricted binary quartic become
+/// bivariate polynomials on the (A, B) grid, Res_y(K1, K2) eliminates y via
+/// upoly_resultant, bt_roots splits the x-roots, K2 (or the gcd) is
+/// specialized per x-root, and every candidate line is verified directly
+/// (restrict + constructive square test). Results are deduplicated
+/// projectively across charts.
+fn bt_enumerate(t: &Tower, f: &Poly) -> Vec<[El; 3]> {
+    let mut out: Vec<[El; 3]> = Vec::new();
+    for i in 0..3 {
+        let j = (i + 1) % 3;
+        let k = (i + 2) % 3;
+        let q: Vec<Vec<Vec<El>>> = (0..5)
+            .map(|m| bt_chart_q(t, f, i, j, k, m))
+            .collect();
+        // K1 = Q1^2 Q4 - Q3^2 Q0.
+        let q1sq = bt_biv_mul(&q[1], &q[1], t);
+        let q3sq = bt_biv_mul(&q[3], &q[3], t);
+        let k1 = bt_biv_sub(
+            &bt_biv_mul(&q1sq, &q[4], t),
+            &bt_biv_mul(&q3sq, &q[0], t),
+            t,
+        );
+        // K2 = (4 Q4 Q2 - Q3^2)^2 - 64 Q4^3 Q0.
+        let inner = bt_biv_sub(
+            &bt_biv_scale(&bt_biv_mul(&q[4], &q[2], t), &t.from_u64(4), t),
+            &q3sq,
+            t,
+        );
+        let q4cub = bt_biv_mul(&bt_biv_mul(&q[4], &q[4], t), &q[4], t);
+        let k2 = bt_biv_sub(
+            &bt_biv_mul(&inner, &inner, t),
+            &bt_biv_scale(
+                &bt_biv_mul(&q4cub, &q[0], t),
+                &t.from_u64(64),
+                t,
+            ),
+            t,
+        );
+        if bt_biv_is_zero(&k1, t) || bt_biv_is_zero(&k2, t) {
+            println!("  chart w{i}=1: K1 or K2 identically zero; chart skipped");
+            continue;
+        }
+        // Entry = y, index = x: q_col[jy][dx] = K[dx][jy], little-endian in x.
+        let cols = |g: &[Vec<El>]| -> Vec<Vec<El>> {
+            (0..g[0].len())
+                .map(|jy| {
+                    let mut col: Vec<El> = g.iter().map(|row| row[jy].clone()).collect();
+                    crate::poly::trim(t, &mut col);
+                    col
+                })
+                .collect()
+        };
+        let mut res = crate::routeb::upoly_resultant(t, &cols(&k1), &cols(&k2));
+        let roots = bt_roots(t, &res);
+        crate::poly::trim(t, &mut res);
+        println!(
+            "  chart w{i}=1: resultant deg {}, F_q roots {}",
+            res.len().saturating_sub(1),
+            roots.len()
+        );
+        let mut found = 0usize;
+        for x0 in roots {
+            let k1y = bt_biv_specialize_x(&k1, &x0, t);
+            let k2y = bt_biv_specialize_x(&k2, &x0, t);
+            let k1z = k1y.iter().all(|c| t.is_zero(c));
+            let k2z = k2y.iter().all(|c| t.is_zero(c));
+            if k1z && k2z {
+                println!("  chart w{i}=1: K1(x0,.) = K2(x0,.) = 0; root skipped");
+                continue;
+            }
+            let ys: Vec<El> = if k1z {
+                bt_roots(t, &k2y)
+            } else {
+                let g = crate::poly::poly_gcd(t, &k1y, &k2y);
+                bt_roots(t, &g)
+            };
+            for y0 in ys {
+                let mut w = [t.zero(), t.zero(), t.zero()];
+                w[i] = t.one();
+                w[j] = x0.clone();
+                w[k] = y0;
+                let (r, s) = bt_kernel(t, &w);
+                let rq = bt_restrict(t, f, &r, &s);
+                if !bt_is_square(t, &rq) {
+                    continue;
+                }
+                found += 1;
+                let nw = bt_norm(t, &w);
+                if !out.iter().any(|o| bt_prop(t, o, &nw)) {
+                    out.push(nw);
+                }
+            }
+        }
+        println!("  chart w{i}=1: square-test passes {found}");
+    }
+    println!("  bt_enumerate: {} unique bitangent covectors", out.len());
+    out
+}
+
+/// Up to 64 ordered independent triples of indices from each bitangent set
+/// (independence = the covector matrix is invertible). Any independent triple
+/// suffices when a pairing exists; the corner cases where the true image of
+/// some j >= 4 lies in the span of two chosen columns are covered by the
+/// j-loop inside bt_pairing_solve, and extra triples are a backstop.
+fn bt_pairing_triples(t: &Tower, v: &[[El; 3]], w: &[[El; 3]]) -> (Vec<[usize; 3]>, Vec<[usize; 3]>) {
+    let n = v.len().min(w.len());
+    let mut vt: Vec<[usize; 3]> = Vec::new();
+    let mut wt: Vec<[usize; 3]> = Vec::new();
+    for a in 0..n {
+        for b in 0..n {
+            for c in 0..n {
+                if b == a || c == a || c == b {
+                    continue;
+                }
+                let m = |set: &[[El; 3]]| -> Mat3 {
+                    std::array::from_fn(|r| std::array::from_fn(|k| set[[a, b, c][k]][r].clone()))
+                };
+                if vt.len() < 64 && crate::model::inv3(&m(v), t).is_some() {
+                    vt.push([a, b, c]);
+                }
+                if wt.len() < 64 && crate::model::inv3(&m(w), t).is_some() {
+                    wt.push([a, b, c]);
+                }
+            }
+        }
+    }
+    (vt, wt)
+}
+
+/// Solve the pairing from the bitangent sets. V = G'-bitangent covectors,
+/// W = fbar-bitangent covectors (tower-rational, projectively distinct).
+/// The relation is H^T w_j = sigma_j * v_{pi(j)}; gauge sigma_3 = 1. For
+/// independent triples (v1,v2,v3), (w1,w2,w3): H^T = V3 diag(sigma) W3^-1,
+/// and each j >= 4 gives a 3x3 solve for (sigma_1, sigma_2, tau) against
+/// v' = v_{pi(j)}: [c1 v1 | c2 v2 | -v'] (sigma1, sigma2, tau)^T = -c3 v3,
+/// c_j = W3^-1 w_j. Build H, verify all 7 correspondences H^T w_j proportional
+/// to some v in V, and the quartic relation g_poly = mu * fbar(H.); return
+/// (H, mu). None when no candidate survives (verdict: not equivalent).
+fn bt_pairing_solve(
+    t: &Tower,
+    v: &[[El; 3]],
+    w: &[[El; 3]],
+    fbar_poly: &Poly,
+    g_poly: &Poly,
+) -> Option<(Mat3, El)> {
+    use crate::model::{inv3, matmul3, proportional, solve3, subst};
+    if v.is_empty() || v.len() != w.len() {
+        println!(
+            "  |V| = {} vs |W| = {}: bitangent sets differ in size; NOT equivalent over F_47^28",
+            v.len(),
+            w.len()
+        );
+        return None;
+    }
+    let n = v.len();
+    let (vt, wt) = bt_pairing_triples(t, v, w);
+    println!(
+        "  pairing solve: {} V-triples x {} W-triples x j x v' candidates",
+        vt.len(),
+        wt.len()
+    );
+    let cols = |set: &[[El; 3]], idx: &[usize; 3]| -> Mat3 {
+        std::array::from_fn(|r| std::array::from_fn(|c| set[idx[c]][r].clone()))
+    };
+    for vi in &vt {
+        let v3 = cols(v, vi);
+        for wi in &wt {
+            let w3 = cols(w, wi);
+            let Some(w3inv) = inv3(&w3, t) else { continue };
+            // c_j = W3^-1 w_j, j = 3..n (0-based).
+            let cj: Vec<[El; 3]> = (3..n)
+                .map(|j| {
+                    std::array::from_fn(|r| {
+                        (0..3).fold(t.zero(), |acc, s| {
+                            t.add(&acc, &t.mul(&w3inv[r][s], &w[j][s]))
+                        })
+                    })
+                })
+                .collect();
+            for jj in 3..n {
+                let c = &cj[jj - 3];
+                for vp in 0..n {
+                    // M = [c1*v1 | c2*v2 | -vp], rhs = -c3*v3.
+                    let m: Mat3 = std::array::from_fn(|r| {
+                        [
+                            t.mul(&c[0], &v[vi[0]][r]),
+                            t.mul(&c[1], &v[vi[1]][r]),
+                            t.neg(&v[vp][r]),
+                        ]
+                    });
+                    let rhs: Vec<Vec<El>> = (0..3)
+                        .map(|r| vec![t.neg(&t.mul(&c[2], &v[vi[2]][r]))])
+                        .collect();
+                    let Some(x) = solve3(&m, &rhs, t) else {
+                        continue;
+                    };
+                    let s1 = x[0][0].clone();
+                    let s2 = x[1][0].clone();
+                    if t.is_zero(&s1) || t.is_zero(&s2) {
+                        continue;
+                    }
+                    // H^T = V3 diag(s1, s2, 1) W3^-1; H = (H^T)^T.
+                    let diag: Mat3 = std::array::from_fn(|r| {
+                        std::array::from_fn(|c2| {
+                            if r != c2 {
+                                t.zero()
+                            } else if r == 2 {
+                                t.one()
+                            } else {
+                                if r == 0 { s1.clone() } else { s2.clone() }
+                            }
+                        })
+                    });
+                    let ht = matmul3(&matmul3(&v3, &diag, t), &w3inv, t);
+                    let mut h: Mat3 =
+                        std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
+                    for r in 0..3 {
+                        for c2 in 0..3 {
+                            h[c2][r] = ht[r][c2].clone();
+                        }
+                    }
+                    // Verify all correspondences H^T w_j proportional to some
+                    // v in V, then the quartic relation itself.
+                    let mut ok = true;
+                    for j in 0..n {
+                        let u: [El; 3] = std::array::from_fn(|r| {
+                            (0..3).fold(t.zero(), |acc, s| {
+                                t.add(&acc, &t.mul(&ht[r][s], &w[j][s]))
+                            })
+                        });
+                        if !v.iter().any(|vk| bt_prop(t, &u, vk)) {
+                            ok = false;
+                            break;
+                        }
+                    }
+                    if !ok {
+                        continue;
+                    }
+                    let Some(mu) = proportional(&subst(fbar_poly, &h, t), g_poly, t) else {
+                        continue;
+                    };
+                    if t.is_zero(&mu) {
+                        continue;
+                    }
+                    if !t.is_square(&mu) {
+                        println!("  pairing solve: mu is not a square (sanity); rejecting");
+                        continue;
+                    }
+                    println!("  pairing solve: H verified on all {n} correspondences; mu extracted");
+                    return Some((h, mu));
+                }
+            }
+        }
+    }
+    None
+}
+
 // ---------------------------------------------------------------- tower roots
 
 /// Little-endian u64-limb big-integer helpers for tower exponents
@@ -619,7 +1185,7 @@ fn euler_exponent_q28() -> Vec<u64> {
 /// squares the accumulator, so leading zero bits are accounted for).
 fn powmod_poly_limbs(t: &Tower, a: &[El], exp: &[u64], m: &[El]) -> Vec<El> {
     let mut r = vec![t.one()];
-    let mut b = crate::poly::poly_mod(t, a, m);
+    let b = crate::poly::poly_mod(t, a, m);
     for &limb in exp.iter().rev() {
         for bit in (0..64).rev() {
             r = crate::poly::poly_mod(t, &crate::poly::poly_mul(t, &r, &r), m);
@@ -3082,6 +3648,295 @@ mod tests {
         println!(
             "  part B2: Frobenius orbit lengths on the six points: {orbits:?}; F_47-fixed u's: {fixed}/6"
         );
+    }
+
+    /// fbar-only debug probe for the bitangent enumeration pipeline
+    /// (bt_enumerate): skips stages 1-2 of the full recon, builds the
+    /// theta-built X (fbar, F_47-rational, count-verified), enumerates its
+    /// bitangent covectors over the tower, and demands recovery of all seven
+    /// stored BuiltX.bitangents (projectively deduplicated) -- the A/A
+    /// control of cprime_constructive_equivalence_recon in isolation. Prints
+    /// per-chart intermediates (resultant degree, F_q root count,
+    /// square-test passes). Debug target for the 17:20 bt_restrict fix;
+    /// known answer 7.
+    ///   exp compute -- env <binary> \
+    ///     canonical_embedding::tests::bt_enumerate_fbar_control \
+    ///     --exact --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn bt_enumerate_fbar_control() {
+        use crate::model::{build_x, Poly};
+        use crate::pairing_dictionary::build_context_with;
+        use crate::tables::{formulas_dir, load};
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let tables = load(&formulas_dir()).expect("load theta tables");
+        let built = build_x(t, &tables).expect("build_x on the frozen instance");
+        let fbar_poly: Poly = built
+            .g
+            .iter()
+            .map(|(e, c)| (*e, t.from_u64(*c)))
+            .collect();
+        println!(
+            "fbar-only control: {} monomials, {} stored bitangent covectors",
+            fbar_poly.len(),
+            built.bitangents.len()
+        );
+
+        let v = bt_enumerate(t, &fbar_poly);
+        let mut missing = 0usize;
+        for w in &built.bitangents {
+            let nw = bt_norm(t, w);
+            if !v.iter().any(|e| bt_prop(t, &nw, e)) {
+                missing += 1;
+                println!("  stored covector not recovered: {nw:?}");
+            }
+        }
+        let verdict_ok = missing == 0 && v.len() == built.bitangents.len();
+        println!(
+            "verdict: enumerated {} vs {} stored; missing {}; A/A control {}",
+            v.len(),
+            built.bitangents.len(),
+            missing,
+            if verdict_ok { "PASS" } else { "FAIL" }
+        );
+        assert!(verdict_ok, "bt_enumerate failed the fbar A/A control");
+    }
+
+    /// Constructive G' ~ fbar recon (T-706, the decisive experiment of the
+    /// 2026-12-17 09:58 decision): candidate CPRIME_INDEX. Stages 1-2 build
+    /// the image quartic G' over F_{47^28} (tower coefficients). The
+    /// theta-built X (fbar, F_47-rational, count-verified) is loaded from
+    /// the theta tables via build_x, and both bitangent sets are enumerated
+    /// over the tower (bt_enumerate: three charts, K1/K2 squareness
+    /// invariants, Res_y elimination, direct restrict+square verification).
+    /// The A/A control demands that the fbar enumeration recover all seven
+    /// stored BuiltX.bitangents (projectively deduplicated) before the G'
+    /// enumeration is trusted. The pairing solve (bt_pairing_solve) extracts
+    /// H with H^T w_j = sigma_j * v_{pi(j)} (gauge sigma_3 = 1), verified on
+    /// all correspondences and by the quartic relation G' = mu * fbar(H.),
+    /// then continues: stage 3 independent gate frob_proportional with
+    /// h = (H^sigma)^-1 * H (expect mu^46), stage 4 descend_pub (n = 7,
+    /// then 28), stage 5 frozen counts [41, 2267, 103469] / #Jac 90523.
+    /// Launch on the build-out binary:
+    ///   exp compute -- env CPRIME_INDEX=<i> <binary> \
+    ///     canonical_embedding::tests::cprime_constructive_equivalence_recon \
+    ///     --exact --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn cprime_constructive_equivalence_recon() {
+        use crate::count::{count_quartic_fibre, QuarticTerms};
+        use crate::ff::{PrimeField, SmallExt};
+        use crate::instance::{EXPECTED_COUNTS, EXPECTED_J_ORDER};
+        use crate::model::{
+            build_x, descend_pub, frob_proportional, inv3, matmul3, Mat3, Poly,
+        };
+        use crate::pairing_dictionary::build_context_with;
+        use crate::routeb_canonical::{
+            canonical_construct, pairings6, rulings_construct, trigonal_construct,
+        };
+        use crate::tables::{formulas_dir, load};
+        use crate::zeta::zeta_from_counts;
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let index: usize = std::env::var("CPRIME_INDEX")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5);
+        let pairing = pairings6()[index];
+        println!("constructive equivalence, candidate {index}: {pairing:?}");
+        let model = canonical_construct(t, &ctx.b, &ctx.points, pairing);
+        let rulings = rulings_construct(t, &model, &ctx.points);
+        let trig = trigonal_construct(t, &ctx.b, &model, &rulings[0]);
+
+        // Stage 1: holomorphic numerators (dim-3 checkpoint).
+        let numerators = holomorphic_numerators(t, &trig.equation, &trig);
+        println!("  stage 1: numerator dim = {}", numerators.len());
+        if numerators.len() != 3 {
+            println!(
+                "verdict: candidate {index}: STOP numerator dim {}",
+                numerators.len()
+            );
+            return;
+        }
+        let p: [BiPoly; 3] = [
+            numerators[0].clone(),
+            numerators[1].clone(),
+            numerators[2].clone(),
+        ];
+
+        // Stage 2: elimination to the image plane quartic G'.
+        let kernel = eliminate_image_quartic(t, &p, &trig);
+        println!("  stage 2: elimination kernel dim = {}", kernel.len());
+        if kernel.is_empty() {
+            println!(
+                "verdict: candidate {index}: STOP empty elimination kernel"
+            );
+            return;
+        }
+        let monos: Vec<(usize, usize, usize)> = (0..=4)
+            .flat_map(|a| (0..=4 - a).map(move |b| (a, b, 4 - a - b)))
+            .collect();
+        let mut g_poly: Poly = Poly::new();
+        for (m, coef) in kernel[0].iter().enumerate() {
+            if !t.is_zero(coef) {
+                g_poly.insert(monos[m], coef.clone());
+            }
+        }
+        let max_deg = g_poly.keys().map(|e| e.0 + e.1 + e.2).max().unwrap_or(0);
+        println!("  stage 2: image quartic degree = {max_deg}");
+        if max_deg != 4 {
+            println!(
+                "verdict: candidate {index}: STOP image degree {max_deg}"
+            );
+            return;
+        }
+
+        // The theta-built X (fbar): its descended quartic and the seven
+        // stored Aronhold bitangent covectors.
+        let tables = load(&formulas_dir()).expect("load theta tables");
+        let built = build_x(t, &tables).expect("build_x on the frozen instance");
+        let fbar_poly: Poly = built
+            .g
+            .iter()
+            .map(|(e, c)| (*e, t.from_u64(*c)))
+            .collect();
+        println!(
+            "  fbar: {} monomials, {} stored bitangent covectors",
+            fbar_poly.len(),
+            built.bitangents.len()
+        );
+
+        // A/A control: the enumeration pipeline must recover all seven
+        // stored fbar bitangents (projectively deduplicated) before the
+        // G' enumeration is trusted.
+        let v_ctrl = bt_enumerate(t, &fbar_poly);
+        let mut ctrl_ok = v_ctrl.len() == built.bitangents.len();
+        for w in &built.bitangents {
+            let nw = bt_norm(t, w);
+            if !v_ctrl.iter().any(|e| bt_prop(t, &nw, e)) {
+                ctrl_ok = false;
+                break;
+            }
+        }
+        println!(
+            "  A/A control: enumerated {} fbar bitangents vs {} stored; match = {ctrl_ok}",
+            v_ctrl.len(),
+            built.bitangents.len()
+        );
+        if !ctrl_ok {
+            println!(
+                "verdict: candidate {index}: STOP enumeration pipeline failed the A/A control on fbar"
+            );
+            return;
+        }
+
+        // G' bitangent covectors.
+        let v_set = bt_enumerate(t, &g_poly);
+        println!("  G' bitangents enumerated: {}", v_set.len());
+        if v_set.len() != built.bitangents.len() {
+            println!(
+                "verdict: candidate {index}: |V| = {} vs |W| = {}; NOT equivalent over F_47^28 (bitangent sets differ in size)",
+                v_set.len(),
+                built.bitangents.len()
+            );
+            return;
+        }
+
+        // Pairing solve: H with H^T w_j = sigma_j * v_{pi(j)} (gauge
+        // sigma_3 = 1), verified on all correspondences and by the quartic
+        // relation G' = mu * fbar(H.).
+        let Some((h, mu)) =
+            bt_pairing_solve(t, &v_set, &built.bitangents, &fbar_poly, &g_poly)
+        else {
+            println!(
+                "verdict: candidate {index}: STOP pairing solve - no H verified; G' and fbar not equivalent over F_47^28 (or the triple cap hid the solution)"
+            );
+            return;
+        };
+        println!("  pairing solve: H and mu extracted (mu verified square)");
+
+        // Stage 3: independent gate. h = (H^sigma)^-1 * H must satisfy
+        // G'^47(h.X) = mu^46 * G'(X) through model.rs's own
+        // frob_proportional (frobenius of the coefficients, then compose).
+        let h_sigma: Mat3 =
+            std::array::from_fn(|i| std::array::from_fn(|j| t.pow(&h[i][j], 47)));
+        let Some(h_sigma_inv) = inv3(&h_sigma, t) else {
+            println!(
+                "verdict: candidate {index}: STOP H^sigma singular (H singular?)"
+            );
+            return;
+        };
+        let h_use = matmul3(&h_sigma_inv, &h, t);
+        match frob_proportional(t, &g_poly, &h_use) {
+            Some(ratio) if !t.is_zero(&ratio) => {
+                let mu46 = t.pow(&mu, 46);
+                if ratio == mu46 {
+                    println!("  stage 3: frob_proportional confirms h with ratio = mu^46");
+                } else {
+                    println!(
+                        "  stage 3: WARNING ratio != mu^46 (gauge mismatch?); continuing to descent"
+                    );
+                }
+            }
+            _ => {
+                println!(
+                    "verdict: candidate {index}: STOP stage 3 - frob_proportional rejects h = (H^sigma)^-1 * H"
+                );
+                return;
+            }
+        }
+
+        // Stage 4: Hilbert-90 descent (n = 7 first, else 28).
+        let mut descended: Option<std::collections::BTreeMap<(usize, usize, usize), u64>> =
+            None;
+        for n in [7usize, 28] {
+            match descend_pub(t, &g_poly, &h_use, n) {
+                Some((g0, _pm)) => {
+                    println!("  stage 4: descent succeeded with n = {n}");
+                    descended = Some(g0);
+                    break;
+                }
+                None => println!("  stage 4: descent failed with n = {n}"),
+            }
+        }
+        let Some(g0) = descended else {
+            println!("verdict: candidate {index}: STOP descent failed");
+            return;
+        };
+
+        // Stage 5: counts over F_47^k and the Jacobian order.
+        let terms: QuarticTerms = g0
+            .iter()
+            .map(|(e, c)| ((e.0 as u64, e.1 as u64, e.2 as u64), *c))
+            .collect();
+        let pf = PrimeField::new(47);
+        let mut counts = [0u64; 3];
+        for k in 1..=3 {
+            let fld = SmallExt::new(&pf, k);
+            counts[k - 1] = count_quartic_fibre(&fld, &terms);
+        }
+        let z = zeta_from_counts(
+            47,
+            [counts[0] as i128, counts[1] as i128, counts[2] as i128],
+        );
+        let match_counts = counts == EXPECTED_COUNTS;
+        let match_j = z.order == EXPECTED_J_ORDER;
+        println!(
+            "  stage 5: counts = {counts:?}, frozen = {EXPECTED_COUNTS:?}; #Jac = {}, frozen {EXPECTED_J_ORDER}",
+            z.order
+        );
+        if match_counts && match_j {
+            println!(
+                "verdict: candidate {index}: MATCH counts and #Jac - pi* candidate (constructive equivalence)"
+            );
+        } else {
+            println!(
+                "verdict: candidate {index}: no match (counts {match_counts}, #Jac {match_j})"
+            );
+        }
     }
 
     /// Numerators recon (T-167): the dimension of the holomorphic-numerator
