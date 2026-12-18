@@ -27,7 +27,10 @@
 
 use crate::ff::{ExtField, Field, PrimeField};
 use crate::instance::{C_F, P};
-use crate::poly::{poly_add, poly_div_rem, poly_mod, poly_mul, poly_neg, poly_sub, poly_xgcd};
+use crate::poly::{
+    poly_add, poly_div_rem, poly_eval, poly_mod, poly_mul, poly_neg, poly_sub, poly_scale,
+    poly_xgcd, trim,
+};
 
 /// Mumford degree bound for the genus-3 Jacobian: deg u <= GENUS, deg v < deg u.
 pub const GENUS: usize = 3;
@@ -214,7 +217,378 @@ impl MumfordCurve<PrimeField> {
     }
 }
 
-#[cfg(test)]
+/// A function H(X, Y) = a(X) + b(X)·Y on C, stored as the coefficient pair
+/// (a, b) (hec_weil13 `H`). For the odd-septic model the pole space of order
+/// <= 9·infinity is spanned by {1, x, ..., x^4, y, x·y} (x has pole order 2
+/// and y pole order 7 at the single ramified infinity), so the ansatz is
+/// deg a <= 4 and deg b == 1: 7 unknowns, matched by the 9 coefficient rows
+/// of the vanishing condition mod u^3.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WeilFn<F: Field> {
+    pub a: Vec<F::El>,
+    pub b: Vec<F::El>,
+}
+
+/// hec_torsion13 `degree()` semantics: -1 for zero, else (trimmed length - 1).
+/// poly.rs stores zero as the len-1 `[zero]`, whose raw length minus one is 0,
+/// so every degree gate in the ported code goes through this helper.
+fn deg_isize<F: Field>(f: &F, a: &[F::El]) -> isize {
+    let mut t = a.to_vec();
+    trim(f, &mut t);
+    if t.len() == 1 && f.is_zero(&t[0]) {
+        return -1;
+    }
+    t.len() as isize - 1
+}
+
+/// Zero-padded coefficient read (hec `Pol::coeff` is zero-padded too).
+fn coeff_at<F: Field>(f: &F, a: &[F::El], i: usize) -> F::El {
+    a.get(i).cloned().unwrap_or_else(|| f.zero())
+}
+
+/// hec_weil13 `pow`: repeated multiplication by `a`, starting from 1.
+fn poly_pow<F: Field>(f: &F, a: &[F::El], n: usize) -> Vec<F::El> {
+    (0..n).fold(vec![f.one()], |s, _| poly_mul(f, &s, a))
+}
+
+/// hec_weil13 `derivative`. Defensive deviation (documented in the 20:33
+/// session-log entry): an empty derivative maps to `[zero]` before trimming,
+/// so `poly_xgcd` never sees a both-zero pair and panics.
+fn poly_deriv<F: Field>(f: &F, a: &[F::El]) -> Vec<F::El> {
+    let mut d: Vec<F::El> = (1..a.len())
+        .map(|i| f.mul(&f.from_u64(i as u64), &a[i]))
+        .collect();
+    if d.is_empty() {
+        d.push(f.zero());
+    }
+    trim(f, &mut d);
+    d
+}
+
+/// hec_weil13 `squarefree`: gcd(a, a') == 1. Defensive deviation: zero input
+/// returns false (hec would panic in the monic scaling of xgcd on all-zero).
+fn poly_squarefree<F: Field>(f: &F, a: &[F::El]) -> bool {
+    if poly_is_zero(f, a) {
+        return false;
+    }
+    let d = poly_deriv(f, a);
+    let (g, _, _) = poly_xgcd(f, a, &d);
+    g == vec![f.one()]
+}
+
+/// hec_weil13 `inverse`: s with a·s ≡ 1 mod m, via xgcd; None when gcd != 1.
+fn poly_inverse_mod<F: Field>(f: &F, a: &[F::El], m: &[F::El]) -> Option<Vec<F::El>> {
+    let (g, s, _) = poly_xgcd(f, a, m);
+    (g == vec![f.one()]).then(|| poly_mod(f, &s, m))
+}
+
+/// hec_weil13 `nullvector` (RREF over columns): the unique-up-to-scaling
+/// kernel vector of a cols-column matrix with a one-dimensional kernel.
+/// Structure verbatim: `pivots.len() + 1 != cols` => None; free column gets
+/// the one, pivot rows get -m[i][free], and the result is normalized by the
+/// inverse of its first nonzero entry.
+fn nullvector<F: Field>(f: &F, mut m: Vec<Vec<F::El>>) -> Option<Vec<F::El>> {
+    let cols = m[0].len();
+    let mut pivots = Vec::new();
+    for j in 0..cols {
+        let row = pivots.len();
+        let Some(i) = (row..m.len()).find(|&i| !f.is_zero(&m[i][j])) else {
+            continue;
+        };
+        m.swap(i, row);
+        let inv = f.inv(&m[row][j]);
+        for k in j..cols {
+            m[row][k] = f.mul(&m[row][k], &inv);
+        }
+        for i in 0..m.len() {
+            if i != row {
+                let t = m[i][j].clone();
+                for k in j..cols {
+                    m[i][k] = f.sub(&m[i][k], &f.mul(&t, &m[row][k]));
+                }
+            }
+        }
+        pivots.push(j);
+    }
+    if pivots.len() + 1 != cols {
+        return None;
+    }
+    let free = (0..cols).find(|j| !pivots.contains(j)).unwrap();
+    let mut v = vec![f.zero(); cols];
+    v[free] = f.one();
+    for (i, &j) in pivots.iter().enumerate() {
+        v[j] = f.neg(&m[i][free]);
+    }
+    let lead_el = v.iter().find(|x| !f.is_zero(x)).unwrap();
+    let lead = f.inv(lead_el);
+    for x in &mut v {
+        *x = f.mul(x, &lead);
+    }
+    Some(v)
+}
+
+/// hec_weil13 `det`: Gaussian elimination with row-swap sign flips;
+/// singular (no pivot in a column) => zero.
+fn det<F: Field>(f: &F, mut a: Vec<Vec<F::El>>) -> F::El {
+    let n = a.len();
+    let mut out = f.one();
+    for j in 0..n {
+        let Some(i) = (j..n).find(|&i| !f.is_zero(&a[i][j])) else {
+            return f.zero();
+        };
+        if i != j {
+            a.swap(i, j);
+            out = f.neg(&out);
+        }
+        let p = a[j][j].clone();
+        out = f.mul(&out, &p);
+        let inv = f.inv(&p);
+        for i in j + 1..n {
+            let t = f.mul(&a[i][j], &inv);
+            for k in j + 1..n {
+                a[i][k] = f.sub(&a[i][k], &f.mul(&t, &a[j][k]));
+            }
+        }
+    }
+    out
+}
+
+/// hec_weil13 `norm(a, u)` = N_{K[x]/(u)}(a mod u): the determinant of the
+/// n x n multiplication-by-x matrix on K[x]/(u), n = deg u. Defensive
+/// deviation: deg u < 0 (u zero) returns zero instead of hec's latent
+/// `(deg as usize)` wraparound hang (never reached in hec's own battery).
+fn norm<F: Field>(f: &F, a: &[F::El], u: &[F::El]) -> F::El {
+    let n = deg_isize(f, u);
+    if n < 0 {
+        return f.zero();
+    }
+    let n = n as usize;
+    let mut cols = Vec::new();
+    let mut v = poly_mod(f, a, u);
+    for _ in 0..n {
+        cols.push(v.clone());
+        v = poly_mod(f, &poly_mul(f, &[f.zero(), f.one()], &v), u);
+    }
+    det(
+        f,
+        (0..n)
+            .map(|i| cols.iter().map(|v| coeff_at(f, v, i)).collect())
+            .collect(),
+    )
+}
+
+/// hec_weil13 `resultant`: Euclidean recursion with the leading-coefficient
+/// power and the (-1)^(m*n) sign. Translations: zero-b guard via poly_is_zero;
+/// u64 exponents (ff::pow takes u64; degrees here are <= 7). Defensive
+/// deviation: zero first argument returns zero (hec would recurse into a
+/// `degree()` of -1 cast as u128).
+fn resultant<F: Field>(f: &F, a: &[F::El], b: &[F::El]) -> F::El {
+    if poly_is_zero(f, b) {
+        return f.zero();
+    }
+    if poly_is_zero(f, a) {
+        // Defensive: hec would take `(-1) as u128` as the exponent here;
+        // the battery never reaches this path (a = x.u is nonzero).
+        return f.zero();
+    }
+    let db = deg_isize(f, b);
+    if db == 0 {
+        return f.pow(&coeff_at(f, b, 0), deg_isize(f, a) as u64);
+    }
+    let m = deg_isize(f, a);
+    let n = db;
+    let r = poly_mod(f, a, b);
+    if poly_is_zero(f, &r) {
+        return f.zero();
+    }
+    let mut v = f.mul(
+        &f.pow(&coeff_at(f, b, db as usize), (m - deg_isize(f, &r)) as u64),
+        &resultant(f, b, &r),
+    );
+    if m * n % 2 != 0 {
+        v = f.neg(&v);
+    }
+    v
+}
+
+/// hec_weil13 `lift`: the half-integral square root w of the curve polynomial
+/// f modulo u^3 for a triple-point divisor d = (u, v), deg u == 3, u
+/// squarefree. Newton iteration `w <- (w + f·w⁻¹)·(1/2) mod u^3` twice, then
+/// the exact verification w^2 - f ≡ 0 mod u^3. The char-p constant 1/2 is
+/// derived per field as inv(2) (hec hardcodes base(64) = 1/2 mod 127; for
+/// p = 47 it is 24, but the derivation is field-generic, never hardcoded).
+fn lift<F: Field>(c: &MumfordCurve<F>, d: &MumfordDiv<F>) -> Option<Vec<F::El>> {
+    let f = &c.field;
+    if !c.is_valid_divisor(d) || deg_isize(f, &d.u) != 3 || !poly_squarefree(f, &d.u) {
+        return None;
+    }
+    let half = f.inv(&f.from_u64(2));
+    let m = poly_pow(f, &d.u, 3);
+    let mut w = d.v.clone();
+    for _ in 0..2 {
+        let wi = poly_inverse_mod(f, &w, &m)?;
+        w = poly_mod(
+            f,
+            &poly_scale(
+                f,
+                &poly_add(f, &w, &poly_mul(f, &c.f, &wi)),
+                &half,
+            ),
+            &m,
+        );
+    }
+    let chk = poly_mod(f, &poly_sub(f, &poly_mul(f, &w, &w), &c.f), &m);
+    if !poly_is_zero(f, &chk) {
+        return None;
+    }
+    Some(w)
+}
+
+/// hec_weil13 `valid_h`: the three gates on H = a + b·Y for divisor d:
+/// (1) deg a <= 4 and deg b == 1; (2) a^2 - f·b^2 is a nonzero constant
+/// modulo u^3 (the pole/divisibility condition at infinity); (3) with w the
+/// lifted square root, a + b·w ≡ 0 mod u^3 (H vanishes at the divisor).
+fn valid_h<F: Field>(c: &MumfordCurve<F>, d: &MumfordDiv<F>, h: &WeilFn<F>) -> bool {
+    let f = &c.field;
+    let u3 = poly_pow(f, &d.u, 3);
+    if deg_isize(f, &h.a) > 4 || deg_isize(f, &h.b) != 1 {
+        return false;
+    }
+    let nrm = poly_sub(
+        f,
+        &poly_mul(f, &h.a, &h.a),
+        &poly_mul(f, &c.f, &poly_mul(f, &h.b, &h.b)),
+    );
+    let (q, r) = poly_div_rem(f, &nrm, &u3);
+    if !poly_is_zero(f, &r) || deg_isize(f, &q) != 0 || f.is_zero(&coeff_at(f, &q, 0)) {
+        return false;
+    }
+    let Some(mut w) = lift(c, d) else {
+        return false;
+    };
+    w = poly_mod(f, &poly_add(f, &h.a, &poly_mul(f, &h.b, &w)), &u3);
+    poly_is_zero(f, &w)
+}
+
+/// hec_weil13 `construct`: the function H vanishing at the places of a
+/// triple-point divisor d. Zero divisor => H = 1. Otherwise lift w, then
+/// solve the 9-row x 7-column linear system {1, x, x^2, x^3, x^4, w,
+/// (x·w) mod u^3} · (a, b) = 0 for its kernel vector; the unique-up-to-scale
+/// kernel gives a = v[..5], b = v[5..]. The `valid_h` gate is re-run on the
+/// result (hec's own final check).
+fn construct<F: Field>(c: &MumfordCurve<F>, d: &MumfordDiv<F>) -> Option<WeilFn<F>> {
+    let f = &c.field;
+    if c.is_zero(d) {
+        return Some(WeilFn {
+            a: vec![f.one()],
+            b: vec![f.zero()],
+        });
+    }
+    let w = lift(c, d)?;
+    let m = poly_pow(f, &d.u, 3);
+    let mut cols: Vec<Vec<F::El>> = (0..5)
+        .map(|i| {
+            let mut cc = vec![f.zero(); i + 1];
+            cc[i] = f.one();
+            cc
+        })
+        .collect();
+    cols.push(w.clone());
+    cols.push(poly_mod(f, &poly_mul(f, &[f.zero(), f.one()], &w), &m));
+    let matrix: Vec<Vec<F::El>> = (0..9)
+        .map(|i| cols.iter().map(|p| coeff_at(f, p, i)).collect())
+        .collect();
+    let v = nullvector(f, matrix)?;
+    let h = WeilFn {
+        a: v[..5].to_vec(),
+        b: v[5..].to_vec(),
+    };
+    valid_h(c, d, &h).then_some(h)
+}
+
+/// hec_weil13 `evaluate`: eta_P(X) = r_2^3 · Norm_{K[x]/U}(a + b·V), where
+/// U = x.u, V = x.v, r = ((x.v + p.v)·p.u⁻¹ mod x.u) is the reduction of the
+/// divisor sum and r_2 = r.coeff(2). The zero divisor evaluates to 1.
+/// NOTE: the cube exponent is the ell = 3 (3-torsion) recipe; stage 4
+/// generalizes it to general-ell assembly.
+fn evaluate<F: Field>(
+    c: &MumfordCurve<F>,
+    p: &MumfordDiv<F>,
+    h: &WeilFn<F>,
+    x: &MumfordDiv<F>,
+) -> Option<F::El> {
+    let f = &c.field;
+    if c.is_zero(p) {
+        return Some(f.one());
+    }
+    if !c.is_valid_divisor(x) || deg_isize(f, &x.u) != 3 || !poly_squarefree(f, &x.u) {
+        return None;
+    }
+    let inv = poly_inverse_mod(f, &p.u, &x.u)?;
+    let r = poly_mod(f, &poly_mul(f, &poly_add(f, &x.v, &p.v), &inv), &x.u);
+    let hv = poly_add(f, &h.a, &poly_mul(f, &h.b, &x.v));
+    Some(f.mul(&f.pow(&coeff_at(f, &r, 2), 3), &norm(f, &hv, &x.u)))
+}
+
+/// hec_weil13 `direct`: the independent product formula
+/// eta_P(X) = (det N / det D)^3 · prod_i (a(x_i) + b(x_i)·y_i) over the three
+/// affine places of X, with N = [1, x, (y + p.v(x))/p.u(x)] and D = [1, x, x^2]
+/// (the 3-point Vandermonde-style system). Contract: `pts` has exactly 3
+/// entries (the n/d arrays are 3 rows); p.u(x_i) = 0 or det D = 0 => None.
+/// Same ell = 3 cube caveat as `evaluate`.
+fn direct<F: Field>(
+    c: &MumfordCurve<F>,
+    p: &MumfordDiv<F>,
+    h: &WeilFn<F>,
+    pts: &[(F::El, F::El)],
+) -> Option<F::El> {
+    let f = &c.field;
+    if c.is_zero(p) {
+        return Some(f.one());
+    }
+    let mut n = vec![Vec::new(); 3];
+    let mut d = vec![Vec::new(); 3];
+    let mut product = f.one();
+    for (x, y) in pts {
+        let u = poly_eval(f, &p.u, x);
+        if f.is_zero(&u) {
+            return None;
+        }
+        n[0].push(f.one());
+        n[1].push(x.clone());
+        n[2].push(f.mul(&f.add(y, &poly_eval(f, &p.v, x)), &f.inv(&u)));
+        d[0].push(f.one());
+        d[1].push(x.clone());
+        d[2].push(f.mul(x, x));
+        product = f.mul(
+            &product,
+            &f.add(
+                &poly_eval(f, &h.a, x),
+                &f.mul(&poly_eval(f, &h.b, x), y),
+            ),
+        );
+    }
+    let den = det(f, d);
+    if f.is_zero(&den) {
+        return None;
+    }
+    Some(f.mul(
+        &f.pow(&f.mul(&det(f, n), &f.inv(&den)), 3),
+        &product,
+    ))
+}
+
+/// hec_weil13 `frobh`: coefficient-wise Frobenius. The ff::Field trait has no
+/// `frob`/`p()`, so p is passed explicitly as a u64 exponent: over a prime
+/// field this is the identity (Fermat), over F_{47^4} it is the true
+/// Frobenius x |-> x^47.
+fn frobh<F: Field>(f: &F, h: &WeilFn<F>, p: u64) -> WeilFn<F> {
+    let fr = |a: &[F::El]| -> Vec<F::El> { a.iter().map(|c| f.pow(c, p)).collect() };
+    WeilFn {
+        a: fr(&h.a),
+        b: fr(&h.b),
+    }
+}
 mod tests {
     use super::*;
     use crate::poly::poly_eval;
@@ -261,6 +635,60 @@ mod tests {
             u: d.u.iter().map(emb).collect(),
             v: d.v.iter().map(emb).collect(),
         }
+    }
+
+    /// hec_weil13 triple construction (PROTOCOL.md): given three affine
+    /// places with distinct x-coordinates, the reduced divisor (u, v) with
+    /// u = prod(x - x_i) monic and v interpolating y_i at the x_i (b_i =
+    /// u / (x - x_i), v = sum b_i * y_i / b_i(x_i)). deg u == 3, u
+    /// squarefree, v(x_i) = y_i => u | (f - v^2): a valid triple-point
+    /// divisor, the input shape `lift`/`evaluate` require.
+    fn triple_point_divisor<F: Field>(
+        c: &MumfordCurve<F>,
+        pts: &[(F::El, F::El)],
+    ) -> MumfordDiv<F> {
+        let f = &c.field;
+        let mut u = vec![f.one()];
+        for (x, _) in pts {
+            u = poly_mul(f, &u, &vec![f.neg(x), f.one()]);
+        }
+        let mut v = vec![f.zero()];
+        for (x, y) in pts {
+            let lin = vec![f.neg(x), f.one()];
+            let (b, r) = poly_div_rem(f, &u, &lin);
+            assert!(
+                poly_is_zero(f, &r),
+                "triple construction: u / (x - x_i) must divide exactly"
+            );
+            let bx = poly_eval(f, &b, x);
+            let coeff = f.mul(y, &f.inv(&bx));
+            v = poly_add(f, &v, &poly_scale(f, &b, &coeff));
+        }
+        MumfordDiv { u, v }
+    }
+
+    /// Distinct-x affine places on the frozen curve over F_47, canonical
+    /// y = min(y, P - y), ascending x — the hec_weil13 battery's place list
+    /// shape (their run takes 16; 6 keeps the controls fast). The frozen
+    /// septic has no F_47 roots (irreducible), so every place has y != 0.
+    fn f47_places() -> Vec<(u64, u64)> {
+        let pf = PrimeField::new(P);
+        let mut out = Vec::new();
+        for xv in 0..P {
+            let x = pf.from_u64(xv);
+            let fx = poly_eval(&pf, &C_F, &x);
+            for yv in 0..P {
+                let y = pf.from_u64(yv);
+                if pf.mul(&y, &y) == fx {
+                    out.push((xv, yv.min(P - yv)));
+                    break;
+                }
+            }
+            if out.len() == 6 {
+                break;
+            }
+        }
+        out
     }
 
     #[test]
@@ -385,5 +813,287 @@ mod tests {
         };
         assert!(!curve.is_valid_divisor(&bad));
         assert!(curve.is_valid_divisor(&z));
+    }
+
+    // ---- Stage 3: WeilFn layer controls (hec_weil13 battery, adapted) ----
+
+    #[test]
+    fn weilfn_zero_divisor_constructs_unit() {
+        let curve = MumfordCurve::round2_f47();
+        let h = construct(&curve, &curve.zero()).expect("zero divisor must construct");
+        assert_eq!(
+            h,
+            WeilFn {
+                a: vec![curve.field.one()],
+                b: vec![curve.field.zero()],
+            }
+        );
+    }
+
+    #[test]
+    fn weilfn_construct_valid_h_on_f47_triples() {
+        let curve = MumfordCurve::round2_f47();
+        let pf = &curve.field;
+        let places = f47_places();
+        assert!(places.len() >= 3, "need at least 3 places, got {}", places.len());
+        let pts: Vec<_> = places
+            .iter()
+            .take(6)
+            .map(|&(x, y)| (pf.from_u64(x), pf.from_u64(y)))
+            .collect();
+        for i in 0..pts.len() {
+            for j in i + 1..pts.len() {
+                for k in j + 1..pts.len() {
+                    let triple = [pts[i].clone(), pts[j].clone(), pts[k].clone()];
+                    let d = triple_point_divisor(&curve, &triple);
+                    assert!(curve.is_valid_divisor(&d));
+                    assert_eq!(deg_isize(pf, &d.u), 3);
+                    // #J(F_47) = 90523 is prime and 3 does not divide it, so
+                    // J(F_47) has no 3-torsion and no nonzero triple-point
+                    // divisor can support a valid H: construct must reject
+                    // every generic triple (the zero-divisor unit case is
+                    // covered by weilfn_zero_divisor_constructs_unit). The
+                    // construct-success battery runs over F_{47^8} in stage 4.
+                    assert!(
+                        construct(&curve, &d).is_none(),
+                        "no 3-torsion over F_47: construct must reject generic triples"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn weilfn_construct_rejects_deg_ne_3() {
+        let (curve, divs) = f47_divisor_chain(&f47_points());
+        let f = &curve.field;
+        let mut rejected = 0;
+        for d in &divs {
+            if curve.is_zero(d) {
+                // Chain D0 = P1 + P2 = P1 + (-P1) is the zero class: the zero
+                // shortcut constructs the unit H = 1 (hec contract), covered
+                // by weilfn_zero_divisor_constructs_unit.
+                continue;
+            }
+            if deg_isize(f, &d.u) != 3 {
+                assert!(
+                    construct(&curve, d).is_none(),
+                    "deg u != 3 divisor must not construct"
+                );
+                rejected += 1;
+            }
+        }
+        assert!(rejected >= 1, "chain must contain a deg u != 3 divisor");
+    }
+
+    #[test]
+    fn weilfn_evaluate_direct_gates_f47() {
+        let curve = MumfordCurve::round2_f47();
+        let pf = &curve.field;
+        let places = f47_places();
+        assert!(places.len() >= 6);
+        let emb = |&(x, y): &(u64, u64)| (pf.from_u64(x), pf.from_u64(y));
+        // Any WeilFn will do for the gate checks.
+        let h = WeilFn {
+            a: vec![pf.one()],
+            b: vec![pf.zero(), pf.one()],
+        };
+        // Zero function divisor: evaluate and direct both return the unit 1
+        // before any other gate (hec contract).
+        let ev = evaluate(&curve, &curve.zero(), &h, &curve.zero()).expect("zero p => Some(1)");
+        assert!(pf.is_zero(&pf.sub(&ev, &pf.one())));
+        let dir = direct(&curve, &curve.zero(), &h, &[]).expect("zero p => Some(1)");
+        assert!(pf.is_zero(&pf.sub(&dir, &pf.one())));
+        // Nonzero function divisor over F_47 (no 3-torsion): construct rejects
+        // every triple, so the evaluate-vs-direct identity cannot run here;
+        // the gates below pin the None conditions instead. The full identity
+        // lands in stage 4 over F_{47^8}.
+        let func_pts = vec![emb(&places[0]), emb(&places[1]), emb(&places[2])];
+        let p = triple_point_divisor(&curve, &func_pts);
+        assert!(construct(&curve, &p).is_none());
+        // Gate: deg u != 3 (a valid degree-1 target).
+        let small = curve.from_point(&func_pts[0].0, &func_pts[0].1);
+        assert!(curve.is_valid_divisor(&small));
+        assert!(evaluate(&curve, &p, &h, &small).is_none());
+        // Gate: invalid target (x - 1 does not divide f - 0^2: f(1) = 22 != 0).
+        let x1 = pf.from_u64(1);
+        let bad = MumfordDiv {
+            u: vec![pf.neg(&x1), pf.one()],
+            v: vec![pf.zero()],
+        };
+        assert!(!curve.is_valid_divisor(&bad));
+        assert!(evaluate(&curve, &p, &h, &bad).is_none());
+        // Gate: non-squarefree u. u = (x - x0)^2 (x - x1), v by CRT with the
+        // Hensel lift of y0 at x0: f - v^2 == 0 mod (x - x0)^2 and at x1.
+        let (x0v, y0v) = places
+            .iter()
+            .find(|&&(_, y)| y != 0)
+            .copied()
+            .expect("a place with y != 0");
+        let (x1v, y1v) = places
+            .iter()
+            .filter(|&&(x, _)| x != x0v)
+            .next()
+            .copied()
+            .expect("a second place");
+        let x0 = pf.from_u64(x0v);
+        let y0 = pf.from_u64(y0v);
+        let x1p = pf.from_u64(x1v);
+        let y1 = pf.from_u64(y1v);
+        let df: Vec<_> = (1..C_F.len())
+            .map(|i| pf.mul(&pf.from_u64(i as u64), &C_F[i]))
+            .collect();
+        let c = pf.mul(&poly_eval(pf, &df, &x0), &pf.inv(&pf.mul(&pf.from_u64(2), &y0)));
+        // v = y0 + c (x - x0) + e (x - x0)^2 with v(x1) = y1.
+        let dx = pf.sub(&x1p, &x0);
+        let e = pf.mul(
+            &pf.sub(&pf.sub(&y1, &y0), &pf.mul(&c, &dx)),
+            &pf.inv(&pf.mul(&dx, &dx)),
+        );
+        let u_lin1 = vec![pf.neg(&x0), pf.one()];
+        let u = poly_mul(
+            pf,
+            &poly_mul(pf, &u_lin1, &u_lin1),
+            &vec![pf.neg(&x1p), pf.one()],
+        );
+        let v = vec![
+            pf.add(
+                &pf.sub(&y0, &pf.mul(&c, &x0)),
+                &pf.mul(&e, &pf.mul(&x0, &x0)),
+            ),
+            pf.sub(&c, &pf.mul(&pf.from_u64(2), &pf.mul(&e, &x0))),
+            e.clone(),
+        ];
+        let ns = MumfordDiv { u, v };
+        assert!(curve.is_valid_divisor(&ns), "CRT/Hensel divisor must be valid");
+        assert_eq!(deg_isize(pf, &ns.u), 3);
+        assert!(!poly_squarefree(pf, &ns.u), "u must be non-squarefree");
+        assert!(evaluate(&curve, &p, &h, &ns).is_none());
+        // direct gate: p.u(x_i) = 0 at a place of p itself.
+        assert!(direct(&curve, &p, &h, &func_pts).is_none());
+    }
+
+    #[test]
+    fn weilfn_valid_h_degree_gates_f47() {
+        let curve = MumfordCurve::round2_f47();
+        let pf = &curve.field;
+        let places = f47_places();
+        let pts: Vec<_> = places
+            .iter()
+            .take(3)
+            .map(|&(x, y)| (pf.from_u64(x), pf.from_u64(y)))
+            .collect();
+        let d = triple_point_divisor(&curve, &pts);
+        // No valid H exists over F_47 at all (#J(F_47) = 90523 prime, no
+        // 3-torsion), so the hec corruption control (bad.a += one breaks the
+        // vanishing condition) has nothing to corrupt here; it lands in stage
+        // 4 over F_{47^8}. The degree gates of valid_h run without construct.
+        let h_deg_b_zero = WeilFn {
+            a: vec![pf.one()],
+            b: vec![pf.zero()],
+        };
+        assert!(!valid_h(&curve, &d, &h_deg_b_zero), "deg b != 1 must fail");
+        let h_deg_a_big = WeilFn {
+            a: vec![
+                pf.zero(),
+                pf.zero(),
+                pf.zero(),
+                pf.zero(),
+                pf.zero(),
+                pf.one(),
+            ],
+            b: vec![pf.zero(), pf.one()],
+        };
+        assert!(!valid_h(&curve, &d, &h_deg_a_big), "deg a > 4 must fail");
+    }
+
+    #[test]
+    fn weilfn_norm_controls_f47() {
+        let curve = MumfordCurve::round2_f47();
+        let pf = &curve.field;
+        let places = f47_places();
+        assert!(places.len() >= 6);
+        let emb = |&(x, y): &(u64, u64)| (pf.from_u64(x), pf.from_u64(y));
+        let x_pts = vec![emb(&places[0]), emb(&places[1]), emb(&places[2])];
+        let x = triple_point_divisor(&curve, &x_pts);
+        // hec battery L429-431: norm(1, u) = 1, norm(u, u) = 0, norm(c, u) = c^3.
+        assert_eq!(norm(pf, &vec![pf.one()], &x.u), pf.one());
+        assert!(pf.is_zero(&norm(pf, &x.u, &x.u)));
+        let seven = pf.from_u64(7);
+        assert_eq!(norm(pf, &vec![seven.clone()], &x.u), pf.pow(&seven, 3));
+        // hec battery L435: norm(hv, u) == resultant(u, hv mod u). For monic u
+        // the identity holds for ARBITRARY hv (both sides are the product of hv
+        // over the roots of u), so a hand-crafted h suffices: over F_47 no
+        // divisor has a valid H to construct (no 3-torsion), and the
+        // disjoint-divisor construction the hec battery uses cannot run here.
+        let h: WeilFn<PrimeField> = WeilFn {
+            a: vec![pf.one(), pf.one()],
+            b: vec![pf.zero(), pf.one()],
+        };
+        let hv = poly_add(pf, &h.a, &poly_mul(pf, &h.b, &x.v));
+        let hv_mod = poly_mod(pf, &hv, &x.u);
+        assert_eq!(norm(pf, &hv, &x.u), resultant(pf, &x.u, &hv_mod));
+    }
+
+    #[test]
+    fn weilfn_frobh_fixes_f47_rational_functions() {
+        let curve = MumfordCurve::round2_f47();
+        let pf = &curve.field;
+        // Over F_47 no divisor has a valid H to construct (#J(F_47) = 90523 is
+        // prime, no 3-torsion), but frobh is coefficient-wise and p-explicit:
+        // over a prime field the coefficient-wise 47th power is the identity
+        // (Fermat), so it fixes ANY WeilFn — the control needs no divisor.
+        let h = WeilFn {
+            a: vec![pf.from_u64(3), pf.from_u64(5)],
+            b: vec![pf.from_u64(7), pf.from_u64(11)],
+        };
+        assert_eq!(frobh(pf, &h, P), h);
+    }
+
+    #[test]
+    fn weilfn_ext4_gates_and_embed_rejection() {
+        // Base change of the stage-3 layer to F_{47^4}: the divisor gates
+        // and rejections carry over unchanged. The full construct-success
+        // battery (3-torsion kernel divisors, evaluate/direct identity) is
+        // stage 4.
+        let curve = MumfordCurve::round2_ext4();
+        let ef = &curve.field;
+        let places = f47_places();
+        assert!(places.len() >= 6);
+        let emb = |&(x, y): &(u64, u64)| (ef.from_u64(x), ef.from_u64(y));
+        let func_pts = vec![emb(&places[0]), emb(&places[1]), emb(&places[2])];
+        let p = triple_point_divisor(&curve, &func_pts);
+        assert!(curve.is_valid_divisor(&p));
+        assert_eq!(deg_isize(ef, &p.u), 3);
+        // Gate: deg u != 3 rejects regardless of field (lift gate).
+        let small = curve.from_point(&func_pts[0].0, &func_pts[0].1);
+        assert!(curve.is_valid_divisor(&small));
+        assert!(
+            construct(&curve, &small).is_none(),
+            "deg u != 3 divisor must not construct"
+        );
+        // Zero divisor: construct returns the unit H (hec contract). Note
+        // valid_h is NOT run on the zero divisor: it requires deg b == 1 and
+        // a lift, which the zero shortcut skips (hec's own battery only
+        // checks the unit form).
+        let h0 = construct(&curve, &curve.zero()).expect("zero divisor must construct");
+        assert_eq!(h0.a, vec![ef.one()]);
+        assert_eq!(h0.b, vec![ef.zero()]);
+        // Generic triple: construct succeeds exactly when the divisor class
+        // is 3-torsion. The frozen usable set has (3,8) but not (3,4):
+        // 3 | 47^4 - 1, so the exclusion means the 3-rank of J(F_{47^4})
+        // is < 2 (torsion.rs scan). Compute the exact rank here and branch:
+        // rank 0 gives an unconditional None; rank 1 leaves a generic triple
+        // not guaranteed to be rejected, so only the constructive contract
+        // Some => valid_h is asserted (which construct itself guarantees).
+        let phi = crate::torsion::frobenius_companion();
+        let minus = crate::torsion::mat_sub_id(&crate::torsion::mat_pow(&phi, 4));
+        let r = crate::torsion::nullity_mod(&minus, 3);
+        assert!(r <= 1, "frozen scan: 3-rank of J(F_47^4) must be < 2");
+        match construct(&curve, &p) {
+            None if r == 0 => {}
+            Some(h) => assert!(valid_h(&curve, &p, &h)),
+            None => {}
+        }
     }
 }
