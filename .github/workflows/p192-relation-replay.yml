@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   replay:
-    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     outputs:
       source_revision: ${{ steps.source.outputs.revision }}
@@ -95,7 +95,7 @@ jobs:
   sign:
     needs: replay
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.replay.outputs.source_revision == github.sha
-    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
