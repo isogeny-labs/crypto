@@ -1,7 +1,7 @@
-import AddProduct
+import FrameProduct
 
-/-! A comparison interface for the source product. The existence of
-    section frames and the comparison with product duality
+/-! A comparison interface for the source product. Scalar descent at one
+    target point and the comparison with product duality
     remain geometric obligations. Neither an adjoint value nor a norm
     is prescribed by the interface. -/
 namespace ThetaWitness.OrdinaryModel.Example.Geometric
@@ -17,8 +17,14 @@ structure FactorComparison
     ∀ z, swapPull h H (paired h z) = paired h (v z)
   proj : ∀ v, L.rel () () Axes.proj v → ∀ z, projPull h (paired h z) = paired h (v z)
 
+structure Duality
+    (L : ThetaIntersection.Adjoints (OrdinarySites (Axes (Points h)))) : Prop where
+  regular : ∀ {u v}, L.rel () () u v → ThetaSections.Regular (productSpace h) (productSpace h) u
+  adjoint : ∀ u : Axes (Points h) → Axes (Points h), (∀ x y, u (x+y) = u x + u y) →
+    ThetaSections.Regular (productSpace h) (productSpace h) u → ∃ v, L.rel () () u v
+
 variable (L : ThetaIntersection.Adjoints (OrdinarySites (Axes (Points h))))
-  (m : SevenFactor.ProductModel (productSpace h) L) (c : FactorComparison h H L)
+  (m : Duality h L) (c : FactorComparison h H L)
 include m c
 
 theorem compareSwap : L.rel () () (exchange (phi h)) (backExchange h H) := by
@@ -37,14 +43,18 @@ theorem compareProj : L.rel () () Axes.proj Axes.proj := by
   rw [eq] at g
   exact g
 
-theorem factorProduct :
+theorem factorProduct (p : Axes (Points h)) (x : p.x ≠ -p.x) (y : p.y ≠ -p.y)
+    (s : ThetaSections.ScalarAt (productSpace h) (fun z => (7:Int) • z) p) :
     ∃ r : SevenFactor (exchange (phi h)), ∃ yes : r.RationalSeven,
       r.P = Axes.proj ∧ r.V = backExchange h H ∧ L.rel () () (r.U yes) (r.W yes) ∧
       L.rel () () (r.pair yes).lam (fun x => (3:Int) • x - (r.pair yes).lam x) ∧
       Function.Injective (SevenFactor.Image.a : SevenFactor.Image r → Axes (Points h)) ∧
       ThetaSections.Regular (productSpace h) (SevenFactor.Image.space r (actualSquare h H))
         (SevenFactor.Image.sectionMap r yes) := by
-  exact curveProduct h H (actualSquare h H) L m (compareSwap h H L m c) (backNorm h H) (compareProj h H L m c)
+  have model : SevenFactor.ProductModel (productSpace h) L :=
+    ⟨(scalarIff h H p x y).mpr s,m.regular,m.adjoint⟩
+  exact curveProduct h H (actualSquare h H) L model (compareSwap h H L m c) (backNorm h H)
+    (compareProj h H L m c)
 
 #print axioms compareSwap
 #print axioms compareProj

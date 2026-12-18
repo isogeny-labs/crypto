@@ -316,6 +316,44 @@ impl<const S: i128> L<S> {
 
 type Aff<const S: i128> = Option<(L<S>, L<S>)>;
 
+// Recover a polynomial independently by Lagrange interpolation. Form the
+// common monic product, divide out each node, and weight by its derivative.
+fn check_recovery<const S: i128>(raw: &[(L<S>, L<S>)], moved: &[(L<S>, L<S>)]) {
+    let zero = L::<S>(ZERO, ZERO);
+    let mut prod = vec![L::<S>(ONE, ZERO)];
+    for &(x, _) in raw {
+        prod.push(zero);
+        for j in (1..prod.len()).rev() {
+            prod[j] = prod[j - 1] - x * prod[j];
+        }
+        prod[0] = zero - x * prod[0];
+    }
+    let n = raw.len();
+    let mut c = vec![zero; n];
+    let mut q = vec![zero; n];
+    for &(x, y) in raw {
+        let mut b = prod[n];
+        let mut d = zero;
+        for j in (0..n).rev() {
+            q[j] = b;
+            d = x * d + b;
+            b = x * b + prod[j];
+        }
+        assert_eq!(b, zero);
+        let t = y * d.inv();
+        for j in 0..n {
+            c[j] = c[j] + t * q[j];
+        }
+    }
+    let eval = |x| c.iter().rev().fold(zero, |s, &t| s * x + t);
+    for &(x, y) in moved {
+        assert_eq!(eval(x), y);
+    }
+    assert_ne!(raw[0].0, moved[0].0);
+    assert!(raw.iter().zip(moved).any(|(&(x, _), &(_, y))| eval(x) != y));
+}
+
+// Check the two conjugates over their quartic models.
 fn over_extension<const S: i128>() {
     let (a, b, d, rows) = fixture();
     let twist = |v: K| if S == 1 { v } else { v.bar() };
@@ -386,6 +424,61 @@ fn over_extension<const S: i128>() {
     let fixed = on_curve(base(rows[4].1), base(rows[4].2));
     assert_eq!(phi(fixed), fixed);
     assert_ne!(neg(fixed), fixed);
+    // The fixed point has order three, so [7] fixes it. Translate its full
+    // fiber in two independent ways, then transport the second coordinate.
+    let generator = |i: usize| on_curve(base(rows[i].1), L(ZERO, twist(rows[i].2)));
+    let mut kernel = Vec::new();
+    for i in 0..7 {
+        for j in 0..7 {
+            kernel.push(add(scale(generator(0), i), scale(generator(1), j)));
+        }
+    }
+    let fiber = |origin| {
+        let mut all = Vec::new();
+        for &w in &kernel {
+            let z = add(origin, w);
+            assert_eq!(scale(z, 7), fixed);
+            assert_eq!(multiple(forward(z), 7, ac, bc), forward(fixed));
+            assert!(!all.contains(&z));
+            all.push(z);
+        }
+        all
+    };
+    let lifts = fiber(fixed);
+    let moved = fiber(add(fixed, kernel[13]));
+    let moved_second = fiber(add(fixed, kernel[29]));
+    let permutation = |w| lifts.iter().position(|&t| t == w).unwrap();
+    let mut raw = Vec::new();
+    let mut permuted = Vec::new();
+    let slope = L(K(3, 1), ONE);
+    let mut keys = std::collections::BTreeSet::new();
+    let mut dropped = std::collections::BTreeSet::new();
+    let key = |z: L<S>| (z.0 .0, z.0 .1, z.1 .0, z.1 .1);
+    for (i, &l) in lifts.iter().enumerate() {
+        let (x, y) = l.unwrap();
+        for (j, &t) in lifts.iter().enumerate() {
+            let (u, v) = forward(t).unwrap();
+            let node = x + slope * u;
+            assert!(keys.insert(key(node)));
+            dropped.insert(key(x));
+            raw.push((node, y * v + x + u));
+            let (m, n) = moved[i].unwrap();
+            let (r, s) = forward(moved_second[j]).unwrap();
+            permuted.push((m + slope * r, n * s + m + r));
+        }
+    }
+    assert_eq!(keys.len(), 2401);
+    assert_eq!(dropped.len(), 49);
+    for i in 0..49 {
+        for j in 0..49 {
+            assert_eq!(
+                permuted[49 * i + j],
+                raw[49 * permutation(moved[i]) + permutation(moved_second[j])]
+            );
+        }
+    }
+    check_recovery(&raw, &permuted);
+
     for &(order, x, y) in &rows[..4] {
         let signed = on_curve(base(x), L(ZERO, twist(y)));
         assert_eq!(scale(signed, order), None);
