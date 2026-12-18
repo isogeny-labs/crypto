@@ -137,6 +137,81 @@ fn overlaps(a: K, b: K, pts: &Points, field: &[K]) {
     assert_eq!(seen, other);
     assert!(!seen.is_empty());
 }
+// Recover the addition table from the line relations alone. Include
+// infinity at index n. For A-B use the two lines (A,B-P) and (B,A-P).
+// The raw determinants omit the factors making the y coefficients one.
+fn translations(basis: &[Row], pts: &Points, field: &[K]) {
+    let n = pts.len();
+    let mut index = std::collections::BTreeMap::new();
+    for i in 0..=n {
+        let mut row = vec![0; n];
+        if i < n {
+            row[i] = 1;
+        }
+        assert!(index.insert(reduce(basis, row), i).is_none());
+    }
+    let mut sum = vec![vec![n; n + 1]; n + 1];
+    for (u, &i) in &index {
+        for (v, &j) in &index {
+            let row = u.iter().zip(v).map(|(x, y)| x + y).collect();
+            sum[i][j] = index[&reduce(basis, row)];
+        }
+    }
+    let inv = |a: K| *field.iter().find(|&&b| a * b == I).unwrap();
+    let (a, b) = (0, n / 2);
+    let mut table = vec![vec![None; n + 1]; n + 1];
+    for p in 0..=n {
+        let neg = sum[p].iter().position(|&r| r == n).unwrap();
+        let (x, y) = (sum[a][neg], sum[b][neg]);
+        assert_eq!(sum[a][y], sum[b][x]);
+        if x == n || y == n {
+            continue;
+        }
+        let det = |i: usize, j: usize, q: usize| {
+            let (u, v) = pts[i];
+            let (w, z) = pts[j];
+            let (r, s) = pts[q];
+            (w - u) * (s - v) - (z - v) * (r - u)
+        };
+        let (l, r) = (pts[y].0 - pts[a].0, pts[x].0 - pts[b].0);
+        if l == O || r == O {
+            continue;
+        }
+        for q in 0..=n {
+            let (i, j) = if q == n {
+                (l, r)
+            } else {
+                (det(a, y, q), det(b, x, q))
+            };
+            if i != O && j != O {
+                let raw = i * inv(j);
+                table[p][q] = Some((raw * r * inv(l), raw));
+            }
+        }
+        assert_eq!(table[p][n].unwrap().0, I);
+    }
+    let (mut checked, mut bad, mut reversed) = (0, 0, 0);
+    for p in 0..=n {
+        for s in 0..=n {
+            for q in 0..=n {
+                if let [Some(u), Some(v), Some(w), Some(z)] = [
+                    table[sum[p][s]][q],
+                    table[p][s],
+                    table[p][sum[s][q]],
+                    table[s][q],
+                ] {
+                    assert_eq!(u.0 * v.0, w.0 * z.0);
+                    checked += 1;
+                    bad += usize::from(u.1 * v.1 != w.1 * z.1);
+                    reversed += usize::from(u.0 * v.0 * z.0 != w.0);
+                }
+            }
+        }
+    }
+    assert!(checked > bad && bad > 0 && reversed > 0);
+    println!("cocycle={checked} raw={bad} reversed={reversed}");
+}
+
 fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
     assert_ne!(K(4, 0) * a * a * a + K(27, 0) * b * b, O);
     let field: Vec<K> = (0..7).flat_map(|x| (0..7).map(move |y| K(x, y))).collect();
@@ -204,6 +279,7 @@ fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
         assert!(classes.insert(reduce(&basis, v)));
     }
     cylinders(&basis, &classes);
+    translations(&basis, &pts, &field);
     let mut bad = 0;
     let mut sign = 0;
     let mut flex = 0;
