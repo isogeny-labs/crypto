@@ -388,3 +388,181 @@ fn quartic_frobenius() {
     over_extension::<1>();
     over_extension::<-1>();
 }
+
+mod quotient {
+    use super::*;
+
+    // Compare x(nP) on the quotient by negation with Jacobian addition.
+    // The third and seventh multiples have input differences equal to P.
+
+    type Pair = (K, K);
+    fn double((x, z): Pair, a: K, b: K) -> Pair {
+        let f = x.sq() * x + a * x * z.sq() + b * z.sq() * z;
+        (
+            (x.sq() - a * z.sq()).sq() - K(8, 0) * b * x * z.sq() * z,
+            K(4, 0) * z * f,
+        )
+    }
+    fn join((x, z): Pair, (u, w): Pair, t: K, a: K, b: K) -> Pair {
+        let d = (x * w - u * z).sq();
+        (
+            K(2, 0) * (x * u + a * z * w) * (x * w + u * z) + K(4, 0) * b * (z * w).sq() - t * d,
+            d,
+        )
+    }
+    fn agrees((x, z): Pair, q: Point) -> bool {
+        (x != ZERO || z != ZERO) && x * q.2.sq() == q.0 * z
+    }
+    fn verify(q: Point, a: K, b: K) {
+        q.check(a, b);
+        let t = affine(q).0;
+        let one = (t, ONE);
+        let two = double(one, a, b);
+        let three = join(two, one, t, a, b);
+        let four = double(two, a, b);
+        let seven = join(four, three, t, a, b);
+        for (i, pair) in [(2, two), (3, three), (4, four), (7, seven)] {
+            let reference = q.times(i, a, b);
+            assert!(agrees(pair, reference));
+            assert_eq!(pair.1 == ZERO, reference.same(O));
+            assert!(!agrees((ZERO, ZERO), reference));
+            let shifted = if pair.1 == ZERO {
+                (pair.0, ONE)
+            } else {
+                (pair.0 + pair.1, pair.1)
+            };
+            assert!(!agrees(shifted, reference));
+        }
+    }
+    #[test]
+    fn quotient_tripling_and_seven() {
+        assert!(agrees(double((ONE, ZERO), ONE, ZERO), O));
+        let (a, b, d, rows) = fixture();
+        for conjugate in [false, true] {
+            let tw = |u: K| if conjugate { u.bar() } else { u };
+            let (a, b, d) = (tw(a), tw(b), tw(d));
+            let fixed = Point(tw(rows[4].1), tw(rows[4].2), ONE);
+            verify(fixed, a, b);
+            verify(fixed.double(a), a, b);
+            let (a, b) = (a * d.sq(), b * d.sq() * d);
+            let at = |i: usize| Point(d * tw(rows[i].1), d.sq() * tw(rows[i].2), ONE);
+            for i in 0..7 {
+                for j in 0..7 {
+                    let q = at(0).times(i, a, b).plus(at(1).times(j, a, b), a);
+                    if !q.same(O) {
+                        verify(q, a, b);
+                    }
+                    verify(q.plus(at(2), a), a, b);
+                    verify(q.plus(at(3), a), a, b);
+                }
+            }
+        }
+        // A vertical tangent and two order-four points on the synthetic
+        // equation with a=1, b=0. The latter have x=1 and y²=2.
+        verify(Point(ZERO, ZERO, ONE), ONE, ZERO);
+        let y = K(2, 0).pow((P + 1) / 4);
+        assert_eq!(y.sq(), K(2, 0));
+        for v in [y, ZERO - y] {
+            let q = Point(ONE, v, ONE);
+            assert!(q.double(ONE).same(Point(ZERO, ZERO, ONE)));
+            verify(q, ONE, ZERO);
+        }
+    }
+
+    // Check a leading term by ordinary forward differences, without
+    // using the Horner representation from Lean.
+    fn leading(mut values: Vec<K>, degree: usize, coefficient: K) {
+        assert!(values.len() > degree + 1);
+        let mut top = coefficient;
+        for i in 1..=degree {
+            top = top * K(i as i128, 0);
+            values = values.windows(2).map(|w| w[1] - w[0]).collect();
+        }
+        assert!(values.iter().all(|&x| x == top));
+        assert_ne!(top, ZERO);
+    }
+
+    fn polynomial(roots: &[K]) -> Vec<K> {
+        let mut out = vec![K::new(-7, 0)];
+        for &r in roots {
+            let mut next = vec![ZERO; out.len() + 1];
+            for (i, &c) in out.iter().enumerate() {
+                next[i] = next[i] - r * c;
+                next[i + 1] = next[i + 1] + c;
+            }
+            out = next;
+        }
+        out
+    }
+    fn eval_at(poly: &[K], x: K) -> K {
+        poly.iter().rev().fold(ZERO, |t, &c| t * x + c)
+    }
+
+    #[test]
+    fn torsion_abscissas() {
+        let (a, b, d, rows) = fixture();
+        for conjugate in [false, true] {
+            let tw = |x: K| if conjugate { x.bar() } else { x };
+            let (a, b, d) = (tw(a), tw(b), tw(d));
+            let fixed = tw(rows[4].1);
+            let check = |x: K| {
+                let (u, w) = double((x, ONE), a, b);
+                u - x * w
+            };
+            assert_eq!(check(fixed), ZERO);
+            leading((0..6).map(|i| check(K(i, 0))).collect(), 4, K::new(-3, 0));
+            let (a, b) = (a * d.sq(), b * d.sq() * d);
+            let at = |i: usize| Point(d * tw(rows[i].1), d.sq() * tw(rows[i].2), ONE);
+            let mut roots = Vec::new();
+            let mut points = Vec::new();
+            for i in 0..7 {
+                for j in 0..7 {
+                    let p = at(0).times(i, a, b).plus(at(1).times(j, a, b), a);
+                    if p.same(O) {
+                        continue;
+                    }
+                    let (x, y) = affine(p);
+                    if !roots.contains(&x) {
+                        roots.push(x);
+                    }
+                    points.push((x, y));
+                }
+            }
+            assert_eq!(roots.len(), 24);
+            for &x in &roots {
+                let ys: Vec<_> = points
+                    .iter()
+                    .filter_map(|&(u, v)| (u == x).then_some(v))
+                    .collect();
+                assert_eq!(ys.len(), 2);
+                assert_ne!(ys[0], ys[1]);
+                assert_eq!(ys[0] + ys[1], ZERO);
+            }
+            let full = polynomial(&roots);
+            let short = polynomial(&roots[1..]);
+            assert_ne!(eval_at(&short, roots[0]), ZERO);
+            let coordinates = |t: K| {
+                let two = double((t, ONE), a, b);
+                let three = join(two, (t, ONE), t, a, b);
+                let four = double(two, a, b);
+                let seven = join(four, three, t, a, b);
+                let gap = four.0 * three.1 - three.0 * four.1;
+                assert_eq!(gap, eval_at(&full, t));
+                assert_eq!(seven.1, gap.sq());
+                [two, three, four, seven]
+            };
+            for &x in &roots {
+                assert_eq!(coordinates(x)[3].1, ZERO);
+            }
+            let samples: Vec<_> = (0..51).map(|i| coordinates(K(i, 0))).collect();
+            for (idx, n) in [2usize, 3, 4, 7].into_iter().enumerate() {
+                leading(samples.iter().map(|s| s[idx].0).collect(), n * n, ONE);
+                leading(
+                    samples.iter().map(|s| s[idx].1).collect(),
+                    n * n - 1,
+                    K((n * n) as i128, 0),
+                );
+            }
+        }
+    }
+}
