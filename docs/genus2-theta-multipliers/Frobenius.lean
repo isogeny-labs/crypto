@@ -1,4 +1,5 @@
 import Jordan
+import SheetAction
 
 namespace ThetaWitness
 open Lean.Grind
@@ -33,7 +34,7 @@ theorem secondDifference (d : Fin 3) (hd : d ≠ 0) (j : Fin 3) :
   revert d j; decide
 
 /-- Geometric inputs from the two quotient maps, one ordinary point,
-    elliptic coordinates, and translation by V on the cyclic cover. -/
+    elliptic coordinates, and the divisor action on the cyclic cover. -/
 structure Arithmetic (d : Fin 3) (g : ThetaCover.Diagram) where
   ell : Plane → g.D
   ellInj : Function.Injective ell
@@ -45,20 +46,18 @@ structure Arithmetic (d : Fin 3) (g : ThetaCover.Diagram) where
   seed : Jordan.Seed FA
   piAdd : ∀ x y, pi (x+y) = pi x + pi y
   fAdd : ∀ x y, F (x+y) = F x + F y
-  pullI : ∀ x, F (g.i x) = g.i (FA x)
   pullJ : ∀ x, F (g.j x) = g.j (pi x)
   eigen : ∀ z, pi (ell z) = ell (onPlane 1 z)
-  shift : V3 → g.Z → g.Z
-  generate : ∀ z, shift generator z = g.deck z
-  compose : ∀ x y z, shift (addV x y) z = shift x (shift y z)
-  trivial : ∀ x z, shift (differenceV d x) z = z
-  natural : ∀ x y z, FA (seed.read d x) = seed.read d y → F (shift x z) = shift y (F z)
+  divisors : ThetaCover.Divisors g
+  base : BaseAction divisors d F FA
 
 variable {d : Fin 3} {g : ThetaCover.Diagram}
 namespace Arithmetic
 variable (h : Arithmetic d g)
 
 def read : V3 → g.A := h.seed.read d
+
+theorem pullI (x : g.A) : h.F (g.i x) = g.i (h.FA x) := h.base.pullI x
 
 theorem faAdd : ∀ x y, h.FA (x+y) = h.FA x + h.FA y := h.seed.add
 
@@ -130,22 +129,14 @@ theorem ellNeg (z : Plane) : h.ell (-z.1,-z.2) = -h.ell z := by
   rw [← neg,h.ellSub,h.ellZero,AddCommGroup.sub_eq_add_neg,AddCommMonoid.zero_add]
 
 
-/-- F sends a generator to itself or its inverse, modulo (F−d)V. -/
+/-- Both actions on classes follow from the same transport on sheets
+    that determines conjugation on functions. -/
 theorem deckSplit (hd : d = 1) (z : g.Z) : h.F (g.deck z) = g.deck (h.F z) := by
-  have e := h.natural generator _ z (h.ordinaryAction generator)
-  have eq : onV d generator = addV generator (differenceV d generator) := by
-    rw [hd]; decide
-  rw [eq,h.compose,h.trivial,h.generate,h.generate] at e
-  exact e
+  rw [h.base.onClass,ite_eq_left hd]
 
 theorem deckExchange (hd : d = 2) (z : g.Z) :
     h.F (g.deck z) = g.deck (g.deck (h.F z)) := by
-  have e := h.natural generator _ z (h.ordinaryAction generator)
-  have eq : onV d generator =
-      addV (addV generator generator) (differenceV d generator) := by
-    rw [hd]; decide
-  rw [eq,h.compose,h.trivial,h.compose,h.generate,h.generate,h.generate] at e
-  exact e
+  rw [h.base.onClass,ite_eq_right (by omega)]
 
 def piPair (v : g.D × g.D) := (h.pi v.1,h.pi v.2)
 
@@ -259,6 +250,7 @@ theorem planeInjective (f : Plane → Plane) (onto : ∀ z, ∃ v, f v = z) :
 #print axioms quotientLabel
 #print axioms imageW
 #print axioms secondDifference
+#print axioms Arithmetic.pullI
 #print axioms Arithmetic.faAdd
 #print axioms Arithmetic.readInj
 #print axioms Arithmetic.readAdd

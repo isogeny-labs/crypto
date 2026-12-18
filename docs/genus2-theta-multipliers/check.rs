@@ -559,6 +559,60 @@ fn main() {
     control();
 }
 
+// Compare a point permutation with the sum of cyclic translates of the
+// first sheet. The three base points can have unrelated offsets.
+#[test]
+fn signed_sheets() {
+    type Row = [i64; 3];
+    type Div = [Row; 3];
+    fn rotate([a, b, c]: Div) -> Div {
+        [b, c, a]
+    }
+    fn sum(a: Div, b: Div) -> Div {
+        std::array::from_fn(|j| std::array::from_fn(|i| a[j][i] + b[j][i]))
+    }
+    fn total(x: Div) -> i64 {
+        x.into_iter().flatten().sum()
+    }
+    for d in [1usize, 2] {
+        for off in 0usize..27 {
+            let offsets = [off % 3, off / 3 % 3, off / 9];
+            let direct = |x: Div| {
+                let mut out = [[0; 3]; 3];
+                for (j, row) in x.into_iter().enumerate() {
+                    for (i, v) in row.into_iter().enumerate() {
+                        out[(offsets[i] + d * j) % 3][(i + 1) % 3] += v;
+                    }
+                }
+                out
+            };
+            let first = |a| direct([a, [0; 3], [0; 3]]);
+            let transport = |[a, b, c]: Div| {
+                let (b, c) = if d == 1 { (c, b) } else { (b, c) };
+                sum(first(a), sum(rotate(first(b)), rotate(rotate(first(c)))))
+            };
+            let mut images = BTreeSet::new();
+            for j in 0..9 {
+                let mut x = [[0; 3]; 3];
+                x[j / 3][j % 3] = 1;
+                let y = transport(x);
+                images.insert(y);
+                assert_eq!(y, direct(x));
+                assert_eq!(total(y), 1);
+                let (right, wrong) = (rotate(y), rotate(rotate(y)));
+                let target = transport(rotate(x));
+                assert_eq!(target, if d == 1 { right } else { wrong });
+                assert_ne!(target, if d == 1 { wrong } else { right });
+            }
+            assert_eq!(images.len(), 9);
+            let diag = [[-3, 1, 2]; 3];
+            let y = transport(diag);
+            assert_eq!(y, [[2, -3, 1]; 3]);
+            assert_eq!(total(y), 0);
+        }
+    }
+}
+
 // Character descent on three geometric sheets. Use F_11[i], i² = -1,
 // for the constants. The action raises values to the 11th power and
 // either preserves or reverses the sheet labels.
@@ -1063,6 +1117,33 @@ fn cyclic_descent() {
     for exponent in [7, 49] {
         let deck = |x| (0..exponent).fold(ONE, |y, _| mul(y, x));
         let table: Vec<_> = elems.iter().map(|&x| (x, deck(x))).collect();
+        // Same divisor implies the cross-product identity. For every
+        // nonzero moved argument the first identity admits six nonzero
+        // answers. Testing the translate by one leaves only the argument.
+        let plus_one = |[a, b, c]: El| [(a + 1) % 7, b, c];
+        let mut moved = 0;
+        for &(u, su) in &table {
+            let mut singles = 0;
+            let mut doubles = 0;
+            for &(v, sv) in &table {
+                if mul(su, v) != mul(u, sv) {
+                    continue;
+                }
+                singles += 1;
+                if mul(plus_one(su), plus_one(v)) == mul(plus_one(u), plus_one(sv)) {
+                    doubles += 1;
+                    assert!(u == v || su == u);
+                }
+            }
+            assert_eq!(singles, 6);
+            if su != u {
+                moved += 1;
+                assert_eq!(doubles, 1);
+            } else {
+                assert_eq!(doubles, 6);
+            }
+        }
+        assert_eq!(moved, 336);
         let mut success = 0;
         let mut fallback = 0;
         for &(f, sf) in &table {

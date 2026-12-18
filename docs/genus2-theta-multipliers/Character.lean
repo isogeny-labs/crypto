@@ -9,23 +9,9 @@ open ThetaCover.Diagram (Three mapZero mapNeg)
 
 variable {g : Diagram} {d : Fin 3}
 
-/-- Geometric Frobenius on points is induced by the arithmetic action
-    on coefficients. We need that action on functions with diagonal divisor. -/
-structure BaseAction (h : Divisors g) (ar : Arithmetic d g) where
-  represent : ∀ x, ∃ a, h.deg a = 0 ∧ h.down a = x
-  add : ∀ a b, h.deg a = 0 → h.deg b = 0 → h.down (a+b) = h.down a + h.down b
-  principal : ∀ {f a}, f ≠ 0 → h.c.σ f = f → h.div f = diag a → h.down a = 0
-  φ : h.K → h.K
-  nonzero : ∀ {f}, f ≠ 0 → φ f ≠ 0
-  mul : ∀ f t, φ (f*t) = φ f * φ t
-  constants : ∀ {c}, c ≠ 0 → h.div c = diag 0 → φ c = c ^ p.toNat
-  diagonal : ∀ {f a}, f ≠ 0 → h.div f = diag a →
-    ∃ b, h.deg b = 0 ∧ h.div (φ f) = diag b ∧ h.down b = ar.FA (h.down a)
-  split : d = 1 → ∀ u, h.c.σ (φ u) = φ (h.c.σ u)
-  exchange : d = 2 → ∀ u, h.c.σ (φ u) = φ (h.c.σ (h.c.σ u))
-
 namespace BaseAction
-variable {h : Divisors g} {ar : Arithmetic d g} (r : BaseAction h ar)
+variable {h : Divisors g} {F : g.Z → g.Z} {FA : g.A → g.A}
+  (r : BaseAction h d F FA)
 
 private theorem prod {K : Type} [Field K] {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) :
     a*b ≠ 0 := fun e => hb ((Field.of_mul_eq_zero e).resolve_left ha)
@@ -69,7 +55,7 @@ theorem functionOfKernel {a : h.L} (deg : h.deg a = 0) (zero : g.i (h.down a) = 
     ∃ u : h.K, u ≠ 0 ∧ h.div u = diag a := by
   have one : (1 : h.K) ≠ 0 := Ne.symm Field.zero_ne_one
   have eq : h.up (diag a) = h.up (h.div 1) := by rw [← h.pull _ deg,zero,h.trivial one]
-  have de : degree h.deg (diag a) = 0 := by simp [degree,diag,deg]
+  have de : Sheets.degree h.deg (diag a) = 0 := by simp [Sheets.degree,diag,deg]
   obtain ⟨u,hu,e⟩ := (h.equal _ _ de (h.principal one)).mp eq
   rw [h.emptyOne] at e
   exact ⟨u,hu,by simpa only [sum,diag,AddCommMonoid.zero_add] using e.symm⟩
@@ -78,7 +64,7 @@ include r in
 /-- A pullback-trivial class has Frobenius sign −d. Fixed products
     descend to principal divisors on the base. -/
 theorem sign {x : g.A} (zero : g.i x = 0) :
-    (d = 1 → ar.FA x = -x) ∧ (d = 2 → ar.FA x = x) := by
+    (d = 1 → FA x = -x) ∧ (d = 2 → FA x = x) := by
   obtain ⟨a,da,rfl⟩ := r.represent x
   obtain ⟨u,hu,du⟩ := functionOfKernel da zero
   obtain ⟨c,hc,dc,cube,eq⟩ := ratio hu du
@@ -153,12 +139,12 @@ theorem signedDelta (v : V3)
   revert d i j l k
   decide +kernel
 
-theorem projection {h : Divisors g} (r : BaseAction h ar) (hd : d ≠ 0)
+theorem projection (hd : d ≠ 0)
     (v : V3) (z : Plane) (e : g.theta (ar.read v,ar.ell z,-ar.ell z) = 0) :
     ∃ w, ar.ord w = ar.read v := by
   have diff := ar.squareKernel hd _ z e
   rw [← ar.readDelta] at diff
-  have sign := r.sign diff
+  have sign := ar.base.sign diff
   have zero : v.2.1 = 0 := by
     refine signedDelta v ?_ ?_ hd
     · intro one

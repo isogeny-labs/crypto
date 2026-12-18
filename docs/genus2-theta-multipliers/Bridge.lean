@@ -129,15 +129,14 @@ private theorem codeInjective : Function.Injective codeW := by
 structure DeckData (d : Fin 3) (K : Triple → Plane → Prop) where
   geom : ThetaCover.Diagram
   ar : Arithmetic d geom
-  divisors : ThetaCover.Divisors geom
   ellAll : ∀ b : geom.D, ThetaCover.Diagram.Three b → ∃ z, ar.ell z = b
-  base : BaseAction divisors ar
   bound : ∃ label : {x : geom.A // ThetaCover.Diagram.Three x} → Fin 81,
     Function.Injective label
   coords : ∀ w z, K w z ↔ geom.theta (ar.ord w,ar.ell z,-ar.ell z) = 0
 
 namespace DeckData
 variable (h : DeckData d K)
+abbrev divisors := h.ar.divisors
 abbrev ord := h.ar.ord
 abbrev ell := h.ar.ell
 
@@ -153,7 +152,7 @@ theorem kernelU (hd : d ≠ 0) (x : h.geom.Product) (e : h.geom.theta x = 0) :
   obtain ⟨v,rfl⟩ := h.ar.allThree h.bound a ha
   obtain ⟨z,rfl⟩ := h.ellAll b hb
   rw [hc] at e
-  exact h.ar.projection h.base hd v z e
+  exact h.ar.projection hd v z e
 
 include h
 
