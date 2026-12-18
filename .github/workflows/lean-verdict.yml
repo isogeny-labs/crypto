@@ -36,7 +36,7 @@ concurrency:
 
 jobs:
   lean-verdict:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     # Sized for ~18-20 claims: the verdict loop runs ~2-3.5 min per claim
     # (a kernel gate per claim), plus a one-time toolchain/build per fresh
     # checkout. An 18-claim chunk measured 31-37 min on a quiet runner and

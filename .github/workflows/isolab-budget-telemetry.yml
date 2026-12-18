@@ -9,7 +9,7 @@ concurrency:
 jobs:
   telemetry:
     if: github.repository == 'isogeny-labs/crypto' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read

@@ -30,7 +30,7 @@ jobs:
     # are anticipated by this workflow (see the sparse-checkout note below).
     # The sign job stays on wrx90: it re-verifies Lean claims and needs the
     # keyring environment there. Reverts cleanly if the owner prefers.
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 15
     permissions:
       contents: read
@@ -131,7 +131,7 @@ jobs:
 
   sign:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
-    runs-on: wrx90
+    runs-on: ${{ (github.event.repository.private || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     # Signing a Lean theorem claim re-verifies it: proof-gate.sh runs
     # `lake exe cache get` + `lake build` for the claim's project, which is
     # minutes per claim. Keep headroom over the Python-only gate's 15.

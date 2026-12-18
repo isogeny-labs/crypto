@@ -16,7 +16,7 @@ concurrency:
 jobs:
   shared-binaries:
     if: github.repository == 'aburan28/crypto' && github.ref == 'refs/heads/codex/n83-fresh-cold-binary-retest-20261021'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +51,7 @@ jobs:
       fail-fast: false
       matrix:
         stratum: [0, 1]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4

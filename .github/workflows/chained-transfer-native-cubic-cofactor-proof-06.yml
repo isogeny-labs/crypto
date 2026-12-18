@@ -13,7 +13,7 @@ permissions:
 jobs:
   original-dual-proof-gates:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 15
     env:
       SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -123,7 +123,7 @@ jobs:
           if-no-files-found: error
   native-cofactor-development:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 15
     env:
       SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}

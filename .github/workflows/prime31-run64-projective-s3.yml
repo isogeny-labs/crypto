@@ -16,7 +16,7 @@ on:
 
 jobs:
   original-rust-s3-component:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4

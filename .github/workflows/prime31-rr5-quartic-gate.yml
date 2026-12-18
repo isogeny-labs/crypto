@@ -15,7 +15,7 @@ on:
 
 jobs:
   rr5-component-qualification:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 15
     env:
       CARGO_BUILD_JOBS: "2"
@@ -66,7 +66,7 @@ jobs:
           path: rr5-receipts/
 
   rr5-development:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 25
     env:
       CARGO_BUILD_JOBS: "2"

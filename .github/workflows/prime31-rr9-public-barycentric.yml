@@ -23,7 +23,7 @@ permissions:
 jobs:
   public-b8-barycentric:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - name: Checkout exact proposed Rust example files

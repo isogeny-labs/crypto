@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   prime31-masked:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 35
     steps:
       - name: Checkout candidate and protocol only

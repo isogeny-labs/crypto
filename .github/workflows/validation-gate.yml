@@ -64,7 +64,7 @@ jobs:
   gate:
     # Keep the merge gate available while the optional EKS pools are offline.
     # This is ordinary CPU validation; experiment runner selection is separate.
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 25
     steps:
       # The full-history checkout no longer fits a hosted runner: from

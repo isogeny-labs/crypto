@@ -50,7 +50,7 @@ env:
 jobs:
   scope:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: wrx90
+    runs-on: ${{ (github.event.repository.private || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -115,7 +115,7 @@ jobs:
     needs: scope
     name: rustfmt (changed files)
     if: always() && !cancelled() && !github.event.pull_request.draft && github.event_name == 'pull_request' && (needs.scope.result != 'success' || needs.scope.outputs.rust_fmt != 'false')
-    runs-on: wrx90
+    runs-on: ${{ (github.event.repository.private || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - name: Require successful scope classification
@@ -206,7 +206,7 @@ jobs:
     if: always() && !cancelled() && !github.event.pull_request.draft
     needs: scope
     name: clippy (${{ matrix.crate }})
-    runs-on: wrx90
+    runs-on: ${{ (github.event.repository.private || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
