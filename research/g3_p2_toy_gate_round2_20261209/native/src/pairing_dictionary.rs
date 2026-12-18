@@ -36,7 +36,18 @@
 //!    isogeny `Prym(T~ / T) -> Prym(nu T~ / nu T)` of Lemma 1 (kernel `⟨alpha⟩`).
 //!    Completing this bridge requires the explicit `nu T~` (genus 5) model and
 //!    the normalization maps, which the current construction does not build; the
-//!    status of each step is recorded in the diagnostics below.
+//!    status of each step is recorded in the diagnostics below. 2026-12-18
+//!    update (`routeb_eval.rs`): the bridge `iota` stays OPEN as a geometric
+//!    map, and compatibility of the candidate-7 pairing with K is certified
+//!    instead by the independent constructive projective-equivalence sweep
+//!    (candidate 7 UNIQUE among {5, 7, 9, 11, 12, 13}; counts [41, 2267,
+//!    103469], #J = 90523; session log 2026-12-18). The DL §5 difference
+//!    route does NOT construct K for any pairing: the corrected 105-pairing
+//!    quotient-subgroup sweep returns 0/105 (negative control,
+//!    `routeb_eval::section5_difference_sweep`; DL §5 Prop 4 locates the
+//!    difference-lagrangian on the DUAL side, `ker phi* ⊂ Jac(H)[2]`, not on
+//!    the trigonal side where K lives). The convention recorded in
+//!    `routeb_eval.rs` is `iota(L0(pi*)) = K/⟨alpha⟩`.
 //!
 //! ALPHA CONVENTION (fixed here). The committed construction (routeb_canonical.rs
 //! `context`) picks the g^1_4's four Weierstrass points by SLOTS {0,1,2,4} via

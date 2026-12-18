@@ -203,8 +203,20 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
       pairing roots were checked on a split fibre, and its discriminant
       agrees with `Disc_x(Q_k)` up to a nonzero scalar. This is the expected
       genus-2 normalization gate for `T` by Riemann–Hurwitz. `T~` and the
-      bigonal output are constructed below; `C' ~ X` and evaluation remain
-      open. Evidence:
+      bigonal output are constructed below. **Status update 2026-12-18**:
+      `C' ~ X` is CLOSED for the compatible pairing — candidate 7
+      (`[[0,3],[1,4],[2,5]]`) MATCHED the constructive bitangent-equivalence
+      sweep against the theta-built `fbar` (all five stages green, unique
+      among the six F_{47^7}-rational candidates {5,7,9,11,12,13}; see
+      `routeb_eval.rs` provenance and the 2026-12-18 session log);
+      the DL kernel data is assembled natively (`routeb_eval.rs`: the
+      candidate-7 pairing is pinned with its 2-dimensional Lagrangian
+      `L0 = {0, 4, 9, 13}` of `Jac(nu T)[2]`; the frozen kernel `K` passes
+      all Lagrangian axioms; `routeb_z::dictionary_filter` passes with
+      K-derived images; the DL §5 difference route is a recorded negative
+      control, 0/105; the bridge `iota` stays geometrically open and
+      compatibility is certified by the constructive sweep); evaluation
+      itself is the remaining open increment (4b.2+). Evidence:
       `evidence/routeb_generic_fx_p47.log`,
       `evidence/routeb_trigonal_t_p47.log`; producer execution claim
       `PCC-20261211-532eaf` [pcc:unverified]. Full crate suite after these
