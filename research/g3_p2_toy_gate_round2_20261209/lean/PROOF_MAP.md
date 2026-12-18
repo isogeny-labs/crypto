@@ -161,4 +161,52 @@ Not formalized (native checks / open, [pcc:unverified]):
   component over the field ring, with genuine-pole components skipped under
   site labels. The π* verdict awaits the sweep re-run (native exact checks;
   no Lean statement for the factorisation itself).
+## Xside — X-side Frobenius dictionary over F_2 (lean/Xside.lean)
+
+Namespace `G3P2Round2.Xside`. Source of the instance: `routeb_xside.rs`
+(X-side dictionary, commit `97db1f805c`); G extracted 2026-12-18T16:57Z and
+pinned entrywise by the native test
+`routeb_xside::tests::frobenius_linear_entries_pinned` (PASS 2026-12-18).
+
+lean-instance-gate: the skill is not installed in this runtime (as above);
+the policy here is explicit PORT of named Mathlib theorems — no new
+arithmetic laws invented. Inheritance table:
+
+| Lean declaration | Mathlib theorem instantiated (PORT) |
+| --- | --- |
+| `phi7_mul_X_plus_one` | none (polynomial identity over `ZMod 2`; `simp only [Phi7]` + `ring` + `C_0`) |
+| `phi7_eval_one` | none (`norm_num; decide`, kernel-checked) |
+| `charpoly_phi7_imp_pow_seven` | `Matrix.aeval_self_charpoly`, `Polynomial.aeval_mul`, `Polynomial.aeval_add`, `Polynomial.aeval_X_pow`, `Polynomial.aeval_one`, `eq_sub_of_add_eq` |
+| `det_one_sub_G_eq_one` | `Matrix.eval_charpoly`, `Matrix.scalar_apply`, `Matrix.diagonal_one` |
+| `charpoly_phi7_imp_ker_trivial` | `Matrix.sub_mulVec`, `Matrix.one_mulVec`, `Matrix.mulVec_mulVec`, `Matrix.mulVec_zero`, `Matrix.adjugate_mul`, `one_smul`, `sub_eq_zero` |
+| `G_pinned_pow_seven`, `G_pinned_ne_one`, `G_pinned_ker_trivial` | kernel-checked `decide` only (matrix power, matrix disequality, 64-vector kernel exhaustiveness) |
+| `orderOf_G_pinned` | `orderOf_dvd_of_pow_eq_one`, `Nat.dvd_prime`, `orderOf_eq_one_iff`, `Nat.Prime 7` by `decide` |
+| `newton_p1/p2/p3`, `newton_e2/e3`, `L_coeff_a4/a5/a6`, `L_eval_one` | `norm_num` only (integer identities mirroring `lpoly_from_counts`, routeb_xside.rs:184-203) |
+| `conditional_frobenius_pow_seven` | instantiation of `charpoly_phi7_imp_pow_seven` |
+
+| Mathematical statement | Lean declaration | Exact scope / verification |
+| --- | --- | --- |
+| `(X+1) * Phi_7 = X^7 + 1` over `Polynomial (ZMod 2)` (Phi_7 = X^6+...+X+1). | `G3P2Round2.Xside.phi7_mul_X_plus_one` | Concrete identity over `ZMod 2`; PASS: `lake build Xside`; standard axioms only [pcc:unverified]. |
+| `Phi_7.eval (1 : ZMod 2) = 1`. | `G3P2Round2.Xside.phi7_eval_one` | `norm_num; decide`; PASS: `lake build Xside` [pcc:unverified]. |
+| Any `G in M_6(ZMod 2)` with `G.charpoly = Phi_7` satisfies `G^7 = 1`. | `G3P2Round2.Xside.charpoly_phi7_imp_pow_seven` | Generic over `G` with the charpoly hypothesis EXPOSED; Cayley-Hamilton (`Matrix.aeval_self_charpoly`) + the polynomial identity; PASS: repository proof gate [pcc:unverified]. |
+| Any `G` with `G.charpoly = Phi_7` has `det(1 - G) = 1`. | `G3P2Round2.Xside.det_one_sub_G_eq_one` | Via `Matrix.eval_charpoly` at `t = 1` and `scalar_apply`/`diagonal_one`; PASS: repository proof gate [pcc:unverified]. |
+| Any `G` with `G.charpoly = Phi_7` has trivial kernel: `(G - 1) *v v = 0 -> v = 0`. | `G3P2Round2.Xside.charpoly_phi7_imp_ker_trivial` | Adjugate route: `Matrix.adjugate_mul` + `det_one_sub_G_eq_one` + `mulVec` lemmas; PASS: repository proof gate [pcc:unverified]. |
+| The pinned G (`G_pinned`, routeb_xside label action) has `G^7 = 1`, `G != 1`, trivial kernel, and `orderOf G = 7`. | `G3P2Round2.Xside.G_pinned_pow_seven`, `G_pinned_ne_one`, `G_pinned_ker_trivial`, `orderOf_G_pinned` | Kernel-checked `decide` for the first three (matrix power, disequality, 64-vector exhaustiveness); order via `orderOf_dvd_of_pow_eq_one` + `Nat.dvd_prime` + `orderOf_eq_one_iff`; native cross-check: `frobenius_linear_entries_pinned` PASS [pcc:unverified]. |
+| Newton/Weil arithmetic for `L(T)` from frozen counts `[41, 2267, 103469]`: `p_1 = 7`, `p_2 = -57`, `p_3 = 355`, `e_2 = 53`, `e_3 = 375` (exact divisions), `a_4 = 2491`, `a_5 = -15463`, `a_6 = 103823`, `L(1) = 90523`. | `G3P2Round2.Xside.newton_p1`, `newton_p2`, `newton_p3`, `newton_e2`, `newton_e3`, `L_coeff_a4`, `L_coeff_a5`, `L_coeff_a6`, `L_eval_one` | `norm_num` integer identities mirroring `lpoly_from_counts` exactly (routeb_xside.rs:184-203); divisions exact and positive, so `Int.ediv` floors = Rust truncation [pcc:unverified]. |
+| Conditional instance: if the native bridge `charpoly G = L mod 2 = Phi_7 mod 2` holds, then `G^7 = 1`. | `G3P2Round2.Xside.conditional_frobenius_pow_seven` | Hypothesis `h : G.charpoly = Phi7` EXPOSED explicitly per AGENTS.md; native side verifies the bridge via `charpoly_matches_frozen_counts_p2` (routeb_xside.rs) [pcc:unverified]. |
+
+Receipt: `lake build Xside` PASS under toolchain
+`leanprover/lean4:v4.35.0` with Mathlib `cfc55fc58714a59dc06e6e79edc6d1d95140d3c2`;
+`tools/lean/proof-gate.sh research/g3_p2_toy_gate_round2_20261209/lean`
+PASS, 0 trusted [pcc:unverified].
+
+Not formalized (native checks / open, [pcc:unverified]):
+- the bridge `charpoly G_pinned = Phi_7 mod 2` itself (native exact check
+  `charpoly_matches_frozen_counts_p2`; `decide` hits maxRecDepth on `det`/
+  `charpoly`, so the symbolic `eval_charpoly` route carries the Lean side);
+- the geometric interface: G is the linear part of the theta label action on
+  `J(X)[2] = (Z/2)^6` (base-point cancellation); the full theta-characteristic
+  shift action and the T1–T6 gate remain native;
+- the DL §5 correspondence `Z` assembly and the evaluation map Ψ (native,
+  routeb.rs / routeb_z.rs).
 No `sorry`, custom axiom, `native_decide`, or kernel bypass is used.

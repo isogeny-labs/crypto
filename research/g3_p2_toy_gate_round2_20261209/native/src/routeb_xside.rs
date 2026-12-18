@@ -368,4 +368,22 @@ mod tests {
             assert_eq!(arf(&gc), arf(c), "parity preserved under the label action");
         }
     }
+
+    /// (E) Entrywise pin of the concrete G for the Lean target Xside.lean:
+    /// the native-side cross-check of the Lean pin (G[i][k] = cols[k][i]
+    /// from frobenius_label_action; extracted 2026-12-18T16:57Z).
+    #[test]
+    fn frobenius_linear_entries_pinned() {
+        let (_t, _sq, act) = context();
+        let g = frobenius_linear(&act);
+        let pinned: [[u8; 6]; 6] = [
+            [0, 1, 1, 0, 0, 0],
+            [0, 0, 1, 0, 0, 0],
+            [1, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 1, 0],
+            [0, 0, 0, 0, 1, 1],
+            [0, 0, 0, 1, 0, 0],
+        ];
+        assert_eq!(g, pinned, "G entries pinned for Xside.lean");
+    }
 }
