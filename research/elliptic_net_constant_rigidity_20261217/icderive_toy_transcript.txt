@@ -1,0 +1,6 @@
+== F_13, y^2=x^3+x+1, P=(4,2): p=13, r=9; Prop. 3.2 support check on 0..26: OK
+  m=2 c=[3, 2]: queries 150, candidates/query 4.2, spheres with a relation 69 (77 relation points), isolation failures 0, false positives 0, distinct relations certified 9, queries per certified relation 16.67, rho-like baseline (1 op per candidate) 625
+  m=3 c=[5, 2, 8]: queries 1000, candidates/query 11.6, spheres with a relation 739 (1289 relation points), isolation failures 41, false positives 0, distinct relations certified 75, queries per certified relation 13.33, rho-like baseline (1 op per candidate) 11625
+== F_47, y^2=x^3+x+8, P=(0,14) (I2 fixture): p=47, r=49; Prop. 3.2 support check on 0..146: OK
+  m=2 c=[9, 37]: queries 392, candidates/query 4.6, spheres with a relation 55 (55 relation points), isolation failures 0, false positives 0, distinct relations certified 3, queries per certified relation 130.67, rho-like baseline (1 op per candidate) 1813
+  m=3 c=[5, 17, 8]: queries 4116, candidates/query 14.9, spheres with a relation 1157 (1257 relation points), isolation failures 0, false positives 0, distinct relations certified 37, queries per certified relation 111.24, rho-like baseline (1 op per candidate) 61397
