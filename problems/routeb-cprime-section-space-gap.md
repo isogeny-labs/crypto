@@ -1,4 +1,4 @@
-# Route B: DL §6 C′ — section-space resolution found (C′ = {Q=0}); genus 3 + 9 branch values confirmed; constructive equivalence: candidate 7 MATCH, π* named (uniqueness sweep running)
+# Route B: DL §6 C′ — section-space resolution found (C′ = {Q=0}); genus 3 + 9 branch values confirmed; constructive equivalence: π* = candidate 7, UNIQUE (sweep complete: 5/9/11/12/13 STOP, 7 MATCH)
 
 - **Status:** `investigating` — construction RESOLVED (C′ = {Q=0} via
   F(C′) = F(X̃)^ι = k(t)(Z), subagent 2026-12-16 21:30Z); branch
@@ -13,9 +13,11 @@
   0 missing); solver A/A self-test PASSES (recovers a verified non-identity
   automorphism pairing) ⇒ candidate 5's STOP (1,965,600 candidates, no H)
   is a REAL negative: G′(5) ≇ fbar over F_47^28. Five-candidate sweep
-  {7,9,11,12,13} launched 2026-12-17 17:56 PST. Remaining gap: the sweep
-  verdicts for 9/11/12/13 confirm uniqueness of pi* (a second MATCH would
-  need the H / induced-action discriminator). Candidate 7 MATCHed all five
+  {7,9,11,12,13} COMPLETE (2026-12-17 17:56-19:10 PST): 7 MATCH, 9/11/12/13
+  all STOP (each an exhaustive pairing-solve of 1,965,600 candidates, no H).
+  Remaining gap: CLOSED — pi* = candidate 7 is UNIQUE among
+  {5,7,9,11,12,13} (exactly one MATCH; no second MATCH, so no further
+  discriminator needed). Candidate 7 MATCHed all five
   stages: log /tmp/opencode/cprime_cand7.log, 770.75s — H verified on all 7
   W-covectors into |V| = 28, mu square-verified, Frobenius ratio mu^46,
   descent n = 28, counts [41,2267,103469] and #Jac = 90523 = frozen.
@@ -30,11 +32,12 @@
   reconstruction, gate runner on the frozen instance, validator/replay.
 - **Next action owner:** parent OpenCode session — bitangent solver rewrite
   + fbar control + self-test landed (commit `666a6b37aa`, pushed);
-  candidate-7 MATCH verdict logged (commit `2c315be97d`);
-  sweep of 9/11/12/13 running in background shell
-  sh_286dd75e20017f6Q4Z3OHy7gD1 (logs /tmp/opencode/cprime_cand<i>.log);
-  on sweep completion: record verdicts, confirm uniqueness of pi*, then
-  finalize (PR #7731 body PATCH, docs/ACTIVE.md, full suite, push).
+  candidate-7 MATCH verdict logged (commit `2c315be97d`); sweep of
+  9/11/12/13 COMPLETE (19:10 PST, logs /tmp/opencode/cprime_cand<i>.log):
+  9/11/12/13 all STOP (exhaustive pairing-solve, no H) ⇒ pi* = 7 UNIQUE.
+  Finalizing now: PR #7731 body PATCH (lint-prose first), docs/ACTIVE.md
+  line, full suite re-run with verdict recorded, commit + push. Then T4
+  Weil-pairing gate (PORT decision recorded in session log 19:12 entry).
 - **Last updated:** 2026-12-17
 
 ## Problem
@@ -162,20 +165,20 @@ canonical model of C′ first.
   the checkpoint) and the main path now imposes the multiplicity-correct
   conditions (vanish to full Z-multiplicity, modulus
   h = gcd(gcd(G, G_Z), G_t); `use_h = true`).
-- [ ] Constructive equivalence verdict (π* NAMED as candidate 7;
-   uniqueness sweep running): the bitangent-pairing solver decides G′ ≅
-   fbar over F_47^28 by extracting H with H^T w_j = σ_j·v_π(j) (7 stored
-   Aronhold covectors → 28 enumerated bitangents, gauge σ₃ = 1) and
-   verifying G′ = μ·fbar(H·) exactly.
+- [x] Constructive equivalence verdict (π* = candidate 7, UNIQUE): the
+   bitangent-pairing solver decides G′ ≅ fbar over F_47^28 by extracting H
+   with H^T w_j = σ_j·v_π(j) (7 stored Aronhold covectors → 28 enumerated
+   bitangents, gauge σ₃ = 1) and verifying G′ = μ·fbar(H·) exactly.
    Candidate 5 ELIMINATED (real negative, exhaustive verified search,
    1,965,600 candidates, 276.9s). **Candidate 7 MATCHed all five stages**
    (run 18:09 PST, `/tmp/opencode/cprime_cand7.log`, 770.75s: H verified on
    all 7 W-covectors into |V| = 28, μ extracted + square-verified; stage 3
    frob_proportional ratio = μ^46; stage 4 descent SUCCEEDED at n = 28;
    stage 5 counts [41,2267,103469] and #Jac = 90523 = frozen) ⇒ C′(7) ~ X
-   by Torelli, π* = [[0,3],[1,4],[2,5]] named pending uniqueness. The
-   sweep's remaining four candidates (9/11/12/13) were still running; if
-   all STOP, π* = 7 is unique. The counter machinery itself is VALIDATED
+    by Torelli, π* = [[0,3],[1,4],[2,5]]. The sweep's other five candidates
+    (5/9/11/12/13) all STOPped (exhaustive pairing-solve, 1,965,600
+    candidates each, no H; solves 276.9-336.1s) ⇒ π* = 7 is UNIQUE among
+    {5,7,9,11,12,13}. The counter machinery itself is VALIDATED
    (verify-p47 PASS: count_quartic_fibre on x_terms() reproduces the frozen
    counts, #J(F_47)=90523 prime); the blocker was naming the pairing, now
    resolved. The superseded discriminators (stages 2-4 of the h-ansatz
@@ -211,17 +214,18 @@ canonical model of C′ first.
 - **Execution limits and stop condition:** sequential `exp compute` runs,
   ~14 min each (~70 min total); if a candidate stops before the count,
   record the exact stage and obstruction (do not invent a campaign).
-- **Outcomes and next actions:** candidate 7's MATCH landed 18:09 PST
-  (π* named: [[0,3],[1,4],[2,5]], C′ ~ X by Torelli — see the checklist
-  above); the remaining four verdicts decide uniqueness. After that:
-  correspondence
-  Z, 4b.2 eval Ψ=Φ, 4b.4 divisor reconstruction, gate runner,
-  validator/replay; all five STOP → all six candidates eliminated by
-  exhaustive verified search over F_47^28, the obstruction is named here,
-  and the next route is Route A (theta-function heavy alternative) or a
-  larger tower, recorded as the open obligation.
-- **Recheck trigger:** the five sweep logs, or an owner decision to pivot
-  to Route A / the L=K bridge now.
+ - **Outcomes and next actions:** candidate 7's MATCH landed 18:09 PST
+   (π* named: [[0,3],[1,4],[2,5]], C′ ~ X by Torelli — see the checklist
+   above); the sweep completed 19:10 PST with 9/11/12/13 all STOP ⇒ π* = 7
+   is UNIQUE. Next: finalize (PR #7731 body PATCH, docs/ACTIVE.md, full
+   suite, push), then correspondence
+   Z, 4b.2 eval Ψ=Φ, 4b.4 divisor reconstruction, gate runner,
+   validator/replay; the five STOPs also eliminate those candidates by
+   exhaustive verified search over F_47^28 (recorded here as the open
+   obligation for each), and the larger tower / Route A remain the fallback
+   if the C′ count were ever to fail (it does not — candidate 7 passes).
+ - **Recheck trigger:** closed for the sweep (all six verdicts in). Reopen
+   only if an owner decision pivots to Route A / the L=K bridge.
 
 ## Resolution and history
 
@@ -526,3 +530,21 @@ Suite green post-D1: 101 passed / 0 failed / 62 ignored. pi* NOT named.
   17:56 PST (background shell sh_286dd75e20017f6Q4Z3OHy7gD1, logs
   /tmp/opencode/cprime_cand<i>.log). pi* NOT named; verdict owed from the
   sweep.
+
+- 2026-12-17 (SWEEP COMPLETE; π* = candidate 7 UNIQUE): the five-candidate
+  constructive-equivalence sweep finished 19:10 PST (driver PID 725660, all
+  exit 0). Verdicts of record, read from the logs: candidate 7 MATCH (all
+  five stages, 770.75s); candidates 9/11/12/13 all STOP (stages 1-2 green,
+  pairing solve exhausted 1,965,600 candidates with no H — solves 336.1s /
+  — / 301.5s / 294.5s, logs /tmp/opencode/cprime_cand{9,11,12,13}.log).
+  Combined with candidate 5's earlier STOP, exactly one of the six
+  candidates {5,7,9,11,12,13} MATCHes ⇒ π* = candidate 7 ([[0,3],[1,4],
+  [2,5]]) is UNIQUE; no second MATCH, so no further discriminator is
+  needed. The obstruction for the five STOPs is named: G′(π) is not
+  projectively equivalent to fbar over F_47^28 under an exhaustive verified
+  search. Downstream now unblocked: correspondence Z, 4b.2 eval Ψ=Φ, 4b.4
+  divisor reconstruction, gate runner, validator/replay. T4 Weil-pairing
+  gate proceeds in parallel on the J(C)-side machinery (pi*-independent);
+  port-vs-reinvent decision = PORT (hec_weil13 pairing recipe + g6 Cantor
+  arithmetic re-based onto ff.rs El4), recorded in the 19:12 session-log
+  entry.
