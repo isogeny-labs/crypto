@@ -29,7 +29,7 @@ jobs:
             artifact_id: 12123245985
           - stratum: 3
             artifact_id: 12122004580
-    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - name: Check out frozen replay protocol

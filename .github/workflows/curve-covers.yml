@@ -651,7 +651,7 @@ jobs:
 
   transfer-lemma:
     name: Cover transfer Lean lemma
-    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
       run:

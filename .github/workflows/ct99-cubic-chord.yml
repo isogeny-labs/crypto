@@ -13,7 +13,7 @@ on:
 jobs:
   exact-chord:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
