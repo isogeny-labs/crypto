@@ -289,7 +289,6 @@ structure Surface (l : DeckData d K) where
   pair : Conjugates l.ar.FA
   elliptic : ∀ x, l.ar.pi (l.ar.pi x) = -(p • x)
   thirds : ∀ x : l.geom.A, ∃ y, y+y+y = x
-  bound : ∃ label : {x : l.geom.A // Three x} → Fin 81, Function.Injective label
 
 namespace Surface
 variable (s : Surface l)
@@ -299,7 +298,7 @@ def factors : Factors l :=
     s.pair.realCommute,s.elliptic⟩
 
 def ordinary : OrdinaryData l :=
-  ⟨s.factors,s.pair.lam,s.pair.lamAdd,s.pair.order,s.pair.sevenths,s.thirds,l.ar.allThree s.bound⟩
+  ⟨s.factors,s.pair.lam,s.pair.lamAdd,s.pair.order,s.pair.sevenths,s.thirds,l.ar.allThree l.bound⟩
 
 end Surface
 

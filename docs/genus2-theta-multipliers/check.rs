@@ -559,6 +559,78 @@ fn main() {
     control();
 }
 
+// Character descent on three geometric sheets. Use F_11[i], i² = -1,
+// for the constants. The action raises values to the 11th power and
+// either preserves or reverses the sheet labels.
+#[test]
+fn pullback_characters() {
+    type C = [i64; 2];
+    fn mul([a, b]: C, [x, y]: C) -> C {
+        [
+            (a * x - b * y).rem_euclid(11),
+            (a * y + b * x).rem_euclid(11),
+        ]
+    }
+    fn pow(x: C, n: usize) -> C {
+        (0..n).fold([1, 0], |a, _| mul(a, x))
+    }
+    fn fixed([a, b, c]: [C; 3]) -> bool {
+        a == b && b == c
+    }
+    let units: Vec<C> = (1..121).map(|n| [n / 11, n % 11]).collect();
+    let roots: Vec<_> = units
+        .iter()
+        .copied()
+        .filter(|&c| pow(c, 3) == [1, 0])
+        .collect();
+    assert_eq!(roots.len(), 3);
+    for d in [1usize, 2] {
+        let mut bad = 0;
+        for &c in &roots {
+            for &x in &units {
+                let u = [x, mul(c, x), mul(pow(c, 2), x)];
+                let v = [0, 1, 2].map(|j| pow(u[(d * j) % 3], 11));
+                let product = |e| [0, 1, 2].map(|j| mul(pow(u[j], e), v[j]));
+                assert!(fixed(product(d)));
+                assert_eq!(fixed(product(3 - d)), c == [1, 0]);
+                bad += usize::from(!fixed(product(3 - d)));
+            }
+        }
+        assert_eq!(bad, 240);
+    }
+}
+
+// Build the image independently by evaluating F - d on every vector.
+// The opposite character should select a different 27-element plane.
+#[test]
+fn ordinary_projection() {
+    let red = |x: Vec4| x.map(|a| a.rem_euclid(3));
+    let points: Vec<_> = (0..81)
+        .map(|n| [n % 3, n / 3 % 3, n / 9 % 3, n / 27])
+        .collect();
+    for d in [-1, 1] {
+        let f = |[i, j, l, k]: Vec4| red([-d * i, -d * j + 2 * i, d * l, d * k + 2 * l]);
+        let image: BTreeSet<_> = points
+            .iter()
+            .map(|&x| red(add(f(x), times4(-d, x))))
+            .collect();
+        let selected = |sign| -> BTreeSet<_> {
+            points
+                .iter()
+                .copied()
+                .filter(|&x| {
+                    let y = red(add(f(f(x)), times4(-1, x)));
+                    f(y) == red(times4(sign, y))
+                })
+                .collect()
+        };
+        assert_eq!(image.len(), 27);
+        assert_eq!(image, selected(-d));
+        assert_eq!(selected(d).len(), 27);
+        assert_eq!(image.intersection(&selected(d)).count(), 9);
+    }
+}
+
 // On F_3[lambda]/lambda², pi = 1 + lambda. Compute the two
 // generalized eigenspaces directly from F³, independently of mix.
 #[test]
