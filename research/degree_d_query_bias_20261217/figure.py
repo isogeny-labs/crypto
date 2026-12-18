@@ -147,10 +147,14 @@ def main():
         for c, v in zip(cs, vals):
             o.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>'
                      % (B.px(c), B.py(v), col))
-        o.append('<text x="%.1f" y="%.1f" font-family="Helvetica,Arial" font-size="10.5" '
-                 'font-weight="bold" fill="%s">D=%d</text>'
-                 % (B.px(cs[-1]) + 7, B.py(vals[-1]) + 4 + (0 if D >= 4 else (6 if D == 1 else -5)),
-                    col, D))
+        # legend swatch in the empty top-left of the panel instead of an
+        # inline label: at 13 decades the solid series are only 8 px apart.
+        lx = B.px(1.35) + i * 62
+        ly = B.py(3.0e10)
+        o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" '
+                 'stroke-width="2.6"/>' % (lx, ly, lx + 20, ly, col))
+        o.append('<text x="%.1f" y="%.1f" font-family="Helvetica,Arial" font-size="11" '
+                 'fill="%s">D=%d</text>' % (lx + 25, ly + 4, col, D))
     o.append('<text x="%.1f" y="%.1f" font-family="Helvetica,Arial" font-size="11.5" '
              'fill="#8a8e94">dashed: Bezout ceiling   solid: measured (product of D lines)</text>'
              % (B.px(1.3), B.py(2.2e12)))
