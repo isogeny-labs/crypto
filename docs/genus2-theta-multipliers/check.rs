@@ -1,4 +1,7 @@
 //! Finite checks for the endpoint c=p+1. Pure integer arithmetic.
+#[cfg(test)]
+mod model;
+
 use std::collections::BTreeSet;
 
 // Multiplication in the basis 1, tau, pi, tau*pi.
