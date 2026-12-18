@@ -237,6 +237,126 @@ fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
     assert!(bad > ram && ram > 0 && sign > 0);
     (pts, lines)
 }
+// Independent restrictions of decomposable classes over the split-line quotient.
+// The permutation maps source affine indices to the conjugate target.
+// The origin is fixed and its coefficient is implicit in each row.
+fn pull_check(src: &BTreeSet<Row>, dst: &BTreeSet<Row>, perm: &[usize]) {
+    let n = perm.len();
+    let zero = vec![0; n];
+    let lattice = |lines: &BTreeSet<Row>| {
+        let mut m = vec![zero.clone(); n];
+        for v in lines {
+            insert(&mut m, v.clone());
+        }
+        m
+    };
+    let s = lattice(src);
+    let t = lattice(dst);
+    let pull = |row: &Row, mult| reduce(&s, perm.iter().map(|&j| row[j] * mult).collect());
+    let point = |i: usize| (0..n).map(|j| i128::from(i == j)).collect::<Row>();
+    let mut changed = 0;
+    let mut invisible = 0;
+    for (i, &j) in perm.iter().enumerate() {
+        let w = point(j);
+        let expected = reduce(&s, point(i).iter().map(|t| t * 7).collect());
+        assert_eq!(pull(&w, 7), expected);
+        let six = reduce(&t, w.iter().map(|x| x * 6).collect());
+        assert_eq!(pull(&w, 1) == expected, six == zero);
+        if pull(&w, 1) == expected {
+            invisible += 1;
+        } else {
+            changed += 1;
+        }
+    }
+    assert!(changed > 0 && invisible > 0);
+    // Translate the two points of each based divisor by every possible
+    // offset. Use the split-line lattice for the whole addition table.
+    let reps: Vec<Row> = (0..=n).map(|i| reduce(&s, point(i))).collect();
+    let index: std::collections::BTreeMap<_, _> = reps
+        .iter()
+        .cloned()
+        .enumerate()
+        .map(|(i, r)| (r, i))
+        .collect();
+    assert_eq!(index.len(), n + 1);
+    let mut wrong = 0;
+    for i in 0..=n {
+        for j in 0..=n {
+            let translate = |i: usize| {
+                let sum = reps[i].iter().zip(&reps[j]).map(|(a, b)| a + b).collect();
+                index[&reduce(&s, sum)]
+            };
+            let plus = translate(i);
+            let minus = translate(n);
+            let restrict = |u: usize, v: usize| {
+                reduce(
+                    &s,
+                    point(u).iter().zip(point(v)).map(|(x, y)| x - y).collect(),
+                )
+            };
+            assert_eq!(restrict(plus, minus), reps[i]);
+            if restrict(minus, plus) != reps[i] {
+                wrong += 1;
+            }
+        }
+    }
+    assert!(wrong > 0);
+
+    // Move [P]-[O] to [P+Q]-[Q] with both points off the origin.
+    // Thus both axes meet the new divisors properly. A constant factor
+    // contributes zero, even if the old representative contained the axis.
+    let move_away = |basis: &[Row], idx: usize| {
+        for q in 0..n {
+            let mut w = point(idx);
+            w[q] += 1;
+            let shifted = reduce(basis, w);
+            if shifted == zero {
+                continue;
+            }
+            let p = (0..n)
+                .find(|&u| reduce(basis, point(u)) == shifted)
+                .unwrap();
+            let mut row = vec![0; n + 1];
+            row[p] += 1;
+            row[q] -= 1;
+            return row;
+        }
+        panic!("no proper representative");
+    };
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let vertical = move_away(&s, i);
+        let horizontal = move_away(&t, perm[j]);
+        let coeff = |x: usize, y: usize| vertical[x] + horizontal[y];
+        let along_x: Row = (0..n).map(|x| coeff(x, n)).collect();
+        let along_y: Row = (0..n).map(|y| coeff(n, y)).collect();
+        assert_eq!(coeff(n, n), 0);
+        assert_eq!(along_x.iter().sum::<i128>(), 0);
+        assert_eq!(along_y.iter().sum::<i128>(), 0);
+        assert_eq!(reduce(&s, along_x.clone()), reps[i]);
+        assert_eq!(reduce(&t, along_y.clone()), reduce(&t, point(perm[j])));
+        // Exchange the restrictions, transporting indices between the curves.
+        assert_ne!(pull(&along_y, 1), reps[i]);
+        let mut wrong_axis = vec![0; n];
+        for (x, &y) in perm.iter().enumerate() {
+            wrong_axis[y] = along_x[x];
+        }
+        assert_ne!(reduce(&t, wrong_axis), reduce(&t, point(perm[j])));
+    }
+    for (i, line) in dst.iter().enumerate() {
+        let w = point(i % n);
+        let alt: Row = w.iter().zip(line).map(|(x, y)| x + y).collect();
+        assert_eq!(reduce(&t, w.clone()), reduce(&t, alt.clone()));
+        assert_eq!(pull(&w, 7), pull(&alt, 7));
+    }
+    println!(
+        "restrictions={} changed={} invisible={} representatives={}",
+        n,
+        changed,
+        invisible,
+        dst.len()
+    );
+}
 fn check(a: K) -> usize {
     let b = O - I - a;
     let (p, l) = model(a, b);
@@ -257,6 +377,12 @@ fn check(a: K) -> usize {
         })
         .collect();
     assert_eq!(image, r);
+    pull_check(&l, &r, &perm);
+    let mut rev = vec![0; perm.len()];
+    for (i, &j) in perm.iter().enumerate() {
+        rev[j] = i;
+    }
+    pull_check(&r, &l, &rev);
     assert_ne!(l, r);
     l.iter().filter(|row| row.contains(&3)).count()
 }

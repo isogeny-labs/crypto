@@ -604,6 +604,25 @@ fn over_extension<const S: i128>() {
             assert_ne!(pull(conjugate), scale(mixed, P + 1));
             assert_eq!(phi(dual(mixed)), scale(mixed, Q));
             assert_eq!(dual(phi(mixed)), scale(mixed, Q));
+
+            // Evaluate the two numerators using separate relative pullbacks.
+            // Both formulas must be independent of the chosen seventh.
+            let generator_num = |z| add(phi(z), scale(z, P + 9));
+            let adjoint_num = |z| add(pull(pull_other(z)), scale(z, P + 9));
+            let seven = scale(mixed, 7);
+            let g = generator_num(mixed);
+            let adj = adjoint_num(mixed);
+            assert_eq!(adj, add(scale(seven, 3), neg(g)));
+            assert_eq!(g, add(scale(seven, 3), neg(adj)));
+            assert_ne!(adj, add(scale(seven, 2), neg(g)));
+            assert_ne!(g, add(scale(seven, 2), neg(adj)));
+            for &delta in &kernel {
+                let z = add(mixed, delta);
+                assert_eq!(scale(z, 7), seven);
+                assert_eq!(generator_num(z), g);
+                assert_eq!(adjoint_num(z), adj);
+            }
+
             for n in [P, 1 - P] {
                 let degree = Q + n * n + n * (3 - 2 * P);
                 let shift = add(phi(mixed), scale(mixed, n));
