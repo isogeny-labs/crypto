@@ -21,8 +21,9 @@
 //! Frozen scan result (asserted by `t4_usable_pairs_matches_frozen_result`):
 //!
 //!   usable (ell, k) = {(3,8), (7,6), (13,4), (13,8), (17,4), (17,8), (23,8)};
-//!   T4 toy target (ell=13, k=4) primary, (17,4) fallback; all usable
-//!   k >= 4, so T4 needs F_{47^k} arithmetic beyond the ff.rs degree-3 cap.
+//!   T4 toy target (ell=13, k=4) primary, (17,4) fallback; both k = 4,
+//!   inside the ff.rs degree-4 cap (El4, ExtField::new(_, 4)). The k = 6 and
+//!   k = 8 pairs would still need a taller tower.
 //!
 //! Companion matrix convention: f(T) = T^6 + a5 T^5 + ... + a0 monic; the
 //! companion M has M[i][i+1] = 1 (i < 5) and last row [-a0, -a1, ..., -a5]
@@ -323,7 +324,7 @@ mod tests {
         }
 
         // Frozen result: T4 toy target (13, 4) primary, (17, 4) fallback;
-        // all usable k >= 4 => F_{47^k} arithmetic beyond the ff.rs deg-3 cap.
+        // both k = 4, inside the ff.rs degree-4 cap (El4, ExtField::new(_, 4)).
         assert_eq!(
             usable,
             vec![(3, 8), (7, 6), (13, 4), (13, 8), (17, 4), (17, 8), (23, 8)],

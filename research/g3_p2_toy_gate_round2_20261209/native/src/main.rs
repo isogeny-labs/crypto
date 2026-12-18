@@ -41,7 +41,7 @@ mod tower;
 mod zeta;
 
 use count::{count_hyperelliptic, count_quartic_fibre};
-use ff::{El3, Field, PrimeField, SmallExt};
+use ff::{El4, Field, PrimeField, SmallExt};
 use instance::{x_terms, C_F, EXPECTED_COUNTS, EXPECTED_J_ORDER, EXPECTED_L, P};
 use zeta::zeta_from_counts;
 
@@ -79,7 +79,7 @@ fn verify_p47_run(verbose: bool) -> bool {
     let mut x_counts = [0u64; 3];
     for k in 1..=3usize {
         let fld = SmallExt::new(&pf, k);
-        let f: Vec<El3> = C_F.iter().map(|&c| fld.from_u64(c)).collect();
+        let f: Vec<El4> = C_F.iter().map(|&c| fld.from_u64(c)).collect();
         c_counts[k - 1] = count_hyperelliptic(&fld, &f);
         x_counts[k - 1] = count_quartic_fibre(&fld, &x_terms());
         if verbose {
@@ -161,7 +161,7 @@ mod tests {
         // Separate pins so a future regression localises to one side.
         let pf = PrimeField::new(P);
         let fld = SmallExt::new(&pf, 1);
-        let f: Vec<El3> = C_F.iter().map(|&c| fld.from_u64(c)).collect();
+        let f: Vec<El4> = C_F.iter().map(|&c| fld.from_u64(c)).collect();
         assert_eq!(count_hyperelliptic(&fld, &f), EXPECTED_COUNTS[0]);
         assert_eq!(count_quartic_fibre(&fld, &x_terms()), EXPECTED_COUNTS[0]);
     }
