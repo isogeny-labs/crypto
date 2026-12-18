@@ -29,8 +29,8 @@ use crate::ff::{ExtField, Field, PrimeField};
 use crate::instance::{C_F, EXPECTED_L, P};
 use crate::torsion;
 use crate::poly::{
-    poly_add, poly_div_rem, poly_eval, poly_mod, poly_mul, poly_neg, poly_sub, poly_scale,
-    poly_xgcd, trim,
+    poly_add, poly_div_rem, poly_eval, poly_mod, poly_mul, poly_neg, poly_sub, poly_powmod_x,
+    poly_scale, poly_xgcd, trim,
 };
 
 /// Mumford degree bound for the genus-3 Jacobian: deg u <= GENUS, deg v < deg u.
@@ -505,6 +505,153 @@ fn construct<F: Field>(c: &MumfordCurve<F>, d: &MumfordDiv<F>) -> Option<WeilFn<
         b: v[5..].to_vec(),
     };
     valid_h(c, d, &h).then_some(h)
+}
+
+/// Newton (Hensel) lift of a square root of `f` modulo `u^ell`, generalizing the
+/// stage-3 `lift` (fixed mod u^3). Starts from the canonical rep's `v`
+/// (w^2 = f mod u^1) and doubles precision until 2^j >= ell, then reduces mod
+/// u^ell and verifies w^2 - f = 0 there.
+///
+/// Gates (stage4iii_design.md "Gates before construction"): canonical rep
+/// (`is_valid_divisor`) and gcd(f, u) = 1 via `poly_xgcd`. The second gate gives
+/// the no-ramification fact its explicit check: f irreducible septic with 7 not
+/// dividing 4 has no roots in F_{47^4}, so deg u <= 3 < 7 with f irreducible
+/// forces gcd(f, u) = 1 and v(alpha) != 0 at every root alpha of u -- every
+/// Newton step's inverse exists, NO case split (any p | gcd(v, u) would divide
+/// f through p | v^2 = f mod u).
+fn lift_ell<F: Field>(c: &MumfordCurve<F>, d: &MumfordDiv<F>, ell: usize) -> Option<Vec<F::El>> {
+    let f = &c.field;
+    if ell < 1 || !c.is_valid_divisor(d) {
+        return None;
+    }
+    let (g, _, _) = poly_xgcd(f, &c.f, &d.u);
+    if g != vec![f.one()] {
+        return None;
+    }
+    let half = f.inv(&f.from_u64(2));
+    let mut w = poly_mod(f, &d.v, &d.u); // w^2 = f mod u^1; w = v mod u throughout
+    let mut prec = 1usize;
+    while prec < ell {
+        let mp = poly_pow(f, &d.u, 2 * prec);
+        let wi = poly_inverse_mod(f, &w, &mp)?;
+        w = poly_mod(
+            f,
+            &poly_scale(
+                f,
+                &poly_add(f, &w, &poly_mul(f, &c.f, &wi)),
+                &half,
+            ),
+            &mp,
+        );
+        prec *= 2;
+    }
+    let m = poly_pow(f, &d.u, ell);
+    let w = poly_mod(f, &w, &m);
+    let chk = poly_mod(f, &poly_sub(f, &poly_mul(f, &w, &w), &c.f), &m);
+    if !poly_is_zero(f, &chk) {
+        return None;
+    }
+    Some(w)
+}
+
+/// Stage-4 general-ell g-construction (stage4iii_design.md): for a nonzero
+/// reduced divisor `d` of degree `du = deg u >= 1` and `ell >= 2`, builds
+/// g = A(x) + B(x)*y with LITERAL y (never W_ell), div(g) = ell*D_x - m*inf with
+/// m = ell*du. If `normalize` is true (stage4iv_design.md B6, option (a)), the
+/// result is divided through by the leading Laurent coefficient u_g(0) at
+/// infinity so u_g(0) = 1 (parity rule: u_g(0) = a_{m/2} for m even,
+/// b_{(m-7)/2} for m odd; the 2i-even vs 2i+7-odd split leaves no cancellation
+/// case) -- the condition under which plain-norm evaluation is COMPLETE
+/// (session-log 09:09:43Z supplement). `normalize = false` is the battery B6
+/// negative control (plain Norm must fail e^ell = 1). Returns None on any gate
+/// failure. The exact divisor is automatic: the kernel condition gives
+/// zeros >= ell*D_x, the basis gives pole <= m*inf, and the degree-0 count
+/// forces both to equalities (m*inf is the single ramified point).
+fn construct_g_ell<F: Field>(
+    c: &MumfordCurve<F>,
+    d: &MumfordDiv<F>,
+    ell: usize,
+    normalize: bool,
+) -> Option<WeilFn<F>> {
+    let f = &c.field;
+    if c.is_zero(d) {
+        return Some(WeilFn {
+            a: vec![f.one()],
+            b: vec![f.zero()],
+        });
+    }
+    if ell < 2 || !c.is_valid_divisor(d) {
+        return None;
+    }
+    let du = deg_isize(f, &d.u);
+    if du < 1 {
+        return None;
+    }
+    let m = ell * du as usize;
+    // dim L(m*inf) = m - 2 needs m >= 7 (design gate 3); the odd-m parity rule
+    // also needs the y-column family nonempty. T4 targets give m >= 13.
+    if m < 7 {
+        return None;
+    }
+    // gcd(f, u) = 1 (design gate 2; explicit rejection).
+    let (g, _, _) = poly_xgcd(f, &c.f, &d.u);
+    if g != vec![f.one()] {
+        return None;
+    }
+    // W_ell: Newton lift of sqrt(f) mod u^ell (reduced mod u^ell by lift_ell).
+    let w = lift_ell(c, d, ell)?;
+    let u_ell = poly_pow(f, &d.u, ell);
+    // Basis of L(m*inf): {x^i : 2i <= m} u {y*x^i : 2i+7 <= m} (m-2 elements;
+    // v_inf(x) = -2, v_inf(y) = -7). Columns are residues mod u^ell of each
+    // basis element's contribution to A(x) + B(x)*W_ell(x).
+    let nx = m / 2 + 1;
+    let ny = (m - 7) / 2 + 1; // m >= 7 guard above => ny >= 1
+    let mut cols: Vec<Vec<F::El>> = Vec::with_capacity(nx + ny);
+    for i in 0..nx {
+        cols.push(poly_powmod_x(f, i as u64, &u_ell));
+    }
+    for i in 0..ny {
+        let t = poly_mul(f, &poly_powmod_x(f, i as u64, &u_ell), &w);
+        cols.push(poly_mod(f, &t, &u_ell));
+    }
+    // m coefficient equations: A(x) + B(x)*W_ell(x) = 0 mod u^ell.
+    let matrix: Vec<Vec<F::El>> = (0..m)
+        .map(|i| cols.iter().map(|p| coeff_at(f, p, i)).collect())
+        .collect();
+    // nullvector: nullity == 1 gate (pivots.len() + 1 == cols) AND the
+    // first-nonzero = 1 normalization, in one call (L291 contract).
+    let v = nullvector(f, matrix)?;
+    let mut a = v[..nx].to_vec();
+    let mut b = v[nx..].to_vec();
+    // Consistency gate: A^2 - f*B^2 = 0 mod u^ell (design "Post-solve").
+    let nrm = poly_sub(
+        f,
+        &poly_mul(f, &a, &a),
+        &poly_mul(f, &c.f, &poly_mul(f, &b, &b)),
+    );
+    let chk = poly_mod(f, &nrm, &u_ell);
+    if !poly_is_zero(f, &chk) {
+        return None;
+    }
+    // Infinity normalization (stage4iv_design.md B6): u_g(0) is the leading
+    // Laurent coefficient at inf, nonzero by the exact-divisor degree argument
+    // (pole order exactly m); checked defensively when normalizing, then g is
+    // divided through by it (both A and B). `normalize = false` (battery B6
+    // negative control) skips this step entirely.
+    if normalize {
+        let u0 = if m % 2 == 0 {
+            coeff_at(f, &a, nx - 1)
+        } else {
+            coeff_at(f, &b, ny - 1)
+        };
+        if f.is_zero(&u0) {
+            return None;
+        }
+        let inv_u0 = f.inv(&u0);
+        a = poly_scale(f, &a, &inv_u0);
+        b = poly_scale(f, &b, &inv_u0);
+    }
+    Some(WeilFn { a, b })
 }
 
 /// hec_weil13 `evaluate`: eta_P(X) = r_2^3 · Norm_{K[x]/U}(a + b·V), where
@@ -1416,6 +1563,127 @@ mod tests {
                     "order must be exactly {ell}"
                 );
             }
+        }
+    }
+
+    /// Deterministic search for an exact-order-ell point of J(F_{47^4}) over
+    /// non-F_47 starts: x = [c0, c1, 0, 0] with c1 in 1..47 (pins x outside
+    /// F_47 = {[c,0,0,0]}), c0 in 0..47; y a Tonelli-Shanks sqrt of f(x)
+    /// (nonresidues skipped). Bounded: 46*47 = 2162 x-values. Shared by the
+    /// stage-4(iii) smoke test and the support-rationality probe; the torsion
+    /// generation test runs its own enumeration so it can cross-check both
+    /// targets in one pass.
+    fn find_torsion_ext4(ell: u64) -> Option<MumfordDiv<ExtField>> {
+        let curve = MumfordCurve::round2_ext4();
+        let ext = &curve.field;
+        for c1 in 1..47u64 {
+            for c0 in 0..47u64 {
+                let x = El4([c0, c1, 0, 0]);
+                let fx = poly_eval(ext, &curve.f, &x);
+                let Some(y) = ts_sqrt(ext, &fx) else {
+                    continue;
+                };
+                let d0 = curve.from_point(&x, &y);
+                if let Some(d1) = ell_torsion_point(&curve, ell, &d0) {
+                    return Some(d1);
+                }
+            }
+        }
+        None
+    }
+
+    /// Smoke test for stage 4(iii): gates + normalization only; the evaluation
+    /// identity g_x(D_y)/g_y(D_x) and the full battery land in stage 4(iv).
+    /// Torsion input uses the non-F_47 ladder route (the F_47-rational family
+    /// is vacuous: order | 90523, prime; see stage4_ell_torsion_points_ext4).
+    #[test]
+    fn stage4iii_construct_g_ell_smoke_ext4() {
+        let curve = MumfordCurve::round2_ext4();
+        // 13-torsion point (primary T4 target; ell | N4 asserted inside).
+        let d = find_torsion_ext4(13)
+            .expect("13-torsion point within the bounded start enumeration");
+        assert!(curve.is_valid_divisor(&d));
+        assert!(!curve.is_zero(&d));
+        let g =
+            construct_g_ell(&curve, &d, 13, true).expect("g-construction passes all gates");
+        let du = deg_isize(&curve.field, &d.u) as usize;
+        assert!(du >= 1 && du <= GENUS);
+        let m = 13 * du;
+        // Pole bounds of the emitted basis: 2*deg a <= m, 2*deg b + 7 <= m.
+        assert!(deg_isize(&curve.field, &g.a) <= m as isize / 2);
+        assert!(deg_isize(&curve.field, &g.b) <= (m as isize - 7) / 2);
+        // u_g(0) = 1 normalization (parity rule; the full-divisor degree argument
+        // guarantees nonzero, and the constructor divides it out).
+        let u0 = if m % 2 == 0 {
+            coeff_at(&curve.field, &g.a, m / 2)
+        } else {
+            coeff_at(&curve.field, &g.b, (m - 7) / 2)
+        };
+        assert!(
+            curve.field.is_zero(&curve.field.sub(&u0, &curve.field.one())),
+            "u_g(0) must be 1 after normalization"
+        );
+        // Zero-divisor branch mirrors stage-3 `construct`: unit function.
+        let h0 = construct_g_ell(&curve, &curve.zero(), 13, true).expect("zero divisor => unit");
+        assert!(poly_is_zero(&curve.field, &h0.b));
+        assert_eq!(h0.a, vec![curve.field.one()]);
+    }
+
+    /// Stage-4 support-rationality probe. For a generated exact-order-ell
+    /// torsion point D1 over F_{47^4} (ladder route over non-F_47 starts --
+    /// see stage4_ell_torsion_points_ext4), read its canonical Mumford rep
+    /// (U, V) and probe two facts the evaluation design relies on:
+    ///   (a) splitting of U over F_{47^4}: deg gcd(U, x^q - x mod U), with
+    ///       q = 47^4, is the number of F_{47^4}-rational roots of U; it
+    ///       equals deg U iff U is a product of distinct linear factors.
+    ///       The norm-based evaluation route does NOT depend on the outcome;
+    ///       the result is recorded empirically before any evaluation code.
+    ///   (b) Frobenius stability under sigma(c) = c^47 coefficient-wise. The
+    ///       canonical rep of a nonzero ell-torsion class is NEVER literally
+    ///       sigma-fixed: J(F_47) has prime order 90523 and ell in {13, 17}
+    ///       does not divide it, so the class lies outside J(F_47) =
+    ///       J(F_{47^4})^sigma, and canonical Mumford reps are unique.
+    ///       Whether U alone is sigma-fixed is RECORDED, not assumed: a root
+    ///       orbit of size 2 (a quadratic factor over F_47) is compatible
+    ///       with U^sigma = U while V^sigma != V.
+    #[test]
+    fn stage4_support_rationality_probe_ext4() {
+        let curve = MumfordCurve::round2_ext4();
+        let ext = &curve.field;
+        let q: u64 = 47u64.pow(4);
+        for &ell in &[13u64, 17u64] {
+            let d1 = find_torsion_ext4(ell)
+                .unwrap_or_else(|| panic!("no exact-order-{ell} point within the bounded start enumeration"));
+            let u = &d1.u;
+            let v = &d1.v;
+            let deg_u = deg_isize(ext, u);
+
+            // (a) number of F_{47^4}-rational roots of U: gcd with x^q - x.
+            let xq = crate::poly::poly_powmod_x(ext, q, u);
+            let xq_minus_x = poly_sub(ext, &xq, &[ext.zero(), ext.one()]);
+            // poly_xgcd returns (g, s, t) with g monic and s*a + t*b = g.
+            let (g, _s, _t) = poly_xgcd(ext, u, &xq_minus_x);
+            let n_roots = deg_isize(ext, &g);
+
+            // (b) Frobenius action on the canonical rep.
+            let u_sig: Vec<_> = u.iter().map(|c| ext.pow(c, 47)).collect();
+            let v_sig: Vec<_> = v.iter().map(|c| ext.pow(c, 47)).collect();
+            let u_fixed = u_sig == *u;
+            let rep_fixed = u_fixed && v_sig == *v;
+
+            println!(
+                "stage4_probe ell={ell}: deg U = {deg_u}, F_q-rational roots of U = {n_roots}, U^sigma == U: {u_fixed}, (U,V)^sigma == (U,V): {rep_fixed}"
+            );
+
+            // Sound assertions only: root count in range, rep not sigma-fixed.
+            assert!(
+                n_roots >= 0 && (n_roots as usize) <= deg_u.max(0) as usize,
+                "root count must lie in [0, deg U]"
+            );
+            assert!(
+                !rep_fixed,
+                "canonical rep of a nonzero ell-torsion class must not be sigma-fixed"
+            );
         }
     }
 }
