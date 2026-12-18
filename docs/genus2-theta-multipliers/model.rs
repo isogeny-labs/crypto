@@ -115,8 +115,8 @@ impl Point {
     }
 }
 
-#[test]
-fn conjugate_models() {
+type Rows = [(i128, K, K); 5];
+fn fixture() -> (K, K, K, Rows) {
     let a = K(821621176, 648831708);
     let b = K(1209143597, 866653227);
     let d = K(2, 1);
@@ -127,6 +127,12 @@ fn conjugate_models() {
         (51673, K(11544326, 1582771834), K(651999460, 370723391)),
         (3, K(1277887161, 196886025), K(1191092751, 1618126125)),
     ];
+    (a, b, d, rows)
+}
+
+#[test]
+fn conjugate_models() {
+    let (a, b, d, rows) = fixture();
     let t = 3 - 2 * P;
     assert!(7 * 23539 * 51673i128 > 4 * P);
     for conjugate in [false, true] {
@@ -173,5 +179,84 @@ fn conjugate_models() {
             }
         }
         assert_eq!(seen.len(), 49);
+    }
+}
+
+// Compare homogeneous addition with the line restriction, including
+// repeated roots. Check the entire polynomial at four different inputs.
+fn affine(Point(x, y, z): Point) -> (K, K) {
+    assert_ne!(z, ZERO);
+    let iz = z.pow(P * P - 2);
+    assert_eq!(iz * z, ONE);
+    (x * iz.sq(), y * iz.sq() * iz)
+}
+
+fn restriction(a: K, b: K, left: Point, right: Point, sum: Point) -> bool {
+    if left.same(O) || right.same(O) {
+        return sum.same(if left.same(O) { right } else { left });
+    }
+    let (x, y) = affine(left);
+    let (u, v) = affine(right);
+    let poly = |t: K| t.sq() * t + a * t + b;
+    let inputs = [ZERO, ONE, ZERO - ONE, K(2, 0)];
+    if x == u && y + v == ZERO {
+        return sum.same(O)
+            && inputs
+                .iter()
+                .all(|&t| t.sq() - poly(x) == (t - y) * (t - v));
+    }
+    if sum.same(O) {
+        return false;
+    }
+    let (z, w) = affine(sum);
+    let (m, d) = if x == u {
+        (K(3, 0) * x.sq() + a, y + y)
+    } else {
+        (v - y, u - x)
+    };
+    let line = |t: K| m * (t - x) + d * y;
+    d != ZERO
+        && line(u) == d * v
+        && line(z) + d * w == ZERO
+        && inputs
+            .iter()
+            .all(|&t| d.sq() * poly(t) - line(t).sq() == d.sq() * (t - x) * (t - u) * (t - z))
+}
+
+#[test]
+fn sections_and_associativity() {
+    let (a, b, d, rows) = fixture();
+    for conjugate in [false, true] {
+        let twist = |u: K| if conjugate { u.bar() } else { u };
+        let (a, b, d) = (twist(a), twist(b), twist(d));
+        // The point of order three has a triple intersection with its tangent.
+        let (_, x, y) = rows[4];
+        let flex = Point(twist(x), twist(y), ONE);
+        let neg = |Point(x, y, z): Point| Point(x, ZERO - y, z);
+        for p in [flex, neg(flex)] {
+            assert!(p.double(a).same(neg(p)));
+            assert!(restriction(a, b, p, p, neg(p)));
+            assert!(!restriction(a, b, p, p, p));
+        }
+        let (a, b) = (a * d.sq(), b * d.sq() * d);
+        let base = |(_, x, y)| Point(d * twist(x), d.sq() * twist(y), ONE);
+        let (p, q) = (base(rows[0]), base(rows[1]));
+        let mut points = vec![];
+        for i in 0..7 {
+            for j in 0..7 {
+                points.push(p.times(i, a, b).plus(q.times(j, a, b), a));
+            }
+        }
+        for &x in &points {
+            for &y in &points {
+                let z = x.plus(y, a);
+                assert!(restriction(a, b, x, y, z));
+                assert!(!restriction(a, b, x, y, z.plus(p, a)));
+                assert!(neg(x).plus(z, a).same(y));
+                for &w in &points {
+                    assert!(z.plus(w, a).same(x.plus(y.plus(w, a), a)));
+                }
+            }
+        }
     }
 }
