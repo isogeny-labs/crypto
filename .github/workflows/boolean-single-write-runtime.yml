@@ -24,7 +24,7 @@ permissions:
 jobs:
   batch-setup-controls:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       # Full history so Git recovery can hydrate without S3.
@@ -50,7 +50,7 @@ jobs:
           done
   native-solver:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4

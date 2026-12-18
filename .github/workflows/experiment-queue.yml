@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   contracts:
-    runs-on: ${{ vars.ISOLAB_BUILD_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.ISOLAB_BUILD_RUNNER || (github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04') }}
     timeout-minutes: 15
     steps:
       - name: Check access to the private canonical protocol repository
@@ -86,7 +86,7 @@ jobs:
   plan:
     needs: contracts
     if: github.ref == 'refs/heads/main'
-    runs-on: ${{ vars.ISOLAB_BUILD_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.ISOLAB_BUILD_RUNNER || (github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04') }}
     timeout-minutes: 15
     permissions:
       contents: write # Atomic permanent claim refs; no AWS identity in this job.
@@ -148,7 +148,7 @@ jobs:
   execute:
     needs: [contracts, plan]
     if: github.ref == 'refs/heads/main' && needs.plan.outputs.selected != '0'
-    runs-on: ${{ vars.ISOLAB_BUILD_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.ISOLAB_BUILD_RUNNER || (github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04') }}
     timeout-minutes: 110
     strategy:
       fail-fast: false
@@ -210,7 +210,7 @@ jobs:
   publish:
     needs: [contracts, plan, execute]
     if: always() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && needs.plan.outputs.selected != '0' && needs.execute.result != 'skipped'
-    runs-on: ${{ vars.ISOLAB_BUILD_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.ISOLAB_BUILD_RUNNER || (github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04') }}
     timeout-minutes: 15
     permissions:
       contents: write

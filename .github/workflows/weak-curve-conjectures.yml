@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   evidence:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 60
     defaults:
       run:

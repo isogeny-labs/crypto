@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   controls:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -21,7 +21,7 @@ jobs:
   observe:
     needs: controls
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:
       contents: read

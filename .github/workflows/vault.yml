@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     defaults:
       run:
         working-directory: tools/vault
@@ -31,7 +31,7 @@ jobs:
       - run: cargo test --locked
 
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:

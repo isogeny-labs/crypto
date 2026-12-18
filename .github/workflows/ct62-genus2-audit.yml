@@ -21,7 +21,7 @@ jobs:
   ct62-finite-arithmetic:
     if: ${{ !github.event.pull_request.draft }}
     name: CT62 exact F2/F4 arithmetic and independent Cantor audit
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

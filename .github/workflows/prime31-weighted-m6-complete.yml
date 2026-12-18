@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   exact-prime31-m6:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 40
     steps:
       - name: Sparse checkout candidate and protocol

@@ -18,7 +18,7 @@ permissions:
 jobs:
   exact-prime31-3-isogeny:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 20
     steps:
       - name: Checkout new gate and independent checker

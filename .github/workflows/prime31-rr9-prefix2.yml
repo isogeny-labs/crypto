@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   prefix2-prime31-source-specific:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 25
     steps:
       - name: Checkout candidate

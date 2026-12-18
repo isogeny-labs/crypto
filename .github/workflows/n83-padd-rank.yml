@@ -17,7 +17,7 @@ concurrency:
 jobs:
   paired-panel:
     if: (github.repository == 'aburan28/crypto' || github.repository == 'isogeny-labs/crypto') && github.ref == 'refs/heads/claude/n83-padd-rank-20261019'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4

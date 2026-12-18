@@ -15,7 +15,7 @@ permissions:
 jobs:
   degree-six-public-only:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - name: Check out exact PR source (candidate files only)

@@ -20,7 +20,7 @@ jobs:
     if: >-
       !github.event.pull_request.draft &&
       (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: ${{ github.event_name == 'pull_request' && 25 || 30 }}
     env:
       SOURCE_REVISION: c019950bd36d74bbfa379d346c3943dec591a4df

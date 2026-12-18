@@ -105,7 +105,7 @@ jobs:
           if-no-files-found: warn
   tr04_preflight:
     if: github.event_name == 'workflow_dispatch' && inputs.suite == 'tr04'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 15
     outputs:
       source_revision: ${{ steps.pin.outputs.source_revision }}
@@ -367,7 +367,7 @@ jobs:
     name: TR-04 aggregate and independent verification
     needs: [tr04_preflight, tr04]
     if: always() && github.event_name == 'workflow_dispatch' && inputs.suite == 'tr04' && needs.tr04_preflight.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: 15
     env:
       TR04_SOURCE_REVISION: ${{ needs.tr04_preflight.outputs.source_revision }}

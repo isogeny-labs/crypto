@@ -102,7 +102,7 @@ jobs:
     if: >-
       !github.event.pull_request.draft &&
       (!github.event.pull_request.draft)
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -154,7 +154,7 @@ jobs:
     if: >-
       !github.event.pull_request.draft &&
       (always() && !cancelled() && !github.event.pull_request.draft && (needs.scope.result != 'success' || needs.scope.outputs.ecbench_replay != 'false'))
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 25
     env:
       CARGO_BUILD_JOBS: 2
@@ -747,7 +747,7 @@ jobs:
       !github.event.pull_request.draft &&
       (always() && !cancelled() && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && needs.harness.result == 'success')
     needs: [scope, harness]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -824,7 +824,7 @@ jobs:
       !github.event.pull_request.draft &&
       (always() && !cancelled() && needs.replay_plan.result == 'success')
     needs: [replay_plan, harness]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     # replay_plan only succeeds on workflow_dispatch and schedule, so this lane
     # keeps 350 minutes there; any other event gets the routine 25-minute cap
     # that .github/scripts/check-pr-budgets.py can prove.
@@ -973,7 +973,7 @@ jobs:
       !github.event.pull_request.draft &&
       (!github.event.pull_request.draft && (github.event_name == 'pull_request' || github.event_name == 'merge_group') && needs.scope.outputs.ecbench_replay != 'false')
     needs: [scope, harness]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 40
     # Download only the harness-assigned shard; every pinned exception remains
     # in every shard. Previously all 16 jobs downloaded the full collection.
@@ -1074,7 +1074,7 @@ jobs:
       !github.event.pull_request.draft &&
       (!github.event.pull_request.draft && (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event_name == 'push') && needs.scope.outputs.ecbench_replay != 'false')
     needs: [scope, harness]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     # Routine PR and merge-group runs get the 25-minute cap; push to main keeps 30.
     timeout-minutes: ${{ github.event_name == 'push' && 30 || 25 }}
     steps:

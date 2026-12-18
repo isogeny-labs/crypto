@@ -26,7 +26,7 @@ permissions:
 jobs:
   prime31-chord-cold:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: ${{ github.event_name == 'pull_request' && 25 || 45 }}
     env:
       RAYON_NUM_THREADS: '1'

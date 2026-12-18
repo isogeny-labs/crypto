@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04' }}
     timeout-minutes: 60
     env:
       SOURCE_REVISION: ${{ github.event.pull_request.head.sha || inputs.source_revision || github.sha }}
@@ -117,7 +117,7 @@ jobs:
   experiment:
     needs: build
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    runs-on: ${{ vars.ISOLAB_ACTIONS_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.ISOLAB_ACTIONS_RUNNER || (github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-24.04') }}
     timeout-minutes: 180
     permissions:
       contents: read

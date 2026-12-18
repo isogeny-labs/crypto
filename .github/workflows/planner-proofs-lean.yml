@@ -35,7 +35,7 @@ concurrency:
 jobs:
   lean:
     if: ${{ !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && (vars.RUNS_ON || 'wrx90') || 'ubuntu-latest' }}
     timeout-minutes: ${{ github.event_name == 'pull_request' && 25 || 60 }}
     env:
       LEAN_DIR: research/ic_planner_exhaustive_20261026/lean
