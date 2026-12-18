@@ -632,6 +632,28 @@ fn pullback_characters() {
         a == b && b == c
     }
     let units: Vec<C> = (1..121).map(|n| [n / 11, n % 11]).collect();
+    // Principal divisors of polynomials aX+b are unchanged by nonzero
+    // scalar factors. Compare all 122 classes after coefficient Frobenius.
+    let mut reps = vec![[[0, 0], [1, 0]]];
+    reps.extend((0..121).map(|i| [[1, 0], [i / 11, i % 11]]));
+    let mut images = BTreeSet::new();
+    let mut count = 0;
+    for f in reps {
+        let image = f.map(|x| pow(x, 11));
+        assert!(images.insert(image));
+        for &c in &units {
+            let transformed = f.map(|x| pow(mul(c, x), 11));
+            let ratio = if image[0] == [0, 0] {
+                transformed[1]
+            } else {
+                transformed[0]
+            };
+            assert_eq!(transformed, image.map(|x| mul(ratio, x)));
+            assert_eq!(pow(ratio, 11), c);
+            count += 1;
+        }
+    }
+    assert_eq!((images.len(), count), (122, 14640));
     let roots: Vec<_> = units
         .iter()
         .copied()

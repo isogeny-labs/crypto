@@ -48,7 +48,6 @@ structure BaseAction (h : Divisors g) (d : Fin 3) (F : g.Z → g.Z) (FA : g.A �
   add : ∀ a b, h.deg a = 0 → h.deg b = 0 → h.down (a+b) = h.down a + h.down b
   principal : ∀ {f a}, f ≠ 0 → h.c.σ f = f → h.div f = diag a → h.down a = 0
   first : h.L → Sheets h.L
-  injective : Function.Injective (transport d first)
   degreeFirst : ∀ a, degree h.deg (first a) = h.deg a
   upstairs : ∀ x, degree h.deg x = 0 → h.up (transport d first x) = F (h.up x)
   downstairs : ∀ a, h.deg a = 0 →
@@ -109,6 +108,65 @@ theorem deckZero (c : Cubic h.K) : c.σ 0 = 0 := by
   have eq := c.add 0 0
   grind
 
+theorem fieldInj : Function.Injective r.φ := by
+  intro x y e
+  by_cases eq : x = y
+  · exact eq
+  have nz : x + -y ≠ 0 := by grind
+  have m := r.plus y (-y)
+  apply False.elim
+  apply r.nonzero nz
+  rw [r.plus,e,← m,show y + -y = 0 by grind,r.zero]
+
+/-- Evaluate the monomial symbolically, without constructing a list at
+    the particular characteristic of the example. -/
+theorem rootOfConstant {a : h.K} (ha : a ≠ 0) (da : h.div a = diag 0)
+    {n : Nat} (hn : n ≠ 0) :
+    ∃ t : h.K, t ≠ 0 ∧ h.div t = diag 0 ∧ t^n = a := by
+  have fold (u : h.K) (m : Nat) (z : h.K) :
+      (List.replicate m (0 : h.K)).foldl (fun b v => b*u+v) z = z*u^m := by
+    induction m generalizing z with
+    | zero => rw [List.replicate_zero,List.foldl_nil,Semiring.pow_zero,Semiring.mul_one]
+    | succ m ih =>
+      rw [List.replicate_succ,List.foldl_cons,ih,Semiring.pow_succ]
+      grind
+  have ne : List.replicate n (0 : h.K) ≠ [] := by
+    intro e
+    have s := congrArg List.length e
+    simp only [List.length_replicate,List.length_nil] at s
+    exact hn s
+  have z : Constant h.div 0 := .inl rfl
+  obtain ⟨u,cu,eq⟩ := h.closed 1 (List.replicate n 0) a (Ne.symm Field.zero_ne_one)
+    (.inr h.emptyOne) ne (by simp [z]) (.inr da)
+  rw [fold,Semiring.one_mul] at eq
+  have nz : u ≠ 0 := by
+    intro bad
+    apply ha
+    rw [← eq,bad]
+    cases n with
+    | zero => exact False.elim (hn rfl)
+    | succ n => rw [Semiring.pow_succ,Semiring.mul_zero]
+  exact ⟨u,nz,cu.resolve_left nz,eq⟩
+
+theorem reflectEmpty {x : h.K} (hx : x ≠ 0) (e : h.div (r.φ x) = diag 0) :
+    h.div x = diag 0 := by
+  obtain ⟨u,nu,du,eu⟩ := rootOfConstant (r.nonzero hx) e (by decide : p.toNat ≠ 0)
+  have same := r.fieldInj ((r.constants nu du).trans eu)
+  rw [← same,du]
+
+theorem reflectDiv {x y : h.K} (hx : x ≠ 0) (hy : y ≠ 0)
+    (e : transport d r.first (h.div x) = transport d r.first (h.div y)) :
+    h.div x = h.div y := by
+  have hi : y⁻¹ ≠ 0 := fun bad => hy (Field.inv_eq_zero_iff.mp bad)
+  have nz : x*y⁻¹ ≠ 0 := fun bad => hi ((Field.of_mul_eq_zero bad).resolve_left hx)
+  have empty : h.div (r.φ (x*y⁻¹)) = diag 0 := by
+    rw [← r.divisor hx,← r.divisor hy] at e
+    rw [r.mul,h.mul (r.nonzero hx) (r.nonzero hi),e,
+      ← h.mul (r.nonzero hy) (r.nonzero hi),← r.mul,Field.mul_inv_cancel hy,r.one,h.emptyOne]
+  have eq := h.mul nz hy
+  rw [r.reflectEmpty nz empty,Semiring.mul_assoc,Field.inv_mul_cancel hy,Semiring.mul_one] at eq
+  simpa only [diag,sum,AddCommMonoid.zero_add] using eq
+
 theorem reflectFixed (u : h.K) (e : h.c.σ (r.φ u) = r.φ u) :
     h.c.σ u = u := by
   have same (x : h.K) (fx : h.c.σ (r.φ x) = r.φ x) :
@@ -118,7 +176,7 @@ theorem reflectFixed (u : h.K) (e : h.c.σ (r.φ u) = r.φ u) :
     apply proportional z (h.c.ne z)
     have rot := h.equiv (r.nonzero z)
     rw [fx,r.divisor z] at rot
-    apply r.injective
+    apply r.reflectDiv z (h.c.ne z)
     rw [h.equiv z,turn,← rot,← rot]
     split <;> rfl
   by_cases fixed : h.c.σ u = u
@@ -242,6 +300,10 @@ end BaseAction
 #print axioms BaseAction.rigid
 #print axioms BaseAction.zero
 #print axioms BaseAction.deckZero
+#print axioms BaseAction.fieldInj
+#print axioms BaseAction.rootOfConstant
+#print axioms BaseAction.reflectEmpty
+#print axioms BaseAction.reflectDiv
 #print axioms BaseAction.reflectFixed
 #print axioms BaseAction.twistAdd
 #print axioms BaseAction.cross
