@@ -735,20 +735,17 @@ fn bt_roots(t: &Tower, poly: &[El]) -> Vec<El> {
     crate::poly::trim(t, &mut squarefree);
     // Keep the roots that live in F_q = F_{47^28}: gcd(p, x^q - x).
     let qpow = qpow_limbs(4); // 47^28
-    // x^q mod p via square-and-multiply on the exponent limbs (x = [0, 1]).
+    // x^q mod p via the shared square-and-multiply, whose accumulator
+    // starts at 1. The hand-rolled copy that used to sit here seeded the
+    // accumulator at x itself, so every exponent bit doubled that seed
+    // and the power came out x^(q + 2^(64*limbs)): the gcd then missed
+    // every F_q root -- the 0-of-7 fbar control bug at the root-finding
+    // stage (diagnostic of 17:2x PST: res(x0) = 0 at all 7 stored
+    // covectors while bt_roots returned 0).
     let base = vec![t.zero(), t.one()];
-    let mut acc = base.clone();
-    let mut b = base.clone();
-    for &limb in qpow.iter().rev() {
-        for bit in (0..64).rev() {
-            acc = crate::poly::poly_mod(t, &crate::poly::poly_mul(t, &acc, &acc), &p);
-            if (limb >> bit) & 1 != 0 {
-                acc = crate::poly::poly_mod(t, &crate::poly::poly_mul(t, &acc, &b), &p);
-            }
-        }
-    }
-    // acc = x^q mod p; x^q - x mod p (pad acc to length >= 2 first: the
-    // remainder can be a constant).
+    let mut acc = powmod_poly_limbs(t, &base, &qpow, &p);
+    // x^q - x mod p (pad acc to length >= 2 first: the remainder can be a
+    // constant).
     while acc.len() < 2 {
         acc.push(t.zero());
     }
@@ -857,6 +854,66 @@ fn bt_biv_is_zero(a: &[Vec<El>], t: &Tower) -> bool {
     a.iter().flatten().all(|c| t.is_zero(c))
 }
 
+/// Evaluate a bivariate grid at (x0, y0): sum grid[A][B] * x0^A * y0^B.
+fn bt_biv_eval(a: &[Vec<El>], x0: &El, y0: &El, t: &Tower) -> El {
+    let mut acc = t.zero();
+    let mut xpw = t.one();
+    for row in a {
+        let mut ypw = t.one();
+        for c in row {
+            acc = t.add(&acc, &t.mul(&t.mul(c, &xpw), &ypw));
+            ypw = t.mul(&ypw, y0);
+        }
+        xpw = t.mul(&xpw, x0);
+    }
+    acc
+}
+
+/// K1/K2 squareness invariants of the chart's restricted-binary-quartic
+/// coefficient grids: K1 = Q1^2 Q4 - Q3^2 Q0,
+/// K2 = (4 Q4 Q2 - Q3^2)^2 - 64 Q4^3 Q0. Extracted from bt_enumerate so the
+/// diagnostic test runs the exact same construction (17:02 PST log decision).
+fn bt_kernels(q: &[Vec<Vec<El>>], t: &Tower) -> (Vec<Vec<El>>, Vec<Vec<El>>) {
+    // K1 = Q1^2 Q4 - Q3^2 Q0.
+    let q1sq = bt_biv_mul(&q[1], &q[1], t);
+    let q3sq = bt_biv_mul(&q[3], &q[3], t);
+    let k1 = bt_biv_sub(
+        &bt_biv_mul(&q1sq, &q[4], t),
+        &bt_biv_mul(&q3sq, &q[0], t),
+        t,
+    );
+    // K2 = (4 Q4 Q2 - Q3^2)^2 - 64 Q4^3 Q0.
+    let inner = bt_biv_sub(
+        &bt_biv_scale(&bt_biv_mul(&q[4], &q[2], t), &t.from_u64(4), t),
+        &q3sq,
+        t,
+    );
+    let q4cub = bt_biv_mul(&bt_biv_mul(&q[4], &q[4], t), &q[4], t);
+    let k2 = bt_biv_sub(
+        &bt_biv_mul(&inner, &inner, t),
+        &bt_biv_scale(&bt_biv_mul(&q4cub, &q[0], t), &t.from_u64(64), t),
+        t,
+    );
+    (k1, k2)
+}
+
+/// Strip trailing all-zero y-columns from a bivariate grid. The formal grid
+/// width overestimates the true y-degree (Q_m has y-support B <= 4-m), and
+/// a zero top column enters the Sylvester matrix of upoly_resultant as a
+/// zero column: upoly_determinant then finds no pivot in it and returns
+/// vec![zero], collapsing the resultant (the second fbar-control bug).
+/// The caller must have checked the grid is not identically zero.
+fn bt_biv_strip_y(a: &[Vec<El>], t: &Tower) -> Vec<Vec<El>> {
+    let mut top = 0usize;
+    for jy in (0..a[0].len()).rev() {
+        if a.iter().any(|row| !t.is_zero(&row[jy])) {
+            top = jy;
+            break;
+        }
+    }
+    a.iter().map(|row| row[..=top].to_vec()).collect()
+}
+
 /// Specialize a bivariate grid at x = x0: returns the univariate polynomial in
 /// y, little-endian, coeff[dy] = sum_dx grid[dx][dy] * x0^dx.
 fn bt_biv_specialize_x(a: &[Vec<El>], x0: &El, t: &Tower) -> Vec<El> {
@@ -887,34 +944,17 @@ fn bt_enumerate(t: &Tower, f: &Poly) -> Vec<[El; 3]> {
         let q: Vec<Vec<Vec<El>>> = (0..5)
             .map(|m| bt_chart_q(t, f, i, j, k, m))
             .collect();
-        // K1 = Q1^2 Q4 - Q3^2 Q0.
-        let q1sq = bt_biv_mul(&q[1], &q[1], t);
-        let q3sq = bt_biv_mul(&q[3], &q[3], t);
-        let k1 = bt_biv_sub(
-            &bt_biv_mul(&q1sq, &q[4], t),
-            &bt_biv_mul(&q3sq, &q[0], t),
-            t,
-        );
-        // K2 = (4 Q4 Q2 - Q3^2)^2 - 64 Q4^3 Q0.
-        let inner = bt_biv_sub(
-            &bt_biv_scale(&bt_biv_mul(&q[4], &q[2], t), &t.from_u64(4), t),
-            &q3sq,
-            t,
-        );
-        let q4cub = bt_biv_mul(&bt_biv_mul(&q[4], &q[4], t), &q[4], t);
-        let k2 = bt_biv_sub(
-            &bt_biv_mul(&inner, &inner, t),
-            &bt_biv_scale(
-                &bt_biv_mul(&q4cub, &q[0], t),
-                &t.from_u64(64),
-                t,
-            ),
-            t,
-        );
+        let (k1, k2) = bt_kernels(&q, t);
         if bt_biv_is_zero(&k1, t) || bt_biv_is_zero(&k2, t) {
             println!("  chart w{i}=1: K1 or K2 identically zero; chart skipped");
             continue;
         }
+        // The grids are formally wider than the true y-degree (Q_m has
+        // y-support B <= 4-m, so K1's is <= 6 of 12 and K2's <= 4 of 16);
+        // the zero top columns would make the Sylvester matrix have an
+        // all-zero column and collapse the resultant to zero.
+        let k1 = bt_biv_strip_y(&k1, t);
+        let k2 = bt_biv_strip_y(&k2, t);
         // Entry = y, index = x: q_col[jy][dx] = K[dx][jy], little-endian in x.
         let cols = |g: &[Vec<El>]| -> Vec<Vec<El>> {
             (0..g[0].len())
@@ -929,7 +969,9 @@ fn bt_enumerate(t: &Tower, f: &Poly) -> Vec<[El; 3]> {
         let roots = bt_roots(t, &res);
         crate::poly::trim(t, &mut res);
         println!(
-            "  chart w{i}=1: resultant deg {}, F_q roots {}",
+            "  chart w{i}=1: K1/K2 true y-deg {}, {}; resultant deg {}, F_q roots {}",
+            k1[0].len().saturating_sub(1),
+            k2[0].len().saturating_sub(1),
             res.len().saturating_sub(1),
             roots.len()
         );
@@ -972,45 +1014,70 @@ fn bt_enumerate(t: &Tower, f: &Poly) -> Vec<[El; 3]> {
     out
 }
 
-/// Up to 64 ordered independent triples of indices from each bitangent set
-/// (independence = the covector matrix is invertible). Any independent triple
-/// suffices when a pairing exists; the corner cases where the true image of
-/// some j >= 4 lies in the span of two chosen columns are covered by the
-/// j-loop inside bt_pairing_solve, and extra triples are a backstop.
-fn bt_pairing_triples(t: &Tower, v: &[[El; 3]], w: &[[El; 3]]) -> (Vec<[usize; 3]>, Vec<[usize; 3]>) {
-    let n = v.len().min(w.len());
-    let mut vt: Vec<[usize; 3]> = Vec::new();
-    let mut wt: Vec<[usize; 3]> = Vec::new();
-    for a in 0..n {
-        for b in 0..n {
-            for c in 0..n {
-                if b == a || c == a || c == b {
-                    continue;
-                }
-                let m = |set: &[[El; 3]]| -> Mat3 {
-                    std::array::from_fn(|r| std::array::from_fn(|k| set[[a, b, c][k]][r].clone()))
-                };
-                if vt.len() < 64 && crate::model::inv3(&m(v), t).is_some() {
-                    vt.push([a, b, c]);
-                }
-                if wt.len() < 64 && crate::model::inv3(&m(w), t).is_some() {
-                    wt.push([a, b, c]);
-                }
-            }
-        }
-    }
-    (vt, wt)
+/// Canonical membership table for projective covectors: the bt_norm
+/// normalizations of a covector set, flattened to u64 keys. Two covectors are
+/// proportional iff their normalizations are equal (bt_norm divides by the
+/// first nonzero coordinate), so membership of a nonzero u in the set is one
+/// bt_norm plus one hash lookup -- instead of bt_prop's per-candidate tower
+/// inverse. The pairing solver scans ~2e6 images and checks ~3 extras per
+/// candidate, so the per-check cost decides the runtime.
+fn bt_mem_setup(t: &Tower, v: &[[El; 3]]) -> std::collections::HashSet<Vec<u64>> {
+    v.iter()
+        .map(|vk| {
+            bt_norm(t, vk)
+                .iter()
+                .flatten()
+                .copied()
+                .collect::<Vec<u64>>()
+        })
+        .collect()
 }
 
-/// Solve the pairing from the bitangent sets. V = G'-bitangent covectors,
-/// W = fbar-bitangent covectors (tower-rational, projectively distinct).
-/// The relation is H^T w_j = sigma_j * v_{pi(j)}; gauge sigma_3 = 1. For
-/// independent triples (v1,v2,v3), (w1,w2,w3): H^T = V3 diag(sigma) W3^-1,
-/// and each j >= 4 gives a 3x3 solve for (sigma_1, sigma_2, tau) against
-/// v' = v_{pi(j)}: [c1 v1 | c2 v2 | -v'] (sigma1, sigma2, tau)^T = -c3 v3,
-/// c_j = W3^-1 w_j. Build H, verify all 7 correspondences H^T w_j proportional
-/// to some v in V, and the quartic relation g_poly = mu * fbar(H.); return
-/// (H, mu). None when no candidate survives (verdict: not equivalent).
+/// True when u is proportional to some covector of a bt_mem_setup table.
+/// The zero covector is never proportional (bitangent images are nonzero).
+fn bt_mem(t: &Tower, u: &[El; 3], table: &std::collections::HashSet<Vec<u64>>) -> bool {
+    if (0..3).all(|s| t.is_zero(&u[s])) {
+        return false;
+    }
+    table.contains(
+        &bt_norm(t, u)
+            .iter()
+            .flatten()
+            .copied()
+            .collect::<Vec<u64>>(),
+    )
+}
+
+/// Solve the pairing from the bitangent sets, in the general subset case
+/// |V| >= |W| (this instance: V = the 28 G'-bitangent covectors enumerated
+/// over F_47^28, W = the 7 stored fbar covectors, a Frobenius-stable
+/// Aronhold subset of the 28). The relation is H^T w_j = sigma_j * v_{pi(j)}
+/// with pi injective (H invertible); gauge sigma_3 = 1 (third scale fixed).
+///
+/// Search: fix the first independent W-triple (w0, w1, w2) as the frame --
+/// W3^-1 computed once -- then search every ordered triple (v_a, v_b, v_c) of
+/// V for the frame images, every extra covector w_e (e outside the frame),
+/// and every image candidate v_p outside the frame images (H^T is injective,
+/// so the images are distinct):
+///   c = W3^-1 w_e;  M = [c0 v_a | c1 v_b | -v_p];  rhs = -c2 v_c;
+///   solve3 gives (s1, s2, tau) with H^T w_e = tau v_p, and then
+///   H^T = [v_a v_b v_c] diag(s1, s2, 1) W3^-1 is fully determined.
+/// Before building H, the remaining extras are checked directly against the
+/// membership table -- u_j = s1 c0_j v_a + s2 c1_j v_b + c2_j v_c must be in
+/// V; a wrong candidate dies there (u_j is generic in (F_47^28)^3, so the
+/// chance of landing on one of the |V| covectors is negligible). Survivors
+/// get the full verification (every W covector maps into V) and the quartic
+/// relation g_poly = mu * fbar(H.), and (H, mu) is returned.
+///
+/// Completeness: any independent frame determines H from its three images and
+/// the two gauge scales, and the true images lie in the searched V^4, so a
+/// true pairing is always reached -- except through an extra whose covector
+/// lies in the frame span (c2 = 0, M singular for every v_p, skipped): an
+/// Aronhold set is generic, so at least one extra lies outside any
+/// 2-dimensional frame span and the solution is still reached through it.
+/// Degenerate V-triples cannot produce a false positive: a singular
+/// [v_a v_b v_c] makes H singular, fbar(H.) then vanishes at ker(H) and is
+/// singular there, while g_poly is smooth -- the quartic check rejects it.
 fn bt_pairing_solve(
     t: &Tower,
     v: &[[El; 3]],
@@ -1019,114 +1086,175 @@ fn bt_pairing_solve(
     g_poly: &Poly,
 ) -> Option<(Mat3, El)> {
     use crate::model::{inv3, matmul3, proportional, solve3, subst};
-    if v.is_empty() || v.len() != w.len() {
+    use std::time::Instant;
+    if w.len() < 4 || v.len() < 3 {
         println!(
-            "  |V| = {} vs |W| = {}: bitangent sets differ in size; NOT equivalent over F_47^28",
-            v.len(),
-            w.len()
+            "  pairing solve: |W| = {} < 4 or |V| = {} < 3; NOT equivalent over F_47^28",
+            w.len(),
+            v.len()
         );
         return None;
     }
-    let n = v.len();
-    let (vt, wt) = bt_pairing_triples(t, v, w);
-    println!(
-        "  pairing solve: {} V-triples x {} W-triples x j x v' candidates",
-        vt.len(),
-        wt.len()
-    );
     let cols = |set: &[[El; 3]], idx: &[usize; 3]| -> Mat3 {
         std::array::from_fn(|r| std::array::from_fn(|c| set[idx[c]][r].clone()))
     };
-    for vi in &vt {
-        let v3 = cols(v, vi);
-        for wi in &wt {
-            let w3 = cols(w, wi);
-            let Some(w3inv) = inv3(&w3, t) else { continue };
-            // c_j = W3^-1 w_j, j = 3..n (0-based).
-            let cj: Vec<[El; 3]> = (3..n)
-                .map(|j| {
-                    std::array::from_fn(|r| {
-                        (0..3).fold(t.zero(), |acc, s| {
-                            t.add(&acc, &t.mul(&w3inv[r][s], &w[j][s]))
-                        })
-                    })
-                })
-                .collect();
-            for jj in 3..n {
-                let c = &cj[jj - 3];
-                for vp in 0..n {
-                    // M = [c1*v1 | c2*v2 | -vp], rhs = -c3*v3.
-                    let m: Mat3 = std::array::from_fn(|r| {
-                        [
-                            t.mul(&c[0], &v[vi[0]][r]),
-                            t.mul(&c[1], &v[vi[1]][r]),
-                            t.neg(&v[vp][r]),
-                        ]
-                    });
-                    let rhs: Vec<Vec<El>> = (0..3)
-                        .map(|r| vec![t.neg(&t.mul(&c[2], &v[vi[2]][r]))])
-                        .collect();
-                    let Some(x) = solve3(&m, &rhs, t) else {
-                        continue;
-                    };
-                    let s1 = x[0][0].clone();
-                    let s2 = x[1][0].clone();
-                    if t.is_zero(&s1) || t.is_zero(&s2) {
+    // Frame: first independent W-triple in lex order.
+    let frame = (0..w.len())
+        .flat_map(|a| (0..w.len()).map(move |b| (a, b)))
+        .flat_map(|(a, b)| (0..w.len()).map(move |c| (a, b, c)))
+        .filter(|&(a, b, c)| a != b && b != c && a != c)
+        .find(|&(a, b, c)| inv3(&cols(w, &[a, b, c]), t).is_some())
+        .map(|(a, b, c)| [a, b, c]);
+    let Some(frame) = frame else {
+        println!(
+            "  pairing solve: no independent W-triple; W does not span; NOT equivalent"
+        );
+        return None;
+    };
+    let extras: Vec<usize> = (0..w.len()).filter(|j| !frame.contains(j)).collect();
+    let w3 = cols(w, &frame);
+    let w3inv = inv3(&w3, t).expect("frame chosen independent");
+    // c_j = W3^-1 w_j for every j: the frame coordinates of w_j.
+    let cj: Vec<[El; 3]> = (0..w.len())
+        .map(|j| {
+            std::array::from_fn(|r| {
+                (0..3).fold(t.zero(), |acc, s| t.add(&acc, &t.mul(&w3inv[r][s], &w[j][s])))
+            })
+        })
+        .collect();
+    let table = bt_mem_setup(t, v);
+    let start = Instant::now();
+    let mut tried = 0u64;
+    println!(
+        "  pairing solve: frame {:?}, extras {:?}; {} V-triples x {} extras x {} image candidates",
+        frame,
+        extras,
+        v.len() * (v.len() - 1) * (v.len() - 2),
+        extras.len(),
+        v.len() - 3
+    );
+    for vi0 in 0..v.len() {
+        for vi1 in 0..v.len() {
+            if vi1 == vi0 {
+                continue;
+            }
+            for vi2 in 0..v.len() {
+                if vi2 == vi0 || vi2 == vi1 {
+                    continue;
+                }
+                let v3 = cols(v, &[vi0, vi1, vi2]);
+                for &e in &extras {
+                    let c = &cj[e];
+                    if t.is_zero(&c[2]) {
+                        // w_e in the frame span: M singular for every v_p.
                         continue;
                     }
-                    // H^T = V3 diag(s1, s2, 1) W3^-1; H = (H^T)^T.
-                    let diag: Mat3 = std::array::from_fn(|r| {
-                        std::array::from_fn(|c2| {
-                            if r != c2 {
-                                t.zero()
-                            } else if r == 2 {
-                                t.one()
-                            } else {
-                                if r == 0 { s1.clone() } else { s2.clone() }
-                            }
-                        })
-                    });
-                    let ht = matmul3(&matmul3(&v3, &diag, t), &w3inv, t);
-                    let mut h: Mat3 =
-                        std::array::from_fn::<[El; 3], 3, _>(|_| std::array::from_fn(|_| t.zero()));
-                    for r in 0..3 {
-                        for c2 in 0..3 {
-                            h[c2][r] = ht[r][c2].clone();
+                    for vp in 0..v.len() {
+                        if vp == vi0 || vp == vi1 || vp == vi2 {
+                            continue;
                         }
-                    }
-                    // Verify all correspondences H^T w_j proportional to some
-                    // v in V, then the quartic relation itself.
-                    let mut ok = true;
-                    for j in 0..n {
-                        let u: [El; 3] = std::array::from_fn(|r| {
-                            (0..3).fold(t.zero(), |acc, s| {
-                                t.add(&acc, &t.mul(&ht[r][s], &w[j][s]))
+                        tried += 1;
+                        // M (s1, s2, tau)^T = -c2 v_c, M = [c0 v_a | c1 v_b | -v_p].
+                        let m: Mat3 = std::array::from_fn(|r| {
+                            [
+                                t.mul(&c[0], &v[vi0][r]),
+                                t.mul(&c[1], &v[vi1][r]),
+                                t.neg(&v[vp][r]),
+                            ]
+                        });
+                        let rhs: Vec<Vec<El>> = (0..3)
+                            .map(|r| vec![t.neg(&t.mul(&c[2], &v[vi2][r]))])
+                            .collect();
+                        let Some(x) = solve3(&m, &rhs, t) else {
+                            continue;
+                        };
+                        let s1 = x[0][0].clone();
+                        let s2 = x[1][0].clone();
+                        if t.is_zero(&s1) || t.is_zero(&s2) {
+                            continue;
+                        }
+                        // Direct check of the remaining extras before building
+                        // H: H^T w_j = s1 c0_j v_a + s2 c1_j v_b + c2_j v_c must
+                        // land in V (the frame images pass by construction and
+                        // w_e is pinned by the solve; both verified below).
+                        let mut ok = true;
+                        for &j in &extras {
+                            if j == e {
+                                continue;
+                            }
+                            let cjw = &cj[j];
+                            let u: [El; 3] = std::array::from_fn(|r| {
+                                let a = t.mul(&t.mul(&s1, &cjw[0]), &v[vi0][r]);
+                                let b = t.mul(&t.mul(&s2, &cjw[1]), &v[vi1][r]);
+                                let cc = t.mul(&cjw[2], &v[vi2][r]);
+                                t.add(&t.add(&a, &b), &cc)
+                            });
+                            if !bt_mem(t, &u, &table) {
+                                ok = false;
+                                break;
+                            }
+                        }
+                        if !ok {
+                            continue;
+                        }
+                        // H^T = [v_a v_b v_c] diag(s1, s2, 1) W3^-1; H = (H^T)^T.
+                        let diag: Mat3 = std::array::from_fn(|r| {
+                            std::array::from_fn(|c2| {
+                                if r != c2 {
+                                    t.zero()
+                                } else if r == 2 {
+                                    t.one()
+                                } else {
+                                    if r == 0 { s1.clone() } else { s2.clone() }
+                                }
                             })
                         });
-                        if !v.iter().any(|vk| bt_prop(t, &u, vk)) {
-                            ok = false;
-                            break;
+                        let ht = matmul3(&matmul3(&v3, &diag, t), &w3inv, t);
+                        let h: Mat3 = std::array::from_fn(|r| {
+                            std::array::from_fn(|c2| ht[c2][r].clone())
+                        });
+                        // Full verification: every W covector maps into V.
+                        let mut ok = true;
+                        for j in 0..w.len() {
+                            let u: [El; 3] = std::array::from_fn(|r| {
+                                (0..3).fold(t.zero(), |acc, s| {
+                                    t.add(&acc, &t.mul(&ht[r][s], &w[j][s]))
+                                })
+                            });
+                            if !bt_mem(t, &u, &table) {
+                                ok = false;
+                                break;
+                            }
                         }
+                        if !ok {
+                            continue;
+                        }
+                        let Some(mu) = proportional(&subst(fbar_poly, &h, t), g_poly, t) else {
+                            continue;
+                        };
+                        if t.is_zero(&mu) {
+                            continue;
+                        }
+                        if !t.is_square(&mu) {
+                            println!("  pairing solve: mu is not a square (sanity); rejecting");
+                            continue;
+                        }
+                        println!(
+                            "  pairing solve: H verified on all {} W-covectors into |V| = {}; mu extracted ({tried} candidates, {:.1}s)",
+                            w.len(),
+                            v.len(),
+                            start.elapsed().as_secs_f64()
+                        );
+                        return Some((h, mu));
                     }
-                    if !ok {
-                        continue;
-                    }
-                    let Some(mu) = proportional(&subst(fbar_poly, &h, t), g_poly, t) else {
-                        continue;
-                    };
-                    if t.is_zero(&mu) {
-                        continue;
-                    }
-                    if !t.is_square(&mu) {
-                        println!("  pairing solve: mu is not a square (sanity); rejecting");
-                        continue;
-                    }
-                    println!("  pairing solve: H verified on all {n} correspondences; mu extracted");
-                    return Some((h, mu));
                 }
             }
         }
     }
+    println!(
+        "  pairing solve: no candidate survived ({tried} tried, {:.1}s); NOT equivalent over F_47^28",
+        start.elapsed().as_secs_f64()
+    );
     None
 }
 
@@ -3653,12 +3781,15 @@ mod tests {
     /// fbar-only debug probe for the bitangent enumeration pipeline
     /// (bt_enumerate): skips stages 1-2 of the full recon, builds the
     /// theta-built X (fbar, F_47-rational, count-verified), enumerates its
-    /// bitangent covectors over the tower, and demands recovery of all seven
-    /// stored BuiltX.bitangents (projectively deduplicated) -- the A/A
-    /// control of cprime_constructive_equivalence_recon in isolation. Prints
-    /// per-chart intermediates (resultant degree, F_q root count,
-    /// square-test passes). Debug target for the 17:20 bt_restrict fix;
-    /// known answer 7.
+    /// bitangent covectors over the tower, and demands (a) recovery of all
+    /// seven stored BuiltX.bitangents and (b) exactly 28 enumerated
+    /// covectors -- the A/A control of cprime_constructive_equivalence_recon
+    /// in isolation. A smooth plane quartic has 28 bitangents over the
+    /// splitting field; built.bitangents is a Frobenius-stable Aronhold
+    /// subset of 7, so the old "7 == 7" count assertion was wrong (17:19
+    /// PST log entry). Prints per-chart intermediates (resultant degree,
+    /// F_q root count, square-test passes). Debug target for the 17:20
+    /// bt_restrict fix and the bt_roots powmod fix.
     ///   exp compute -- env <binary> \
     ///     canonical_embedding::tests::bt_enumerate_fbar_control \
     ///     --exact --ignored --nocapture
@@ -3693,15 +3824,233 @@ mod tests {
                 println!("  stored covector not recovered: {nw:?}");
             }
         }
-        let verdict_ok = missing == 0 && v.len() == built.bitangents.len();
+        let verdict_ok = missing == 0 && v.len() == 28;
         println!(
-            "verdict: enumerated {} vs {} stored; missing {}; A/A control {}",
+            "verdict: enumerated {} (want 28); {} stored; missing {}; A/A control {}",
             v.len(),
             built.bitangents.len(),
             missing,
             if verdict_ok { "PASS" } else { "FAIL" }
         );
         assert!(verdict_ok, "bt_enumerate failed the fbar A/A control");
+    }
+
+    /// Solver self-test (17:50 PST log entry): run bt_pairing_solve on the
+    /// A/A case -- V = the 28 enumerated fbar covectors, W = the 7 stored,
+    /// fbar against fbar. The true pairing is the identity (H = I, mu = 1;
+    /// the gauge sigma_3 = 1 pins the scale), so the solver must return
+    /// Some. This discriminates "candidate 5's 17:47 STOP is a real
+    /// negative" from "the solver has a false-negative bug".
+    ///   exp compute -- env <binary> \
+    ///     canonical_embedding::tests::bt_pairing_solve_selftest_fbar \
+    ///     --exact --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn bt_pairing_solve_selftest_fbar() {
+        use crate::model::{build_x, proportional, subst, Poly};
+        use crate::pairing_dictionary::build_context_with;
+        use crate::tables::{formulas_dir, load};
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let tables = load(&formulas_dir()).expect("load theta tables");
+        let built = build_x(t, &tables).expect("build_x on the frozen instance");
+        let fbar_poly: Poly = built
+            .g
+            .iter()
+            .map(|(e, c)| (*e, t.from_u64(*c)))
+            .collect();
+        let v = bt_enumerate(t, &fbar_poly);
+        assert_eq!(v.len(), 28, "fbar enumeration is the verified 28");
+        let Some((h, mu)) =
+            bt_pairing_solve(t, &v, &built.bitangents, &fbar_poly, &fbar_poly)
+        else {
+            panic!(
+                "bt_pairing_solve found no H on the A/A case: solver bug, not a real negative"
+            );
+        };
+        let one = t.one();
+        let zero = t.zero();
+        println!(
+            "  selftest: mu == 1: {}",
+            t.is_zero(&t.sub(&mu, &one))
+        );
+        for r in 0..3 {
+            let row: Vec<bool> = (0..3)
+                .map(|c| {
+                    let want = if r == c { &one } else { &zero };
+                    t.is_zero(&t.sub(&h[r][c], want))
+                })
+                .collect();
+            println!("  selftest: h row {r} equals identity: {row:?}");
+        }
+        // The quartic relation must hold exactly (proportional already ran
+        // inside the solver; re-check here so the self-test is self-contained).
+        assert!(
+            proportional(&subst(&fbar_poly, &h, t), &fbar_poly, t).is_some(),
+            "quartic relation fails on the self-test H"
+        );
+        println!("verdict: selftest PASS - solver recovers a pairing on the A/A case");
+    }
+
+    /// Decisive split experiment for the fbar control (17:02 PST log entry):
+    /// for each stored covector, compare (a) the grid-built K1/K2 evaluated
+    /// at the covector's chart coordinates, (b) the same invariants computed
+    /// directly from bt_kernel + bt_restrict, (c) per-m Q_m grid values vs
+    /// the direct restriction coefficients, (d) the chart's Res_y(K1,K2)
+    /// evaluated at x0, plus the direct constructive square test. Verdict
+    /// table: square test failing => f/lift or the stored covectors are not
+    /// bitangents of this quartic; (a) nonzero with (b) zero => grid/K
+    /// construction bug; (a)=(b)=0 with res(x0) nonzero => resultant stage;
+    /// all vanishing with roots still 0 => root-finding stage.
+    #[test]
+    #[ignore]
+    fn bt_grid_invariant_diagnostic() {
+        use crate::model::{build_x, Poly};
+        use crate::pairing_dictionary::build_context_with;
+        use crate::tables::{formulas_dir, load};
+
+        let ctx = build_context_with(&[0usize, 1, 2, 4]);
+        let t = &ctx.t;
+        let tables = load(&formulas_dir()).expect("load theta tables");
+        let built = build_x(t, &tables).expect("build_x on the frozen instance");
+        let f: Poly = built
+            .g
+            .iter()
+            .map(|(e, c)| (*e, t.from_u64(*c)))
+            .collect();
+        println!(
+            "grid diagnostic: {} monomials, {} stored covectors",
+            f.len(),
+            built.bitangents.len()
+        );
+
+        // Per-chart resultants, built exactly as bt_enumerate does.
+        let mut res_by_chart: Vec<Vec<El>> = Vec::new();
+        for i in 0..3 {
+            let j = (i + 1) % 3;
+            let k = (i + 2) % 3;
+            let q: Vec<Vec<Vec<El>>> = (0..5)
+                .map(|m| bt_chart_q(t, &f, i, j, k, m))
+                .collect();
+            let (k1, k2) = bt_kernels(&q, t);
+            let k1s = bt_biv_strip_y(&k1, t);
+            let k2s = bt_biv_strip_y(&k2, t);
+            let cols = |g: &[Vec<El>]| -> Vec<Vec<El>> {
+                (0..g[0].len())
+                    .map(|jy| {
+                        let mut col: Vec<El> = g.iter().map(|row| row[jy].clone()).collect();
+                        crate::poly::trim(t, &mut col);
+                        col
+                    })
+                    .collect()
+            };
+            let res = crate::routeb::upoly_resultant(t, &cols(&k1s), &cols(&k2s));
+            let res_deg = res.len().saturating_sub(1);
+            res_by_chart.push(res);
+            println!(
+                "  chart w{i}=1: K1/K2 true y-deg {}, {}; resultant deg {}",
+                k1s[0].len().saturating_sub(1),
+                k2s[0].len().saturating_sub(1),
+                res_deg
+            );
+        }
+
+        let four = t.from_u64(4);
+        let sixtfour = t.from_u64(64);
+        let mut sq_ok = 0usize;
+        let mut grid_zero = 0usize;
+        let mut direct_zero = 0usize;
+        let mut res_zero = 0usize;
+        let mut mismatch_total = 0usize;
+        for (wi, w) in built.bitangents.iter().enumerate() {
+            let i = (0..3)
+                .find(|&s| !t.is_zero(&w[s]))
+                .expect("zero stored covector");
+            let j = (i + 1) % 3;
+            let k = (i + 2) % 3;
+            // Chart coordinates of the normalized covector (w_i = 1).
+            let wi_inv = t.inv(&w[i]);
+            let x0 = t.mul(&w[j], &wi_inv);
+            let y0 = t.mul(&w[k], &wi_inv);
+            // (a) grid K1/K2 at (x0, y0).
+            let q: Vec<Vec<Vec<El>>> = (0..5)
+                .map(|m| bt_chart_q(t, &f, i, j, k, m))
+                .collect();
+            let (k1, k2) = bt_kernels(&q, t);
+            let k1v = bt_biv_eval(&k1, &x0, &y0, t);
+            let k2v = bt_biv_eval(&k2, &x0, &y0, t);
+            // (b) direct restriction invariants.
+            let (r, s) = bt_kernel(t, w);
+            let qd = bt_restrict(t, &f, &r, &s);
+            let k1d = t.sub(
+                &t.mul(&t.mul(&qd[1], &qd[1]), &qd[4]),
+                &t.mul(&t.mul(&qd[3], &qd[3]), &qd[0]),
+            );
+            let inner_d = t.sub(
+                &t.mul(&t.mul(&four, &qd[4]), &qd[2]),
+                &t.mul(&qd[3], &qd[3]),
+            );
+            let k2d = t.sub(
+                &t.mul(&inner_d, &inner_d),
+                &t.mul(&t.mul(&t.mul(&qd[4], &qd[4]), &qd[4]), &t.mul(&sixtfour, &qd[0])),
+            );
+            // (c) per-m grid vs direct restriction coefficients.
+            let mut mismatch = 0usize;
+            for m in 0..5 {
+                if bt_biv_eval(&q[m], &x0, &y0, t) != qd[m] {
+                    mismatch += 1;
+                }
+            }
+            mismatch_total += mismatch;
+            // (d) resultant at x0.
+            let res = &res_by_chart[i];
+            let mut acc = t.zero();
+            let mut pw = t.one();
+            for c in res {
+                acc = t.add(&acc, &t.mul(c, &pw));
+                pw = t.mul(&pw, &x0);
+            }
+            let gz = t.is_zero(&k1v) && t.is_zero(&k2v);
+            let dz = t.is_zero(&k1d) && t.is_zero(&k2d);
+            let rz = t.is_zero(&acc);
+            let sq = bt_is_square(t, &qd);
+            if sq {
+                sq_ok += 1;
+            }
+            if gz {
+                grid_zero += 1;
+            }
+            if dz {
+                direct_zero += 1;
+            }
+            if rz {
+                res_zero += 1;
+            }
+            println!(
+                "  covector {wi} (chart {i}): square {} | gridK1 {} gridK2 {} | directK1 {} directK2 {} | Q_m mismatches {mismatch}/5 | res(x0) {}",
+                if sq { "ok" } else { "FAIL" },
+                if t.is_zero(&k1v) { "0" } else { "NZ" },
+                if t.is_zero(&k2v) { "0" } else { "NZ" },
+                if t.is_zero(&k1d) { "0" } else { "NZ" },
+                if t.is_zero(&k2d) { "0" } else { "NZ" },
+                if rz { "0" } else { "NZ" },
+            );
+        }
+        let n = built.bitangents.len();
+        println!(
+            "verdict: square {sq_ok}/{n}, grid-zero {grid_zero}/{n}, direct-zero {direct_zero}/{n}, res-zero {res_zero}/{n}, Q_m mismatches {mismatch_total}"
+        );
+        let verdict = if sq_ok < n {
+            "stored covectors are NOT bitangents of this f: check the lift / build_x"
+        } else if grid_zero < n {
+            "grid/K construction bug (bt_chart_q or the K1/K2 formulas)"
+        } else if res_zero < n {
+            "resultant stage (cols ordering or upoly_resultant)"
+        } else {
+            "all invariants and resultants vanish at the stored covectors: root-finding stage (bt_roots)"
+        };
+        println!("diagnostic verdict: {verdict}");
     }
 
     /// Constructive G' ~ fbar recon (T-706, the decisive experiment of the
@@ -3712,8 +4061,10 @@ mod tests {
     /// over the tower (bt_enumerate: three charts, K1/K2 squareness
     /// invariants, Res_y elimination, direct restrict+square verification).
     /// The A/A control demands that the fbar enumeration recover all seven
-    /// stored BuiltX.bitangents (projectively deduplicated) before the G'
-    /// enumeration is trusted. The pairing solve (bt_pairing_solve) extracts
+    /// stored BuiltX.bitangents (projectively deduplicated) and enumerate
+    /// exactly 28 covectors in total (the Aronhold set is a Frobenius-stable
+    /// subset of the 28) before the G' enumeration is trusted. The pairing
+    /// solve (bt_pairing_solve, subset case |V| >= |W|) extracts
     /// H with H^T w_j = sigma_j * v_{pi(j)} (gauge sigma_3 = 1), verified on
     /// all correspondences and by the quartic relation G' = mu * fbar(H.),
     /// then continues: stage 3 independent gate frob_proportional with
@@ -3810,19 +4161,21 @@ mod tests {
         );
 
         // A/A control: the enumeration pipeline must recover all seven
-        // stored fbar bitangents (projectively deduplicated) before the
-        // G' enumeration is trusted.
+        // stored fbar bitangents (projectively deduplicated) and enumerate
+        // exactly 28 in total (a smooth plane quartic has 28 bitangents over
+        // the splitting field; built.bitangents is a Frobenius-stable
+        // Aronhold subset of 7) before the G' enumeration is trusted.
         let v_ctrl = bt_enumerate(t, &fbar_poly);
-        let mut ctrl_ok = v_ctrl.len() == built.bitangents.len();
+        let mut ctrl_missing = 0usize;
         for w in &built.bitangents {
             let nw = bt_norm(t, w);
             if !v_ctrl.iter().any(|e| bt_prop(t, &nw, e)) {
-                ctrl_ok = false;
-                break;
+                ctrl_missing += 1;
             }
         }
+        let ctrl_ok = ctrl_missing == 0 && v_ctrl.len() == 28;
         println!(
-            "  A/A control: enumerated {} fbar bitangents vs {} stored; match = {ctrl_ok}",
+            "  A/A control: enumerated {} fbar bitangents (want 28), {} stored, missing {ctrl_missing}; match = {ctrl_ok}",
             v_ctrl.len(),
             built.bitangents.len()
         );
@@ -3833,26 +4186,30 @@ mod tests {
             return;
         }
 
-        // G' bitangent covectors.
+        // G' bitangent covectors. W = the 7 stored Aronhold covectors; V =
+        // the enumerated G' covectors over the tower. If the equivalence
+        // exists, G' = mu * fbar(H.) with H over F_47^28 forces |V| = 28
+        // exactly (asserted in the fbar control, not here); the solver only
+        // needs |V| >= 4 (frame images + one extra). A smaller |V| still
+        // lets the solver run to its verdict; report the count either way.
         let v_set = bt_enumerate(t, &g_poly);
         println!("  G' bitangents enumerated: {}", v_set.len());
-        if v_set.len() != built.bitangents.len() {
+        if v_set.len() < 4 {
             println!(
-                "verdict: candidate {index}: |V| = {} vs |W| = {}; NOT equivalent over F_47^28 (bitangent sets differ in size)",
-                v_set.len(),
-                built.bitangents.len()
+                "verdict: candidate {index}: |V| = {} < 4; NOT equivalent over F_47^28 (pairing solver needs a frame plus extras)",
+                v_set.len()
             );
             return;
         }
 
-        // Pairing solve: H with H^T w_j = sigma_j * v_{pi(j)} (gauge
-        // sigma_3 = 1), verified on all correspondences and by the quartic
-        // relation G' = mu * fbar(H.).
+        // Pairing solve (subset case |V| >= |W|): H with H^T w_j =
+        // sigma_j * v_{pi(j)}, pi injective (gauge sigma_3 = 1), verified on
+        // all W covectors and by the quartic relation G' = mu * fbar(H.).
         let Some((h, mu)) =
             bt_pairing_solve(t, &v_set, &built.bitangents, &fbar_poly, &g_poly)
         else {
             println!(
-                "verdict: candidate {index}: STOP pairing solve - no H verified; G' and fbar not equivalent over F_47^28 (or the triple cap hid the solution)"
+                "verdict: candidate {index}: STOP pairing solve - no H verified; G' and fbar not equivalent over F_47^28"
             );
             return;
         };
