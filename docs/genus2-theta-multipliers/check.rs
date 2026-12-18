@@ -665,21 +665,156 @@ fn signed_sheets() {
     }
 }
 
-// Character descent on three geometric sheets. Use F_11[i], i² = -1,
-// for the constants. The action raises values to the 11th power and
-// either preserves or reverses the sheet labels.
-#[test]
-fn pullback_characters() {
-    type C = [i64; 2];
-    fn mul([a, b]: C, [x, y]: C) -> C {
+#[cfg(test)]
+mod constants_121 {
+    pub(super) type C = [i64; 2];
+    pub(super) fn mul([a, b]: C, [x, y]: C) -> C {
         [
             (a * x - b * y).rem_euclid(11),
             (a * y + b * x).rem_euclid(11),
         ]
     }
-    fn pow(x: C, n: usize) -> C {
+    pub(super) fn pow(x: C, n: usize) -> C {
         (0..n).fold([1, 0], |a, _| mul(a, x))
     }
+}
+
+// Two actions on the projective line over F_121. The cubic deck
+// generator multiplies by a primitive cube root. Inversion after
+// Frobenius reverses its sign once more. Zero and infinity test orders,
+// including at the two ramified points of the toy map X -> X^3.
+#[test]
+fn local_orders() {
+    use constants_121::{mul, pow, C};
+    const ZERO: C = [0, 0];
+    const ONE: C = [1, 0];
+    type Poly = Vec<C>; // Low degree first.
+    fn add(x: C, y: C) -> C {
+        [(x[0] + y[0]).rem_euclid(11), (x[1] + y[1]).rem_euclid(11)]
+    }
+    fn linear(f: &[C], x: C) -> Poly {
+        let mut out = vec![ZERO; f.len() + 1];
+        for (i, &a) in f.iter().enumerate() {
+            out[i + 1] = a;
+            out[i] = add(out[i], mul(a, [-x[0], -x[1]]));
+        }
+        out
+    }
+    fn order(f: &[C], x: Option<C>) -> i64 {
+        let deg = f.iter().rposition(|&v| v != ZERO).unwrap();
+        let Some(t) = x else {
+            return -(deg as i64);
+        };
+        // Repeated synthetic division, independent of the input factors.
+        let mut a = f[..=deg].to_vec();
+        let mut n = 0;
+        while a.len() > 1 {
+            let mut b = a.pop().unwrap();
+            for v in a.iter_mut().rev() {
+                let next = add(*v, mul(b, t));
+                *v = b;
+                b = next;
+            }
+            if b != ZERO {
+                break;
+            }
+            n += 1;
+        }
+        n
+    }
+    fn image(x: Option<C>, invert: bool) -> Option<C> {
+        match (x, invert) {
+            (x, false) => x.map(|v| pow(v, 11)),
+            (None, true) => Some(ZERO),
+            (Some(ZERO), true) => None,
+            (Some(v), true) => Some(pow(v, 109)), // -11 mod 120
+        }
+    }
+    fn transform(f: &[C], invert: bool) -> Poly {
+        let mut y: Poly = f.iter().map(|&a| [a[0], (-a[1]).rem_euclid(11)]).collect();
+        if invert {
+            y.resize(4, ZERO); // Clear X^3 in both numerator and denominator.
+            y.reverse();
+        }
+        y
+    }
+    let field: Vec<C> = (0..121).map(|n| [n / 11, n % 11]).collect();
+    let zeta = *field
+        .iter()
+        .find(|&&t| t != ONE && pow(t, 3) == ONE)
+        .unwrap();
+    let points: Vec<_> = field.iter().copied().map(Some).chain([None]).collect();
+    for invert in [false, true] {
+        let char = if invert { zeta } else { mul(zeta, zeta) };
+        for &t in &points {
+            assert_eq!(
+                image(t.map(|v| mul(zeta, v)), invert),
+                image(t, invert).map(|v| mul(char, v))
+            );
+        }
+        // For either primitive root z, points move by z and functions by X/z.
+        let z = char;
+        let inv = mul(z, z);
+        let substitute = |f: &[C]| -> Poly {
+            f.iter()
+                .enumerate()
+                .map(|(k, &c)| mul(c, pow(inv, k)))
+                .collect()
+        };
+        let mut reversed = 0;
+        let mut wrong = 0;
+        for &a in &field {
+            let b = add(a, ONE);
+            let c = add(b, ONE);
+            let num = linear(&linear(&linear(&[ONE], a), a), b);
+            let den = linear(&linear(&[ONE], c), b);
+            let top = transform(&num, invert);
+            let bot = transform(&den, invert);
+            let (sn, sd) = (substitute(&num), substitute(&den));
+            let mut degree = 0;
+            for &x in &points {
+                let v = order(&num, x) - order(&den, x);
+                let expected =
+                    2 * i64::from(x == Some(a)) - i64::from(x == Some(c)) - i64::from(x.is_none());
+                assert_eq!(v, expected);
+                degree += v;
+                let deck = |u| {
+                    let y = x.map(|t| mul(u, t));
+                    order(&sn, y) - order(&sd, y)
+                };
+                assert_eq!(deck(z), expected);
+                reversed += usize::from(deck(inv) != expected);
+                let at = |y| order(&top, y) - order(&bot, y);
+                assert_eq!(at(image(x, invert)), v);
+                wrong += usize::from(at(image(x, !invert)) != v);
+            }
+            assert_eq!(degree, 0);
+        }
+        assert_eq!(wrong, 708);
+        assert_eq!(reversed, 478);
+    }
+    // Substitution X -> X² preserves regularity at zero and infinity
+    // but its pullback has only even orders there.
+    for n in 0..=4 {
+        let mut t = vec![ZERO; n + 1];
+        t[n] = ONE;
+        let mut square = vec![ZERO; 2 * n + 1];
+        square[2 * n] = ONE;
+        for x in [Some(ZERO), None] {
+            let (a, b) = (order(&t, x), order(&square, x));
+            assert_eq!(a >= 0, b >= 0);
+            assert_eq!(2 * a, b);
+            assert_eq!(a == b, n == 0);
+        }
+    }
+}
+
+// Character descent on three geometric sheets. Use F_11[i], i² = -1,
+// for the constants. The action raises values to the 11th power and
+// either preserves or reverses the sheet labels.
+#[test]
+fn pullback_characters() {
+    use constants_121::{mul, pow, C};
     fn fixed([a, b, c]: [C; 3]) -> bool {
         a == b && b == c
     }

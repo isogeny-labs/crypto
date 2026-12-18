@@ -120,7 +120,6 @@ structure Divisors (g : Diagram) where
   add : ∀ a b, deg (a+b) = deg a + deg b
   div : K → Sheets L
   mul : ∀ {f u}, f ≠ 0 → u ≠ 0 → div (f*u) = sum (div f) (div u)
-  equiv : ∀ {f}, f ≠ 0 → div (c.σ f) = rotate (div f)
   principal : ∀ {f}, f ≠ 0 → degree deg (div f) = 0
   fixed : ∀ {f}, f ≠ 0 → div f = diag 0 → c.σ f = f
   tame : (1 : K)+1+1 ≠ 0
@@ -140,6 +139,9 @@ attribute [instance] Divisors.fieldK Divisors.groupL
 
 namespace Divisors
 variable {g : Diagram} (h : Divisors g)
+
+/-- The local rings prove this law in LocalRings.deckLaw. -/
+def Equivariant : Prop := ∀ {f}, f ≠ 0 → h.div (h.c.σ f) = rotate (h.div f)
 
 private theorem product {K : Type} [Field K] {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) :
     a*b ≠ 0 := fun e => hb ((Field.of_mul_eq_zero e).resolve_left ha)
@@ -194,17 +196,17 @@ private theorem telescope {L : Type} [IntModule L] (x y : Sheets L)
   simp only [sum,rotate,diag,Prod.mk.injEq]
   grind
 
-theorem normEmpty (x : Sheets h.L) {f : h.K} (hf : f ≠ 0)
+theorem normEmpty (action : h.Equivariant) (x : Sheets h.L) {f : h.K} (hf : f ≠ 0)
     (e : rotate x = sum x (h.div f)) : h.div (h.c.norm f) = diag 0 := by
   rw [Cubic.norm,h.mul (product hf (h.c.ne hf)) (h.c.ne (h.c.ne hf)),
-    h.mul hf (h.c.ne hf),h.equiv (h.c.ne hf),h.equiv hf]
+    h.mul hf (h.c.ne hf),action (h.c.ne hf),action hf]
   exact telescope x _ e
 
-theorem normalize (x : Sheets h.L) {f : h.K} (hf : f ≠ 0)
+theorem normalize (action : h.Equivariant) (x : Sheets h.L) {f : h.K} (hf : f ≠ 0)
     (e : rotate x = sum x (h.div f)) :
     ∃ u : h.K, u ≠ 0 ∧ h.c.norm u = 1 ∧ h.div u = h.div f := by
   have hn : h.c.norm f ≠ 0 := product (product hf (h.c.ne hf)) (h.c.ne (h.c.ne hf))
-  obtain ⟨a,ha,da,cube⟩ := h.root hn (h.normEmpty x hf e)
+  obtain ⟨a,ha,da,cube⟩ := h.root hn (h.normEmpty action x hf e)
   refine ⟨a*f,product ha hf,?_,?_⟩
   · have fix := h.fixed ha da
     rw [Cubic.norm,h.c.mul,fix,h.c.mul,fix]
@@ -220,18 +222,18 @@ private theorem corrected {L : Type} [IntModule L] (x y z : Sheets L)
   grind
 
 include h in
-theorem descend : g.Descent := by
+theorem descend (action : h.Equivariant) : g.Descent := by
   intro z hz
   obtain ⟨x,hx,rfl⟩ := h.represent z
   have hr : degree h.deg (rotate x) = 0 := by
     simp only [degree,rotate] at hx ⊢
     omega
   obtain ⟨f,hf,e⟩ := (h.equal _ _ hr hx).mp ((h.deck x hx).trans hz)
-  obtain ⟨a,ha,norm,da⟩ := h.normalize x hf e
+  obtain ⟨a,ha,norm,da⟩ := h.normalize action x hf e
   obtain ⟨u,hu,eq⟩ := h.c.solve a norm
   have du : h.div u = sum (h.div f) (rotate (h.div u)) := by
     have b := congrArg h.div eq
-    rw [h.mul ha (h.c.ne hu),da,h.equiv hu] at b
+    rw [h.mul ha (h.c.ne hu),da,action hu] at b
     exact b
   have fix := diagonal (corrected x _ _ e du)
   have deg : degree h.deg (sum x (h.div u)) = 0 := by
@@ -260,14 +262,14 @@ theorem fixedOfSame {u v : h.K} (hu : u ≠ 0) (hv : v ≠ 0)
 include h in
 /-- Apply the same norm-one equation to a nontrivial constant cube root
     of unity. The eigenfunction has invariant divisor but cannot be fixed. -/
-theorem kernelPoint : ∃ a : g.A, a ≠ 0 ∧ g.i a = 0 := by
+theorem kernelPoint (action : h.Equivariant) : ∃ a : g.A, a ≠ 0 ∧ g.i a = 0 := by
   obtain ⟨w,hw,nontriv,dw,cube⟩ := h.unity
   have fw := h.fixed hw dw
   have n : h.c.norm w = 1 := by rw [Cubic.norm,fw,fw,cube]
   obtain ⟨u,hu,eu⟩ := h.c.solve w n
   have invariant : rotate (h.div u) = h.div u := by
     have e := congrArg h.div eu
-    rw [h.mul hw (h.c.ne hu),dw,h.equiv hu] at e
+    rw [h.mul hw (h.c.ne hu),dw,action hu] at e
     simpa only [sum,diag,AddCommMonoid.zero_add,rotate] using e.symm
   have d := diagonal invariant
   have deg : h.deg (h.div u).1 = 0 := by
@@ -286,8 +288,8 @@ theorem kernelPoint : ∃ a : g.A, a ≠ 0 ∧ g.i a = 0 := by
   exact nontriv eq.symm
 
 include h in
-theorem threePoints : ∃ f : Fin 3 → g.A, Function.Injective f ∧ ∀ i, g.i (f i) = 0 := by
-  obtain ⟨a,ha,k⟩ := h.kernelPoint
+theorem threePoints (action : h.Equivariant) : ∃ f : Fin 3 → g.A, Function.Injective f ∧ ∀ i, g.i (f i) = 0 := by
+  obtain ⟨a,ha,k⟩ := h.kernelPoint action
   have e := g.triple a
   rw [k,Diagram.mapZero g.uAdd] at e
   have h2 : a+a ≠ 0 := by
@@ -312,11 +314,11 @@ theorem threePoints : ∃ f : Fin 3 → g.A, Function.Injective f ∧ ∀ i, g.i
 include h in
 /-- Nine disjoint translates of the same three ordinary points.
     This argument does not use the dual kernel. -/
-theorem twentySeven (t : g.Torsion) :
+theorem twentySeven (action : h.Equivariant) (t : g.Torsion) :
     ∃ f : Fin 27 → g.Kernel, Function.Injective f := by
-  obtain ⟨v,inj,kill⟩ := h.threePoints
+  obtain ⟨v,inj,kill⟩ := h.threePoints action
   have existsA : ∀ n, ∃ a, g.theta (a,t.ell n,-t.ell n) = 0 :=
-    fun n => g.antiPreimage h.descend _ (t.ellThree n)
+    fun n => g.antiPreimage (h.descend action) _ (t.ellThree n)
   let a n := Classical.choose (existsA n)
   have zero : ∀ n, g.theta (a n,t.ell n,-t.ell n) = 0 :=
     fun n => Classical.choose_spec (existsA n)
@@ -339,9 +341,9 @@ theorem twentySeven (t : g.Torsion) :
   omega
 
 include h in
-theorem coversLabels (t : g.Torsion) (code : g.Kernel → Fin 27)
+theorem coversLabels (action : h.Equivariant) (t : g.Torsion) (code : g.Kernel → Fin 27)
     (inj : Function.Injective code) (a : Fin 27) : ∃ x, code x = a := by
-  obtain ⟨f,hf⟩ := h.twentySeven t
+  obtain ⟨f,hf⟩ := h.twentySeven action t
   obtain ⟨n,e⟩ := Diagram.fills (fun i => code (f i)) (fun _ _ eq => hf (inj eq)) a
   exact ⟨f n,e⟩
 

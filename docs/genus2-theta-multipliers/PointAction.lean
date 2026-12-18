@@ -53,12 +53,18 @@ structure PointDivisors (h : Divisors g) where
   plus : ∀ {Y : Type} [IntModule Y] (f : X → Y) a b,
     extend f (a+b) = extend f a + extend f b
   onPoint : ∀ {Y : Type} [IntModule Y] (f : X → Y) x, extend f (pt x) = f x
-  determine : ∀ {Y : Type} [IntModule Y] {f t : h.L → Y},
-    (∀ a b, f (a+b) = f a + f b) → (∀ a b, t (a+b) = t a + t b) →
-    (∀ x, f (pt x) = t (pt x)) → ∀ a, f a = t a
+  generate : ∀ P : h.L → Prop, P 0 → (∀ x, P (pt x)) →
+    (∀ a b, P a → P b → P (a-b)) → ∀ a, P a
 
 namespace PointDivisors
 variable {h : Divisors g} (s : PointDivisors h)
+
+theorem determine {Y : Type} [IntModule Y] {f t : h.L → Y}
+    (af : ∀ a b, f (a+b) = f a + f b) (at' : ∀ a b, t (a+b) = t a + t b)
+    (onPt : ∀ x, f (s.pt x) = t (s.pt x)) : ∀ a, f a = t a := by
+  apply s.generate (fun a => f a = t a) ((Diagram.mapZero af).trans (Diagram.mapZero at').symm) onPt
+  intro a b ha hb
+  rw [AddCommGroup.sub_eq_add_neg,af,at',Diagram.mapNeg af,Diagram.mapNeg at',ha,hb]
 
 def evaluate {Y : Type} [IntModule Y] (f : s.X → Fin 3 → Y) (x : Sheets h.L) :=
   s.extend (fun a => f a 0) x.1 + s.extend (fun a => f a 1) x.2.1 +
@@ -241,6 +247,7 @@ end PointAction
 #print axioms SheetMap.turn
 #print axioms SheetMap.reverse
 #print axioms SheetMap.total
+#print axioms PointDivisors.determine
 #print axioms PointDivisors.evalAdd
 #print axioms PointDivisors.evalAxis
 #print axioms PointDivisors.firstPoint

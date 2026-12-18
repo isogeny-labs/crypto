@@ -1,4 +1,4 @@
-import PointAction
+import LocalRings
 import Witness
 
 /-! Recover conjugation on functions and classes from Frobenius on one sheet. -/
@@ -19,7 +19,7 @@ structure BaseAction (h : Divisors g) (d : Fin 3) (F : g.Z → g.Z) (FA : g.A �
   plus : ∀ f t, φ (f+t) = φ f + φ t
   mul : ∀ f t, φ (f*t) = φ f * φ t
   constants : ∀ {c}, c ≠ 0 → h.div c = diag 0 → φ c = c ^ p.toNat
-  divisor : ∀ {u}, u ≠ 0 → h.div (φ u) = transport d points.first (h.div u)
+  rings : LocalRings points φ
 
 namespace BaseAction
 variable {h : Divisors g} {F : g.Z → g.Z} {FA : g.A → g.A}
@@ -72,6 +72,13 @@ theorem zero : r.φ 0 = 0 := by
 theorem deckZero (c : Cubic h.K) : c.σ 0 = 0 := by
   have eq := c.add 0 0
   grind
+
+include r in
+theorem deckLaw : h.Equivariant := r.rings.deckLaw
+
+theorem divisor {u : h.K} (hu : u ≠ 0) :
+    h.div (r.φ u) = transport d r.points.first (h.div u) :=
+  r.rings.divisor r.nonzero r.zero r.mul hu
 
 theorem fieldInj : Function.Injective r.φ := by
   intro x y e
@@ -139,10 +146,10 @@ theorem reflectFixed (u : h.K) (e : h.c.σ (r.φ u) = r.φ u) :
     by_cases z : x = 0
     · rw [z,deckZero h.c,deckZero h.c]
     apply proportional z (h.c.ne z)
-    have rot := h.equiv (r.nonzero z)
+    have rot := r.deckLaw (r.nonzero z)
     rw [fx,r.divisor z] at rot
     apply r.reflectDiv z (h.c.ne z)
-    rw [h.equiv z,turn,← rot,← rot]
+    rw [r.deckLaw z,turn,← rot,← rot]
     split <;> rfl
   by_cases fixed : h.c.σ u = u
   · exact fixed
@@ -172,9 +179,9 @@ theorem cross (u : h.K) :
   have t : h.div (twist d h.c u) =
       (if d = 1 then rotate (h.div u) else rotate (rotate (h.div u))) := by
     unfold twist
-    split <;> simp only [h.equiv z,h.equiv (h.c.ne z)]
+    split <;> simp only [r.deckLaw z,r.deckLaw (h.c.ne z)]
   apply proportional (h.c.ne (r.nonzero z)) (r.nonzero nz)
-  rw [h.equiv (r.nonzero z),r.divisor z,r.divisor nz,t,reverse]
+  rw [r.deckLaw (r.nonzero z),r.divisor z,r.divisor nz,t,reverse]
 
 theorem onMoved {u : h.K} (m : h.c.σ (r.φ u) ≠ r.φ u) :
     h.c.σ (r.φ u) = r.φ (twist d h.c u) := by
@@ -252,6 +259,8 @@ end BaseAction
 #print axioms BaseAction.rigid
 #print axioms BaseAction.zero
 #print axioms BaseAction.deckZero
+#print axioms BaseAction.deckLaw
+#print axioms BaseAction.divisor
 #print axioms BaseAction.fieldInj
 #print axioms BaseAction.rootOfConstant
 #print axioms BaseAction.reflectEmpty

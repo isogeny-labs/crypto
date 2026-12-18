@@ -28,13 +28,13 @@ theorem power {K : Type} [Field K] {c : K} (hc : c*c*c = 1) :
   rw [show p.toNat = 3*546203167+2 by decide,Semiring.pow_add,periodic,
     Semiring.one_mul,Semiring.pow_two]
 
-theorem ratio {u : h.K} {a : h.L} (hu : u ≠ 0) (div : h.div u = diag a) :
+theorem ratio (action : h.Equivariant) {u : h.K} {a : h.L} (hu : u ≠ 0) (div : h.div u = diag a) :
     ∃ c : h.K, c ≠ 0 ∧ h.div c = diag 0 ∧ c*c*c = 1 ∧ h.c.σ u = c*u := by
   have hi : u⁻¹ ≠ 0 := fun e => hu (Field.inv_eq_zero_iff.mp e)
   let c := h.c.σ u * u⁻¹
   have nz : c ≠ 0 := prod (h.c.ne hu) hi
   have dc : h.div c = diag 0 := by
-    have same : h.div (h.c.σ u) = h.div u := by rw [h.equiv hu,div]; rfl
+    have same : h.div (h.c.σ u) = h.div u := by rw [action hu,div]; rfl
     unfold c
     rw [h.mul (h.c.ne hu) hi,same,← h.mul hu hi,
       Field.mul_inv_cancel hu,h.emptyOne]
@@ -67,7 +67,7 @@ theorem sign {x : g.A} (zero : g.i x = 0) :
     (d = 1 → FA x = -x) ∧ (d = 2 → FA x = x) := by
   obtain ⟨a,da,rfl⟩ := r.represent x
   obtain ⟨u,hu,du⟩ := functionOfKernel da zero
-  obtain ⟨c,hc,dc,cube,eq⟩ := ratio hu du
+  obtain ⟨c,hc,dc,cube,eq⟩ := ratio r.deckLaw hu du
   obtain ⟨b,db,dv,fb⟩ := r.diagonal hu du
   have hv := r.nonzero hu
   have pc : r.φ c = c*c := (r.constants hc dc).trans (power cube)

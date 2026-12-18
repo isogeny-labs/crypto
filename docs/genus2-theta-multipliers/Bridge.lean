@@ -140,7 +140,7 @@ abbrev divisors := h.ar.divisors
 abbrev ord := h.ar.ord
 abbrev ell := h.ar.ell
 
-theorem invariant : h.geom.Descent := h.divisors.descend
+theorem invariant : h.geom.Descent := h.divisors.descend h.ar.base.deckLaw
 
 theorem descend : h.geom.Invariants := h.geom.reflectionOnFixed h.invariant
 
@@ -201,7 +201,7 @@ theorem kernelCoordinates (h : DeckData d K) (hd : d ≠ 0) :
     rw [← chart,← chart,e]
   refine ⟨lab,chart,inj,?_⟩
   intro a
-  obtain ⟨x,hx⟩ := h.divisors.coversLabels h.ar.torsion (fun x => codeW (lab x))
+  obtain ⟨x,hx⟩ := h.divisors.coversLabels h.ar.base.deckLaw h.ar.torsion (fun x => codeW (lab x))
     (fun _ _ eq => inj (codeInjective eq)) (codeW a)
   exact ⟨x,codeInjective hx⟩
 
