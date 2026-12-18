@@ -125,7 +125,24 @@ $
 $
 [ProductOverlap](ProductOverlap.lean) proves both directions, including the test $v\ne0$, on each factor. [ProductPair](ProductPair.lean) takes independent charts on the factors. It permits polynomials mixing variables from both. The two maps to the factors can be tested in the same source chart, proving regularity of the pair. This works for both sources of the revised pairing law.
 
-**Remaining product comparison.** [ProductGroup](ProductGroup.lean) proves regularity of negation and constructs **chartSquare** assuming regularity of addition. The two projections and pairing laws hold without this assumption. The scalar maps follow by repeated addition and negation. [PicardProduct](PicardProduct.lean) now requires the addition theorem on these four factors, **ProductModel** and **FactorComparison**. The latter requires agreement of the product adjoint relation with both pullbacks on factor classes. It specifies no adjoint value or norm. The section frames, geometric duality and realization of the two polarized Jacobians remain open.
+### Regularity of addition on the product
+
+[AddLine](AddLine.lean) uses either of two representatives for the slope numerator and denominator at finite inputs $(x,y),(u,v)$,
+$
+(N,D)=(y-v,x-u)\quad\text{or}\quad (x^2+xu+u^2+a,y+v).
+$
+Smoothness guarantees that at least one pair is nonzero. The line-section identities prove $N=Dm$ for any nonvertical chord or tangent of slope $m$. When $D\ne0$ the sum has coordinates $(z,m(u-z)-v)$ with $z=m^2-x-u$. When $D=0$ use $r=D/N$, $B=1-(x+u)r^2$ and $E=ur^2-B-vr^3$. The coordinates in the origin chart are $(rB/E,r^3/E)$. At the vertical line $E=-1$ and this gives the origin, including for a vertical tangent.
+
+**One input at infinity.** Write $(w,s)=(X/Y,Z/Y)$ there and keep $(u,v)$ finite. [AddInfinity](AddInfinity.lean) sets
+$
+A=1-vs,\qquad r=(w-us)/A,\qquad t=s/A,\qquad
+C=r(3u^2+a)-2v,\qquad E=1-3ur^2-Ct.
+$
+Both denominators are one at infinity. On this neighborhood the output is $(u+rd,-(v+d))$ for $d=C/E$. For a finite first input the line equation is $X=u+r(Y-v)$ in affine coordinates. The chord identities give $E(mz+c-v)=C$ at the third intersection. Evaluating at infinity gives $d=-2v$ and the output $(u,v)$.
+
+**From formulas to maps.** [AddPatch](AddPatch.lean) and [AddFinite](AddFinite.lean) restrict to neighborhoods where each chosen denominator stays nonzero. [AddComplete](AddComplete.lean) handles two inputs at infinity by translating them by opposite fixed affine points. Associativity cancels the translations. [addReg and actualSquare](AddProduct.lean) apply this argument to both factors. The second uses additivity of relative Frobenius in the forward direction. [ProductGroup](ProductGroup.lean) now gives every integer multiplication map. [factorProduct](PicardProduct.lean) needs **ProductModel** and **FactorComparison**. Section frames, geometric adjunction, agreement with the elliptic pullbacks and realization on both polarized Jacobians remain open.
+
+**Independent sums.** [chart_sums](model.rs) checks each of 2,401 ordered pairs on the seven-torsion grid of each monic twist against homogeneous Jacobian addition. It also checks the three-point subgroup on the original equations and vertical tangencies on separate smooth cubics with a rational point of order two. On each conjugate the formulas pass 4,466 direct, 4,572 reciprocal and 4,518 mixed evaluations, counting overlaps. The test detects 48 wrong tangent signs and 4,466 altered denominators on each side.
 
 **Independent chart checks.** [classes.rs](classes.rs) checks both projections and addition on the quotient by the line relations for each conjugate. The complement of zero pulls back to a cylinder for either projection and misses exactly one point in every row and column for addition. [model.rs](model.rs) reads both charts from rescaled homogeneous representatives on the two quartic models, including infinity. It compares the exchanged and projected coordinates and rejects dropping the power or retaining the second coordinate on mixed inputs. For both conjugates the tests also enumerate the two synthetic charts independently and match projective triples by cross multiplication. The synthetic and quartic tests reject changing the transition denominator from $v$ to $v+1$ in both directions on the overlap.
 
@@ -680,7 +697,7 @@ The modules in the [Lake project](lakefile.toml) use Lean 4.35.0 and Std only. T
 | Ordinary Frobenius and trace | [ModelShift](ModelShift.lean), [ModelAxes](ModelAxes.lean), [ModelTrace](ModelTrace.lean), [Example.Geometric.curveTrace](DegreeResult.lean) | Specified field data and algebraic closure in the indicated characteristic. [The degree laws](DegreeActual.lean) give every shift. |
 | Simple pole at infinity | [PicardAffine](PicardAffine.lean), [PicardInfinity](PicardInfinity.lean), [PicardPeak](PicardPeak.lean), [PicardPole](PicardPole.lean) | Smooth short cubic, characteristic different from two, algebraically closed constants. Regularity is expressed by local polynomial fractions. |
 | Elliptic divisor classes | [DivZero.criterion](PicardDivisor.lean), [abelSum](PicardClasses.lean), [pullAll](PicardResult.lean) | Smooth cubic over closed constants with the given field data for the explicit action. |
-| Exchange on factor classes | [swapAdjoint](PicardExchange.lean), [factorProduct](PicardProduct.lean) | The paired action uses the two equations. The product conclusion also requires the source section model, product laws and comparison with factor classes. |
+| Exchange on factor classes | [swapAdjoint](PicardExchange.lean), [factorProduct](PicardProduct.lean) | The paired action uses the two equations. The product conclusion uses [actualSquare](AddProduct.lean) and still requires the section and adjunction model and comparison with factor classes. |
 | Direct basis and graph | [ModelProof](ModelProof.lean), [ModelGraph](ModelGraph.lean), Example.Geometric.labels, exchangeFour, [curveBoth and curveProduct](DegreeResult.lean) | The labels on seven-torsion and the fourth power test use the explicit curve over closed constants. The Jordan seeds use the proved shifts. The product still uses the source frame and product duality laws. |
 | Trace identities and product adjoint | ThetaWitness.SevenFactor.torsionTest, criterion, first, second, residue, iffPair, component | Projected Frobenius trace, exchange, division by seven, the seven-torsion test and product regularity model. |
 | Image and compatible points | ThetaWitness.SevenFactor.quadratic, Image.factor, genSeven, rational, actual, boundThree, seeds | The original seven-factor laws without the torsion test. Seed construction also uses the idempotent projection, thirds, a nonzero three-torsion point and the identification. |

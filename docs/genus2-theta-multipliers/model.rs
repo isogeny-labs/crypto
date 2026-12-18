@@ -897,3 +897,162 @@ mod local_poles {
         assert_eq!(mul(x, add_scaled(monomial(0), ONE, mul(x, x))), square);
     }
 }
+
+// Compare all valid local formulas against the independent Jacobian group.
+// The Y chart of a Jacobian triple (X,Y,Z) reads (XZ/Y, Z³/Y).
+mod local_addition {
+    use super::*;
+
+    fn inv(x: K) -> K {
+        assert_ne!(x, ZERO);
+        let t = x.pow(Q - 2);
+        assert_eq!(x * t, ONE);
+        t
+    }
+    fn origin_chart(Point(x, y, z): Point, w: K, s: K) -> bool {
+        y != ZERO && w * y == x * z && s * y == z * z * z
+    }
+    fn mixed(p: Point, q: Point, a: K) -> Option<Point> {
+        if p.1 == ZERO || q.same(O) {
+            return None;
+        }
+        let (u, v) = affine(q);
+        let w = p.0 * p.2 * inv(p.1);
+        let s = p.2 * p.2 * p.2 * inv(p.1);
+        let den = ONE - v * s;
+        if den == ZERO {
+            return None;
+        }
+        let r = (w - u * s) * inv(den);
+        let t = s * inv(den);
+        let c = r * (K(3, 0) * u * u + a) - K(2, 0) * v;
+        let e = ONE - K(3, 0) * u * r * r - c * t;
+        if e == ZERO {
+            return None;
+        }
+        let d = c * inv(e);
+        Some(Point(u + r * d, ZERO - v - d, ONE))
+    }
+    #[derive(Debug, Default)]
+    struct Counts {
+        direct: usize,
+        reciprocal: usize,
+        mixed: usize,
+        both: usize,
+        tangent_sign: usize,
+        denominator: usize,
+        vertical_tangent: usize,
+    }
+    fn compare(p: Point, q: Point, shift: Point, a: K, counts: &mut Counts) {
+        let expected = p.plus(q, a);
+        let mut hits = 0;
+        for (l, r) in [(p, q), (q, p)] {
+            if let Some(t) = mixed(l, r, a) {
+                assert!(t.same(expected));
+                hits += 1;
+                counts.mixed += 1;
+            }
+        }
+        let (p, q) = if p.same(O) && q.same(O) {
+            counts.both += 1;
+            (
+                mixed(p, shift, a).unwrap(),
+                mixed(q, Point(shift.0, ZERO - shift.1, shift.2), a).unwrap(),
+            )
+        } else if p.same(O) || q.same(O) {
+            assert_eq!(hits, 1);
+            return;
+        } else {
+            (p, q)
+        };
+        let (x, y) = affine(p);
+        let (u, v) = affine(q);
+        let mut lines = 0;
+        for (n, d) in [(y - v, x - u), (x * x + x * u + u * u + a, y + v)] {
+            if d != ZERO {
+                let at = |m: K| {
+                    let z = m * m - x - u;
+                    Point(z, m * (u - z) - v, ONE)
+                };
+                let m = n * inv(d);
+                assert!(at(m).same(expected));
+                counts.direct += 1;
+                lines += 1;
+                if x == u && !at(ZERO - m).same(expected) {
+                    counts.tangent_sign += 1;
+                }
+            }
+            if n != ZERO {
+                let r = d * inv(n);
+                let b = ONE - (x + u) * r * r;
+                let e = u * r * r - b - v * r * r * r;
+                if e != ZERO {
+                    assert!(origin_chart(expected, r * b * inv(e), r * r * r * inv(e)));
+                    lines += 1;
+                    counts.reciprocal += 1;
+                    if x == u && y == ZERO && v == ZERO {
+                        assert!(expected.same(O));
+                        counts.vertical_tangent += 1;
+                    }
+                    if e + ONE != ZERO && r != ZERO {
+                        assert!(!origin_chart(
+                            expected,
+                            r * b * inv(e + ONE),
+                            r * r * r * inv(e + ONE)
+                        ));
+                        counts.denominator += 1;
+                    }
+                }
+            }
+        }
+        assert!(lines > 0);
+    }
+    #[test]
+    fn chart_sums() {
+        let (a, b, d, rows) = fixture();
+        for conjugate in [false, true] {
+            let twist = |x: K| if conjugate { x.bar() } else { x };
+            let (a, b, d) = (twist(a), twist(b), twist(d));
+            let (aa, bb) = (a * d * d, b * d * d * d);
+            let point = |i: usize| Point(d * twist(rows[i].1), d * d * twist(rows[i].2), ONE);
+            let mut pts = Vec::new();
+            for i in 0..7 {
+                for j in 0..7 {
+                    let p = point(0)
+                        .times(i, aa, bb)
+                        .plus(point(1).times(j, aa, bb), aa);
+                    p.check(aa, bb);
+                    pts.push(p);
+                }
+            }
+            let mut counts = Counts::default();
+            for &p in &pts {
+                for &q in &pts {
+                    compare(p, q, point(0), aa, &mut counts);
+                }
+            }
+            assert!(counts.tangent_sign > 0 && counts.denominator > 0);
+            assert_eq!(counts.both, 1);
+            assert!(counts.mixed > 96);
+            // Also check the base equation and a separate nonsingular cubic
+            // with a rational two-point, since the seven-grid lacks one.
+            let t = Point(twist(rows[4].1), twist(rows[4].2), ONE);
+            t.check(a, b);
+            for p in [O, t, t.double(a)] {
+                for q in [O, t, t.double(a)] {
+                    compare(p, q, t, a, &mut counts);
+                }
+            }
+            let ram = Point(ZERO, ZERO, ONE);
+            assert_ne!(a, ZERO);
+            ram.check(a, ZERO);
+            for p in [O, ram] {
+                for q in [O, ram] {
+                    compare(p, q, ram, a, &mut counts);
+                }
+            }
+            assert_eq!(counts.vertical_tangent, 2);
+            println!("conjugate={conjugate} {counts:?}");
+        }
+    }
+}
