@@ -81,7 +81,7 @@ theorem sign {x : g.A} (zero : g.i x = 0) :
     have dv' : h.div (u * r.φ u) = diag (a+b) := by
       rw [h.mul hu hv,du,dv]; rfl
     have base := r.principal (prod hu hv) fixed dv'
-    rw [r.add a b da db,fb] at base
+    rw [r.points.add a b da db,fb] at base
     grind
   · intro hd
     have twist : h.c.σ (r.φ u) = c*r.φ u := by
@@ -98,7 +98,7 @@ theorem sign {x : g.A} (zero : g.i x = 0) :
       rw [h.mul (prod hu hu) hv,h.mul hu hu,du,dv]; rfl
     have base := r.principal (prod (prod hu hu) hv) fixed dv'
     have daa : h.deg (a+a) = 0 := by rw [h.add,da]; rfl
-    rw [r.add _ _ daa db,r.add _ _ da da,fb] at base
+    rw [r.points.add _ _ daa db,r.points.add _ _ da da,fb] at base
     have three := g.triple (h.down a)
     rw [zero,mapZero g.uAdd] at three
     grind

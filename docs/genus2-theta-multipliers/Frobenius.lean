@@ -42,10 +42,8 @@ structure Arithmetic (d : Fin 3) (g : ThetaCover.Diagram) where
   FA : g.A → g.A
   pi : g.D → g.D
   F : g.Z → g.Z
-  hd : d ≠ 0
   seed : Jordan.Seed FA
   piAdd : ∀ x y, pi (x+y) = pi x + pi y
-  fAdd : ∀ x y, F (x+y) = F x + F y
   pullJ : ∀ x, F (g.j x) = g.j (pi x)
   eigen : ∀ z, pi (ell z) = ell (onPlane 1 z)
   divisors : ThetaCover.Divisors g
@@ -56,6 +54,11 @@ namespace Arithmetic
 variable (h : Arithmetic d g)
 
 def read : V3 → g.A := h.seed.read d
+
+include h in
+theorem hd : d ≠ 0 := h.base.points.hd
+
+theorem fAdd : ∀ x y, h.F (x+y) = h.F x + h.F y := h.base.points.fAdd
 
 theorem pullI (x : g.A) : h.F (g.i x) = g.i (h.FA x) := h.base.pullI x
 
@@ -250,6 +253,8 @@ theorem planeInjective (f : Plane → Plane) (onto : ∀ z, ∃ v, f v = z) :
 #print axioms quotientLabel
 #print axioms imageW
 #print axioms secondDifference
+#print axioms Arithmetic.hd
+#print axioms Arithmetic.fAdd
 #print axioms Arithmetic.pullI
 #print axioms Arithmetic.faAdd
 #print axioms Arithmetic.readInj

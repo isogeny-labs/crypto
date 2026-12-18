@@ -559,6 +559,58 @@ fn main() {
     control();
 }
 
+// Evaluate Abel maps in the free degree-zero lattice with a moving
+// origin. All nine point differences with that origin span the lattice.
+#[test]
+fn abel_origins() {
+    type Vec9 = [i64; 9];
+    fn unit(i: usize) -> Vec9 {
+        std::array::from_fn(|j| i64::from(i == j))
+    }
+    fn diff(a: Vec9, b: Vec9) -> Vec9 {
+        std::array::from_fn(|i| a[i] - b[i])
+    }
+    for d in [1usize, 2] {
+        for n in 0..27 {
+            let offset = [n % 3, n / 3 % 3, n / 9];
+            let image = |i: usize| (i + 1) % 3 + 3 * ((offset[i % 3] + d * (i / 3)) % 3);
+            let act = |x: Vec9| {
+                let mut out = [0; 9];
+                for (i, v) in x.into_iter().enumerate() {
+                    out[image(i)] += v;
+                }
+                out
+            };
+            for origin in 0..9 {
+                let abel = |i| diff(unit(i), unit(origin));
+                let correction = abel(image(origin));
+                assert_ne!(correction, [0; 9]);
+                let mut wrong = 0;
+                for i in 0..9 {
+                    assert_eq!(diff(abel(image(i)), act(abel(i))), correction);
+                    for j in 0..9 {
+                        let expected = act(diff(abel(i), abel(j)));
+                        assert_eq!(diff(abel(image(i)), abel(image(j))), expected);
+                        // Misidentify one sheet's origin with its neighbour.
+                        let bad = |t: usize| {
+                            diff(unit(image(t)), unit((origin + usize::from(t >= 6)) % 9))
+                        };
+                        wrong += usize::from(diff(bad(i), bad(j)) != expected);
+                    }
+                }
+                assert_eq!(wrong, 36);
+            }
+            // Forgetting the sheet commutes with the base permutation,
+            // even for signed coefficients and nonconstant offsets.
+            let push = |x: Vec9| [0, 1, 2].map(|i| x[i] + x[i + 3] + x[i + 6]);
+            let x = [-5, 2, 1, 0, 7, -2, 3, -4, -2];
+            let [a, b, c] = push(x);
+            assert_eq!(a + b + c, 0);
+            assert_eq!(push(act(x)), [c, a, b]);
+        }
+    }
+}
+
 // Compare a point permutation with the sum of cyclic translates of the
 // first sheet. The three base points can have unrelated offsets.
 #[test]

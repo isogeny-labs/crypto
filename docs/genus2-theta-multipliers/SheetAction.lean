@@ -1,4 +1,4 @@
-import Divisors
+import PointAction
 import Witness
 
 /-! Recover conjugation on functions and classes from Frobenius on one sheet. -/
@@ -7,60 +7,25 @@ open Lean.Grind ThetaCover ThetaCover.Sheets
 
 variable {g : Diagram} {d : Fin 3}
 
-namespace SheetMap
-variable {L : Type} [IntModule L]
-
-/-- The image of the first sheet can have different offsets over different
-    base points. Rotate by the signed sheet index for the other two. -/
-def transport (d : Fin 3) (first : L → Sheets L) (x : Sheets L) : Sheets L :=
-  let a := first x.1
-  let b := first x.2.1
-  let c := first x.2.2
-  if d = 1 then sum (sum a (rotate (rotate b))) (rotate c)
-  else sum (sum a (rotate b)) (rotate (rotate c))
-
-theorem turn (first : L → Sheets L) (x : Sheets L) :
-    transport d first (rotate x) =
-      if d = 1 then rotate (transport d first x)
-      else rotate (rotate (transport d first x)) := by
-  by_cases e : d = 1 <;>
-    simp only [transport,e,ite_true,ite_false,rotate,sum,Prod.mk.injEq] <;> grind
-
-theorem reverse (first : L → Sheets L) (x : Sheets L) :
-    transport d first (if d = 1 then rotate x else rotate (rotate x)) =
-      rotate (transport d first x) := by
-  by_cases e : d = 1 <;> simp only [e,ite_true,ite_false,turn]
-  rfl
-
-theorem total (first : L → Sheets L) (a : L) :
-    transport d first (diag a) = diag ((first a).1+(first a).2.1+(first a).2.2) := by
-  by_cases e : d = 1 <;>
-    simp only [transport,e,ite_true,ite_false,rotate,sum,diag,Prod.mk.injEq] <;> grind
-
-end SheetMap
-
 open SheetMap
 
 /-- The common transport on the two Picard groups and the function field.
-    The action on classes is specified on degree-zero representatives. -/
+    PointAction derives equivariance on classes from the two Abel maps. -/
 structure BaseAction (h : Divisors g) (d : Fin 3) (F : g.Z → g.Z) (FA : g.A → g.A) where
   represent : ∀ x, ∃ a, h.deg a = 0 ∧ h.down a = x
-  add : ∀ a b, h.deg a = 0 → h.deg b = 0 → h.down (a+b) = h.down a + h.down b
   principal : ∀ {f a}, f ≠ 0 → h.c.σ f = f → h.div f = diag a → h.down a = 0
-  first : h.L → Sheets h.L
-  degreeFirst : ∀ a, degree h.deg (first a) = h.deg a
-  upstairs : ∀ x, degree h.deg x = 0 → h.up (transport d first x) = F (h.up x)
-  downstairs : ∀ a, h.deg a = 0 →
-    h.down ((first a).1+(first a).2.1+(first a).2.2) = FA (h.down a)
+  points : PointAction h d F FA
   φ : h.K → h.K
   plus : ∀ f t, φ (f+t) = φ f + φ t
   mul : ∀ f t, φ (f*t) = φ f * φ t
   constants : ∀ {c}, c ≠ 0 → h.div c = diag 0 → φ c = c ^ p.toNat
-  divisor : ∀ {u}, u ≠ 0 → h.div (φ u) = transport d first (h.div u)
+  divisor : ∀ {u}, u ≠ 0 → h.div (φ u) = transport d points.first (h.div u)
 
 namespace BaseAction
 variable {h : Divisors g} {F : g.Z → g.Z} {FA : g.A → g.A}
   (r : BaseAction h d F FA)
+
+abbrev first := r.points.first
 
 theorem one : r.φ 1 = 1 := by
   rw [r.constants (Ne.symm Field.zero_ne_one) h.emptyOne,Semiring.one_pow]
@@ -244,19 +209,9 @@ theorem exchange (hd : d = 2) (u : h.K) :
     h.c.σ (r.φ u) = r.φ (h.c.σ (h.c.σ u)) := by
   rw [r.conjugate,twist,ite_eq_right (by omega)]
 
-theorem degree (x : Sheets h.L) :
-    Sheets.degree h.deg (transport d r.first x) = Sheets.degree h.deg x := by
-  have a := r.degreeFirst x.1
-  have b := r.degreeFirst x.2.1
-  have c := r.degreeFirst x.2.2
-  unfold Sheets.degree at *
-  unfold transport
-  split <;> simp only [sum,rotate,h.add] <;> omega
-
-theorem sumDegree (a : h.L) :
-    h.deg ((r.first a).1+(r.first a).2.1+(r.first a).2.2) = h.deg a := by
-  rw [h.add,h.add]
-  exact r.degreeFirst a
+theorem onDiagonal (a : h.L) :
+    transport d r.points.first (diag a) = diag (r.points.push a) :=
+  SheetMap.total _ _
 
 theorem diagonal {u : h.K} {a : h.L} (hu : u ≠ 0) (e : h.div u = diag a) :
     ∃ b, h.deg b = 0 ∧ h.div (r.φ u) = diag b ∧ h.down b = FA (h.down a) := by
@@ -264,14 +219,14 @@ theorem diagonal {u : h.K} {a : h.L} (hu : u ≠ 0) (e : h.div u = diag a) :
   rw [e] at z
   simp only [Sheets.degree,diag] at z
   have da : h.deg a = 0 := by omega
-  exact ⟨_,(r.sumDegree a).trans da,by rw [r.divisor hu,e,SheetMap.total],r.downstairs a da⟩
+  exact ⟨_,(r.points.pushDegree a).trans da,by rw [r.divisor hu,e,r.onDiagonal],r.points.downstairs a da⟩
 
 include r in
 theorem pullI (x : g.A) : F (g.i x) = g.i (FA x) := by
   obtain ⟨a,da,rfl⟩ := r.represent x
   have z : Sheets.degree h.deg (diag a) = 0 := by simp only [Sheets.degree,diag,da]; rfl
-  rw [h.pull a da,← r.upstairs _ z,SheetMap.total,← r.downstairs a da,
-    h.pull _ ((r.sumDegree a).trans da)]
+  rw [h.pull a da,← r.points.upstairs _ z,r.onDiagonal,← r.points.downstairs a da,
+    h.pull _ ((r.points.pushDegree a).trans da)]
 
 private theorem rotDegree (x : Sheets h.L) (z : Sheets.degree h.deg x = 0) :
     Sheets.degree h.deg (rotate x) = 0 := by
@@ -282,8 +237,8 @@ include r in
 theorem onClass (z : g.Z) :
     F (g.deck z) = if d = 1 then g.deck (F z) else g.deck (g.deck (F z)) := by
   obtain ⟨x,hx,rfl⟩ := h.represent z
-  have eq := (r.degree x).trans hx
-  rw [← h.deck x hx,← r.upstairs _ (rotDegree x hx),← r.upstairs x hx,turn]
+  have eq := (r.points.degreeTransport x).trans hx
+  rw [← h.deck x hx,← r.points.upstairs _ (rotDegree x hx),← r.points.upstairs x hx,turn]
   split
   · exact h.deck _ eq
   rw [h.deck _ (rotDegree _ eq),h.deck _ eq]
@@ -291,9 +246,6 @@ theorem onClass (z : g.Z) :
 
 end BaseAction
 
-#print axioms SheetMap.turn
-#print axioms SheetMap.reverse
-#print axioms SheetMap.total
 #print axioms BaseAction.one
 #print axioms BaseAction.nonzero
 #print axioms BaseAction.proportional
@@ -311,8 +263,7 @@ end BaseAction
 #print axioms BaseAction.conjugate
 #print axioms BaseAction.split
 #print axioms BaseAction.exchange
-#print axioms BaseAction.degree
-#print axioms BaseAction.sumDegree
+#print axioms BaseAction.onDiagonal
 #print axioms BaseAction.diagonal
 #print axioms BaseAction.pullI
 #print axioms BaseAction.onClass
