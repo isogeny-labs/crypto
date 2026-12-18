@@ -397,7 +397,29 @@ fn over_extension<const S: i128>() {
             assert_eq!(phi(mixed), add(neg(t), fixed));
             assert_eq!(phi(phi(mixed)), mixed);
             let conjugate = forward(mixed);
-            // Compare exchange in the transported chart coordinates with
+            for pt in [None, t, mixed, conjugate, add(t, t), add(t, neg(t))] {
+                let [affine, origin] = charts(pt);
+                let change = |q: Aff<S>, offset| {
+                    q.and_then(|(u, v)| {
+                        let d = v + offset;
+                        (d != zero).then(|| (u * d.inv(), d.inv()))
+                    })
+                };
+                assert_eq!(change(affine, zero), origin.filter(|&(_, v)| v != zero));
+                assert_eq!(change(origin, zero), affine.filter(|&(_, y)| y != zero));
+                if affine.is_some() && origin.is_some() {
+                    assert_ne!(change(affine, base(ONE)), origin);
+                    assert_ne!(change(origin, base(ONE)), affine);
+                }
+                assert_eq!(
+                    charts(neg(pt)),
+                    [
+                        affine.map(|(x, y)| (x, zero - y)),
+                        origin.map(|(w, v)| (zero - w, zero - v))
+                    ]
+                );
+            }
+            // Compare the exchange in transported chart coordinates with
             // the two relative power maps on the actual equations.
             for x in [None, t, mixed] {
                 for y in [None, fixed, mixed] {

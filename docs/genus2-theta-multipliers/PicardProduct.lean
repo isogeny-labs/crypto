@@ -1,4 +1,4 @@
-import ProductCharts
+import ProductGroup
 
 /-! A comparison interface for the source product. The existence of
     section frames and the comparison with product duality
@@ -37,14 +37,15 @@ theorem compareProj : L.rel () () Axes.proj Axes.proj := by
   rw [eq] at g
   exact g
 
-theorem factorProduct (S : ThetaSections.Square (productSpace h)) :
+theorem factorProduct (sum : ThetaSections.Regular (four h) (productSpace h)
+    (fun z => z.1 + z.2)) :
     ∃ r : SevenFactor (exchange (phi h)), ∃ yes : r.RationalSeven,
       r.P = Axes.proj ∧ r.V = backExchange h H ∧ L.rel () () (r.U yes) (r.W yes) ∧
       L.rel () () (r.pair yes).lam (fun x => (3:Int) • x - (r.pair yes).lam x) ∧
       Function.Injective (SevenFactor.Image.a : SevenFactor.Image r → Axes (Points h)) ∧
-      ThetaSections.Regular (productSpace h) (SevenFactor.Image.space r S)
+      ThetaSections.Regular (productSpace h) (SevenFactor.Image.space r (chartSquare h sum))
         (SevenFactor.Image.sectionMap r yes) := by
-  exact curveProduct h H S L m (compareSwap h H L m c) (backNorm h H) (compareProj h H L m c)
+  exact curveProduct h H (chartSquare h sum) L m (compareSwap h H L m c) (backNorm h H) (compareProj h H L m c)
 
 #print axioms compareSwap
 #print axioms compareProj

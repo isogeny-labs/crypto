@@ -95,6 +95,48 @@ fn cylinders(basis: &[Row], classes: &BTreeSet<Row>) {
         assert_eq!(classes.iter().filter(|y| !sum(x, y)).count(), 1);
     }
 }
+// Enumerate the two charts separately and identify projective triples
+// by cross products. No inverse or group law enters the reference.
+fn overlaps(a: K, b: K, pts: &Points, field: &[K]) {
+    let mut other = BTreeSet::new();
+    for &w in field {
+        for &v in field {
+            if v == w * w * w + a * w * v * v + b * v * v * v {
+                other.insert((w, v));
+            }
+        }
+    }
+    assert!(other.remove(&(O, O)));
+    let mut seen = BTreeSet::new();
+    for &(x, y) in pts {
+        let matching: Vec<_> = other
+            .iter()
+            .copied()
+            .filter(|&(w, v)| x * v == w && y * v == I)
+            .collect();
+        if y == O {
+            assert!(matching.is_empty());
+            continue;
+        }
+        assert_eq!(matching.len(), 1);
+        let (w, v) = matching[0];
+        assert!(seen.insert((w, v)));
+        assert!(other.contains(&(O - w, O - v)));
+        for ((u, t), target) in [((x, y), (w, v)), ((w, v), (x, y))] {
+            let transition = |d| {
+                field
+                    .iter()
+                    .copied()
+                    .find(|&r| d * r == I)
+                    .map(|r| (u * r, r))
+            };
+            assert_eq!(transition(t), Some(target));
+            assert_ne!(transition(t + I), Some(target));
+        }
+    }
+    assert_eq!(seen, other);
+    assert!(!seen.is_empty());
+}
 fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
     assert_ne!(K(4, 0) * a * a * a + K(27, 0) * b * b, O);
     let field: Vec<K> = (0..7).flat_map(|x| (0..7).map(move |y| K(x, y))).collect();
@@ -107,6 +149,7 @@ fn model(a: K, b: K) -> (Points, BTreeSet<Row>) {
         }
     }
     jets(a, b, &pts, &field);
+    overlaps(a, b, &pts, &field);
     let n = pts.len();
     let mut lines = BTreeSet::new();
     for &x in &field {
