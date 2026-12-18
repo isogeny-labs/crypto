@@ -1,0 +1,4 @@
+level=27 direction=-1 slots=20412 order9=114 missing_projection=342 triple_extra=1026
+level=81 direction=-1 slots=183708 order9=114 missing_projection=1368 triple_extra=1026
+level=27 direction=1 slots=20412 order9=114 missing_projection=342 triple_extra=1026
+level=81 direction=1 slots=183708 order9=114 missing_projection=1368 triple_extra=1026

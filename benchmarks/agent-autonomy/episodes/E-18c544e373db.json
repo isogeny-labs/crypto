@@ -1,0 +1,38 @@
+{
+  "ci_green_at_merge": true,
+  "created": "2026-12-16T18:20:47.479433Z",
+  "ended": "2026-12-16T17:42:53Z",
+  "evidence": [
+    "https://github.com/isogeny-labs/crypto/pull/8495",
+    "https://github.com/isogeny-labs/crypto/commit/12c0f947cf05b359fca305e6456ab45aa0c4fa03"
+  ],
+  "incidents": [
+    {
+      "kind": "math-rendering",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "draft-freeze",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "sparse-inputs",
+      "recovery": "SELF"
+    },
+    {
+      "kind": "prose-lint",
+      "recovery": "SELF"
+    }
+  ],
+  "kind": "episode",
+  "merged": true,
+  "pr": 8495,
+  "result": "success",
+  "schema": "crypto.autonomy/v1",
+  "session": "T-900",
+  "started": "2026-12-16T15:38:00Z",
+  "task": "GitHub display equations for the theta coset proof (#8495)",
+  "task_class": "docs-tooling",
+  "tokens": null,
+  "usd": null
+}

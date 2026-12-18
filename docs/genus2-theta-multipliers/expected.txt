@@ -1,0 +1,15 @@
+witness p=1638609503 source=-1 lifts=243 intersection=9 graphs=16 multiplier=1638609504
+witness p=1638609503 source=1 lifts=243 intersection=9 graphs=16 multiplier=1638609504
+p=2963 q=p ordered pairs=24 orders=2 descending numerators=0 per direction
+p=11 ordered pairs per direction=24
+p=23 ordered pairs per direction=24
+p=59 ordered pairs per direction=24
+p=83 ordered pairs per direction=24
+p=179 ordered pairs per direction=24
+p=263 ordered pairs per direction=24
+p=311 ordered pairs per direction=24
+p=419 ordered pairs per direction=24
+p=479 ordered pairs per direction=24
+primes=25 ordered pairs=216 order cases=53 descending numerators=22 matching nonzero line=0 (per direction)
+synthetic p=23 R=17 nonzero line=2 per direction
+synthetic p=59 R=41 nonzero line=2 per direction
