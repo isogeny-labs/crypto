@@ -194,11 +194,15 @@ arithmetic laws invented. Inheritance table:
 | The pinned G (`G_pinned`, routeb_xside label action) has `G^7 = 1`, `G != 1`, trivial kernel, and `orderOf G = 7`. | `G3P2Round2.Xside.G_pinned_pow_seven`, `G_pinned_ne_one`, `G_pinned_ker_trivial`, `orderOf_G_pinned` | Kernel-checked `decide` for the first three (matrix power, disequality, 64-vector exhaustiveness); order via `orderOf_dvd_of_pow_eq_one` + `Nat.dvd_prime` + `orderOf_eq_one_iff`; native cross-check: `frobenius_linear_entries_pinned` PASS [pcc:unverified]. |
 | Newton/Weil arithmetic for `L(T)` from frozen counts `[41, 2267, 103469]`: `p_1 = 7`, `p_2 = -57`, `p_3 = 355`, `e_2 = 53`, `e_3 = 375` (exact divisions), `a_4 = 2491`, `a_5 = -15463`, `a_6 = 103823`, `L(1) = 90523`. | `G3P2Round2.Xside.newton_p1`, `newton_p2`, `newton_p3`, `newton_e2`, `newton_e3`, `L_coeff_a4`, `L_coeff_a5`, `L_coeff_a6`, `L_eval_one` | `norm_num` integer identities mirroring `lpoly_from_counts` exactly (routeb_xside.rs:184-203); divisions exact and positive, so `Int.ediv` floors = Rust truncation [pcc:unverified]. |
 | Conditional instance: if the native bridge `charpoly G = L mod 2 = Phi_7 mod 2` holds, then `G^7 = 1`. | `G3P2Round2.Xside.conditional_frobenius_pow_seven` | Hypothesis `h : G.charpoly = Phi7` EXPOSED explicitly per AGENTS.md; native side verifies the bridge via `charpoly_matches_frozen_counts_p2` (routeb_xside.rs) [pcc:unverified]. |
+| Any NONZERO additive homomorphism between additive groups of equal prime cardinality is bijective (prime-order generator shortcut, additive to match the Jacobian group law). | `G3P2Round2.Xside.bijective_of_ne_zero_of_prime_card` | Additive mirror of `Subgroup.eq_bot_or_eq_top_of_prime_card` (GroupTheory/SpecificGroups/Cyclic/Subgroup.lean:84, to_additive); bottom case via `AddMonoidHom.ker_eq_bot_iff` + `Fintype.bijective_iff_injective_and_card`; top case refutes `f != 0` via `AddMonoidHom.ker_eq_top_iff`; PASS: repository proof gate [pcc:unverified]. |
+| Multiplication by a nonzero scalar in a prime field `ZMod p` is bijective, stated at FUNCTION level. | `G3P2Round2.Xside.zmod_mul_bijective` | Direct PORT of `mulLeft_bijective₀` (Algebra/GroupWithZero/Units/Equiv.lean:38); not via `MonoidHom.mulLeft`, which would force the scalar to be 1 [pcc:unverified]. |
+| `Nat.Prime 90523` (native premise of the shortcut: #J(C)(F_47) = #J(X)(F_47) = 90523, prime) and its `Fact` instance. | `G3P2Round2.Xside.prime_90523`, `zmod_90523_fact` | `norm_num` primality plugin (`decide` hits maxRecDepth on this input); `Fact (Nat.card (ZMod 90523)).Prime` via `Nat.card_zmod` (SetTheory/Cardinal/Finite.lean:247) [pcc:unverified]. |
+| The general theorem instantiates at 90523: `AddMonoidHom.id (ZMod 90523)` is bijective and nonzero. | `G3P2Round2.Xside.zmod_90523_id_bijective` | Instantiates `bijective_of_ne_zero_of_prime_card` with `hcard := rfl`; nonzero witness evaluates `h : id = 0` at `1` (`congrArg` + defeq reduction of `AddMonoidHom.id`/`0`) and `decide` `(1 : ZMod 90523) != 0` [pcc:unverified]. |
 
 Receipt: `lake build Xside` PASS under toolchain
 `leanprover/lean4:v4.35.0` with Mathlib `cfc55fc58714a59dc06e6e79edc6d1d95140d3c2`;
 `tools/lean/proof-gate.sh research/g3_p2_toy_gate_round2_20261209/lean`
-PASS, 0 trusted [pcc:unverified].
+PASS, 49 theorems, 0 trusted [pcc:unverified].
 
 Not formalized (native checks / open, [pcc:unverified]):
 - the bridge `charpoly G_pinned = Phi_7 mod 2` itself (native exact check
@@ -208,5 +212,10 @@ Not formalized (native checks / open, [pcc:unverified]):
   `J(X)[2] = (Z/2)^6` (base-point cancellation); the full theta-characteristic
   shift action and the T1–T6 gate remain native;
 - the DL §5 correspondence `Z` assembly and the evaluation map Ψ (native,
-  routeb.rs / routeb_z.rs).
+  routeb.rs / routeb_z.rs);
+- the identification of `J(C)(F_47)` and `J(X)(F_47)` with additive groups of
+  order 90523 and the wiring of the actual Ψ evaluation: the PrimeOrderShortcut
+  section formalizes the group-theoretic step only; the native side carries
+  `prime_order_shortcut_premises` + `prime_order_mul_exhaustive_with_zero_control`
+  (routeb_eval.rs).
 No `sorry`, custom axiom, `native_decide`, or kernel bypass is used.

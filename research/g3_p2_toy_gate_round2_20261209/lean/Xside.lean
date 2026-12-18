@@ -215,4 +215,84 @@ theorem conditional_frobenius_pow_seven {G : Matrix (Fin 6) (Fin 6) (ZMod 2)}
     (h : G.charpoly = Phi7) : G ^ 7 = 1 :=
   charpoly_phi7_imp_pow_seven h
 
+section PrimeOrderShortcut
+
+/-!
+### Prime-order generator shortcut (4b.2)
+
+The rational-class evaluation of the genuine Psi = Phi on J(C)(F_47) is
+certified by a SINGLE nonzero class: #J(C)(F_47) = #J(X)(F_47) = 90523 is
+prime and J[2](F_47) = {0} on both sides, so any nonzero F_47-rational
+homomorphism J(C)(F_47) -> J(X)(F_47) is an isomorphism (routeb_eval.rs
+`prime_order_shortcut_premises`). This section formalizes that group-theoretic
+step. The Jacobian group law is ADDITIVE, so the general theorem and the
+90523 instance pin are stated additively (AddMonoidHom / AddSubgroup, via
+to_additive); the ZMod field-multiplication bijection is a direct PORT of
+Mathlib's `mulLeft_bijective₀`.
+
+PORT note (lean-instance-gate): no new arithmetic laws are invented; every
+step applies an existing Mathlib theorem as stated. Inheritance table
+(Mathlib rev cfc55fc58714a59dc06e6e79edc6d1d95140d3c2):
+
+| new declaration | inherited from |
+| --- | --- |
+| `bijective_of_ne_zero_of_prime_card` | `Subgroup.eq_bot_or_eq_top_of_prime_card` (GroupTheory/SpecificGroups/Cyclic/Subgroup.lean:84, to_additive) ; `AddMonoidHom.ker_eq_bot_iff` (Algebra/Group/Subgroup/Ker.lean:323) ; `AddMonoidHom.ker_eq_top_iff` (Ker.lean:316) ; `Fintype.bijective_iff_injective_and_card` (Data/Fintype/EquivFin.lean:269) ; `AddMonoidHom.mem_ker` (Ker.lean:249) |
+| `zmod_mul_bijective` | `mulLeft_bijective₀` (Algebra/GroupWithZero/Units/Equiv.lean:38) |
+| `prime_90523` / `zmod_90523_fact` | `norm_num` (primality plugin; `decide` hits maxRecDepth) ; `Nat.card_zmod` (SetTheory/Cardinal/Finite.lean:247, @[simp]) |
+| `zmod_90523_id_bijective` nonzero witness | `congrArg` evaluation at 1 + defeq reduction of `AddMonoidHom.id`/`0` (`AddMonoidHom.coe_id`, Algebra/Group/Hom/Defs.lean:778; `DFunLike.congr_fun` also available but not needed) |
+-/
+
+variable {G H : Type*} [AddGroup G] [AddGroup H] [Fintype G] [Fintype H]
+
+/-- General prime-order shortcut (additive, matching the Jacobian group law):
+a nonzero homomorphism between additive groups of equal prime cardinality is
+bijective. -/
+theorem bijective_of_ne_zero_of_prime_card
+    (hp : Fact (Nat.card G).Prime)
+    (hcard : Fintype.card G = Fintype.card H)
+    (f : G →+ H)
+    (hf : f ≠ 0) : Function.Bijective f := by
+  haveI : Fact (Nat.card G).Prime := hp
+  obtain hbot | htop := (AddMonoidHom.ker f).eq_bot_or_eq_top_of_prime_card
+  · rw [AddMonoidHom.ker_eq_bot_iff] at hbot
+    rw [Fintype.bijective_iff_injective_and_card]
+    exact ⟨hbot, hcard⟩
+  · exfalso
+    exact hf ((AddMonoidHom.ker_eq_top_iff).mp htop)
+
+/-- ZMod specialization at function level: multiplication by a nonzero scalar
+in a prime field is bijective. Direct PORT of `mulLeft_bijective₀`. Stated on
+the underlying function (not via `MonoidHom.mulLeft`, which does not exist for
+general scalars since `map_one'` would force the scalar to be 1). -/
+theorem zmod_mul_bijective {p : ℕ} [hp : Fact p.Prime] (m : ZMod p) (hm : m ≠ 0) :
+    Function.Bijective (fun x : ZMod p => m * x) :=
+  mulLeft_bijective₀ m hm
+
+/-- 90523 = #J(C)(F_47) = #J(X)(F_47) is prime (native premise of the
+shortcut, re-derived from the frozen counts in routeb_xside.rs). -/
+theorem prime_90523 : Nat.Prime 90523 := by norm_num
+
+instance zmod_90523_fact : Fact (Nat.card (ZMod 90523)).Prime :=
+  ⟨by rw [Nat.card_zmod]; exact prime_90523⟩
+
+/-- The general theorem is applicable at 90523: the identity endomorphism of
+ZMod 90523 is bijective and nonzero. This certifies that the prime-order
+shortcut's hypotheses hold for the concrete Jacobian orders. -/
+theorem zmod_90523_id_bijective :
+    Function.Bijective (AddMonoidHom.id (ZMod 90523)) :=
+  bijective_of_ne_zero_of_prime_card
+    zmod_90523_fact
+    rfl
+    (AddMonoidHom.id (ZMod 90523))
+    (by
+      intro h
+      have h1 : (1 : ZMod 90523) = 0 := by
+        have h2 : (AddMonoidHom.id (ZMod 90523)) (1 : ZMod 90523)
+            = (0 : ZMod 90523 →+ ZMod 90523) (1 : ZMod 90523) :=
+          congrArg (fun g : ZMod 90523 →+ ZMod 90523 => g (1 : ZMod 90523)) h
+        exact h2
+      exact absurd h1 (by decide))
+
+end PrimeOrderShortcut
+
 end G3P2Round2.Xside
