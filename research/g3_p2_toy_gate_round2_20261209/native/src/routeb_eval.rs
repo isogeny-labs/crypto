@@ -31,6 +31,16 @@
 //!   `L = preimage of iota(L0(pi*))`. So the §5 sweep cannot construct K
 //!   for any pairing — a negative control, not a construction route.
 //!
+//! Increment 4b.2(a) (session log 2026-12-18 19:05Z direction entry):
+//! the prime-order generator shortcut premises are verified natively in
+//! this module (`prime_order_shortcut_premises`,
+//! `prime_order_mul_invertibles`): r = 90523 is prime, both Jacobian
+//! orders equal r, and the X-side order is independently re-derived from
+//! the frozen point counts. Consequence: any nonzero F_47-rational
+//! homomorphism J(C)(F_47) -> J(X)(F_47) is an isomorphism, so ONE
+//! nonzero-class evaluation certifies the whole rational-point evaluation
+//! (T2's rational-class clause) once 4b.2b wires the chain.
+//!
 //! What this module does NOT do (honest scope):
 //!
 //! - No evaluation claims. `RouteBEvalSkeleton` carries the provenance
@@ -415,6 +425,141 @@ impl Psi for RouteBEvalSkeleton {
     }
 }
 
+// ---------------------------------------------------------------------------
+// 4b.2(a): prime-order generator shortcut (r = 90523 on both sides)
+// ---------------------------------------------------------------------------
+
+/// Frozen Jacobian order shared by both sides:
+/// #J(C)(F_47) = #J(X)(F_47) = r.
+pub const J_ORDER: i64 = 90523;
+
+/// Trial-division primality for small positive integers. Recomputed on
+/// every call; no cached assumption.
+pub fn is_prime_small(n: i64) -> bool {
+    if n < 2 {
+        return false;
+    }
+    if n < 4 {
+        return true;
+    }
+    if n % 2 == 0 {
+        return n == 2;
+    }
+    let mut d = 3i64;
+    while d * d <= n {
+        if n % d == 0 {
+            return false;
+        }
+        d += 2;
+    }
+    true
+}
+
+/// Extended Euclidean algorithm: returns (g, x, y) with a*x + b*y = g
+/// and g = gcd(a, b).
+fn egcd(a: i64, b: i64) -> (i64, i64, i64) {
+    let mut old_r = a;
+    let mut r = b;
+    let mut old_s = 1i64;
+    let mut s = 0i64;
+    let mut old_t = 0i64;
+    let mut t = 1i64;
+    while r != 0 {
+        let q = old_r / r;
+        let tmp = old_r - q * r;
+        old_r = r;
+        r = tmp;
+        let ts = old_s - q * s;
+        old_s = s;
+        s = ts;
+        let tt = old_t - q * t;
+        old_t = t;
+        t = tt;
+    }
+    (old_r, old_s, old_t)
+}
+
+/// Verifies every premise of the prime-order shortcut natively:
+///
+/// 1. r = 90523 is prime (trial division, this module);
+/// 2. #J(C)(F_47) = r (instance::EXPECTED_J_ORDER, frozen);
+/// 3. #J(X)(F_47) = r (jacx::JX_ORDER, frozen);
+/// 4. independent X-side derivation: L(1) of the frozen point counts
+///    [41, 2267, 103469] via routeb_xside::lpoly_from_counts equals r;
+/// 5. r is odd, so J[2](F_47) = {0} on both sides by Lagrange; the
+///    X-side det(Phi - I) oddness is pinned separately by
+///    routeb_xside::tests::charpoly_matches_frozen_counts_p2 (cited, not
+///    recomputed here: that test rebuilds G from theta.rs).
+///
+/// Consequence (group theory, elementary): both rational Jacobians are
+/// cyclic of prime order r, so any F_47-rational homomorphism between
+/// them is either trivial or an isomorphism: the kernel is a proper
+/// subgroup of a prime-order group, hence trivial, and equal prime
+/// orders give surjectivity. So once the genuine Psi is wired (4b.2b),
+/// ONE check that Psi(nonnezero rational class) != 0 certifies the whole
+/// rational-point evaluation (T2's rational-class clause), instead of a
+/// per-class check.
+pub fn prime_order_shortcut_premises() -> Result<String, String> {
+    let r = J_ORDER;
+    let mut lines: Vec<String> = Vec::new();
+    if !is_prime_small(r) {
+        return Err(format!("r = {r} is NOT prime: shortcut premises fail"));
+    }
+    lines.push(format!("(1) r = {r} prime (trial division, is_prime_small)"));
+    let c = crate::instance::EXPECTED_J_ORDER;
+    if c != r as i128 {
+        return Err(format!("#J(C)(F_47) = {c} != {r}: C-side order moved"));
+    }
+    lines.push(format!("(2) #J(C)(F_47) = {c} (instance::EXPECTED_J_ORDER)"));
+    if crate::jacx::JX_ORDER != r {
+        return Err(format!(
+            "#J(X)(F_47) = {} != {r}: X-side order moved",
+            crate::jacx::JX_ORDER
+        ));
+    }
+    lines.push(format!(
+        "(3) #J(X)(F_47) = {} (jacx::JX_ORDER)",
+        crate::jacx::JX_ORDER
+    ));
+    let l = crate::routeb_xside::lpoly_from_counts(47, [41, 2267, 103469]);
+    let l1: i64 = l.iter().sum();
+    if l1 != r {
+        return Err(format!("L(1) = {l1} != {r}: X-side count derivation moved"));
+    }
+    lines.push(format!(
+        "(4) L(1) = {l1} from frozen counts [41, 2267, 103469] (routeb_xside)"
+    ));
+    if r % 2 == 0 {
+        return Err("r is even: 2-torsion premises fail".to_string());
+    }
+    lines.push(
+        "(5) r odd: J[2](F_47) = {0} on both sides (Lagrange); X-side det(Phi - I) \
+         odd pinned by routeb_xside::tests::charpoly_matches_frozen_counts_p2"
+            .to_string(),
+    );
+    Ok(lines.join("; "))
+}
+
+/// Executable group-theoretic step. Both rational Jacobians are cyclic
+/// of prime order r, so every homomorphism between them is multiplication
+/// by some m in Z/r. Constructive check: every m in 1..r is invertible
+/// mod r (extended Euclidean algorithm; m * m_inv = 1 mod r is asserted
+/// per m), i.e. multiplication-by-m is bijective; m = 0 has no inverse
+/// (gcd(0, r) = r), the constant-map control showing the "nonzero"
+/// hypothesis is necessary. Returns the number of certified invertible
+/// residues; panics on the first failure.
+pub fn prime_order_mul_invertibles(r: i64) -> usize {
+    let mut count = 0usize;
+    for m in 1..r {
+        let (g, x, _) = egcd(m, r);
+        assert_eq!(g, 1, "gcd({m}, {r}) != 1: r not prime?");
+        let inv = ((x % r) + r) % r;
+        assert_eq!((m * inv) % r, 1, "m = {m} inverse check failed");
+        count += 1;
+    }
+    count
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -499,5 +644,50 @@ mod tests {
             s2.class(&[0; 41])
         });
         assert!(res.is_err(), "class() must panic until 4b.2");
+    }
+
+    /// (f) 4b.2(a): every premise of the prime-order generator shortcut is
+    /// verified natively (not assumed). Consequence: any nonzero
+    /// F_47-rational homomorphism J(C)(F_47) -> J(X)(F_47) is an
+    /// isomorphism, so ONE nonzero-class Psi evaluation will certify the
+    /// whole rational-point evaluation once 4b.2b lands.
+    #[test]
+    fn prime_order_shortcut_premises_verified() {
+        let verdict =
+            prime_order_shortcut_premises().expect("all shortcut premises must hold");
+        for fragment in ["(1)", "(2)", "(3)", "(4)", "(5)", "prime", "90523"] {
+            assert!(
+                verdict.contains(fragment),
+                "verdict missing {fragment}: {verdict}"
+            );
+        }
+        // Negative controls on the primality routine itself: composites
+        // near r and small edge cases must be rejected, primes accepted.
+        assert!(!is_prime_small(1));
+        assert!(!is_prime_small(0));
+        assert!(!is_prime_small(-7));
+        assert!(!is_prime_small(90525)); // divisible by 5
+        assert!(!is_prime_small(90522)); // even
+        assert!(!is_prime_small(91)); // 7 * 13
+        assert!(is_prime_small(2));
+        assert!(is_prime_small(3));
+        assert!(is_prime_small(97));
+        assert!(is_prime_small(J_ORDER));
+    }
+
+    /// (g) Executable implication: all 90522 nonzero residues mod r are
+    /// invertible (bijective multiplication on Z/r); the zero control has
+    /// no inverse (gcd(0, r) = r), showing the "nonzero" hypothesis is
+    /// necessary.
+    #[test]
+    fn prime_order_mul_exhaustive_with_zero_control() {
+        let count = prime_order_mul_invertibles(J_ORDER);
+        assert_eq!(
+            count,
+            (J_ORDER - 1) as usize,
+            "every nonzero m must be invertible mod r"
+        );
+        let (g, _, _) = egcd(0, J_ORDER);
+        assert_eq!(g, J_ORDER, "zero control: gcd(0, r) = r, no inverse");
     }
 }
