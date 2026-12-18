@@ -566,3 +566,148 @@ mod quotient {
         }
     }
 }
+
+type Triple = [K; 3];
+fn biq(a: K, b: K, p: Point, q: Point) -> Triple {
+    let (x, z) = (p.0, p.2.sq());
+    let (u, w) = (q.0, q.2.sq());
+    let s = x * w + u * z;
+    [
+        (x * u - a * z * w).sq() - K(4, 0) * b * z * w * s,
+        K(2, 0) * (x * u + a * z * w) * s + K(4, 0) * b * (z * w).sq(),
+        (x * w - u * z).sq(),
+    ]
+}
+fn products(a: K, p: Point, q: Point) -> Triple {
+    let plus = p.plus(q, a);
+    let minus = p.plus(Point(q.0, ZERO - q.1, q.2), a);
+    [
+        plus.0 * minus.0,
+        plus.0 * minus.2.sq() + plus.2.sq() * minus.0,
+        (plus.2 * minus.2).sq(),
+    ]
+}
+fn proportional(x: Triple, y: Triple) -> bool {
+    x != [ZERO; 3] && y != [ZERO; 3] && (0..3).all(|i| (0..3).all(|j| x[i] * y[j] == x[j] * y[i]))
+}
+fn compare(points: &[Point], a: K, b: K) {
+    let (mut bad_sign, mut dropped, mut zeros) = (0, 0, 0);
+    for &p in points {
+        p.check(a, b);
+        for &q in points {
+            let expect = products(a, p, q);
+            let coeff = biq(a, b, p, q);
+            assert!(proportional(coeff, expect));
+            if coeff[2] == ZERO {
+                zeros += 1;
+            }
+            if !proportional(biq(a, ZERO - b, p, q), expect) {
+                bad_sign += 1;
+            }
+            if !proportional([coeff[0], ZERO, coeff[2]], expect) {
+                dropped += 1;
+            }
+            assert!(!proportional([ZERO; 3], expect));
+        }
+    }
+    println!(
+        "pairs={} zero_cross={zeros} rejected_sign={bad_sign} rejected_omission={dropped}",
+        points.len() * points.len()
+    );
+    assert!(zeros >= points.len());
+    if b != ZERO {
+        assert!(bad_sign > 0);
+    }
+    assert!(dropped > 0);
+}
+#[test]
+fn symmetric_pairs() {
+    let (a, b, d, rows) = fixture();
+    for conjugate in [false, true] {
+        let tw = |x: K| if conjugate { x.bar() } else { x };
+        let (a, b, d) = (tw(a), tw(b), tw(d));
+        let flex = Point(tw(rows[4].1), tw(rows[4].2), ONE);
+        compare(&[O, flex, flex.double(a)], a, b);
+        let (a, b) = (a * d.sq(), b * d.sq() * d);
+        let at = |i: usize| Point(d * tw(rows[i].1), d.sq() * tw(rows[i].2), ONE);
+        let mut points = vec![];
+        for i in 0..7 {
+            for j in 0..7 {
+                points.push(at(0).times(i, a, b).plus(at(1).times(j, a, b), a));
+            }
+        }
+        compare(&points, a, b);
+    }
+    let y = K(2, 0).pow((P + 1) / 4);
+    compare(
+        &[
+            O,
+            Point(ZERO, ZERO, ONE),
+            Point(ONE, y, ONE),
+            Point(ONE, ZERO - y, ONE),
+        ],
+        ONE,
+        ZERO,
+    );
+}
+
+// Count points directly over F_q and F_q[i] with i² = -1, q = 3 mod 4.
+// Here q is a small synthetic field size independent of the large fixture.
+// The two kernels are counted separately from the full quadratic field.
+#[test]
+fn degree_products_by_counting() {
+    for q in [7_i64, 11] {
+        let field = (0..q)
+            .flat_map(|x| (0..q).map(move |y| (x, y)))
+            .collect::<Vec<_>>();
+        let mul = |(x, y): (i64, i64), (u, v): (i64, i64)| {
+            ((x * u - y * v).rem_euclid(q), (x * v + y * u).rem_euclid(q))
+        };
+        let mut roots = vec![vec![0_i64; q as usize]; q as usize];
+        for &y in &field {
+            let (u, v) = mul(y, y);
+            roots[u as usize][v as usize] += 1;
+        }
+        let mut smooth = 0;
+        let mut nonzero = 0;
+        for a in 0..q {
+            for b in 0..q {
+                if (4 * a * a * a + 27 * b * b) % q == 0 {
+                    continue;
+                }
+                smooth += 1;
+                let rhs = |x: i64| (x * x * x + a * x + b) % q;
+                let mut minus = 1;
+                let mut plus = 1;
+                for x in 0..q {
+                    for y in 0..q {
+                        if y * y % q == rhs(x) {
+                            minus += 1;
+                        }
+                        if (-y * y).rem_euclid(q) == rhs(x) {
+                            plus += 1;
+                        }
+                    }
+                }
+                let mut total = 1;
+                for &(x, y) in &field {
+                    let (u, v) = mul(mul((x, y), (x, y)), (x, y));
+                    total += roots[((u + a * x + b) % q) as usize][((v + a * y) % q) as usize];
+                }
+                let t = q + 1 - minus;
+                assert_eq!(plus, q + 1 + t);
+                assert_eq!(total, minus * plus);
+                assert_eq!(total, (q + 1) * (q + 1) - t * t);
+                assert_ne!(total, (q + 1) * (q + 1) - (t + 1) * (t + 1));
+                if t != 0 {
+                    nonzero += 1;
+                    assert_ne!(total, minus * minus);
+                    assert_ne!(total, plus * plus);
+                }
+            }
+        }
+        assert_eq!(smooth, q * (q - 1));
+        assert!(0 < nonzero && nonzero < smooth);
+        println!("q={q} smooth={smooth} nonzero_trace={nonzero}");
+    }
+}
