@@ -153,3 +153,15 @@ export function findWitness(records, keepReference) {
   }
   return null;
 }
+
+// The returned divisor generates the local ideal of possible target
+// coefficients. A divisor equal to the modulus denotes the zero ideal.
+export function localIdeals(records, keepReference) {
+  const candidates = [
+    {modulus: 9, prime: 3, divisors: [1,3]},
+    {modulus: 11, prime: 11, divisors: [1]},
+  ];
+  return candidates.map(({modulus, prime, divisors}) =>
+    divisors.find(value => solve(equationsFor(records,value,keepReference),records.length,modulus,prime))
+    ?? modulus);
+}
