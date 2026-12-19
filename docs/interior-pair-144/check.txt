@@ -1,0 +1,11 @@
+15795 joint contact fixtures passed
+5040 sparse, 17640 low, 11970 high, 8190 full checks including 15120 tie visits
+21 pairs, 252 unsigned label partitions, 42840 rational pooled bounds passed
+mode 3 passed 528 interval boxes
+mode 2 passed 2163 interval boxes
+mode 1 passed 195054 interval boxes
+mode 0 passed 231294 interval boxes
+mode 3 passed 529 fixed-point boxes
+mode 2 passed 2096 fixed-point boxes
+mode 1 passed 337441 fixed-point boxes
+mode 0 passed 368624 fixed-point boxes
