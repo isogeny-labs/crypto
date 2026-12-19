@@ -1,5 +1,21 @@
 # The genus-two theta square
 
+`ThetaSquare.Quintic.cartier_square` in [CartierSquare.lean](CartierSquare.lean)
+proves the square for all pairs of points in the **Cartier class group
+of the classical point atlas**. Its inputs are an algebraically closed
+field K of characteristic zero, a polynomial of degree five and the
+nonvanishing of its derivative at every root, packaged in `Model K`.
+The surface points are degree-zero classes of the completed curve.
+Theta is the reduced Abel image with W as base point. Its symmetry
+is proved by `theta_symmetric` in [TranslatedTheta.lean](TranslatedTheta.lean).
+The proof of the square does not require symmetry.
+
+`square_in_class` takes an additional class L and the equality identifying
+it with a specified translate of this divisor. It gives
+tₓ*L + tᵧ*L = tₓ₊ᵧ*L + L. Thus `tensor_two_fixed` gives tₓ*(L+L) = L+L
+for x+x = 0. These theorems have no `Geometry` parameter. Passage to
+line bundles on a projective Jacobian scheme is still open.
+
 `ThetaSquare.square` in [ThetaSquare.lean](ThetaSquare.lean) proves the
 square identity **conditional on the surface data** in `Geometry`.
 `stabilizer` gives invariance exactly at zero. A finite branch point
@@ -271,14 +287,47 @@ the reduced divisor via the ideal of regular functions vanishing there.
   Inversion preserves this reduced ideal by `reflect_theta` and
   `LocalEq.pull`.
 
-The irreducibility and dimension proofs concern the point group. There
-is no identification here of its topology with that of Pic⁰ of a
-projective Jacobian surface. The incidence test in `Crossing` determines
-support on the indicated open. It does not compute the full divisor.
+## Square by a rational function on the surface
+
+1. [SurfaceField](SurfaceField.lean) constructs the field of rational
+   functions as germs having a regular representative on a nonempty open.
+   [SurfaceStalk](SurfaceStalk.lean) gives their local rings and residue
+   maps. [CommonField](CommonField.lean) identifies this same field with
+   the field of fractions of every translated affine algebra.
+2. [DatumPoints](DatumPoints.lean) identifies every geometric point of
+   the chart algebra and applies the Nullstellensatz.
+   [Denominators](Denominators.lean) clears a power of a local equation.
+   [CancelPole](CancelPole.lean) cancels it using irreducibility and
+   the reduced ideal, provided the function is regular at a general point
+   of the curve. [Extension](Extension.lean) proves `unit_extend` by
+   applying the argument to the function and its inverse through a finite
+   union of theta translates.
+3. For finite P and Q with distinct abscissas and nonzero ordinates,
+   set g = k_Q − k_P for the two slopes in the base chart.
+   [SlopeProduct](SlopeProduct.lean) proves that g times the pullback of
+   the difference for −P,Q by translation by P equals lc(f)(x_Q−x_P).
+   [PoleCoefficient](PoleCoefficient.lean) multiplies g by the local
+   equation a(x_P) at a pair T,−P and obtains 2y_P.
+   [FourOrders](FourOrders.lean) proves simple poles along Θ_P and Θ_Q
+   and simple zeros along Θ₀ and Θ_(P+Q). Here P denotes the class P−W.
+   [CartierIdentity](CartierIdentity.lean) proves `four_frame` at every
+   point. For local equations A,B,U,V in this order, gAB/(UV) is a unit.
+4. [SurfacePic](SurfacePic.lean) defines `PicJ` by coherent local
+   equations modulo local units and one global rational factor.
+   [PullClasses](PullClasses.lean) constructs the induced pullbacks on
+   this whole group. [TranslatedTheta](TranslatedTheta.lean) proves
+   independence of local equations, symmetry and the ordinary-point
+   identity.
+5. [OrdinaryGeneration](OrdinaryGeneration.lean) writes any class as
+   a sum of four ordinary classes while avoiding finitely many specified
+   abscissas. [CartierSquare](CartierSquare.lean) applies generation
+   first with one abscissa excluded, then with no exclusions.
+   This proves the identity for all x and y including zero, branch
+   points, coincident points and opposite points.
 
 ## Conditional surface argument
 
-The surface proof uses the Abel image as the support of the reduced
+The separate conditional proof uses the Abel image as the support of the reduced
 theta divisor D. For a nonzero translation the incidence set has at
 most two points. At the translate by a branch point the two points
 are that branch and W. Their distinct canonical directions exclude
@@ -296,10 +345,10 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 - Construct the projective Jacobian of the completed curve. Prove passage
   from an arbitrary smooth genus-two curve to the quintic model.
-- Realize B as Pic(J), its subgroup Pic⁰(J), reduced divisor classes,
-  translation and inversion pullbacks, and the membership of translation
-  differences in Pic⁰(J). Identify the given theta bundle with a
-  translate of the Abel image.
+- Compare the Cartier group of the atlas with the line bundles on the
+  projective surface. For the conditional argument, identify Pic⁰(J) and
+  the family of translated bundles. The direct calculation of the square
+  above bypasses this argument.
 - Construct additive restriction and degree and prove degree constancy.
   For `Geometry.zeros`, prove the divisor and support of the restricted
   section and show that a multiple zero produces the specified principal
@@ -395,3 +444,11 @@ scaling by 4(x_Q−x_P)y_P y_Q, including 96 tangent directions.
 Changing the subtraction to addition fails in all 480 directions where
 the second term has nonzero derivative. The same tests check 48 cleared
 pole coefficients and 48 reciprocal slope identities per curve.
+
+For two ordinary shifts P,R and a third point Q, the test multiplies
+the two slope differences in each order, evaluating the second one
+after translation by the first point. It checks the cleared expression
+independently. Of 480 configurations on each curve, 48 on A and 96 on
+B have intermediate poles, detected in both charts and by the slope
+equalities. The other 432 and 384 products agree exactly. Dropping the
+translation or reversing a sign changes every one of those products.

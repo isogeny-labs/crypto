@@ -180,7 +180,8 @@ struct Jet {
   }
 };
 
-void local_checks(const Poly &f, const std::array<Point, 3> &positive) {
+void local_checks(const Poly &f, const std::vector<Point> &branches,
+                  const std::array<Point, 3> &positive) {
   K::d = eval(f, positive[0].x).a;
   assert(K::d < 0 || !mpz_perfect_square_p(K::d.get_num_mpz_t()));
   std::vector<Point> pts;
@@ -244,9 +245,50 @@ void local_checks(const Poly &f, const std::array<Point, 3> &positive) {
     }
   assert(directions == 576 && contacts == 96 && sign_errors == 480);
   assert(poles == 48 && back == 48);
+  // Two orders of addition in the rational certificate for P+R and Q.
+  // The second factor must be evaluated after the first translation.
+  int products = 0, lost_shift = 0, reversed = 0, outside = 0;
+  for (int i = 0; i < 5; ++i)
+    for (int j = 0; j < i; ++j) {
+      Chart z = make(f, branches[i], branches[j]);
+      for (Point p : pts)
+        for (Point q : pts)
+          for (Point r : pts) {
+            if (p.x == q.x || p.x == r.x || q.x == r.x)
+              continue;
+            auto a = z.step(p, f), b = z.step(r, f);
+            assert(a.usable(r) == (z.slope(p) != z.slope(r)));
+            assert(b.usable(p) == a.usable(r));
+            assert(a.usable(q) == (z.slope(p) != z.slope(q)));
+            assert(b.usable(q) == (z.slope(r) != z.slope(q)));
+            if (!a.usable(r) || !a.usable(q) || !b.usable(p) || !b.usable(q)) {
+              ++outside;
+              continue;
+            }
+            assert(a.step(r, f) == b.step(p, f));
+            K pq = z.slope(q) - z.slope(p);
+            K rq = z.slope(q) - z.slope(r);
+            K lhs = pq * (a.slope(q) - a.slope(r));
+            K rhs = rq * (b.slope(q) - b.slope(p));
+            assert(lhs == rhs);
+            // Clear the slope denominator to test an independent expression.
+            K pr = z.slope(r) - z.slope(p);
+            assert(lhs * pr == (q.x - p.x) * pr - (r.x - p.x) * pq);
+            assert((lhs != 0) == a.step(r, f).usable(q));
+            assert((rhs != 0) == b.step(p, f).usable(q));
+            ++products;
+            lost_shift += lhs != pq * rq;
+            reversed += lhs != -rhs;
+          }
+    }
+  assert(products + outside == 480 && products > 0 &&
+         lost_shift == products && reversed == products);
   std::cout << " directions=" << directions << " contacts=" << contacts
             << " detected-cut-errors=" << sign_errors
-            << " cleared-poles=" << poles << " reciprocal-slopes=" << back;
+            << " cleared-poles=" << poles << " reciprocal-slopes=" << back
+            << " certificate-products=" << products << " intermediate-poles=" << outside
+            << " detected-missing-shifts=" << lost_shift
+            << " detected-product-signs=" << reversed;
 }
 
 void test(const char *name, const std::array<int, 5> &roots, bool singular) {
@@ -334,10 +376,10 @@ void test(const char *name, const std::array<int, 5> &roots, bool singular) {
             << " detected-gap-errors=" << reversed
             << " detected-cubic-errors=" << altered;
   if (roots[0] == -2)
-    local_checks(f, {Point{6, K(0, 1)}, Point{7, K(0, Q(3, 2))},
+    local_checks(f, points, {Point{6, K(0, 1)}, Point{7, K(0, Q(3, 2))},
                      Point{K(Q(-4, 3), 0), K(0, Q(1, 54))}});
   else
-    local_checks(f, {Point{5, K(0, 1)}, Point{6, K(0, Q(3, 2))},
+    local_checks(f, points, {Point{5, K(0, 1)}, Point{6, K(0, Q(3, 2))},
                      Point{2, K(0, Q(1, 2))}});
   std::cout << '\n';
 }

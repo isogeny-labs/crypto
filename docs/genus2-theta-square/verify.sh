@@ -24,7 +24,11 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          Vanishing ProjectedChains UpperDimension SurfaceDimension ReciprocalSlope
          AtInfinity LowTerms BackRegular AbelMap BackPoints ThetaClosure LocalSpan
          PlaneIdeal Expansion ChartGenerators Interpolation LocalParameters ChartIdeal
-         ThetaEquations OriginTheta SurfaceLocal LocalEquation GenericOpen ThetaOverlap)
+         ThetaEquations OriginTheta SurfaceLocal LocalEquation GenericOpen ThetaOverlap
+         SurfaceField LocalRep SurfaceStalk AffinePoints DatumPoints ChartField
+         Denominators CommonField CancelPole Extension RationalPull SlopeFunction
+         SlopeProduct ThetaFrame SimplePole PoleCoefficient FourOrders CartierIdentity
+         SurfacePic PullClasses TranslatedTheta OrdinaryGeneration CartierSquare)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
