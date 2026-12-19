@@ -1,0 +1,145 @@
+reference published: N=10 meanS=13.400 min=10 max=17
+reference skipped: N=11 meanS=16.909 min=12 max=20
+independent all: N=71 meanS=15.324 min=7 max=21
+independent p239: N=19 meanS=14.579 min=10 max=17
+independent p192: N=7 meanS=12.714 min=7 max=18
+independent p224: N=14 meanS=15.929 min=13 max=19
+independent p256: N=31 meanS=16.097 min=8 max=21
+
+new positions:
+p239 5986 nmod8 1 tmod8 7 nmod32 1 S 17
+p239 6500 nmod8 7 tmod8 1 nmod32 23 S 11
+p239 7004 nmod8 7 tmod8 1 nmod32 23 S 17
+p239 8172 nmod8 3 tmod8 5 nmod32 19 S 17
+p239 8217 nmod8 7 tmod8 1 nmod32 31 S 14
+p239 8617 nmod8 3 tmod8 5 nmod32 3 S 15
+p239 9701 nmod8 7 tmod8 1 nmod32 23 S 14
+p239 10141 nmod8 1 tmod8 7 nmod32 17 S 15
+p239 12864 nmod8 7 tmod8 1 nmod32 23 S 14
+p239 14154 nmod8 1 tmod8 7 nmod32 9 S 14
+p239 14651 nmod8 5 tmod8 3 nmod32 21 S 13
+p239 15609 nmod8 5 tmod8 3 nmod32 5 S 16
+p239 16099 nmod8 5 tmod8 3 nmod32 29 S 16
+p239 17059 nmod8 5 tmod8 3 nmod32 21 S 15
+p239 17242 nmod8 3 tmod8 5 nmod32 11 S 14
+p239 17696 nmod8 1 tmod8 7 nmod32 25 S 13
+p239 18022 nmod8 3 tmod8 5 nmod32 11 S 17
+p239 18369 nmod8 3 tmod8 5 nmod32 27 S 10
+p239 18774 nmod8 7 tmod8 1 nmod32 15 S 15
+p192 9648 nmod8 5 tmod8 3 nmod32 29 S 13
+p192 9737 nmod8 1 tmod8 7 nmod32 1 S 7
+p192 11145 nmod8 7 tmod8 1 nmod32 31 S 18
+p192 11653 nmod8 7 tmod8 1 nmod32 31 S 17
+p192 14914 nmod8 3 tmod8 5 nmod32 11 S 11
+p192 16412 nmod8 1 tmod8 7 nmod32 1 S 8
+p192 16894 nmod8 1 tmod8 7 nmod32 1 S 15
+p224 8827 nmod8 1 tmod8 1 nmod32 17 S 16
+p224 9658 nmod8 7 tmod8 3 nmod32 7 S 19
+p224 9709 nmod8 1 tmod8 1 nmod32 17 S 16
+p224 10111 nmod8 3 tmod8 7 nmod32 19 S 15
+p224 10477 nmod8 3 tmod8 7 nmod32 3 S 13
+p224 10511 nmod8 3 tmod8 7 nmod32 27 S 17
+p224 10720 nmod8 1 tmod8 1 nmod32 9 S 14
+p224 10872 nmod8 7 tmod8 3 nmod32 15 S 19
+p224 11229 nmod8 1 tmod8 1 nmod32 9 S 16
+p224 11436 nmod8 3 tmod8 7 nmod32 11 S 15
+p224 14852 nmod8 5 tmod8 5 nmod32 13 S 16
+p224 17320 nmod8 5 tmod8 5 nmod32 29 S 16
+p224 18126 nmod8 3 tmod8 7 nmod32 3 S 16
+p224 18721 nmod8 3 tmod8 7 nmod32 19 S 15
+p256 3807 nmod8 3 tmod8 5 nmod32 3 S 14
+p256 4329 nmod8 7 tmod8 1 nmod32 15 S 20
+p256 4568 nmod8 3 tmod8 5 nmod32 19 S 17
+p256 5261 nmod8 5 tmod8 3 nmod32 21 S 13
+p256 5284 nmod8 3 tmod8 5 nmod32 3 S 16
+p256 5454 nmod8 7 tmod8 1 nmod32 15 S 15
+p256 5546 nmod8 7 tmod8 1 nmod32 7 S 14
+p256 5583 nmod8 3 tmod8 5 nmod32 11 S 19
+p256 5959 nmod8 3 tmod8 5 nmod32 27 S 8
+p256 6217 nmod8 3 tmod8 5 nmod32 11 S 20
+p256 7051 nmod8 1 tmod8 7 nmod32 25 S 12
+p256 7145 nmod8 1 tmod8 7 nmod32 17 S 19
+p256 9075 nmod8 3 tmod8 5 nmod32 19 S 19
+p256 9185 nmod8 7 tmod8 1 nmod32 7 S 17
+p256 9407 nmod8 3 tmod8 5 nmod32 27 S 18
+p256 10168 nmod8 3 tmod8 5 nmod32 27 S 18
+p256 10498 nmod8 5 tmod8 3 nmod32 29 S 12
+p256 11080 nmod8 1 tmod8 7 nmod32 17 S 11
+p256 11951 nmod8 3 tmod8 5 nmod32 19 S 19
+p256 11999 nmod8 7 tmod8 1 nmod32 31 S 21
+p256 12012 nmod8 3 tmod8 5 nmod32 3 S 14
+p256 14030 nmod8 1 tmod8 7 nmod32 25 S 17
+p256 14601 nmod8 7 tmod8 1 nmod32 7 S 14
+p256 15249 nmod8 7 tmod8 1 nmod32 31 S 11
+p256 16993 nmod8 5 tmod8 3 nmod32 29 S 17
+p256 17044 nmod8 7 tmod8 1 nmod32 15 S 18
+p256 17225 nmod8 7 tmod8 1 nmod32 31 S 19
+p256 17868 nmod8 3 tmod8 5 nmod32 27 S 18
+p256 18545 nmod8 5 tmod8 3 nmod32 21 S 14
+p256 18861 nmod8 1 tmod8 7 nmod32 17 S 15
+p256 19433 nmod8 7 tmod8 1 nmod32 15 S 20
+
+n mod 8 = 7
+  reference published: none
+  reference skipped: N=4 meanS=18.500 S=[20, 18, 20, 16]
+  independent: N=20 meanS=16.350 S=[11, 17, 14, 14, 14, 15, 18, 17, 19, 19, 20, 15, 14, 17, 21, 14, 11, 18, 19, 20]
+
+t mod 8 = 1
+  reference published: none
+  reference skipped: N=6 meanS=16.833 S=[20, 18, 20, 15, 12, 16]
+  independent: N=22 meanS=15.955 S=[11, 17, 14, 14, 14, 15, 18, 17, 16, 16, 14, 16, 20, 15, 14, 17, 21, 14, 11, 18]
+
+n mod 32 = 17
+  reference published: N=4 meanS=14.500 S=[15, 12, 16, 15]
+  reference skipped: none
+  independent: N=6 meanS=15.333 S=[15, 16, 16, 19, 11, 15]
+
+t mod 8 = 5
+  reference published: N=5 meanS=11.800 S=[12, 14, 11, 10, 12]
+  reference skipped: N=1 meanS=18.000 S=[18]
+  independent: N=20 meanS=15.800 S=[17, 15, 14, 17, 10, 11, 16, 16, 14, 17, 16, 19, 8, 20, 19, 18, 18, 19, 14, 18]
+
+n mod 8 = 3
+  reference published: N=4 meanS=12.250 S=[12, 14, 11, 12]
+  reference skipped: N=2 meanS=18.000 S=[18, 18]
+  independent: N=24 meanS=15.625 S=[17, 15, 14, 17, 10, 11, 15, 13, 17, 15, 16, 15, 14, 17, 16, 19, 8, 20, 19, 18]
+
+seed mod 5 = 3 or t mod 32 = 15
+  reference published: N=8 meanS=13.125 S=[14, 15, 12, 11, 16, 10, 15, 12]
+  reference skipped: none
+  independent: N=20 meanS=15.050 S=[17, 15, 15, 14, 19, 16, 15, 16, 16, 15, 8, 12, 19, 18, 18, 12, 11, 11, 19, 15]
+
+seed mod 5 = 3 or n mod 32 = 17
+  reference published: N=8 meanS=13.125 S=[14, 15, 12, 11, 16, 10, 15, 12]
+  reference skipped: none
+  independent: N=20 meanS=15.100 S=[17, 15, 15, 14, 16, 19, 16, 15, 16, 16, 8, 12, 19, 18, 18, 12, 11, 11, 19, 15]
+
+Independent n mod 8:
+  1: N=16 meanS=14.062
+  3: N=24 meanS=15.625
+  5: N=11 meanS=14.636
+  7: N=20 meanS=16.350
+
+Independent t mod 8:
+  1: N=22 meanS=15.955
+  3: N=11 meanS=15.182
+  5: N=20 meanS=15.800
+  7: N=18 meanS=14.111
+
+Independent n mod 32:
+  1: N=4 meanS=11.750
+  3: N=6 meanS=14.667
+  5: N=1 meanS=16.000
+  7: N=4 meanS=16.000
+  9: N=3 meanS=14.667
+  11: N=6 meanS=16.000
+  13: N=1 meanS=16.000
+  15: N=6 meanS=17.833
+  17: N=6 meanS=15.333
+  19: N=6 meanS=17.000
+  21: N=4 meanS=13.750
+  23: N=4 meanS=14.000
+  25: N=3 meanS=14.000
+  27: N=6 meanS=14.833
+  29: N=5 meanS=14.800
+  31: N=6 meanS=16.667

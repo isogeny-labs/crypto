@@ -1,0 +1,48 @@
+{
+  "bootstrap": {
+    "published_p_count": 0.0019,
+    "published_p_log_fraction": 0.00104,
+    "seed": 12345,
+    "skipped_p_count": 0.11986,
+    "skipped_p_log_fraction": 0.11342,
+    "trials": 50000
+  },
+  "checks": "all assertions passed",
+  "factorizations": {
+    "P-224": {
+      "factors_verified": true,
+      "large_final_factor": "50520606258875818707470860153287666700917696099933389351507"
+    },
+    "P-256": {
+      "factors_verified": true,
+      "large_final_factor": "2624747550333869278416773953"
+    },
+    "prime192v1": {
+      "factors_verified": true,
+      "large_final_factor": "3433859179316188682119986911"
+    }
+  },
+  "independent_count": 71,
+  "n_minus_1": {
+    "independent": {
+      "mean_count": 4.309859154929577,
+      "mean_log2_fraction": 0.05932852826694245
+    },
+    "published": {
+      "mean_count": 7.1,
+      "mean_log2_fraction": 0.09824530550213535
+    },
+    "skipped": {
+      "mean_count": 5.454545454545454,
+      "mean_log2_fraction": 0.0828544640218541
+    }
+  },
+  "n_plus_1": {
+    "independent_mean_count": 5.352112676056338,
+    "published_mean_count": 4.7
+  },
+  "reference_count": 21,
+  "schema": "nist-skipped-curve-smoothness-verifier/v1",
+  "small_factor_bound": 100000,
+  "split_count_correlation_with_n_minus_1_smoothness": -0.12920687496638777
+}
