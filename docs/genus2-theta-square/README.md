@@ -6,6 +6,14 @@ pair of K-points x,y of this group scheme it gives an isomorphism
 
     tₓ*L ⊗ tᵧ*L ≅ tₓ₊ᵧ*L ⊗ L.
 
+[AllLines.lean](AllLines.lean) proves
+`ThetaSquare.Quintic.square_for_every_line` for **every invertible
+module on this Jacobian**, using the same group translations and any two
+tensor objects with the required universal properties. This stronger
+version needs neither a choice of divisor representative nor a symmetry
+hypothesis on L. The proof uses the theta square to identify a subgroup
+of the Picard group.
+
 [JacobianSquare.lean](JacobianSquare.lean) proves
 `ThetaSquare.Quintic.jacobian_square` for **every pointed Jacobian of
 this curve**. [JacobianProperty.lean](JacobianProperty.lean) proves
@@ -69,8 +77,9 @@ for x+x = 0. These theorems and the scheme result use no
 square from the surface data in `Geometry`. [GeometricData.lean](GeometricData.lean)
 constructs `ThetaSquare.Quintic.geometricData` and applies the interface
 in `realized_square`. The subgroup used there consists of the degree-zero
-members of the span of theta translates. Its equality with the entire
-connected Picard component is a separate question.
+members of the span of theta translates. [PicardComponent](PicardComponent.lean)
+identifies this subgroup with the identity component in the family
+topology defined below, and with all translation-invariant lines.
 `stabilizer` gives invariance exactly at zero. A finite branch point
 refutes invariance of the original bundle under every two-torsion point
 (`failsOnBase`). The tensor square is invariant (`twoTorsion`).
@@ -144,7 +153,8 @@ Addition of line data multiplies fractional ideals and adds twists.
 and z+x+y,z for all z,x,y. `axis_stabilizer` gives trivial stabilizer.
 [LineLaw](LineLaw.lean)
 lifts the underlying calculation to tensor products over the scheme.
-No universal family on a product with J has been constructed.
+[CurveFamily](CurveFamily.lean) constructs a line on the product with J.
+Its fibers realize every degree-zero class on the curve exactly once.
 
 ## Comparison on every open of the completed curve
 
@@ -781,6 +791,48 @@ curve, and its restriction is unchanged when that curve is translated.
    [NormalizedFamily](NormalizedFamily.lean) applies it after subtracting
    a reference fiber from the given surface family.
 
+## The connected component of the line classes
+
+The parameter varieties in this section are smooth, proper and
+geometrically integral over the given algebraically closed field.
+[FamilyOpens](FamilyOpens.lean) defines an open on **all** surface
+line classes by requiring open preimage under every family of
+invertible scheme modules on J × T for every such T. This definition
+uses no preferred map from J or to the curve.
+
+1. [ExtendSections](ExtendSections.lean) extends a section on one fiber
+   locally in the parameter when the dimension of sections is locally
+   constant. [SeeSaw](SeeSaw.lean) normalizes the resulting local
+   generators at a marked point. Their ratios are constant on complete
+   fibers. [CurveSeeSaw](CurveSeeSaw.lean) proves `scheme_see_saw` for
+   families with trivial restrictions to the curves C × {t}.
+2. [PairTrivial](PairTrivial.lean) uses this result on C × C. A line
+   trivial on every translate of C pulls back to a trivial line under
+   the Abel sum. [SymmetricFrame](SymmetricFrame.lean) checks symmetry
+   of a nowhere-zero section by evaluation on the diagonal.
+   [SymmetricDescent](SymmetricDescent.lean) descends regular scalars
+   across the exceptional fiber. [PairFaithful](PairFaithful.lean)
+   concludes that the original line was trivial.
+3. Subtract δ(−res D) from an algebraically trivial class D. Every Abel
+   restriction of the result vanishes, so [PicardZero](PicardZero.lean)
+   gives `algebraic_flat` and the unique parameter in `algebraic_iff`.
+   [AllTranslations](AllTranslations.lean) applies this to tₓ*D − D for
+   **arbitrary** D using the addition morphism. Its translation invariance
+   proves the square, and its degree vanishes.
+4. [CurveInvolution](CurveInvolution.lean) restricts inversion to the
+   curve as a scheme morphism. [OppositePair](OppositePair.lean) splits
+   the pullback of a homogeneous line on C × C and restricts to the
+   graph of this involution. [HomogeneousLines](HomogeneousLines.lean)
+   uses degree preservation to conclude that the original restriction
+   has degree zero. The only cancellation of a factor of two is in ℤ.
+5. [FamilyChart](FamilyChart.lean) proves continuity of normalized
+   restriction and that δ is an embedding. [FamilyComponent](FamilyComponent.lean)
+   proves the image is clopen and connected, and its subspace topology
+   equals the earlier restriction topology. In [PicardComponent](PicardComponent.lean)
+   `component_iff` tests membership by actual translation isomorphisms,
+   and `component_family` by existence of a unique parameter whose
+   difference line is isomorphic to the given module.
+
 ## Reduced divisors and the surface interface
 
 [LocalPrincipal](LocalPrincipal.lean) shows that reduction modulo one
@@ -829,10 +881,10 @@ The subgroup argument in `originRestriction` then gives c = 0.
   quintic model. Representation of the Picard functor on all test
   schemes is a stronger statement than the pointed mapping property
   proved here and is also open.
-- Prove equality of the image of the constructed family with all
-  of Pic⁰(J), with its intrinsic Zariski topology. The square and
-  `geometricData` use only the specified subgroup and the topology
-  induced by restriction.
+- The connected-component calculation uses the topology tested by
+  the stated smooth proper parameter varieties. Comparing this with
+  the Picard scheme on arbitrary bases, including nonreduced schemes,
+  still requires a scheme-level representation theorem.
 
 ## Reproduction
 

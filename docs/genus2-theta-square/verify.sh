@@ -74,7 +74,12 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          RegularInverse KernelVariation ColumnRows ColumnEquations UpperSections
          CurveVariation DegreeConstant Reparameterize ClosedClassGraph ClassTopology
          AffineProper ClassConstant RigidNeighborhood ClassRigidity SurfaceSlices
-         MovingFamily NormalizedFamily AlgebraicRestriction)
+         MovingFamily NormalizedFamily AlgebraicRestriction VectorGerms ColumnEvaluation
+         LiftFamily ExtendSections TrivialFibers FiberRatio SeeSaw CurveSeeSaw PairSlices
+         PairTrivial DescentValues SymmetricDescent SymmetricFrame PairFaithful PicardZero
+         FamilyOpens FamilyChart FamilyComponent AllTranslations AllLines ClosedFactor
+         CurveInvolution ExternalSum OppositePair InversionClasses HomogeneousLines
+         PicardComponent)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
