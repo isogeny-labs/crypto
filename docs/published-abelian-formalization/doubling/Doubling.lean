@@ -342,4 +342,76 @@ theorem localY_uniformizer {a b r : K} [Fact (rhs a b r = 0)]
   IsDiscreteValuationRing.irreducible_of_span_eq_maximalIdeal _ localY_ne_zero (maximalIdeal_generated_by_y h)
 
 
+
+noncomputable def toLocalFraction (a b r : K) [Fact (rhs a b r = 0)] :
+    (short a b).CoordinateRing →+* FractionRing (BranchLocal a b r) :=
+  (algebraMap (BranchLocal a b r) _).comp (algebraMap _ (BranchLocal a b r))
+
+noncomputable def mapPoly {E : Type*} [Field E] {a b : K}
+    (j : (short a b).CoordinateRing →+* E) : K[X] →+* E :=
+  (j.comp (mk (short a b))).comp C
+
+theorem doubled_abscissa_of_coordinate_map {E : Type*} [Field E] [DecidableEq E]
+    {a b : K} (j : (short a b).CoordinateRing →+* E)
+    (h2 : (2 : K) ≠ 0) (hy : j (YClass (short a b) 0) ≠ 0) :
+    let g := mapPoly j
+    let x := g X
+    let y := j (YClass (short a b) 0)
+    let V := short (g (C a)) (g (C b))
+    ∃ h : V.Nonsingular x y,
+      let p : V.Point := Point.some x y h
+      affineX (p + p) = some (j (coordinateNumerator a b) / (4 * y ^ 2)) := by
+  let W := short a b
+  let g := mapPoly j
+  let x := g X
+  let y := j (YClass W 0)
+  have h2E : (2 : E) ≠ 0 := by
+    have hg := (_root_.map_ne_zero (g.comp C)).mpr h2
+    rwa [map_ofNat] at hg
+  have hy2 : YClass W 0 ^ 2 = mk W (C (cubic a b)) := by
+    have hp : W.polynomial = (X : K[X][X]) ^ 2 - C (cubic a b) := by
+      simp [WeierstrassCurve.Affine.polynomial, W, short, cubic]
+    have hz : CoordinateRing.mk W ((X : K[X][X]) ^ 2 - C (cubic a b)) = 0 := by
+      rw [← hp]
+      exact AdjoinRoot.mk_self
+    rw [map_sub, map_pow] at hz
+    simpa only [YClass, C_0, sub_zero] using sub_eq_zero.mp hz
+  have hr : y ^ 2 = rhs (g (C a)) (g (C b)) x := calc
+    y ^ 2 = g (cubic a b) := by
+      simpa only [map_pow, g, y, mapPoly, RingHom.comp_apply] using congrArg j hy2
+    _ = _ := by simp only [cubic, rhs, x, map_pow, map_add, map_mul]
+  have hn : (short (g (C a)) (g (C b))).Nonsingular x y :=
+    ⟨(equation_short _ _ _ _).mpr hr, Or.inr (by
+      simpa only [evalEval_polynomialY, short, zero_mul, add_zero] using
+        (mul_ne_zero h2E (show y ≠ 0 from hy)))⟩
+  refine ⟨hn, (doubled_abscissa hn h2E hy).trans ?_⟩
+  apply congrArg some
+  apply congrArg (· / (4 * y ^ 2))
+  change numerator (g (C a)) (g (C b)) x =
+    g ((C 3 * X ^ 2 + C a) ^ 2 - C 8 * X * cubic a b)
+  have h3 : g (C 3) = 3 := by
+    change (g.comp C) (3 : K) = 3
+    exact map_ofNat _ _
+  have h8 : g (C 8) = 8 := by
+    change (g.comp C) (8 : K) = 8
+    exact map_ofNat _ _
+  simp [numerator, rhs, cubic, x, h3, h8]
+
+open scoped Classical in
+theorem pole_is_of_doubled_abscissa {a b r : K} [Fact (rhs a b r = 0)] (h2 : (2 : K) ≠ 0) :
+    let j := toLocalFraction a b r
+    let g := mapPoly j
+    let x := g X
+    let y := j (YClass (short a b) 0)
+    let V := short (g (C a)) (g (C b))
+    ∃ h : V.Nonsingular x y,
+      let p : V.Point := Point.some x y h
+      affineX (p + p) = some (localDoubledX a b r) := by
+  let S := BranchLocal a b r
+  let E := FractionRing S
+  have hy : toLocalFraction a b r (YClass (short a b) 0) ≠ 0 := by
+    change algebraMap S E (localY a b r) ≠ 0
+    exact fun hy => localY_ne_zero ((IsFractionRing.injective S E) (hy.trans (map_zero _).symm))
+  exact doubled_abscissa_of_coordinate_map (toLocalFraction a b r) h2 hy
+
 end AbelianTextbook.Doubling

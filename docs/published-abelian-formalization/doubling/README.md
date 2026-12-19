@@ -59,5 +59,11 @@ The declaration names are relative to `AbelianTextbook.Doubling` in
 | `localY_ne_zero` | The ordinate is a nonzero element of the localized coordinate ring. |
 | `exact_pole_two` | At a root on a smooth curve in characteristic different from two, multiplying the doubling fraction by \(y^2\) gives a local unit. Multiplying by \(y\) still gives a fraction outside the local ring. |
 | `branchLocal_isDVR`, `localY_uniformizer` | At a nonsingular branch point, the local ring is a DVR and the ordinate is a uniformizer. |
+| `doubled_abscissa_of_coordinate_map` | A coordinate-ring map into a field sends the abscissa formula to the doubled abscissa of the corresponding point when the ordinate and two are nonzero. |
+| `pole_is_of_doubled_abscissa` | In characteristic different from two, applying point doubling to the generic point gives the same fraction used in the pole theorem. |
 
-The explicit generic-point comparison is pending in this draft.
+The point formulas and division-polynomial normalization follow Sutherland's
+published lecture notes. The local parameter statement is the affine
+smooth-point criterion from Silverman, Chapter II, Proposition 3.1.
+[MIT 18.783, Lecture 5](https://ocw.mit.edu/courses/18-783-elliptic-curves-fall-2025/mit18_783_f25_lec05.pdf)
+· [Silverman, The Arithmetic of Elliptic Curves](https://doi.org/10.1007/978-0-387-09494-6)
