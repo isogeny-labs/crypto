@@ -64,7 +64,17 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          FiniteFamilies OrderedFamilies GeneralPairs PairDescent CurveConstants
          CurveRigidity SymmetricRule AbelRigidity AbelIncrement PointedExtension
          JacobianProperty JacobianUnique ChangeJacobian TransportSquare JacobianSquare
-         JacobianSymmetry)
+         JacobianSymmetry ScalarArithmetic PointLines PointSections PointClasses
+         PointEquivalence FiberValue FiberLinear FiberLine FiberExt FiberGlue FiberMaps
+         FiberComparison FiberPull FiberTensor FiberGlobal ClassicSheaf ClassicModule
+         ScalarSections ClassicBasis ClassicRecovery ClassicPicard PointPicard
+         PointDimensions PointDegree ClearScalar ClearLine AffineGenerate ProductOpens
+         AffineSections CurveCoordinates CurveGeneration FamilyGenerator FamilyColumns
+         ColumnSlices ColumnEmbedding ColumnRange LocalRows RowProjection RegularMatrix
+         RegularInverse KernelVariation ColumnRows ColumnEquations UpperSections
+         CurveVariation DegreeConstant Reparameterize ClosedClassGraph ClassTopology
+         AffineProper ClassConstant RigidNeighborhood ClassRigidity SurfaceSlices
+         MovingFamily NormalizedFamily AlgebraicRestriction)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"

@@ -736,6 +736,51 @@ members of `thetaFlat` in this subgroup, using T = J. The proof
 `flat_homogeneous` gives translation invariance for each such member.
 `homogeneous_module` expresses it as isomorphisms of scheme modules.
 
+## Restriction in arbitrary algebraic families
+
+[AlgebraicRestriction](AlgebraicRestriction.lean) proves
+`algebraic_degree` and `algebraic_shift` for the entire subgroup
+`algebraicSubgroup`. Every such class has degree zero on the Abel
+curve, and its restriction is unchanged when that curve is translated.
+
+1. Over an algebraically closed field the construction in
+   [FiberLine](FiberLine.lean) reads a section of a line in a local
+   basis at each rational point. On reduced schemes locally of finite
+   type [FiberGlue](FiberGlue.lean) recovers the section on any open.
+   [ClassicPicard](ClassicPicard.lean) proves an equivalence with the
+   isomorphism classes of **all** rank-one modules. In the reverse
+   direction [ClassicModule](ClassicModule.lean) uses direct image
+   from the subspace of classical points. [ClassicBasis](ClassicBasis.lean)
+   proves local freeness. [FiberPull](FiberPull.lean),
+   [FiberTensor](FiberTensor.lean) and [FiberGlobal](FiberGlobal.lean)
+   compare pullback, tensor product and global sections.
+2. [ClearScalar](ClearScalar.lean) clears poles along a principal
+   open by localization and [ClearLine](ClearLine.lean) finds one
+   exponent on a quasi-compact open. The nonvanishing loci supplied
+   by [CurveGeneration](CurveGeneration.lean) are the two explicit
+   affine charts. These results give finitely many homomorphisms
+   from a line on C × T to lines from C, over any affine open of T.
+   They have no common zero.
+3. [ColumnRange](ColumnRange.lean) identifies the fiber sections
+   with a subspace of a fixed finite-dimensional space by linear
+   equations. [ColumnEquations](ColumnEquations.lean) proves these
+   equations vary regularly. [KernelVariation](KernelVariation.lean)
+   proves upper semicontinuity and continuation where the rank
+   stays constant. Its proof uses a projection and a matrix inverse
+   regular near the central fiber. It allows infinitely many rows.
+4. For T smooth, proper and geometrically integral,
+   [DegreeConstant](DegreeConstant.lean) uses the section formula
+   for a twist of degree three on the central fiber and repeats it
+   for the inverse line. This proves constant degree, then closedness
+   of the triviality locus. Subtraction of the explicit family gives
+   [ClosedClassGraph](ClosedClassGraph.lean). Both projections are
+   closed, so the curve-class map is continuous and closed.
+5. [ClassConstant](ClassConstant.lean) uses finiteness of a proper
+   closed subset contained in an affine open. [ClassRigidity](ClassRigidity.lean)
+   shows that a zero slice implies constancy on every parallel slice.
+   [NormalizedFamily](NormalizedFamily.lean) applies it after subtracting
+   a reference fiber from the given surface family.
+
 ## Reduced divisors and the surface interface
 
 [LocalPrincipal](LocalPrincipal.lean) shows that reduction modulo one
@@ -816,6 +861,8 @@ g++ -std=c++17 -Wall -Wextra -Werror forms.cpp -lgmpxx -lgmp -o /tmp/theta-forms
 /tmp/theta-forms | diff -u forms.txt -
 g++ -std=c++17 -Wall -Wextra -Werror quotients.cpp -lgmpxx -lgmp -o /tmp/theta-quotients
 /tmp/theta-quotients | diff -u quotients.txt -
+g++ -std=c++17 -Wall -Wextra -Werror variation.cpp -lgmpxx -lgmp -o /tmp/theta-variation
+/tmp/theta-variation | diff -u variation.txt -
 ```
 
 [check.cpp](check.cpp) uses monic quintics with roots (−2,−1,0,1,2)
@@ -949,3 +996,16 @@ errors and 125 omissions of a zero over X=0 per map. For a=−2
 it verifies repeated factors on both sides. These are exact
 polynomial checks of specific maps. The universal assertion is
 proved separately in Lean. See the [counts](quotients.txt).
+
+[variation.cpp](variation.cpp) checks H⁰(dW−P−Q) for 0 ≤ d ≤ 10 on
+Y² = b² + ∏(X−r). The two inputs are b=4 with r running through
+−2,−1,1,2,4 and b=6 with r running through −3,−1,1,3,4. The program
+checks squarefreeness over Q. It forms evaluation matrices on twelve
+rational points per curve including the branch over zero and W.
+At a collision it uses a derivative row. For d ≥ 5 it lifts the kernel
+basis to first order using cofactors of the divided difference matrix.
+Each curve gives 1,584 dimensions, twelve trivial classes in degree
+zero, twelve jumps in degree two and 324 basis lifts. All 72 dropped
+derivative rows and all 281 applicable sign errors per curve are
+detected. The repeated-root input fails the smooth parameter test.
+See the [counts](variation.txt).

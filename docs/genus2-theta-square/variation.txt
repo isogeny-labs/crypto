@@ -1,0 +1,3 @@
+y=4 dimensions=1584 trivial=12 jumps=12 lifts=324 omitted rows=72 reversed corrections=281
+y=6 dimensions=1584 trivial=12 jumps=12 lifts=324 omitted rows=72 reversed corrections=281
+node rejected, branch parameter has no inverse derivative
