@@ -1,0 +1,6 @@
+a=-1 s=-1 norms=625 lower orders=225 sign errors=600 missed zeros=125
+a=-1 s=1 norms=625 lower orders=225 sign errors=600 missed zeros=125
+a=3 s=-1 norms=625 lower orders=225 sign errors=600 missed zeros=125
+a=3 s=1 norms=625 lower orders=225 sign errors=600 missed zeros=125
+a=-2 s=-1 rejected, double roots in source and target
+a=-2 s=1 rejected, double roots in source and target

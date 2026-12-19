@@ -6,6 +6,14 @@ pair of K-points x,y of this group scheme it gives an isomorphism
 
     tₓ*L ⊗ tᵧ*L ≅ tₓ₊ᵧ*L ⊗ L.
 
+[JacobianSquare.lean](JacobianSquare.lean) proves
+`ThetaSquare.Quintic.jacobian_square` for **every pointed Jacobian of
+this curve**. [JacobianProperty.lean](JacobianProperty.lean) proves
+the universal mapping property for the constructed abelian variety.
+The square on another presentation takes this property as the
+definition of a pointed Jacobian and identifies the line explicitly
+with the class of a translate of the reduced Abel divisor.
+
 The input is a field K with `Field`, `IsAlgClosed` and `CharZero`
 instances and a `Model K` with polynomial f of degree five whose
 derivative is nonzero at every root. The curve is the smooth projective
@@ -535,6 +543,50 @@ Picard functor remains open.
   packages these as a Mathlib `GrpObj`, proves commutativity and records the
   smooth, projective, geometrically integral surface in `abelianSurface`.
 
+## Jacobian property
+
+[JacobianProperty](JacobianProperty.lean) proves `jacobian_universal`.
+Fix an algebraically closed field K of characteristic zero and the
+smooth quintic model above. The Abel map sends W to the identity.
+For every smooth proper geometrically integral group scheme B over K,
+each K-morphism from C to B taking W to the identity has exactly one
+extension to a group morphism J → B. The target is commutative by
+Mathlib's theorem for proper geometrically integral groups. The proof
+of `pointed_universal` also works for separated locally finite type
+commutative group schemes. The proof proceeds as follows.
+
+1. [PairCover](PairCover.lean) realizes the Abel sum on C×C as a proper
+   morphism surjective on K-points. [GeneralPairs](GeneralPairs.lean)
+   works with ordered affine pairs over a dense open. The quadratic
+   extension there has invariant scalars exactly in the base.
+2. [PoleTest](PoleTest.lean) tests poles by irreducible components of
+   the zero set of a denominator after local cancellation.
+   [ScalarDescent](ScalarDescent.lean) uses surjectivity to exclude a
+   pole whenever the pullback is regular. [SurfaceDescent](SurfaceDescent.lean)
+   applies the scalar argument in affine neighborhoods of the target.
+   [PairDescent](PairDescent.lean) thus descends symmetric maps off the
+   zero sum, including repeated points and pairs with W.
+3. For a based map h define F(P+Q) = h(P)h(Q) on nonzero sums and
+   F(0) = 1. [CurveConstants](CurveConstants.lean) proves that a
+   morphism from C into an affine target is constant.
+   [CurveRigidity](CurveRigidity.lean) propagates constancy on one
+   fiber of C×T. [AbelRigidity](AbelRigidity.lean) applies this to a
+   quotient of two translates of F. [AbelIncrement](AbelIncrement.lean)
+   obtains the translation rule for Abel points and proves additivity
+   for all pairs by evaluating at a general third point.
+4. [PointedExtension](PointedExtension.lean) transfers regularity to
+   the origin by translation. Local morphisms on the resulting cover
+   glue and equality on K-points gives the morphism identities. Abel
+   sums cover the group, so the extension is unique.
+5. [JacobianUnique](JacobianUnique.lean) gives the unique group
+   isomorphism respecting the Abel maps. [ChangeJacobian](ChangeJacobian.lean)
+   compares translations and [TransportSquare](TransportSquare.lean)
+   pulls the square back along any group morphism to J.
+   [JacobianSquare](JacobianSquare.lean) computes the line class via
+   the unique pointed isomorphism. [JacobianSymmetry](JacobianSymmetry.lean)
+   proves symmetry for the origin representative and two-torsion
+   invariance of the tensor square for every translate.
+
 ## Closed Abel image
 
 [CurveValues](CurveValues.lean) identifies K-points of the projective
@@ -728,8 +780,10 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 ## What remains open
 
-- Prove the Jacobian property of this scheme. Prove passage
-  from an arbitrary smooth genus-two curve to the quintic model.
+- Prove passage from an arbitrary smooth genus-two curve to the
+  quintic model. Representation of the Picard functor on all test
+  schemes is a stronger statement than the pointed mapping property
+  proved here and is also open.
 - Prove equality of the image of the constructed family with all
   of Pic⁰(J), with its intrinsic Zariski topology. The square and
   `geometricData` use only the specified subgroup and the topology
@@ -760,6 +814,8 @@ g++ -std=c++17 -Wall -Wextra -Werror contacts.cpp -lgmpxx -lgmp -o /tmp/theta-co
 /tmp/theta-contacts | diff -u contacts.txt -
 g++ -std=c++17 -Wall -Wextra -Werror forms.cpp -lgmpxx -lgmp -o /tmp/theta-forms
 /tmp/theta-forms | diff -u forms.txt -
+g++ -std=c++17 -Wall -Wextra -Werror quotients.cpp -lgmpxx -lgmp -o /tmp/theta-quotients
+/tmp/theta-quotients | diff -u quotients.txt -
 ```
 
 [check.cpp](check.cpp) uses monic quintics with roots (−2,−1,0,1,2)
@@ -880,3 +936,16 @@ finite ramification points and W. On overlaps it checks the sign of
 the transition. At W it checks the orders of ω, Xω and X²ω, where
 ω = dX/(2Y). The singular input Y²=X²(X−1)(X−2)(X−3) gives a simple
 pole on each normalized branch. See the [counts](forms.txt).
+
+[quotients.cpp](quotients.cpp) checks principal divisors for the
+two maps from Y²=X⁵+aX³+X to v²=(u+2s)(u²+a−2), where s=±1,
+u=X+1/X and v=Y(X+s)/X². For a=−1 and 3 the source and target
+are smooth. For each sign and each source the test compares the
+norms of 625 sections Y−h(X) along both routes to the u-line.
+It multiplies the conjugates on the source and compares both
+coefficients before taking the norm on the cubic. The order at
+infinity drops in 225 cases per map. The test detects 600 sign
+errors and 125 omissions of a zero over X=0 per map. For a=−2
+it verifies repeated factors on both sides. These are exact
+polynomial checks of specific maps. The universal assertion is
+proved separately in Lean. See the [counts](quotients.txt).

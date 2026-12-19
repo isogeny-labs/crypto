@@ -57,7 +57,14 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          ReducedSupport GeometricData DerivationAlong PlaneDifferential FieldDifferential
          CurveDifferential BackDifferential GlueOn RelativeForms FractionGenerators
          PlaneForms FormCharts BackForms RegularForms ChartSections UniversalForms
-         UniqueForms CanonicalClass CanonicalRiemannRoch)
+         UniqueForms CanonicalClass CanonicalRiemannRoch PoleComponent PoleTest
+         ClassicalTopology PointGerms ComposeGerms ProperPoints GeneralPoints ScalarGerms
+         SurfaceTopology ScalarDescent AffineValues RealizeSections DescentMap
+         SurfaceDescent AffineFraction AffineCoordinates CurveIntegral PairCover
+         FiniteFamilies OrderedFamilies GeneralPairs PairDescent CurveConstants
+         CurveRigidity SymmetricRule AbelRigidity AbelIncrement PointedExtension
+         JacobianProperty JacobianUnique ChangeJacobian TransportSquare JacobianSquare
+         JacobianSymmetry)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
