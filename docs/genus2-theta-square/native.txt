@@ -1,3 +1,5 @@
+30 transverse contacts, 15 wrong offsets rejected
 disc 82944, 256 restricted squares and corruptions checked, 15 nontrivial translates
+30 transverse contacts, 15 wrong offsets rejected
 disc 1316818944, 256 restricted squares and corruptions checked, 15 nontrivial translates
 repeated root rejected
