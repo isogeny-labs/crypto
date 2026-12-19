@@ -73,6 +73,41 @@ and z+x+y,z for all z,x,y. `axis_stabilizer` gives trivial stabilizer.
 These are statements about this family of sheaves of types on the curve.
 No universal family on a product with J has been constructed.
 
+## Comparison on every open of the completed curve
+
+[Coordinates.comparison](Coordinates.lean) takes a sheaf of types on
+the completed point space, a trivialization on a neighborhood of each
+point, and compatibility with restriction and scalar multiplication.
+It constructs a natural isomorphism of the underlying presheaf with a
+divisor sheaf. No divisor, transition functions or existing embedding
+of the given sheaf into rational functions is required as input.
+
+1. [Coordinates](Coordinates.lean) changes coordinates on the unit
+   section to obtain the transition functions. Scalar compatibility
+   implies the cocycle identity on triple overlaps.
+2. [Glue](Glue.lean) evaluates transitions at the generic point shared
+   by all nonempty opens. This gives rational generators of the local
+   lattices. `Atlas.comparison` identifies matching tuples with sections
+   in both directions, including on the empty open.
+3. [Descent](Descent.lean) clears a denominator on a basic open.
+   Quasi-compactness of the affine spectrum gives a uniform exponent.
+   `local_recovery` recovers every finite lattice from one fractional
+   ideal and `invertible` proves its inverse is the ideal of dual sections.
+4. [LocalLines](LocalLines.lean) recovers the twist at W from the
+   valuation of a generator. `allLines` gives a bijection between
+   completed ideal data and locally principal rational lattices.
+   This uniqueness concerns embedded lattices. Passing to isomorphism
+   classes also identifies rational changes.
+5. [Presentation](Presentation.lean) applies Mathlib's unique gluing
+   theorem to the original sheaf. `Presentation.iso` commutes with
+   restriction to every smaller open.
+
+The comparison uses the regular functions defined by the finite local
+rings and the valuation ring at W. Identifying this sheaf of regular
+functions with the structure sheaf of the projective scheme is open.
+The target category of the natural isomorphism is types. A comparison
+in the scheme's category of modules remains to be constructed.
+
 ## Conditional surface argument
 
 The surface proof uses the Abel image as the support of the reduced
@@ -94,8 +129,8 @@ The subgroup argument in `originRestriction` then gives c = 0.
 - Construct the projective curve and its Jacobian as schemes. Prove
   the passage from an arbitrary smooth genus-two curve to the quintic
   model. Identify the completed point space and its sheaves with the
-  scheme and its invertible modules, and prove that all line bundles
-  arise this way. The degree-zero comparison above covers the explicit
+  scheme and its invertible modules. Transport scheme line bundles
+  to the local coordinates used in `Coordinates.comparison`. The degree-zero comparison above covers the explicit
   fractional-ideal model.
 - Realize B as Pic(J), its subgroup Pic⁰(J), reduced divisor classes,
   translation and inversion pullbacks, and the membership of translation
@@ -129,7 +164,12 @@ input (0,1,1,4,7) is rejected. Per smooth curve the quadrics are
 tested on 43,272 scaled affine inputs, 52 scaled nonbranch fibers
 and the point at infinity, with corrupted coordinates as controls.
 On the branch set, a parity criterion and a pole-space test agree in
-both directions on 16,807 signed divisors of degree zero. Independent value and derivative matrices
+both directions on 16,807 signed divisors of degree zero. On the six charts omitting
+all but one branch point each, a separate check encodes transition
+units by signed products of Y and (X−r₀)²/Y. It checks 13,824 triples,
+recovers local coordinates using each possible reference chart and
+detects both a sign flip and a changed order. These checks use the
+orders and signs of the chosen products. Independent value and derivative matrices
 test 190 complementary dimensions per smooth curve in degrees −8 to 10.
 Removing the derivative at a double point changes the computed dimension.
 The checks distinguish a double unramified point from a conjugate pair.

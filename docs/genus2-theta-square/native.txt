@@ -1,4 +1,5 @@
 1267 rational changes and 15540 inequivalent divisors checked in both directions
+13824 transition triples, sign and order errors detected
 43272 scaled affine tests, 20 hits, 52 nonbranch fibers, infinity and corruptions checked
 190 complementary dimensions, conjugate and double points distinguished, missing derivative detected
 30 transverse contacts, 15 wrong offsets rejected

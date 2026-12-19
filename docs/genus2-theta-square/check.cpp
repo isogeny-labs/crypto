@@ -24,6 +24,59 @@ Div point(int i) {
   return d;
 }
 
+// On the chart of branch i remove the other five branch points.
+// Encode units on overlaps by their six orders and a sign. Use Y as a
+// parameter at finite branches and (X-r0)^2/Y at infinity.
+struct Unit {
+  Div order{};
+  int sign = 1;
+  Unit inverse() const { return {Div{} - order, sign}; }
+  Unit operator*(const Unit &v) const {
+    return {order + v.order, sign * v.sign};
+  }
+  bool operator==(const Unit &v) const {
+    return order == v.order && sign == v.sign;
+  }
+};
+void checkGluing() {
+  Div y{1, 1, 1, 1, 1, -5};
+  Div x = point(0) + point(0) - point(5) - point(5);
+  Div pi = x + x - y;
+  int total = 0;
+  for (int seed = 0; seed < 64; seed++) {
+    array<Unit, 6> basis{};
+    for (int i = 0; i < 6; i++) {
+      Unit u{i == 5 ? pi : y, (seed >> i & 1) ? -1 : 1};
+      basis[i] = u.sign == 1 ? u : u.inverse();
+      assert(basis[i].order[i] == u.sign);
+    }
+    Unit g[6][6];
+    for (int i = 0; i < 6; i++)
+      for (int j = 0; j < 6; j++)
+        g[i][j] = basis[i] * basis[j].inverse();
+    for (int anchor = 0; anchor < 6; anchor++) {
+      Unit section{x - y, -1};
+      for (int i = 0; i < 6; i++) {
+        Unit local = section * basis[i].inverse();
+        Unit atAnchor = local * g[i][anchor];
+        assert(atAnchor * g[anchor][i] == local);
+        assert(atAnchor * basis[anchor] == section);
+        for (int j = 0; j < 6; j++) {
+          Unit via = g[i][anchor] * g[anchor][j];
+          assert(via == g[i][j]);
+          via.sign *= -1;
+          assert(!(via == g[i][j]));
+          via.sign *= -1;
+          via.order = via.order + x;
+          assert(!(via == g[i][j]));
+          total++;
+        }
+      }
+    }
+  }
+  assert(total == 13824);
+  cout << total << " transition triples, sign and order errors detected\n";
+}
 // Decide principality by looking for a function with divisor >= d.
 // Clear finite poles by multiplying by powers of X-root[i].
 // Functions regular off infinity are A(X)+Y B(X). At branch points
@@ -297,6 +350,7 @@ void check(array<int, 5> roots, bool smooth) {
 }
 int main() {
   checkChanges();
+  checkGluing();
   check({-2, -1, 0, 1, 2}, true);
   check({0, 1, 3, 4, 7}, true);
   check({0, 1, 1, 4, 7}, false);
