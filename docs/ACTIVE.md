@@ -67,6 +67,11 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [ ] Publish the conditional genus-two theta square proof and controls (Codex, started 2026-12-18, branch geometry/theta-square-20261218, PR #8604, geometric realization open)
+- [x] Mean to quadratic prime twist rank tail (Codex, started 2026-12-18, branch docs/rank-inert-twists) PR #8627
+- [x] Mean pairing radical for irreducible two-torsion (Codex, started 2026-12-18, branch docs/rank-inert-twists) PR #8627
+- [x] Test Cassels–Tate variation on the sign families (Codex, started 2026-12-18, branch docs/rank-inert-twists) PR #8627
+- [x] Test the sign distance for fixed cubic fields (Codex, started 2026-12-18, branch docs/rank-inert-twists) PR #8627
+- [x] Minimize 2-Selmer with an inert prime twist in each irreducible cubic field (Codex, started 2026-12-18, branch docs/rank-inert-twists) PR #8627
 - [x] Test the Frobenius rank bound with paired primes and fixed 3-torsion (Codex, started 2026-12-18, branch docs/rank-paired-cusps) PR #8625
 - [x] Audit paired-prime lifting and explicit sieve bound (Codex, started 2026-12-18, branch docs/rank-paired-cusps) PR #8625
 - [x] Bound rational rank using 3-class groups in degree at most 24 (Codex, started 2026-12-18, branch docs/rank-cubic-row) PR #8623
