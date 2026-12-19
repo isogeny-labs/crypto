@@ -34,7 +34,10 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          BranchProducts BranchCoordinates BranchZeros BranchTable BranchAction
          BranchRatios BranchSubring BranchSquares BranchFinite FamilyGlue SurfaceOverlap
          SurfaceRows SurfaceDomains ChartFinite RowRings SurfaceProper SeparateCharts
-         SeparatingSystem SurfaceProjective)
+         SeparatingSystem SurfaceProjective FieldIsom MovePoints MoveField MoveScheme
+         SurfaceSmooth RationalPoints SurfaceSections SurfaceModule CartierTransport
+         CartierFrame CartierRank CartierDomains CartierScalar CartierClass CartierTensor
+         MoveSections MoveModules TensorChange SchemeTheta SchemeSquare)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"

@@ -1,5 +1,31 @@
 # The genus-two theta square
 
+**Scheme result.** [SchemeSquare.lean](SchemeSquare.lean) proves
+`ThetaSquare.Quintic.scheme_square` for the theta line on the smooth
+projective surface of degree-zero classes constructed here. For every
+pair x,y it gives an isomorphism
+
+    tₓ*L ⊗ tᵧ*L ≅ tₓ₊ᵧ*L ⊗ L.
+
+The input is a field K with `Field`, `IsAlgClosed` and `CharZero`
+instances and a `Model K` with polynomial f of degree five whose
+derivative is nonzero at every root. The curve is the smooth projective
+completion of Y²=f(X) with marked point W at infinity.
+`surfaceSmoothProjective` and `smoothProjective` prove the geometric
+properties of the two schemes from these inputs. `rationalPoint` identifies
+the surface K-points with the degree-zero classes on the curve.
+
+Here L is `thetaLine c 0`, constructed from the reduced Abel divisor
+using W. `theta_inversion` proves its symmetry separately. The square
+does not use symmetry. `schemeSquare` constructs the isomorphism for
+explicit tensor objects. `scheme_square` works for any tensor objects
+with the universal property. `square_for_divisor` takes an arbitrary module
+L, a Cartier datum D, an isomorphism class identification L ≅ O(D)
+and an equality of the class of D with any specified translate of theta.
+`thetaDouble_fixed` proves the corrected two-torsion statement for L⊗L.
+The representation of the full Picard functor and the passage from an
+arbitrary smooth genus-two curve to the model remain open.
+
 `ThetaSquare.Quintic.cartier_square` in [CartierSquare.lean](CartierSquare.lean)
 proves the square for all pairs of points in the **Cartier class group
 of the classical point atlas**. Its inputs are an algebraically closed
@@ -13,8 +39,8 @@ The proof of the square does not require symmetry.
 `square_in_class` takes an additional class L and the equality identifying
 it with a specified translate of this divisor. It gives
 tₓ*L + tᵧ*L = tₓ₊ᵧ*L + L. Thus `tensor_two_fixed` gives tₓ*(L+L) = L+L
-for x+x = 0. These theorems have no `Geometry` parameter. Passage to
-line bundles on the projective surface constructed below is still open.
+for x+x = 0. These theorems and the scheme result use no
+`Geometry` parameter.
 
 `ThetaSquare.square` in [ThetaSquare.lean](ThetaSquare.lean) proves the
 square identity **conditional on the surface data** in `Geometry`.
@@ -392,6 +418,31 @@ Picard functor remains open.
    four affine chart rings. Properness makes the image closed. Its open
    complement finishes the proof of closed immersion.
 
+## Translations and sheaves on the surface
+
+- [MoveField](MoveField.lean) and [FieldIsom](FieldIsom.lean) compare
+  local subrings and sections on all opens. [MoveScheme](MoveScheme.lean)
+  lifts the translations and inversion to scheme automorphisms over K.
+  [RationalPoints](RationalPoints.lean) gives the K-point identification.
+- [SurfaceSmooth](SurfaceSmooth.lean) proves `surfaceSmoothProjective`.
+  The dense smooth locus contains a classical point. The translations
+  carry it to every classical point. An open containing all those points
+  is the whole scheme.
+- [SurfaceSections](SurfaceSections.lean) tests rational sections s by
+  regularity of f_z s at each classical z for the local equation f_z.
+  [SurfaceModule](SurfaceModule.lean) checks gluing and scalar action.
+  [CartierRank](CartierRank.lean) gives a local generator at every
+  scheme point. [CartierClass](CartierClass.lean) proves
+  `cartier_module_iff` by recovering a single rational multiplier from
+  any module isomorphism on the common generic locus.
+- [CartierTensor](CartierTensor.lean) identifies multiplication with
+  tensor product via all compatible bilinear maps into arbitrary modules.
+  [MoveModules](MoveModules.lean) proves `BiRegular.pullIso` for the
+  scheme pullback functor by the pullback and pushforward adjunction.
+  [SchemeTheta](SchemeTheta.lean) applies these comparisons to the
+  translates and to inversion. The isomorphisms in [SchemeSquare](SchemeSquare.lean)
+  follow from the Cartier calculation.
+
 ## Conditional surface argument
 
 The separate conditional proof uses the Abel image as the support of the reduced
@@ -410,10 +461,9 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 ## What remains open
 
-- Prove smoothness and the Jacobian property of this scheme. Prove passage
+- Prove the Jacobian property of this scheme. Prove passage
   from an arbitrary smooth genus-two curve to the quintic model.
-- Compare the Cartier group of the atlas with the line bundles on the
-  projective surface. For the conditional argument, identify Pic⁰(J) and
+- Show that every rank-one module on the surface comes from Cartier data. For the conditional argument, identify Pic⁰(J) and
   the family of translated bundles. The direct calculation of the square
   above bypasses this argument.
 - Construct additive restriction and degree and prove degree constancy.
