@@ -1,0 +1,3 @@
+A regular-centers=6 rejected-inputs=0 products=2352 detected-table-errors=48 detected-factor-errors=48
+B regular-centers=6 rejected-inputs=0 products=2352 detected-table-errors=48 detected-factor-errors=48
+degenerate regular-centers=4 rejected-inputs=2 products=1568 detected-table-errors=32 detected-factor-errors=32

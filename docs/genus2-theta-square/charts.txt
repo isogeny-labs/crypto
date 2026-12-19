@@ -1,0 +1,3 @@
+3025 products both ways, 2304 wrong equations detected, 55 unit denominators, 1668 regular fractions and 1357 poles
+3025 products both ways, 2304 wrong equations detected, 55 unit denominators, 1668 regular fractions and 1357 poles
+regular at infinity, repeated finite root rejected

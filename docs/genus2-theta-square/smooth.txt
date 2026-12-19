@@ -1,0 +1,3 @@
+A centers=8 corrected-lifts=800 detected-sign-errors=800 obstructed-lifts=0
+B centers=8 corrected-lifts=800 detected-sign-errors=800 obstructed-lifts=0
+degenerate centers=6 corrected-lifts=600 detected-sign-errors=600 obstructed-lifts=50

@@ -1,0 +1,3 @@
+A ordinary=72 branch=30 W=6 reversed-sign-rejected=96 wrong-twist-rejected=6
+4B ordinary=72 branch=30 W=6 reversed-sign-rejected=96 wrong-twist-rejected=6
+node both partial derivatives vanish, simple pole on both branches
