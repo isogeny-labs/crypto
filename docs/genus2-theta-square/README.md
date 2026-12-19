@@ -442,6 +442,18 @@ Picard functor remains open.
   [SchemeTheta](SchemeTheta.lean) applies these comparisons to the
   translates and to inversion. The isomorphisms in [SchemeSquare](SchemeSquare.lean)
   follow from the Cartier calculation.
+- [FieldFrames](FieldFrames.lean) and [FieldCocycle](FieldCocycle.lean)
+  evaluate changes of local frames at the generic point. The cocycle
+  relation there determines a rational coefficient for each frame.
+  [SurfaceCocycle](SurfaceCocycle.lean) checks the unit condition at every
+  classical point. [GlueChanges](GlueChanges.lean) glues the frame maps.
+  [SurfaceRecovery](SurfaceRecovery.lean) proves `surface_all_modules`
+  for every scheme module locally isomorphic to the structure module.
+- [SurfaceClasses](SurfaceClasses.lean) gives the equivalence
+  `surfaceClasses` between isomorphism classes of all such modules and
+  Cartier classes on the surface. `tensor_law` identifies tensor product
+  with addition. `pull_law` identifies scheme pullback by the constructed
+  automorphisms with their action on Cartier classes.
 
 ## Conditional surface argument
 
@@ -463,7 +475,8 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 - Prove the Jacobian property of this scheme. Prove passage
   from an arbitrary smooth genus-two curve to the quintic model.
-- Show that every rank-one module on the surface comes from Cartier data. For the conditional argument, identify Pic⁰(J) and
+- Construct the joint addition and Abel morphisms over K.
+  For the conditional argument, identify Pic⁰(J) and
   the family of translated bundles. The direct calculation of the square
   above bypasses this argument.
 - Construct additive restriction and degree and prove degree constancy.
