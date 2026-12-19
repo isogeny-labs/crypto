@@ -1,0 +1,358 @@
+{
+ "curves": [
+  {
+   "D": -3,
+   "a": 0,
+   "b": 450,
+   "cofactor": 1,
+   "h": 1,
+   "j": 0,
+   "order": 768,
+   "smooth": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   "smooth_part": 768,
+   "trace": 2
+  },
+  {
+   "D": -3,
+   "a": 0,
+   "b": 104,
+   "cofactor": 817,
+   "h": 1,
+   "j": 0,
+   "order": 817,
+   "smooth": [],
+   "smooth_part": 1,
+   "trace": -47
+  },
+  {
+   "D": -3,
+   "a": 0,
+   "b": 607,
+   "cofactor": 241,
+   "h": 1,
+   "j": 0,
+   "order": 723,
+   "smooth": [
+    3
+   ],
+   "smooth_part": 3,
+   "trace": 47
+  },
+  {
+   "D": -3,
+   "a": 0,
+   "b": 442,
+   "cofactor": 193,
+   "h": 1,
+   "j": 0,
+   "order": 772,
+   "smooth": [
+    2,
+    2
+   ],
+   "smooth_part": 4,
+   "trace": -2
+  },
+  {
+   "D": -3,
+   "a": 0,
+   "b": 129,
+   "cofactor": 1,
+   "h": 1,
+   "j": 0,
+   "order": 819,
+   "smooth": [
+    3,
+    3,
+    7,
+    13
+   ],
+   "smooth_part": 819,
+   "trace": -49
+  },
+  {
+   "D": -3,
+   "a": 0,
+   "b": 495,
+   "cofactor": 103,
+   "h": 1,
+   "j": 0,
+   "order": 721,
+   "smooth": [
+    7
+   ],
+   "smooth_part": 7,
+   "trace": 49
+  },
+  {
+   "D": -4,
+   "a": 265,
+   "b": 0,
+   "cofactor": 373,
+   "h": 1,
+   "j": 190,
+   "order": 746,
+   "smooth": [
+    2
+   ],
+   "smooth_part": 2,
+   "trace": 24
+  },
+  {
+   "D": -4,
+   "a": 71,
+   "b": 0,
+   "cofactor": 397,
+   "h": 1,
+   "j": 190,
+   "order": 794,
+   "smooth": [
+    2
+   ],
+   "smooth_part": 2,
+   "trace": -24
+  },
+  {
+   "D": -4,
+   "a": 157,
+   "b": 0,
+   "cofactor": 41,
+   "h": 1,
+   "j": 190,
+   "order": 820,
+   "smooth": [
+    2,
+    2,
+    5
+   ],
+   "smooth_part": 20,
+   "trace": -50
+  },
+  {
+   "D": -4,
+   "a": 429,
+   "b": 0,
+   "cofactor": 1,
+   "h": 1,
+   "j": 190,
+   "order": 720,
+   "smooth": [
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    5
+   ],
+   "smooth_part": 720,
+   "trace": 50
+  },
+  {
+   "D": -8,
+   "a": 2,
+   "b": 726,
+   "cofactor": 17,
+   "h": 1,
+   "j": 310,
+   "order": 748,
+   "smooth": [
+    2,
+    2,
+    11
+   ],
+   "smooth_part": 44,
+   "trace": 22
+  },
+  {
+   "D": -8,
+   "a": 3,
+   "b": 592,
+   "cofactor": 1,
+   "h": 1,
+   "j": 310,
+   "order": 792,
+   "smooth": [
+    2,
+    2,
+    2,
+    3,
+    3,
+    11
+   ],
+   "smooth_part": 792,
+   "trace": -22
+  },
+  {
+   "D": -12,
+   "a": 553,
+   "b": 74,
+   "cofactor": 1,
+   "h": 1,
+   "j": 170,
+   "order": 768,
+   "smooth": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   "smooth_part": 768,
+   "trace": 2
+  },
+  {
+   "D": -12,
+   "a": 228,
+   "b": 684,
+   "cofactor": 193,
+   "h": 1,
+   "j": 170,
+   "order": 772,
+   "smooth": [
+    2,
+    2
+   ],
+   "smooth_part": 4,
+   "trace": -2
+  },
+  {
+   "D": -16,
+   "a": 61,
+   "b": 171,
+   "cofactor": 41,
+   "h": 1,
+   "j": 659,
+   "order": 820,
+   "smooth": [
+    2,
+    2,
+    5
+   ],
+   "smooth_part": 20,
+   "trace": -50
+  },
+  {
+   "D": -16,
+   "a": 241,
+   "b": 419,
+   "cofactor": 1,
+   "h": 1,
+   "j": 659,
+   "order": 720,
+   "smooth": [
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    5
+   ],
+   "smooth_part": 720,
+   "trace": 50
+  },
+  {
+   "D": -19,
+   "a": 541,
+   "b": 504,
+   "cofactor": 821,
+   "h": 1,
+   "j": 383,
+   "order": 821,
+   "smooth": [],
+   "smooth_part": 1,
+   "trace": -51
+  },
+  {
+   "D": -19,
+   "a": 128,
+   "b": 229,
+   "cofactor": 719,
+   "h": 1,
+   "j": 383,
+   "order": 719,
+   "smooth": [],
+   "smooth_part": 1,
+   "trace": 51
+  },
+  {
+   "D": -27,
+   "a": 483,
+   "b": 477,
+   "cofactor": 103,
+   "h": 1,
+   "j": 620,
+   "order": 721,
+   "smooth": [
+    7
+   ],
+   "smooth_part": 7,
+   "trace": 49
+  },
+  {
+   "D": -27,
+   "a": 527,
+   "b": 124,
+   "cofactor": 1,
+   "h": 1,
+   "j": 620,
+   "order": 819,
+   "smooth": [
+    3,
+    3,
+    7,
+    13
+   ],
+   "smooth_part": 819,
+   "trace": -49
+  },
+  {
+   "D": -43,
+   "a": 19,
+   "b": 172,
+   "cofactor": 197,
+   "h": 1,
+   "j": 38,
+   "order": 788,
+   "smooth": [
+    2,
+    2
+   ],
+   "smooth_part": 4,
+   "trace": -18
+  },
+  {
+   "D": -43,
+   "a": 553,
+   "b": 482,
+   "cofactor": 47,
+   "h": 1,
+   "j": 38,
+   "order": 752,
+   "smooth": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "smooth_part": 16,
+   "trace": 18
+  }
+ ],
+ "p": 769
+}

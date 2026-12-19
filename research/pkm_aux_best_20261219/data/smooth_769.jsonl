@@ -1,0 +1,16 @@
+{"Q": [321, 457], "S": 162, "aux": {"a": 67, "b": 542, "order": 810}, "curves_tried": 24, "degrees": [2, 3, 3, 3, 3], "orders_failed": 0, "p": 769, "seed": 1}
+{"Q": [484, 586], "S": 756, "aux": {"a": 594, "b": 450, "order": 756}, "curves_tried": 2, "degrees": [2, 2, 3, 3, 3, 7], "orders_failed": 0, "p": 769, "seed": 2}
+{"Q": [244, 760], "S": 160, "aux": {"a": 699, "b": 638, "order": 800}, "curves_tried": 6, "degrees": [2, 2, 2, 2, 2, 5], "orders_failed": 0, "p": 769, "seed": 3}
+{"Q": [240, 97], "S": 726, "aux": {"a": 278, "b": 677, "order": 726}, "curves_tried": 1, "degrees": [2, 3, 11, 11], "orders_failed": 0, "p": 769, "seed": 4}
+{"Q": [81, 192], "S": 784, "aux": {"a": 176, "b": 245, "order": 784}, "curves_tried": 2, "degrees": [2, 2, 2, 2, 7, 7], "orders_failed": 0, "p": 769, "seed": 5}
+{"Q": [264, 14], "S": 756, "aux": {"a": 168, "b": 565, "order": 756}, "curves_tried": 1, "degrees": [2, 2, 3, 3, 3, 7], "orders_failed": 0, "p": 769, "seed": 6}
+{"Q": [742, 618], "S": 728, "aux": {"a": 227, "b": 166, "order": 728}, "curves_tried": 3, "degrees": [2, 2, 2, 7, 13], "orders_failed": 0, "p": 769, "seed": 7}
+{"Q": [723, 73], "S": 770, "aux": {"a": 418, "b": 391, "order": 770}, "curves_tried": 7, "degrees": [2, 5, 7, 11], "orders_failed": 0, "p": 769, "seed": 8}
+{"Q": [446, 594], "S": 150, "aux": {"a": 241, "b": 726, "order": 750}, "curves_tried": 5, "degrees": [2, 3, 5, 5], "orders_failed": 0, "p": 769, "seed": 9}
+{"Q": [640, 723], "S": 735, "aux": {"a": 114, "b": 314, "order": 735}, "curves_tried": 12, "degrees": [3, 5, 7, 7], "orders_failed": 0, "p": 769, "seed": 10}
+{"Q": [728, 757], "S": 160, "aux": {"a": 90, "b": 469, "order": 800}, "curves_tried": 3, "degrees": [2, 2, 2, 2, 2, 5], "orders_failed": 0, "p": 769, "seed": 11}
+{"Q": [19, 554], "S": 770, "aux": {"a": 668, "b": 528, "order": 770}, "curves_tried": 13, "degrees": [2, 5, 7, 11], "orders_failed": 0, "p": 769, "seed": 12}
+{"Q": [283, 683], "S": 784, "aux": {"a": 755, "b": 142, "order": 784}, "curves_tried": 11, "degrees": [2, 2, 2, 2, 7, 7], "orders_failed": 0, "p": 769, "seed": 13}
+{"Q": [510, 8], "S": 160, "aux": {"a": 238, "b": 148, "order": 800}, "curves_tried": 8, "degrees": [2, 2, 2, 2, 2, 5], "orders_failed": 0, "p": 769, "seed": 14}
+{"Q": [361, 554], "S": 728, "aux": {"a": 552, "b": 754, "order": 728}, "curves_tried": 10, "degrees": [2, 2, 2, 7, 13], "orders_failed": 0, "p": 769, "seed": 15}
+{"Q": [616, 686], "S": 784, "aux": {"a": 715, "b": 509, "order": 784}, "curves_tried": 1, "degrees": [2, 2, 2, 2, 7, 7], "orders_failed": 0, "p": 769, "seed": 16}

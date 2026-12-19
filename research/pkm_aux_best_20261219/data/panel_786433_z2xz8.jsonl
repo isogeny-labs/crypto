@@ -1,0 +1,16 @@
+{"aux_order":"784896","backend":"u64","build_gae":1953,"count_gae":1480,"curves_tried":32,"family":"z2xz8","p":786433,"search_gae":2664,"seed":0,"t":7,"wall_ms":0}
+{"aux_order":"785920","backend":"u64","build_gae":325,"count_gae":148,"curves_tried":3,"family":"z2xz8","p":786433,"search_gae":259,"seed":1,"t":7,"wall_ms":0}
+{"aux_order":"787968","backend":"u64","build_gae":667,"count_gae":444,"curves_tried":25,"family":"z2xz8","p":786433,"search_gae":1369,"seed":2,"t":7,"wall_ms":0}
+{"aux_order":"786432","backend":"u64","build_gae":1100,"count_gae":888,"curves_tried":29,"family":"z2xz8","p":786433,"search_gae":1961,"seed":3,"t":7,"wall_ms":0}
+{"aux_order":"786432","backend":"u64","build_gae":294,"count_gae":148,"curves_tried":1,"family":"z2xz8","p":786433,"search_gae":185,"seed":4,"t":7,"wall_ms":0}
+{"aux_order":"787968","backend":"u64","build_gae":2314,"count_gae":1775,"curves_tried":46,"family":"z2xz8","p":786433,"search_gae":3477,"seed":5,"t":7,"wall_ms":0}
+{"aux_order":"786944","backend":"u64","build_gae":794,"count_gae":592,"curves_tried":25,"family":"z2xz8","p":786433,"search_gae":1517,"seed":6,"t":7,"wall_ms":0}
+{"aux_order":"787456","backend":"u64","build_gae":313,"count_gae":148,"curves_tried":6,"family":"z2xz8","p":786433,"search_gae":370,"seed":7,"t":7,"wall_ms":0}
+{"aux_order":"785408","backend":"u64","build_gae":1609,"count_gae":1332,"curves_tried":30,"family":"z2xz8","p":786433,"search_gae":2442,"seed":8,"t":7,"wall_ms":0}
+{"aux_order":"787200","backend":"u64","build_gae":508,"count_gae":296,"curves_tried":11,"family":"z2xz8","p":786433,"search_gae":703,"seed":9,"t":7,"wall_ms":0}
+{"aux_order":"785920","backend":"u64","build_gae":303,"count_gae":148,"curves_tried":2,"family":"z2xz8","p":786433,"search_gae":222,"seed":10,"t":7,"wall_ms":0}
+{"aux_order":"785920","backend":"u64","build_gae":2045,"count_gae":1628,"curves_tried":54,"family":"z2xz8","p":786433,"search_gae":3626,"seed":11,"t":7,"wall_ms":0}
+{"aux_order":"785664","backend":"u64","build_gae":463,"count_gae":296,"curves_tried":8,"family":"z2xz8","p":786433,"search_gae":592,"seed":12,"t":7,"wall_ms":0}
+{"aux_order":"785920","backend":"u64","build_gae":1666,"count_gae":1332,"curves_tried":38,"family":"z2xz8","p":786433,"search_gae":2738,"seed":13,"t":7,"wall_ms":0}
+{"aux_order":"786944","backend":"u64","build_gae":314,"count_gae":148,"curves_tried":3,"family":"z2xz8","p":786433,"search_gae":259,"seed":14,"t":7,"wall_ms":0}
+{"aux_order":"787456","backend":"u64","build_gae":311,"count_gae":148,"curves_tried":8,"family":"z2xz8","p":786433,"search_gae":444,"seed":15,"t":7,"wall_ms":0}
