@@ -7,9 +7,11 @@ refutes invariance of the original bundle under every two-torsion point
 (`failsOnBase`). The tensor square is invariant (`twoTorsion`).
 The square itself needs no symmetry.
 
-On the completed curve, `ThetaSquare.Quintic.axis_isomorphism` in
-[Rigidity.lean](Rigidity.lean) proves the square for the degree-two
-incidence lines with no surface assumptions. The comparison between
+On the completed curve, `ThetaSquare.Quintic.tensorSquare` in
+[LineLaw.lean](LineLaw.lean) proves the square for the degree-two
+incidence line bundles with no surface assumptions. The proof works
+for any choices of tensor objects in the category of modules on the
+scheme. The comparison between
 these lines and the actual pullbacks from J is open.
 
 ## Curve results independent of the surface
@@ -38,9 +40,8 @@ models (d+m)W−E. It consists of A+BY in the product ideal subject to
 2 deg A ≤ d+m and 5+2 deg B ≤ d+m, with zero always allowed.
 The ideal basis gives dimension b(d−m)+b(d+m−5), where
 b(t) = max(0, ⌊t/2⌋+1). Subtracting the dimension for the conjugate
-pair in degree 2−d gives d−1. The dimension statements use
-the polynomial module structure. The comparison below identifies the
-corresponding sets of global sections.
+pair in degree 2−d gives d−1. The K-linear comparison below transports the
+dimension statements to all line bundles on the scheme.
 
 ## Completed curve and incidence lines
 
@@ -70,7 +71,8 @@ conjugate, giving the principal part on the curve.
 Addition of line data multiplies fractional ideals and adds twists.
 `axis_isomorphism` gives an equivalence for the two sums at z+x,z+y
 and z+x+y,z for all z,x,y. `axis_stabilizer` gives trivial stabilizer.
-These are statements about this family of sheaves of types on the curve.
+[LineLaw](LineLaw.lean)
+lifts the underlying calculation to tensor products over the scheme.
 No universal family on a product with J has been constructed.
 
 ## Comparison on every open of the completed curve
@@ -129,6 +131,43 @@ presheaf of types with the zero divisor sheaf above.
   embeddings. The construction uses a field and the quintic model.
   It needs no chosen branch point or surface data.
 
+## Line bundles on the scheme
+
+Let K and the quintic model be as above. The category is Mathlib’s
+`(scheme c).Modules`. A module has [rank one](ModuleFrame.lean) when
+each point has an open neighborhood on which its restriction along the
+open immersion is isomorphic to the structure module.
+
+- [LineModules](LineModules.lean) builds the sheaf of modules for a
+  fractional ideal with an integer twist at W. [LineRank](LineRank.lean)
+  trivializes it by a generator on every sufficiently small open.
+  [RecoverFrames](RecoverFrames.lean) derives compatible linear
+  coordinates from any such restriction isomorphism by adjunction.
+- [FrameComparison](FrameComparison.lean) proves `all_modules` by
+  applying the coordinate gluing theorem and checking additivity and
+  linearity. [ModuleClass](ModuleClass.lean) proves `module_iff` in
+  both directions. Two divisor modules are isomorphic exactly when a
+  single rational change works on the affine chart and at W.
+  These results work over any field with the stated quintic model.
+- In characteristic zero over an algebraically closed field,
+  [ModulePic](ModulePic.lean) gives a bijection `lineClasses` from the
+  isomorphism classes of **all** rank-one modules to Pic(R) × ℤ.
+  The two components are the affine ideal class and the degree.
+- [TensorUniversal](TensorUniversal.lean) defines a tensor object by
+  unique factorization of natural bilinear maps into every module sheaf.
+  [TensorGluing](TensorGluing.lean) glues the local factors.
+  [LineTensor](LineTensor.lean) proves the universal property for
+  multiplication of divisor sections. [TensorIso](TensorIso.lean)
+  transports between choices. [LineLaw](LineLaw.lean) proves
+  `class_tensor` and `tensorSquare` on the completed curve.
+- [Ground](Ground.lean) restricts scalars on global sections to K.
+  [Filtered](Filtered.lean) proves `filteredEquiv` is K-linear.
+  [RiemannRoch](RiemannRoch.lean) proves `finiteSections` and
+  `globalRiemannRoch`. If M and N are line bundles whose two invariants
+  sum to (0,2), then h⁰(M) − h⁰(N) = deg(M) − 1.
+  The complementary class used here is 2W. Its identification with the
+  sheaf of Kähler differentials remains open.
+
 ## Conditional surface argument
 
 The surface proof uses the Abel image as the support of the reduced
@@ -150,8 +189,6 @@ The subgroup argument in `originRestriction` then gives c = 0.
 - Prove projectivity and smoothness of this scheme and construct the
   projective Jacobian. Prove passage from an arbitrary smooth genus-two
   curve to the quintic model.
-- Upgrade the comparison for divisor lines from presheaves of types
-  to the category of modules over the scheme.
 - Realize B as Pic(J), its subgroup Pic⁰(J), reduced divisor classes,
   translation and inversion pullbacks, and the membership of translation
   differences in Pic⁰(J). Identify the given theta bundle with a
@@ -178,6 +215,8 @@ g++ -std=c++17 -Wall -Wextra -Werror check.cpp -o /tmp/theta-check
 /tmp/theta-check | diff -u native.txt -
 g++ -std=c++17 -Wall -Wextra -Werror charts.cpp -o /tmp/theta-charts
 /tmp/theta-charts | diff -u charts.txt -
+g++ -std=c++17 -Wall -Wextra -Werror tensors.cpp -lgmpxx -lgmp -o /tmp/theta-tensors
+/tmp/theta-tensors | diff -u tensors.txt -
 ```
 
 [check.cpp](check.cpp) uses monic quintics with roots (−2,−1,0,1,2)
@@ -206,3 +245,12 @@ on 3,025 products in both directions, detects 2,304 changes to the
 reciprocal equation and checks 55 denominator normalizations with both
 neighboring exponents as negative controls. The singular input is
 regular at W, so the finite derivative check is essential.
+
+
+[tensors.cpp](tensors.cpp) uses GMP rational arithmetic in Q[t]/(t⁷).
+It lifts the coordinate equation at all five finite branches and W.
+It checks changes of local generators against independent bilinear
+tables on all pairs of monomials. Per smooth input there are 2,352
+products, 48 changed tables and 48 changed factors detected.
+Both occurrences of the repeated root fail the lift. Truncated jets
+test the local formula only. The universal property is proved in Lean.

@@ -6,7 +6,12 @@ build=$(mktemp -d)
 modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infinity
          Sheaf Degree Frames Comparison Incidence Support Rigidity Descent
          LocalLines Glue Presentation Coordinates AffineFunctions Ringed CurveSpace
-         Centers Reciprocal Generators Boundary Overlap CurveScheme)
+         Centers Reciprocal Generators Boundary Overlap CurveScheme
+         ModuleData ModuleConstruction LineModules ModuleMaps ModuleClass
+         ModuleFrame RecoverFrames ModuleSections LocalChange LineRank
+         FrameCoordinates FrameComparison ModulePic Bilinear TensorGluing
+         TensorUniversal VectorTensor TensorIso LineTensor LineLaw
+         Ground Filtered RiemannRoch)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
@@ -14,7 +19,8 @@ cleanup() {
   rmdir "$build"
 }
 trap cleanup EXIT
-export LEAN_PATH="$build:$(printf '%s:' "$root"/*/.lake/build/lib/lean)"
+dependencies=$(printf '%s:' "$root"/*/.lake/build/lib/lean)
+export LEAN_PATH="$build:${dependencies%:}"
 for module in "${modules[@]}"; do
   lean +leanprover/lean4:v4.35.0 -o "$build/$module.olean" "$module.lean"
 done
