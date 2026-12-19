@@ -48,7 +48,10 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          ShiftedAbel ThetaIdeal SectionBasis BasisMaps OpenExtension DirectImageOpen
          TestBasis PullBasis BasisCriterion ExtendPairing TensorBasis PullTensor
          BundleRestriction ImageFrame ImageComparison PointPatch PointParameter
-         SectionMorphism IdealInclusion EquationBasis IncidenceCut FunctionResidue)
+         SectionMorphism IdealInclusion EquationBasis IncidenceCut FunctionResidue
+         BasicUnit CurveResidue ReadPolynomial AbelEvaluation RestrictGenerator
+         PairRestriction OrdinaryExtension RestrictionLaw SurfaceZeros ThetaStabilizer
+         FamilyPull PresheafTensor SheafTensor ThetaFamily CurveFamily)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"

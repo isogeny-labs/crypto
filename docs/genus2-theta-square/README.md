@@ -22,6 +22,13 @@ identification with any translate of theta. `group_symmetric` proves
 inversion symmetry for the chosen theta line. `group_two_fixed` gives
 invariance of its tensor square for x+x = 0.
 
+**The proposed corollary for the original line is false.**
+[ThetaStabilizer.lean](ThetaStabilizer.lean) proves `line_stabilizer`
+for the actual group scheme. A translate of the theta line is fixed
+by x precisely when x is zero. The theorem `two_moves_theta` constructs
+a nonzero two-torsion counterexample using a root of f and proves both
+failure for the original line and invariance for the tensor square.
+
 Here L is `thetaLine c 0`, constructed from the reduced Abel divisor
 using W. `theta_inversion` proves its symmetry separately. The square
 does not use symmetry. [SchemeSquare.lean](SchemeSquare.lean) gives
@@ -61,8 +68,10 @@ On the completed curve, `ThetaSquare.Quintic.tensorSquare` in
 [LineLaw.lean](LineLaw.lean) proves the square for the degree-two
 incidence line bundles with no surface assumptions. The proof works
 for any choices of tensor objects in the category of modules on the
-scheme. The comparison between
-these lines and the actual pullbacks from J is open.
+scheme. [RestrictionLaw.lean](RestrictionLaw.lean) proves
+`restrict_line`, an isomorphism between these lines and the actual
+pullbacks from J at every parameter. In class coordinates the
+restriction of the translated theta line is (−x,2).
 
 ## Curve results independent of the surface
 
@@ -564,6 +573,56 @@ The following results compute local equations for the restriction.
   [FunctionResidue](FunctionResidue.lean) gives residue and unit tests
   for a scheme constructed in a common function field.
 
+[CurveResidue](CurveResidue.lean), [ReadPolynomial](ReadPolynomial.lean)
+and [AbelEvaluation](AbelEvaluation.lean) recover the restricted
+rational function from its values on the finite chart.
+[RestrictGenerator](RestrictGenerator.lean) uses the unit test to
+show it generates the point ideal at each ordinary contact.
+[PairRestriction](PairRestriction.lean) proves `ordinary_ideal`
+and `ordinary_restriction` for P,Q ordinary with x(P) ≠ x(Q).
+
+[OrdinaryExtension](OrdinaryExtension.lean) proves that an additive map
+plus a constant which vanishes on all these signed pairs vanishes
+everywhere. Subtracting the equations for P,R and Q,R shows constancy
+on ordinary points. Two simultaneous representations avoiding the branch
+points then give vanishing of the additive part. This works with
+torsion in the target. Applying the square and this extension gives
+the following statements in [RestrictionLaw](RestrictionLaw.lean).
+
+- `restrict_theta` gives (−x,2) for every x. At x = 0 this gives the
+  self-intersection and the line of 2W, even though the section restricts
+  to zero.
+- `degree_theta` gives degree two for every translate.
+  `restrict_difference` gives (−x,0) for δ(x) = tₓ*Θ − Θ. Consequently
+  `theta_difference_injective` gives the trivial stabilizer.
+- [SurfaceZeros](SurfaceZeros.lean) proves the full multiset statement
+  `theta_zeros` of the conditional interface, including the principal
+  part at a repeated point. It uses the degree, support and normalized
+  class. The local ideal computation above treats ordinary distinct
+  abscissas. A direct ideal comparison for the other nonzero shifts is
+  a stronger assertion.
+
+## Families of line bundles
+
+[PresheafTensor](PresheafTensor.lean) constructs the sectionwise tensor
+product and [SheafTensor](SheafTensor.lean) proves its sheafification
+represents bilinear maps of arbitrary scheme modules. [FamilyPull](FamilyPull.lean)
+compares successive pullbacks and transported tensor objects.
+
+[ThetaFamily](ThetaFamily.lean) constructs a rank-one module on the
+scheme product J × J over K by tensoring the addition pullback of the
+theta line with the first projection pullback of its inverse.
+`difference_fiber` gives a scheme module isomorphism and `family_class`
+identifies its class over each x on the second factor with δ(x).
+
+[CurveFamily](CurveFamily.lean) pulls this module back along the Abel
+immersion on the first factor and inversion on the second.
+`curve_family_class` identifies the fiber over x with (x,0).
+`unique_fiber` proves that every degree-zero line bundle on the
+completed curve occurs at exactly one K-point. This is a statement
+about fibers over K. Representability on general base schemes requires
+a further descent and base change argument.
+
 ## Conditional surface argument
 
 The separate conditional proof uses the Abel image as the support of the reduced
@@ -584,14 +643,10 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 - Prove the Jacobian property of this scheme. Prove passage
   from an arbitrary smooth genus-two curve to the quintic model.
-- For the conditional argument, identify Pic⁰(J) and
-  the family of translated bundles. The direct calculation of the square
-  above bypasses this argument.
-- Prove degree constancy under translation.
-  For `Geometry.zeros`, prove the divisor and support of the restricted
-  section and show that a multiple zero produces the specified principal
-  part. In particular, show that the surface pullbacks give the constructed
-  incidence lines with their multiplicities and justify the choice at zero.
+- For the conditional argument, identify the image of the constructed
+  family with all of Pic⁰(J). The direct square bypasses this step.
+- Identify the canonical sheaf with the class of 2W. Compare the
+  restricted ideal directly at all exceptional nonzero shifts.
 - Realize `SurfaceFamily` in the Zariski topologies. Its inputs include
   closed source points, source dimension at least two, irreducible target
   of dimension at most two, and continuity and closedness of δ. The
