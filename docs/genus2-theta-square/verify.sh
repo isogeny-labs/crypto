@@ -42,7 +42,9 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          SurfaceClasses FieldPoints LocalRealization Evaluation SpecValues RealizeAffine
          ClearOpens ShrinkAffine ChartValues RealizeJ PointAddition TensorDomain
          GeometricChart SurfaceIntegral RelativeSurface JointAddition GroupLaws
-         AbelianSurface GroupSquare)
+         AbelianSurface GroupSquare FiniteValues CurveValues BackValues CurveFamilies
+         AbelScheme OpenValues SectionResidue SurfaceValues RecoverPlane ClosedWindow
+         CurveGenerators AbelWindows AbelFinite InversePole PoleRegular AbelClosed)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
