@@ -7,6 +7,11 @@ refutes invariance of the original bundle under every two-torsion point
 (`failsOnBase`). The tensor square is invariant (`twoTorsion`).
 The square itself needs no symmetry.
 
+On the completed curve, `ThetaSquare.Quintic.axis_isomorphism` in
+[Rigidity.lean](Rigidity.lean) proves the square for the degree-two
+incidence lines with no surface assumptions. The comparison between
+these lines and the actual pullbacks from J is open.
+
 ## Curve results independent of the surface
 
 Fix an algebraically closed field K of characteristic zero and a quintic
@@ -33,9 +38,40 @@ models (d+m)W−E. It consists of A+BY in the product ideal subject to
 2 deg A ≤ d+m and 5+2 deg B ≤ d+m, with zero always allowed.
 The ideal basis gives dimension b(d−m)+b(d+m−5), where
 b(t) = max(0, ⌊t/2⌋+1). Subtracting the dimension for the conjugate
-pair in degree 2−d gives d−1. This is a theorem about the explicit
-polynomial spaces. Identifying them with sheaf sections on a smooth
-projective model is still open.
+pair in degree 2−d gives d−1. The dimension statements use
+the polynomial module structure. The comparison below identifies the
+corresponding sets of global sections.
+
+## Completed curve and incidence lines
+
+The following declarations are in `ThetaSquare.Quintic`. The ambient
+assumptions above suffice for all of them. Some calculations, including
+the quadrics and the construction of local frames, work over any field
+with the stated quintic model.
+
+| File | Result |
+| --- | --- |
+| [ProjectiveCurve](ProjectiveCurve.lean) | `projectivePoints` classifies nonzero solutions of four homogeneous quadrics up to scale as [1,x,x²,x³,y] or [0,0,0,1,0]. |
+| [Infinity](Infinity.lean) | `extendsAtW` identifies the polynomial bounds with a valuation-subring condition in the function field. The parameter X²/Y has order one. |
+| [Sheaf](Sheaf.lean) | `divisorSheaf` glues locally admissible rational functions on the affine spectrum with W added. `chartComparison` identifies its global sections with the filtered polynomial space. |
+| [Degree](Degree.lean) | `class_iff` and `completePic` identify the quotient of invertible fractional ideals with integral twists at W by rational changes with Cl(R) × ℤ. The second coordinate is the allowed pole minus the finite ideal degree. |
+| [Frames](Frames.lean) and [Comparison](Comparison.lean) | `trivialize` constructs local generators on an open cover. `transport` gives section equivalences on those opens. `sheafIso` constructs a natural isomorphism on underlying presheaves from a rational change. |
+| [Rigidity](Rigidity.lean) | `line_iff` proves that scalar-compatible equivalences commuting with restriction exist exactly when both class coordinates agree. The proof recovers the multiplier by evaluating at the generic point. |
+| [Incidence](Incidence.lean) and [Support](Support.lean) | `incidence` proves the support and repeated-pair test. `regularOne` and `translated_support` compute the zeros of the constant section on the constructed line at curve points. |
+
+For x nonzero take a pair p,q with Abel sum −x. The line uses the
+inverse product of the two point ideals with the missing degree at W.
+Its class is (−x,2). At x = 0 choose the line of 2W. For x nonzero,
+the section 1 vanishes at r precisely when Abel(r)+x lies on the Abel
+image. The inverse section fails the dual local membership test exactly
+at p and q. A repeated pair forces the incident partner to be the
+conjugate, giving the principal part on the curve.
+
+Addition of line data multiplies fractional ideals and adds twists.
+`axis_isomorphism` gives an equivalence for the two sums at z+x,z+y
+and z+x+y,z for all z,x,y. `axis_stabilizer` gives trivial stabilizer.
+These are statements about this family of sheaves of types on the curve.
+No universal family on a product with J has been constructed.
 
 ## Conditional surface argument
 
@@ -57,7 +93,10 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 - Construct the projective curve and its Jacobian as schemes. Prove
   the passage from an arbitrary smooth genus-two curve to the quintic
-  model and the comparison of Pic⁰(C) with the affine class group.
+  model. Identify the completed point space and its sheaves with the
+  scheme and its invertible modules, and prove that all line bundles
+  arise this way. The degree-zero comparison above covers the explicit
+  fractional-ideal model.
 - Realize B as Pic(J), its subgroup Pic⁰(J), reduced divisor classes,
   translation and inversion pullbacks, and the membership of translation
   differences in Pic⁰(J). Identify the given theta bundle with a
@@ -65,7 +104,8 @@ The subgroup argument in `originRestriction` then gives c = 0.
 - Construct additive restriction and degree and prove degree constancy.
   For `Geometry.zeros`, prove the divisor and support of the restricted
   section and show that a multiple zero produces the specified principal
-  part. The polynomial test alone does not construct that deformation.
+  part. In particular, show that the surface pullbacks give the constructed
+  incidence lines with their multiplicities and justify the choice at zero.
 - Realize `SurfaceFamily` in the Zariski topologies. Its inputs include
   closed source points, source dimension at least two, irreducible target
   of dimension at most two, and continuity and closedness of δ.
@@ -85,7 +125,11 @@ g++ -std=c++17 -Wall -Wextra -Werror check.cpp -o /tmp/theta-check
 
 [check.cpp](check.cpp) uses monic quintics with roots (−2,−1,0,1,2)
 and (0,1,3,4,7) over the algebraic closure of Q. The repeated-root
-input (0,1,1,4,7) is rejected. Independent value and derivative matrices
+input (0,1,1,4,7) is rejected. Per smooth curve the quadrics are
+tested on 43,272 scaled affine inputs, 52 scaled nonbranch fibers
+and the point at infinity, with corrupted coordinates as controls.
+On the branch set, a parity criterion and a pole-space test agree in
+both directions on 16,807 signed divisors of degree zero. Independent value and derivative matrices
 test 190 complementary dimensions per smooth curve in degrees −8 to 10.
 Removing the derivative at a double point changes the computed dimension.
 The checks distinguish a double unramified point from a conjugate pair.

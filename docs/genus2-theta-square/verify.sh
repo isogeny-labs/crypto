@@ -3,9 +3,9 @@ set -euo pipefail
 root=${1:?Pass the Lake packages directory}
 cd "$(dirname "$0")"
 build=$(mktemp -d)
-trap 'rm -f "$build"/{Vertical,Pairs,Representatives,Sections,Tangents}.olean; rmdir "$build"' EXIT
+trap 'rm -f "$build"/{Vertical,ProjectiveCurve,Pairs,Representatives,Sections,Tangents,Infinity,Sheaf,Degree,Frames,Comparison,Incidence,Support,Rigidity}.olean; rmdir "$build"' EXIT
 export LEAN_PATH="$build:$(printf '%s:' "$root"/*/.lake/build/lib/lean)"
-for module in Vertical Pairs Representatives Sections Tangents; do
+for module in Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infinity Sheaf Degree Frames Comparison Incidence Support Rigidity; do
   lean +leanprover/lean4:v4.35.0 -o "$build/$module.olean" "$module.lean"
 done
 lean +leanprover/lean4:v4.35.0 ThetaSquare.lean
