@@ -239,6 +239,38 @@ atlas to a projective scheme and a universal line bundle remains open.
   keeps the inclusions strict in that two-generator ring. The closure of
   the finite Abel image gives the intermediate term of a chain of length two.
 
+- [ReciprocalSlope](ReciprocalSlope.lean) and [AtInfinity](AtInfinity.lean)
+  replace a slope k by tk and k² − lc(f)X where t = 1/X. The resulting
+  expressions extend to W. [AbelMap](AbelMap.lean) proves `abel_regular`
+  and `pair_regular` using both affine charts, including W.
+  [ThetaClosure](ThetaClosure.lean) proves that Θ₀ is the closure of
+  the finite Abel image and every translate is irreducible.
+
+## Reduced theta ideal on the point atlas
+
+The base is the same algebraically closed field of characteristic zero.
+For each b the support is Θᵦ = {z | z + b ∈ Θ₀}. These equations give
+the reduced divisor via the ideal of regular functions vanishing there.
+
+- [LocalParameters](LocalParameters.lean) and [ChartIdeal](ChartIdeal.lean)
+  obtain a pair of local parameters from evaluations at two points with
+  distinct abscissas. At a branch the derivative condition supplies a
+  nonzero coefficient. [PlaneIdeal](PlaneIdeal.lean) uses Nakayama and
+  the prime ideal of the curve to prove generation on a principal open.
+- At the chart point P+Q with Q ordinary, `single_cut` uses a(x_Q)
+  for the translate through P. At zero, take P and Q ordinary with
+  distinct abscissas and shift the chart by P+Q. The equation there is
+  (y_Q−v(x_Q))a(x_P) − (y_P−v(x_P))a(x_Q).
+  [OriginTheta](OriginTheta.lean) proves `double_cut` and
+  `theta_principal` including the origin.
+- [LocalEquation](LocalEquation.lean) proves division of every locally
+  vanishing regular function after clearing its denominators.
+  [ThetaOverlap](ThetaOverlap.lean) gives `equation_exists` on a
+  neighborhood of every point of every translate. `Equation.overlap`
+  proves that the ratios of any two such generators are regular units.
+  Inversion preserves this reduced ideal by `reflect_theta` and
+  `LocalEq.pull`.
+
 The irreducibility and dimension proofs concern the point group. There
 is no identification here of its topology with that of Pic⁰ of a
 projective Jacobian surface. The incidence test in `Crossing` determines
@@ -353,3 +385,13 @@ tests 120 theta cuts and 700 commuting squares. Of these matrices,
 gap sign and perturbing the residual cubic are negative controls. A
 pair supported at the repeated root satisfies the coefficient equations
 on the singular model and fails the smoothness check.
+
+The local equations are also checked on triples of ordinary points.
+On A the abscissas are 6, 7, −4/3 over Q(√6720). On B they are 5, 6, 2
+over Q(√−80). Both choices of sign occur. Interpolation over the dual
+numbers gives the differential of the origin equation in 576 directions
+per curve. It agrees with the sum of dX/(2Y) on the two factors after
+scaling by 4(x_Q−x_P)y_P y_Q, including 96 tangent directions.
+Changing the subtraction to addition fails in all 480 directions where
+the second term has nonzero derivative. The same tests check 48 cleared
+pole coefficients and 48 reciprocal slope identities per curve.

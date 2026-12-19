@@ -168,6 +168,87 @@ bool dependent(const Poly &f, const std::array<Point, 4> &points) {
   return false;
 }
 
+// First-order displacements in K[t]/(t^2).
+struct Jet {
+  K v, d;
+  Jet operator+(Jet x) const { return {v + x.v, d + x.d}; }
+  Jet operator-(Jet x) const { return {v - x.v, d - x.d}; }
+  Jet operator*(Jet x) const { return {v * x.v, v * x.d + d * x.v}; }
+  Jet operator/(Jet x) const {
+    K q = v / x.v;
+    return {q, (d - q * x.d) / x.v};
+  }
+};
+
+void local_checks(const Poly &f, const std::array<Point, 3> &positive) {
+  K::d = eval(f, positive[0].x).a;
+  assert(K::d < 0 || !mpz_perfect_square_p(K::d.get_num_mpz_t()));
+  std::vector<Point> pts;
+  for (Point p : positive) {
+    assert(p.y != 0 && p.y * p.y == eval(f, p.x));
+    pts.push_back(p);
+    pts.push_back(p.bar());
+  }
+  int directions = 0, contacts = 0, sign_errors = 0, poles = 0, back = 0;
+  for (auto p : pts)
+    for (auto q : pts) {
+      if (p.x == q.x)
+        continue;
+      for (int i = -2; i <= 2; ++i)
+        for (int j = -2; j <= 2; ++j) {
+          if (!i && !j)
+            continue;
+          Jet X{p.x, 0}, Y{p.y, 0}, U{q.x, 0}, V{q.y, 0};
+          Jet x{p.x, p.y * i}, y{p.y, tangent(f, p) * x.d};
+          Jet u{q.x, q.y * j}, v{q.y, tangent(f, q) * u.d};
+          // Construct the two moving roots and interpolate again in the jet ring.
+          auto a = [&](Jet t) { return (t - x) * (t - u); };
+          auto b = [&](Jet t) { return (y - v) * (t - x) / (u - x) - y; };
+          Jet r = (V - b(U)) * a(X), s = (Y - b(X)) * a(U);
+          Jet e = r - s;
+          assert(e.v == 0 && a(X).v == 0 && a(U).v == 0);
+          assert((a(X).d == 0) == (i == 0));
+          assert((a(U).d == 0) == (j == 0));
+          K omega = x.d / (K(2) * y.v) + u.d / (K(2) * v.v);
+          K scale = K(4) * (U.v - X.v) * Y.v * V.v;
+          assert(e.d == scale * omega);
+          if (omega == 0) {
+            ++contacts;
+            assert((r + s).d != 0);
+          }
+          if (j) {
+            assert((r + s).d != scale * omega);
+            ++sign_errors;
+          }
+          ++directions;
+        }
+      Chart z = make(f, p.bar(), q);
+      for (Point r : pts) {
+        if (r.x == p.x || r.x == q.x)
+          continue;
+        // Clear a(p.x) in k_r - k_p before evaluating at the pole.
+        K clear = z.slope(r) * eval(z.a, p.x) + p.y + eval(z.v, p.x);
+        assert(clear == K(2) * p.y && clear != 0);
+        assert(clear != -K(2) * p.y);
+        ++poles;
+        K t = K(1) / r.x, s = r.y * t * t * t;
+        K A = K(1) + z.a[1] * t + z.a[0] * t * t;
+        K B = z.v[1] + z.v[0] * t;
+        K C = z.w[2] + z.w[1] * t + z.w[0] * t * t;
+        K short_k = -(s + t * t * B) / A;
+        K shift = (C - z.a[1] - z.a[0] * t - K(2) * short_k * B) / A;
+        K k = z.slope(r);
+        assert(short_k == t * k && shift == k * k - r.x);
+        ++back;
+      }
+    }
+  assert(directions == 576 && contacts == 96 && sign_errors == 480);
+  assert(poles == 48 && back == 48);
+  std::cout << " directions=" << directions << " contacts=" << contacts
+            << " detected-cut-errors=" << sign_errors
+            << " cleared-poles=" << poles << " reciprocal-slopes=" << back;
+}
+
 void test(const char *name, const std::array<int, 5> &roots, bool singular) {
   Poly f{1};
   std::vector<Point> points;
@@ -251,7 +332,14 @@ void test(const char *name, const std::array<int, 5> &roots, bool singular) {
             << " excluded-steps=" << missed << " theta-cuts=" << cuts
             << " commuting-squares=" << exchanged << " jet-matrices=" << jets
             << " detected-gap-errors=" << reversed
-            << " detected-cubic-errors=" << altered << '\n';
+            << " detected-cubic-errors=" << altered;
+  if (roots[0] == -2)
+    local_checks(f, {Point{6, K(0, 1)}, Point{7, K(0, Q(3, 2))},
+                     Point{K(Q(-4, 3), 0), K(0, Q(1, 54))}});
+  else
+    local_checks(f, {Point{5, K(0, 1)}, Point{6, K(0, Q(3, 2))},
+                     Point{2, K(0, Q(1, 2))}});
+  std::cout << '\n';
 }
 } // namespace
 

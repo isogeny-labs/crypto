@@ -21,7 +21,10 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          LocalPolynomial DatumRegular StepRegular Avoidance ChartFamily Transitions
          DoubleCover RootRing ChartDescent Ordered Joint Atlas JacobianPoints
          FiniteDensity GroupTopology Projection ScaledCoordinates ProjectionIntegral
-         Vanishing ProjectedChains UpperDimension SurfaceDimension)
+         Vanishing ProjectedChains UpperDimension SurfaceDimension ReciprocalSlope
+         AtInfinity LowTerms BackRegular AbelMap BackPoints ThetaClosure LocalSpan
+         PlaneIdeal Expansion ChartGenerators Interpolation LocalParameters ChartIdeal
+         ThetaEquations OriginTheta SurfaceLocal LocalEquation GenericOpen ThetaOverlap)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"

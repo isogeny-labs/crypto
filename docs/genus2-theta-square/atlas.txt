@@ -1,3 +1,3 @@
-A pairs=42 double-pairs=2 inverse-steps=212 second-denominator=22 excluded-steps=82 theta-cuts=120 commuting-squares=700 jet-matrices=220 detected-gap-errors=700 detected-cubic-errors=42
-B pairs=42 double-pairs=2 inverse-steps=212 second-denominator=22 excluded-steps=82 theta-cuts=120 commuting-squares=700 jet-matrices=220 detected-gap-errors=700 detected-cubic-errors=42
+A pairs=42 double-pairs=2 inverse-steps=212 second-denominator=22 excluded-steps=82 theta-cuts=120 commuting-squares=700 jet-matrices=220 detected-gap-errors=700 detected-cubic-errors=42 directions=576 contacts=96 detected-cut-errors=480 cleared-poles=48 reciprocal-slopes=48
+B pairs=42 double-pairs=2 inverse-steps=212 second-denominator=22 excluded-steps=82 theta-cuts=120 commuting-squares=700 jet-matrices=220 detected-gap-errors=700 detected-cubic-errors=42 directions=576 contacts=96 detected-cut-errors=480 cleared-poles=48 reciprocal-slopes=48
 degenerate rejected-roots=2 singular-chart-point=detected
