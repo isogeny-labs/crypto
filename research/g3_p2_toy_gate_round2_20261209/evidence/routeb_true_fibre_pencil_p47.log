@@ -1,0 +1,14 @@
+running 1 test
+candidate 5 pairing: [[0, 2], [1, 5], [3, 4]], ruling 0
+pencil relation: ap in chart pencil: true; ad in chart pencil: true
+  ap = [34, 45, 23, 0, 29, 34, 12, 33, 9, 37, 39, 8, 5, 25, 3, 46, 16, 17, 39, 8, 2, 27, 5, 20, 35, 25, 29, 45]*H0 + [29, 13, 7, 11, 32, 21, 44, 36, 42, 34, 34, 25, 12, 24, 7, 42, 37, 3, 27, 30, 26, 13, 41, 8, 18, 39, 22, 18]*H1
+  ad = [10, 22, 32, 37, 4, 36, 12, 40, 44, 40, 44, 43, 43, 40, 39, 7, 29, 3, 42, 41, 42, 28, 42, 28, 44, 9, 3, 26]*H0 + [26, 43, 45, 2, 41, 36, 22, 38, 22, 39, 22, 7, 38, 45, 40, 9, 2, 0, 14, 7, 12, 24, 26, 15, 25, 2, 17, 13]*H1
+fibre identity: 45 fibre points checked, 0 z mismatches
+fibre cubic factor degrees over F_(47^7) by t0 in F_47:
+  [1, 1, 1]: 15
+  [1, 2]: 22
+  [3]: 10
+non-split t0: 32; [3] (3-cycle) patterns: 10
+VERDICT: a [3] pattern at some good t0 gives a 3-cycle in the Galois group -> transitive -> F is IRREDUCIBLE over F_(47^7)(t), splitting field degree 6 (S_3: 3-cycle + the [1,2] transpositions). 6 does not divide [F(C'):F_(47^7)(t)] = deg f' = 4, so the fibre-point coordinates u_i cannot all lie in F(C'): the orbit-invariant quartic {Q=0} (irreducible, 60 branch values, genus >= 27) is the auxiliary resolvent, NOT C'. C' must be constructed directly from the section space X~/iota.
+test pairing_dictionary::tests::true_fibre_pencil_recon ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 127 filtered out; finished in 9.18s

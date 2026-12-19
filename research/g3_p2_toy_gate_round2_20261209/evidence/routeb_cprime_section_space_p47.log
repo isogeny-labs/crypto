@@ -1,0 +1,523 @@
+C' section-space orbit premise measurement (Route B, T-167 cont.), candidate 5, p = 47
+=======================================================================================
+Date: 2026-12-16T23:06Z (run finished ~23:05Z)
+Commit under test: df15d1517fa + working tree (test renamed from the pre-restart
+  cprime_section_space_recon to cprime_section_orbit_premise_recon; body unchanged).
+  SUPERSESSION NOTE: the earlier untracked version of this log (same filename,
+  2026-12-16T10:25Z run) reported "orbit values are roots of Q = 0/15" and the
+  verdict "C' != {Q=0}". That was a bug in the earlier test version (superseded
+  code: it lacked the relations/per-orbit checks and computed the orbit-vs-Q test
+  differently); the Lean theorem cprime_quartic_section_invariant
+  (lean/CprimeQuartic.lean) proves the four iota-orbit values ARE the four roots
+  of Q identically. The current version verifies the relations sY^2 = s1+2Z,
+  Z^2-s2 = 2*m*sY, m^2 = s3 per fibre and re-measures: 15/15. This log is
+  regenerated from the current run; the stale verdict is not carried forward.
+Host: shared 64-thread box, exp compute cgroup (44G cap).
+Command:
+  cd research/g3_p2_toy_gate_round2_20261209/native
+  exp compute -- cargo test --release cprime_section_orbit_premise_recon -- --ignored --nocapture
+  (8.56s; 1 passed)
+
+Reading [pcc:unverified]: at all 15 fully-split ruling fibres over F_47 the section
+data check out (z^2 = B: 15/15; s_i = e_i(D) = trig.s_i: 15/15; sqrt lifts exist:
+15/15), the three section-space relations hold per fibre (DEBUG lines), and the
+four iota-orbit values Z = e_2(Y) ARE the four distinct roots of the committed
+quartic Q (60/60 per-fibre checks; cleared-equation roots 15/15). Hence
+C' = {Q=0} fibre-wise, confirming the 2026-12-16T22:10Z resolution; the branch
+structure of this cover is measured in routeb_cprime_branch_structure_p47.log.
+
+--------------------------------------------------------------------------------
+Full test output:
+warning: unused import: `poly_mul`
+  --> src/canonical_embedding.rs:27:30
+   |
+27 | use crate::poly::{poly_eval, poly_mul, trim};
+   |                              ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `crate::correspondence::level2_nulls`
+   --> src/isogeny.rs:202:9
+    |
+202 |     use crate::correspondence::level2_nulls;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `even_chars`, `individual_thetas`, `load_riemann`, and `theta_squares`
+   --> src/isogeny.rs:205:24
+    |
+205 |     use crate::theta::{even_chars, individual_thetas, load_riemann, theta_squares};
+    |                        ^^^^^^^^^^  ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+
+warning: unused import: `crate::ff::PrimeField`
+  --> src/jacx.rs:30:5
+   |
+30 | use crate::ff::PrimeField;
+   |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `XPoint`
+  --> src/jacx.rs:33:35
+   |
+33 | use crate::quartic::{QuarticData, XPoint};
+   |                                   ^^^^^^
+
+warning: unused import: `poly_mod`
+  --> src/lattice.rs:38:29
+   |
+38 | use crate::poly::{poly_gcd, poly_mod, poly_mul, poly_powmod_x, trim};
+   |                             ^^^^^^^^
+
+warning: unused import: `ThetaSquare`
+  --> src/model.rs:36:18
+   |
+36 |     LabelAction, ThetaSquare,
+   |                  ^^^^^^^^^^^
+
+warning: unused import: `x_terms`
+   --> src/model.rs:813:27
+    |
+813 |     use crate::instance::{x_terms, EXPECTED_COUNTS, EXPECTED_J_ORDER};
+    |                           ^^^^^^^
+
+warning: unused import: `trim`
+   --> src/pairing_dictionary.rs:328:48
+    |
+328 |         use crate::poly::{poly_eval, poly_mul, trim};
+    |                                                ^^^^
+
+warning: unnecessary parentheses around type
+  --> src/quartic.rs:32:20
+   |
+32 | pub const BASIS4: [((u64, u64, u64)); 14] = [
+   |                    ^               ^
+   |
+   = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+   |
+32 - pub const BASIS4: [((u64, u64, u64)); 14] = [
+32 + pub const BASIS4: [(u64, u64, u64); 14] = [
+   |
+
+warning: unused label
+   --> src/tower.rs:272:9
+    |
+272 |         'search: for a in 0..3u64 {
+    |         ^^^^^^^
+    |
+    = note: `#[warn(unused_labels)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `t`
+   --> src/correspondence.rs:412:14
+    |
+412 |         let (t, tables, _es) = ctx();
+    |              ^ help: if this is intentional, prefix it with an underscore: `_t`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/ff.rs:508:13
+    |
+508 |         let mut z2 = f.mul(&z, &z);
+    |             ----^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `expect`
+   --> src/ff.rs:512:13
+    |
+512 |         let expect = El3([m[0], m[1], m[2]]);
+    |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_expect`
+
+warning: variable `direct` is assigned to, but never used
+   --> src/model.rs:969:13
+    |
+969 |         let mut direct = 0;
+    |             ^^^^^^^^^^
+    |
+    = note: consider using `_direct` instead
+
+warning: value assigned to `direct` is never read
+   --> src/model.rs:976:17
+    |
+976 |                 direct += 1;
+    |                 ^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `u`
+    --> src/pairing_dictionary.rs:1563:14
+     |
+1563 |         for (u, k) in &weier {
+     |              ^ help: if this is intentional, prefix it with an underscore: `_u`
+
+warning: unused variable: `c1`
+    --> src/pairing_dictionary.rs:2660:53
+     |
+2660 |             let ((_fibre, base, _e, _bt, _at), [c0, c1, c2]) =
+     |                                                     ^^ help: if this is intentional, prefix it with an underscore: `_c1`
+
+warning: unused variable: `c2`
+    --> src/pairing_dictionary.rs:2660:57
+     |
+2660 |             let ((_fibre, base, _e, _bt, _at), [c0, c1, c2]) =
+     |                                                         ^^ help: if this is intentional, prefix it with an underscore: `_c2`
+
+warning: variable does not need to be mutable
+    --> src/pairing_dictionary.rs:4011:21
+     |
+4011 |                 let mut out = vec![t.zero()];
+     |                     ----^^^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: unused variable: `pt`
+   --> src/quartic.rs:200:26
+    |
+200 |     fn chart_poly(&self, pt: &XPoint, chart: (u8, u64, u64)) -> [[u64; 5]; 5] {
+    |                          ^^ help: if this is intentional, prefix it with an underscore: `_pt`
+
+warning: unused variable: `pt`
+   --> src/quartic.rs:391:9
+    |
+391 |         pt: &XPoint,
+    |         ^^ help: if this is intentional, prefix it with an underscore: `_pt`
+
+warning: unused variable: `fx`
+   --> src/routeb.rs:725:5
+    |
+725 |     fx: &GenericFxData,
+    |     ^^ help: if this is intentional, prefix it with an underscore: `_fx`
+
+warning: variable does not need to be mutable
+   --> src/tower.rs:319:13
+    |
+319 |         let mut m = m_bits.clone();
+    |             ----^
+    |             |
+    |             help: remove this `mut`
+
+warning: function `f_z_eval` is never used
+  --> src/canonical_embedding.rs:62:8
+   |
+62 | pub fn f_z_eval(t: &Tower, fz: &[Vec<El>; 4], tv: &El, zv: &El) -> El {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `bipoly_mul` is never used
+  --> src/canonical_embedding.rs:75:4
+   |
+75 | fn bipoly_mul(t: &Tower, a: &BiPoly, b: &BiPoly) -> BiPoly {
+   |    ^^^^^^^^^^
+
+warning: function `to_poly` is never used
+   --> src/canonical_embedding.rs:134:8
+    |
+134 | pub fn to_poly(g: BTreeMap<(usize, usize, usize), El>) -> Poly {
+    |        ^^^^^^^
+
+warning: method `c0` is never used
+  --> src/ff.rs:19:18
+   |
+18 | impl El3 {
+   | -------- method in this implementation
+19 |     pub const fn c0(&self) -> u64 {
+   |                  ^^
+
+warning: method `deg` is never used
+   --> src/ff.rs:190:12
+    |
+172 | impl ExtField {
+    | ------------- method in this implementation
+...
+190 |     pub fn deg(&self) -> usize {
+    |            ^^^
+
+warning: function `b_coordinate_nulls` is never used
+  --> src/isogeny.rs:74:8
+   |
+74 | pub fn b_coordinate_nulls(cand_vals: &[El]) -> Vec<El> {
+   |        ^^^^^^^^^^^^^^^^^^
+
+warning: fields `qd`, `gens`, and `index` are never read
+   --> src/jacx.rs:94:9
+    |
+ 93 | pub struct JXModel {
+    |            ------- fields in this struct
+ 94 |     pub qd: QuarticData,
+    |         ^^
+...
+100 |     gens: IMat,
+    |     ^^^^
+...
+103 |     pub index: i64,
+    |         ^^^^^
+
+warning: function `gcd` is never used
+  --> src/lattice.rs:52:4
+   |
+52 | fn gcd(a: i64, b: i64) -> i64 {
+   |    ^^^
+
+warning: function `extgcd` is never used
+  --> src/lattice.rs:62:4
+   |
+62 | fn extgcd(a: i64, b: i64) -> (i64, i64) {
+   |    ^^^^^^
+
+warning: fields `idx` and `gens` are never read
+   --> src/lattice.rs:199:5
+    |
+185 | pub struct JModel {
+    |            ------ fields in this struct
+...
+199 |     idx: std::collections::HashMap<(u64, u64), usize>,
+    |     ^^^
+200 |     /// Generator matrix (40 x G) in the Div^0 basis.
+201 |     gens: IMat,
+    |     ^^^^
+
+warning: method `num_gens` is never used
+   --> src/lattice.rs:273:12
+    |
+211 | impl JModel {
+    | ----------- method in this implementation
+...
+273 |     pub fn num_gens(&self) -> usize {
+    |            ^^^^^^^^
+
+warning: function `build_gens` is never used
+   --> src/lattice.rs:286:8
+    |
+286 | pub fn build_gens(f: &[u64]) -> IMat {
+    |        ^^^^^^^^^^
+
+warning: field `direction` is never read
+   --> src/model.rs:685:9
+    |
+681 | pub struct BuiltX {
+    |            ------ field in this struct
+...
+685 |     pub direction: String,
+    |         ^^^^^^^^^
+    |
+    = note: `BuiltX` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `quadric_determinant` is never read
+   --> src/routeb_canonical.rs:236:9
+    |
+230 | pub struct CanonicalModel {
+    |            -------------- field in this struct
+...
+236 |     pub quadric_determinant: El,
+    |         ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `CanonicalModel` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `pf` is never used
+  --> src/tower.rs:72:12
+   |
+50 | impl Tower {
+   | ---------- method in this implementation
+...
+72 |     pub fn pf(&self) -> &PrimeField {
+   |            ^^
+
+warning: function `b_side_theta_B0_check` should have a snake case name
+    --> src/isogeny.rs:1807:8
+     |
+1807 |     fn b_side_theta_B0_check() {
+     |        ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `b_side_theta_b0_check`
+     |
+     = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variable `L` should have a snake case name
+  --> src/jacx.rs:65:21
+   |
+65 | fn line_local_table(L: &Line, chart: (u8, u64, u64)) -> [[u64; 5]; 5] {
+   |                     ^ help: convert the identifier to snake case: `l`
+
+warning: variable `G` should have a snake case name
+  --> src/jacx.rs:68:13
+   |
+68 |     let mut G = [[0u64; 5]; 5];
+   |             ^ help: convert the identifier to snake case: `g`
+
+warning: variable `L` should have a snake case name
+   --> src/jacx.rs:116:13
+    |
+116 |         for L in all_lines() {
+    |             ^ help: convert the identifier to snake case: `l`
+
+warning: variable `A` should have a snake case name
+   --> src/model.rs:210:13
+    |
+210 |     let mut A: Mat3 =
+    |             ^ help: convert the identifier to snake case: `a`
+
+warning: variable `B` should have a snake case name
+    --> src/pairing_dictionary.rs:2656:13
+     |
+2656 |         let B = &ctx.b.quotient_branch;
+     |             ^ help: convert the identifier to snake case: `b`
+
+warning: variable `Bp` should have a snake case name
+    --> src/pairing_dictionary.rs:2657:13
+     |
+2657 |         let Bp = derivative(B);
+     |             ^^ help: convert the identifier to snake case: `bp`
+
+warning: variable `B` should have a snake case name
+    --> src/pairing_dictionary.rs:3266:17
+     |
+3266 |             let B = &ctx.b.quotient_branch;
+     |                 ^ help: convert the identifier to snake case: `b`
+
+warning: variable `B` should have a snake case name
+    --> src/pairing_dictionary.rs:3569:13
+     |
+3569 |         let B = &ctx.b.quotient_branch;
+     |             ^ help: convert the identifier to snake case: `b`
+
+warning: variable `Bd` should have a snake case name
+    --> src/pairing_dictionary.rs:3612:13
+     |
+3612 |         let Bd = derivative(B);
+     |             ^^ help: convert the identifier to snake case: `bd`
+
+warning: variable `B` should have a snake case name
+    --> src/pairing_dictionary.rs:3894:13
+     |
+3894 |         let B = &ctx.b.quotient_branch;
+     |             ^ help: convert the identifier to snake case: `b`
+
+warning: variable `Bd` should have a snake case name
+    --> src/pairing_dictionary.rs:3926:13
+     |
+3926 |         let Bd = derivative(B);
+     |             ^^ help: convert the identifier to snake case: `bd`
+
+warning: variable `B` should have a snake case name
+    --> src/pairing_dictionary.rs:4424:13
+     |
+4424 |         let B = &ctx.b.quotient_branch; // E: z^2 = B(u), squarefree quartic
+     |             ^ help: convert the identifier to snake case: `b`
+
+warning: variable `S` should have a snake case name
+    --> src/pairing_dictionary.rs:4425:13
+     |
+4425 |         let S = &ctx.b.section_constant; // degree 12
+     |             ^ help: convert the identifier to snake case (notice the capitalization): `s`
+
+warning: variable `L` should have a snake case name
+    --> src/pairing_dictionary.rs:4426:13
+     |
+4426 |         let L = &ctx.b.section_linear; // degree 8
+     |             ^ help: convert the identifier to snake case: `l`
+
+warning: variable `zA` should have a snake case name
+    --> src/pairing_dictionary.rs:4549:17
+     |
+4549 |             let zA = t.add(&t.add(&p01, &p02), &p12);
+     |                 ^^ help: convert the identifier to snake case: `z_a`
+
+warning: variable `zB` should have a snake case name
+    --> src/pairing_dictionary.rs:4550:17
+     |
+4550 |             let zB = t.sub(&t.sub(&p01, &p02), &p12);
+     |                 ^^ help: convert the identifier to snake case: `z_b`
+
+warning: variable `zC` should have a snake case name
+    --> src/pairing_dictionary.rs:4551:17
+     |
+4551 |             let zC = t.sub(&t.add(&t.neg(&p01), &p02), &p12);
+     |                 ^^ help: convert the identifier to snake case: `z_c`
+
+warning: variable `zD` should have a snake case name
+    --> src/pairing_dictionary.rs:4552:17
+     |
+4552 |             let zD = t.add(&t.add(&t.neg(&p01), &t.neg(&p02)), &p12);
+     |                 ^^ help: convert the identifier to snake case: `z_d`
+
+warning: variable `sY` should have a snake case name
+    --> src/pairing_dictionary.rs:4559:21
+     |
+4559 |                 let sY = t.add(&t.add(&r0, &r1), &r2);
+     |                     ^^ help: convert the identifier to snake case: `s_y`
+
+warning: method `eval_F` should have a snake case name
+  --> src/quartic.rs:94:12
+   |
+94 |     pub fn eval_F(&self, pt: &XPoint) -> u64 {
+   |            ^^^^^^ help: convert the identifier to snake case (notice the capitalization): `eval_f`
+
+warning: variable `H` should have a snake case name
+   --> src/quartic.rs:203:17
+    |
+203 |         let mut H = [[0u64; 5]; 5];
+    |                 ^ help: convert the identifier to snake case: `h`
+
+warning: variable `Gt` should have a snake case name
+   --> src/quartic.rs:273:13
+    |
+273 |         let Gt = self.chart_poly_monomial(pt, chart, gexp);
+    |             ^^ help: convert the identifier to snake case: `gt`
+
+warning: variable `Gt` should have a snake case name
+   --> src/quartic.rs:281:56
+    |
+281 |     pub fn multiplicity_with_local(&self, pt: &XPoint, Gt: &[[u64; 5]; 5]) -> Option<u64> {
+    |                                                        ^^ help: convert the identifier to snake case: `gt`
+
+warning: variable `Gt` should have a snake case name
+   --> src/quartic.rs:283:17
+    |
+283 |         let mut Gt = *Gt;
+    |                 ^^ help: convert the identifier to snake case: `gt`
+
+warning: variable `H` should have a snake case name
+   --> src/quartic.rs:285:17
+    |
+285 |         let mut H = self.chart_poly(pt, chart);
+    |                 ^ help: convert the identifier to snake case: `h`
+
+warning: variable `Gt` should have a snake case name
+   --> src/quartic.rs:398:17
+    |
+398 |         let mut Gt = [[0u64; 5]; 5];
+    |                 ^^ help: convert the identifier to snake case: `gt`
+
+warning: variable `sT` should have a snake case name
+   --> src/theta.rs:477:9
+    |
+477 |     let sT: Vec<El> = theta_diag.iter().map(|v| t.pow(v, 47)).collect();
+    |         ^^ help: convert the identifier to snake case: `s_t`
+
+warning: variable `sT_ref4` should have a snake case name
+   --> src/theta.rs:480:9
+    |
+480 |     let sT_ref4 = t.pow(&sT[cref], 4);
+    |         ^^^^^^^ help: convert the identifier to snake case: `s_t_ref4`
+
+warning: `g3p2round2` (bin "g3p2round2" test) generated 68 warnings (run `cargo fix --bin "g3p2round2" -p g3p2round2 --tests` to apply 21 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running unittests src/main.rs (target/release/deps/g3p2round2-6c73f828d79cd8db)
+
+running 1 test
+candidate 5 pairing: [[0, 2], [1, 5], [3, 4]], ruling 0 - C' section-space recon
+  t0= 0 relations: sY^2=s1+2Z: true; Z^2-s2=2*m*sY: true; m^2=s3: true
+t0= 0: sigma_match=true; orbit roots of Q(sigma): true; cleared eq: true; distinct orbit values: true; per-orbit Q(z)=0: [true, true, true, true]
+  t0= 8 relations: sY^2=s1+2Z: true; Z^2-s2=2*m*sY: true; m^2=s3: true
+t0= 8: sigma_match=true; orbit roots of Q(sigma): true; cleared eq: true; distinct orbit values: true; per-orbit Q(z)=0: [true, true, true, true]
+  t0=11 relations: sY^2=s1+2Z: true; Z^2-s2=2*m*sY: true; m^2=s3: true
+t0=11: sigma_match=true; orbit roots of Q(sigma): true; cleared eq: true; distinct orbit values: true; per-orbit Q(z)=0: [true, true, true, true]
+t0=17: sigma_match=true; orbit roots of Q(sigma): true; cleared eq: true; distinct orbit values: true; per-orbit Q(z)=0: [true, true, true, true]
+HASSE-WEIL: affine F_47 count of G_orig = 0; G_orig coefficients in F_47: 2/197 (rest only in F_47^7)
+SUMMARY: split fibres=15; z^2=B ok=15; sigma match=15/15; all sqrt ok=15; orbit values are roots of Q=15/15; per-fibre root count total=60/60; orbit values distinct=15/15; cleared-eq roots=15/15
+VERDICT: the 4 iota-orbit values ARE the 4 distinct roots of Q at every split fibre tested -> C' = {Q=0} fibre-wise. The genus clash (Hasse-Weil genus >= 4 vs DL genus 3) is then a premise-(a) issue: analyse the section-space connectedness / the fibre of C' (the 8 lifts may not form one iota-irreducible orbit structure).
+test pairing_dictionary::tests::cprime_section_orbit_premise_recon ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 129 filtered out; finished in 8.56s
+

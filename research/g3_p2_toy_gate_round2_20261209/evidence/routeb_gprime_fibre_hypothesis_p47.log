@@ -1,0 +1,71 @@
+DL §6 g'nu' fibre hypothesis test — Route B (T-167), candidate 5, p = 47
+========================================================================
+Date: 2026-12-16 (run ~08:0x UTC)
+Commit under test: e7718708d5 + uncommitted diagnostic
+(gprime_fibre_hypothesis_recon in pairing_dictionary.rs, #[ignore]).
+Host: shared 64-thread box, exp compute cgroup (44G cap).
+Command:
+  cd research/g3_p2_toy_gate_round2_20261209/native
+  exp compute -- cargo test --release -- --ignored gprime_fibre_hypothesis_recon --nocapture
+
+Question: is the code's ruling-ratio fibration the DL g'nu' : nu T' -> P^1
+fibration? DL says g'nu' is ramified over exactly 6 points (degree-3 map from
+the genus-1 nu T'; Riemann-Hurwitz: 2*1-2 = 3*(2*0-2) + ram => ram = 6).
+The code's ruling-fibre cubic F(u,t) (ruling_fibre_data_full) is the
+g'nu' fibre equation modulo the degree-9 base locus. disc_u(F) classifies
+the fibration's ramification.
+
+Raw output [pcc:unverified]:
+------------------------------------------------------------------------
+sanity (u-3)^2(u-7): gcd deg = 1 (expect 1), disc zero = true (expect true)
+sanity2 ((u-q0)^2(u-q1), q0,q1 = quotient_branch coeffs): gcd deg = 1 (expect 1)
+ruling 0: deg disc_u = 10, radical deg = 10 (n1=0, nq=0, nc=0, n4=0), F_47^7 rational roots = 0
+  deg G = 18, shared(disc_u, G) = 0, deg lead = 2, shared(disc_u, lead) = 0, genuine branch values = 10 (DL expects 6)
+ruling 1: deg disc_u = 10, radical deg = 10 (n1=2, nq=0, nc=0, n4=0), F_47^7 rational roots = 2
+  deg G = 18, shared(disc_u, G) = 0, deg lead = 2, shared(disc_u, lead) = 0, genuine branch values = 10 (DL expects 6)
+  root 0: real root = true (disc_u(t*)=0: true, radical(t*)=0: true), deg_u F(.,t*) = 3, gcd(F,F') deg = 0, disc(F(.,t*)) zero = true, Res(F,F') zero = false, shares base = false
+  root 1: real root = true (disc_u(t*)=0: true, radical(t*)=0: true), deg_u F(.,t*) = 3, gcd(F,F') deg = 0, disc(F(.,t*)) zero = true, Res(F,F') zero = false, shares base = false
+N(ruling 0) == N(ruling 1) as polynomials: false
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 121 filtered out; finished in 29.04s
+------------------------------------------------------------------------
+
+Findings [pcc:unverified]:
+
+1. BOTH rulings: the ruling-fibre cubic's u-discriminant has degree 10 with
+   10 distinct roots over F_47^7. None is a base-locus re-entrance
+   (shared(disc_u, Res_u(F,base)) = 0) and none is a degree drop
+   (shared(disc_u, leading-u-coefficient) = 0). So the code's ruling-ratio
+   fibration has 10 ramification values — DL's g'nu' has 6. The ruling
+   hypothesis is REFUTED for BOTH ruling families.
+
+2. The two rulings' quartic discriminants N are DIFFERENT polynomials
+   (N(ruling 0) != N(ruling 1)); the earlier identical Yun structure
+   [(1,6),(2,42),(4,9),(6,3)] / 60 roots (097f35fcf6) was an invariant
+   coincidence, not the same cover.
+
+3. Riemann-Hurwitz cross-check: a genuine degree-3 map from the genus-1
+   nu T' to P^1 has exactly ram = 6 (2*1-2 = 3*(2*0-2) + ram). The
+   ruling-ratio "map" has 10 discriminant roots > 6, so it is not a clean
+   degree-3 morphism on a smooth genus-1 curve — independent confirmation
+   that the ruling-ratio construction is not g'nu'.
+
+4. Tooling note (NOT blocking): for ruling 1's two rational roots, the
+   direct cubic discriminant disc(F(.,t*)) computes to zero, while the
+   resultant Res(F,F') and gcd(F,F') (both pre-existing, cross-checked) say
+   F(.,t*) is squarefree (Res != 0, gcd deg 0). Majority + the two sanity
+   checks (integer and non-integer repeated-root cubics both give gcd deg 1,
+   disc zero) localize the outlier to t.is_zero on the newly-computed
+   discriminant value for general tower coefficients; poly_gcd (used for the
+   radical classification) is sound. Follow-up: verify is_zero reliability
+   for computed tower elements. The headline uses radical degrees +
+   poly_gcd, both sound, so it is unaffected.
+
+Conclusion: the code's ruling-ratio fibration (both families) is not the DL
+g'nu' fibration. Per the af9f5de098 fallback, the canonical model /
+ruling construction is now the suspect: audit canonical_construct (the
+12-dimensional function space with 6 point-pole rows + 3 pairing-residue
+rows, the quadric, the node data) against the DL T' construction step by
+step. The section data (ctx.b = second-step nu pi' data) and the
+section-invariant FORM are already confirmed correct (262a205edb,
+CprimeQuartic.lean dd392f3553); only the fibration over which the sections
+are taken is wrong.

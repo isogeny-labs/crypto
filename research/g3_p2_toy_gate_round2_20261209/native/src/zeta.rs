@@ -51,11 +51,7 @@ fn binom(n: usize, k: usize) -> i128 {
 /// Panics on a gate failure (integrality, Weil bounds, route disagreement).
 pub fn zeta_from_counts(p: i128, n: [i128; 3]) -> Zeta {
     assert!(p >= 2);
-    let s = [
-        p + 1 - n[0],
-        p.pow(2) + 1 - n[1],
-        p.pow(3) + 1 - n[2],
-    ];
+    let s = [p + 1 - n[0], p.pow(2) + 1 - n[1], p.pow(3) + 1 - n[2]];
     let s1 = s[0];
     let s2 = s[1];
     let s3 = s[2];
@@ -98,7 +94,8 @@ pub fn zeta_from_counts(p: i128, n: [i128; 3]) -> Zeta {
     // Route agreement: f(T) = T^6 L(1/T) means f_k = l_(6-k) exactly.
     for k in 0..7 {
         assert_eq!(
-            f[k], l[6 - k],
+            f[k],
+            l[6 - k],
             "route disagreement at T^{k}: f = {f:?}, l = {l:?}"
         );
     }
@@ -111,7 +108,12 @@ pub fn zeta_from_counts(p: i128, n: [i128; 3]) -> Zeta {
         assert!(lhs <= rhs, "Weil bound violated at k = {k}: l = {l:?}");
     }
 
-    Zeta { s, e: [e1, e2, e3], l, order: order1 }
+    Zeta {
+        s,
+        e: [e1, e2, e3],
+        l,
+        order: order1,
+    }
 }
 
 #[cfg(test)]

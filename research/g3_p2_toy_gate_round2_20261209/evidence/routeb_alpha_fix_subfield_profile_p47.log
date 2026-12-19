@@ -1,0 +1,54 @@
+# T-167 (Route B, DL §6): alpha-convention diagnostic — does the alpha fix change the count-feasibility candidate set?
+# Date: 2026-12-16. Branch g3-p2-round2-native-20261209, base commit b57b1e6a80.
+# Question: the committed construction (routeb_canonical.rs tests::context ~line 1251,
+#   pairing_dictionary.rs build_context) picks the g^1_4's four Weierstrass x-coordinates
+#   by SLOTS {0,1,2,4} via slot_x(j)=orbit[sigma[j]], sigma=compute_sigma_l0()=[0,1,2,3,6,7,5,4],
+#   landing on ACTUAL indices {0,1,2,6} — NOT in K. The intended alpha is [0,1,2,4]
+#   (routeb.rs fx_construction_diagnostic). alpha flows into fx/t/h/b/points, so the C'
+#   curve and its subfield profile depend on alpha. Does the count-feasibility candidate
+#   set {1,4,5,7,8,9,10,11,12,14} (evidence/routeb_cprime_count_feasibility_p47.log,
+#   commits 1c4d4da7d2/b57b1e6a80) survive the fix?
+#
+# == Step 1: K membership ==
+# command: exp compute -- cargo test --release kernel_pairing_structure_diagnostic -- --ignored --nocapture
+#   (kernel.rs::kernel_actual(&compute_sigma_l0()))
+K (canonical even subsets): [[], [0, 1, 2, 4], [0, 1, 3, 6], [0, 2, 5, 6], [0, 3, 4, 5], [0, 4, 6], [0, 2, 3], [0, 1, 5]]
+# => [0,1,2,4] IS among the 8 elements of K. CONFIRMED.
+#
+# == Step 2: subfield profile under the corrected alpha ==
+# New ignored diagnostic: routeb_canonical.rs::tests::trigonal_subfield_profile_alpha_fix_diagnostic
+#   (context_alpha_0124: e_alpha = [orbit[0],orbit[1],orbit[2],orbit[4]] cloned directly from
+#   orbit_roots, bypassing sigma/slot relabelling; mirrors trigonal_subfield_profile_diagnostic
+#   exactly otherwise; ruling 0; all 15 pairings6(); trigonal_subfield_profile per pairing).
+# command: exp compute -- cargo test --release trigonal_subfield_profile_alpha_fix_diagnostic -- --ignored --nocapture
+# result: 1 passed; 0 failed; finished in 121.30s. Every pairing: 2/197 coefficients in F_47
+#   (no pairing is F_47-rational under either convention).
+pairing 0: [[0, 1], [2, 3], [4, 5]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+pairing 1: [[0, 1], [2, 4], [3, 5]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+pairing 2: [[0, 1], [2, 5], [3, 4]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+pairing 3: [[0, 2], [1, 3], [4, 5]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+pairing 4: [[0, 2], [1, 4], [3, 5]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+pairing 5: [[0, 2], [1, 5], [3, 4]], C' equation coefficients in F_47 2/197, in F_47^7 197/197
+pairing 6: [[0, 3], [1, 2], [4, 5]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+pairing 7: [[0, 3], [1, 4], [2, 5]], C' equation coefficients in F_47 2/197, in F_47^7 197/197
+pairing 8: [[0, 3], [1, 5], [2, 4]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+pairing 9: [[0, 4], [1, 2], [3, 5]], C' equation coefficients in F_47 2/197, in F_47^7 197/197
+pairing 10: [[0, 4], [1, 3], [2, 5]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+pairing 11: [[0, 4], [1, 5], [2, 3]], C' equation coefficients in F_47 2/197, in F_47^7 197/197
+pairing 12: [[0, 5], [1, 2], [3, 4]], C' equation coefficients in F_47 2/197, in F_47^7 197/197
+pairing 13: [[0, 5], [1, 3], [2, 4]], C' equation coefficients in F_47 2/197, in F_47^7 197/197
+pairing 14: [[0, 5], [1, 4], [2, 3]], C' equation coefficients in F_47 2/197, in F_47^7 2/197
+#
+# == Comparison ==
+# corrected alpha ([0,1,2,4], actual indices)  F_47^7-rational set (197/197): {5,7,9,11,12,13}  (6 of 15)
+# committed construction (actual {0,1,2,6})    F_47^7-rational set:            {1,4,5,7,8,9,10,11,12,14}  (10 of 15)
+#   lost under the fix:  {1,4,8,10,14}   (F_47^7-rational only in the committed construction)
+#   gained under the fix: {13}
+#   intersection:        {5,7,9,11,12}
+#
+# VERDICT: the alpha fix CHANGES the count-feasibility candidate set.
+#   The committed-construction candidate set is NOT usable for counting as-is; the F_47^7-rational
+#   set must be re-derived under the corrected alpha. Corrected set: {5,7,9,11,12,13}.
+#   Observation: the corrected set coincides exactly with the original brief's candidate set
+#   {5,7,9,11,12,13}; the "drift" recorded in routeb_cprime_count_feasibility_p47.log is the
+#   alpha slip (slot->sigma relabelling), not only the ruling-construction fix.

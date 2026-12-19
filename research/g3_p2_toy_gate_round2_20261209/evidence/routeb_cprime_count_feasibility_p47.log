@@ -1,0 +1,64 @@
+T-167 (Route B, DL §6): feasibility assessment for counting #C'(F_47^k) and naming pi*.
+Date: 2026-12-16/17. Branch g3-p2-round2-native-20261209, base commit 592c6f4a01.
+Commands (from native/, via exp compute):
+  cargo test --release trigonal_subfield_profile_diagnostic -- --ignored --nocapture
+  cargo test --release canonical_embedding_infinity_recon -- --ignored --nocapture
+  cargo test --release compatible_pairing_fallback_diagnostic -- --ignored --nocapture
+  cargo run --release -- verify-p47
+
+== 1. Subfield profile of the CLEARED (t,Z) equation (15 pairings, ruling 0) ==
+Every pairing has exactly 2/197 coefficients in F_47. F_47^7-rational (197/197) set:
+  pairings {1,4,5,7,8,9,10,11,12,14}  (10 candidates)
+  NOT F_47^7 (2/197): pairings {0,2,3,6,13}
+NOTE: this DRIFTS from the brief's candidate set {5,7,9,11,12,13}: of those six,
+  5,7,9,11,12 are F_47^7-rational here but 13 is NOT; and 1,4,8,10,14 are newly
+  F_47^7-rational. The ruling-construction fix (c6da405760, 2026-12-16) changed the
+  construction, so the stale assertion in compatible_pairing_cover_recon_diagnostic
+  (candidates == [5,7,9,11,12,13]) no longer matches the live profile.
+
+== 2. Naive affine F_47 count of the cleared equation ==
+naive #C'(F_47) = 0 for EVERY pairing (fallback diagnostic). The cleared equation's
+coefficients lie in F_47^7, not F_47, so evaluating at (t,z) in F_47^2 is NOT
+#C'(F_47); it is 0, versus frozen #X(F_47) = 41. Counting requires an F_47 model.
+
+== 3. Infinity / clearing structure (candidate 5) ==
+  F_Z Z^0 coeff: deg_t 48, leading NOT in F_47
+  F_Z Z^1 coeff: deg_t 48, leading NOT in F_47
+  F_Z Z^3 coeff: deg_t 48, leading IS in F_47
+  fibre at t=inf: G(0,Z) degree 4, odd-part degree 4  -> 4 unramified points over t=inf
+  c_4(t) degree 48, odd-part degree 0  ->  c_4 = Q^2, deg Q = 24
+  S1,S2,S3: num deg 24, den deg 24
+Structure: cleared F = Q^2 * G with G monic quartic in Z and rational S_i = n_i/Q.
+Hence F == 0 identically over the roots of Q: the cleared (t,Z) model is DEGENERATE
+there; the true fibre over such t_0 is given by the monic G with S_i having a simple
+pole (dominant balance Z ~ (t-t_0)^{-1/2}, two e=2 Z=inf places, no affine points).
+trigonal_affine_count_f47 / naive_f47 skip or mis-handle exactly these.
+
+== 4. Frozen-X counter sanity check (verify-p47) ==
+  #C(F_47^k) = #X(F_47^k) = 41, 2267, 103469 for k=1,2,3  (match frozen)
+  s=[7,-57,355] e=[7,53,375] L=[1,-7,53,-375,2491,-15463,103823]
+  #J(F_47) = #Jac(X)(F_47) = 90523 (prime)
+  VERIFY-P47: PASS. count_quartic_fibre on x_terms() reproduces the frozen counts,
+  so the plane-quartic counting machinery itself is validated; the blocker is the
+  C'-side model, not the counter.
+
+== Verdict ==
+Both brief routes need an F_47-rational model of C' (the constructed model lives in
+F_47^7). Route A (plane-quartic canonical model -> descend(t,.,.,7) -> count) is the
+viable one; Route B (fibre count) needs the same descent of the tower coefficients.
+Missing piece (canonical_embedding.rs holomorphic_numerators is the OPEN stub):
+  (i)  holomorphic-differential numerators P (3-dim space of P with P dt/F_Z holomorphic),
+       which needs local valuation analysis at the special points: the 12 t-ramification
+       points, the 4 points over t=inf, the degenerate fibres over the 24 roots of Q
+       (c_4=Q^2, S_i poles, e=2 Z=inf places), and the zeros of F_Z on C' (zero-divisor
+       degree 240, only 12 of which are the t-ramification points);
+  (ii) elimination of (t,Z) to the image plane quartic G over F_47^7;
+  (iii) the Frobenius matrix h with G^(47) proportional to G(h .);
+  (iv) model.rs::descend(t, G, h, 7) then count_quartic_fibre over F_47^k, k=1,2,3.
+
+== 5. L=K alternative discriminator: also blocked ==
+dictionary_shape_diagnostic verifies the 15 pairings -> 15 L0's <-> 15 quotient
+Lagrangians bijection shape, but the bridge iota carrying L0(pi) to K/<alpha> is the
+Recillas trigonal isomorphism Phi : Prym(T~/T)[2] -> Jac(C)[2], still open ("build
+Phi" thread). So the compatible pairing cannot be selected by L=K without the count
+(or without building Phi). Both discriminators are open.

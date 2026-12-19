@@ -50,13 +50,19 @@ pub fn load(dir: &Path) -> Result<ThetaTables, String> {
         .map_err(|e| format!("read jacobi.json: {e}"))?;
 
     let prod = parse(&prod_txt)?;
-    let products_json = prod.get("products").and_then(|v| v.as_arr()).ok_or("products")?;
+    let products_json = prod
+        .get("products")
+        .and_then(|v| v.as_arr())
+        .ok_or("products")?;
     let mut products = Vec::with_capacity(products_json.len());
     for p in products_json {
         let a = triple(p.get("a").and_then(|v| v.as_arr()).ok_or("product.a")?).ok_or("a")?;
         let b1 = triple(p.get("b1").and_then(|v| v.as_arr()).ok_or("product.b1")?).ok_or("b1")?;
         let b2 = triple(p.get("b2").and_then(|v| v.as_arr()).ok_or("product.b2")?).ok_or("b2")?;
-        let terms_json = p.get("terms").and_then(|v| v.as_arr()).ok_or("product.terms")?;
+        let terms_json = p
+            .get("terms")
+            .and_then(|v| v.as_arr())
+            .ok_or("product.terms")?;
         let mut terms = Vec::with_capacity(terms_json.len());
         for t in terms_json {
             let tv = t.as_arr().ok_or("term")?;
@@ -64,7 +70,9 @@ pub fn load(dir: &Path) -> Result<ThetaTables, String> {
                 return Err("term arity".into());
             }
             let k = tv[0].as_num().ok_or("term k")? as usize;
-            let exps: Option<Vec<usize>> = tv[1].nums().map(|v| v.into_iter().map(|x| x as usize).collect());
+            let exps: Option<Vec<usize>> = tv[1]
+                .nums()
+                .map(|v| v.into_iter().map(|x| x as usize).collect());
             terms.push((k, exps.ok_or("term exps")?));
         }
         products.push(Product { a, b1, b2, terms });
@@ -82,7 +90,12 @@ pub fn load(dir: &Path) -> Result<ThetaTables, String> {
     let riemann_raw = parse(&rel_txt)?;
     let jacobi_raw = parse(&jac_txt)?;
 
-    Ok(ThetaTables { products, pairs, riemann_raw, jacobi_raw })
+    Ok(ThetaTables {
+        products,
+        pairs,
+        riemann_raw,
+        jacobi_raw,
+    })
 }
 
 /// The formulas directory relative to the crate manifest.

@@ -1,0 +1,82 @@
+# routeb pairing_dictionary diagnostics, p=47 frozen instance (2026-12-14)
+# source-side K/<alpha> dictionary: increments 1-2 (w_i identification; L0 for all 15 pairings)
+
+
+running 1 test
+K nonzero elements: Filter { iter: Iter([[], [0, 1, 2, 4], [0, 1, 3, 6], [0, 2, 5, 6], [0, 3, 4, 5], [1, 2, 3, 5], [1, 4, 5, 6], [2, 3, 4, 6]]) }
+alpha [0, 1, 2, 4]: generic_fx_construct OK
+alpha [0, 1, 3, 6]: generic_fx_construct OK
+alpha [0, 2, 5, 6]: generic_fx_construct OK
+alpha [0, 3, 4, 5]: generic_fx_construct OK
+alpha [1, 2, 3, 5]: generic_fx_construct OK
+alpha [1, 4, 5, 6]: generic_fx_construct OK
+alpha [2, 3, 4, 6]: generic_fx_construct OK
+test pairing_dictionary::tests::alpha_in_k_construction_validity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.53s
+
+
+
+running 1 test
+K = [[], [0, 1, 2, 4], [0, 1, 3, 6], [0, 2, 5, 6], [0, 3, 4, 5], [1, 2, 3, 5], [1, 4, 5, 6], [2, 3, 4, 6]]
+sigma = [0, 1, 2, 3, 6, 7, 5, 4]
+construction slots = [0,1,2,4] -> actual indices [0, 1, 2, 6]
+alpha(f_u) = [0, 1, 2, 6]
+alpha in K: false
+NOTE: construction alpha is NOT in K; the K/<alpha> dictionary with this alpha cannot select K. K elements: [[0, 1, 2, 4], [0, 1, 3, 6], [0, 2, 5, 6], [0, 3, 4, 5], [1, 2, 3, 5], [1, 4, 5, 6], [2, 3, 4, 6]]
+target side re-verified: 15 Lagrangians per nonzero K element
+test pairing_dictionary::tests::alpha_and_kernel_diagnostic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.39s
+
+
+
+running 1 test
+construction alpha = [0, 1, 2, 4] (in K: true)
+h.discriminant degree: 6
+discriminant rational roots: 6
+ramification u-coordinates: 6
+w_i identification (disc roots == ramification u): true
+section_branch roots == discriminant roots: true (6 roots)
+nu T Weierstrass u-coordinates == discriminant roots: true
+ramification u == Weierstrass u (as sets): true
+w_i in the prime field F_47: 0/6 (rest only in F_47^7)
+test pairing_dictionary::tests::wi_identification_diagnostic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.55s
+
+
+
+running 1 test
+pairing  0: [[0, 1], [2, 3], [4, 5]] -> L0 nonzero diffs [3, 12, 15] (structure "2-dim Lagrangian OK")
+pairing  1: [[0, 1], [2, 4], [3, 5]] -> L0 nonzero diffs [3, 8, 11] (structure "2-dim Lagrangian OK")
+pairing  2: [[0, 1], [2, 5], [3, 4]] -> L0 nonzero diffs [3, 4, 7] (structure "2-dim Lagrangian OK")
+pairing  3: [[0, 2], [1, 3], [4, 5]] -> L0 nonzero diffs [5, 10, 15] (structure "2-dim Lagrangian OK")
+pairing  4: [[0, 2], [1, 4], [3, 5]] -> L0 nonzero diffs [5, 8, 13] (structure "2-dim Lagrangian OK")
+pairing  5: [[0, 2], [1, 5], [3, 4]] -> L0 nonzero diffs [2, 5, 7] (structure "2-dim Lagrangian OK")
+pairing  6: [[0, 3], [1, 2], [4, 5]] -> L0 nonzero diffs [6, 9, 15] (structure "2-dim Lagrangian OK")
+pairing  7: [[0, 3], [1, 4], [2, 5]] -> L0 nonzero diffs [4, 9, 13] (structure "2-dim Lagrangian OK")
+pairing  8: [[0, 3], [1, 5], [2, 4]] -> L0 nonzero diffs [2, 9, 11] (structure "2-dim Lagrangian OK")
+pairing  9: [[0, 4], [1, 2], [3, 5]] -> L0 nonzero diffs [6, 8, 14] (structure "2-dim Lagrangian OK")
+pairing 10: [[0, 4], [1, 3], [2, 5]] -> L0 nonzero diffs [4, 10, 14] (structure "2-dim Lagrangian OK")
+pairing 11: [[0, 4], [1, 5], [2, 3]] -> L0 nonzero diffs [2, 12, 14] (structure "2-dim Lagrangian OK")
+pairing 12: [[0, 5], [1, 2], [3, 4]] -> L0 nonzero diffs [1, 6, 7] (structure "2-dim Lagrangian OK")
+pairing 13: [[0, 5], [1, 3], [2, 4]] -> L0 nonzero diffs [1, 10, 11] (structure "2-dim Lagrangian OK")
+pairing 14: [[0, 5], [1, 4], [2, 3]] -> L0 nonzero diffs [1, 12, 13] (structure "2-dim Lagrangian OK")
+the 15 L0's are pairwise distinct
+isotropic 2-dim subspaces of (Z/2)^4 (fixed pairing): 15
+all 15 pairings give a 2-dimensional isotropic L0 (Lagrangian) of Jac(nu T)[2] ≅ (Z/2)^4; the three paired differences sum to zero; the 15 L0's are pairwise distinct and exactly exhaust the 15 Lagrangians of Jac(nu T)[2]
+test pairing_dictionary::tests::lagrangian_l0_all_pairings_diagnostic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+
+
+
+running 1 test
+K (canonical even subsets): [[], [0, 1, 2, 4], [0, 1, 3, 6], [0, 2, 5, 6], [0, 3, 4, 5], [0, 4, 6], [0, 2, 3], [0, 1, 5]]
+pairings of {0..7} whose difference kernel == K: 0
+Frobenius orbits of the hit pairings: 0
+test kernel::tests::kernel_pairing_structure_diagnostic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.03s
+

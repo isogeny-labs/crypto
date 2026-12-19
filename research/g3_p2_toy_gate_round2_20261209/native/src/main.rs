@@ -15,23 +15,37 @@
 //! (Route A theta / Route B correspondence), and the fake-resistant gate
 //! T1-T6 per `research/g3_p2_toy_gate_20261206/PROTOCOL.md`.
 
+mod canonical_embedding;
+mod correspondence;
 mod count;
 mod ff;
+mod fp7;
+mod gate_p47;
 mod instance;
-mod json;
-mod tables;
-mod theta;
+mod isogeny;
 mod jacx;
-mod quartic;
-mod tower;
+mod json;
 mod kernel;
 mod lattice;
+mod model;
+mod mumford;
+mod pairing_dictionary;
 mod poly;
+mod quartic;
 mod roots;
+mod routeb;
+mod routeb_canonical;
+mod routeb_eval;
+mod routeb_xside;
+mod routeb_z;
+mod tables;
+mod theta;
+mod torsion;
+mod tower;
 mod zeta;
 
 use count::{count_hyperelliptic, count_quartic_fibre};
-use ff::{El3, Field, PrimeField, SmallExt};
+use ff::{El4, Field, PrimeField, SmallExt};
 use instance::{x_terms, C_F, EXPECTED_COUNTS, EXPECTED_J_ORDER, EXPECTED_L, P};
 use zeta::zeta_from_counts;
 
@@ -40,8 +54,14 @@ fn main() {
     let cmd = args.get(1).map(|s| s.as_str()).unwrap_or("verify-p47");
     match cmd {
         "verify-p47" => verify_p47(),
+        "gate-p47" => {
+            let mode = args.get(2).map(|s| s.as_str()).unwrap_or("none");
+            if !gate_p47::run_command(mode) {
+                std::process::exit(2);
+            }
+        }
         _ => {
-            eprintln!("usage: g3p2round2 <verify-p47>");
+            eprintln!("usage: g3p2round2 <verify-p47|gate-p47 <none|mock>>");
             std::process::exit(2);
         }
     }
@@ -52,7 +72,9 @@ fn main() {
 fn verify_p47_run(verbose: bool) -> bool {
     if verbose {
         println!("== g3p2round2 verify-p47 (native recomputation of the P1 chain) ==");
-        println!("instance: research/g3_affine_isogeny_20261123 RESULTS.md, kernel 0, label Jacobian");
+        println!(
+            "instance: research/g3_affine_isogeny_20261123 RESULTS.md, kernel 0, label Jacobian"
+        );
     }
     let pf = PrimeField::new(P);
 
@@ -61,7 +83,7 @@ fn verify_p47_run(verbose: bool) -> bool {
     let mut x_counts = [0u64; 3];
     for k in 1..=3usize {
         let fld = SmallExt::new(&pf, k);
-        let f: Vec<El3> = C_F.iter().map(|&c| fld.from_u64(c)).collect();
+        let f: Vec<El4> = C_F.iter().map(|&c| fld.from_u64(c)).collect();
         c_counts[k - 1] = count_hyperelliptic(&fld, &f);
         x_counts[k - 1] = count_quartic_fibre(&fld, &x_terms());
         if verbose {
@@ -91,7 +113,10 @@ fn verify_p47_run(verbose: bool) -> bool {
         println!("s = {:?}", z.s);
         println!("e = {:?}", z.e);
         println!("L = {:?}", z.l);
-        println!("#J(F_{P}) = #Jac(X)(F_{P}) = {} (frozen: {})", z.order, EXPECTED_J_ORDER);
+        println!(
+            "#J(F_{P}) = #Jac(X)(F_{P}) = {} (frozen: {})",
+            z.order, EXPECTED_J_ORDER
+        );
     }
     let zeta_ok = z.s == [7, -57, 355] && z.l == EXPECTED_L && z.order == EXPECTED_J_ORDER;
     if verbose {
@@ -140,7 +165,7 @@ mod tests {
         // Separate pins so a future regression localises to one side.
         let pf = PrimeField::new(P);
         let fld = SmallExt::new(&pf, 1);
-        let f: Vec<El3> = C_F.iter().map(|&c| fld.from_u64(c)).collect();
+        let f: Vec<El4> = C_F.iter().map(|&c| fld.from_u64(c)).collect();
         assert_eq!(count_hyperelliptic(&fld, &f), EXPECTED_COUNTS[0]);
         assert_eq!(count_quartic_fibre(&fld, &x_terms()), EXPECTED_COUNTS[0]);
     }

@@ -1,0 +1,19 @@
+# K/<alpha> Lagrangian dictionary target side (kernel.rs::lagrangians_containing_alpha_diagnostic)
+# command: exp compute -- cargo test --release -- --ignored lagrangians_containing_alpha_diagnostic --nocapture
+# question: does the Donagi-Livne §6 K/<alpha> dictionary have the right shape on the frozen instance?
+#   The 2-torsion (Z/2)^6 (even subsets of {0..6}, symmetric difference, Weil pairing (-1)^{|A cap B|})
+#   has 135 Lagrangians; a pairing of the six ramification points w_i corresponds to a Lagrangian L
+#   containing alpha; the compatible pairing is the one whose L is the frozen kernel K.
+# result: 135 Lagrangians total; every nonzero element of K lies in exactly 15 of them; K is one of them.
+#   This pins the target side of the pairing screen (15 pairings <-> 15 Lagrangians containing alpha).
+running 1 test
+alpha [0, 1, 2, 4]: 15 Lagrangians, K among them
+alpha [0, 1, 3, 6]: 15 Lagrangians, K among them
+alpha [0, 2, 5, 6]: 15 Lagrangians, K among them
+alpha [0, 3, 4, 5]: 15 Lagrangians, K among them
+alpha [1, 2, 3, 5]: 15 Lagrangians, K among them
+alpha [1, 4, 5, 6]: 15 Lagrangians, K among them
+alpha [2, 3, 4, 6]: 15 Lagrangians, K among them
+K/<alpha> target side verified: 135 total, 15 per alpha, K present
+test kernel::tests::lagrangians_containing_alpha_diagnostic ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out; finished in 0.06s

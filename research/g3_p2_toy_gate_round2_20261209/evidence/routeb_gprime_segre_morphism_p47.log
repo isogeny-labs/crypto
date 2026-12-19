@@ -1,0 +1,11 @@
+candidate 5 pairing: [[0, 2], [1, 5], [3, 4]] (Segre morphism g'nu')
+ruling 0: Segre morphism g'nu' = [F^TAp : F^TAd]: deg W_psi = 10, Res_z(z^2-B, M_psi) deg 24, radical 13, F_47 roots 8
+    critical u = [10, 30, 46, 11, 31, 26, 1, 1, 13, 21, 11, 21, 20, 18, 1, 36, 2, 21, 14, 20, 29, 23, 41, 41, 33, 38, 19, 45], z-sign -1: GENUINE critical point, branch value t = [22, 5, 33, 19, 26, 20, 35, 46, 31, 28, 27, 36, 9, 42, 25, 5, 9, 38, 34, 9, 39, 45, 32, 19, 25, 43, 15, 5]
+  Segre morphism: genuine critical u-count = 6 (radical 13 - 7 chart indeterminacy); rational genuine critical points = 1 (DL §6 expects 6)
+  GATE ruling 0 (Segre morphism): genuine critical u-count = 6 -> PASS: ram = 6
+ruling 1: Segre morphism g'nu' = [F^TAp : F^TAd]: deg W_psi = 10, Res_z(z^2-B, M_psi) deg 24, radical 13, F_47 roots 9
+    critical u = [16, 45, 7, 16, 26, 18, 41, 38, 7, 22, 1, 33, 35, 15, 5, 41, 28, 20, 40, 40, 39, 41, 4, 35, 16, 31, 10, 15], z-sign 1: GENUINE critical point, branch value t = [22, 13, 38, 15, 27, 34, 30, 1, 45, 20, 42, 17, 6, 27, 41, 36, 42, 33, 33, 33, 12, 19, 31, 10, 3, 5, 24, 22]
+    critical u = [10, 39, 1, 9, 7, 25, 19, 18, 4, 42, 27, 21, 1, 2, 18, 10, 23, 9, 17, 27, 43, 23, 11, 7, 41, 17, 8, 4], z-sign -1: GENUINE critical point, branch value t = [12, 3, 22, 3, 1, 27, 15, 43, 5, 28, 34, 7, 41, 34, 28, 20, 24, 23, 37, 7, 8, 21, 14, 5, 7, 6, 1, 12]
+  Segre morphism: genuine critical u-count = 6 (radical 13 - 7 chart indeterminacy); rational genuine critical points = 2 (DL §6 expects 6)
+  GATE ruling 1 (Segre morphism): genuine critical u-count = 6 -> PASS: ram = 6
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 126 filtered out; finished in 1.06s

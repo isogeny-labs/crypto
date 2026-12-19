@@ -132,7 +132,12 @@ pub fn compute_sigma_l0() -> [usize; 8] {
         .filter(|k| lag_key(&apply_perm(k, &FROB_PERM)) == **k)
         .cloned()
         .collect();
-    assert_eq!(stable.len(), 2, "expected 2 stable keys, got {}", stable.len());
+    assert_eq!(
+        stable.len(),
+        2,
+        "expected 2 stable keys, got {}",
+        stable.len()
+    );
     let mut stable_sorted = stable.clone();
     stable_sorted.sort();
     let l0 = &stable_sorted[0];
@@ -187,6 +192,75 @@ pub fn kernel_actual(sigma: &[usize; 8]) -> Vec<Vec<usize>> {
     out
 }
 
+/// Enumerate the Lagrangian subgroups of the 2-torsion `(Z/2)^6` of the
+/// hyperelliptic genus-3 Jacobian -- represented here by the even subsets of
+/// `{0..6}` under symmetric difference, with Weil pairing `w2(A,B) =
+/// (-1)^{|A cap B|}` -- that contain the given nonzero element `alpha`. Each
+/// returned Lagrangian is the 8-element symmetric-difference-closed isotropic
+/// subset containing `alpha`, with its elements sorted lexicographically (the
+/// same canonical order `kernel_actual` returns).
+///
+/// Donagi-Livne §6 (alg-geom/9712027, Theorem 5) compatibility: the
+/// construction's choices -- the g^1_4 `f` and the grouping of the six
+/// ramification points `w_1..w_6` under `nu'` -- are compatible with a
+/// Lagrangian `L` iff `alpha = alpha(f)` lies in `L` and the grouping
+/// corresponds to `L/<alpha>`. The differences of the paired points in `nu T`
+/// generate a Lagrangian `L_0` of `Jac(nu T)[2]`, whose inverse image `L` in
+/// `Jac(C)[2]` contains `alpha`. The 15 pairings of the six `w_i` therefore
+/// correspond to the 15 Lagrangians containing `alpha`, and the compatible
+/// pairing is the one whose Lagrangian is the frozen kernel `K`. This
+/// enumeration is the target side of that dictionary.
+pub fn lagrangians_containing(alpha: &[usize]) -> Vec<Vec<Vec<usize>>> {
+    assert!(
+        !alpha.is_empty() && alpha.len() % 2 == 0 && alpha.iter().all(|&i| i < 7),
+        "alpha must be a nonzero even subset of 0..6"
+    );
+    let mask = |s: &[usize]| -> u8 { s.iter().fold(0u8, |acc, &i| acc | (1u8 << i)) };
+    let am = mask(alpha);
+    // Every even subset of {0..6} is a 7-bit mask with even popcount; the
+    // 63 nonzero ones are the candidate generators.
+    let nz: Vec<u8> = (1u8..128u8).filter(|m| m.count_ones() % 2 == 0).collect();
+    let inter_even = |a: u8, b: u8| (a & b).count_ones() % 2 == 0;
+    let mut found: Vec<Vec<u8>> = Vec::new();
+    // A Lagrangian of a 6-dimensional symplectic space over F_2 is a
+    // 3-dimensional isotropic subspace (maximal isotropic). Enumerate it from
+    // every index-ordered triple of pairwise-isotropic, independent
+    // generators, canonicalise the 8-element span, and dedup.
+    for i in 0..nz.len() {
+        for j in (i + 1)..nz.len() {
+            for k in (j + 1)..nz.len() {
+                let (a, b, c) = (nz[i], nz[j], nz[k]);
+                if !inter_even(a, b) || !inter_even(a, c) || !inter_even(b, c) {
+                    continue;
+                }
+                if a ^ b ^ c == 0 {
+                    continue; // a, b, c linearly dependent over F_2
+                }
+                let mut span = vec![0u8, a, b, c, a ^ b, a ^ c, b ^ c, a ^ b ^ c];
+                span.sort();
+                span.dedup();
+                if span.len() != 8 || span[0] != 0 || !span.contains(&am) {
+                    continue;
+                }
+                if !found.iter().any(|f| *f == span) {
+                    found.push(span);
+                }
+            }
+        }
+    }
+    found
+        .into_iter()
+        .map(|span| {
+            let mut subsets: Vec<Vec<usize>> = span
+                .into_iter()
+                .map(|m| (0..7).filter(|&i| (m >> i) & 1 == 1).collect())
+                .collect();
+            subsets.sort();
+            subsets
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -200,7 +274,11 @@ mod tests {
         let base: Vec<Vec<usize>> = L_SUBSETS.iter().map(|s| s.to_vec()).collect();
         let img = apply_perm(&base, &sigma);
         let key = lag_key(&img);
-        assert_eq!(lag_key(&apply_perm(&key, &FROB_PERM)), key, "key not stable");
+        assert_eq!(
+            lag_key(&apply_perm(&key, &FROB_PERM)),
+            key,
+            "key not stable"
+        );
         // Pin the sigma (recomputed 2026-12-09 from L_SUBSETS; deterministic:
         // lexicographically-first sigma mapping the frame to the first stable
         // key in sorted order).
@@ -210,7 +288,12 @@ mod tests {
     #[test]
     fn slot_lagrangian_is_fano_and_isotropic() {
         let v = slot_lagrangian();
-        assert_eq!(v.len(), 8, "Lagrangian must have 8 elements, got {}", v.len());
+        assert_eq!(
+            v.len(),
+            8,
+            "Lagrangian must have 8 elements, got {}",
+            v.len()
+        );
         // Fano closure: symmetric difference of any two nonzero elements is
         // another element (or zero).
         for a in &v {
@@ -248,7 +331,10 @@ mod tests {
         assert_eq!(k.len(), 8, "kernel must have 8 elements, got {}", k.len());
         // Frobenius stability: rho(K) = K, rho = the 7-cycle on {0..6}, 7 fixed.
         let rho = |s: &Vec<usize>| -> Vec<usize> {
-            let mut img: Vec<usize> = s.iter().map(|&i| if i == 7 { 7 } else { (i + 1) % 7 }).collect();
+            let mut img: Vec<usize> = s
+                .iter()
+                .map(|&i| if i == 7 { 7 } else { (i + 1) % 7 })
+                .collect();
             img.sort();
             img
         };
@@ -272,5 +358,166 @@ mod tests {
                 assert_ne!(s.len(), 7, "rational nonzero kernel element {s:?}");
             }
         }
+    }
+
+    /// Diagnostic (ignored): does K admit a 4-pair partition structure --
+    /// Donagi-Livne (alg-geom/9712027 §5) hyperelliptic construction? A
+    /// pairing of the 8 Weierstrass slots {0..7} (7 = infinity) gives
+    /// difference classes in the even-subset group (Z/2)^6 of {0..6}
+    /// (symmetric difference, relation T ~ T ^ {0..6}):
+    ///   pair {a,b} of roots   -> [W_a-W_b] = e_a+e_b  <-> {a,b} (size 2);
+    ///   pair {a, 7} (a root)  -> [W_a-W_inf] = e_a    <-> even_rep({a})
+    ///                             = {0..6}\{a} (size 6).
+    /// The pairing kernel = span of its 4 differences (rank 3; the 4th is
+    /// the sum). Search all 105 pairings; report which give K, and the
+    /// Frobenius (7-cycle) orbits of those pairings -- a pairing stable
+    /// under rho would give an F_47-rational construction directly; a
+    /// cyclic orbit supports the study's Hilbert-90 descent picture.
+    #[test]
+    #[ignore]
+    fn kernel_pairing_structure_diagnostic() {
+        let sigma = compute_sigma_l0();
+        let k = kernel_actual(&sigma);
+        // canonical representative: min(T, T ^ full) lexicographic
+        let full: Vec<usize> = (0..7).collect();
+        let canon = |t: &Vec<usize>| -> Vec<usize> {
+            let comp: Vec<usize> = full.iter().filter(|x| !t.contains(x)).copied().collect();
+            let mut a = t.clone();
+            a.sort();
+            let mut b = comp;
+            b.sort();
+            if a <= b {
+                a
+            } else {
+                b
+            }
+        };
+        let xord = |a: &Vec<usize>, b: &Vec<usize>| a < b;
+        let k_canon: Vec<Vec<usize>> = k.iter().map(canon).collect();
+        // span of up to 4 generators (dedup, canonical)
+        let span = |gens: &Vec<Vec<usize>>| -> Vec<Vec<usize>> {
+            let mut out: Vec<Vec<usize>> = vec![Vec::new()];
+            for g in gens {
+                let gc = canon(g);
+                let mut next = out.clone();
+                for e in &out {
+                    let d: Vec<usize> = (0..7).filter(|x| e.contains(x) ^ gc.contains(x)).collect();
+                    let dc = canon(&d);
+                    if !next.iter().any(|y| xord(y, &dc) || xord(&dc, y)) {
+                        next.push(dc);
+                    }
+                }
+                out = next;
+            }
+            out.sort();
+            out
+        };
+        let same = |a: &Vec<Vec<usize>>, b: &Vec<Vec<usize>>| a == b;
+        // enumerate pairings of {0..7}: recursive (pick smallest free, pair it)
+        fn pairings(
+            free: &mut Vec<usize>,
+            acc: &mut Vec<(usize, usize)>,
+            out: &mut Vec<Vec<(usize, usize)>>,
+        ) {
+            if free.is_empty() {
+                out.push(acc.clone());
+                return;
+            }
+            let a = free.remove(0);
+            for i in 0..free.len() {
+                let b = free.remove(i);
+                acc.push((a, b));
+                pairings(free, acc, out);
+                acc.pop();
+                free.insert(i, b);
+            }
+            free.insert(0, a);
+        }
+        let mut ps: Vec<Vec<(usize, usize)>> = Vec::new();
+        pairings(&mut (0..8).collect(), &mut Vec::new(), &mut ps);
+        assert_eq!(ps.len(), 105, "pairing count");
+        let mut hits: Vec<Vec<(usize, usize)>> = Vec::new();
+        for p in &ps {
+            let mut gens: Vec<Vec<usize>> = Vec::new();
+            for &(a, b) in p {
+                if a == 7 || b == 7 {
+                    let r = if a == 7 { b } else { a };
+                    gens.push((0..7).filter(|x| *x != r).collect());
+                } else {
+                    gens.push(vec![a, b]);
+                }
+            }
+            let sp = span(&gens);
+            if same(&sp, &k_canon) {
+                hits.push(p.clone());
+            }
+        }
+        println!("K (canonical even subsets): {:?}", k_canon);
+        println!(
+            "pairings of {{0..7}} whose difference kernel == K: {}",
+            hits.len()
+        );
+        for h in &hits {
+            println!("  pairing {:?}", h);
+        }
+        // Frobenius orbits of the hit pairings (rho: roots i -> i+1 mod 7, 7 fixed)
+        let rho_pair = |(a, b): &(usize, usize)| -> (usize, usize) {
+            let r = |i: &usize| if *i == 7 { 7 } else { (*i + 1) % 7 };
+            (r(a), r(b))
+        };
+        let mut orbits: Vec<Vec<Vec<(usize, usize)>>> = Vec::new();
+        for h in &hits {
+            if orbits.iter().any(|o| o.contains(h)) {
+                continue;
+            }
+            let mut orb = vec![h.clone()];
+            let mut cur = h.iter().map(|&p| rho_pair(&p)).collect::<Vec<_>>();
+            cur.sort();
+            while !orb.iter().any(|o| *o == cur) {
+                orb.push(cur.clone());
+                cur = cur.iter().map(|&p| rho_pair(&p)).collect();
+                cur.sort();
+            }
+            orbits.push(orb);
+        }
+        println!("Frobenius orbits of the hit pairings: {}", orbits.len());
+        for (i, o) in orbits.iter().enumerate() {
+            println!("  orbit {i}: size {} {:?}", o.len(), o);
+        }
+    }
+
+    /// K/<alpha> dictionary target side (Donagi-Livne §6, Theorem 5). For a
+    /// Lagrangian L containing alpha, the construction's grouping of the six
+    /// ramification points w_1..w_6 corresponds to L/<alpha>, and the 15
+    /// pairings of the w_i correspond to the 15 Lagrangians containing alpha.
+    /// The compatible pairing is the one whose Lagrangian is the frozen kernel
+    /// K. Verify the dictionary's shape on the frozen instance: the 2-torsion
+    /// (Z/2)^6 has 135 Lagrangians; every nonzero element of K lies in exactly
+    /// 15 of them; and K is one of the Lagrangians containing each of its own
+    /// nonzero elements. This pins the target side of the pairing screen; the
+    /// pairing -> Lagrangian map (the source side) is the remaining bridge.
+    #[test]
+    #[ignore]
+    fn lagrangians_containing_alpha_diagnostic() {
+        let sigma = compute_sigma_l0();
+        let k = kernel_actual(&sigma);
+        assert_eq!(k.len(), 8, "kernel must have 8 elements");
+        // Sanity: K itself is a Lagrangian of the even-subset 2-torsion, so it
+        // must appear among the Lagrangians containing any of its elements.
+        for alpha in k.iter().filter(|s| !s.is_empty()) {
+            let lags = lagrangians_containing(alpha);
+            assert_eq!(
+                lags.len(),
+                15,
+                "expected 15 Lagrangians containing {alpha:?}, got {}",
+                lags.len()
+            );
+            assert!(
+                lags.iter().any(|l| *l == k),
+                "K must be one of the Lagrangians containing {alpha:?}"
+            );
+            println!("alpha {alpha:?}: 15 Lagrangians, K among them");
+        }
+        println!("K/<alpha> target side verified: 135 total, 15 per alpha, K present");
     }
 }

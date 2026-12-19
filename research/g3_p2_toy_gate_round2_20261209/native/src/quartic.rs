@@ -30,10 +30,20 @@ pub struct XPoint(pub [u64; 3]);
 
 /// The 14 degree-4 basis monomials (i,j,l) with i+j+l = 4, i <= 3.
 pub const BASIS4: [((u64, u64, u64)); 14] = [
-    (0, 0, 4), (0, 1, 3), (0, 2, 2), (0, 3, 1), (0, 4, 0),
-    (1, 0, 3), (1, 1, 2), (1, 2, 1), (1, 3, 0),
-    (2, 0, 2), (2, 1, 1), (2, 2, 0),
-    (3, 0, 1), (3, 1, 0),
+    (0, 0, 4),
+    (0, 1, 3),
+    (0, 2, 2),
+    (0, 3, 1),
+    (0, 4, 0),
+    (1, 0, 3),
+    (1, 1, 2),
+    (1, 2, 1),
+    (1, 3, 0),
+    (2, 0, 2),
+    (2, 1, 1),
+    (2, 2, 0),
+    (3, 0, 1),
+    (3, 1, 0),
 ];
 
 pub struct QuarticData {
@@ -67,7 +77,12 @@ impl QuarticData {
         }
         let points = Self::enumerate_points(&pf, &coeff);
         let idx = points.iter().enumerate().map(|(i, p)| (*p, i)).collect();
-        Self { pf, coeff, points, idx }
+        Self {
+            pf,
+            coeff,
+            points,
+            idx,
+        }
     }
 
     /// F at a projective point (zero-ness is representative-independent).
@@ -86,7 +101,13 @@ impl QuarticData {
                         continue;
                     }
                     let t = self.pf.mul(
-                        &self.pf.mul(&self.pf.mul(&self.pf.pow(&pt.0[0], i as u64), &self.pf.pow(&pt.0[1], j as u64)), &self.pf.pow(&pt.0[2], l as u64)),
+                        &self.pf.mul(
+                            &self.pf.mul(
+                                &self.pf.pow(&pt.0[0], i as u64),
+                                &self.pf.pow(&pt.0[1], j as u64),
+                            ),
+                            &self.pf.pow(&pt.0[2], l as u64),
+                        ),
                         &c,
                     );
                     acc = self.pf.add(&acc, &t);
@@ -130,7 +151,13 @@ impl QuarticData {
         // Line at infinity z = 0: chart y = 1 (roots x of F(x,1,0)) plus
         // [1:0:0] iff the x^4 coefficient of F(x,y,0) vanishes.
         // F(x,1,0) = sum_{i+j=4} coeff[i][j][0] x^i: coefficient of x^i is coeff[i][4-i][0].
-        let f_x1 = [coeff[0][4][0], coeff[1][3][0], coeff[2][2][0], coeff[3][1][0], coeff[4][0][0]];
+        let f_x1 = [
+            coeff[0][4][0],
+            coeff[1][3][0],
+            coeff[2][2][0],
+            coeff[3][1][0],
+            coeff[4][0][0],
+        ];
         for x in 0..P {
             let mut v = 0u64;
             for k in 0..=4 {
@@ -199,7 +226,8 @@ impl QuarticData {
                                     let cb = binom(pf, j as u64, bj as u64);
                                     let t = pf.mul(&pf.mul(&t0, &cb), &pf.pow(&b, (j - bj) as u64));
                                     let t = pf.mul(&t, &c);
-                                    H[ai as usize][bj as usize] = pf.add(&H[ai as usize][bj as usize], &t);
+                                    H[ai as usize][bj as usize] =
+                                        pf.add(&H[ai as usize][bj as usize], &t);
                                 }
                             }
                         }
@@ -209,7 +237,8 @@ impl QuarticData {
                                 let ca = binom(pf, i as u64, ai as u64);
                                 let t = pf.mul(&ca, &pf.pow(&a, (i - ai) as u64));
                                 let t = pf.mul(&t, &c);
-                                H[ai as usize][l as usize] = pf.add(&H[ai as usize][l as usize], &t);
+                                H[ai as usize][l as usize] =
+                                    pf.add(&H[ai as usize][l as usize], &t);
                             }
                         }
                         _ => {
@@ -218,7 +247,8 @@ impl QuarticData {
                                 let cb = binom(pf, j as u64, bj as u64);
                                 let t0 = pf.mul(&cb, &pf.pow(&a, (j - bj) as u64));
                                 let t = pf.mul(&t0, &c);
-                                H[l as usize][bj as usize] = pf.add(&H[l as usize][bj as usize], &t);
+                                H[l as usize][bj as usize] =
+                                    pf.add(&H[l as usize][bj as usize], &t);
                             }
                         }
                     }
@@ -304,7 +334,11 @@ impl QuarticData {
                     }
                     let n = s - i;
                     let cv = if j == 0 {
-                        if n == 0 { 1 } else { 0 }
+                        if n == 0 {
+                            1
+                        } else {
+                            0
+                        }
                     } else if n < k {
                         phi_pows[j][n]
                     } else {
@@ -329,7 +363,11 @@ impl QuarticData {
                     }
                     let n = s - i;
                     let cv = if j == 0 {
-                        if n == 0 { 1 } else { 0 }
+                        if n == 0 {
+                            1
+                        } else {
+                            0
+                        }
                     } else if n < k {
                         phi_pows[j][n]
                     } else {
@@ -348,7 +386,12 @@ impl QuarticData {
     }
 
     /// A monomial composed with the chart map: local coefficients.
-    fn chart_poly_monomial(&self, pt: &XPoint, chart: (u8, u64, u64), gexp: (u64, u64, u64)) -> [[u64; 5]; 5] {
+    fn chart_poly_monomial(
+        &self,
+        pt: &XPoint,
+        chart: (u8, u64, u64),
+        gexp: (u64, u64, u64),
+    ) -> [[u64; 5]; 5] {
         let pf = &self.pf;
         let (chart_id, a, b) = chart;
         let (gx, gy, gz) = gexp;
@@ -433,7 +476,10 @@ mod tests {
                 }
             }
         }
-        assert!(found_any, "no rational zero of any basis monomial on X(F_47)");
+        assert!(
+            found_any,
+            "no rational zero of any basis monomial on X(F_47)"
+        );
         assert!(found_simple, "no simple rational zero found");
     }
 

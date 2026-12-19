@@ -1,7 +1,7 @@
 # Genus-3 P2 toy gate ROUND 2 — native Rust toy implementation
 
 Status: **increment 1 of 5 landed** (counting/zeta infrastructure, natively
-re-verified). Every number `[pcc:unverified]` pending validator + replay.
+rechecked). Every number `[pcc:unverified]` pending validator + replay.
 Toy/synthetic scope only (public toy instance, no operational target, no
 challenge instance). Protocol:
 [`../g3_p2_toy_gate_20261206/PROTOCOL.md`](../g3_p2_toy_gate_20261206/PROTOCOL.md)
@@ -13,10 +13,10 @@ Kill obstruction **O5 / P2** of
 [`../../g3_affine_isogeny_points_20261202/OBSTRUCTION.md`](../../g3_affine_isogeny_points_20261202/OBSTRUCTION.md):
 evaluate the degree-8 affine `(2,2,2)` isogeny `Φ : J(C) → B = J/K` on the two
 target classes as **concrete divisors on the plane quartic `X`** (where
-`B = Jac(X)`), so Diem's line sieve can consume the image DL — and prove the
-evaluation is not a fake (round-1 gate T1–T6, fake-resistant).
+`B = Jac(X)`), so Diem's line sieve can consume the image DL — and check that
+the evaluation is not a fake (round-1 gate T1–T6, fake-resistant).
 
-## Frozen toy instance (P1-verified)
+## Frozen toy instance (P1-checked)
 
 The lab's p = 47 affine-(2,2,2) example
 ([`../../g3_affine_isogeny_20261123/RESULTS.md`](../../g3_affine_isogeny_20261123/RESULTS.md),
@@ -48,7 +48,7 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
    owed when the gate runs (increment 5).
 2. **[landed 2a/2b, `3eb73aeb19`/`14f0dfa7a4`]** `J(C)(F_47)` via the
    divisor-class lattice quotient `Div^0(C(F_47))/Lambda` (SNF coset solver;
-   index 30 derived from the verified orders; J-congruence
+   index 30 derived from the checked orders; J-congruence
    `n = n' iff 30*(n-n') in Lambda_gen`); explicit kernel K: slot frame
    `L_subsets` -> Fano Lagrangian V -> sigma_l0 = `[0,1,2,3,6,7,5,4]` ->
    `K = {class(sigma(U)) : U in V}` (8 elements, Frobenius-stable, isotropic,
@@ -80,8 +80,199 @@ receipt [`../../g3_affine_isogeny_points_20261202/data/verify_p47.json`](../../g
      quotient order must equal 90523 (a posteriori completeness, exact).
    - Addition = multiset union; scalar multiplication = repeated addition;
      `T6` brute-force DL over 90523 steps.
-4. Evaluation map `Ψ = Φ` — design checkpoint (2026-12-09): the open part of
-   O5. Available data: the study's model-builder chain that produced X
+4. Evaluation map `Ψ = Φ` — design checkpoint (2026-12-09, updated after 4a
+   acceptance): the open part of O5. **4a is COMPLETE and ACCEPTED** — the
+   model-builder chain runs natively and reproduces the frozen X (counts +
+   Jacobian order). **4b = the evaluation map**, sub-increments:
+   - **4b.1 theta constants of J(C)** over F_47 via Thomae's formula in terms
+     of the branch points (the study's PRODS/PAIRS duplication identities are
+     for B; J's own theta nulls come from Thomae: kappa^(1/4) det(A)^(1/2)
+     eps_c prod rho_ij, rho_ij = (e_j - e_i)^(1/4) — the e_i are the roots of
+     f, in F_{p^7} subset F_{p^28}; the fourth roots exist there).
+     **Structure found (2026-12-09, research/g3_affine_twist_20261121/
+     derive.py)**: the 36 even characteristics correspond to the 35
+     4-subset partitions of the 8 branch points (FOURSETS: 4-subsets
+     containing 0; A and its complement give the same monomial);
+     thomae_mono(A) = the product of rho_ij over the 6 pairs within A and
+     the 6 pairs within the complement; theta[c]^4 / detA^2 = kappa * T[A_c]
+     with T[A] = prod (e_j - e_i) over the monomial's 12 pairs. **Open
+     normalization issue**: detA (period-matrix determinant) and kappa are
+     characteristic-0 quantities — the study's B computation absorbed them
+     via the duplication identities (PRODS table); for J's nulls either (a)
+     compute detA/kappa over F_p via a characteristic-0 lift (Ritzenthaler),
+     or (b) pin J's nulls from B's (known from 4a) through the Lubicz-Robert
+     isogeny relation + the kernel data, avoiding detA entirely. The
+     vanishing pattern of J's 36 even thetas must be computed (the study's
+     seed-1 configuration had exactly one vanishing; the "hyperelliptic
+     codomain" degenerate label was about B).
+
+      **B-side probe (2026-12-10, `theta::thomae_probe::b_side_thomae_count_structure`)**:
+      B's 36 individual theta constants (4a `individual_thetas`) have **0
+      vanishing, 36 distinct theta^4 values, and NO kappa matching** against
+      the 35 Thomae monomials over `es`. So `es` is *not* B's branch data —
+      it is isogeny-input (C's branch points relabelled by sigma_l0) feeding
+      the PRODS *duplication identities*; B = Jac(plane quartic) is not
+      hyperelliptic and its nulls obey no Thomae formula in `es`. The Thomae
+      monomials apply to **J only** (hyperelliptic, via `raw_u_values`).
+      Consequences: (i) the "pin J's nulls from B's via Thomae" shortcut is
+      dead — option (b) needs the full Lubicz-Robert relation (4b.3), not a
+      direct null comparison; (ii) J's own count is open: 36 even
+      characteristics vs 35 monomials (all nonzero) means either two J
+      characteristics share a monomial (theta[c]^4 = theta[c']^4) or the
+      char<->monomial correspondence needs care — fold into 4b.1. The
+      distinctness check (`roots::thomae_tests`, extended 2026-12-10) confirms
+      the 35 monomials are pairwise distinct, so the collision reading (two J
+      characteristics sharing one monomial) is the consistent one; pinning it
+      needs J's theta constants (the normalization/correspondence step).
+   - **4b.2 theta evaluation at points** (the "edge of the literature" piece):
+     theta coordinates of D in J(F_p). Options: (a) characteristic-0 lift
+     (Ritzenthaler: evaluate over finite fields by lifting to char 0 and using
+     theta nulls — p-adic periods, heavy); (b) level-4 structure: theta
+     coordinates of D in J[4] via theta constants with characteristics, then
+     the Lubicz-Robert isogeny matrix M (kernel-adapted, precomputable from
+     the theta nulls of J and B — both known after 4a); (c) formal-group /
+     power-series expansion around 0 (works for points in the formal group;
+     prime-order points need care). Open question to settle on first compile:
+     which option gives a poly(log p) per-divisor map at toy p.
+   - **4b.3 Lubicz-Robert (2,2,2) isogeny step**: theta_B(Phi(D)) = M .
+     theta_J(D), M from the kernel K (standard-form level structure: the
+     sigma_l0 / Aronhold data from 4a fixes it).
+   - **4b.4 theta -> effective degree-3 divisor on X**: the inverse
+     Riemann/Aronhold model map (the study's chain, run backwards on the
+     theta coordinates of Phi(D)).
+    - **theta_g reuse option (2026-12-10)**: isogeny_algos (repo-root crate)
+      already ships (2,...,2)-isogeny machinery in level-2 theta coordinates
+      (`theta_g.rs`: isogeny_g / isogeny_g_masks take the domain's 2^g level-2
+      theta nulls + g+1 order-8 points T''_j, 2T''_j = e_j/4 + K2; chain_g for
+      products E_1 x ... x E_g; even_zero_count for the vanishing pattern),
+      `padic.rs` (PadicField - the char-0 normalization lift the native
+      F_{p^28} crate lacks), `theta.rs`. For g=3 the 4b.3 (2,2,2)-isogeny is a
+      (2,...,2)-isogeny, so 4b could reuse isogeny_g instead of building M from
+      scratch. Gating question: theta_g works in 2^g = 8 level-2 theta
+      coordinates (g=3) while the 4b.1 Thomae route computes the 36 even theta
+      constants - reconciling these (derive the 8 level-2 nulls for J, or
+      re-target 4b.1) is the next investigation. **RESOLVED 2026-12-10**
+      (`native/src/correspondence.rs`, 4 tests, 64/64 suite): isogeny_g is
+      projectively invariant under a common scaling of the nulls (every
+      quantity is a ratio), so detA/kappa cancel and the 8 level-2 nulls are
+      n_c = M_{A_c} = prod of rho over the 12 pairs within A_c and A_c^c - no
+      char-0 lift needed. The characteristic<->4-subset correspondence for the
+      a-axis (theta_g null index c <-> theta[c/2, 0](0), parity always even)
+      is read from the frozen prods table itself: a=0 diagonal identity terms
+      are z8^k M_A^2 (exponents all 2, nnz 12 -> K4 u K4 readback); the
+      term<->beta labels are recovered by a 7! search pruned by
+      base-difference XOR-linearity (D_c = A_c (+) A_0; D_{c1^c2} = D_{c1} ^
+      D_{c2}) + the 28 a!=0 diagonal term multisets (chi(A_(a^beta)) +
+      chi(A_(beta)); overlap 4 <=> |A1 ^ A2| = 2 - the earlier "impossible
+      overlap 4" was a missed cross-term in the pair count). Unique solution;
+      A_((1,1,1),0) = A_((0,0,0),0) = {0,2,4,6} (the 36-vs-35 collision, now
+      pinned); all 8 nulls nonzero over F_{47^28} (the seed-1 vanishing was a
+      numerical-configuration artifact). theta_S vs theta_J: level2_nulls
+      takes an explicit shift knob; series analysis of the S = s_11
+      quasi-periodicity suggests [0,1,0], pending the 4b.3 Smith agreement
+      (T1-T6) as the decider.
+
+      **4b.3 status (2026-12-10 ~09:40)**: theta_g machinery VALIDATED on
+      chain data (isogeny_algos/tests/theta_g.rs::theta_g_machinery_validation_on_chain_data:
+      relation at t8 points, x0 = D^2, relation at 4-torsion via eval_translates;
+      zero-coordinate recovery insight: with iso.zeros non-empty the naive
+      z_B = H(u*d^{-1})/8 is wrong at coordinates coupled to a zero d-coordinate).
+      eps exponents solved from the table's z8^k (unique up to the global sign
+      class; beta* = (1,0,1)). A-side monomial-at-tau hypothesis REJECTED
+      (0/64). Remaining bridge unknown: the section-vs-series phase
+      theta^B(0) = phi * theta_S0. Zset reformulation (sigma_zset_search,
+      background): the B-side doubling constraint is exact and its solution
+      set Zset (65536 signed-sqrt candidates) is A-side-independent; the global
+      scale mu cancels (mu^4/mu^4); the eps search collapses to a direct solve
+      eps = H(U*^2)/(u8_1*D1^2) in {+-1}^8 with U* = D1*H(z*), D1 = H(sigma*ts0).
+      Search status (2026-12-11): **BRIDGE COMPREHENSIVELY REJECTED.** sigma in {+-1}^8 x Zset REJECTED (0/16.7M); theta^B(0) = theta_B0 (study B constants at tau_B) REJECTED (0/128, 51.5 min); kernel-sign validation REJECTED (0/65536, diagnostic); definitive all-phi search REJECTED -- theta_g-relation reduction (theta^B(0) = sigma*H^{-1}(W_eps); eps check P(hz0): H(G*hz0^2) = +-const linear in V = hz0^2; Zset membership via chain inversion): 0 passes at ALL 16 kv/shift conventions (~27 s each); theta_g relation scan REJECTED (0/128 thB candidates; null_A hypotheses R2 H(ts0^2) and R3 H(M^2): 0/4232 each); Remark 18 sqrt-construction theta^B(0) = H(eps*sqrt(H(null_A^2)))/8 REJECTED (0 passes, null_A = ts0 and M). No theta^B(0) relating to the study's theta data via theta_g passes the eps check under any candidate source, null_A hypothesis, or convention. Route A as formulated is dead on the frozen instance; Omega^-1/Aronhold basis-transformation rescue staged but deprioritized; **pivot to Route B (correspondence over F_p, THEORY.md §3) -- explicit reference FOUND: Donagi-Livne 1997 "The arithmetic-geometric mean and isogenies for curves of higher genus" (arXiv:alg-geom/9712027, reachable: arXiv HTML + KB KN-LIT-2379/KN-LIT-39d9ed); §5 (paired-difference/tractable kernels) REJECTED natively: 0/105 pairings of the 8 Weierstrass slots have difference kernel == K (kernel.rs diagnostic) -- consistent with no Galois-stable 4-pair partition; §6 (generic genus 3, ANY Lagrangian L, Theorem 5: Jac(C)/L ~ Jac(C'), valid char > 3, p=47 OK) APPLIES: f = h*pi1 (h degree 2 over {b1,b2}) is a degree-4 map with alpha(f) in K (K has size-4 even subsets), C' = X by Torelli, the study's Hilbert-90 descent = the F_p descent of the construction; THEORY.md §3's "explicit F_p-rational Z not in reachable literature" is OUT OF DATE. Route B implementation plan: (1) compatible (f, w1..w6 pairing) for K; (2) construction chain over F_47 (trigonal/bigonal/quadric ruling), verify C' ~ X; (3) correspondence Z; (4) eval Phi + gate**; Tooling landed: Tower sqrt nonsquare cache (~65x), fused Zset+check loop, definitive/Remark18 searches, Tower::is_square; suite 71/71 green.
+      **Route B construction status (2026-12-11, `routeb.rs`)**: the first
+      Weierstrass-pair `f_x` was checked and has four double branch values;
+      Donagi–Livne §6 identifies this as the hyperelliptic degeneration, so
+      it is not the generic genus-2 `nu T` input. A noncanonical compatible
+      map was then constructed at `u=6`: with `A=prod_{i in alpha}(x-e_i)`
+      and `R_u=F/A-u^2 A=B C`,
+      `f_u=B(y+uA)/(C(y-uA))=(y+uA)^2/(A C^2)` has the required
+      `alpha`-divisor relation. The correct ramification test is
+      `Disc_x(Q_k)`, `Q_k=4 k u^2 A-(B-k C)^2` (the finite Weierstrass
+      points of this map are unramified; an earlier Weierstrass-value test
+      was withdrawn). Native checks give `Disc_x(Q_k)=k^2 S`, with `S`
+      monic, squarefree and degree 8, and total degree 10; one root of `S`
+      is in `F_{47^7}` and the others are extension values. The
+      reverse-trigonal resolvent cubic was built explicitly, all three
+      pairing roots were checked on a split fibre, and its discriminant
+      agrees with `Disc_x(Q_k)` up to a nonzero scalar. This is the expected
+      genus-2 normalization gate for `T` by Riemann–Hurwitz. `T~` and the
+      bigonal output are constructed below. **Status update 2026-12-18**:
+      `C' ~ X` is CLOSED for the compatible pairing — candidate 7
+      (`[[0,3],[1,4],[2,5]]`) MATCHED the constructive bitangent-equivalence
+      sweep against the theta-built `fbar` (all five stages green, unique
+      among the six F_{47^7}-rational candidates {5,7,9,11,12,13}; see
+      `routeb_eval.rs` provenance and the 2026-12-18 session log);
+      the DL kernel data is assembled natively (`routeb_eval.rs`: the
+      candidate-7 pairing is pinned with its 2-dimensional Lagrangian
+      `L0 = {0, 4, 9, 13}` of `Jac(nu T)[2]`; the frozen kernel `K` passes
+      all Lagrangian axioms; `routeb_z::dictionary_filter` passes with
+      K-derived images; the DL §5 difference route is a recorded negative
+      control, 0/105; the bridge `iota` stays geometrically open and
+      compatibility is certified by the constructive sweep); evaluation
+      itself is the remaining open increment (4b.2+). Evidence:
+      `evidence/routeb_generic_fx_p47.log`,
+      `evidence/routeb_trigonal_t_p47.log`; producer execution claim
+      `PCC-20261211-532eaf` [pcc:unverified]. Full crate suite after these
+      additions: **76 passed, 0 failed, 11 ignored** [pcc:unverified].
+      Proof map: the exact finite-field identities and discriminant
+      computation are executable attestations, not Lean-verified theorems.
+      A faithful general Lean formalization of the divisor identity and
+      reverse-trigonal correspondence is not yet present; the missing
+      dependency is a hyperelliptic divisor/Riemann–Roch interface in
+      crypto-lean, so no Lean verification is claimed [pcc:unverified].
+      **Canonical hyperelliptic model (2026-12-11)**: the adjoint basis
+      `H1=k`, `H2=Z-c0-cinf*k^2` gives the canonical degree-2 map
+      `u=H2/H1` for `nu T`. `canonical_hyperelliptic_construct` returns the
+      exact relation `a2(u)k^2+a1(u)k+a0(u)=0`; `a1^2-4*a0*a2` is a
+      squarefree sextic and all six branch values are in `F_{47^7}`.
+      Evidence `evidence/routeb_hyperelliptic_p47.log`, producer execution
+      claim `PCC-20261211-69e187` [pcc:unverified]. Full crate suite:
+      **77 passed, 0 failed, 11 ignored** [pcc:unverified]. The ordered-pair
+      cover `V^2-Z V+q0*q4=0` models `T~ -> T`.
+      **Bigonal output (2026-12-11)**: for `delta=Z^2-4*q0*q4`, exact
+      resultants give its fibre trace `S` and norm `N`. If `v_i^2=delta_i`,
+      the section coordinates `z=v_1*v_2`, `y=v_1+v_2` satisfy `z^2=N` and
+      `y^2=S+2z`; complementary selection fixes `z` and negates `y`.
+      `bigonal_construct` normalizes these to `nu T': z^2=B(u)` with `B` a
+      squarefree quartic, and `nu T~': Y^2=trace(u)+2*a2^2*H(u)*z` over
+      `nu T'`. The second cover has exactly six simple ramification points,
+      so the normalizations have genera 1 and 4. The constructor also checks
+      the artificial `a2=0` charts and the even pole at infinity. Evidence:
+      `evidence/routeb_bigonal_p47.log` (two tests, including eight split
+      fibres) and `evidence/routeb_bigonal_full_suite.log`; full crate suite
+      **78 passed, 0 failed, 12 ignored** [pcc:unverified]. No new PCC claim
+      was minted because the branch is over the current unverified-debt cap.
+      The generic algebraic section/complement/discriminant identities and
+      the numerical Riemann–Hurwitz consequences are in `lean/Bigonal.lean`;
+      `lake build Bigonal` passed with only standard axioms
+      [pcc:unverified]. The geometric curve/ramification interface remains
+      open, as documented in `lean/PROOF_MAP.md`. Next: choose the
+      `K/<alpha>` pairing, construct the quadric ruling and `C'`, and verify
+      `C' ~ X`.
+      The odd-vanishing check's vacuity is now a checked Lean theorem:
+      CryptoLean.Group.OddVanishing.odd_vanishes (crypto-lean PR #54, build +
+      axiom audit clean, session log 2026-12-10 ~10:15).
+   - **Gate runner (increment 5 mechanism)**: the parallel session's Smith
+     reference map (SmithIso::image — genuine geometric (2,2,2) on divisor
+     classes, validated T1-T8 in smith_isogeny_divisor_map_20261018) is the
+     first control instance: the round-2 harness
+     (research/g3_p2_toy_gate_20261206/harness/) is now building on this
+     disk-capable session (their blocker was the session disk allowance; the
+     dependency package-name defect is fixed in dbc9beb41b). Arms: GENUINE
+     Smith Psi -> PASS (T1-T6 + cost); FAKE-F (abstract D|->D+K) -> REJECT at
+     T1 (no Pic(X) class); FAKE-F'' (group-iso table) -> REJECT on cost
+     (Theta(#J) preprocessing vs poly(log p)). The affine-instance Psi (4b)
+     is the second control instance once built.
+   - Route B (correspondence; trigonal/Smith positive control) remains the
+     sanctioned fallback if Route A's theta step proves too heavy (PROTOCOL
+     §6). The open part of O5. Available data: the study's model-builder chain that produced X
    (`research/g3_affine_isogeny_20261123/fpquartic.py`: theta squares from the
    PRODS/PAIRS tables, individual thetas via RELS, Frobenius label action g,
    g-stable Aronhold set, Aronhold matrix, Riemann quartic, frame H, Hilbert-90
