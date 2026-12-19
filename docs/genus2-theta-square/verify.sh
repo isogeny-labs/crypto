@@ -1,5 +1,11 @@
 #!/bin/bash
-set -eu
-root=${1:?Set MATHLIB_PARENT to your Lake packages directory}
-export LEAN_PATH=$(printf '%s:' "$root"/*/.lake/build/lib/lean)
+set -euo pipefail
+root=${1:?Pass the Lake packages directory}
+cd "$(dirname "$0")"
+build=$(mktemp -d)
+trap 'rm -f "$build"/{Vertical,Pairs,Representatives,Sections,Tangents}.olean; rmdir "$build"' EXIT
+export LEAN_PATH="$build:$(printf '%s:' "$root"/*/.lake/build/lib/lean)"
+for module in Vertical Pairs Representatives Sections Tangents; do
+  lean +leanprover/lean4:v4.35.0 -o "$build/$module.olean" "$module.lean"
+done
 lean +leanprover/lean4:v4.35.0 ThetaSquare.lean
