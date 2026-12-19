@@ -51,7 +51,10 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          SectionMorphism IdealInclusion EquationBasis IncidenceCut FunctionResidue
          BasicUnit CurveResidue ReadPolynomial AbelEvaluation RestrictGenerator
          PairRestriction OrdinaryExtension RestrictionLaw SurfaceZeros ThetaStabilizer
-         FamilyPull PresheafTensor SheafTensor ThetaFamily CurveFamily)
+         FamilyPull PresheafTensor SheafTensor ThetaFamily CurveFamily ThetaSquare
+         LineFunctional PairSections RestrictionOrder CompleteCut ThetaSpan FamilyTopology
+         AlgebraicFamily LocalPrincipal PrimeCut PrimeCurve PrimeDivisor SurfaceComponents
+         ReducedSupport GeometricData)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
@@ -64,4 +67,3 @@ export LEAN_PATH="$build:${dependencies%:}"
 for module in "${modules[@]}"; do
   lean +leanprover/lean4:v4.35.0 -o "$build/$module.olean" "$module.lean"
 done
-lean +leanprover/lean4:v4.35.0 ThetaSquare.lean

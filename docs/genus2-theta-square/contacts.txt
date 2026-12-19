@@ -1,0 +1,5 @@
+A tested 2548 moving cuts, 348 simple, 8 double, 26 at W, 130 finite branch contacts, 196 zero determinants
+rejected 356 missing diagonal corrections, 400 wrong signs, 112 lost derivative rows
+4B tested 2548 moving cuts, 348 simple, 8 double, 26 at W, 130 finite branch contacts, 196 zero determinants
+rejected 356 missing diagonal corrections, 400 wrong signs, 112 lost derivative rows
+node has two normalization branches, singular ramification chart rejected
