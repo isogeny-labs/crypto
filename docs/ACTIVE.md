@@ -67,6 +67,7 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [ ] Publish the conditional genus-two theta square proof and controls (Codex, started 2026-12-18, branch geometry/theta-square-20261218, PR #8604, geometric realization open)
+- [x] Determine elementary divisors and local corrections for the unshifted rank bound over Q (Codex, started 2026-12-18, branch docs/rank-components) PR #8622
 - [x] Compare rational rank with class group growth up the division tower (Codex, started 2026-12-18, branch docs/rank-division-tower) PR #8621
 - [x] Control the rational rank image in unramified Kummer extensions (Codex, started 2026-12-18, branch docs/rank-unramified) PR #8619
 - [x] Determine how many good primes detect rational halves on elliptic curves over Q (Codex, started 2026-12-18, branch docs/rank-halving-primes) PR #8618
