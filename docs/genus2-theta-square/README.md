@@ -543,6 +543,27 @@ Abel curve.
   uses this to prove `Sections.pull_tensor` for any morphism and any
   choices of tensor objects for the two lines and their pullbacks.
 
+The following results compute local equations for the restriction.
+
+- [IdealInclusion](IdealInclusion.lean) gives a monomorphism of the
+  negative theta line into the structure sheaf. Its image is the
+  kernel of restriction to the translated curve on every open.
+  [EquationBasis](EquationBasis.lean) produces a local basis from an
+  equation of this image. [SectionMorphism](SectionMorphism.lean)
+  computes its image under the pullback adjunction.
+- [IncidenceCut](IncidenceCut.lean) proves `incidence_equation` and
+  `incidence_value`. At P with y(P) nonzero and x(P) different from
+  x(Q), shift the chart by −[Q−W]. The equation for the translate
+  indexed by −[P+Q−2W] restricts along R ↦ [R−W] to
+  (x(R)−x(P))(x(Q)−x(P)) for finite R different from Q.
+- [PointPatch](PointPatch.lean) and [PointParameter](PointParameter.lean)
+  prove `parameter_pair`. At P, x−x(P) generates the ideal of P+Q
+  if P is ordinary and P and Q are distinct. The proof uses both
+  the ideal and its inverse. [ImageComparison](ImageComparison.lean)
+  gives a criterion for gluing these local tests on the curve.
+  [FunctionResidue](FunctionResidue.lean) gives residue and unit tests
+  for a scheme constructed in a common function field.
+
 ## Conditional surface argument
 
 The separate conditional proof uses the Abel image as the support of the reduced
@@ -595,6 +616,8 @@ g++ -std=c++17 -Wall -Wextra -Werror smooth.cpp -lgmpxx -lgmp -o /tmp/theta-smoo
 /tmp/theta-smooth | diff -u smooth.txt -
 g++ -std=c++17 -Wall -Wextra -Werror atlas.cpp -lgmpxx -lgmp -o /tmp/theta-atlas
 /tmp/theta-atlas | diff -u atlas.txt -
+g++ -std=c++17 -Wall -Wextra -Werror inverse.cpp -lgmpxx -lgmp -o /tmp/theta-inverse
+/tmp/theta-inverse | diff -u inverse.txt -
 ```
 
 [check.cpp](check.cpp) uses monic quintics with roots (−2,−1,0,1,2)
@@ -678,3 +701,18 @@ division of the whole polynomial. Negating D fails in all 1,360 nonzero
 cases. Omitting the leading coefficient fails on 1,200 translated
 nonmonic charts. On the singular control a move at the repeated root is
 defined in one direction, but the resulting chart cannot move back.
+
+[inverse.cpp](inverse.cpp) uses two further smooth quintics A+1 and
+4B+9, where A and B are the monic products with the roots above.
+It checks squarefreeness by exact polynomial division. At infinity,
+write X=t⁻² and Y=B(t)t⁻⁵ with B(t)²=t¹⁰f(t⁻²). Interpolate a
+parabola through this point and two fixed ordinary points. Divide
+out the three known factors and reduce the parabola modulo the
+remaining quadratic. The recovered 1/X and Y/X³ agree modulo t²⁰.
+On each curve, the test checks 160 pole inverses, rejects 480
+corruptions and checks 1,280 contacts of orders 1 to 4 with the
+theta equations. The wrong sign, wrong root and a doubled order all
+fail. On Y²=X²(X³−X+1), the two branches through the node have
+opposite residues of Y/X. The abscissa alone cannot generate the
+point ideal there. [Recorded output](inverse.txt) is reproducible
+with the ordinary and undefined behavior sanitizer builds.

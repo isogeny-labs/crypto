@@ -1,0 +1,3 @@
+A+1 pole-inverses=160 corruptions-rejected=480 contacts=1280 wrong-sign=1280 doubled-order=1280 wrong-root=1280
+4B+9 pole-inverses=160 corruptions-rejected=480 contacts=1280 wrong-sign=1280 doubled-order=1280 wrong-root=1280
+node repeated-degree=1 branches=2 incompatible-residues=1

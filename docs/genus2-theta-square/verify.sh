@@ -47,7 +47,8 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          CurveGenerators AbelWindows AbelFinite InversePole PoleRegular AbelClosed OpenExt
          ShiftedAbel ThetaIdeal SectionBasis BasisMaps OpenExtension DirectImageOpen
          TestBasis PullBasis BasisCriterion ExtendPairing TensorBasis PullTensor
-         BundleRestriction)
+         BundleRestriction ImageFrame ImageComparison PointPatch PointParameter
+         SectionMorphism IdealInclusion EquationBasis IncidenceCut FunctionResidue)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
