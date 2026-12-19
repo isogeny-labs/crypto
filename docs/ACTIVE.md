@@ -67,6 +67,9 @@ Previous pinned goal, retained for ongoing lanes: Find an algorithmic breakthrou
 
 ## Active items
 - [ ] Publish the conditional genus-two theta square proof and controls (Codex, started 2026-12-18, branch geometry/theta-square-20261218, PR #8604, geometric realization open)
+- [x] Test quartic field obstruction on the 769-twist (Codex, started 2026-12-18, branch docs/rank-quartic-obstruction) PR #8630
+- [x] Compare all inert products with prime twists (Codex, started 2026-12-18, branch docs/rank-same-pairing) PR #8628
+- [x] Check equal 2-Selmer pairings and different ranks (Codex, started 2026-12-18, branch docs/rank-same-pairing) PR #8628
 - [x] Mean to quadratic prime twist rank tail (Codex, started 2026-12-18, branch docs/rank-inert-twists) PR #8627
 - [x] Mean pairing radical for irreducible two-torsion (Codex, started 2026-12-18, branch docs/rank-inert-twists) PR #8627
 - [x] Test Cassels–Tate variation on the sign families (Codex, started 2026-12-18, branch docs/rank-inert-twists) PR #8627
