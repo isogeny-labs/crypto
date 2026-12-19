@@ -102,11 +102,32 @@ of the given sheaf into rational functions is required as input.
    theorem to the original sheaf. `Presentation.iso` commutes with
    restriction to every smaller open.
 
-The comparison uses the regular functions defined by the finite local
-rings and the valuation ring at W. Identifying this sheaf of regular
-functions with the structure sheaf of the projective scheme is open.
-The target category of the natural isomorphism is types. A comparison
-in the scheme's category of modules remains to be constructed.
+## Scheme construction
+
+[CurveScheme.lean](CurveScheme.lean) defines `ThetaSquare.Quintic.scheme`
+as a Mathlib `AlgebraicGeometry.Scheme`. Its carrier is the affine
+spectrum with W added. The structure sheaf on an open consists of the
+rational functions regular everywhere on that open, using the zero
+ring on the empty open. `scheme_structure` identifies its underlying
+presheaf of types with the zero divisor sheaf above.
+
+- [AffineFunctions](AffineFunctions.lean) proves a natural **ring**
+  equivalence on every affine open by embedding all localizations
+  into one field. [Ringed](Ringed.lean) compares ringed spaces using
+  these local rings and obtains the locality of stalks from the cover.
+  [CurveSpace](CurveSpace.lean) identifies the first chart with Spec R.
+- [Reciprocal](Reciprocal.lean) takes the second ring to be the
+  intersection of R[1/X] and the valuation ring at W. In
+  [Generators](Generators.lean) each element has the form a(U)+b(U)V,
+  with U=1/X, V=Y/X³ and V²=U⁶f(1/U).
+- [Boundary](Boundary.lean) proves that the fiber U=0 has one prime.
+  Its local ring equals the valuation ring. For a nonzero denominator
+  b, the function b²Uⁿ is a unit there when n is the degree of its norm.
+- [Centers](Centers.lean) identifies primes from local subrings.
+  [Overlap](Overlap.lean) compares both localizations on the overlap.
+  `Quintic.cover` proves the two spectra cover the curve by open
+  embeddings. The construction uses a field and the quintic model.
+  It needs no chosen branch point or surface data.
 
 ## Conditional surface argument
 
@@ -126,12 +147,11 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 ## What remains open
 
-- Construct the projective curve and its Jacobian as schemes. Prove
-  the passage from an arbitrary smooth genus-two curve to the quintic
-  model. Identify the completed point space and its sheaves with the
-  scheme and its invertible modules. Transport scheme line bundles
-  to the local coordinates used in `Coordinates.comparison`. The degree-zero comparison above covers the explicit
-  fractional-ideal model.
+- Prove projectivity and smoothness of this scheme and construct the
+  projective Jacobian. Prove passage from an arbitrary smooth genus-two
+  curve to the quintic model.
+- Upgrade the comparison for divisor lines from presheaves of types
+  to the category of modules over the scheme.
 - Realize B as Pic(J), its subgroup Pic⁰(J), reduced divisor classes,
   translation and inversion pullbacks, and the membership of translation
   differences in Pic⁰(J). Identify the given theta bundle with a
@@ -156,6 +176,8 @@ set -eo pipefail
 exp build -- bash verify.sh "$MATHLIB_PARENT" | diff -u audit.txt -
 g++ -std=c++17 -Wall -Wextra -Werror check.cpp -o /tmp/theta-check
 /tmp/theta-check | diff -u native.txt -
+g++ -std=c++17 -Wall -Wextra -Werror charts.cpp -o /tmp/theta-charts
+/tmp/theta-charts | diff -u charts.txt -
 ```
 
 [check.cpp](check.cpp) uses monic quintics with roots (−2,−1,0,1,2)
@@ -176,3 +198,11 @@ The checks distinguish a double unramified point from a conjugate pair.
 For each curve the checker also tests 30 ordered branch contacts, rejects
 15 nonzero offsets, and checks 256 restricted squares with one deliberate
 corruption each. These finite checks do not establish the surface hypotheses.
+
+
+[charts.cpp](charts.cpp) independently expands both chart equations
+from the roots. On each smooth curve it checks the change of variables
+on 3,025 products in both directions, detects 2,304 changes to the
+reciprocal equation and checks 55 denominator normalizations with both
+neighboring exponents as negative controls. The singular input is
+regular at W, so the finite derivative check is essential.
