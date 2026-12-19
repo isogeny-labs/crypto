@@ -38,7 +38,7 @@ theorem back_step {p : Aff c} {d e : Datum c} {t s k : K}
   simp only [pivot,adjustA,adjustV,w,b,map_mul,map_ofNat,map_pow,map_sub] at f ⊢
   linear_combination C k*f + 2*C c.f.leadingCoeff*d.v*i
 
-theorem back_zero (d : Datum c) : BackStep c d d 0 0 := by
+theorem step_at_origin (d : Datum c) : BackStep c d d 0 0 := by
   constructor <;> simp [adjustA,adjustV,shortSlope]
 
 variable [CharZero K] [IsAlgClosed K]
@@ -47,7 +47,7 @@ theorem back_translate {z : Points c} {d : Datum c} {t s : K}
     (h : AtBack c z t s) (u : backA c d t ≠ 0) :
     ∃ e, datumClass c e = datumClass c d + abel c z ∧ BackStep c d e t s := by
   rcases h with ⟨rfl,rfl,rfl⟩ | ⟨p,rfl,x,y⟩
-  · exact ⟨d,(add_zero _).symm,back_zero c d⟩
+  · exact ⟨d,(add_zero _).symm,step_at_origin c d⟩
   have v : d.a.eval p.val.1 ≠ 0 := right_ne_zero_of_mul
     (show t^2 * d.a.eval p.val.1 ≠ 0 by rwa [← backA_eq c d x])
   obtain ⟨e,g⟩ := step_exists c (slope_left c d p v)

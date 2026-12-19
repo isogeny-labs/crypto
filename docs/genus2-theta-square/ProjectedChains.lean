@@ -9,7 +9,7 @@ variable {K : Type} [Field K] (c : Model K)
 def projectRing : planeRing c →+* datumRing c :=
   (Subalgebra.inclusion (plane_sub c)).toRingHom
 
-def locus (P : Set (Datum c)) := Ideal.comap (projectRing c) (vanish (datumRing c) P)
+def projectedIdeal (P : Set (Datum c)) := Ideal.comap (projectRing c) (vanish (datumRing c) P)
 
 theorem scaled_element {f : datumRing c} (h : Bounded c f.val) :
     ∃ g : datumRing c, (projectRing c).IsIntegralElem g ∧
@@ -26,7 +26,7 @@ attribute [local instance] jacTopology datumTopology
 
 theorem locus_strict {P Q : Set (Datum c)} (a : P ⊆ Q) (b : ¬ Q ⊆ P) (h : IsClosed P)
     (k : IsIrreducible Q) {d : Datum c} (m : d ∈ Q) (ne : disc c d ≠ 0) :
-    locus c Q < locus c P := by
+    projectedIdeal c Q < projectedIdeal c P := by
   obtain ⟨t,ht,hp⟩ := Set.not_subset.mp b
   obtain ⟨f,hf,nf⟩ := affine_separate (datumRing c) h hp
   obtain ⟨g,e,n,w⟩ := scaled_element c (f := f) (bounded_all c f.property)
@@ -50,8 +50,8 @@ theorem locus_strict {P Q : Set (Datum c)} (a : P ⊆ Q) (b : ¬ Q ⊆ P) (h : I
 
 theorem chart_strict {P Q : IrreducibleCloseds (Pic c)} (h : P < Q)
     (b : Pic c) {d : Datum c} (hd : chart c b d ∈ P) (ne : disc c d ≠ 0) :
-    locus c ((chart c b) ⁻¹' (Q : Set (Pic c))) <
-      locus c ((chart c b) ⁻¹' (P : Set (Pic c))) := by
+    projectedIdeal c ((chart c b) ⁻¹' (Q : Set (Pic c))) <
+      projectedIdeal c ((chart c b) ⁻¹' (P : Set (Pic c))) := by
   have k := chart_open c b
   have m : (Q : Set (Pic c)) ∩ Set.range (chart c b) |>.Nonempty :=
     ⟨_,h.le hd,d,rfl⟩

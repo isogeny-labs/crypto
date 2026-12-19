@@ -214,8 +214,8 @@ open immersion is isomorphic to the structure module.
 For the same algebraically closed field of characteristic zero and
 smooth quintic model, let Θ₀ be the image of the Abel map. The following
 results are independent of the `Geometry` structure. They describe the
-classical algebraic charts on the point group Pic(R). Passage from this
-atlas to a projective scheme and a universal line bundle remains open.
+classical algebraic charts on the point group Pic(R). They give the
+affine opens of the surface scheme constructed below.
 
 - [ChartClasses](ChartClasses.lean) proves `quadraticChart`, a bijection
   between the complement of Θ₀ and pairs (a,v) with a monic of degree
@@ -325,6 +325,37 @@ the reduced divisor via the ideal of regular functions vanishing there.
    This proves the identity for all x and y including zero, branch
    points, coincident points and opposite points.
 
+## Integral surface scheme over K
+
+[SurfaceScheme](SurfaceScheme.lean) constructs `jacScheme`, a Mathlib
+scheme over the given algebraically closed field of characteristic
+zero. [BranchWindows](BranchWindows.lean) proves `finite_type_surface`.
+It is integral, has Krull dimension two, and its structure morphism
+`jacBase` is quasi-compact and locally of finite type.
+
+- [GenericPoints](GenericPoints.lean) and [GenericMaps](GenericMaps.lean)
+  adjoin a point for every irreducible closed subset of the classical
+  atlas. The open corresponding to V consists of the subsets meeting V.
+  [PrimeLoci](PrimeLoci.lean) and [PrimeCharts](PrimeCharts.lean)
+  identify this space on each affine chart with the prime spectrum.
+- [SurfaceSpace](SurfaceSpace.lean) assigns to such a subset the
+  subring of rational functions regular near some point of it.
+  `surface_chart_ring` identifies this with the localization inside
+  the common field at every prime. The structure sheaf is the sheaf
+  of regular rational functions from [Ringed](Ringed.lean).
+- [SurfaceBase](SurfaceBase.lean) constructs the morphisms from these
+  spectra to the surface and proves that they are open immersions over K.
+  [SurfaceCompact](SurfaceCompact.lean) gives a three-chart cover.
+  [SchemeDimension](SchemeDimension.lean) proves that the dimension is
+  unchanged on adjoining the generic points.
+- [BranchPair](BranchPair.lean) derives two distinct roots from the
+  degree and derivative hypotheses. Let P,Q be the classes of the
+  corresponding branch points. `four_windows` gives the cover by the
+  shifts 0,P,Q,P+Q, each killed by two.
+
+The name `jacScheme` refers to this specific model. Its projectivity
+and representation of the degree-zero Picard functor are open.
+
 ## Conditional surface argument
 
 The separate conditional proof uses the Abel image as the support of the reduced
@@ -343,7 +374,7 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 ## What remains open
 
-- Construct the projective Jacobian of the completed curve. Prove passage
+- Prove projectivity and the Jacobian property of this scheme. Prove passage
   from an arbitrary smooth genus-two curve to the quintic model.
 - Compare the Cartier group of the atlas with the line bundles on the
   projective surface. For the conditional argument, identify Pic⁰(J) and

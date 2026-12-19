@@ -28,7 +28,9 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          SurfaceField LocalRep SurfaceStalk AffinePoints DatumPoints ChartField
          Denominators CommonField CancelPole Extension RationalPull SlopeFunction
          SlopeProduct ThetaFrame SimplePole PoleCoefficient FourOrders CartierIdentity
-         SurfacePic PullClasses TranslatedTheta OrdinaryGeneration CartierSquare)
+         SurfacePic PullClasses TranslatedTheta OrdinaryGeneration CartierSquare
+         GenericPoints GenericMaps PrimeLoci PrimeCharts SurfaceSpace SurfaceScheme
+         SurfaceCompact SurfaceBase SchemeDimension BranchPair BranchWindows)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"

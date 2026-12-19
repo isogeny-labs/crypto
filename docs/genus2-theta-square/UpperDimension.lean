@@ -34,7 +34,7 @@ theorem projected_series (P : LTSeries (IrreducibleCloseds (Pic c))) :
   have k (i) : IsIrreducible (r i) :=
     (P i).isIrreducible.preimage (chart_open c b) ⟨_,hd i,d,rfl⟩
   let f : Fin (P.length+1) → PrimeSpectrum (planeRing c) := fun i =>
-    ⟨locus c (r i.rev),by have := vanish_prime (datumRing c) (k i.rev); exact Ideal.comap_isPrime _ _⟩
+    ⟨projectedIdeal c (r i.rev),by have := vanish_prime (datumRing c) (k i.rev); exact Ideal.comap_isPrime _ _⟩
   have mono : StrictMono f := by
     intro i j h
     exact chart_strict c (P.strictMono (Fin.rev_lt_rev.mpr h)) b (hd _) ne

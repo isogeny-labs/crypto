@@ -24,7 +24,7 @@ theorem back_equation (p : Back c) : p.s^2 = (reflect 6 c.f).eval p.t := by
   · rw [ht,hs,reciprocal_zero,zero_pow (by decide : 2 ≠ 0)]
   · rw [hs,reciprocal_eval c p.t _ ht,mul_pow,← pow_mul,q.property]
 
-theorem back_onto (t s : K) (h : s^2 = (reflect 6 c.f).eval t) :
+theorem back_point_exists (t s : K) (h : s^2 = (reflect 6 c.f).eval t) :
     ∃ p : Back c, p.t = t ∧ p.s = s := by
   by_cases ht : t = 0
   · subst t

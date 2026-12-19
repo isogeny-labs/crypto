@@ -21,7 +21,7 @@ theorem punctured_near_W {S : Set (Back c)} (h : S ∈ around (backRing c) (orig
     simp [r,reciprocal_zero,m] at k
   obtain ⟨t,ht⟩ := ((finite_setOfPred_isRoot n).insert 0).exists_notMem
   obtain ⟨s,k⟩ := IsAlgClosed.exists_pow_nat_eq ((reflect 6 c.f).eval t) zero_lt_two
-  obtain ⟨p,rfl,rfl⟩ := back_onto c t s k
+  obtain ⟨p,rfl,rfl⟩ := back_point_exists c t s k
   refine ⟨p,e p ?_,fun z => ht (.inl z)⟩
   intro v
   apply ht
