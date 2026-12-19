@@ -253,8 +253,40 @@ open immersion is isomorphic to the structure module.
   [RiemannRoch](RiemannRoch.lean) proves `finiteSections` and
   `globalRiemannRoch`. If M and N are line bundles whose two invariants
   sum to (0,2), then h⁰(M) − h⁰(N) = deg(M) − 1.
-  The complementary class used here is 2W. Its identification with the
-  sheaf of Kähler differentials remains open.
+
+## Relative differentials and the canonical class
+
+For the smooth quintic model over the algebraically closed field K of
+characteristic zero, [CanonicalRiemannRoch](CanonicalRiemannRoch.lean)
+proves `relative_forms` over the scalar map of the structure morphism.
+The representing module is O(2W). The proof uses Kähler differentials
+defined by the universal property on the actual scheme.
+
+- [RelativeForms](RelativeForms.lean) defines a relative derivation on
+  all opens and the unique factorization property for maps into every
+  sheaf of modules. [GlueOn](GlueOn.lean) glues the local linear maps.
+  [UniqueForms](UniqueForms.lean) gives uniqueness up to a unique
+  isomorphism preserving the derivation.
+- [PlaneForms](PlaneForms.lean) uses the identity
+  2Y dY = f′(X) dX and a Bézout relation for 2Y and f′(X).
+  [FieldDifferential](FieldDifferential.lean) extends the coefficient
+  derivation to the field of fractions using dual numbers.
+  [BackDifferential](BackDifferential.lean) proves the transition
+  on the reciprocal plane. With U=1/X and V=Y/X³, the generator
+  dU/(2V) is −X times dX/(2Y). [BackForms](BackForms.lean) checks
+  the order at W and the finite overlap.
+- [RegularForms](RegularForms.lean) constructs the global derivation.
+  [ChartSections](ChartSections.lean) and
+  [FractionGenerators](FractionGenerators.lean) compare arbitrary
+  sections via unit denominators. [UniversalForms](UniversalForms.lean)
+  proves `canonical_universal`.
+- [CanonicalClass](CanonicalClass.lean) proves `canonical_class` = (0,2),
+  `canonical_genus` = 2 for every representative, and
+  `canonical_restriction` identifying the pullback of the origin theta
+  line by the Abel embedding with the canonical sheaf.
+  `complementary_line` gives a complement N for each rank-one M,
+  unique up to isomorphism. `sheaf_riemann_roch` proves the dimension
+  difference for every such pair using M ⊗ N ≅ Ω¹ over K.
 
 ## Quadratic atlas on the point group
 
@@ -702,7 +734,6 @@ The subgroup argument in `originRestriction` then gives c = 0.
   of Pic⁰(J), with its intrinsic Zariski topology. The square and
   `geometricData` use only the specified subgroup and the topology
   induced by restriction.
-- Identify the canonical sheaf with the class of 2W.
 
 ## Reproduction
 
@@ -727,6 +758,8 @@ g++ -std=c++17 -Wall -Wextra -Werror inverse.cpp -lgmpxx -lgmp -o /tmp/theta-inv
 /tmp/theta-inverse | diff -u inverse.txt -
 g++ -std=c++17 -Wall -Wextra -Werror contacts.cpp -lgmpxx -lgmp -o /tmp/theta-contacts
 /tmp/theta-contacts | diff -u contacts.txt -
+g++ -std=c++17 -Wall -Wextra -Werror forms.cpp -lgmpxx -lgmp -o /tmp/theta-forms
+/tmp/theta-forms | diff -u forms.txt -
 ```
 
 [check.cpp](check.cpp) uses monic quintics with roots (−2,−1,0,1,2)
@@ -838,3 +871,12 @@ includes the counts for wrong signs, missing diagonal factors and lost
 derivative rows. On Y²=X²(X−1)(X−2)(X−3) the two normalized branches
 have opposite leading ordinates, and the attempted smooth branch
 parameter makes both first derivatives zero.
+
+[forms.cpp](forms.cpp) computes power series in a local parameter
+through degree 13 with exact rational coefficients after removing a
+constant square root. It differentiates a quotient directly and compares
+with the two partial derivatives. It tests A and 4B at ordinary points,
+finite ramification points and W. On overlaps it checks the sign of
+the transition. At W it checks the orders of ω, Xω and X²ω, where
+ω = dX/(2Y). The singular input Y²=X²(X−1)(X−2)(X−3) gives a simple
+pole on each normalized branch. See the [counts](forms.txt).

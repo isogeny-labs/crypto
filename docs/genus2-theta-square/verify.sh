@@ -54,7 +54,10 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          FamilyPull PresheafTensor SheafTensor ThetaFamily CurveFamily ThetaSquare
          LineFunctional PairSections RestrictionOrder CompleteCut ThetaSpan FamilyTopology
          AlgebraicFamily LocalPrincipal PrimeCut PrimeCurve PrimeDivisor SurfaceComponents
-         ReducedSupport GeometricData)
+         ReducedSupport GeometricData DerivationAlong PlaneDifferential FieldDifferential
+         CurveDifferential BackDifferential GlueOn RelativeForms FractionGenerators
+         PlaneForms FormCharts BackForms RegularForms ChartSections UniversalForms
+         UniqueForms CanonicalClass CanonicalRiemannRoch)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
