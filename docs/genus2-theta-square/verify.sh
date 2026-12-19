@@ -11,7 +11,11 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          ModuleFrame RecoverFrames ModuleSections LocalChange LineRank
          FrameCoordinates FrameComparison ModulePic Bilinear TensorGluing
          TensorUniversal VectorTensor TensorIso LineTensor LineLaw
-         Ground Filtered RiemannRoch)
+         Ground Filtered RiemannRoch
+         Plane PlaneSmooth Reflected SecondPlane Windows StructureMap CurveSmooth
+         DegreeZero ProjMap ProjCoordinates GlueTwo ProjectiveGluing WindowValues
+         RationalGluing RationalCharts QuinticCoordinates ProjectiveMap ChartClosed
+         ChartRings ImageCharts Cone ProjectiveBase ConeCover ClosedModel OverBase)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"

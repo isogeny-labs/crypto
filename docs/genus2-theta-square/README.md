@@ -131,6 +131,31 @@ presheaf of types with the zero divisor sheaf above.
   embeddings. The construction uses a field and the quintic model.
   It needs no chosen branch point or surface data.
 
+## Smooth projective model over K
+
+[OverBase.lean](OverBase.lean) proves `Quintic.smoothProjective`. For an
+algebraically closed field K of characteristic zero and a quintic with
+only simple roots, `baseMap c` is smooth and proper. There is a closed
+immersion of this same scheme into Proj K[Z₀,…,Z₄] over Spec K.
+
+1. [PlaneSmooth](PlaneSmooth.lean) lifts solutions of y² = f(x) through
+   every square-zero ideal using a Bézout identity for f and f′.
+   [Reflected](Reflected.lean) proves the reciprocal polynomial has
+   simple roots, including zero. [SecondPlane](SecondPlane.lean) gives
+   the ring isomorphism at infinity. [CurveSmooth](CurveSmooth.lean)
+   checks the base maps and glues the smoothness proofs.
+2. [ProjectiveMap](ProjectiveMap.lean) glues [1,X,X²,X³,Y] and
+   [U³,U²,U,1,V]. [DegreeZero](DegreeZero.lean) and
+   [ProjMap](ProjMap.lean) compare homogeneous fractions under common
+   scaling. The comparison is an equality of morphisms on the overlap.
+3. [ImageCharts](ImageCharts.lean) proves closed immersion over Z₀ ≠ 0
+   and Z₃ ≠ 0 by surjectivity of the two ring maps and identification
+   of the inverse images. [ConeCover](ConeCover.lean) covers the locus
+   Z₀ = Z₃ = 0 by opens where a quadric vanishing on the curve is
+   nonzero. [ClosedModel](ClosedModel.lean) concludes by locality on
+   the target. [ProjectiveBase](ProjectiveBase.lean) identifies the
+   degree-zero ring with K and supplies properness.
+
 ## Line bundles on the scheme
 
 Let K and the quintic model be as above. The category is Mathlib’s
@@ -186,9 +211,8 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 ## What remains open
 
-- Prove projectivity and smoothness of this scheme and construct the
-  projective Jacobian. Prove passage from an arbitrary smooth genus-two
-  curve to the quintic model.
+- Construct the projective Jacobian of the completed curve. Prove passage
+  from an arbitrary smooth genus-two curve to the quintic model.
 - Realize B as Pic(J), its subgroup Pic⁰(J), reduced divisor classes,
   translation and inversion pullbacks, and the membership of translation
   differences in Pic⁰(J). Identify the given theta bundle with a
@@ -217,6 +241,8 @@ g++ -std=c++17 -Wall -Wextra -Werror charts.cpp -o /tmp/theta-charts
 /tmp/theta-charts | diff -u charts.txt -
 g++ -std=c++17 -Wall -Wextra -Werror tensors.cpp -lgmpxx -lgmp -o /tmp/theta-tensors
 /tmp/theta-tensors | diff -u tensors.txt -
+g++ -std=c++17 -Wall -Wextra -Werror smooth.cpp -lgmpxx -lgmp -o /tmp/theta-smooth
+/tmp/theta-smooth | diff -u smooth.txt -
 ```
 
 [check.cpp](check.cpp) uses monic quintics with roots (−2,−1,0,1,2)
@@ -254,3 +280,12 @@ tables on all pairs of monomials. Per smooth input there are 2,352
 products, 48 changed tables and 48 changed factors detected.
 Both occurrences of the repeated root fail the lift. Truncated jets
 test the local formula only. The universal property is proved in Lean.
+
+[smooth.cpp](smooth.cpp) lifts from Q[t]/(t⁴) to Q[t]/(t⁸) at all five
+finite branches, W and one ordinary point in both charts. At an ordinary
+point y = √d w, so the test only needs rational coefficients for x and w.
+It checks the quadrics and common rescaling wherever both charts apply.
+All 800 corrected lifts per smooth curve satisfy the equation and all
+800 reversed corrections fail it. At the double root on the singular
+input, (x,y) = (1,t) modulo t² has no lift modulo t³ among 50 tested
+corrections counting the two occurrences of that root.
