@@ -3,7 +3,8 @@ import { collect, trace } from './geometry.mjs';
 import { checkGroup, findWitness, reference, signedRow, target } from './elimination.mjs';
 
 checkGroup();
-const {stats, records}=collect();
+const offset = process.argv.includes('--holdout') ? 32 : 0;
+const {stats, records}=collect(offset);
 const incidence=new Map();
 for (const record of records) {
   record.traces=record.places.map(trace);

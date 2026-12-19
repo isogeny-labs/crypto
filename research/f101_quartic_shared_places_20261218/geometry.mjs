@@ -178,14 +178,15 @@ function recoverPlace(f, numX, numW, den) {
 const rationalKey = (x,w) => JSON.stringify(['x',[mod(-x),1],trim([w])]);
 const fixedKey = JSON.stringify(['x',fixed,fixedW]);
 
-export function collect() {
+export function collect(offset = 0) {
   assert.equal(residualFactors(fixed).length, 1);
-  const anchors = [];
-  for (let x=1; x<p && anchors.length<32; x++) {
-    for (let w=0; w<p && anchors.length<32; w++) {
-      if (mod(w**4 - x**3 + 3*x - 1) === 0) anchors.push([x,w]);
+  const points = [];
+  for (let x=1; x<p && points.length<offset+32; x++) {
+    for (let w=0; w<p && points.length<offset+32; w++) {
+      if (mod(w**4 - x**3 + 3*x - 1) === 0) points.push([x,w]);
     }
   }
+  const anchors = points.slice(offset,offset+32);
   assert.equal(anchors.length,32);
   const records = [];
   const stats = {pairs: 0, nonunique: 0, singular: 0, chart: 0, repeated: 0, duplicate: 0, admitted: 0};
