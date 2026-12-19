@@ -48,7 +48,7 @@ use crypto_lib::cryptanalysis::ic_framework::plugins::{
     SymmetrisedOracle,
 };
 use crypto_lib::cryptanalysis::ic_framework::prime_tower::{
-    PrimeDicksonBase, PrimeIsogenyBase, PrimeKummerBase,
+    PrimeDicksonBase, PrimeIsogenyBase, PrimeKummerBase, PrimeMixedIsogenyBase,
 };
 use crypto_lib::cryptanalysis::ic_framework::rootfind_floor::RootfindFloorOracle;
 use crypto_lib::cryptanalysis::ic_framework::rootfind_kmitm::RootfindKMitmOracle;
@@ -356,6 +356,14 @@ fn listing() -> Value {
                         {"name": "seed", "means": "public seed of the auxiliary-curve search (or of R' on a supersingular E'); default 0"},
                         {"name": "aux", "means": "ordinary (searched, charged to the factor-base phase), supersingular, ss-j1728, ss-j1728-twist, ss-j0 or ss-j0-twist (#E' = p + 1, no search)"}],
                      "needs": "oracle pkm-semaev for the algebraic track"},
+                    {"name": "prime-mixed-isogeny", "regimes": ["prime"],
+                     "parameters": [
+                        {"name": "degrees", "means": "mixed-degree Vélu chain degrees, e.g. degrees=7;11;13 (or 7,11,13); S = product = |V|"},
+                        {"name": "seed", "means": "seed of the auxiliary-curve search and the chain draw; default 0"},
+                        {"name": "max_curves", "means": "auxiliary-curve search cap; default 400000"},
+                        {"name": "require_x", "means": "retry the coset until this abscissa lies in V"},
+                        {"name": "known_k", "means": "record the multiples [k]G, k ≤ known_k, whose abscissa is in V as known columns"}],
+                     "needs": "oracle pkm-mixed with the same degrees and seed; aux search and chain build are recorded but uncharged to ops in this cut"},
                     {"name": "known-log", "regimes": ["prime"],
                      "parameters": [
                         {"name": "size", "means": "columns B (need 2*B < r): multiples [i]G or seeded scalars, one column each, every logarithm known so linear algebra is skipped"},
@@ -454,6 +462,16 @@ fn listing() -> Value {
                         {"name": "max_nnz", "means": "F4 matrix size bound"},
                         {"name": "bits", "means": "on a base other than prime-kummer/prime-isogeny: membership in [lo, lo + 2^bits) written in bits"}],
                      "needs": "prime-kummer or prime-isogeny (it solves on the base's own tower), or bits=T; F4 multiply-adds are native work priced across the AGENTS.md 5a band"},
+                    {"name": "pkm-mixed", "summands": "2 or 3", "regimes": ["prime"],
+                     "parameters": [
+                        {"name": "m", "means": "summands, 2 or 3 (default 2)"},
+                        {"name": "degrees", "means": "mixed-degree Vélu chain degrees; must equal the prime-mixed-isogeny base's (copied from the base when omitted)"},
+                        {"name": "seed", "means": "auxiliary-curve search seed (copied from the base when omitted; default 0)"},
+                        {"name": "max_curves", "means": "auxiliary-curve search cap (copied from the base when omitted; default 400000)"},
+                        {"name": "dmax", "means": "F4 degree bound; default 24"},
+                        {"name": "budget", "means": "per-target F4 budget in seconds; default 60"},
+                        {"name": "dense", "means": "1 uses dense single-polynomial membership (APS) instead of the chain"}],
+                     "needs": "the prime-mixed-isogeny factor base with the same degrees and seed; generic F4 on the mixed-degree chain, field ops reported as native work"},
                     {"name": "hashed-tensor", "summands": "2..8", "regimes": ["prime"],
                      "parameters": [
                         {"name": "slots", "means": "independent affine-hashed slot bases, 2..=8; must match hashed-affine"},
@@ -800,6 +818,7 @@ fn run_prime(
     let kummer = PrimeKummerBase { instance: inst };
     let dickson = PrimeDicksonBase { instance: inst };
     let isogeny = PrimeIsogenyBase { instance: inst };
+    let mixed_isogeny = PrimeMixedIsogenyBase::new(inst);
     let base: &dyn FactorBaseBuilder<_> = match fb_name {
         "archive" => &archive,
         "prime-abscissa" => &abscissa,
@@ -811,9 +830,10 @@ fn run_prime(
         "prime-kummer" => &kummer,
         "prime-dickson" => &dickson,
         "prime-isogeny" => &isogeny,
+        "prime-mixed-isogeny" => &mixed_isogeny,
         other => {
             return Err(format!(
-                "factor base `{other}` is not available on a prime-field curve; try prime-abscissa, prime-interval, glv-orbit, known-log, cm-multiplier, hashed-affine, prime-kummer, prime-dickson or prime-isogeny"
+                "factor base `{other}` is not available on a prime-field curve; try prime-abscissa, prime-interval, glv-orbit, known-log, cm-multiplier, hashed-affine, prime-kummer, prime-dickson, prime-isogeny or prime-mixed-isogeny"
             ))
         }
     };
@@ -836,6 +856,18 @@ fn run_prime(
         let mut spec = spec.clone();
         spec.seed = spec.seed.wrapping_add(rep as u64 * 0x9E37);
         let m = spec.oracle_params.u64_or("m", 2)? as u32;
+        // The pkm-mixed oracle rebuilds the same mixed-degree chain the base
+        // builds, so spare the user typing degrees / seed / max_curves twice.
+        if or_name == "pkm-mixed" {
+            for key in ["degrees", "seed", "max_curves"] {
+                if spec.oracle_params.get(key).is_none() {
+                    if let Some(v) = spec.factor_base_params.get(key) {
+                        let v = v.to_string();
+                        spec.oracle_params.set(key, v);
+                    }
+                }
+            }
+        }
         let mut subtract = SubtractOracle;
         let mut mitm = MitmOracle::new(m);
         let mut batch = PrimeBatchMitmOracle::new();
@@ -895,7 +927,7 @@ fn run_prime(
                      mitm-prime-batch, mitm-prime-blocked, rootfind-subtract, rootfind-floor, \
                      rootfind-floor-batch-v1, rootfind-floor-batch-v2, rootfind-kmitm, \
                      rootfind-kmitm-batch-v1, rootfind-subtract-gpu, rootfind-gpu-batch-v1, \
-                     hashed-tensor, genroot, indexed-s3 or pkm-semaev"
+                     hashed-tensor, genroot, indexed-s3, pkm-semaev or pkm-mixed"
                 ))
             }
         };
