@@ -1,0 +1,5 @@
+'ThetaSquare.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaSquare.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaSquare.stabilizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaSquare.twoTorsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThetaSquare.failsOnBase' depends on axioms: [propext, Classical.choice, Quot.sound]

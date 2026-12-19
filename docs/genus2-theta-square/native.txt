@@ -1,0 +1,3 @@
+disc 82944, 256 restricted squares and corruptions checked, 15 nontrivial translates
+disc 1316818944, 256 restricted squares and corruptions checked, 15 nontrivial translates
+repeated root rejected
