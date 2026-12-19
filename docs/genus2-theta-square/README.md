@@ -513,6 +513,36 @@ proves `ThetaSquare.Quintic.abel_closed` for this same morphism.
   [PoleRegular](PoleRegular.lean) verifies the cleared expressions on
   the image. The new denominator is 4y(P)² at the origin.
 
+[ShiftedAbel](ShiftedAbel.lean) proves that the immersion followed by
+translation through −a is closed for every a. [ThetaIdeal](ThetaIdeal.lean)
+proves `theta_ideal` for the kernel ideal sheaf of this morphism. On each
+affine open it consists of exactly the regular functions that belong
+to the sheaf of the negative Cartier divisor. The equality of sections
+`ideal_sections` holds on arbitrary opens. The proof uses
+[OpenExt](OpenExt.lean) on the reduced curve and local divisibility by
+the theta equations on the surface.
+
+## Restriction to the curve
+
+[BundleRestriction](BundleRestriction.lean) constructs
+`ThetaSquare.Quintic.restriction` for any scheme map from the curve to
+the surface. It maps PicJ to Pic × ℤ and is additive. Its value on every
+rank-one module is the class of the scheme pullback by
+`restriction_module`. The specialization to the Abel map is `abelPull`.
+Its integer component `degreeOn` is the intersection degree with the
+Abel curve.
+
+- [OpenExtension](OpenExtension.lean) and [DirectImageOpen](DirectImageOpen.lean)
+  extend maps with target the direct image from an open subscheme.
+  [TestBasis](TestBasis.lean) characterizes bases by maps to these modules.
+- [PullBasis](PullBasis.lean) proves that the adjunction unit sends
+  bases to bases. [BasisCriterion](BasisCriterion.lean) compares a
+  proposed pullback with Mathlib's by checking the images of generators.
+- [TensorBasis](TensorBasis.lean) proves that tensoring two bases
+  gives a basis for every representing object. [PullTensor](PullTensor.lean)
+  uses this to prove `Sections.pull_tensor` for any morphism and any
+  choices of tensor objects for the two lines and their pullbacks.
+
 ## Conditional surface argument
 
 The separate conditional proof uses the Abel image as the support of the reduced
@@ -533,11 +563,10 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 - Prove the Jacobian property of this scheme. Prove passage
   from an arbitrary smooth genus-two curve to the quintic model.
-- Identify the image ideal of the closed immersion with the inverse
-  theta line. For the conditional argument, identify Pic⁰(J) and
+- For the conditional argument, identify Pic⁰(J) and
   the family of translated bundles. The direct calculation of the square
   above bypasses this argument.
-- Construct additive restriction and degree and prove degree constancy.
+- Prove degree constancy under translation.
   For `Geometry.zeros`, prove the divisor and support of the restricted
   section and show that a multiple zero produces the specified principal
   part. In particular, show that the surface pullbacks give the constructed
