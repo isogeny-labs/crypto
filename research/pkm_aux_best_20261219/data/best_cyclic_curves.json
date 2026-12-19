@@ -1,0 +1,262 @@
+{
+ "769": {
+  "best_by_cyclic_smooth_part": {
+   "D": -27,
+   "a": 527,
+   "b": 124,
+   "order": 819,
+   "smooth_part_order": 819,
+   "exponent_sampled": 819,
+   "cyclic_smooth_part": 819
+  },
+  "degrees": "factorization of cyclic_smooth_part",
+  "degrees_chosen": [],
+  "point_of_exact_order_S": {
+   "qx": 606,
+   "qy": 103,
+   "sample_order": 819
+  },
+  "top5": [
+   {
+    "D": -27,
+    "a": 527,
+    "b": 124,
+    "order": 819,
+    "smooth_part_order": 819,
+    "exponent_sampled": 819,
+    "cyclic_smooth_part": 819
+   },
+   {
+    "D": -3,
+    "a": 0,
+    "b": 129,
+    "order": 819,
+    "smooth_part_order": 819,
+    "exponent_sampled": 273,
+    "cyclic_smooth_part": 273
+   },
+   {
+    "D": -8,
+    "a": 3,
+    "b": 592,
+    "order": 792,
+    "smooth_part_order": 792,
+    "exponent_sampled": 132,
+    "cyclic_smooth_part": 132
+   },
+   {
+    "D": -16,
+    "a": 241,
+    "b": 419,
+    "order": 720,
+    "smooth_part_order": 720,
+    "exponent_sampled": 120,
+    "cyclic_smooth_part": 120
+   },
+   {
+    "D": -4,
+    "a": 429,
+    "b": 0,
+    "order": 720,
+    "smooth_part_order": 720,
+    "exponent_sampled": 60,
+    "cyclic_smooth_part": 60
+   }
+  ]
+ },
+ "12289": {
+  "best_by_cyclic_smooth_part": {
+   "D": -4,
+   "a": 10055,
+   "b": 0,
+   "order": 12506,
+   "smooth_part_order": 338,
+   "exponent_sampled": 12506,
+   "cyclic_smooth_part": 338
+  },
+  "degrees": "factorization of cyclic_smooth_part",
+  "degrees_chosen": [],
+  "point_of_exact_order_S": {
+   "qx": 6862,
+   "qy": 2210,
+   "sample_order": 12506
+  },
+  "top5": [
+   {
+    "D": -4,
+    "a": 10055,
+    "b": 0,
+    "order": 12506,
+    "smooth_part_order": 338,
+    "exponent_sampled": 12506,
+    "cyclic_smooth_part": 338
+   },
+   {
+    "D": -12,
+    "a": 10202,
+    "b": 7821,
+    "order": 12288,
+    "smooth_part_order": 12288,
+    "exponent_sampled": 192,
+    "cyclic_smooth_part": 192
+   },
+   {
+    "D": -3,
+    "a": 0,
+    "b": 4737,
+    "order": 12288,
+    "smooth_part_order": 12288,
+    "exponent_sampled": 192,
+    "cyclic_smooth_part": 192
+   },
+   {
+    "D": -16,
+    "a": 9631,
+    "b": 2502,
+    "order": 12240,
+    "smooth_part_order": 720,
+    "exponent_sampled": 2040,
+    "cyclic_smooth_part": 120
+   },
+   {
+    "D": -8,
+    "a": 1689,
+    "b": 8689,
+    "order": 12312,
+    "smooth_part_order": 648,
+    "exponent_sampled": 2052,
+    "cyclic_smooth_part": 108
+   }
+  ]
+ },
+ "786433": {
+  "best_by_cyclic_smooth_part": {
+   "D": -12,
+   "a": 283222,
+   "b": 551487,
+   "order": 786432,
+   "smooth_part_order": 786432,
+   "exponent_sampled": 1536,
+   "cyclic_smooth_part": 1536
+  },
+  "degrees": "factorization of cyclic_smooth_part",
+  "degrees_chosen": [],
+  "point_of_exact_order_S": {
+   "qx": 249523,
+   "qy": 615084,
+   "sample_order": 1536
+  },
+  "top5": [
+   {
+    "D": -12,
+    "a": 283222,
+    "b": 551487,
+    "order": 786432,
+    "smooth_part_order": 786432,
+    "exponent_sampled": 1536,
+    "cyclic_smooth_part": 1536
+   },
+   {
+    "D": -3,
+    "a": 0,
+    "b": 709212,
+    "order": 786432,
+    "smooth_part_order": 786432,
+    "exponent_sampled": 1536,
+    "cyclic_smooth_part": 1536
+   },
+   {
+    "D": -27,
+    "a": 321598,
+    "b": 151310,
+    "order": 787969,
+    "smooth_part_order": 637,
+    "exponent_sampled": 787969,
+    "cyclic_smooth_part": 637
+   },
+   {
+    "D": -3,
+    "a": 0,
+    "b": 505592,
+    "order": 787969,
+    "smooth_part_order": 637,
+    "exponent_sampled": 787969,
+    "cyclic_smooth_part": 637
+   },
+   {
+    "D": -4,
+    "a": 3762,
+    "b": 0,
+    "order": 786890,
+    "smooth_part_order": 130,
+    "exponent_sampled": 786890,
+    "cyclic_smooth_part": 130
+   }
+  ]
+ },
+ "3221225473": {
+  "best_by_cyclic_smooth_part": {
+   "D": -12,
+   "a": 2451867905,
+   "b": 3130973508,
+   "order": 3221225472,
+   "smooth_part_order": 3221225472,
+   "exponent_sampled": 98304,
+   "cyclic_smooth_part": 98304
+  },
+  "degrees": "factorization of cyclic_smooth_part",
+  "degrees_chosen": [],
+  "point_of_exact_order_S": {
+   "qx": 2601030205,
+   "qy": 62222001,
+   "sample_order": 98304
+  },
+  "top5": [
+   {
+    "D": -12,
+    "a": 2451867905,
+    "b": 3130973508,
+    "order": 3221225472,
+    "smooth_part_order": 3221225472,
+    "exponent_sampled": 98304,
+    "cyclic_smooth_part": 98304
+   },
+   {
+    "D": -3,
+    "a": 0,
+    "b": 1364496334,
+    "order": 3221225472,
+    "smooth_part_order": 3221225472,
+    "exponent_sampled": 98304,
+    "cyclic_smooth_part": 98304
+   },
+   {
+    "D": -11,
+    "a": 2643414116,
+    "b": 123365683,
+    "order": 3221130240,
+    "smooth_part_order": 3732480,
+    "exponent_sampled": 33553440,
+    "cyclic_smooth_part": 38880
+   },
+   {
+    "D": -8,
+    "a": 287084952,
+    "b": 726576164,
+    "order": 3221231904,
+    "smooth_part_order": 3168,
+    "exponent_sampled": 268435992,
+    "cyclic_smooth_part": 264
+   },
+   {
+    "D": -4,
+    "a": 2016070547,
+    "b": 0,
+    "order": 3221280530,
+    "smooth_part_order": 130,
+    "exponent_sampled": 3221280530,
+    "cyclic_smooth_part": 130
+   }
+  ]
+ }
+}

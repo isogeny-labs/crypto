@@ -1,0 +1,17 @@
+{
+ "p": 14680063,
+ "curve": "y^2 = x^3 + x",
+ "p_mod_4": 3,
+ "p_plus_1": 14680064,
+ "v2_p_plus_1": 21,
+ "t": 7,
+ "points_tried": 2,
+ "found": {
+  "x": 3,
+  "b": 21,
+  "order_exactly_2T": true,
+  "qx": 2701373,
+  "qy": 13696193
+ },
+ "note": "supersingular j=1728: #E = p+1, cyclic, first qualifying point within 2 draws"
+}
