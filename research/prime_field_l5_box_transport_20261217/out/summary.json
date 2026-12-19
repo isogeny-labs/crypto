@@ -1,0 +1,13 @@
+{
+  "study_id": "crypto-prime-field-l5-box-transport-20261217",
+  "decision": "closure",
+  "p1_holds_all_cells": true,
+  "falsifier_fired_any_cell": false,
+  "min_cover_ratio": 0.500000,
+  "control_min_cover_ratio": 0.666667,
+  "cells_done": 16,
+  "cells_censored": 0,
+  "replay_cell": "p100003-r0",
+  "replay_identical": true,
+  "replay_sha256": "eadf3ca26cd2f13c6e2896a5d1297ff1804a4e87e80a8b3b5b0c59eae657836a"
+}

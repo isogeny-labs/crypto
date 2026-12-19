@@ -1,0 +1,10 @@
+[package]
+name = "l5_box_transport"
+version = "0.1.0"
+edition = "2021"
+description = "Experiment L5: Box transport by translation on ordinary prime-order curves over F_p"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

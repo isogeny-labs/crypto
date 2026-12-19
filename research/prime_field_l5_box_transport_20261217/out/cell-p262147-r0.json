@@ -1,0 +1,34 @@
+{
+  "status": "ok",
+  "cell_id": "p262147-r0",
+  "p": 262147,
+  "rep": 0,
+  "curve": {"a": 3, "b": 16, "order": 262027, "j_invariant": 185546, "generator": [0, 4]},
+  "box": {"x_bound": 65, "w_sqrt": 512, "v_size": 66, "v_x_count": 33},
+  "seeds": {"translations_init_u64": "6dbfdfc18df4a54f", "control_init_u64": "0d199307a282d73a"},
+  "positive_control_identity": {"cover_cyclic": 1, "c_ratio": 0.015152},
+  "translation_arm": {
+    "n_trials": 200,
+    "min_c": 0.924242, "median_c": 0.984848, "max_c": 1.000000, "mean_c": 0.983409,
+    "min_cover": 61, "median_cover": 65.00, "max_cover": 66,
+    "diagnostics": {"min_c_linear": 0.924242, "min_c_2w": 0.909091, "min_c_sqrt": 0.757576, "min_c_w1": 0.984848},
+    "cost": {"group_ops": 18029, "group_adds": 14804, "group_doubles": 3225, "field_muls": 36058, "field_sqrs": 21254, "field_invs": 18029}
+  },
+  "control_random_points_arm": {
+    "n_trials": 200,
+    "min_c": 0.939394, "median_c": 0.984848, "max_c": 1.000000, "mean_c": 0.984015,
+    "min_cover": 62, "median_cover": 65.00, "max_cover": 66,
+    "diagnostics": {"min_c_linear": 0.939394, "min_c_2w": 0.909091, "min_c_sqrt": 0.787879, "min_c_w1": 0.984848},
+    "cost": {"group_ops": 316442, "group_adds": 105467, "group_doubles": 210975, "field_muls": 632884, "field_sqrs": 527417, "field_invs": 316442}
+  },
+  "decision_inputs": {
+    "min_cover_ratio": 0.924242,
+    "median_cover_ratio": 0.984848,
+    "max_cover_ratio": 1.000000,
+    "control_min_cover_ratio": 0.939394,
+    "control_median_cover_ratio": 0.984848,
+    "p1_min_ge_half": true,
+    "falsifier_min_le_tenth": false,
+    "cell_decision": "closure"
+  }
+}

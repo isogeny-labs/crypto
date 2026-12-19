@@ -1,0 +1,6 @@
+name = "BoxTransport"
+version = "0.1.0"
+defaultTargets = ["BoxTransport"]
+
+[[lean_lib]]
+name = "BoxTransport"

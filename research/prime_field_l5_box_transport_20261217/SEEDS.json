@@ -1,0 +1,50 @@
+{
+  "experiment-seeds/v1": {
+    "study_id": "crypto-prime-field-l5-box-transport-20261217",
+    "created": "2026-12-18T03:00:00Z",
+    "protocol": "research/prime_field_l5_box_transport_20261217/PROTOCOL.md",
+    "protocol_sha256": "a3432649ea460f19a082a693b03cbc2d222d2092524024ce0a8e9d656ecfb4ff",
+    "prng": {
+      "name": "splitmix64",
+      "version": "1",
+      "width_bits": 64,
+      "note": "state = state.wrapping_add(0x9E3779B97F4A7C15); z = state; z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9); z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB); out = z ^ (z >> 31)"
+    },
+    "kdf": "SHA-256",
+    "root_preimage_utf8": "isogeny-labs/crypto/prime-field-l5-box-transport/2026-12-17/v1",
+    "root": "27b7b8605b0b27637f90cfb6480ceab670979e8ca9590503ad7b5ff6c3b192de",
+    "stream_rule": "stream_key(name) = SHA256(utf8(name) || utf8(lowercase_hex(root))); initial splitmix64 state for cell (p, rep) = u64_be(stream_key[0..8]) ^ (p.wrapping_mul(0x9E3779B97F4A7C15)) ^ (rep.wrapping_mul(0xD1B54A32D192ED03))",
+    "streams": {
+      "curve": "deterministic: E: y^2 = x^3 + 3x + b over F_p, smallest b >= 1 with discriminant != 0, j != 0, 1728, n = #E(F_p) prime, n != p (non-anomalous), n != p + 1 (ordinary)",
+      "generator": "deterministic: smallest x >= 0 such that x^3 + 3x + b is a nonzero quadratic residue mod p, y = min(sqrt_mod(rhs, p), p - sqrt_mod(rhs, p)); since n is prime, G generates E(F_p)",
+      "factor_base_V": "deterministic: V = { P = (x, y) in E(F_p) \\ {O} : 0 <= x < ceil(p^{1/3}) }, including both signs +-y",
+      "translations_S": "ac33b597e3c7d170f549ca00e0d91ab41e55888fcb6971ad7de0536ff616777f",
+      "control_random_points": "cc95f951ccb1a3050f37f636262ce381ded151e46b80b7918b3b3878d6160507"
+    },
+    "stream_use": {
+      "translations_S": "200 distinct random non-identity points S_i = [k_i]G per (p, rep) cell; k_i drawn by rejection from next_u64() % (n - 1) + 1 (no duplicates within cell)",
+      "control_random_points": "200 independent random subsets R_i of |V| distinct non-identity points of E(F_p) per (p, rep) cell; each point drawn by sampling scalar k in [1, n - 1] via rejection from next_u64() % (n - 1) + 1 without replacement within R_i"
+    },
+    "sharing": "Both arms (translations_S, control_random_points) and the positive control (S = O) share the identical curve E(F_p), generator G, and factor base V. Streams translations_S and control_random_points are independent via domain-separated SHA-256 keys.",
+    "instances": {
+      "primary_protocol": {
+        "primes": [100003, 131071, 199999],
+        "replicates": [0, 1, 2],
+        "translations_per_cell": 200,
+        "controls_per_cell": 200,
+        "fixture": "public-synthetic"
+      },
+      "merged_study_toy_primes": {
+        "primes": [1279, 2017, 3329, 8191, 12289, 65537, 262147],
+        "replicates": [0],
+        "translations_per_cell": 200,
+        "controls_per_cell": 200,
+        "fixture": "public-synthetic"
+      }
+    },
+    "replay_sample": {
+      "cell_id": "p100003-r0",
+      "note": "Deterministic replay check re-executes cell p100003-r0 from scratch and verifies byte-identical JSON output."
+    }
+  }
+}
