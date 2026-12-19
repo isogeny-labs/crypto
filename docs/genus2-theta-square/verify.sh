@@ -15,7 +15,13 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          Plane PlaneSmooth Reflected SecondPlane Windows StructureMap CurveSmooth
          DegreeZero ProjMap ProjCoordinates GlueTwo ProjectiveGluing WindowValues
          RationalGluing RationalCharts QuinticCoordinates ProjectiveMap ChartClosed
-         ChartRings ImageCharts Cone ProjectiveBase ConeCover ClosedModel OverBase)
+         ChartRings ImageCharts Cone ProjectiveBase ConeCover ClosedModel OverBase
+         OffTheta Mumford ChartPoints ChartClasses Residual Slope Step GraphClass
+         TranslatePoint InverseMove Crossing AffineDatum LocalQuotient LocalMap
+         LocalPolynomial DatumRegular StepRegular Avoidance ChartFamily Transitions
+         DoubleCover RootRing ChartDescent Ordered Joint Atlas JacobianPoints
+         FiniteDensity GroupTopology Projection ScaledCoordinates ProjectionIntegral
+         Vanishing ProjectedChains UpperDimension SurfaceDimension)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"
