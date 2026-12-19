@@ -1,0 +1,16 @@
+{"Q": [425314, 246344], "S": 162, "aux": {"a": 633173, "b": 538901, "order": 786834}, "curves_tried": 2, "degrees": [2, 3, 3, 3, 3], "orders_failed": 0, "p": 786433, "seed": 1}
+{"Q": [12265, 67166], "S": 1375, "aux": {"a": 464821, "b": 273805, "order": 785125}, "curves_tried": 3, "degrees": [5, 5, 5, 11], "orders_failed": 0, "p": 786433, "seed": 2}
+{"Q": [413719, 462263], "S": 162, "aux": {"a": 19713, "b": 577470, "order": 786510}, "curves_tried": 16, "degrees": [2, 3, 3, 3, 3], "orders_failed": 0, "p": 786433, "seed": 3}
+{"Q": [348759, 722596], "S": 468, "aux": {"a": 676097, "b": 79568, "order": 785772}, "curves_tried": 2, "degrees": [2, 2, 3, 3, 13], "orders_failed": 0, "p": 786433, "seed": 4}
+{"Q": [249155, 249408], "S": 175, "aux": {"a": 597280, "b": 104246, "order": 785575}, "curves_tried": 6, "degrees": [5, 5, 7], "orders_failed": 0, "p": 786433, "seed": 5}
+{"Q": [775430, 282907], "S": 550, "aux": {"a": 438704, "b": 215770, "order": 784850}, "curves_tried": 11, "degrees": [2, 5, 5, 11], "orders_failed": 0, "p": 786433, "seed": 6}
+{"Q": [724420, 357588], "S": 176, "aux": {"a": 441132, "b": 321385, "order": 786544}, "curves_tried": 8, "degrees": [2, 2, 2, 2, 11], "orders_failed": 0, "p": 786433, "seed": 7}
+{"Q": [67758, 697364], "S": 780, "aux": {"a": 380002, "b": 775296, "order": 785460}, "curves_tried": 5, "degrees": [2, 2, 3, 5, 13], "orders_failed": 0, "p": 786433, "seed": 8}
+{"Q": [584389, 762530], "S": 243, "aux": {"a": 460828, "b": 110573, "order": 785619}, "curves_tried": 1, "degrees": [3, 3, 3, 3, 3], "orders_failed": 0, "p": 786433, "seed": 9}
+{"Q": [476761, 90626], "S": 910, "aux": {"a": 247469, "b": 160944, "order": 785330}, "curves_tried": 3, "degrees": [2, 5, 7, 13], "orders_failed": 0, "p": 786433, "seed": 10}
+{"Q": [695168, 151355], "S": 208, "aux": {"a": 638565, "b": 60543, "order": 786448}, "curves_tried": 2, "degrees": [2, 2, 2, 2, 13], "orders_failed": 0, "p": 786433, "seed": 11}
+{"Q": [163080, 73970], "S": 500, "aux": {"a": 514555, "b": 263031, "order": 786500}, "curves_tried": 3, "degrees": [2, 2, 5, 5, 5], "orders_failed": 0, "p": 786433, "seed": 12}
+{"Q": [565779, 123018], "S": 192, "aux": {"a": 574741, "b": 40403, "order": 787776}, "curves_tried": 7, "degrees": [2, 2, 2, 2, 2, 2, 3], "orders_failed": 0, "p": 786433, "seed": 13}
+{"Q": [527957, 701906], "S": 1274, "aux": {"a": 775869, "b": 30480, "order": 786058}, "curves_tried": 1, "degrees": [2, 7, 7, 13], "orders_failed": 0, "p": 786433, "seed": 14}
+{"Q": [763480, 215090], "S": 128, "aux": {"a": 651174, "b": 337333, "order": 785920}, "curves_tried": 7, "degrees": [2, 2, 2, 2, 2, 2, 2], "orders_failed": 0, "p": 786433, "seed": 15}
+{"Q": [645348, 641025], "S": 224, "aux": {"a": 86026, "b": 44563, "order": 786016}, "curves_tried": 8, "degrees": [2, 2, 2, 2, 2, 7], "orders_failed": 0, "p": 786433, "seed": 16}

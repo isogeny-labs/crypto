@@ -1,0 +1,16 @@
+{"aux_order":"3221250048","backend":"u64","build_gae":671,"count_gae":2004,"curves_tried":5,"family":"z2xz8","p":3221225473,"search_gae":2654,"seed":0,"t":7,"wall_ms":1}
+{"aux_order":"3221194240","backend":"u64","build_gae":1023,"count_gae":3006,"curves_tried":10,"family":"z2xz8","p":3221225473,"search_gae":4306,"seed":1,"t":7,"wall_ms":0}
+{"aux_order":"3221259520","backend":"u64","build_gae":704,"count_gae":2004,"curves_tried":12,"family":"z2xz8","p":3221225473,"search_gae":3564,"seed":2,"t":7,"wall_ms":0}
+{"aux_order":"3221160448","backend":"u64","build_gae":2167,"count_gae":7014,"curves_tried":48,"family":"z2xz8","p":3221225473,"search_gae":13254,"seed":3,"t":7,"wall_ms":2}
+{"aux_order":"3221118208","backend":"u64","build_gae":1134,"count_gae":3006,"curves_tried":8,"family":"z2xz8","p":3221225473,"search_gae":4046,"seed":4,"t":7,"wall_ms":0}
+{"aux_order":"3221186816","backend":"u64","build_gae":926,"count_gae":3006,"curves_tried":15,"family":"z2xz8","p":3221225473,"search_gae":4956,"seed":5,"t":7,"wall_ms":0}
+{"aux_order":"3221173504","backend":"u64","build_gae":577,"count_gae":2004,"curves_tried":16,"family":"z2xz8","p":3221225473,"search_gae":4084,"seed":6,"t":7,"wall_ms":0}
+{"aux_order":"3221240832","backend":"u64","build_gae":723,"count_gae":2004,"curves_tried":6,"family":"z2xz8","p":3221225473,"search_gae":2784,"seed":7,"t":7,"wall_ms":0}
+{"aux_order":"3221165568","backend":"u64","build_gae":610,"count_gae":2004,"curves_tried":6,"family":"z2xz8","p":3221225473,"search_gae":2784,"seed":8,"t":7,"wall_ms":0}
+{"aux_order":"3221200896","backend":"u64","build_gae":364,"count_gae":1002,"curves_tried":12,"family":"z2xz8","p":3221225473,"search_gae":2562,"seed":9,"t":7,"wall_ms":0}
+{"aux_order":"3221268480","backend":"u64","build_gae":3653,"count_gae":11022,"curves_tried":55,"family":"z2xz8","p":3221225473,"search_gae":18172,"seed":10,"t":7,"wall_ms":4}
+{"aux_order":"3221192448","backend":"u64","build_gae":328,"count_gae":1002,"curves_tried":1,"family":"z2xz8","p":3221225473,"search_gae":1132,"seed":11,"t":7,"wall_ms":0}
+{"aux_order":"3221123072","backend":"u64","build_gae":364,"count_gae":1002,"curves_tried":5,"family":"z2xz8","p":3221225473,"search_gae":1652,"seed":12,"t":7,"wall_ms":0}
+{"aux_order":"3221116928","backend":"u64","build_gae":790,"count_gae":2004,"curves_tried":5,"family":"z2xz8","p":3221225473,"search_gae":2654,"seed":13,"t":7,"wall_ms":0}
+{"aux_order":"3221315584","backend":"u64","build_gae":1216,"count_gae":4008,"curves_tried":11,"family":"z2xz8","p":3221225473,"search_gae":5438,"seed":14,"t":7,"wall_ms":0}
+{"aux_order":"3221243648","backend":"u64","build_gae":3518,"count_gae":12024,"curves_tried":25,"family":"z2xz8","p":3221225473,"search_gae":15274,"seed":15,"t":7,"wall_ms":2}
