@@ -39,7 +39,10 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          CartierFrame CartierRank CartierDomains CartierScalar CartierClass CartierTensor
          MoveSections MoveModules TensorChange SchemeTheta SchemeSquare ChartChanges
          GlueChanges FieldFrames FieldCocycle SurfaceCocycle SurfaceRecovery
-         SurfaceClasses)
+         SurfaceClasses FieldPoints LocalRealization Evaluation SpecValues RealizeAffine
+         ClearOpens ShrinkAffine ChartValues RealizeJ PointAddition TensorDomain
+         GeometricChart SurfaceIntegral RelativeSurface JointAddition GroupLaws
+         AbelianSurface GroupSquare)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"

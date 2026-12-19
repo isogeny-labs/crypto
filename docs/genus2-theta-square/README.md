@@ -1,9 +1,8 @@
 # The genus-two theta square
 
-**Scheme result.** [SchemeSquare.lean](SchemeSquare.lean) proves
-`ThetaSquare.Quintic.scheme_square` for the theta line on the smooth
-projective surface of degree-zero classes constructed here. For every
-pair x,y it gives an isomorphism
+[GroupSquare.lean](GroupSquare.lean) proves `ThetaSquare.Quintic.group_square`
+for the theta line on the abelian surface constructed here. For every
+pair of K-points x,y of this group scheme it gives an isomorphism
 
     tₓ*L ⊗ tᵧ*L ≅ tₓ₊ᵧ*L ⊗ L.
 
@@ -14,10 +13,19 @@ completion of Y²=f(X) with marked point W at infinity.
 `surfaceSmoothProjective` and `smoothProjective` prove the geometric
 properties of the two schemes from these inputs. `rationalPoint` identifies
 the surface K-points with the degree-zero classes on the curve.
+[AbelianSurface.lean](AbelianSurface.lean) constructs the commutative
+group object `jacGroup` over K. Its `pointGroup` is an additive equivalence
+from the degree-zero classes to the K-points. `byPoint_eq` compares
+translation via the group law with the explicit automorphisms.
+`square_on_group` takes an arbitrary rank-one module L and its class
+identification with any translate of theta. `group_symmetric` proves
+inversion symmetry for the chosen theta line. `group_two_fixed` gives
+invariance of its tensor square for x+x = 0.
 
 Here L is `thetaLine c 0`, constructed from the reduced Abel divisor
 using W. `theta_inversion` proves its symmetry separately. The square
-does not use symmetry. `schemeSquare` constructs the isomorphism for
+does not use symmetry. [SchemeSquare.lean](SchemeSquare.lean) gives
+the corresponding formulas in divisor-class coordinates. `schemeSquare` constructs the isomorphism for
 explicit tensor objects. `scheme_square` works for any tensor objects
 with the universal property. `square_for_divisor` takes an arbitrary module
 L, a Cartier datum D, an isomorphism class identification L ≅ O(D)
@@ -455,6 +463,33 @@ Picard functor remains open.
   with addition. `pull_law` identifies scheme pullback by the constructed
   automorphisms with their action on Cartier classes.
 
+## Group law over the field
+
+- [FieldPoints](FieldPoints.lean) and [LocalRealization](LocalRealization.lean)
+  glue maps on a reduced source locally of finite type over K, with
+  separated target locally of finite type. Equality is tested on K-points.
+  [Evaluation](Evaluation.lean) detects sections by evaluation.
+  [SpecValues](SpecValues.lean) and [RealizeAffine](RealizeAffine.lean)
+  compare these functions with actual maps to affine schemes.
+- [ClearOpens](ClearOpens.lean) and [ShrinkAffine](ShrinkAffine.lean)
+  clear finitely many denominators on one open. [ChartValues](ChartValues.lean)
+  checks the resulting field-valued point in the translated spectrum.
+  [RealizeJ](RealizeJ.lean) turns a locally regular family of classes into
+  a morphism. [PointAddition](PointAddition.lean) applies this to sums.
+- [TensorDomain](TensorDomain.lean) uses a basis of the second algebra
+  and simultaneous nonvanishing of two coefficient functions to prove
+  integrality after scalar extension. [GeometricChart](GeometricChart.lean)
+  and [SurfaceIntegral](SurfaceIntegral.lean) prove
+  `jac_geometrically_integral` for every field extension. The chart
+  intersections remain nonempty by surjectivity of base change.
+- [RelativeSurface](RelativeSurface.lean) proves the product properties
+  used to test identities on K-points. [JointAddition](JointAddition.lean)
+  realizes the sum of the projections on the fiber product over K.
+  [GroupLaws](GroupLaws.lean) proves the unit, inverse, associativity and
+  translation laws as equalities of morphisms. [AbelianSurface](AbelianSurface.lean)
+  packages these as a Mathlib `GrpObj`, proves commutativity and records the
+  smooth, projective, geometrically integral surface in `abelianSurface`.
+
 ## Conditional surface argument
 
 The separate conditional proof uses the Abel image as the support of the reduced
@@ -475,7 +510,7 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 - Prove the Jacobian property of this scheme. Prove passage
   from an arbitrary smooth genus-two curve to the quintic model.
-- Construct the joint addition and Abel morphisms over K.
+- Construct the Abel morphism over K.
   For the conditional argument, identify Pic⁰(J) and
   the family of translated bundles. The direct calculation of the square
   above bypasses this argument.
