@@ -30,7 +30,11 @@ modules=(Vertical ProjectiveCurve Pairs Representatives Sections Tangents Infini
          SlopeProduct ThetaFrame SimplePole PoleCoefficient FourOrders CartierIdentity
          SurfacePic PullClasses TranslatedTheta OrdinaryGeneration CartierSquare
          GenericPoints GenericMaps PrimeLoci PrimeCharts SurfaceSpace SurfaceScheme
-         SurfaceCompact SurfaceBase SchemeDimension BranchPair BranchWindows)
+         SurfaceCompact SurfaceBase SchemeDimension BranchPair BranchWindows
+         BranchProducts BranchCoordinates BranchZeros BranchTable BranchAction
+         BranchRatios BranchSubring BranchSquares BranchFinite FamilyGlue SurfaceOverlap
+         SurfaceRows SurfaceDomains ChartFinite RowRings SurfaceProper SeparateCharts
+         SeparatingSystem SurfaceProjective)
 cleanup() {
   for module in "${modules[@]}"; do
     rm -f "$build/$module.olean"

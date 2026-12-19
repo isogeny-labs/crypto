@@ -14,7 +14,7 @@ The proof of the square does not require symmetry.
 it with a specified translate of this divisor. It gives
 tₓ*L + tᵧ*L = tₓ₊ᵧ*L + L. Thus `tensor_two_fixed` gives tₓ*(L+L) = L+L
 for x+x = 0. These theorems have no `Geometry` parameter. Passage to
-line bundles on a projective Jacobian scheme is still open.
+line bundles on the projective surface constructed below is still open.
 
 `ThetaSquare.square` in [ThetaSquare.lean](ThetaSquare.lean) proves the
 square identity **conditional on the surface data** in `Geometry`.
@@ -353,8 +353,44 @@ It is integral, has Krull dimension two, and its structure morphism
   corresponding branch points. `four_windows` gives the cover by the
   shifts 0,P,Q,P+Q, each killed by two.
 
-The name `jacScheme` refers to this specific model. Its projectivity
-and representation of the degree-zero Picard functor are open.
+## Projectivity of the surface
+
+[SurfaceProjective](SurfaceProjective.lean) proves `surfaceProjective`
+for the same quintic over an algebraically closed field of characteristic
+zero. It proves properness over K and constructs a closed immersion
+over K into projective 31-space. Representation of the degree-zero
+Picard functor remains open.
+
+1. Write x,y for the two distinct branch abscissas, λ for the leading
+   coefficient of f and aw+v²=f for the affine chart. Put A=a(x), B=a(y)
+   and D=(A w(y)+B w(x)+2v(x)v(y))/(λ(y−x)).
+   [BranchProducts](BranchProducts.lean) and
+   [BranchCoordinates](BranchCoordinates.lean) prove A·tₚ* A=f′(x)/λ,
+   A·tₚ* B=D and B·tᵩ* A=−D in the function field. Differentiating
+   the factorization at x gives the first identity.
+2. [BranchZeros](BranchZeros.lean) determines all four nonvanishing loci.
+   When A and B both vanish, the class is P+Q and D vanishes too.
+   [BranchAction](BranchAction.lean) and [BranchRatios](BranchRatios.lean)
+   show how translation permutes the four coordinates up to nonzero
+   constants. Each row of ratios is polynomial on its entire chart.
+3. [BranchSquares](BranchSquares.lean) recovers the square of the slope
+   of v by subtracting λ(y−x)D from (A−B)(w(y)−w(x)) and dividing
+   by (x−y)². The coefficient equations recover the remaining cubic
+   coefficients and v(0)². [BranchFinite](BranchFinite.lean) proves
+   finiteness of the chart algebra over the ring of ratios.
+4. [SurfaceRows](SurfaceRows.lean) glues the projective maps over K.
+   [SurfaceDomains](SurfaceDomains.lean) identifies the inverse images
+   of the distinguished opens at all prime ideals.
+   [SurfaceProper](SurfaceProper.lean) proves finiteness of the map to
+   projective three-space given by (1,A,B,D), hence properness of the
+   surface over K.
+5. Write Fᵢ for the four coordinates. [SeparateCharts](SeparateCharts.lean)
+   proves one positive exponent N clears the poles of all seven affine
+   generators on all overlaps. For each i use Fᵢᴺ and its products
+   with the seven generators of chart i. [SeparatingSystem](SeparatingSystem.lean)
+   recovers those generators as ratios, proving surjectivity on the
+   four affine chart rings. Properness makes the image closed. Its open
+   complement finishes the proof of closed immersion.
 
 ## Conditional surface argument
 
@@ -374,7 +410,7 @@ The subgroup argument in `originRestriction` then gives c = 0.
 
 ## What remains open
 
-- Prove projectivity and the Jacobian property of this scheme. Prove passage
+- Prove smoothness and the Jacobian property of this scheme. Prove passage
   from an arbitrary smooth genus-two curve to the quintic model.
 - Compare the Cartier group of the atlas with the line bundles on the
   projective surface. For the conditional argument, identify Pic⁰(J) and
@@ -483,3 +519,12 @@ independently. Of 480 configurations on each curve, 48 on A and 96 on
 B have intermediate poles, detected in both charts and by the slope
 equalities. The other 432 and 384 products agree exactly. Dropping the
 translation or reversing a sign changes every one of those products.
+
+For each smooth quintic the branch tests repeat with leading coefficients
+one and four. In 1,680 rows per curve they recover the seven coefficients
+up to the signs of the two linear coefficients, check the 80 simultaneous
+zeros and compare 2,400 single and 1,920 double translations with direct
+division of the whole polynomial. Negating D fails in all 1,360 nonzero
+cases. Omitting the leading coefficient fails on 1,200 translated
+nonmonic charts. On the singular control a move at the repeated root is
+defined in one direction, but the resulting chart cannot move back.

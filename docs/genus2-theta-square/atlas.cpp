@@ -92,7 +92,7 @@ struct Chart {
     return a == z.a && v == z.v && w == z.w;
   }
   bool valid(const Poly &f) const {
-    return deg(a) == 2 && a[2] == 1 && deg(v) < 2 && deg(w) == 3 && w[3] == 1 &&
+    return deg(a) == 2 && a[2] == 1 && deg(v) < 2 && deg(w) == 3 && w[3] == f[5] &&
            a * w + v * v == f;
   }
   bool usable(const Point &p) const {
@@ -111,10 +111,12 @@ struct Chart {
     Poly line = v + Poly{k} * a;
     // Divide the whole quintic independently of the residual cubic formula.
     auto next = divide(f - line * line, a * Poly{-p.x, 1});
+    for (K &coefficient : next)
+      coefficient = coefficient / f[5];
     auto tail = Poly{k} * next - line;
     Chart z{next, tail, divide(f - tail * tail, next)};
     assert(z.valid(f));
-    assert(w - Poly{K(2) * k} * v - Poly{k * k} * a == (Poly{-p.x, 1} * next));
+    assert(w - Poly{K(2) * k} * v - Poly{k * k} * a == (Poly{f[5]} * Poly{-p.x, 1} * next));
     return z;
   }
 };
@@ -166,6 +168,105 @@ bool dependent(const Poly &f, const std::array<Point, 4> &points) {
     }
   }
   return false;
+}
+
+using Four = std::array<K, 4>;
+Four homogeneous(const Poly &f, const Chart &z, K x, K y) {
+  K a = eval(z.a, x), b = eval(z.a, y);
+  K mixed = a * eval(z.w, y) + b * eval(z.w, x) +
+            K(2) * eval(z.v, x) * eval(z.v, y);
+  return {1, a, b, mixed / (f[5] * (y - x))};
+}
+
+// For each ordered branch pair compare the polynomials to direct division
+// on the translated chart. The second leading coefficient tests all scalars.
+void projective_checks(const Poly &base, const std::vector<Point> &points) {
+  int samples = 0, zero_both = 0, singles = 0, doubles = 0, sign_errors = 0;
+  int nonmonic_errors = 0;
+  for (int scale : {1, 2}) {
+    Poly f = base * Poly{scale * scale};
+    for (auto p0 : points)
+      for (auto q : points) {
+        Point p = p0;
+        if (p == q.bar())
+          continue;
+        p.y = p.y * scale;
+        q.y = q.y * scale;
+        Chart z = make(f, p, q);
+        assert(z.valid(f));
+        for (auto r : points)
+          for (auto s : points) {
+            if (r.y != 0 || s.y != 0 || r.x == s.x)
+              continue;
+            ++samples;
+            K x = r.x, y = s.x;
+            auto H = homogeneous(f, z, x, y);
+            K A = H[1], B = H[2], D = H[3];
+            K cp = eval(prime(f), x) / f[5], cq = eval(prime(f), y) / f[5];
+            assert(cp != 0 && cq != 0);
+            assert(homogeneous(f, z, y, x) == (Four{1, B, A, -D}));
+            assert((A != 0) == z.usable(r) && (B != 0) == z.usable(s));
+            if (A == 0 && B == 0) {
+              assert(D == 0);
+              ++zero_both;
+            } else if (A != 0 && B != 0) {
+              assert((D == 0) == dependent(f, {p, q, r, s}));
+            } else {
+              assert(D != 0);
+            }
+
+            // Affine coefficient recovery from H alone and the base equation.
+            K a1 = (A - B - (x * x - y * y)) / (x - y);
+            K a0 = A - x * x - a1 * x;
+            K w2 = f[4] - a1 * f[5], w1 = f[3] - a0 * f[5] - a1 * w2;
+            K delta = w1 * (y - x) + w2 * (y * y - x * x) +
+                      f[5] * (y * y * y - x * x * x);
+            auto slope_square = [&](K d) {
+              return ((A - B) * delta - f[5] * (y - x) * d) / ((x - y) * (x - y));
+            };
+            K v1sq = slope_square(D);
+            K w0 = f[2] - v1sq - a0 * w2 - a1 * w1;
+            K v0sq = f[0] - a0 * w0;
+            assert(z.a == (Poly{a0, a1, 1}) && z.w == (Poly{w0, w1, w2, f[5]}));
+            assert(v1sq == z.v[1] * z.v[1] && v0sq == z.v[0] * z.v[0]);
+            if (D != 0) {
+              assert(slope_square(-D) != v1sq);
+              ++sign_errors;
+            }
+
+            auto check = [&](const Chart &m, K denominator, const Four &expected) {
+              auto V = homogeneous(f, m, x, y);
+              assert(denominator != 0 && m.valid(f));
+              for (int i = 0; i < 4; ++i)
+                assert(V[i] * denominator == expected[i]);
+            };
+            for (int order = 0; order < 2; ++order) {
+              Point first = order ? s : r, second = order ? r : s;
+              if (!z.usable(first))
+                continue;
+              auto m = z.step(first, f);
+              check(m, order ? B : A, order ? Four{B, -D, cq, -cq * A}
+                                             : Four{A, cp, D, cp * B});
+              ++singles;
+              if (scale != 1) {
+                assert(eval(prime(f), first.x) != eval(z.a, first.x) * eval(m.a, first.x));
+                ++nonmonic_errors;
+              }
+              assert(m.usable(second) == (D != 0));
+              if (D != 0) {
+                check(m.step(second, f), D, Four{D, -cp * B, cq * A, -cp * cq});
+                ++doubles;
+              }
+            }
+          }
+      }
+  }
+  assert(samples == 1680 && zero_both == 80 && singles == 2400);
+  assert(doubles == 1920 && sign_errors == 1360 && nonmonic_errors == 1200);
+  std::cout << " branch-rows=" << samples << " both-zero=" << zero_both
+            << " single-shifts=" << singles << " double-shifts=" << doubles
+            << " detected-mixed-signs=" << sign_errors
+            << " detected-leading-errors=" << nonmonic_errors;
 }
 
 // First-order displacements in K[t]/(t^2).
@@ -307,8 +408,13 @@ void test(const char *name, const std::array<int, 5> &roots, bool singular) {
     Poly a = Poly{-1, 1} * Poly{-1, 1};
     Chart z{a, {}, divide(f, a)};
     assert(z.valid(f) && !z.usable({1, 0}) && eval(prime(f), 1) == 0);
+    Chart t = make(f, points[0], points[3]);
+    assert(t.valid(f) && t.usable(points[1]));
+    Chart u = t.step(points[1], f);
+    assert(u.valid(f) && !u.usable(points[1]));
+    assert(eval(t.a, 1) != 0 && eval(u.a, 1) == 0);
     std::cout << name << " rejected-roots=" << bad
-              << " singular-chart-point=detected\n";
+              << " singular-chart-point=detected reciprocal-collapse=detected\n";
     return;
   }
   K::d = eval(f, 5).a;
@@ -375,6 +481,7 @@ void test(const char *name, const std::array<int, 5> &roots, bool singular) {
             << " commuting-squares=" << exchanged << " jet-matrices=" << jets
             << " detected-gap-errors=" << reversed
             << " detected-cubic-errors=" << altered;
+  projective_checks(f, points);
   if (roots[0] == -2)
     local_checks(f, points, {Point{6, K(0, 1)}, Point{7, K(0, Q(3, 2))},
                      Point{K(Q(-4, 3), 0), K(0, Q(1, 54))}});
